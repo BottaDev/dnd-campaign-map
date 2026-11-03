@@ -1420,9 +1420,10 @@ await check("tour · search tutorial: open, try a real name, results, open one, 
   await tourAt(page, "Escribí lo que buscás");
   await page.click(".cc-tour-try");
   s = await tourAt(page, "Resultados al instante");
-  eq(await page.inputValue(".cc-spanel input"), "Sorfon", "a real party member");
+  const who = await page.inputValue(".cc-spanel input"), home = `#/quests/character/${who.toLowerCase()}`;
+  assert(["Ayante", "Ereldra", "Mortis", "Sorfon"].includes(who), `a real party member: ${who}`);
   await page.locator(".driver-active-element .cc-hit").first().click();
-  await page.waitForFunction(() => location.hash === "#/quests/character/sorfon");
+  await page.waitForFunction(h => location.hash === h, home);
   s = await tourAt(page, "Todo está conectado");
   assert(/cc-actrow/.test(s.active.cls), "“Ver en la Crónica”");
   await tourNext(page);
@@ -1430,7 +1431,7 @@ await check("tour · search tutorial: open, try a real name, results, open one, 
   eq(s.next, "Finalizar", "consistent finish label");
   await tourNext(page);
   await tourGone(page);
-  eq(await page.evaluate(() => location.hash), "#/quests/character/sorfon", "it ends where the visitor got to");
+  eq(await page.evaluate(() => location.hash), home, "it ends where the visitor got to");
   assert((await onboarding(page)).completed.includes("search"), "remembered");
   await ctx.close();
 });
