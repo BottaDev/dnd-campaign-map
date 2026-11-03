@@ -126,9 +126,9 @@ It runs the page's own model (`js/chronicle-model.js`) over `data/*.json` and `d
 Its last lines report counts, translation coverage and what is still to be written, for example:
 
 ```text
-52 events (0 without map position) · 8 sessions · 19 quests · 4 PCs · 44 NPCs/factions · 33 places (0 with their own map position) · lore for 25 entities (25 links)
-Translated es-AR: events 52/52 · sessions 8/8 · quests 19/19 · lore summaries 25/25
-Pending to write: sessions not chronicled 3–7, 9 · events with description/consequences/unresolved 0/52 · sessions with an editorial recap 0/8
+63 events (0 without map position) · 9 sessions · 19 quests · 4 PCs · 45 NPCs/factions · 33 places (0 with their own map position) · lore for 25 entities (25 links)
+Translated es-AR: events 63/63 · sessions 9/9 · quests 19/19 · lore summaries 25/25
+Pending to write: sessions not chronicled 3–7, 9 · events with description/consequences/unresolved 0/63 · sessions with an editorial recap 0/9
 ```
 
 Run it after any change to `data/`, and before committing.

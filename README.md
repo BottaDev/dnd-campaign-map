@@ -165,7 +165,7 @@ La guía del Taller está en español, como la interfaz que usa el DM; la docume
 
 ## Estado del proyecto
 
-**En uso y mantenido junto con la campaña.** A octubre de 2026 registra 8 sesiones (1, 2, 8 y de la 10 a la 14), 52 acontecimientos, 19 misiones, 48 personajes y 33 lugares; acontecimientos, sesiones, misiones y resúmenes de lore están traducidos al español.
+**En uso y mantenido junto con la campaña.** A noviembre de 2026 registra 9 sesiones (1, 2, 8 y de la 10 a la 15), 63 acontecimientos, 19 misiones, 49 personajes y 33 lugares; acontecimientos, sesiones, misiones y resúmenes de lore están traducidos al español.
 
 **Por escribir** —nada se completa por inferencia—: las sesiones 3 a 7 y 9; el relato ampliado de los acontecimientos importantes; los resúmenes editoriales de «Anteriormente en…»; las posiciones propias de los lugares. `node tools/validate-data.js` informa el estado actual.
 

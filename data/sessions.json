@@ -1192,5 +1192,153 @@
         ]
       }
     ]
+  },
+  "15": {
+    "dateLabel": "Recorded 28 Oct 2026 · Dawn in the Clearing",
+    "title": "Dawn in the Clearing",
+    "playedOn": "2026-10-28",
+    "startedHere": "The clearing on the mountain above Vasselheim, in the drizzle — Elías standing before the party with a golden revolver, Ayante and Sorfon already badly hurt, Locus and Fungrim (?) still on their way up.",
+    "endedHere": "The same clearing, minutes later — Hungar (?) burned to ash, Eskliga unconscious in Fungrim's chains, Elías tied up with Ereldra's new revolver at his head, and the party arguing over his fate and the road to Whitestone.",
+    "ig": {
+      "start": "40 Horisal 867 — the clearing on the mountain above Vasselheim",
+      "end": "40 Horisal 867 — the clearing, some ten minutes after the fight",
+      "rest": "39 Horisal 867 — the night before"
+    },
+    "effects": [
+      "Ereldra's pact weapon is now Elías's golden revolver. The Barûk-Kazad is in her hand but out of the pact: she can leave it in Kraghammer, or pact it again later.",
+      "Ashardalon's demands are running: a sample of the white stone and page 666 of Baba Yaga's book within 24 hours, Pike's directions into the castle of the lord of Dis, and a heart — he asked for Fungrim's (?), she offered Elías's, and it was left unclear which stands.",
+      "While Ereldra carries the axe, Haftifaflmorhen can be expected to come for it; Ashardalon has promised to speak to Cromo (?), a dragon who hates him.",
+      "Elías is beaten, disarmed and tied with rope; Eskliga lies unconscious in Fungrim's chains.",
+      "Mortis, Sorfon and Ayante are badly hurt, with no long rest since the night before. The party levels up before the next session.",
+      "The party may have to split: Ereldra must go straight to Whitestone, Sorfon still needs Sarenrae's ancient temple, and Cassandra and Percy wait at the Temple of Sarenrae."
+    ],
+    "activePlots": [
+      {
+        "name": "Plot A — The Fourteen",
+        "questId": "the-fourteen",
+        "qt": "Elías and Eskliga both fell in the clearing: Elías lies beaten and tied, his pistol taken; Eskliga lies unconscious in Fungrim's chains. Ashardalon admits he set the others on Ereldra, to hurry her and to have a replacement ready, and says he cannot call them off. What to do with the prisoners is still open.",
+        "npcs": [
+          {
+            "name": "Elías",
+            "role": "beaten and tied; wanted for 5,000 gp in Emon; Ereldra holds his own pistol to his head"
+          },
+          {
+            "name": "Eskliga",
+            "role": "silver-haired warlock with a book of many-coloured pages; charmed Ereldra, now unconscious and chained"
+          },
+          {
+            "name": "Fungrim (?)",
+            "race": "dwarf",
+            "role": "shoved Elías out of the axe's light and took it himself, then chained Eskliga"
+          },
+          {
+            "name": "Ashardalon",
+            "race": "red dragon",
+            "role": "sent them; Ereldra may point out her attackers at the next gathering of warlocks"
+          }
+        ],
+        "notes": [
+          "Whether Fungrim's shove was a betrayal the party cannot tell; he punched Elías afterwards.",
+          "Sorfon will not kill a defeated man: 'let's take him before the law'. Elías's fate is not settled.",
+          "Ashardalon promised Ereldra a way of knowing where the other warlocks are.",
+          "He hinted he could show her why they stopped being fifteen."
+        ]
+      },
+      {
+        "name": "Plot B — Ashardalon's Demands",
+        "questId": "ashardalon",
+        "qt": "With his machines stopped, Ashardalon killed three colossal fiends with his own hands and wants his fuel. He gave Ereldra five things and asked for his own in return: a sample of the white stone and page 666 of Baba Yaga's book within 24 hours, Pike's account of her bond with the lord of Dis and the way into his castle, and a heart.",
+        "npcs": [
+          {
+            "name": "Ashardalon",
+            "race": "red dragon",
+            "role": "her patron and, he insists, her boss; seated among three slain colossal fiends"
+          },
+          {
+            "name": "Pike Trickfoot",
+            "race": "gnome",
+            "role": "has a special bond with the lord of Dis and has been there"
+          },
+          {
+            "name": "Baba Yaga's book",
+            "role": "in the bag of holding; he wants page 666, and the pages are not numbered"
+          },
+          {
+            "name": "Whitestone",
+            "role": "where the white stone is; Ereldra must head straight there"
+          }
+        ],
+        "notes": [
+          "The heart: he asked for Fungrim's (?); she refused, said she would sooner die, and offered Elías's. Which one stands was left unclear.",
+          "She got protection against Haftifaflmorhen, the name of Cromo (?), his word to speak to that dragon, a way to find the warlocks, and an apology.",
+          "She took Elías's revolver as her pact weapon; Ashardalon disputed it across the planes and she won.",
+          "Ereldra must go straight to Whitestone; Sorfon still needs Sarenrae's ancient temple. The party may split up."
+        ]
+      },
+      {
+        "name": "Plot C — The Axe and the Corrupted Dragon",
+        "questId": "corrupted-dragon",
+        "qt": "Charmed by Eskliga, Ereldra called the Barûk-Kazad to her hand and found what it does: a blow can raise a column of blinding light that sears whoever stands in it — the spell Dawn, as Mortis learned. With the axe physically out, it is no longer her pact weapon: she means to leave it in Kraghammer, but Haftifaflmorhen will come for it while she carries it.",
+        "npcs": [
+          {
+            "name": "Haftifaflmorhen",
+            "role": "will come for the axe while Ereldra carries it, says Ashardalon"
+          },
+          {
+            "name": "Cromo (?)",
+            "race": "dragon",
+            "role": "under Ashardalon's influence and no friend of Haftifaflmorhen; perhaps the Cromulus (?) Bahamut spoke of"
+          },
+          {
+            "name": "Eskliga",
+            "role": "talked Ereldra into calling the axe, then demanded it"
+          },
+          {
+            "name": "Kraghammer",
+            "role": "where Ereldra can now leave the axe, free of her pact"
+          }
+        ],
+        "notes": [
+          "The blade is white as marble, adorned in gold, silver and bronze. The light lasts about a minute; another blow moves it.",
+          "Ayante bounced the beam off his shield at Elías, a Battle Master manoeuvre, for 29 radiant damage.",
+          "Mortis can copy Dawn into his spellbook, though it is far beyond him for now.",
+          "Pact weapons rest in a remote corner of Ashardalon's hoard, where he would have to find them and fight her for them."
+        ]
+      }
+    ],
+    "completedPlots": [
+      {
+        "name": "The Battle in the Clearing",
+        "closed": "Closed this session",
+        "qt": "Elías opened fire and the fight drew in everyone: Locus and Fungrim (?) arrived, then Hungar (?) of La Toma and the warlock Eskliga. Hungar (?) was burned to ash by the Barûk-Kazad, Elías was caught in Mortis's Hold Person, and Eskliga went down to a non-lethal Toll the Dead.",
+        "npcs": [
+          {
+            "name": "Hungar (?)",
+            "race": "orc",
+            "role": "the La Toma hunter Sorfon bought Locus from; only his feet were left, then ash"
+          },
+          {
+            "name": "Locus",
+            "race": "dampir",
+            "role": "fought with silver hands; Eskliga's book drew an azure glow out of him"
+          },
+          {
+            "name": "Eskliga",
+            "role": "drained Mortis to heal herself and burned his chains with her book"
+          },
+          {
+            "name": "The clearing on the mountain",
+            "region": "the mountain above Vasselheim",
+            "role": "where it all happened"
+          }
+        ],
+        "notes": [
+          "Ayante's shield turned Elías's shots at Sorfon; he then charged on Second Wind and took a kick and a point-blank shot.",
+          "Eskliga's red curtain of lightning took 18 from Mortis, leaving him at 3 hit points; she snuffed out his Silvery Barbs.",
+          "Sorfon's blows broke her concentration and the charm on Ereldra; he shouted not to kill her, and Mortis heard.",
+          "Elías's pistol burned whoever grabbed it and began to vanish, until Ereldra touched it."
+        ]
+      }
+    ]
   }
 }

@@ -187,7 +187,8 @@
     "race": "dwarf",
     "relations": [
       { "id": "ereldra", "label": "His friend, given a pendant to call him", "reverseLabel": "Her friend, called by breaking his pendant" },
-      { "id": "ashardalon", "label": "Likely his patron", "reverseLabel": "Likely one of his fourteen warlocks" }
+      { "id": "ashardalon", "label": "Likely his patron", "reverseLabel": "Likely one of his fourteen warlocks" },
+      { "id": "elias", "label": "Someone close to him, saved from the axe's light", "reverseLabel": "Someone close to him, who shoved him out of the axe's light" }
     ]
   },
   {
@@ -195,9 +196,18 @@
     "name": "Elías",
     "category": "person",
     "relations": [
-      { "id": "ereldra", "label": "The warlock he hunts", "reverseLabel": "Hunting her" },
+      { "id": "ereldra", "label": "The warlock he hunted, who took his pistol as her pact weapon", "reverseLabel": "Hunted her; she took his pistol as her pact weapon" },
       { "id": "ashardalon", "label": "Likely his patron", "reverseLabel": "Likely one of his fourteen warlocks" },
       { "id": "ayante", "label": "The fighter he remembers from a bar in Emon", "reverseLabel": "Remembers him from a bar in Emon" }
+    ]
+  },
+  {
+    "id": "eskliga",
+    "name": "Eskliga",
+    "category": "person",
+    "relations": [
+      { "id": "ashardalon", "label": "Likely her patron", "reverseLabel": "Likely one of his fourteen warlocks" },
+      { "id": "ereldra", "label": "The warlock she charmed into calling the axe", "reverseLabel": "Charmed her into calling the Barûk-Kazad" }
     ]
   },
   {

@@ -1428,5 +1428,327 @@
     "relatedEventIds": [
       "s12_06"
     ]
+  },
+  {
+    "id": "s15_01",
+    "date": "2026-10-28",
+    "session": 15,
+    "campaignDay": 40,
+    "igDate": "40 Horisal 867",
+    "igLabel": "Day 40 · The clearing on the mountain",
+    "type": "combat",
+    "title": "The Golden Revolver",
+    "summary": "Elías shakes back his coat: at his hip hangs a pistol whose surface glows like an ember, a golden barrel with three pipes joined to the revolver. He fires at Sorfon, and Ayante throws his shield in the way — the rounds ring off it. Ereldra steps forward, 'it's me you're looking for', and casts Fear; he shoots the ring of golden light apart before it reaches him. Locus arrives, blood bursting from him and his hands turning silver; Mortis raises a Dust Devil, and Ayante charges, to be met by a kick and a shot point-blank.",
+    "locationId": "mountain-clearing",
+    "xp": 28,
+    "yp": 24.3,
+    "characterIds": [
+      "sorfon",
+      "ayante",
+      "mortis",
+      "ereldra"
+    ],
+    "npcIds": [
+      "elias",
+      "locus",
+      "fungrim"
+    ],
+    "questIds": [
+      "the-fourteen"
+    ],
+    "relatedEventIds": [
+      "s14_08"
+    ]
+  },
+  {
+    "id": "s15_02",
+    "date": "2026-10-28",
+    "session": 15,
+    "campaignDay": 40,
+    "igDate": "40 Horisal 867",
+    "igLabel": "Day 40 · The clearing on the mountain",
+    "type": "encounter",
+    "title": "The Orc from the Avenue",
+    "summary": "A huge shape vaults the stone walls: Hungar (?), the orc of La Toma from whom Sorfon bought Locus, a polar bear's hide on his back and a stone spike driven through his club. He tries to bull through the Dust Devil, comes out of the whirlwind face to face with Ayante — who says he isn't afraid of big men — and swings.",
+    "locationId": "mountain-clearing",
+    "xp": 28,
+    "yp": 24.3,
+    "characterIds": [
+      "sorfon",
+      "ayante",
+      "mortis",
+      "ereldra"
+    ],
+    "npcIds": [
+      "hungar",
+      "la-toma",
+      "locus"
+    ],
+    "questIds": [
+      "hunted"
+    ],
+    "relatedEventIds": [
+      "s11_02"
+    ]
+  },
+  {
+    "id": "s15_03",
+    "date": "2026-10-28",
+    "session": 15,
+    "campaignDay": 40,
+    "igDate": "40 Horisal 867",
+    "igLabel": "Day 40 · The clearing on the mountain",
+    "type": "encounter",
+    "title": "A Friend in Black",
+    "summary": "Up the path walks a tall, thin woman in a long black dress with diamonds: silver hair, moon-pale skin, black lips, yellow-green eyes and a trail of ash like Ereldra's own, whose eye flares at the sight. Eskliga, one of the warlocks hunting her, raises a book of many-coloured pages and her charm takes hold: a voice in Ereldra's head says they are family, and asks why she does not call the axe. Fungrim, when she asks, calls the woman an enemy; Ereldra stretches out her hand all the same.",
+    "locationId": "mountain-clearing",
+    "xp": 28,
+    "yp": 24.3,
+    "characterIds": [
+      "ereldra"
+    ],
+    "npcIds": [
+      "eskliga",
+      "fungrim"
+    ],
+    "questIds": [
+      "the-fourteen",
+      "corrupted-dragon"
+    ]
+  },
+  {
+    "id": "s15_04",
+    "date": "2026-10-28",
+    "session": 15,
+    "campaignDay": 40,
+    "igDate": "40 Horisal 867",
+    "igLabel": "Day 40 · The clearing on the mountain",
+    "type": "combat",
+    "title": "The Barûk-Kazad Unleashed",
+    "summary": "Ereldra rises with the Barûk-Kazad in her hand — white as marble, worked in gold, silver and bronze. Someone in the party sees through the charm and shouts that she is enchanted; she answers she has never been saner. She catches Hungar (?) on the jaw and the world goes white: a column of light stands from the earth to the sky with the orc inside it, searing him, and it stays. Eskliga's voice in her head says it was brilliant.",
+    "locationId": "mountain-clearing",
+    "xp": 28,
+    "yp": 24.3,
+    "characterIds": [
+      "sorfon",
+      "ayante",
+      "mortis",
+      "ereldra"
+    ],
+    "npcIds": [
+      "hungar",
+      "eskliga"
+    ],
+    "questIds": [
+      "corrupted-dragon",
+      "hunted"
+    ],
+    "relatedEventIds": [
+      "s13_01"
+    ]
+  },
+  {
+    "id": "s15_05",
+    "date": "2026-10-28",
+    "session": 15,
+    "campaignDay": 40,
+    "igDate": "40 Horisal 867",
+    "igLabel": "Day 40 · The clearing on the mountain",
+    "type": "combat",
+    "title": "The Mirror Shield",
+    "summary": "Ayante has an idea: he tilts his shield into the beam and bounces it, level, straight at Elías, for 29 radiant damage. Fungrim, sent after Elías, shoves him out of the light and falls into it himself; whether that was betrayal, the party cannot tell. Mortis drops the chains of Hold Person from above: they pin Elías, but Eskliga opens her book and they burn away before they touch her.",
+    "locationId": "mountain-clearing",
+    "xp": 28,
+    "yp": 24.3,
+    "characterIds": [
+      "ayante",
+      "mortis"
+    ],
+    "npcIds": [
+      "elias",
+      "fungrim",
+      "eskliga"
+    ],
+    "questIds": [
+      "corrupted-dragon",
+      "the-fourteen"
+    ]
+  },
+  {
+    "id": "s15_06",
+    "date": "2026-10-28",
+    "session": 15,
+    "campaignDay": 40,
+    "igDate": "40 Horisal 867",
+    "igLabel": "Day 40 · The clearing on the mountain",
+    "type": "combat",
+    "title": "Give Me the Axe",
+    "summary": "Sorfon's greatsword finds Eskliga twice, once with a perfect blow; her concentration breaks, and Ereldra comes to herself holding the axe. 'Give me the axe!' screams the voice in her head, and she refuses. Hurt, Eskliga lets her book flap open, draws an azure glow out of Locus and, two fingers levelled at Mortis, snuffs out his spell and drains him through a red curtain of lightning, leaving him at 3 hit points.",
+    "locationId": "mountain-clearing",
+    "xp": 28,
+    "yp": 24.3,
+    "characterIds": [
+      "sorfon",
+      "mortis",
+      "ereldra"
+    ],
+    "npcIds": [
+      "eskliga",
+      "locus"
+    ],
+    "questIds": [
+      "the-fourteen",
+      "locus"
+    ]
+  },
+  {
+    "id": "s15_07",
+    "date": "2026-10-28",
+    "session": 15,
+    "campaignDay": 40,
+    "igDate": "40 Horisal 867",
+    "igLabel": "Day 40 · The clearing on the mountain",
+    "type": "combat",
+    "title": "Ash and a Bell",
+    "summary": "Ereldra's next blow is perfect too: the light returns, and when it fades only the feet of Hungar (?) are left, then ash drifting along the path. Locus's silver hands strike Eskliga; Sorfon shouts not to kill her. Mortis hears him, and his Toll the Dead rings her senseless rather than dead. She folds to the ground like a fainting lady, and Fungrim trots over with chains.",
+    "locationId": "mountain-clearing",
+    "xp": 28,
+    "yp": 24.3,
+    "characterIds": [
+      "sorfon",
+      "ayante",
+      "mortis",
+      "ereldra"
+    ],
+    "npcIds": [
+      "hungar",
+      "eskliga",
+      "locus",
+      "fungrim"
+    ],
+    "questIds": [
+      "the-fourteen",
+      "hunted",
+      "corrupted-dragon"
+    ]
+  },
+  {
+    "id": "s15_08",
+    "date": "2026-10-28",
+    "session": 15,
+    "campaignDay": 40,
+    "igDate": "40 Horisal 867",
+    "igLabel": "Day 40 · The clearing on the mountain",
+    "type": "decision",
+    "title": "The Tug over the Pistol",
+    "summary": "The pistol of the held Elías burns the hand that grabs it and starts to vanish, called away across the planes, until Ereldra's touch stops it. Now that the Barûk-Kazad is physically in her hand, her pact has room for another weapon, and she could even leave the axe in Kraghammer. She claims the revolver instead: a contest of wills with Ashardalon himself, which she wins.",
+    "locationId": "mountain-clearing",
+    "xp": 28,
+    "yp": 24.3,
+    "characterIds": [
+      "mortis",
+      "ereldra"
+    ],
+    "npcIds": [
+      "elias",
+      "ashardalon"
+    ],
+    "questIds": [
+      "the-fourteen",
+      "ashardalon"
+    ],
+    "relatedEventIds": [
+      "s14_05"
+    ]
+  },
+  {
+    "id": "s15_09",
+    "date": "2026-10-28",
+    "session": 15,
+    "campaignDay": 40,
+    "igDate": "40 Horisal 867",
+    "igLabel": "Day 40 · The Nine Hells",
+    "type": "planar",
+    "title": "What Ereldra Wanted",
+    "summary": "'Stop sending people to kill me,' she tells him, and the sky turns to red twilight. Ashardalon sits among three colossal fiends he killed with his own hands, because his machines have stopped. He admits it: the others were sent to hurry her and to have a replacement ready, and he cannot call them off without losing face. She wrings five things out of him: protection from Haftifaflmorhen, the name of Cromo (?), a dragon who hates him, his word to speak to that dragon, a way to find the other warlocks, and an apology.",
+    "locationId": "nine-hells",
+    "xp": 28,
+    "yp": 24.3,
+    "characterIds": [
+      "ereldra"
+    ],
+    "npcIds": [
+      "ashardalon",
+      "haftifaflmorhen"
+    ],
+    "questIds": [
+      "ashardalon",
+      "the-fourteen",
+      "corrupted-dragon"
+    ],
+    "relatedEventIds": [
+      "s13_08"
+    ]
+  },
+  {
+    "id": "s15_10",
+    "date": "2026-10-28",
+    "session": 15,
+    "campaignDay": 40,
+    "igDate": "40 Horisal 867",
+    "igLabel": "Day 40 · The Nine Hells",
+    "type": "planar",
+    "title": "What Ashardalon Wants",
+    "summary": "Then come his terms. A sample of the white stone within 24 hours. Pike made to talk about her special bond with the lord of Dis, and to say how to get into his castle. Page 666 of Baba Yaga's book, though its pages are not numbered. And a heart: he asks for Fungrim's; Ereldra refuses, says she would sooner die, and offers Elías's, and it is left unclear which stands. 'Twenty-four hours,' he says, and vanishes.",
+    "locationId": "nine-hells",
+    "xp": 28,
+    "yp": 24.3,
+    "characterIds": [
+      "ereldra"
+    ],
+    "npcIds": [
+      "ashardalon",
+      "pike",
+      "baba-yaga",
+      "fungrim",
+      "elias"
+    ],
+    "questIds": [
+      "ashardalon",
+      "the-fourteen"
+    ],
+    "relatedEventIds": [
+      "s10_03"
+    ]
+  },
+  {
+    "id": "s15_11",
+    "date": "2026-10-28",
+    "session": 15,
+    "campaignDay": 40,
+    "igDate": "40 Horisal 867",
+    "igLabel": "Day 40 · The clearing on the mountain",
+    "type": "decision",
+    "title": "Before the Law",
+    "summary": "Ten minutes have passed. Elías lies tied with rope, bruised all over; Ereldra takes his burgundy hat, puts the revolver to his head and asks if anyone has a problem with killing. Sorfon does: he is beaten, so let him go before the law — there is a wanted poster, 5,000 gp for his capture in Emon. Mortis reads the axe in its mirror-bright blade: its light is the spell Dawn. Ereldra must go straight to Whitestone, Sorfon still needs Sarenrae's ancient temple, and they may have to split up. That is left for next time.",
+    "locationId": "mountain-clearing",
+    "xp": 28,
+    "yp": 24.3,
+    "characterIds": [
+      "sorfon",
+      "ayante",
+      "mortis",
+      "ereldra"
+    ],
+    "npcIds": [
+      "elias",
+      "fungrim"
+    ],
+    "questIds": [
+      "the-fourteen"
+    ],
+    "relatedEventIds": [
+      "s14_04"
+    ]
   }
 ]

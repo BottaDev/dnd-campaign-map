@@ -407,10 +407,10 @@ Older records keep working: events with only `date`/`igLabel`/`xp`/`yp`, session
 
 ## Current data status
 
-Nothing in the chronicle is filled in automatically, and nothing is invented to complete optional fields. As of 2026-10-20 (`node tools/validate-data.js` prints the current state):
+Nothing in the chronicle is filled in automatically, and nothing is invented to complete optional fields. As of 2026-11-03 (`node tools/validate-data.js` prints the current state):
 
-- 8 sessions (1, 2, 8, 10–14), 52 events (all with a map position), 19 quests, 4 party members, 44 NPCs/deities/creatures/factions, 33 places, lore for 25 entities; every event, session, quest and lore summary has its Spanish translation (people and places only need one when their name has translatable words).
+- 9 sessions (1, 2, 8, 10–15), 63 events (all with a map position), 19 quests, 4 party members, 45 NPCs/deities/creatures/factions, 33 places, lore for 25 entities; every event, session, quest and lore summary has its Spanish translation (people and places only need one when their name has translatable words).
 - **Sessions 3–7 and 9 have not been chronicled** (no log, no events): the Sessions list shows them as gaps. They should be written from the table's notes, not reconstructed.
-- **No event has `description`, `consequences` or `unresolved` yet** (0 of 52), and **no session has an editorial `recap`** (0 of 8), so *Previously on…* lists every recorded event of the latest session.
+- **No event has `description`, `consequences` or `unresolved` yet** (0 of 63), and **no session has an editorial `recap`** (0 of 9), so *Previously on…* lists every recorded event of the latest session.
 - **No place has its own map position yet**; they are added in the map editor when known, never inferred.
 - **Eight places of the Atlas have no `parentId`** (Ilión, Damali, Kraghammer, the Ozmit Sea, Whitestone, Vasselheim, the high peak of the Calamity, the mountain above Vasselheim — the table only says it overlooks the city), so they sit at the top level of the Places index beside Tal'Dorei. Some have hints outside the campaign's links — Vasselheim's lore names the continent Issylra (not a recorded place), Whitestone's the Parchwood Timberlands, and the session 1 log calls Ilión "the far continent" while `locations.json` records it as a `region` — but nothing is nested or re-kinded from hints: add `parentId` / `kind` when the table confirms it.

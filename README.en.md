@@ -165,7 +165,7 @@ More in [docs/architecture.md](docs/architecture.md).
 
 ## Project status
 
-**In use and maintained alongside the campaign.** As of October 2026 it records 8 sessions (1, 2, 8 and 10 to 14), 52 events, 19 quests, 48 characters and 33 places; events, sessions, quests and lore summaries are translated into Spanish.
+**In use and maintained alongside the campaign.** As of November 2026 it records 9 sessions (1, 2, 8 and 10 to 15), 63 events, 19 quests, 49 characters and 33 places; events, sessions, quests and lore summaries are translated into Spanish.
 
 **Still to be written** — nothing is filled in by inference: sessions 3 to 7 and 9; the longer account of important events; editorial “Previously on…” summaries; places' own map positions. `node tools/validate-data.js` reports the current state.
 
