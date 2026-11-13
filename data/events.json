@@ -1500,7 +1500,7 @@
     "igLabel": "Day 40 · The clearing on the mountain",
     "type": "encounter",
     "title": "A Friend in Black",
-    "summary": "Up the path walks a tall, thin woman in a long black dress with diamonds: silver hair, moon-pale skin, black lips, yellow-green eyes and a trail of ash like Ereldra's own, whose eye flares at the sight. Eskliga, one of the warlocks hunting her, raises a book of many-coloured pages and her charm takes hold: a voice in Ereldra's head says they are family, and asks why she does not call the axe. Fungrim, when she asks, calls the woman an enemy; Ereldra stretches out her hand all the same.",
+    "summary": "Up the path walks a tall, thin woman in a long black dress with diamonds: silver hair, moon-pale skin, black lips, yellow-green eyes and a trail of ash like Ereldra's own, whose eye flares at the sight. Eskeliga, one of the warlocks hunting her, raises a book of many-coloured pages and her charm takes hold: a voice in Ereldra's head says they are family, and asks why she does not call the axe. Fungrim, when she asks, calls the woman an enemy; Ereldra stretches out her hand all the same.",
     "locationId": "mountain-clearing",
     "xp": 28,
     "yp": 24.3,
@@ -1525,7 +1525,7 @@
     "igLabel": "Day 40 · The clearing on the mountain",
     "type": "combat",
     "title": "The Barûk-Kazad Unleashed",
-    "summary": "Ereldra rises with the Barûk-Kazad in her hand — white as marble, worked in gold, silver and bronze. Someone in the party sees through the charm and shouts that she is enchanted; she answers she has never been saner. She catches Hungar (?) on the jaw and the world goes white: a column of light stands from the earth to the sky with the orc inside it, searing him, and it stays. Eskliga's voice in her head says it was brilliant.",
+    "summary": "Ereldra rises with the Barûk-Kazad in her hand — white as marble, worked in gold, silver and bronze. Someone in the party sees through the charm and shouts that she is enchanted; she answers she has never been saner. She catches Hungar (?) on the jaw and the world goes white: a column of light stands from the earth to the sky with the orc inside it, searing him, and it stays. Eskeliga's voice in her head says it was brilliant.",
     "locationId": "mountain-clearing",
     "xp": 28,
     "yp": 24.3,
@@ -1556,7 +1556,7 @@
     "igLabel": "Day 40 · The clearing on the mountain",
     "type": "combat",
     "title": "The Mirror Shield",
-    "summary": "Ayante has an idea: he tilts his shield into the beam and bounces it, level, straight at Elías, for 29 radiant damage. Fungrim, sent after Elías, shoves him out of the light and falls into it himself; whether that was betrayal, the party cannot tell. Mortis drops the chains of Hold Person from above: they pin Elías, but Eskliga opens her book and they burn away before they touch her.",
+    "summary": "Ayante has an idea: he tilts his shield into the beam and bounces it, level, straight at Elías, for 29 radiant damage. Fungrim, sent after Elías, shoves him out of the light and falls into it himself; whether that was betrayal, the party cannot tell. Mortis drops the chains of Hold Person from above: they pin Elías, but Eskeliga opens her book and they burn away before they touch her.",
     "locationId": "mountain-clearing",
     "xp": 28,
     "yp": 24.3,
@@ -1583,7 +1583,7 @@
     "igLabel": "Day 40 · The clearing on the mountain",
     "type": "combat",
     "title": "Give Me the Axe",
-    "summary": "Sorfon's greatsword finds Eskliga twice, once with a perfect blow; her concentration breaks, and Ereldra comes to herself holding the axe. 'Give me the axe!' screams the voice in her head, and she refuses. Hurt, Eskliga lets her book flap open, draws an azure glow out of Locus and, two fingers levelled at Mortis, snuffs out his spell and drains him through a red curtain of lightning, leaving him at 3 hit points.",
+    "summary": "Sorfon's greatsword finds Eskeliga twice, once with a perfect blow; her concentration breaks, and Ereldra comes to herself holding the axe. 'Give me the axe!' screams the voice in her head, and she refuses. Hurt, Eskeliga lets her book flap open, draws an azure glow out of Locus and, two fingers levelled at Mortis, snuffs out his spell and drains him through a red curtain of lightning, leaving him at 3 hit points.",
     "locationId": "mountain-clearing",
     "xp": 28,
     "yp": 24.3,
@@ -1610,7 +1610,7 @@
     "igLabel": "Day 40 · The clearing on the mountain",
     "type": "combat",
     "title": "Ash and a Bell",
-    "summary": "Ereldra's next blow is perfect too: the light returns, and when it fades only the feet of Hungar (?) are left, then ash drifting along the path. Locus's silver hands strike Eskliga; Sorfon shouts not to kill her. Mortis hears him, and his Toll the Dead rings her senseless rather than dead. She folds to the ground like a fainting lady, and Fungrim trots over with chains.",
+    "summary": "Ereldra's next blow is perfect too: the light returns, and when it fades only the feet of Hungar (?) are left, then ash drifting along the path. Locus's silver hands strike Eskeliga; Sorfon shouts not to kill her. Mortis hears him, and his Toll the Dead rings her senseless rather than dead. She folds to the ground like a fainting lady, and Fungrim trots over with chains.",
     "locationId": "mountain-clearing",
     "xp": 28,
     "yp": 24.3,
@@ -1749,6 +1749,498 @@
     ],
     "relatedEventIds": [
       "s14_04"
+    ]
+  },
+  {
+    "id": "s16_01",
+    "date": "2026-11-11",
+    "session": 16,
+    "campaignDay": 40,
+    "igDate": "40 Horisal 867",
+    "igLabel": "Day 40 · The clearing on the mountain",
+    "type": "discovery",
+    "title": "Eskeliga's Pact Tome",
+    "summary": "Levelled up, the party tends its wounds — Sorfon spends the last of his Lay on Hands — and turns to the prisoners. Eskeliga will not wake, and her dress hides only a book: a hard cover swirling with vivid blues and reds, black pages whose white script glows only in Ereldra's two hands. It is a Pact of the Tome; while Ereldra holds it, Mortis reads Polymorph in it and keeps hold of the spell, still beyond him. His Identify finds the tome lent to Eskeliga from Ashardalon's (?) hoard: if she dies it goes home, and when she wakes she can call it back. Into the bag of holding it goes.",
+    "locationId": "mountain-clearing",
+    "xp": 28,
+    "yp": 24.3,
+    "characterIds": [
+      "sorfon",
+      "ayante",
+      "mortis",
+      "ereldra"
+    ],
+    "npcIds": [
+      "eskliga",
+      "elias",
+      "ashardalon"
+    ],
+    "questIds": [
+      "the-fourteen",
+      "ashardalon"
+    ],
+    "relatedEventIds": [
+      "s15_03"
+    ]
+  },
+  {
+    "id": "s16_02",
+    "date": "2026-11-11",
+    "session": 16,
+    "campaignDay": 40,
+    "igDate": "40 Horisal 867",
+    "igLabel": "Day 40 · The clearing on the mountain",
+    "type": "revelation",
+    "title": "The Hole Where a Heart Should Be",
+    "summary": "Ereldra has a heart to find for Ashardalon. 'Good luck finding mine,' says Fungrim, and pulls down his collar: there is a deep hole where his heart should be. He has done well enough without it for some 25 years, a horned dwarf with black sclera. As a boy, Elías stole with him until they were run out of town after town in Marquet; once Fungrim followed him to a catacomb in a desert, and remembers nothing after it but that his heart was gone. He would hand it over himself, not knowing what that would do to him, and will not have the party come with him: it would put them at risk.",
+    "locationId": "mountain-clearing",
+    "xp": 28,
+    "yp": 24.3,
+    "characterIds": [
+      "sorfon",
+      "ayante",
+      "mortis",
+      "ereldra"
+    ],
+    "npcIds": [
+      "fungrim",
+      "elias",
+      "ashardalon"
+    ],
+    "questIds": [
+      "ashardalon",
+      "the-fourteen"
+    ],
+    "relatedEventIds": [
+      "s15_10"
+    ]
+  },
+  {
+    "id": "s16_03",
+    "date": "2026-11-11",
+    "session": 16,
+    "campaignDay": 40,
+    "igDate": "40 Horisal 867",
+    "igLabel": "Day 40 · The mountain above Vasselheim",
+    "type": "encounter",
+    "title": "The Horse That Would Not Be Taken",
+    "summary": "Heading down to the Temple of Sarenrae with the prisoners, the party is overtaken by Agro, Elías's jet-black horse, who sniffs at his senseless master — and at Ereldra, wearing his master's hat. Asked to carry Elías, he lashes out with both hind legs and sends her sprawling onto the sleeping man. Sorfon tosses Eskeliga to a companion, who goes down under both prisoners, and tries to calm the horse; Agro rears and strikes at him, then backs away wild-eyed when Locus comes near, and bolts. Locus apologises; Ereldra drinks a healing potion.",
+    "locationId": "vasselheim-mountain",
+    "xp": 28.4,
+    "yp": 24.7,
+    "characterIds": [
+      "sorfon",
+      "ayante",
+      "mortis",
+      "ereldra"
+    ],
+    "npcIds": [
+      "agro",
+      "elias",
+      "eskliga",
+      "locus"
+    ],
+    "questIds": [
+      "the-fourteen"
+    ],
+    "relatedEventIds": [
+      "s14_06"
+    ]
+  },
+  {
+    "id": "s16_04",
+    "date": "2026-11-11",
+    "session": 16,
+    "campaignDay": 40,
+    "igDate": "40 Horisal 867",
+    "igLabel": "Day 40 · Temple of Sarenrae",
+    "type": "encounter",
+    "title": "The Choir's Dressing Room",
+    "summary": "At the temple the prisoners are laid in the middle of the hall; Percy and Pike come out to meet the party, and Cassandra is asleep, and well. Ayante, still in his smallclothes, goes looking for the things he left with a priestess whose hair caught fire, and walks in on the choir's dressing room: five identical women and two others turn to look at him. Three seconds of silence; he turns red behind his shield. They burst out laughing, one hands him his things and pushes him out — 'don't come in' — and goes up in flames, still laughing.",
+    "locationId": "temple-of-sarenrae",
+    "xp": 28.8,
+    "yp": 25.1,
+    "characterIds": [
+      "sorfon",
+      "ayante",
+      "mortis",
+      "ereldra"
+    ],
+    "npcIds": [
+      "percy",
+      "pike",
+      "cassandra",
+      "elias",
+      "eskliga",
+      "sarenraes-faithful"
+    ],
+    "questIds": [
+      "cassandra",
+      "the-fourteen"
+    ],
+    "relatedEventIds": [
+      "s14_01"
+    ]
+  },
+  {
+    "id": "s16_05",
+    "date": "2026-11-11",
+    "session": 16,
+    "campaignDay": 40,
+    "igDate": "40 Horisal 867",
+    "igLabel": "Day 40 · Temple of Sarenrae",
+    "type": "conversation",
+    "title": "Two Names in a Notebook",
+    "summary": "Mortis checks two names he had noted down. The man who knows of the Calamity, the one Pike started to name, is Zerxus. Ripley, Percy's old 'associate', was never his partner by choice: she tormented the young de Rolos, killed every sibling but Cassandra one by one, tortured the survivors and turned Percy's hair white — and she is dead. Mortis also remembers why he must reach Whitestone: the Raven Queen asked him to see Cassandra home, and there Percy may have some of Ripley's writings in his laboratory.",
+    "locationId": "temple-of-sarenrae",
+    "xp": 28.8,
+    "yp": 25.1,
+    "characterIds": [
+      "mortis"
+    ],
+    "npcIds": [
+      "zerxus",
+      "ripley",
+      "percy",
+      "cassandra",
+      "pike",
+      "raven-queen"
+    ],
+    "questIds": [
+      "raven-queen",
+      "cassandra"
+    ],
+    "relatedEventIds": [
+      "s13_09"
+    ]
+  },
+  {
+    "id": "s16_06",
+    "date": "2026-11-11",
+    "session": 16,
+    "campaignDay": 40,
+    "igDate": "40 Horisal 867",
+    "igLabel": "Day 40 · Temple of Sarenrae",
+    "type": "vision",
+    "title": "The Ancestral Memories",
+    "summary": "Sorfon still needs the ancient temple, he says: his mother asked him to seek Sarenrae's ancient teachings. Pike laughs — the ancestral memories are right here — and asks how he prays. She has him kneel with his hands clasped, takes out a talisman like his own but redder, and both sink into an astral trance. There a small, shining Pike leads him on and asks about his faith: the light, he says, is a primary state of magic, a tool to protect himself, his loved ones and the weakest — not blind faith. 'I knew I chose well': her armour falls away into a horizon in flames. Sarenrae chose him for his good heart, not his faith; he is her paladin, only the second there has ever been.",
+    "locationId": "temple-of-sarenrae",
+    "xp": 28.8,
+    "yp": 25.1,
+    "characterIds": [
+      "sorfon"
+    ],
+    "npcIds": [
+      "pike",
+      "sarenrae",
+      "sorfons-mother"
+    ],
+    "questIds": [
+      "temple-sarenrae"
+    ],
+    "relatedEventIds": [
+      "s2_03"
+    ]
+  },
+  {
+    "id": "s16_07",
+    "date": "2026-11-11",
+    "session": 16,
+    "campaignDay": 40,
+    "igDate": "40 Horisal 867",
+    "igLabel": "Day 40 · Temple of Sarenrae",
+    "type": "revelation",
+    "title": "A Father Who Was Not Coming",
+    "summary": "Sarenrae goes on. She announced her paladin in his mother's womb; the temple misread the message, and his mother fled with him. Dargan, the miner who took her in and raised Sorfon, is his father only by adoption — 'a good man in exchange for a good man' — and no father by blood exists: Sorfon was a miracle. Pelor blessed him because she gave him a father who was not coming. Furious, Sorfon tears free in a white flash, wakes gasping an hour later, rips off his talisman, throws it down and storms out to be alone. Ayante picks it up.",
+    "locationId": "temple-of-sarenrae",
+    "xp": 28.8,
+    "yp": 25.1,
+    "characterIds": [
+      "sorfon",
+      "ayante"
+    ],
+    "npcIds": [
+      "sarenrae",
+      "dargan",
+      "sorfons-mother",
+      "pelor"
+    ],
+    "questIds": [
+      "temple-sarenrae"
+    ],
+    "relatedEventIds": [
+      "s12_02"
+    ]
+  },
+  {
+    "id": "s16_08",
+    "date": "2026-11-11",
+    "session": 16,
+    "campaignDay": 40,
+    "igDate": "40 Horisal 867",
+    "igLabel": "Day 40 · Temple of Sarenrae",
+    "type": "conversation",
+    "title": "Two Convictions",
+    "summary": "Pike was never with Sorfon in there, she tells Ayante: she only sent him. What does he do at a dead end? 'Break the wall.' Perhaps Sorfon found what he was looking for, she says, and still needs Pelor a little more — the first person she has seen with two convictions. She gives Ayante a second talisman, browner and more golden, and tells of a man she knew who is a paladin no longer: Zerxus, betrayed, his son dead of old age, unanswered when he called — so he turned elsewhere. Ereldra has heard from colleagues that he rules Dis, the plane Ashardalon besieges; Pike calls him a very bad man who can do very good things.",
+    "locationId": "temple-of-sarenrae",
+    "xp": 28.8,
+    "yp": 25.1,
+    "characterIds": [
+      "ayante",
+      "ereldra"
+    ],
+    "npcIds": [
+      "pike",
+      "zerxus",
+      "ashardalon"
+    ],
+    "questIds": [
+      "temple-sarenrae",
+      "ashardalon"
+    ],
+    "relatedEventIds": [
+      "s13_07"
+    ]
+  },
+  {
+    "id": "s16_09",
+    "date": "2026-11-11",
+    "session": 16,
+    "campaignDay": 40,
+    "igDate": "40 Horisal 867",
+    "igLabel": "Day 40 · Temple of Sarenrae",
+    "type": "vision",
+    "title": "The Matron at the Bedside",
+    "summary": "Mortis watches over the sleeping Cassandra and finds his matron already there, watching her. Things are coming in Whitestone, the Raven Queen says; Cassandra will be useful there, and Percy holds something about Ripley — a soul wandering the Shadowfell, dangerous to the mind rather than the body. Never believe a word, never take anything for granted: any threat he makes is the opening she waits for. His leverage is that he knows the way out, and a soul must be revived there to leave. 'Mention none of this to Percy.' Of Zerxus, whom Pike suggested for Ravenloft, she knows only that he lived through the Calamity.",
+    "locationId": "temple-of-sarenrae",
+    "xp": 28.8,
+    "yp": 25.1,
+    "characterIds": [
+      "mortis"
+    ],
+    "npcIds": [
+      "raven-queen",
+      "cassandra",
+      "ripley",
+      "percy",
+      "zerxus"
+    ],
+    "questIds": [
+      "raven-queen",
+      "cassandra",
+      "strahd"
+    ],
+    "relatedEventIds": [
+      "s13_06"
+    ]
+  },
+  {
+    "id": "s16_10",
+    "date": "2026-11-11",
+    "session": 16,
+    "campaignDay": 40,
+    "igDate": "40 Horisal 867",
+    "igLabel": "Day 40 · Temple of Sarenrae",
+    "type": "revelation",
+    "title": "Page 666",
+    "summary": "Alone with the sleeping Cassandra, Mortis opens Baba Yaga's book at page 666. He understands almost all of it, and at once wants to close the book and forget: the page is primordial Eldritch, a door through which something could invade this world — understood completely, it might have taken him. The backlash costs him 18 psychic damage, and his sight turns into a kaleidoscope of colours that saturate to white and back; only sound stays true. He follows a thin moan as five fingers brush his heel.",
+    "locationId": "temple-of-sarenrae",
+    "xp": 28.8,
+    "yp": 25.1,
+    "characterIds": [
+      "mortis"
+    ],
+    "npcIds": [
+      "baba-yaga",
+      "ashardalon"
+    ],
+    "questIds": [
+      "voice-beneath-temple",
+      "ashardalon"
+    ],
+    "relatedEventIds": [
+      "s15_10",
+      "s10_03"
+    ]
+  },
+  {
+    "id": "s16_11",
+    "date": "2026-11-11",
+    "session": 16,
+    "campaignDay": 40,
+    "igDate": "40 Horisal 867",
+    "igLabel": "Day 40 · Temple of Sarenrae",
+    "type": "encounter",
+    "title": "The Corridor with No End",
+    "summary": "Ereldra, looking for Mortis, finds him in a small gallery at the back of the temple, rigid before a hatch in the floor, chained shut under a heavy medallion. He cannot see her, and hears two voices saying the same thing. 'Ereldra, call Pike.' She runs — and the gallery stretches into a corridor with no end, whose ends swap when she turns. Three minutes, then fifteen: no Mortis, no Pike, and her shouts carry nowhere. She stays lost there for as long as Mortis is in the Shadowfell.",
+    "locationId": "temple-of-sarenrae",
+    "xp": 28.8,
+    "yp": 25.1,
+    "characterIds": [
+      "ereldra",
+      "mortis"
+    ],
+    "npcIds": [
+      "pike",
+      "torog"
+    ],
+    "questIds": [
+      "voice-beneath-temple"
+    ]
+  },
+  {
+    "id": "s16_12",
+    "date": "2026-11-11",
+    "session": 16,
+    "campaignDay": 40,
+    "igDate": "40 Horisal 867",
+    "igLabel": "Day 40 · Temple of Sarenrae",
+    "type": "revelation",
+    "title": "A Thousand Lances of Sunlight",
+    "summary": "With Ereldra gone, the voice speaks to Mortis alone. It calls him Morgas, and knows what he seeks: a reason to stop existing. Everyone should be freed, it says; trust is a great prison. Its own is a thousand lances of sunlight — the last Betrayer God, pinned by Pelor at the end of the Calamity because no prison could hold it; Mortis recalls the story, not the name. Torog (?) has been dying as long as Mortis has, wants something in return, and says the one thing that changed since its age is a woman who killed the god of death and took the role.",
+    "locationId": "temple-of-sarenrae",
+    "xp": 28.8,
+    "yp": 25.1,
+    "characterIds": [
+      "mortis"
+    ],
+    "npcIds": [
+      "torog",
+      "pelor",
+      "raven-queen"
+    ],
+    "questIds": [
+      "voice-beneath-temple"
+    ],
+    "relatedEventIds": [
+      "s12_04"
+    ]
+  },
+  {
+    "id": "s16_13",
+    "date": "2026-11-11",
+    "session": 16,
+    "campaignDay": 40,
+    "igDate": "40 Horisal 867",
+    "igLabel": "Day 40 · Temple of Sarenrae",
+    "type": "decision",
+    "title": "Half a Vote of Trust",
+    "summary": "Ready to die into the Shadowfell if it goes wrong, Mortis gives the voice half a vote of trust and goes to the hatch. Behind its medallion a grey hand slips out, jams a finger into the lock and snaps it to turn it; the hands slide away like snakes and the hatch drops open under its own weight. More hands pour out and drag him in. He wrenches two hands free and rings Toll the Dead against his own head.",
+    "locationId": "temple-of-sarenrae",
+    "xp": 28.8,
+    "yp": 25.1,
+    "characterIds": [
+      "mortis"
+    ],
+    "npcIds": [
+      "torog"
+    ],
+    "questIds": [
+      "voice-beneath-temple"
+    ]
+  },
+  {
+    "id": "s16_14",
+    "date": "2026-11-11",
+    "session": 16,
+    "campaignDay": 40,
+    "igDate": "40 Horisal 867",
+    "igLabel": "Day 40 · The Shadowfell",
+    "type": "planar",
+    "title": "The Matron Tempted",
+    "summary": "In the Shadowfell, stone-still hands at his back, Mortis stands before the woman who loves him. The god of the thousand lances promised to free him, he tells her. He can, she answers — he never claims what he cannot do — but it is her he is tempting: he infected Mortis's mind to reach her, to have her obey him and face Pelor. Why risk another god, Mortis asks, when the answer may still be Caval? She is not the goddess of knowledge, and for now they help no one. 'Don't come back unless you must' — and she misses him. When he comes back, Ereldra is free of the corridor.",
+    "locationId": "shadowfell",
+    "xp": 28.8,
+    "yp": 25.1,
+    "characterIds": [
+      "mortis"
+    ],
+    "npcIds": [
+      "raven-queen",
+      "torog",
+      "pelor",
+      "caval"
+    ],
+    "questIds": [
+      "voice-beneath-temple",
+      "raven-queen"
+    ],
+    "relatedEventIds": [
+      "s12_03"
+    ]
+  },
+  {
+    "id": "s16_15",
+    "date": "2026-11-11",
+    "session": 16,
+    "campaignDay": 40,
+    "igDate": "40 Horisal 867",
+    "igLabel": "Day 40 · The mountain above Vasselheim, by night",
+    "type": "encounter",
+    "title": "A Guitar in the Treetops",
+    "summary": "Up on the mountain under the moon, Sorfon sits on a round stone, seething, and wants a drink. A guitar answers. In a treetop sits a wood elf in a white dress — dark skin with white tattoos, long dark curls, freckles — singing of moonlight and wings that cut the clouds. He bangs on the trunk, cannot shake it, flings a skipping stone beside her and asks her to play somewhere else; each time he walks off she is in another treetop. At last she climbs down, gives her name, Melissa, and pours him wine in walnut shells.",
+    "locationId": "vasselheim-mountain",
+    "xp": 28.4,
+    "yp": 24.7,
+    "characterIds": [
+      "sorfon"
+    ],
+    "npcIds": [
+      "melissa"
+    ]
+  },
+  {
+    "id": "s16_16",
+    "date": "2026-11-11",
+    "session": 16,
+    "campaignDay": 40,
+    "igDate": "40 Horisal 867",
+    "igLabel": "Day 40 · The mountain above Vasselheim, by night",
+    "type": "conversation",
+    "title": "Wine and Fathers",
+    "summary": "Sorfon cannot hold his drink, and drunk, everything he says has a grain of truth — 'they gave us alcohol, and children without fathers too'. Ayante finds them and checks his pulse; Melissa, a troubadour who believes in nothing, takes it all lightly. Sorfon throws up some of the wine and lets it out: Sarenrae says his father is not his father. Ayante answers with his own story — a river deity's love made a child, left at the door of a carpenter and a housewife who raised him; all Ilionites are born of the river. Parents are the words they give you, not the blood. Sorfon means to go back to his mother: he thinks she knows.",
+    "locationId": "vasselheim-mountain",
+    "xp": 28.4,
+    "yp": 24.7,
+    "characterIds": [
+      "sorfon",
+      "ayante"
+    ],
+    "npcIds": [
+      "melissa",
+      "sarenrae",
+      "dargan",
+      "sorfons-mother"
+    ],
+    "questIds": [
+      "temple-sarenrae"
+    ],
+    "relatedEventIds": [
+      "s16_07"
+    ]
+  },
+  {
+    "id": "s16_17",
+    "date": "2026-11-11",
+    "session": 16,
+    "campaignDay": 40,
+    "igDate": "40 Horisal 867",
+    "igLabel": "Day 40 · The mountain above Vasselheim, by night",
+    "type": "encounter",
+    "title": "A Lock of Hair for a Helmet",
+    "summary": "Sorfon's legs give out, so Melissa unrolls a small cloth into a carpet that floats a few millimetres off the ground, and they lay him on it. Walking down through the woods, Ayante tells her of his aristeia — to slay a mighty dragon alone, his companions as squires — and she starts a song about him. Before parting she cuts a lock of her hair: a wood elves' blink dog that smells it will lead him to her. He gives her his helmet (the Helm of the Wrathbringer?). She stops a moment to hold it; Ayante walks on as if she followed, and finds himself alone — Melissa, the carpet and the sleeping Sorfon are gone.",
+    "locationId": "vasselheim-mountain",
+    "xp": 28.4,
+    "yp": 24.7,
+    "characterIds": [
+      "ayante",
+      "sorfon"
+    ],
+    "npcIds": [
+      "melissa"
+    ],
+    "questIds": [
+      "aristeia"
     ]
   }
 ]

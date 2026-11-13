@@ -273,27 +273,27 @@
     },
     "s15_03": {
       "title": "Una amiga de negro",
-      "summary": "Por el sendero sube una mujer alta y delgada, de largo vestido negro con diamantes: pelo plateado, piel pálida como la luna, labios negros, ojos verde amarillento y un rastro de ceniza igual al de Ereldra, a quien se le enciende el ojo al verla. Eskliga, una de las brujas que la cazan, levanta un libro de páginas de muchos colores y su hechizo la alcanza: una voz en la cabeza de Ereldra le dice que son familia y le pregunta por qué no llama al hacha. Fungrim, cuando ella le pregunta, la llama enemiga; Ereldra extiende la mano de todos modos.",
+      "summary": "Por el sendero sube una mujer alta y delgada, de largo vestido negro con diamantes: pelo plateado, piel pálida como la luna, labios negros, ojos verde amarillento y un rastro de ceniza igual al de Ereldra, a quien se le enciende el ojo al verla. Eskeliga, una de las brujas que la cazan, levanta un libro de páginas de muchos colores y su hechizo la alcanza: una voz en la cabeza de Ereldra le dice que son familia y le pregunta por qué no llama al hacha. Fungrim, cuando ella le pregunta, la llama enemiga; Ereldra extiende la mano de todos modos.",
       "igLabel": "Día 40 · El claro de la montaña"
     },
     "s15_04": {
       "title": "El Barûk-Kazad desatado",
-      "summary": "Ereldra se levanta con el Barûk-Kazad en la mano: blanco como el mármol, trabajado en oro, plata y bronce. Alguien del grupo se da cuenta del hechizo y grita que está encantada; ella responde que nunca estuvo más cuerda. Le da a Hungar (?) en la mandíbula y todo se vuelve blanco: una columna de luz se alza de la tierra al cielo con el orco adentro, quemándolo, y ahí se queda. La voz de Eskliga en su cabeza le dice que estuvo brillante.",
+      "summary": "Ereldra se levanta con el Barûk-Kazad en la mano: blanco como el mármol, trabajado en oro, plata y bronce. Alguien del grupo se da cuenta del hechizo y grita que está encantada; ella responde que nunca estuvo más cuerda. Le da a Hungar (?) en la mandíbula y todo se vuelve blanco: una columna de luz se alza de la tierra al cielo con el orco adentro, quemándolo, y ahí se queda. La voz de Eskeliga en su cabeza le dice que estuvo brillante.",
       "igLabel": "Día 40 · El claro de la montaña"
     },
     "s15_05": {
       "title": "El escudo espejo",
-      "summary": "A Ayante se le ocurre una idea: inclina el escudo dentro del rayo y lo hace rebotar, en horizontal, directo a Elías: 29 de daño radiante. Fungrim, al que mandaron a buscar a Elías, lo saca de la luz de un empujón y cae él mismo adentro; si fue una traición, el grupo no sabe decirlo. Mortis hace caer las cadenas de Inmovilizar persona: atrapan a Elías, pero Eskliga abre su libro y se queman antes de tocarla.",
+      "summary": "A Ayante se le ocurre una idea: inclina el escudo dentro del rayo y lo hace rebotar, en horizontal, directo a Elías: 29 de daño radiante. Fungrim, al que mandaron a buscar a Elías, lo saca de la luz de un empujón y cae él mismo adentro; si fue una traición, el grupo no sabe decirlo. Mortis hace caer las cadenas de Inmovilizar persona: atrapan a Elías, pero Eskeliga abre su libro y se queman antes de tocarla.",
       "igLabel": "Día 40 · El claro de la montaña"
     },
     "s15_06": {
       "title": "Dame el hacha",
-      "summary": "El espadón de Sorfon alcanza a Eskliga dos veces, una con un golpe perfecto; ella pierde la concentración y Ereldra vuelve en sí con el hacha en la mano. '¡Dame el hacha!', grita la voz en su cabeza, y ella se niega. Herida, Eskliga deja que su libro se abra solo, le saca a Locus un resplandor celeste y, con dos dedos apuntando a Mortis, apaga su conjuro y lo drena con una cortina de relámpagos rojos, dejándolo con 3 puntos de golpe.",
+      "summary": "El espadón de Sorfon alcanza a Eskeliga dos veces, una con un golpe perfecto; ella pierde la concentración y Ereldra vuelve en sí con el hacha en la mano. '¡Dame el hacha!', grita la voz en su cabeza, y ella se niega. Herida, Eskeliga deja que su libro se abra solo, le saca a Locus un resplandor celeste y, con dos dedos apuntando a Mortis, apaga su conjuro y lo drena con una cortina de relámpagos rojos, dejándolo con 3 puntos de golpe.",
       "igLabel": "Día 40 · El claro de la montaña"
     },
     "s15_07": {
       "title": "Ceniza y una campana",
-      "summary": "El siguiente golpe de Ereldra también es perfecto: vuelve la luz y, cuando se apaga, de Hungar (?) solo quedan los pies, y después ceniza que flota por el sendero. Las manos plateadas de Locus golpean a Eskliga; Sorfon grita que no la maten. Mortis lo oye, y su Doblar a muerto la deja sin sentido en vez de muerta. Se desploma como una dama que se desmaya, y Fungrim llega al trote con cadenas.",
+      "summary": "El siguiente golpe de Ereldra también es perfecto: vuelve la luz y, cuando se apaga, de Hungar (?) solo quedan los pies, y después ceniza que flota por el sendero. Las manos plateadas de Locus golpean a Eskeliga; Sorfon grita que no la maten. Mortis lo oye, y su Doblar a muerto la deja sin sentido en vez de muerta. Se desploma como una dama que se desmaya, y Fungrim llega al trote con cadenas.",
       "igLabel": "Día 40 · El claro de la montaña"
     },
     "s15_08": {
@@ -315,6 +315,91 @@
       "title": "Ante la ley",
       "summary": "Pasaron diez minutos. Elías está atado con cuerdas, lleno de moretones; Ereldra le saca el sombrero bordó, le apoya el revólver en la cabeza y pregunta si alguien tiene problemas con matar. Sorfon sí: ya está derrotado, que vaya ante la ley, y hay un cartel de 'se busca' con 5.000 po por su captura en Emon. Mortis estudia el hacha en el reflejo de su hoja: su luz es el conjuro Amanecer. Ereldra tiene que ir directo a Whitestone, Sorfon todavía necesita el antiguo templo de Sarenrae, y quizá tengan que separarse. Eso queda para la próxima.",
       "igLabel": "Día 40 · El claro de la montaña"
+    },
+    "s16_01": {
+      "title": "El tomo de pacto de Eskeliga",
+      "summary": "Con un nivel más, el grupo atiende sus heridas —Sorfon gasta lo que le queda de Imposición de manos— y se ocupa de los prisioneros. Eskeliga no despierta, y su vestido solo esconde un libro: tapa dura con remolinos de azules y rojos vivos, páginas negras cuya letra blanca solo brilla en las dos manos de Ereldra. Es un Pacto del Tomo; mientras Ereldra lo sostiene, Mortis lee en él el conjuro Polimorfar y se lo guarda, aunque todavía no puede lanzarlo. Su Identificar revela que el tomo es un préstamo para Eskeliga del tesoro de Ashardalon (?): si ella muere, vuelve a su plano, y cuando despierte puede llamarlo de nuevo. Va a parar a la bolsa de contención.",
+      "igLabel": "Día 40 · El claro de la montaña"
+    },
+    "s16_02": {
+      "title": "El hueco donde debería estar un corazón",
+      "summary": "Ereldra tiene que conseguirle un corazón a Ashardalon. 'Suerte buscando el mío', le dice Fungrim, y se baja el cuello: tiene un hueco profundo donde debería estar el corazón. Hace unos 25 años que vive sin él y anda bien, un enano con cuernos y escleróticas negras. De chico, Elías robaba con él hasta que los echaban de una ciudad tras otra en Marquet; una vez Fungrim lo siguió hasta una catacumba en un desierto, y no recuerda nada después, salvo que ya no tenía corazón. Él mismo lo entregaría, sin saber qué le haría eso, y no quiere que el grupo lo acompañe: los pondría en riesgo.",
+      "igLabel": "Día 40 · El claro de la montaña"
+    },
+    "s16_03": {
+      "title": "El caballo que no se dejó llevar",
+      "summary": "Bajando al Templo de Sarenrae con los prisioneros, al grupo lo alcanza Agro, el caballo azabache de Elías, que olfatea a su amo inconsciente… y a Ereldra, que lleva puesto el sombrero de su amo. Cuando le piden que cargue a Elías, suelta una coz con las dos patas traseras y la manda de cara sobre el dormido. Sorfon le tira a Eskeliga a un compañero, que cae bajo los dos prisioneros, e intenta calmar al caballo; Agro se encabrita y le tira las pezuñas, después retrocede con los ojos desorbitados cuando se acerca Locus, y sale disparado. Locus pide perdón; Ereldra se toma una poción de curación.",
+      "igLabel": "Día 40 · La montaña sobre Vasselheim"
+    },
+    "s16_04": {
+      "title": "El vestuario del coro",
+      "summary": "En el templo dejan a los prisioneros en medio de la sala; Percy y Pike salen a recibir al grupo, y Cassandra duerme, y está bien. Ayante, todavía en paños menores, va a buscar las cosas que le dejó a una sacerdotisa a la que se le prendía fuego el pelo, y entra sin aviso al vestuario del coro: cinco mujeres idénticas y dos más se dan vuelta a mirarlo. Tres segundos de silencio; se pone colorado detrás del escudo. Estallan en carcajadas, una le alcanza sus cosas y lo empuja afuera —'no entres'— y se prende fuego, muerta de risa.",
+      "igLabel": "Día 40 · Templo de Sarenrae"
+    },
+    "s16_05": {
+      "title": "Dos nombres en las notas",
+      "summary": "Mortis repasa dos nombres que había anotado. El hombre que sabe de la Calamidad, el que Pike empezó a nombrar, es Zerxus. Ripley, la vieja 'socia' de Percy, nunca lo fue por voluntad de él: atormentó a los jóvenes de Rolo, mató uno por uno a todos los hermanos salvo a Cassandra, torturó a los que quedaron y le blanqueó el pelo a Percy; y está muerta. Mortis también recuerda por qué tiene que llegar a Whitestone: la Reina Cuervo le pidió que llevara a Cassandra a casa, y allá Percy quizá tenga escritos de Ripley en su laboratorio.",
+      "igLabel": "Día 40 · Templo de Sarenrae"
+    },
+    "s16_06": {
+      "title": "Las memorias ancestrales",
+      "summary": "Sorfon dice que todavía necesita el templo antiguo: su madre le pidió que buscara las antiguas enseñanzas de Sarenrae. Pike se ríe —las memorias ancestrales están acá mismo— y le pregunta cómo reza. Lo hace arrodillarse con las manos apretadas, saca un talismán como el suyo pero más rojo, y los dos se hunden en un trance astral. Allí una Pike pequeña y luminosa lo guía y le pregunta por su fe: la luz, dice él, es un estado primario de la magia, una herramienta para protegerse, proteger a los suyos y a los más débiles; no una fe ciega. 'Sabía que había elegido bien': su armadura cae y se vuelve un horizonte en llamas. Sarenrae lo eligió por su buen corazón, no por su fe; es su paladín, apenas el segundo que existió.",
+      "igLabel": "Día 40 · Templo de Sarenrae"
+    },
+    "s16_07": {
+      "title": "Un padre que no iba a llegar",
+      "summary": "Sarenrae sigue. Anunció a su paladín en el vientre de su madre; el templo no entendió el mensaje, y su madre huyó con él. Dargan, el minero que la acogió y crió a Sorfon, es su padre solo por adopción —'un hombre bueno a cambio de un hombre bueno'— y no existe un padre de sangre: Sorfon fue un milagro. Pelor lo bendijo porque ella le dio un padre que no iba a llegar. Furioso, Sorfon se suelta en un destello blanco, despierta agitado una hora después, se arranca el talismán, lo tira al piso y se va a estar solo. Ayante lo levanta.",
+      "igLabel": "Día 40 · Templo de Sarenrae"
+    },
+    "s16_08": {
+      "title": "Dos convicciones",
+      "summary": "Pike nunca estuvo con Sorfon allá adentro, le dice a Ayante: solo lo mandó. ¿Qué hace él en un callejón sin salida? 'Rompo la pared.' Quizá Sorfon encontró lo que buscaba, dice ella, y todavía necesita un poco más a Pelor: es la primera persona que ve con dos convicciones. Le da a Ayante un segundo talismán, más castaño y más dorado, y le habla de un hombre que conoció y que ya no es paladín: Zerxus, traicionado, con su hijo muerto de viejo, sin respuesta cuando llamó; por eso se volcó a otro lado. Ereldra oyó de colegas que gobierna Dis, el plano que asedia Ashardalon; Pike lo llama un hombre muy malo que puede hacer cosas muy buenas.",
+      "igLabel": "Día 40 · Templo de Sarenrae"
+    },
+    "s16_09": {
+      "title": "La patrona junto a la cama",
+      "summary": "Mortis vela el sueño de Cassandra y encuentra a su patrona ya allí, mirándola. Se vienen cosas en Whitestone, dice la Reina Cuervo; Cassandra va a ser útil allá, y Percy tiene algo sobre Ripley: un alma que vaga por el Páramo Sombrío, peligrosa para la mente más que para el cuerpo. Nunca creerle una palabra, nunca dar nada por sentado: cualquier amenaza es la oportunidad que ella espera. Su ventaja es que conoce la salida, y un alma tiene que revivir allí para irse. 'No le menciones nada de esto a Percy.' De Zerxus, a quien Pike sugirió por lo de Ravenloft, solo sabe que vivió la Calamidad.",
+      "igLabel": "Día 40 · Templo de Sarenrae"
+    },
+    "s16_10": {
+      "title": "La página 666",
+      "summary": "A solas con Cassandra dormida, Mortis abre el libro de Baba Yaga en la página 666. Entiende casi todo, y enseguida quiere cerrar el libro y olvidar: la página es eldritch primordial, una puerta por la que algo podría invadir este mundo; de haberla entendido entera, quizá ya no estaría acá. La reacción le cuesta 18 de daño psíquico, y su vista se vuelve un caleidoscopio de colores que se saturan hasta el blanco y vuelven; solo el sonido sigue fiel. Sigue un gemido finísimo mientras cinco dedos le rozan el talón.",
+      "igLabel": "Día 40 · Templo de Sarenrae"
+    },
+    "s16_11": {
+      "title": "El pasillo sin fin",
+      "summary": "Ereldra, que buscaba a Mortis, lo encuentra en una pequeña galería al fondo del templo, rígido frente a una escotilla en el piso, cerrada con cadenas bajo un medallón pesado. Él no la ve, y oye dos voces que dicen lo mismo. 'Ereldra, llamá a Pike.' Ella corre, y la galería se estira en un pasillo sin fin cuyos extremos se intercambian cuando se da vuelta. Tres minutos, después quince: ni Mortis ni Pike, y sus gritos no llegan a ningún lado. Sigue perdida allí mientras Mortis esté en el Páramo Sombrío.",
+      "igLabel": "Día 40 · Templo de Sarenrae"
+    },
+    "s16_12": {
+      "title": "Mil lanzas de luz solar",
+      "summary": "Ida Ereldra, la voz le habla a Mortis a solas. Lo llama Morgas y sabe lo que busca: una razón para dejar de existir. Todos deberían ser liberados, dice; la confianza es una gran prisión. La suya son mil lanzas de luz solar: el último Dios Traidor, al que Pelor clavó al final de la Calamidad porque ninguna prisión podía retenerlo; Mortis recuerda la historia, no el nombre. Torog (?) lleva muriendo tanto como Mortis, quiere algo a cambio, y dice que lo único que cambió desde su época es una mujer que mató al dios de la muerte y ocupó su lugar.",
+      "igLabel": "Día 40 · Templo de Sarenrae"
+    },
+    "s16_13": {
+      "title": "Medio voto de confianza",
+      "summary": "Listo para morir hacia el Páramo Sombrío si sale mal, Mortis le da a la voz medio voto de confianza y va hacia la escotilla. Detrás del medallón asoma una mano gris, mete un dedo en la cerradura y se lo quiebra para girarla; las manos se escurren como serpientes y la escotilla cae abierta por su propio peso. Salen más manos y lo arrastran adentro. Libera las dos manos a tirones y se hace sonar Doblar a muerto contra su propia cabeza.",
+      "igLabel": "Día 40 · Templo de Sarenrae"
+    },
+    "s16_14": {
+      "title": "La patrona tentada",
+      "summary": "En el Páramo Sombrío, con manos inmóviles como piedra a su espalda, Mortis está frente a la mujer que lo ama. El dios de las mil lanzas prometió liberarlo, le cuenta. Puede, responde ella —nunca dice lo que no puede hacer—, pero a quien tienta es a ella: infectó la mente de Mortis para llegar hasta ella, para que le obedezca y se enfrente a Pelor. ¿Para qué arriesgarse con otro dios, pregunta Mortis, si la respuesta quizá siga siendo Caval? Ella no es la diosa del conocimiento, y por ahora no ayudan a nadie. 'No vuelvas salvo que sea necesario', y lo extraña. Cuando él vuelve, Ereldra ya está libre del pasillo.",
+      "igLabel": "Día 40 · El Páramo Sombrío"
+    },
+    "s16_15": {
+      "title": "Una guitarra en las copas",
+      "summary": "Arriba en la montaña, bajo la luna, Sorfon se sienta en una piedra redonda, furioso, con ganas de tomar algo. Le contesta una guitarra. En la copa de un árbol hay una elfa del bosque de vestido blanco —piel morena con tatuajes blancos, rulos oscuros y largos, pecas— que canta sobre la luz de la luna y unas alas que cortan las nubes. Él golpea el tronco, no logra sacudirlo, le revolea al lado una piedra de hacer sapitos y le pide que toque en otro lado; cada vez que se aleja, ella está en otra copa. Al final baja, dice su nombre, Melissa, y le sirve vino en cáscaras de nuez.",
+      "igLabel": "Día 40 · La montaña sobre Vasselheim, de noche"
+    },
+    "s16_16": {
+      "title": "Vino y padres",
+      "summary": "Sorfon no aguanta el alcohol, y borracho, todo lo que dice tiene algo de verdad: 'nos dieron alcohol, y también hijos sin padres'. Ayante los encuentra y le toma el pulso; Melissa, una trovadora que no cree en nada, se lo toma todo con calma. Sorfon vomita parte del vino y lo suelta: Sarenrae dice que su padre no es su padre. Ayante le responde con su propia historia: el amor de una deidad que tomaba forma de río hizo un niño, dejado en la puerta de un carpintero y un ama de casa que lo criaron; todos los ilionitas nacen del río. Los padres son las palabras que te dejan, no la sangre. Sorfon piensa volver con su madre: cree que ella sabe.",
+      "igLabel": "Día 40 · La montaña sobre Vasselheim, de noche"
+    },
+    "s16_17": {
+      "title": "Un mechón de pelo por un yelmo",
+      "summary": "A Sorfon se le aflojan las piernas, así que Melissa desenrolla un paño pequeño que se vuelve una alfombra flotando a unos milímetros del suelo, y lo acuestan encima. Bajando por el bosque, Ayante le cuenta su aristeia —matar él solo a un dragón poderoso, con sus compañeros como escuderos— y ella empieza una canción sobre él. Antes de despedirse se corta un mechón de pelo: un perro intermitente de los elfos del bosque que lo huela lo va a llevar hasta ella. Él le da su yelmo (¿el Yelmo del Portador de la Ira?). Ella se detiene un momento a sostenerlo; Ayante sigue caminando como si ella lo siguiera, y se encuentra solo: Melissa, la alfombra y Sorfon dormido ya no están.",
+      "igLabel": "Día 40 · La montaña sobre Vasselheim, de noche"
     }
   },
   "sessions": {
@@ -1389,7 +1474,7 @@
     "15": {
       "title": "Amanecer en el claro",
       "startedHere": "El claro en la montaña sobre Vasselheim, bajo la llovizna: Elías de pie frente al grupo con un revólver dorado, Ayante y Sorfon ya malheridos, Locus y Fungrim (?) todavía subiendo.",
-      "endedHere": "El mismo claro, minutos después: Hungar (?) reducido a cenizas, Eskliga inconsciente en las cadenas de Fungrim, Elías atado con el nuevo revólver de Ereldra en la cabeza, y el grupo discutiendo su destino y el camino a Whitestone.",
+      "endedHere": "El mismo claro, minutos después: Hungar (?) reducido a cenizas, Eskeliga inconsciente en las cadenas de Fungrim, Elías atado con el nuevo revólver de Ereldra en la cabeza, y el grupo discutiendo su destino y el camino a Whitestone.",
       "ig": {
         "start": "40 Horisal 867 — el claro en la montaña sobre Vasselheim",
         "end": "40 Horisal 867 — el claro, unos diez minutos después de la pelea",
@@ -1399,14 +1484,14 @@
         "El arma de pacto de Ereldra ahora es el revólver dorado de Elías. El Barûk-Kazad está en su mano pero fuera del pacto: puede dejarlo en Kraghammer, o volver a pactarlo más adelante.",
         "Las exigencias de Ashardalon corren: una muestra de la piedra blanca y la página 666 del libro de Baba Yaga en 24 horas, las indicaciones de Pike para entrar al castillo del señor de Dis, y un corazón: él pidió el de Fungrim (?), ella ofreció el de Elías, y no quedó claro cuál vale.",
         "Mientras Ereldra lleve el hacha, cabe esperar que Haftifaflmorhen venga a buscarla; Ashardalon prometió hablar con Cromo (?), un dragón que lo odia.",
-        "Elías está golpeado, desarmado y atado con cuerdas; Eskliga yace inconsciente en las cadenas de Fungrim.",
+        "Elías está golpeado, desarmado y atado con cuerdas; Eskeliga yace inconsciente en las cadenas de Fungrim.",
         "Mortis, Sorfon y Ayante están malheridos, sin descanso largo desde la noche anterior. El grupo sube de nivel antes de la próxima sesión.",
         "Quizá el grupo tenga que separarse: Ereldra debe ir directo a Whitestone, Sorfon todavía necesita el antiguo templo de Sarenrae, y Cassandra y Percy esperan en el Templo de Sarenrae."
       ],
       "activePlots": [
         {
           "name": "Trama A — Los catorce",
-          "qt": "Elías y Eskliga cayeron en el claro: Elías está golpeado y atado, sin su pistola; Eskliga yace inconsciente en las cadenas de Fungrim. Ashardalon admite que mandó a los demás contra Ereldra, para apurarla y tener un reemplazo listo, y dice que no puede frenarlos. Qué hacer con los prisioneros sigue abierto.",
+          "qt": "Elías y Eskeliga cayeron en el claro: Elías está golpeado y atado, sin su pistola; Eskeliga yace inconsciente en las cadenas de Fungrim. Ashardalon admite que mandó a los demás contra Ereldra, para apurarla y tener un reemplazo listo, y dice que no puede frenarlos. Qué hacer con los prisioneros sigue abierto.",
           "npcs": [
             {
               "role": "golpeado y atado; se busca por 5.000 po en Emon; Ereldra le apunta a la cabeza con su propia pistola"
@@ -1416,7 +1501,7 @@
             },
             {
               "race": "enano",
-              "role": "sacó a Elías de la luz del hacha de un empujón y la recibió él, después encadenó a Eskliga"
+              "role": "sacó a Elías de la luz del hacha de un empujón y la recibió él, después encadenó a Eskeliga"
             },
             {
               "race": "dragón rojo",
@@ -1459,7 +1544,7 @@
         },
         {
           "name": "Trama C — El hacha y el dragón corrompido",
-          "qt": "Hechizada por Eskliga, Ereldra llamó al Barûk-Kazad a su mano y descubrió lo que hace: un golpe puede levantar una columna de luz cegadora que abrasa a quien esté dentro; es el conjuro Amanecer, como supo Mortis. Con el hacha físicamente afuera, ya no es su arma de pacto: piensa dejarla en Kraghammer, pero Haftifaflmorhen vendrá a buscarla mientras la lleve encima.",
+          "qt": "Hechizada por Eskeliga, Ereldra llamó al Barûk-Kazad a su mano y descubrió lo que hace: un golpe puede levantar una columna de luz cegadora que abrasa a quien esté dentro; es el conjuro Amanecer, como supo Mortis. Con el hacha físicamente afuera, ya no es su arma de pacto: piensa dejarla en Kraghammer, pero Haftifaflmorhen vendrá a buscarla mientras la lleve encima.",
           "npcs": [
             {
               "role": "vendrá a buscar el hacha mientras Ereldra la lleve encima, según Ashardalon"
@@ -1487,7 +1572,7 @@
         {
           "name": "La batalla del claro",
           "closed": "Cerrada en esta sesión",
-          "qt": "Elías abrió fuego y la pelea los fue arrastrando a todos: llegaron Locus y Fungrim (?), y después Hungar (?), de La Toma, y la bruja Eskliga. El Barûk-Kazad redujo a cenizas a Hungar (?), Elías quedó atrapado en el Inmovilizar persona de Mortis, y Eskliga cayó con un Doblar a muerto no letal.",
+          "qt": "Elías abrió fuego y la pelea los fue arrastrando a todos: llegaron Locus y Fungrim (?), y después Hungar (?), de La Toma, y la bruja Eskeliga. El Barûk-Kazad redujo a cenizas a Hungar (?), Elías quedó atrapado en el Inmovilizar persona de Mortis, y Eskeliga cayó con un Doblar a muerto no letal.",
           "npcs": [
             {
               "race": "orco",
@@ -1495,7 +1580,7 @@
             },
             {
               "race": "dampiro",
-              "role": "peleó con las manos plateadas; el libro de Eskliga le sacó un resplandor celeste"
+              "role": "peleó con las manos plateadas; el libro de Eskeliga le sacó un resplandor celeste"
             },
             {
               "role": "drenó a Mortis para curarse y quemó sus cadenas con su libro"
@@ -1508,9 +1593,192 @@
           ],
           "notes": [
             "El escudo de Ayante desvió los disparos de Elías a Sorfon; después cargó con Tomar aliento y recibió una patada y un disparo a quemarropa.",
-            "La cortina de relámpagos rojos de Eskliga le sacó 18 a Mortis y lo dejó con 3 puntos de golpe; ella apagó sus Púas plateadas.",
+            "La cortina de relámpagos rojos de Eskeliga le sacó 18 a Mortis y lo dejó con 3 puntos de golpe; ella apagó sus Púas plateadas.",
             "Los golpes de Sorfon le rompieron la concentración y el hechizo sobre Ereldra; él gritó que no la mataran, y Mortis lo oyó.",
             "La pistola de Elías quemaba a quien la agarrara y empezó a desvanecerse, hasta que Ereldra la tocó."
+          ]
+        }
+      ]
+    },
+    "16": {
+      "title": "Revelaciones en el templo",
+      "startedHere": "El claro en la montaña sobre Vasselheim, minutos después de la pelea: el grupo con un nivel más, Elías atado con cuerdas, Eskeliga inconsciente en las cadenas de Fungrim, y todos discutiendo qué hacer con los prisioneros y por dónde seguir.",
+      "endedHere": "De noche. En el bosque de la montaña, Ayante sigue caminando solo: Melissa, su alfombra flotante y Sorfon dormido ya no están. En el Templo de Sarenrae, Mortis volvió del Páramo Sombrío después de abrir la escotilla, y Ereldra, perdida en un pasillo sin fin mientras él no estaba, ya está libre.",
+      "ig": {
+        "start": "40 Horisal 867 — el claro de la montaña, justo después de la pelea",
+        "end": "40 Horisal 867 — de noche: el bosque de la montaña y el Templo de Sarenrae",
+        "rest": "39 Horisal 867 — la noche anterior"
+      },
+      "effects": [
+        "El grupo subió de nivel; sigue sin descanso largo desde la noche del 39 de Horisal.",
+        "Mortis recibió 18 de daño psíquico al leer la página 666, y después se mató con Doblar a muerto para escapar de las manos grises de la escotilla hacia el Páramo Sombrío; la Reina Cuervo lo mandó de vuelta.",
+        "Ereldra estuvo perdida en un pasillo sin fin del templo mientras Mortis estaba en el Páramo Sombrío; ya está libre.",
+        "Mortis se guardó el conjuro Polimorfar del tomo de Eskeliga, pero todavía no puede lanzarlo. El tomo está en la bolsa de contención, y Eskeliga puede llamarlo de vuelta a sus manos en cuanto despierte.",
+        "Elías y Eskeliga yacen atados en medio del Templo de Sarenrae; Fungrim (?) siguió su propio camino.",
+        "Sorfon está muy borracho y dormido sobre la alfombra flotante de Melissa, y Melissa, la alfombra y Sorfon se le perdieron a Ayante en el bosque.",
+        "Ayante lleva el talismán que Sorfon tiró, un segundo talismán de Pike y un mechón de pelo de Melissa; Melissa tiene su yelmo (¿el Yelmo del Portador de la Ira?)."
+      ],
+      "activePlots": [
+        {
+          "name": "Trama A — El paladín de la Luz Eterna",
+          "qt": "Cuando le preguntaron por qué todavía necesitaba el templo antiguo, Sorfon dijo que su madre lo había mandado a buscar las antiguas enseñanzas de Sarenrae. Pike se rió —las memorias ancestrales están acá mismo— y lo llevó a un trance astral, donde se despojó de su armadura y se volvió un horizonte en llamas: era la propia Sarenrae. Eligió a Sorfon por su buen corazón, no por su fe; es su paladín, apenas el segundo que existió. Lo anunció en el vientre de su madre, el templo malinterpretó el mensaje y su madre huyó con él. Dargan, el minero que lo crió, es su padre adoptivo, y no existe un padre de sangre. Sorfon se soltó, tiró su talismán y se fue furioso.",
+          "npcs": [
+            {
+              "race": "diosa",
+              "role": "eligió a Sorfon como su paladín antes de que naciera; le habló en el trance de Pike"
+            },
+            {
+              "race": "gnoma",
+              "role": "guió el trance; después dijo que solo lo mandó allí"
+            },
+            {
+              "role": "el padre adoptivo de Sorfon: el minero que acogió a su madre y lo crió, un hombre bueno sin familia propia; murió en un derrumbe de mina"
+            },
+            {
+              "role": "la madre de Sorfon; huyó del templo con él; ella lo entendió, pero nunca pudo explicárselo"
+            }
+          ],
+          "notes": [
+            "El credo de Sorfon: la luz es un estado primario de la magia, una herramienta para protegerse, proteger a los suyos y a los más débiles; no una fe ciega. Era la respuesta que ella esperaba.",
+            "'Pelor tenía razón': pocos mortales nacen buenos y menos aún siguen siéndolo; la luz de Sorfon es una vela delicada, pero es toda su esperanza.",
+            "'Un hombre bueno a cambio de un hombre bueno': Pelor bendijo a Sorfon porque ella le dio un padre que no iba a llegar.",
+            "Fuera del trance pasó una hora. Ayante se quedó con el talismán que Sorfon tiró; Pike le dio un segundo talismán, más castaño y más dorado."
+          ]
+        },
+        {
+          "name": "Trama B — La voz bajo el templo",
+          "qt": "A solas junto a la cama de Cassandra, Mortis leyó la página 666 del libro de Baba Yaga: eldritch primordial, una puerta para que algo invada este mundo. Le costó 18 de daño psíquico y le trastornó los sentidos, y un gemido finísimo lo llevó hasta una escotilla encadenada en una galería apartada del templo. Una voz —un dios de los secretos clavado por mil lanzas de luz solar, casi seguro Torog (?)— le ofreció liberarlo de su larga agonía. Abrió la escotilla, lo atraparon manos grises y se mató para escapar al Páramo Sombrío, donde la Reina Cuervo le dijo que el dios lo está usando para llegar a ella.",
+          "npcs": [
+            {
+              "race": "Dios Traidor",
+              "role": "la voz detrás de la escotilla: clavado por las mil lanzas de luz solar de Pelor al final de la Calamidad; llama a Mortis 'Morgas'"
+            },
+            {
+              "name": "La Reina Cuervo",
+              "race": "diosa",
+              "role": "la patrona de Mortis; el dios le infectó la mente para tentarla a ella"
+            },
+            {
+              "role": "la página 666 de su libro abrió el camino"
+            },
+            {
+              "name": "Templo de Sarenrae",
+              "region": "Vasselheim",
+              "role": "una escotilla al fondo de una pequeña galería, cerrada con cadenas bajo un medallón pesado"
+            }
+          ],
+          "notes": [
+            "La voz quiere que todos sean liberados: 'la confianza es una gran prisión'. Se está muriendo, como Mortis desde hace 800 años, y no da nada gratis.",
+            "Dice que en su época no había puertas divinas ni exilio; lo que cambió es que una mujer mató al dios de la muerte y ocupó su lugar.",
+            "La Reina Cuervo: él nunca dice lo que no puede hacer; quiere que ella le obedezca y se enfrente a Pelor. Por ahora no ayudan a nadie, y Mortis no debe volver salvo que sea necesario.",
+            "Ereldra, a quien mandó a buscar a Pike, estuvo perdida en un pasillo sin fin del templo mientras Mortis estaba en el Páramo Sombrío; ya está libre."
+          ]
+        },
+        {
+          "name": "Trama C — El tomo de Eskeliga y el corazón de Fungrim",
+          "qt": "El libro de Eskeliga es un Pacto del Tomo: páginas negras cuya letra blanca solo brilla en las dos manos de Ereldra; mientras ella lo sostenía, Mortis se guardó de él el conjuro Polimorfar. El Identificar de Mortis reveló que es un préstamo para Eskeliga del tesoro de Ashardalon (?): vuelve a su plano si ella muere, y ella puede llamarlo cuando despierte. Ashardalon también quiere un corazón, y Fungrim le mostró a Ereldra el hueco en su pecho: perdió el corazón hace unos 25 años en una catacumba de un desierto de Marquet, adonde había seguido al joven Elías, y no recuerda nada después.",
+          "npcs": [
+            {
+              "role": "inconsciente y atada en el Templo de Sarenrae; su tomo espera en la bolsa de contención"
+            },
+            {
+              "race": "enano",
+              "role": "con cuernos pese a ser enano, y escleróticas negras; sin corazón desde hace 25 años, y él mismo lo entregaría"
+            },
+            {
+              "role": "atado en el templo; de chico robaba con Fungrim hasta que los echaban de una ciudad tras otra"
+            },
+            {
+              "name": "Una catacumba en Marquet",
+              "region": "un desierto de Marquet",
+              "role": "donde Fungrim perdió el corazón"
+            }
+          ],
+          "notes": [
+            "La tapa dura del tomo es un remolino de azules y rojos vivos; se apaga en cuanto Mortis lo sostiene.",
+            "Ereldra no va a abrir el libro de la bruja delante de Fungrim; Ashardalon quiere una sola página.",
+            "Fungrim no sabe qué le haría entregar su corazón, y no quiso que el grupo lo acompañara: los pondría en riesgo.",
+            "Mortis leyó la página 666 a solas: eldritch primordial, una puerta para que algo invada este mundo."
+          ]
+        },
+        {
+          "name": "Trama D — Whitestone, Ripley y Zerxus",
+          "qt": "Cassandra duerme a salvo en el templo. Ripley, la vieja 'socia' de Percy —nunca por voluntad de él—, mató a todos los hermanos de Rolo salvo a Cassandra, torturó a los que quedaron y le blanqueó el pelo a Percy; está muerta, un alma que vaga por el Páramo Sombrío. La Reina Cuervo le dijo a Mortis que se vienen cosas en Whitestone, que Cassandra va a ser útil allá y que Percy tiene algo sobre Ripley, y que nunca le crea una palabra a Ripley. El veterano de la Calamidad que Pike conoce es Zerxus Ilerez: alguna vez paladín, hoy señor de Dis.",
+          "npcs": [
+            {
+              "role": "muerta, su alma vaga por el Páramo Sombrío; murió intentando revivir a un dragón"
+            },
+            {
+              "role": "alguna vez paladín; traicionado, sobrevivió a su hijo, no sintió respuesta y se volcó a otro lado; gobierna Dis y comercia con almas"
+            },
+            {
+              "role": "tiene algo sobre Ripley; su laboratorio está en Whitestone"
+            },
+            {
+              "role": "donde Cassandra tiene que volver a casa: allí se vienen cosas"
+            }
+          ],
+          "notes": [
+            "Ripley va a intentar ganárselo y va a querer volver a vivir: 'en el momento en que pienses que no puede apuñalarte por la espalda, es cuando lo va a hacer'.",
+            "Conjuros como Zona de verdad siguen funcionando en el Páramo Sombrío. Un alma tiene que revivir allí para poder salir, y Mortis conoce la salida.",
+            "'No le menciones nada de esto a Percy.'",
+            "Pike mandó a Mortis a ver a Zerxus por lo de Ravenloft, que se movió en la Calamidad; la Reina Cuervo no tiene alcance sobre su alma."
+          ]
+        },
+        {
+          "name": "Trama E — Melissa, la trovadora",
+          "qt": "Arriba en la montaña, de noche, Sorfon quiso tomar algo y oyó una guitarra: Melissa, una trovadora elfa del bosque, en la copa de un árbol. Después de un comienzo grosero, ella le compartió su vino en cáscaras de nuez; Sorfon, que no aguanta el alcohol, se emborrachó mucho y dejó escapar que su padre no es su padre. Ayante los encontró y contó que su propio pueblo nace del río. De vuelta, ella le dio a Ayante un mechón de pelo a cambio de su yelmo; después se detuvo un momento, y Ayante se encontró solo: Melissa, su alfombra flotante y Sorfon dormido ya no estaban.",
+          "npcs": [
+            {
+              "race": "elfa del bosque",
+              "role": "trovadora; piel morena con tatuajes blancos en la cara, rulos oscuros y largos y pecas; duerme, asusta y encanta con su voz y su guitarra"
+            },
+            {
+              "role": "el padre adoptivo de Sorfon; borracho, Sorfon dijo que su padre no es su padre"
+            },
+            {
+              "role": "la madre de Sorfon; Sorfon piensa volver con ella: cree que ella sabe"
+            },
+            {
+              "name": "La montaña sobre Vasselheim",
+              "role": "un claro a la luz de la luna, una piedra redonda y el bosque que baja hasta el templo"
+            }
+          ],
+          "notes": [
+            "Cada vez que Sorfon se alejaba, ella lo esperaba en otra copa; la música se apagaba y volvía con ella.",
+            "Ayante: una deidad que tomaba forma de río lo dejó en la puerta de un carpintero y un ama de casa; los padres son las palabras que te dejan, no la sangre.",
+            "Un perro intermitente de los elfos del bosque que huela su pelo va a llevar a Ayante hasta ella.",
+            "Está escribiendo una canción sobre Ayante; él le contó su aristeia —un dragón poderoso, vencido él solo— y el camino a Whitestone."
+          ]
+        }
+      ],
+      "completedPlots": [
+        {
+          "name": "Bajando del claro",
+          "closed": "Cerrada en esta sesión",
+          "qt": "El grupo bajó a Elías y a Eskeliga hasta el Templo de Sarenrae. En el camino, Agro, el caballo azabache de Elías, no quiso cargar a su amo: al ver a Ereldra con el sombrero de Elías, le dio una coz con las dos patas traseras, se encabritó ante Sorfon y salió disparado cuando se acercó Locus. En el templo dejaron a los prisioneros en medio de la sala, Percy y Pike recibieron al grupo, y Ayante por fin recuperó su ropa de manos de las sacerdotisas.",
+          "npcs": [
+            {
+              "race": "caballo",
+              "role": "leal solo a Elías: un caballo doméstico, no uno que se pueda domar"
+            },
+            {
+              "race": "dampiro",
+              "role": "el caballo huyó de él, y él pidió perdón"
+            },
+            {
+              "role": "en el templo, con Cassandra dormida y bien"
+            },
+            {
+              "name": "Los fieles de Sarenrae",
+              "role": "el coro: cinco mujeres idénticas y dos más; la que tenía las cosas de Ayante se prendió fuego, riéndose"
+            }
+          ],
+          "notes": [
+            "Sorfon gastó lo que le quedaba de Imposición de manos en el claro; Ereldra se tomó una poción de curación después de la coz.",
+            "Sorfon le tiró a Eskeliga a un compañero para liberar las manos; cayeron bajo los dos prisioneros, con Elías abajo de todo.",
+            "Ayante entró sin aviso al vestuario del coro; una sacerdotisa le alcanzó sus cosas, lo empujó afuera —'no entres'— y se prendió fuego de la risa.",
+            "Agro tiene a su amo desde hace demasiado tiempo como para que se lo lleven."
           ]
         }
       ]
@@ -1519,7 +1787,7 @@
   "quests": {
     "cassandra": {
       "title": "Traer de vuelta a Cassandra",
-      "summary": "Cassandra de Rolo cayó ante un dragón en Kraghammer y quedó en el limbo mientras el grupo la llevaba a través de Vasselheim. En el Templo de Sarenrae, Pike Trickfoot hundió el diamante de Mortis en su pecho y ella volvió a respirar: pálida, agotada y con migrañas, sin recordar nada de su muerte. Percy llegó volando hasta su cama y les ofreció transporte; el grupo sigue decidido a llevarla a casa, a Whitestone, la última parada de él, después de un breve desvío al antiguo templo de Sarenrae."
+      "summary": "Cassandra de Rolo cayó ante un dragón en Kraghammer y quedó en el limbo mientras el grupo la llevaba a través de Vasselheim. En el Templo de Sarenrae, Pike Trickfoot hundió el diamante de Mortis en su pecho y ella volvió a respirar: pálida, agotada y con migrañas, sin recordar nada de su muerte. Percy llegó volando hasta su cama y les ofreció transporte; el grupo sigue decidido a llevarla a casa, a Whitestone, la última parada de él, después de un breve desvío al antiguo templo de Sarenrae. De vuelta en el templo duerme, y está bien; la Reina Cuervo le dice a Mortis que se vienen cosas en Whitestone y que Cassandra va a ser útil allá."
     },
     "pelor-charge": {
       "title": "El encargo de Pelor",
@@ -1528,7 +1796,7 @@
     "raven-queen": {
       "title": "El hilo de la Reina Cuervo",
       "giver": "La Reina Cuervo",
-      "summary": "Un hilo dorado de la patrona de Mortis sigue señalando lo que él necesita: lo llevó a Greyskull Keep y, en Vasselheim, al pergamino de Hablar con los muertos. Cuando le rezó en el santuario de todos los dioses del palacio, ella respondió a través de sus shadar-kai y reveló el escondite de Pike. Desde entonces, Mortis murió por su propia mano para presentarse ante ella en el Páramo Sombrío y fue devuelto a la vida: fueron amantes cuando ella era mortal y él era Morgas, y ella considera que negarlo fue su único error. Quiere que primero se termine la misión principal: Cassandra revivida, luego Whitestone."
+      "summary": "Un hilo dorado de la patrona de Mortis sigue señalando lo que él necesita: lo llevó a Greyskull Keep y, en Vasselheim, al pergamino de Hablar con los muertos. Cuando le rezó en el santuario de todos los dioses del palacio, ella respondió a través de sus shadar-kai y reveló el escondite de Pike. Desde entonces, Mortis murió por su propia mano para presentarse ante ella en el Páramo Sombrío y fue devuelto a la vida: fueron amantes cuando ella era mortal y él era Morgas, y ella considera que negarlo fue su único error. Quiere que primero se termine la misión principal: Cassandra revivida, luego Whitestone. Junto a la cama de Cassandra le advirtió sobre Ripley, un alma que vaga por el Páramo Sombrío y sobre la que Percy tiene algo: nunca hay que creerle, y ni una palabra a Percy. Cuando un dios de los secretos usó a Mortis para llegar a ella, lo mandó de vuelta: por ahora no ayudan a nadie."
     },
     "hunted": {
       "title": "Cazados y vigilados",
@@ -1536,20 +1804,20 @@
     },
     "locus": {
       "title": "El dampiro redimido",
-      "summary": "La Toma atrapó entre la multitud de la avenida principal a un dampiro de cabello blanco llamado Locus; Sorfon le pagó al orco Hungar (?) la recompensa de 200 po para reclamarlo, con la intención de redimirlo en lugar de matarlo. El libro de Baba Yaga lo señala como el último sujeto vivo de un linaje de Strahd y Baba Yaga criado como cazadores de monstruos vampíricos, y está atado por un Geas. Sarenrae, alcanzada mediante una purificación con agua bendita, le dijo a Sorfon que toda alma merece redención y le pidió que sacara a Locus de la ciudad y lo alejara de La Toma, orientándolo hacia un viejo aliado y hacia los vínculos que Ereldra mantiene ocultos. El Geas bloquea la memoria de Locus y lo obliga, y solo se levanta cuando Strahd, su probable ancestro, esté muerto. Ahora viaja con el grupo, y hay que mantenerlo fuera del Páramo Sombrío. En la montaña sobre Vasselheim probó una gota de sangre humana: las venas le subieron por la cara, se le oscurecieron los ojos y empezó a rastrear a los heridos por su sangre, apenas bajo control. En el claro peleó con las manos plateadas, y el libro de Eskliga le sacó un resplandor celeste; todavía no se sabe qué le quitó."
+      "summary": "La Toma atrapó entre la multitud de la avenida principal a un dampiro de cabello blanco llamado Locus; Sorfon le pagó al orco Hungar (?) la recompensa de 200 po para reclamarlo, con la intención de redimirlo en lugar de matarlo. El libro de Baba Yaga lo señala como el último sujeto vivo de un linaje de Strahd y Baba Yaga criado como cazadores de monstruos vampíricos, y está atado por un Geas. Sarenrae, alcanzada mediante una purificación con agua bendita, le dijo a Sorfon que toda alma merece redención y le pidió que sacara a Locus de la ciudad y lo alejara de La Toma, orientándolo hacia un viejo aliado y hacia los vínculos que Ereldra mantiene ocultos. El Geas bloquea la memoria de Locus y lo obliga, y solo se levanta cuando Strahd, su probable ancestro, esté muerto. Ahora viaja con el grupo, y hay que mantenerlo fuera del Páramo Sombrío. En la montaña sobre Vasselheim probó una gota de sangre humana: las venas le subieron por la cara, se le oscurecieron los ojos y empezó a rastrear a los heridos por su sangre, apenas bajo control. En el claro peleó con las manos plateadas, y el libro de Eskeliga le sacó un resplandor celeste; todavía no se sabe qué le quitó."
     },
     "corrupted-dragon": {
       "title": "El hacha y el dragón corrompido",
-      "summary": "Bahamut explicó por qué el dragón negro anciano Haftifaflmorhen sigue apareciendo: engañado por Torog (?) y obligado a devorar a su mejor amigo, es una víctima enloquecida que persigue el Barûk-Kazad. El Dragón de Platino se negó a hacerse cargo del hacha: queda bajo custodia en Kraghammer, pero Ereldra puede llamarla a su lado como su arma de pacto, así que el grupo sigue respondiendo por ella y no le dice a nadie dónde está, más aún porque le serviría a su patrón Ashardalon. La paz solo llegará cuando el hacha vuelva a su creador. Desde entonces, Pelor nombró al corruptor: Torog, el Rey Reptante, el último Dios Traidor que derribó, que actúa desde su prisión en el Reino Lejano; y aconsejó que salvar o matar a Haftifaflmorhen termina igual, ya que su mente ya no está. La decisión del grupo: conservar el hacha, no dársela a ningún dragón, y tenderle una trampa al dragón y concederle descanso cuando sean lo bastante fuertes. Una carta al Consejo de Kraghammer les avisa ahora que el grupo llamará al hacha para usarla como carnada, con la promesa de devolverla; el permiso debería llegar en un día. Hechizada por Eskliga, Ereldra llamó al hacha a su mano: un golpe puede levantar el conjuro Amanecer, una columna de luz abrasadora, que redujo a cenizas al orco Hungar (?). Ya no es su arma de pacto y piensa dejarla en Kraghammer; mientras la lleve encima, Haftifaflmorhen vendrá a buscarla, y Ashardalon dice que hablará con Cromo (?), un dragón que lo odia."
+      "summary": "Bahamut explicó por qué el dragón negro anciano Haftifaflmorhen sigue apareciendo: engañado por Torog (?) y obligado a devorar a su mejor amigo, es una víctima enloquecida que persigue el Barûk-Kazad. El Dragón de Platino se negó a hacerse cargo del hacha: queda bajo custodia en Kraghammer, pero Ereldra puede llamarla a su lado como su arma de pacto, así que el grupo sigue respondiendo por ella y no le dice a nadie dónde está, más aún porque le serviría a su patrón Ashardalon. La paz solo llegará cuando el hacha vuelva a su creador. Desde entonces, Pelor nombró al corruptor: Torog, el Rey Reptante, el último Dios Traidor que derribó, que actúa desde su prisión en el Reino Lejano; y aconsejó que salvar o matar a Haftifaflmorhen termina igual, ya que su mente ya no está. La decisión del grupo: conservar el hacha, no dársela a ningún dragón, y tenderle una trampa al dragón y concederle descanso cuando sean lo bastante fuertes. Una carta al Consejo de Kraghammer les avisa ahora que el grupo llamará al hacha para usarla como carnada, con la promesa de devolverla; el permiso debería llegar en un día. Hechizada por Eskeliga, Ereldra llamó al hacha a su mano: un golpe puede levantar el conjuro Amanecer, una columna de luz abrasadora, que redujo a cenizas al orco Hungar (?). Ya no es su arma de pacto y piensa dejarla en Kraghammer; mientras la lleve encima, Haftifaflmorhen vendrá a buscarla, y Ashardalon dice que hablará con Cromo (?), un dragón que lo odia."
     },
     "ashardalon": {
       "title": "El patrón en el tesoro",
-      "summary": "En plena travesía, el antiguo dragón rojo Ashardalon alcanzó a Ereldra desde lo alto de un vasto tesoro, proclamándose su patrón y exigiendo saber por qué el grupo se desvió de Whitestone. Ella profesa lealtad mientras sirve al verdadero objetivo del patrón, ligado al linaje de los de Rolo. En el consejo admitió abiertamente que el plan de Ashardalon es un genocidio, y el grupo resolvió que no recibirá ningún hacha de ellos; mientras tanto, en una vieja pesadilla de Mortis, Torog se ofrecía a ocupar el lugar de Ashardalon junto a ella. Después, su alma fue arrastrada en un viaje astral a los Nueve Infiernos, donde Ashardalon asedia Dis con máquinas infernales que queman residuum refinado. Quiere la piedra blanca que hay bajo Whitestone, refinada, y le dio un pergamino negro: si se vierte sobre él la sangre de un cordero, todo el residuum que se le arroje va directo a él. De sus catorce brujos, ella es la que mejor funciona. Percy reconoció en esas máquinas su propio diseño de pólvora negra, y el grupo piensa hacer que ella entregue residuum mezclado para arruinarlas. Con sus máquinas detenidas y tres seres infernales colosales muertos por su propia mano, cerró con ella un nuevo trato: a cambio de protección contra Haftifaflmorhen y de hablar con el dragón Cromo (?), quiere una muestra de la piedra blanca y la página 666 del libro de Baba Yaga en 24 horas, las indicaciones de Pike para entrar al castillo del señor de Dis, y un corazón: el de Fungrim (?) o el de Elías, no quedó claro."
+      "summary": "En plena travesía, el antiguo dragón rojo Ashardalon alcanzó a Ereldra desde lo alto de un vasto tesoro, proclamándose su patrón y exigiendo saber por qué el grupo se desvió de Whitestone. Ella profesa lealtad mientras sirve al verdadero objetivo del patrón, ligado al linaje de los de Rolo. En el consejo admitió abiertamente que el plan de Ashardalon es un genocidio, y el grupo resolvió que no recibirá ningún hacha de ellos; mientras tanto, en una vieja pesadilla de Mortis, Torog se ofrecía a ocupar el lugar de Ashardalon junto a ella. Después, su alma fue arrastrada en un viaje astral a los Nueve Infiernos, donde Ashardalon asedia Dis con máquinas infernales que queman residuum refinado. Quiere la piedra blanca que hay bajo Whitestone, refinada, y le dio un pergamino negro: si se vierte sobre él la sangre de un cordero, todo el residuum que se le arroje va directo a él. De sus catorce brujos, ella es la que mejor funciona. Percy reconoció en esas máquinas su propio diseño de pólvora negra, y el grupo piensa hacer que ella entregue residuum mezclado para arruinarlas. Con sus máquinas detenidas y tres seres infernales colosales muertos por su propia mano, cerró con ella un nuevo trato: a cambio de protección contra Haftifaflmorhen y de hablar con el dragón Cromo (?), quiere una muestra de la piedra blanca y la página 666 del libro de Baba Yaga en 24 horas, las indicaciones de Pike para entrar al castillo del señor de Dis, y un corazón: el de Fungrim (?) o el de Elías, no quedó claro. El tomo de pacto de Eskeliga resultó ser un préstamo del tesoro de Ashardalon (?). Fungrim (?) vive sin corazón desde hace unos 25 años —lo perdió en una catacumba de un desierto de Marquet— y él mismo lo entregaría. A solas, Mortis leyó la página 666: eldritch primordial, una puerta para que algo invada este mundo."
     },
     "strahd": {
       "title": "El vampiro de Ravenloft",
       "giver": "La Reina Cuervo",
-      "summary": "La Reina Cuervo le dijo a Mortis que Ravenloft y Barovia fueron arrancadas de su reino y están en manos ilegítimas del vampiro Strahd von Zarovich, que crió a Locus para que fuera su sabueso y todavía pretende tenerlo. Todavía no se puede llegar a Strahd: cuando el grupo esté listo para cruzar el Páramo Sombrío, deberá buscar a Vax'ildan, su campeón, que los guiará. Hasta entonces, Locus se queda fuera del Páramo Sombrío, donde Strahd lo percibiría, y su Geas no puede romperse mientras Strahd viva. Percy nunca había oído hablar de Strahd ni de Barovia, y ningún mapa del grupo la muestra; Mortis recuerda Ravenloft como una de las pocas ciudades flotantes de la Era del Arcano, salvada de la Calamidad cuando la familia von Zarovich, que la había robado, la llevó al Páramo Sombrío."
+      "summary": "La Reina Cuervo le dijo a Mortis que Ravenloft y Barovia fueron arrancadas de su reino y están en manos ilegítimas del vampiro Strahd von Zarovich, que crió a Locus para que fuera su sabueso y todavía pretende tenerlo. Todavía no se puede llegar a Strahd: cuando el grupo esté listo para cruzar el Páramo Sombrío, deberá buscar a Vax'ildan, su campeón, que los guiará. Hasta entonces, Locus se queda fuera del Páramo Sombrío, donde Strahd lo percibiría, y su Geas no puede romperse mientras Strahd viva. Percy nunca había oído hablar de Strahd ni de Barovia, y ningún mapa del grupo la muestra; Mortis recuerda Ravenloft como una de las pocas ciudades flotantes de la Era del Arcano, salvada de la Calamidad cuando la familia von Zarovich, que la había robado, la llevó al Páramo Sombrío. Pike, insegura de dónde está Ravenloft desde que se movió en la Calamidad, mandó a Mortis a ver a Zerxus, el señor de Dis; la Reina Cuervo no tiene alcance sobre su alma."
     },
     "greyskull-debt": {
       "title": "La deuda con Allura",
@@ -1557,13 +1825,13 @@
     },
     "temple-sarenrae": {
       "title": "El templo perdido de Sarenrae",
-      "giver": "La madre de Sorfon",
-      "summary": "Sorfon llegó a Tal'Dorei en busca del templo antiguo donde se formó su madre. Sarenrae, enojada por su devoción de toda la vida exclusivamente a Pelor, le dio solo un acertijo: 'El templo es solo un templo; seguí TU luz.' Pike Trickfoot, la que conocía el camino, apareció por fin cuidando los jardines del Templo de Sarenrae en Vasselheim, y marcó el templo antiguo en el mapa de Issylra del grupo: a unos 27 km al norte de la ciudad, en las montañas. Percy aceptó parar allí camino a Whitestone."
+      "giver": "Elira, la madre de Sorfon",
+      "summary": "Sorfon llegó a Tal'Dorei en busca del templo antiguo donde se formó su madre. Sarenrae, enojada por su devoción de toda la vida exclusivamente a Pelor, le dio solo un acertijo: 'El templo es solo un templo; seguí TU luz.' Pike Trickfoot, la que conocía el camino, apareció por fin cuidando los jardines del Templo de Sarenrae en Vasselheim, y marcó el templo antiguo en el mapa de Issylra del grupo: a unos 27 km al norte de la ciudad, en las montañas. Percy aceptó parar allí camino a Whitestone. En Vasselheim, sin embargo, Pike se rió de que las memorias ancestrales estaban ahí mismo, y llevó a Sorfon a un trance donde resultó ser la propia Sarenrae: lo eligió por su buen corazón como su paladín —apenas el segundo que existió—, lo anunció en el vientre de su madre y le dio a Dargan, el minero que lo crió, como padre adoptivo. Sorfon se soltó furioso, y piensa volver con su madre."
     },
     "aristeia": {
       "title": "La aristeia de Ayante",
       "giver": "Los metrodidactas de Ilión",
-      "summary": "Enviado al extranjero desde Ilión, Ayante busca la gran hazaña que su ciudad recordará, y registra cada paso del viaje en un códice que será entregado en su tierra. Cree que su aristeia se encuentra en algún punto del camino de Sorfon."
+      "summary": "Enviado al extranjero desde Ilión, Ayante busca la gran hazaña que su ciudad recordará, y registra cada paso del viaje en un códice que será entregado en su tierra. Cree que su aristeia se encuentra en algún punto del camino de Sorfon. Ahora la cuenta como matar él solo a un dragón poderoso, con sus compañeros como escuderos."
     },
     "tyr-forge": {
       "title": "La forja de Tyr",
@@ -1592,11 +1860,15 @@
     },
     "the-fourteen": {
       "title": "Los catorce",
-      "summary": "Ashardalon tiene catorce brujos y los enfrenta entre sí: el que le lleve residuum gana su favor, y el resto queda descartado. Ereldra es la que 'mejor funciona', y por eso, advierte Fungrim (?), el patrón les dijo a los demás que ella debe morir. Fungrim, un enano medio loco que peleó contra Haftifaflmorhen en Kraghammer y le regaló un colgante de abrojo que lo llama, se negó. Elías no: desde una cueva en la montaña, a unos 3 km, disparó contra el grupo en el Templo de Sarenrae, mientras su familiar, un diablillo invisible, le marcaba el blanco y mentía diciendo que su amo era Fungrim. El grupo salió a buscarlo a la montaña sobre Vasselheim: Fungrim fingió una pelea, Mortis tomó la forma de Ereldra y Ayante subió solo, hasta que Elías lo atrapó, lo encadenó con un diablillo y lo acribilló cuando se defendió. La cacería llegó a su punto culminante en un claro, donde la bomba del diablillo y los disparos de Elías volvieron a golpear y Aldis, el espíritu de Sorfon, se desvaneció protegiéndolo; Elías sigue en pie, pistola en mano. En el claro, Eskliga, otra de ellos, hechizó a Ereldra para que llamara al Barûk-Kazad; Elías y ella cayeron y ahora son prisioneros, y Ereldra tomó la pistola de él como arma de pacto. Ashardalon admite que los mandó contra ella para apurarla y tener un reemplazo listo, dice que no puede frenarlos y le prometió una forma de saber dónde están los demás."
+      "summary": "Ashardalon tiene catorce brujos y los enfrenta entre sí: el que le lleve residuum gana su favor, y el resto queda descartado. Ereldra es la que 'mejor funciona', y por eso, advierte Fungrim (?), el patrón les dijo a los demás que ella debe morir. Fungrim, un enano medio loco que peleó contra Haftifaflmorhen en Kraghammer y le regaló un colgante de abrojo que lo llama, se negó. Elías no: desde una cueva en la montaña, a unos 3 km, disparó contra el grupo en el Templo de Sarenrae, mientras su familiar, un diablillo invisible, le marcaba el blanco y mentía diciendo que su amo era Fungrim. El grupo salió a buscarlo a la montaña sobre Vasselheim: Fungrim fingió una pelea, Mortis tomó la forma de Ereldra y Ayante subió solo, hasta que Elías lo atrapó, lo encadenó con un diablillo y lo acribilló cuando se defendió. La cacería llegó a su punto culminante en un claro, donde la bomba del diablillo y los disparos de Elías volvieron a golpear y Aldis, el espíritu de Sorfon, se desvaneció protegiéndolo; Elías sigue en pie, pistola en mano. En el claro, Eskeliga, otra de ellos, hechizó a Ereldra para que llamara al Barûk-Kazad; Elías y ella cayeron y ahora son prisioneros, y Ereldra tomó la pistola de él como arma de pacto. Ashardalon admite que los mandó contra ella para apurarla y tener un reemplazo listo, dice que no puede frenarlos y le prometió una forma de saber dónde están los demás. Eskeliga llevaba un tomo de pacto prestado del tesoro de Ashardalon (?), que puede llamar de vuelta cuando despierte; ella y Elías yacen ahora atados en el Templo de Sarenrae, y Agro (?), el caballo de Elías, no quiso llevárselo."
     },
     "hells-audience": {
       "title": "El viaje a los Infiernos",
       "summary": "El ojo de Ereldra se prendió fuego y su alma, unida a un hilo plateado, fue arrastrada a los Nueve Infiernos mientras su cuerpo sangraba en Vasselheim. Vio cómo las máquinas infernales de Ashardalon asediaban Dis, saltó a través del campo de batalla hasta su lado y escuchó su exigencia: la piedra blanca de Whitestone, refinada, enviada a través de un pergamino negro. Él aplastó al diablillo que la espiaba y la mandó de vuelta."
+    },
+    "voice-beneath-temple": {
+      "title": "La voz bajo el templo",
+      "summary": "La página 666 del libro de Baba Yaga —eldritch primordial, una puerta para que algo invada este mundo— le trastornó los sentidos a Mortis y lo llevó hasta una escotilla encadenada en una galería apartada del Templo de Sarenrae. Detrás, un dios de los secretos clavado por mil lanzas de luz solar al final de la Calamidad —casi seguro Torog (?), el Dios Traidor que derrocó Pelor— le ofreció liberarlo de su larga agonía. Mortis abrió la escotilla, lo atraparon manos grises y se mató para escapar al Páramo Sombrío, donde la Reina Cuervo le advirtió que el dios lo está usando para llegar a ella, para que le obedezca y se enfrente a Pelor. Por ahora no ayudan a nadie. Ereldra, a quien mandó a buscar a Pike, estuvo perdida en un pasillo sin fin del templo mientras él no estaba, y ya está libre."
     }
   },
   "people": {
@@ -1631,7 +1903,9 @@
       "race": "humano"
     },
     "sorfons-mother": {
-      "name": "La madre de Sorfon",
+      "aliases": [
+        "La madre de Sorfon"
+      ],
       "race": "humana",
       "relations": [
         {
@@ -1944,6 +2218,59 @@
           "reverseLabel": "La hechizó para que llamara al Barûk-Kazad"
         }
       ]
+    },
+    "melissa": {
+      "race": "elfa del bosque",
+      "relations": [
+        {
+          "label": "Le dio su yelmo a cambio de un mechón de pelo",
+          "reverseLabel": "Le dio un mechón de pelo a cambio de su yelmo"
+        },
+        {
+          "label": "Compartió su vino, y después durmió sobre su alfombra",
+          "reverseLabel": "Compartió su vino con él en la montaña"
+        }
+      ]
+    },
+    "dargan": {
+      "relations": [
+        {
+          "label": "El hijo que crió como propio",
+          "reverseLabel": "Su padre adoptivo, el minero que lo crió"
+        },
+        {
+          "label": "La mujer que acogió, con su hijo por nacer",
+          "reverseLabel": "La acogió antes de que naciera su hijo"
+        }
+      ]
+    },
+    "ripley": {
+      "relations": [
+        {
+          "label": "El de Rolo al que torturó, cuyo pelo se volvió blanco",
+          "reverseLabel": "Su vieja 'socia', nunca por voluntad de él; mató a sus hermanos y lo torturó"
+        },
+        {
+          "label": "La única hermana de Rolo a la que no mató",
+          "reverseLabel": "Mató a sus hermanos y hermanas, y la torturó"
+        }
+      ]
+    },
+    "zerxus": {
+      "aliases": [
+        "Zerxus",
+        "El señor de Dis"
+      ],
+      "relations": [
+        {
+          "label": "Lo conoció cuando todavía era paladín",
+          "reverseLabel": "Un paladín que conoció, que ya no lo es"
+        },
+        {
+          "label": "Asedia Dis, su plano, con máquinas infernales",
+          "reverseLabel": "El señor de Dis, cuyo plano asedia"
+        }
+      ]
     }
   },
   "places": {
@@ -2144,6 +2471,12 @@
       "summary": "El conde Strahd von Zarovich, un vampiro, gobierna Barovia como su señor oscuro desde su sede, el castillo de Ravenloft. El valle es uno de los Dominios del Terror (Domains of Dread), en un rincón lejano del Páramo Sombrío. En vida fue un príncipe humano y conquistador, que se instaló en Barovia tras adueñarse del valle. Es el villano emblemático de la ambientación de Ravenloft y el de la aventura Curse of Strahd.",
       "facts": {
         "alsoKnownAs": "El Primer Vampiro · El Diablo Strahd"
+      }
+    },
+    "zerxus": {
+      "summary": "Un paladín humano del Juramento de Redención que sirvió como Primer Caballero de Avalir, en la Era del Arcano: un título que recibía un héroe legendario encargado de acabar con las amenazas monstruosas y defender la ciudad. Es miembro del Ring of Brass y uno de los protagonistas de la miniserie Exandria Unlimited: Calamity, ambientada en vísperas de la Calamidad, donde lo interpreta Luis Carazo.",
+      "facts": {
+        "role": "Primer Caballero de Avalir"
       }
     }
   }

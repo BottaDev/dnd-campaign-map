@@ -345,7 +345,7 @@ Background from **published canon** — Critical Role's Exandria, and the wider 
 3. Write the summary in your own words from verifiable facts, **spoiler-free**: no secret identities, betrayals, deaths, plot twists or late-campaign developments. When in doubt, leave it out — the link is there for the rest. Never copy article text or images (Fandom text is CC BY-SA; images have their own terms).
 4. Add the Spanish version under `lore` in `data/i18n/es-AR.json`, then run `npm test`.
 
-**Current coverage.** From the Critical Role Wiki (reviewed 2026-10-14): places Tal'Dorei, Emon, Greyskull Keep, Gilmore's shop (*Gilmore's Glorious Goods*), Kraghammer, the Ozmit Sea, Whitestone, Vasselheim, the Shadowfell, the Far Realm; deities Pelor, Sarenrae, the Raven Queen, Bahamut, Torog; factions La Toma (*Slayer's Take*) and the shadar-kai; people Gilmore, Pike Trickfoot, Allura Vysoren, Cassandra and Percival de Rolo, Vax'ildan. From the Forgotten Realms Wiki (reviewed 2026-10-20): the creatures Ashardalon and Strahd von Zarovich. Not covered yet, although the Forgotten Realms Wiki has articles for them: Baba Yaga (*Baba Yaga*) and Ravenloft/Barovia (*Barovia*). Without an article in either wiki (left without lore on purpose): the Monster Jägers, Haftifaflmorhen, Cromulus, Ilión, Damali, and every DM-original NPC and place.
+**Current coverage.** From the Critical Role Wiki (reviewed 2026-10-14): places Tal'Dorei, Emon, Greyskull Keep, Gilmore's shop (*Gilmore's Glorious Goods*), Kraghammer, the Ozmit Sea, Whitestone, Vasselheim, the Shadowfell, the Far Realm; deities Pelor, Sarenrae, the Raven Queen, Bahamut, Torog; factions La Toma (*Slayer's Take*) and the shadar-kai; people Gilmore, Pike Trickfoot, Allura Vysoren, Cassandra and Percival de Rolo, Vax'ildan, and (reviewed 2026-11-13) Zerxus Ilerez. From the Forgotten Realms Wiki (reviewed 2026-10-20): the creatures Ashardalon and Strahd von Zarovich. Not covered yet, although the Forgotten Realms Wiki has articles for them: Baba Yaga (*Baba Yaga*) and Ravenloft/Barovia (*Barovia*). Without an article in either wiki (left without lore on purpose): the Monster Jägers, Haftifaflmorhen, Cromulus, Ilión, Damali, and every DM-original NPC and place.
 
 ## Translations (`data/i18n/es-AR.json`)
 
@@ -357,7 +357,7 @@ Spanish of Argentina (`es-AR`) is the interface's default language; English is t
   "sessions": { "8": { "title": "…", "startedHere": "…", "ig": { "start": "…" }, "effects": ["…"],
                        "activePlots": [ { "name": "…", "qt": "…", "npcs": [ { "role": "…" } ], "notes": ["…"] } ] } },
   "quests":   { "cassandra": { "title": "…", "summary": "…", "objectives": ["…"] } },
-  "people":   { "sorfons-mother": { "name": "La madre de Sorfon", "race": "humana", "relations": [ { "label": "…", "reverseLabel": "…" } ] } },
+  "people":   { "sorfons-mother": { "aliases": ["La madre de Sorfon"], "race": "humana", "relations": [ { "label": "…", "reverseLabel": "…" } ] } },
   "places":   { "gilmores-shop": { "name": "La tienda de Gilmore" } },
   "lore":     { "pelor": { "summary": "…", "facts": { "domains": "Vida, Luz, Naturaleza" } } }
 }
@@ -407,10 +407,10 @@ Older records keep working: events with only `date`/`igLabel`/`xp`/`yp`, session
 
 ## Current data status
 
-Nothing in the chronicle is filled in automatically, and nothing is invented to complete optional fields. As of 2026-11-03 (`node tools/validate-data.js` prints the current state):
+Nothing in the chronicle is filled in automatically, and nothing is invented to complete optional fields. As of 2026-11-12 (`node tools/validate-data.js` prints the current state):
 
-- 9 sessions (1, 2, 8, 10–15), 63 events (all with a map position), 19 quests, 4 party members, 45 NPCs/deities/creatures/factions, 33 places, lore for 25 entities; every event, session, quest and lore summary has its Spanish translation (people and places only need one when their name has translatable words).
+- 10 sessions (1, 2, 8, 10–16), 80 events (all with a map position), 20 quests, 4 party members, 49 NPCs/deities/creatures/factions, 33 places, lore for 26 entities; every event, session, quest and lore summary has its Spanish translation (people and places only need one when their name has translatable words).
 - **Sessions 3–7 and 9 have not been chronicled** (no log, no events): the Sessions list shows them as gaps. They should be written from the table's notes, not reconstructed.
-- **No event has `description`, `consequences` or `unresolved` yet** (0 of 63), and **no session has an editorial `recap`** (0 of 9), so *Previously on…* lists every recorded event of the latest session.
+- **No event has `description`, `consequences` or `unresolved` yet** (0 of 80), and **no session has an editorial `recap`** (0 of 10), so *Previously on…* lists every recorded event of the latest session.
 - **No place has its own map position yet**; they are added in the map editor when known, never inferred.
 - **Eight places of the Atlas have no `parentId`** (Ilión, Damali, Kraghammer, the Ozmit Sea, Whitestone, Vasselheim, the high peak of the Calamity, the mountain above Vasselheim — the table only says it overlooks the city), so they sit at the top level of the Places index beside Tal'Dorei. Some have hints outside the campaign's links — Vasselheim's lore names the continent Issylra (not a recorded place), Whitestone's the Parchwood Timberlands, and the session 1 log calls Ilión "the far continent" while `locations.json` records it as a `region` — but nothing is nested or re-kinded from hints: add `parentId` / `kind` when the table confirms it.

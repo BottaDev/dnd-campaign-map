@@ -16,7 +16,8 @@
   },
   {
     "id": "sorfons-mother",
-    "name": "Sorfon's mother",
+    "name": "Elira",
+    "aliases": ["Sorfon's mother"],
     "category": "person",
     "race": "human",
     "factionIds": ["sarenraes-faithful"],
@@ -203,11 +204,49 @@
   },
   {
     "id": "eskliga",
-    "name": "Eskliga",
+    "name": "Eskeliga",
     "category": "person",
     "relations": [
       { "id": "ashardalon", "label": "Likely her patron", "reverseLabel": "Likely one of his fourteen warlocks" },
       { "id": "ereldra", "label": "The warlock she charmed into calling the axe", "reverseLabel": "Charmed her into calling the Barûk-Kazad" }
+    ]
+  },
+  {
+    "id": "melissa",
+    "name": "Melissa",
+    "category": "person",
+    "race": "wood elf",
+    "relations": [
+      { "id": "ayante", "label": "Gave her his helmet for a lock of her hair", "reverseLabel": "Gave him a lock of her hair for his helmet" },
+      { "id": "sorfon", "label": "Shared her wine, then slept on her carpet", "reverseLabel": "Shared her wine with him on the mountain" }
+    ]
+  },
+  {
+    "id": "dargan",
+    "name": "Dargan",
+    "category": "person",
+    "relations": [
+      { "id": "sorfon", "label": "The son he raised as his own", "reverseLabel": "His adoptive father, the miner who raised him" },
+      { "id": "sorfons-mother", "label": "The woman he took in, her son about to be born", "reverseLabel": "Took her in before her son was born" }
+    ]
+  },
+  {
+    "id": "ripley",
+    "name": "Ripley",
+    "category": "person",
+    "relations": [
+      { "id": "percy", "label": "The de Rolo she tortured, whose hair turned white", "reverseLabel": "His old 'associate', never by choice; killed his siblings and tortured him" },
+      { "id": "cassandra", "label": "The one de Rolo sibling she did not kill", "reverseLabel": "Killed her brothers and sisters, and tortured her" }
+    ]
+  },
+  {
+    "id": "zerxus",
+    "name": "Zerxus Ilerez",
+    "aliases": ["Zerxus", "The lord of Dis"],
+    "category": "person",
+    "relations": [
+      { "id": "pike", "label": "Knew him when he was still a paladin", "reverseLabel": "A paladin she once knew, a paladin no longer" },
+      { "id": "ashardalon", "label": "Besieges Dis, his plane, with infernal machines", "reverseLabel": "The lord of Dis, whose plane he besieges" }
     ]
   },
   {

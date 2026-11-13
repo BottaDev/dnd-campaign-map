@@ -5,8 +5,8 @@
     "status": "active",
     "giver": "Percival de Rolo",
     "giverId": "percy",
-    "summary": "Cassandra de Rolo fell to a dragon at Kraghammer and lingered in limbo while the party carried her across Vasselheim. At the Temple of Sarenrae, Pike Trickfoot drove Mortis's diamond into her chest and she breathed again — pale, exhausted and racked by migraines, remembering nothing of her death. Percy flew in to her bedside and offered the party passage; they still mean to see her home to Whitestone, his last stop, after a short detour to Sarenrae's ancient temple.",
-    "sessions": [8, 10, 11, 12, 13],
+    "summary": "Cassandra de Rolo fell to a dragon at Kraghammer and lingered in limbo while the party carried her across Vasselheim. At the Temple of Sarenrae, Pike Trickfoot drove Mortis's diamond into her chest and she breathed again — pale, exhausted and racked by migraines, remembering nothing of her death. Percy flew in to her bedside and offered the party passage; they still mean to see her home to Whitestone, his last stop, after a short detour to Sarenrae's ancient temple. Back at the temple she sleeps, and is well; the Raven Queen tells Mortis that things are coming in Whitestone and that Cassandra will be useful there.",
+    "sessions": [8, 10, 11, 12, 13, 16],
     "characterIds": ["sorfon", "ayante", "mortis", "ereldra"]
   },
   {
@@ -25,8 +25,8 @@
     "status": "active",
     "giver": "The Raven Queen",
     "giverId": "raven-queen",
-    "summary": "A golden thread from Mortis's patron keeps singling out what he needs — it led him to Greyskull Keep and, in Vasselheim, to the scroll of Speak with Dead. Prayed to at the palace shrine of all gods, she answered through her shadar-kai and gave up Pike's hiding place. Mortis has since died by his own hand to stand before her in the Shadowfell and been raised again: they were lovers when she was mortal and he was Morgas, and she names negating him her one error. She wants the main mission finished first — Cassandra revived, then Whitestone.",
-    "sessions": [2, 8, 10, 11, 12],
+    "summary": "A golden thread from Mortis's patron keeps singling out what he needs — it led him to Greyskull Keep and, in Vasselheim, to the scroll of Speak with Dead. Prayed to at the palace shrine of all gods, she answered through her shadar-kai and gave up Pike's hiding place. Mortis has since died by his own hand to stand before her in the Shadowfell and been raised again: they were lovers when she was mortal and he was Morgas, and she names negating him her one error. She wants the main mission finished first — Cassandra revived, then Whitestone. At Cassandra's bedside she warned him of Ripley, a soul wandering the Shadowfell about whom Percy holds something — never to be believed, and not a word to Percy. When a god of secrets used Mortis to reach her, she sent him back: for now they help no one.",
+    "sessions": [2, 8, 10, 11, 12, 16],
     "characterIds": ["mortis"]
   },
   {
@@ -43,7 +43,7 @@
     "title": "The Redeemed Dampir",
     "status": "active",
     "giver": "—",
-    "summary": "La Toma seized a white-haired dampir named Locus out of the crowd on the main avenue; Sorfon paid the orc Hungar (?) the 200 gp bounty to claim him, meaning to redeem rather than kill him. Baba Yaga's book names him the last living subject of a Strahd and Baba Yaga line bred as vampire monster-hunters, and he is bound by a Geas. Sarenrae, reached by holy-water purification, told Sorfon every soul deserves redemption and asked him to get Locus out of the city and away from La Toma — pointing him toward an old ally and toward the links Ereldra keeps hidden. The Geas blocks Locus's memory and compels him, and lifts only when Strahd, his likely ancestor, is dead. He travels with the party now, and must be kept out of the Shadowfell. On the mountain above Vasselheim he tasted a drop of human blood: veins rose across his face, his eyes darkened, and he began tracking the wounded by their blood, barely in control. In the clearing he fought with silver hands, and Eskliga's book drew an azure glow out of him; what she took is not yet known.",
+    "summary": "La Toma seized a white-haired dampir named Locus out of the crowd on the main avenue; Sorfon paid the orc Hungar (?) the 200 gp bounty to claim him, meaning to redeem rather than kill him. Baba Yaga's book names him the last living subject of a Strahd and Baba Yaga line bred as vampire monster-hunters, and he is bound by a Geas. Sarenrae, reached by holy-water purification, told Sorfon every soul deserves redemption and asked him to get Locus out of the city and away from La Toma — pointing him toward an old ally and toward the links Ereldra keeps hidden. The Geas blocks Locus's memory and compels him, and lifts only when Strahd, his likely ancestor, is dead. He travels with the party now, and must be kept out of the Shadowfell. On the mountain above Vasselheim he tasted a drop of human blood: veins rose across his face, his eyes darkened, and he began tracking the wounded by their blood, barely in control. In the clearing he fought with silver hands, and Eskeliga's book drew an azure glow out of him; what she took is not yet known.",
     "sessions": [11, 12, 14, 15],
     "characterIds": ["sorfon", "ayante", "mortis", "ereldra"]
   },
@@ -53,7 +53,7 @@
     "status": "active",
     "giver": "Bahamut",
     "giverId": "bahamut",
-    "summary": "Bahamut explained why the ancient black dragon Haftifaflmorhen keeps appearing: tricked by Torog (?) and forced to devour his best friend, he is a maddened victim who hunts the Barûk-Kazad. The Platinum Dragon refused to take the axe off their hands: it stays under guard in Kraghammer, but Ereldra can call it to her as her pact weapon, so the party still answers for it and tells no one where it lies — the more so because her patron Ashardalon would be served by it. Peace comes only when the axe returns to its maker. Pelor has since named the corrupter: Torog, the Crawling King, the last Betrayer God he cast down, working from his prison in the Far Realm — and counselled that saving or killing Haftifaflmorhen ends the same, since his mind is gone. The party's decision: keep the axe, give it to no dragon, and trap the dragon and grant him rest once they are strong enough. A letter to the Council of Kraghammer now tells them the party will call the axe to use as bait, its return promised; leave should come within a day. Charmed by Eskliga, Ereldra has now called the axe to her hand: a blow can raise the spell Dawn, a column of searing light, which turned the orc Hungar (?) to ash. It is out of her pact, and she means to leave it in Kraghammer; while she carries it, Haftifaflmorhen will come for it, and Ashardalon says he will speak to Cromo (?), a dragon who hates him.",
+    "summary": "Bahamut explained why the ancient black dragon Haftifaflmorhen keeps appearing: tricked by Torog (?) and forced to devour his best friend, he is a maddened victim who hunts the Barûk-Kazad. The Platinum Dragon refused to take the axe off their hands: it stays under guard in Kraghammer, but Ereldra can call it to her as her pact weapon, so the party still answers for it and tells no one where it lies — the more so because her patron Ashardalon would be served by it. Peace comes only when the axe returns to its maker. Pelor has since named the corrupter: Torog, the Crawling King, the last Betrayer God he cast down, working from his prison in the Far Realm — and counselled that saving or killing Haftifaflmorhen ends the same, since his mind is gone. The party's decision: keep the axe, give it to no dragon, and trap the dragon and grant him rest once they are strong enough. A letter to the Council of Kraghammer now tells them the party will call the axe to use as bait, its return promised; leave should come within a day. Charmed by Eskeliga, Ereldra has now called the axe to her hand: a blow can raise the spell Dawn, a column of searing light, which turned the orc Hungar (?) to ash. It is out of her pact, and she means to leave it in Kraghammer; while she carries it, Haftifaflmorhen will come for it, and Ashardalon says he will speak to Cromo (?), a dragon who hates him.",
     "sessions": [11, 12, 13, 15],
     "characterIds": ["sorfon", "ayante", "mortis", "ereldra"]
   },
@@ -63,8 +63,8 @@
     "status": "active",
     "giver": "Ashardalon",
     "giverId": "ashardalon",
-    "summary": "Mid-crossing the ancient red dragon Ashardalon reached Ereldra from atop a vast hoard, claiming her as patron and demanding to know why the party strayed from Whitestone. She professes loyalty while serving the patron's true objective, bound up with the de Rolo line. In council she admitted outright that Ashardalon's plan is genocide, and the party resolved that he gets no axe from them — while in an old nightmare of Mortis's, Torog offered to take Ashardalon's place at her shoulder. Then her soul was dragged on an astral journey to the Nine Hells, where Ashardalon besieges Dis with infernal machines that burn refined residuum. He wants the white stone beneath Whitestone, refined, and gave her a black parchment: pour a lamb's blood on it and any residuum thrown upon it goes straight to him. Of his fourteen warlocks she works best. Percy recognised his own black-powder design in the machines, and the party means to have her deliver residuum blended to wreck them. With his machines stopped and three colossal fiends slain by his own hands, he struck a new bargain with her: against protection from Haftifaflmorhen and a word with the dragon Cromo (?), he wants a sample of the white stone and page 666 of Baba Yaga's book within 24 hours, Pike's directions into the castle of the lord of Dis, and a heart — Fungrim's (?) or Elías's, left unclear.",
-    "sessions": [8, 12, 13, 15],
+    "summary": "Mid-crossing the ancient red dragon Ashardalon reached Ereldra from atop a vast hoard, claiming her as patron and demanding to know why the party strayed from Whitestone. She professes loyalty while serving the patron's true objective, bound up with the de Rolo line. In council she admitted outright that Ashardalon's plan is genocide, and the party resolved that he gets no axe from them — while in an old nightmare of Mortis's, Torog offered to take Ashardalon's place at her shoulder. Then her soul was dragged on an astral journey to the Nine Hells, where Ashardalon besieges Dis with infernal machines that burn refined residuum. He wants the white stone beneath Whitestone, refined, and gave her a black parchment: pour a lamb's blood on it and any residuum thrown upon it goes straight to him. Of his fourteen warlocks she works best. Percy recognised his own black-powder design in the machines, and the party means to have her deliver residuum blended to wreck them. With his machines stopped and three colossal fiends slain by his own hands, he struck a new bargain with her: against protection from Haftifaflmorhen and a word with the dragon Cromo (?), he wants a sample of the white stone and page 666 of Baba Yaga's book within 24 hours, Pike's directions into the castle of the lord of Dis, and a heart — Fungrim's (?) or Elías's, left unclear. Eskeliga's pact tome turned out to be lent from Ashardalon's (?) hoard. Fungrim (?) has had no heart for some 25 years — he lost it in a desert catacomb in Marquet — and would hand it over himself. Alone, Mortis read page 666: primordial Eldritch, a door for something to invade this world.",
+    "sessions": [8, 12, 13, 15, 16],
     "characterIds": ["ereldra"]
   },
   {
@@ -73,8 +73,8 @@
     "status": "active",
     "giver": "The Raven Queen",
     "giverId": "raven-queen",
-    "summary": "The Raven Queen told Mortis that Ravenloft and Barovia were torn out of her realm and are held illegitimately by the vampire Strahd von Zarovich — who bred Locus to be his hound and still means to have him. Strahd cannot be reached yet: when the party is ready to cross the Shadowfell they are to seek Vax'ildan, her champion, who will guide them. Until then Locus stays out of the Shadowfell, where Strahd would sense him, and his Geas cannot be broken while Strahd lives. Percy had never heard of Strahd or Barovia, and no map the party carries shows it; Mortis remembers Ravenloft as one of the few floating cities of the Age of Arcanum, spared the Calamity when the von Zarovich family, who had stolen it, drew it into the Shadowfell.",
-    "sessions": [12, 13],
+    "summary": "The Raven Queen told Mortis that Ravenloft and Barovia were torn out of her realm and are held illegitimately by the vampire Strahd von Zarovich — who bred Locus to be his hound and still means to have him. Strahd cannot be reached yet: when the party is ready to cross the Shadowfell they are to seek Vax'ildan, her champion, who will guide them. Until then Locus stays out of the Shadowfell, where Strahd would sense him, and his Geas cannot be broken while Strahd lives. Percy had never heard of Strahd or Barovia, and no map the party carries shows it; Mortis remembers Ravenloft as one of the few floating cities of the Age of Arcanum, spared the Calamity when the von Zarovich family, who had stolen it, drew it into the Shadowfell. Pike, unsure where Ravenloft lies since it moved in the Calamity, sent Mortis to Zerxus, the lord of Dis; the Raven Queen has no reach over his soul.",
+    "sessions": [12, 13, 16],
     "characterIds": ["sorfon", "ayante", "mortis", "ereldra"]
   },
   {
@@ -82,9 +82,18 @@
     "title": "The Fourteen",
     "status": "active",
     "giver": "—",
-    "summary": "Ashardalon keeps fourteen warlocks and plays them against one another: the one who brings him residuum wins his favour, and the rest are cast aside. Ereldra is the one who 'works best' — so, Fungrim (?) warns, the patron has told the others she must die. Fungrim, a half-mad dwarf who fought Haftifaflmorhen at Kraghammer and gave her a burr pendant that calls him, refused. Elías did not: from a cave on the mountain some 3 km away he fired on the party at the Temple of Sarenrae, his invisible imp familiar spotting for him and lying that its master was Fungrim. The party went after him on the mountain above Vasselheim: Fungrim staged a fight, Mortis took Ereldra's shape and Ayante ran up alone — to be caught by Elías, chained by an imp and shot up when he fought back. The hunt came to a head in a clearing, where the imp's bomb and Elías's shots struck again and Sorfon's spirit Aldis faded shielding him; Elías still stands, pistol in hand. In the clearing Eskliga, another of them, charmed Ereldra into calling the Barûk-Kazad; Elías and she both fell and now lie prisoner, his pistol taken as Ereldra's pact weapon. Ashardalon admits he set them on her to hurry her and to have a replacement ready, says he cannot call them off, and has promised her a way of knowing where the others are.",
-    "sessions": [13, 14, 15],
+    "summary": "Ashardalon keeps fourteen warlocks and plays them against one another: the one who brings him residuum wins his favour, and the rest are cast aside. Ereldra is the one who 'works best' — so, Fungrim (?) warns, the patron has told the others she must die. Fungrim, a half-mad dwarf who fought Haftifaflmorhen at Kraghammer and gave her a burr pendant that calls him, refused. Elías did not: from a cave on the mountain some 3 km away he fired on the party at the Temple of Sarenrae, his invisible imp familiar spotting for him and lying that its master was Fungrim. The party went after him on the mountain above Vasselheim: Fungrim staged a fight, Mortis took Ereldra's shape and Ayante ran up alone — to be caught by Elías, chained by an imp and shot up when he fought back. The hunt came to a head in a clearing, where the imp's bomb and Elías's shots struck again and Sorfon's spirit Aldis faded shielding him; Elías still stands, pistol in hand. In the clearing Eskeliga, another of them, charmed Ereldra into calling the Barûk-Kazad; Elías and she both fell and now lie prisoner, his pistol taken as Ereldra's pact weapon. Ashardalon admits he set them on her to hurry her and to have a replacement ready, says he cannot call them off, and has promised her a way of knowing where the others are. Eskeliga carried a pact tome lent from Ashardalon's (?) hoard, which she can call back when she wakes; she and Elías now lie bound in the Temple of Sarenrae, and Elías's horse Agro (?) would not carry him away.",
+    "sessions": [13, 14, 15, 16],
     "characterIds": ["sorfon", "ayante", "mortis", "ereldra"]
+  },
+  {
+    "id": "voice-beneath-temple",
+    "title": "The Voice Beneath the Temple",
+    "status": "active",
+    "giver": "—",
+    "summary": "Page 666 of Baba Yaga's book — primordial Eldritch, a door for something to invade this world — warped Mortis's senses and drew him to a chained hatch in a remote gallery of the Temple of Sarenrae. Behind it a god of secrets pinned by a thousand lances of sunlight at the end of the Calamity — almost certainly Torog (?), the Betrayer God Pelor cast down — offered to free him from his long dying. Mortis opened the hatch, was seized by grey hands and killed himself to escape into the Shadowfell, where the Raven Queen warned him the god is using him to reach her, to make her obey and set her against Pelor. For now they help no one. Ereldra, sent for Pike, was lost in an endless corridor of the temple while he was gone, and is free again.",
+    "sessions": [16],
+    "characterIds": ["mortis", "ereldra"]
   },
   {
     "id": "greyskull-debt",
@@ -100,10 +109,10 @@
     "id": "temple-sarenrae",
     "title": "The Lost Temple of Sarenrae",
     "status": "active",
-    "giver": "Sorfon's mother",
+    "giver": "Elira, Sorfon's mother",
     "giverId": "sorfons-mother",
-    "summary": "Sorfon came to Tal'Dorei hunting the ancient temple where his mother trained. Sarenrae, angered by his lifelong devotion to Pelor alone, gave only a riddle: 'The temple is just a temple; follow YOUR light.' Pike Trickfoot, the one who knew the way, was finally found tending the gardens of the Temple of Sarenrae in Vasselheim, and marked the ancient temple on the party's map of Issylra: about 27 km north of the city, in the mountains. Percy has agreed to stop there on the way to Whitestone.",
-    "sessions": [1, 2, 13],
+    "summary": "Sorfon came to Tal'Dorei hunting the ancient temple where his mother trained. Sarenrae, angered by his lifelong devotion to Pelor alone, gave only a riddle: 'The temple is just a temple; follow YOUR light.' Pike Trickfoot, the one who knew the way, was finally found tending the gardens of the Temple of Sarenrae in Vasselheim, and marked the ancient temple on the party's map of Issylra: about 27 km north of the city, in the mountains. Percy has agreed to stop there on the way to Whitestone. In Vasselheim, though, Pike laughed that the ancestral memories were right there, and led Sorfon into a trance where she proved to be Sarenrae herself: she chose him for his good heart as her paladin — only the second ever — announced him in his mother's womb, and gave him Dargan, the miner who raised him, as his adoptive father. Sorfon tore free in anger, and means to go back to his mother.",
+    "sessions": [1, 2, 13, 16],
     "characterIds": ["sorfon"]
   },
   {
@@ -112,8 +121,8 @@
     "status": "active",
     "giver": "The metrodidacts of Ilión",
     "giverId": "metrodidacts",
-    "summary": "Sent abroad from Ilión, Ayante seeks the great deed his city will remember, and records every step of the journey in a codex to be delivered home. He believes his aristeia lies somewhere along Sorfon's road.",
-    "sessions": [1],
+    "summary": "Sent abroad from Ilión, Ayante seeks the great deed his city will remember, and records every step of the journey in a codex to be delivered home. He believes his aristeia lies somewhere along Sorfon's road. He now tells it as slaying a mighty dragon alone, his companions as his squires.",
+    "sessions": [1, 16],
     "characterIds": ["ayante"]
   },
   {

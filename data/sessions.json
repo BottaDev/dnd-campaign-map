@@ -1198,7 +1198,7 @@
     "title": "Dawn in the Clearing",
     "playedOn": "2026-10-28",
     "startedHere": "The clearing on the mountain above Vasselheim, in the drizzle — Elías standing before the party with a golden revolver, Ayante and Sorfon already badly hurt, Locus and Fungrim (?) still on their way up.",
-    "endedHere": "The same clearing, minutes later — Hungar (?) burned to ash, Eskliga unconscious in Fungrim's chains, Elías tied up with Ereldra's new revolver at his head, and the party arguing over his fate and the road to Whitestone.",
+    "endedHere": "The same clearing, minutes later — Hungar (?) burned to ash, Eskeliga unconscious in Fungrim's chains, Elías tied up with Ereldra's new revolver at his head, and the party arguing over his fate and the road to Whitestone.",
     "ig": {
       "start": "40 Horisal 867 — the clearing on the mountain above Vasselheim",
       "end": "40 Horisal 867 — the clearing, some ten minutes after the fight",
@@ -1208,7 +1208,7 @@
       "Ereldra's pact weapon is now Elías's golden revolver. The Barûk-Kazad is in her hand but out of the pact: she can leave it in Kraghammer, or pact it again later.",
       "Ashardalon's demands are running: a sample of the white stone and page 666 of Baba Yaga's book within 24 hours, Pike's directions into the castle of the lord of Dis, and a heart — he asked for Fungrim's (?), she offered Elías's, and it was left unclear which stands.",
       "While Ereldra carries the axe, Haftifaflmorhen can be expected to come for it; Ashardalon has promised to speak to Cromo (?), a dragon who hates him.",
-      "Elías is beaten, disarmed and tied with rope; Eskliga lies unconscious in Fungrim's chains.",
+      "Elías is beaten, disarmed and tied with rope; Eskeliga lies unconscious in Fungrim's chains.",
       "Mortis, Sorfon and Ayante are badly hurt, with no long rest since the night before. The party levels up before the next session.",
       "The party may have to split: Ereldra must go straight to Whitestone, Sorfon still needs Sarenrae's ancient temple, and Cassandra and Percy wait at the Temple of Sarenrae."
     ],
@@ -1216,20 +1216,20 @@
       {
         "name": "Plot A — The Fourteen",
         "questId": "the-fourteen",
-        "qt": "Elías and Eskliga both fell in the clearing: Elías lies beaten and tied, his pistol taken; Eskliga lies unconscious in Fungrim's chains. Ashardalon admits he set the others on Ereldra, to hurry her and to have a replacement ready, and says he cannot call them off. What to do with the prisoners is still open.",
+        "qt": "Elías and Eskeliga both fell in the clearing: Elías lies beaten and tied, his pistol taken; Eskeliga lies unconscious in Fungrim's chains. Ashardalon admits he set the others on Ereldra, to hurry her and to have a replacement ready, and says he cannot call them off. What to do with the prisoners is still open.",
         "npcs": [
           {
             "name": "Elías",
             "role": "beaten and tied; wanted for 5,000 gp in Emon; Ereldra holds his own pistol to his head"
           },
           {
-            "name": "Eskliga",
+            "name": "Eskeliga",
             "role": "silver-haired warlock with a book of many-coloured pages; charmed Ereldra, now unconscious and chained"
           },
           {
             "name": "Fungrim (?)",
             "race": "dwarf",
-            "role": "shoved Elías out of the axe's light and took it himself, then chained Eskliga"
+            "role": "shoved Elías out of the axe's light and took it himself, then chained Eskeliga"
           },
           {
             "name": "Ashardalon",
@@ -1278,7 +1278,7 @@
       {
         "name": "Plot C — The Axe and the Corrupted Dragon",
         "questId": "corrupted-dragon",
-        "qt": "Charmed by Eskliga, Ereldra called the Barûk-Kazad to her hand and found what it does: a blow can raise a column of blinding light that sears whoever stands in it — the spell Dawn, as Mortis learned. With the axe physically out, it is no longer her pact weapon: she means to leave it in Kraghammer, but Haftifaflmorhen will come for it while she carries it.",
+        "qt": "Charmed by Eskeliga, Ereldra called the Barûk-Kazad to her hand and found what it does: a blow can raise a column of blinding light that sears whoever stands in it — the spell Dawn, as Mortis learned. With the axe physically out, it is no longer her pact weapon: she means to leave it in Kraghammer, but Haftifaflmorhen will come for it while she carries it.",
         "npcs": [
           {
             "name": "Haftifaflmorhen",
@@ -1290,7 +1290,7 @@
             "role": "under Ashardalon's influence and no friend of Haftifaflmorhen; perhaps the Cromulus (?) Bahamut spoke of"
           },
           {
-            "name": "Eskliga",
+            "name": "Eskeliga",
             "role": "talked Ereldra into calling the axe, then demanded it"
           },
           {
@@ -1310,7 +1310,7 @@
       {
         "name": "The Battle in the Clearing",
         "closed": "Closed this session",
-        "qt": "Elías opened fire and the fight drew in everyone: Locus and Fungrim (?) arrived, then Hungar (?) of La Toma and the warlock Eskliga. Hungar (?) was burned to ash by the Barûk-Kazad, Elías was caught in Mortis's Hold Person, and Eskliga went down to a non-lethal Toll the Dead.",
+        "qt": "Elías opened fire and the fight drew in everyone: Locus and Fungrim (?) arrived, then Hungar (?) of La Toma and the warlock Eskeliga. Hungar (?) was burned to ash by the Barûk-Kazad, Elías was caught in Mortis's Hold Person, and Eskeliga went down to a non-lethal Toll the Dead.",
         "npcs": [
           {
             "name": "Hungar (?)",
@@ -1320,10 +1320,10 @@
           {
             "name": "Locus",
             "race": "dampir",
-            "role": "fought with silver hands; Eskliga's book drew an azure glow out of him"
+            "role": "fought with silver hands; Eskeliga's book drew an azure glow out of him"
           },
           {
-            "name": "Eskliga",
+            "name": "Eskeliga",
             "role": "drained Mortis to heal herself and burned his chains with her book"
           },
           {
@@ -1334,9 +1334,217 @@
         ],
         "notes": [
           "Ayante's shield turned Elías's shots at Sorfon; he then charged on Second Wind and took a kick and a point-blank shot.",
-          "Eskliga's red curtain of lightning took 18 from Mortis, leaving him at 3 hit points; she snuffed out his Silvery Barbs.",
+          "Eskeliga's red curtain of lightning took 18 from Mortis, leaving him at 3 hit points; she snuffed out his Silvery Barbs.",
           "Sorfon's blows broke her concentration and the charm on Ereldra; he shouted not to kill her, and Mortis heard.",
           "Elías's pistol burned whoever grabbed it and began to vanish, until Ereldra touched it."
+        ]
+      }
+    ]
+  },
+  "16": {
+    "dateLabel": "Recorded 11 Nov 2026 · Revelations at the Temple",
+    "title": "Revelations at the Temple",
+    "playedOn": "2026-11-11",
+    "startedHere": "The clearing on the mountain above Vasselheim, minutes after the fight — the party levelled up, Elías tied with rope, Eskeliga unconscious in Fungrim's chains, and everyone arguing over the prisoners and the road ahead.",
+    "endedHere": "Night. In the woods on the mountain, Ayante walks on alone — Melissa, her floating carpet and the sleeping Sorfon are gone. In the Temple of Sarenrae, Mortis is back from the Shadowfell after opening the hatch, and Ereldra, lost in a corridor with no end while he was gone, is free again.",
+    "ig": {
+      "start": "40 Horisal 867 — the clearing on the mountain, just after the fight",
+      "end": "40 Horisal 867 — night: the woods on the mountain, and the Temple of Sarenrae",
+      "rest": "39 Horisal 867 — the night before"
+    },
+    "effects": [
+      "The party has levelled up; still no long rest since the night of 39 Horisal.",
+      "Mortis took 18 psychic damage reading page 666, then killed himself with Toll the Dead to escape the hatch's grey hands into the Shadowfell; the Raven Queen has sent him back.",
+      "Ereldra was lost in a corridor of the temple with no end for as long as Mortis was in the Shadowfell; she is free again.",
+      "Mortis has kept hold of Polymorph from Eskeliga's tome but cannot cast it yet. The tome is in the bag of holding, and Eskeliga can call it back to her hands the moment she wakes.",
+      "Elías and Eskeliga lie bound in the middle of the Temple of Sarenrae; Fungrim (?) has gone his own way.",
+      "Sorfon is very drunk and asleep on Melissa's floating carpet — and Melissa, the carpet and Sorfon have slipped away from Ayante in the woods.",
+      "Ayante carries the talisman Sorfon threw down, a second one from Pike and a lock of Melissa's hair; Melissa has his helmet (the Helm of the Wrathbringer?)."
+    ],
+    "activePlots": [
+      {
+        "name": "Plot A — The Everlight's Paladin",
+        "questId": "temple-sarenrae",
+        "qt": "Asked why he still needed the ancient temple, Sorfon said his mother had sent him to seek Sarenrae's ancient teachings. Pike laughed — the ancestral memories are right here — and led him into an astral trance, where she shed her armour and became a horizon in flames: Sarenrae herself. She chose Sorfon for his good heart, not his faith; he is her paladin, only the second there has ever been. She announced him in his mother's womb, the temple misread the message, and his mother fled with him. Dargan, the miner who raised him, is his adoptive father — and no father by blood exists. Sorfon tore free, threw down his talisman and stormed off.",
+        "npcs": [
+          {
+            "name": "Sarenrae",
+            "race": "goddess",
+            "role": "chose Sorfon as her paladin before he was born; spoke to him in Pike's trance"
+          },
+          {
+            "name": "Pike Trickfoot",
+            "race": "gnome",
+            "role": "led the trance; afterwards said she only sent him there"
+          },
+          {
+            "name": "Dargan",
+            "role": "Sorfon's adoptive father: the miner who took in his mother and raised him, a good man with no family of his own; died in a mine collapse"
+          },
+          {
+            "name": "Elira",
+            "role": "Sorfon's mother; fled the temple with him; she understood, but could never explain it"
+          }
+        ],
+        "notes": [
+          "Sorfon's creed: the light is a primary state of magic, a tool to protect himself, his loved ones and the weakest — no blind faith. It was the answer she hoped for.",
+          "'Pelor was right': few mortals are born good and fewer stay good; Sorfon's light is a delicate candle, but all her hope.",
+          "'A good man in exchange for a good man': Pelor blessed Sorfon because she gave him a father who was not coming.",
+          "An hour passed outside the trance. Ayante kept the talisman Sorfon threw down; Pike gave him a second one, browner and more golden."
+        ]
+      },
+      {
+        "name": "Plot B — The Voice Beneath the Temple",
+        "questId": "voice-beneath-temple",
+        "qt": "Alone at Cassandra's bedside, Mortis read page 666 of Baba Yaga's book: primordial Eldritch, a door for something to invade this world. It cost him 18 psychic damage and warped his senses, and a thin moan led him to a chained hatch in a remote gallery of the temple. A voice — a god of secrets pinned by a thousand lances of sunlight, almost certainly Torog (?) — offered to free him from his long dying. He opened the hatch, grey hands seized him, and he killed himself to escape into the Shadowfell, where the Raven Queen told him the god is using him to reach her.",
+        "npcs": [
+          {
+            "name": "Torog (?)",
+            "race": "Betrayer God",
+            "role": "the voice behind the hatch: pinned by Pelor's thousand lances of sunlight at the end of the Calamity; calls Mortis 'Morgas'"
+          },
+          {
+            "name": "The Raven Queen",
+            "race": "goddess",
+            "role": "Mortis's matron; the god infected his mind to tempt her"
+          },
+          {
+            "name": "Baba Yaga",
+            "role": "page 666 of her book opened the way"
+          },
+          {
+            "name": "Temple of Sarenrae",
+            "region": "Vasselheim",
+            "role": "a hatch at the end of a small back gallery, chained shut under a heavy medallion"
+          }
+        ],
+        "notes": [
+          "The voice wants everyone freed — 'trust is a great prison'. It is dying, as Mortis has been for 800 years, and gives nothing for free.",
+          "It says its age had no divine gates and no exile; what changed is that a woman killed the god of death and took the role.",
+          "The Raven Queen: he never claims what he cannot do; he wants her to obey him and to face Pelor. For now they help no one, and Mortis is not to come back unless he must.",
+          "Ereldra, sent for Pike, was lost in a corridor of the temple with no end for as long as Mortis was in the Shadowfell; she is free again."
+        ]
+      },
+      {
+        "name": "Plot C — Eskeliga's Tome and Fungrim's Heart",
+        "questId": "ashardalon",
+        "qt": "Eskeliga's book is a Pact of the Tome: black pages whose white script glows only in Ereldra's two hands; while she held it, Mortis kept hold of Polymorph from it. Mortis's Identify found it lent to Eskeliga from Ashardalon's (?) hoard — it goes home if she dies, and she can call it back when she wakes. Ashardalon also wants a heart, and Fungrim showed Ereldra the hole in his chest: he lost his heart some 25 years ago in a desert catacomb in Marquet, where he had followed the young Elías, and remembers nothing after.",
+        "npcs": [
+          {
+            "name": "Eskeliga",
+            "role": "unconscious and bound in the Temple of Sarenrae; her tome waits in the bag of holding"
+          },
+          {
+            "name": "Fungrim (?)",
+            "race": "dwarf",
+            "role": "horned for a dwarf, with black sclera; no heart for 25 years, and would hand it over himself"
+          },
+          {
+            "name": "Elías",
+            "role": "tied up in the temple; as a boy he stole with Fungrim until they were run out of town after town"
+          },
+          {
+            "name": "A catacomb in Marquet",
+            "region": "a desert of Marquet",
+            "role": "where Fungrim lost his heart"
+          }
+        ],
+        "notes": [
+          "The tome's hard cover is a swirl of vivid blues and reds; it dulls the moment Mortis holds it.",
+          "Ereldra will not open the witch's book in front of Fungrim; Ashardalon wants one page only.",
+          "Fungrim does not know what giving up his heart would do to him, and would not have the party come with him — it would put them at risk.",
+          "Mortis read page 666 alone: primordial Eldritch, a door for something to invade this world."
+        ]
+      },
+      {
+        "name": "Plot D — Whitestone, Ripley and Zerxus",
+        "questId": "raven-queen",
+        "qt": "Cassandra sleeps safely at the temple. Ripley, Percy's old 'associate' — never by choice — killed every de Rolo sibling but Cassandra, tortured the survivors and turned Percy's hair white; she is dead, a soul wandering the Shadowfell. The Raven Queen told Mortis that things are coming in Whitestone, that Cassandra will be useful there and that Percy holds something about Ripley — and never to believe a word Ripley says. The Calamity veteran Pike knows is Zerxus Ilerez: once a paladin, now the lord of Dis.",
+        "npcs": [
+          {
+            "name": "Ripley",
+            "role": "dead, her soul wandering the Shadowfell; died trying to revive a dragon"
+          },
+          {
+            "name": "Zerxus Ilerez",
+            "role": "once a paladin; betrayed, outlived his son, felt unanswered and turned elsewhere; rules Dis and trades in souls"
+          },
+          {
+            "name": "Percy",
+            "role": "holds something about Ripley; his laboratory is in Whitestone"
+          },
+          {
+            "name": "Whitestone",
+            "role": "where Cassandra is to go home — things are coming there"
+          }
+        ],
+        "notes": [
+          "Ripley will try to win him over and will want to live again: 'the moment you think she can't stab you in the back is the moment she will'.",
+          "Spells such as Zone of Truth still work in the Shadowfell. A soul must be revived there to leave it — and Mortis knows the way out.",
+          "'Mention none of this to Percy.'",
+          "Pike sent Mortis to Zerxus about Ravenloft, which moved in the Calamity; the Raven Queen has no reach over his soul."
+        ]
+      },
+      {
+        "name": "Plot E — Melissa, the Troubadour",
+        "qt": "Up on the mountain by night, Sorfon wanted a drink and heard a guitar: a wood elf troubadour, Melissa, in a treetop. After a rude start she shared her wine in walnut shells; Sorfon, who cannot hold his drink, got very drunk and let slip that his father is not his father. Ayante found them and told how his own people are born of the river. Walking back, she gave Ayante a lock of her hair for his helmet — then stopped a moment, and Ayante found himself alone: Melissa, her floating carpet and the sleeping Sorfon were gone.",
+        "npcs": [
+          {
+            "name": "Melissa",
+            "race": "wood elf",
+            "role": "troubadour; dark skin with white facial tattoos, long dark curls and freckles; casts sleep, fear and charm with voice and guitar"
+          },
+          {
+            "name": "Dargan",
+            "role": "Sorfon's adoptive father; drunk, Sorfon said his father is not his father"
+          },
+          {
+            "name": "Elira",
+            "role": "Sorfon's mother; Sorfon means to go back to her: he thinks she knows"
+          },
+          {
+            "name": "The mountain above Vasselheim",
+            "role": "a moonlit clearing, a round stone, and the woods down to the temple"
+          }
+        ],
+        "notes": [
+          "Each time Sorfon walked off, she was waiting in another treetop; the music faded and came back with her.",
+          "Ayante: a river deity left him at the door of a carpenter and a housewife — parents are the words they give you, not the blood.",
+          "A wood elves' blink dog that smells her hair will lead Ayante to her.",
+          "She is writing a song about Ayante; he told her of his aristeia — a mighty dragon, slain alone — and of the road to Whitestone."
+        ]
+      }
+    ],
+    "completedPlots": [
+      {
+        "name": "Down from the Clearing",
+        "closed": "Closed this session",
+        "qt": "The party carried Elías and Eskeliga down to the Temple of Sarenrae. On the way Agro, Elías's jet-black horse, would not carry his master: seeing Ereldra in Elías's hat, he kicked her with both hind legs, reared at Sorfon and bolted when Locus came near. At the temple the prisoners were laid in the middle of the hall, Percy and Pike met the party, and Ayante finally got his clothes back from the priestesses.",
+        "npcs": [
+          {
+            "name": "Agro (?)",
+            "race": "horse",
+            "role": "loyal to Elías alone — a domestic horse, not one to be tamed"
+          },
+          {
+            "name": "Locus",
+            "race": "dampir",
+            "role": "the horse fled from him, and he apologised"
+          },
+          {
+            "name": "Percy",
+            "role": "at the temple, with Cassandra asleep and well"
+          },
+          {
+            "name": "Sarenrae's faithful",
+            "role": "the choir: five identical women and two others; the one with Ayante's things went up in flames, laughing"
+          }
+        ],
+        "notes": [
+          "Sorfon spent the last of his Lay on Hands in the clearing; Ereldra drank a healing potion after the kick.",
+          "Sorfon tossed Eskeliga to a companion to free his hands; they went down under both prisoners, Elías at the bottom.",
+          "Ayante walked into the choir's dressing room unannounced; one priestess handed him his things, pushed him out — 'don't come in' — and flared up laughing.",
+          "Agro has had his master too long to be taken."
         ]
       }
     ]
