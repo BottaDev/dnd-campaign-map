@@ -313,3 +313,10 @@ entities (`EXTENSION_PROPS` in `tools/feature-modules.js`: `when`, `commitmentId
 spread/JSON copies silently drop. Deep-equal tests compare `baseView(model, Object.keys(baseline))` (same file), which
 drops those names and the features' namespaces; any other change to a base field still fails. A new name goes on that
 list only through the TL.
+
+**v1.3 — features reach each other through `ChronicleModel.peer(id)` (TL decision after the arcs/battles reviews).**
+A feature that offers functions to others registers them as `use({ id, …, api: { … } })`; a consumer calls
+`Model.peer("calendar")` and gets that object, or `null` when the feature is not loaded (then it degrades). Same in the
+page and in Node (validator, tests) — never `root.ChronicleCalendar` (absent in Node) or `require.cache` lookups by
+file name. The calendar's `api` holds at least `spanOf`, `dateKey`, `labelFor`; arcs' and battles' hold their dashboard
+helpers. Also: `ui.metaLine` joins parts with no-break spaces (`\u00a0`) — tests reading meta lines normalise them.

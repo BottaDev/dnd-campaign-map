@@ -50,6 +50,13 @@ test("2 · use(): one registration per id, kept in order; extensions() is a copy
   assert.deepEqual(Model.DATE_PRECISION, ["exact", "approximate", "unknown"]);
   assert.equal(typeof Model.findIn, "function");
   assert.equal(typeof Model.numberQuery, "function");
+  // peer(id): a feature's registered api — how features reach each other in the page and in Node alike.
+  const api = { spanOf: () => null };
+  Model.use({ id: "zz-test", order: 99, files: ["zz"], api });
+  assert.equal(Model.peer("zz-test"), api);
+  assert.equal(Model.peer("nope"), null);
+  Model.use({ id: "zz-test", order: 99, files: ["zz"] });
+  assert.equal(Model.peer("zz-test"), null, "an extension without api has none");
 });
 
 test("3 · build(): each extension gets the model, the raw data and the shared helpers; a failure is an issue, not a crash", () => {
