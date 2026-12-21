@@ -687,6 +687,14 @@
   .cc-plot-npcs{display:grid;gap:5px;margin:0 0 6px;padding:0;list-style:none;}
   .cc-plot-npcs li{position:relative;padding-left:14px;font-size:16px;line-height:1.45;color:var(--body2);}
   .cc-plot-npcs li::before{content:"";position:absolute;left:0;top:9px;width:5px;height:5px;background:var(--muted);border-radius:50%;}
+  /* A session's Global Notes: achievements as facts; allies and enemies as rows ruled in their tone (one label each) */
+  h3.cc-plot-k{margin:18px 0 6px;}
+  .cc-achv .cc-fact dt{width:150px;}
+  .cc-ties{display:grid;gap:10px;margin:0 0 8px;padding:0;list-style:none;}
+  .cc-tie{display:flex;flex-direction:column;gap:2px;padding:2px 0 2px 14px;border-left:2px solid var(--tone);}
+  .cc-tie-n{font-family:var(--font-read);font-size:17px;font-weight:600;color:var(--title);}
+  .cc-tie-m{font-family:var(--font-ui);font-size:13px;color:var(--muted);}
+  .cc-tie-x{font-size:16px;line-height:1.45;color:var(--body2);}
   /* A quest's story, session by session: a gilt thread with a diamond for each session */
   .cc-steps{position:relative;padding-left:26px;}
   .cc-steps::before{content:"";position:absolute;left:8px;top:8px;bottom:8px;width:2px;background:linear-gradient(180deg,rgba(207,166,80,.45),rgba(207,166,80,.12));}
@@ -1938,6 +1946,21 @@
                 </sc-if>
               </div>
             </sc-for>
+          </sc-if>
+          <sc-if value="{{ s.hasGlobal }}">
+            <h2 class="cc-h2">{{ t.session.global }}</h2>
+            <sc-if value="{{ s.hasAchievements }}">
+              <h3 class="cc-plot-k">{{ t.session.achievements }}</h3>
+              <dl class="cc-facts cc-achv"><sc-for list="{{ s.achievements }}" as="a"><div class="cc-fact"><dt>{{ a.title }}</dt><dd>{{ a.text }}</dd></div></sc-for></dl>
+            </sc-if>
+            <sc-if value="{{ s.hasAllies }}">
+              <h3 class="cc-plot-k">{{ t.session.allies }}</h3>
+              <ul class="cc-ties tone-done"><sc-for list="{{ s.allies }}" as="r"><li class="cc-tie"><sc-if value="{{ r.href }}"><a class="cc-a cc-tie-n" href="{{ r.href }}">{{ r.name }}</a></sc-if><sc-if value="{{ r.plain }}"><span class="cc-tie-n">{{ r.name }}</span></sc-if><sc-if value="{{ r.hasMeta }}"><span class="cc-tie-m"><sc-for list="{{ r.meta }}" as="x"><sc-if value="{{ x.sep }}"><span class="cc-sep">·</span></sc-if><sc-if value="{{ x.href }}"><a class="cc-a" href="{{ x.href }}">{{ x.text }}</a></sc-if><sc-if value="{{ x.plain }}"><span>{{ x.text }}</span></sc-if></sc-for></span></sc-if><sc-if value="{{ r.hasNotes }}"><span class="cc-tie-x">{{ r.notes }}</span></sc-if></li></sc-for></ul>
+            </sc-if>
+            <sc-if value="{{ s.hasEnemies }}">
+              <h3 class="cc-plot-k">{{ t.session.enemies }}</h3>
+              <ul class="cc-ties tone-failed"><sc-for list="{{ s.enemies }}" as="r"><li class="cc-tie"><sc-if value="{{ r.href }}"><a class="cc-a cc-tie-n" href="{{ r.href }}">{{ r.name }}</a></sc-if><sc-if value="{{ r.plain }}"><span class="cc-tie-n">{{ r.name }}</span></sc-if><sc-if value="{{ r.hasMeta }}"><span class="cc-tie-m"><sc-for list="{{ r.meta }}" as="x"><sc-if value="{{ x.sep }}"><span class="cc-sep">·</span></sc-if><sc-if value="{{ x.href }}"><a class="cc-a" href="{{ x.href }}">{{ x.text }}</a></sc-if><sc-if value="{{ x.plain }}"><span>{{ x.text }}</span></sc-if></sc-for></span></sc-if><sc-if value="{{ r.hasNotes }}"><span class="cc-tie-x">{{ r.notes }}</span></sc-if></li></sc-for></ul>
+            </sc-if>
           </sc-if>
           <sc-if value="{{ s.hasCast }}">
             <details class="cc-disc">
@@ -3720,7 +3743,23 @@ class Component extends DCLogic {
       effects:s.effects, hasEffects:s.effects.length>0,
       activePlots:s.activePlots.map(p=>this.plotVm(p)), hasActive:s.activePlots.length>0,
       completedPlots:s.completedPlots.map(p=>this.plotVm(p)), hasCompleted:s.completedPlots.length>0,
+      ...this.globalVm(s.global),
     };
+  }
+  // Global Notes (the session log template's last part): achievements, allies and enemies at that session.
+  // A name, place or affiliation links only on an exact recorded name, like a plot's who's-who.
+  globalVm(g){
+    const m=this.model; g=g||{};
+    const link=(text,en,type)=>{ const ref=text?m.resolveName(en||text):null; return ref&&(!type||ref.type===type)?this.href(ref.type==="person"?"character":"place",ref.id):null; };
+    const row=r=>{
+      const href=link(r.name,r.nameEn);
+      const meta=[["location",r.location,r.locationEn,"place"],["affiliations",r.affiliations,r.affiliationsEn,"person"]].filter(x=>x[1])
+        .map(([k,text,en,type],i)=>{ const h=link(text,en,type); return { key:k, text, href:h, plain:!h, sep:i>0 }; });
+      return { name:r.name, href, plain:!href, meta, hasMeta:meta.length>0, notes:r.notes, hasNotes:!!r.notes };
+    };
+    const ach=(g.achievements||[]).map(a=>({ title:a.title, text:a.text, hasTitle:!!a.title, hasText:!!a.text }));
+    const allies=(g.allies||[]).map(row), enemies=(g.enemies||[]).map(row);
+    return { hasGlobal:!!g.has, achievements:ach, hasAchievements:ach.length>0, allies, hasAllies:allies.length>0, enemies, hasEnemies:enemies.length>0 };
   }
   _questVm(q){
     const m=this.model, t=this.t;

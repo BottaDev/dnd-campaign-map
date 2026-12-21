@@ -184,6 +184,7 @@
       if (!src) return warn(`unknown session "${no}"`);
       const ts = content.sessions[no];
       lenCheck(`session ${no} effects`, ts.effects, src.effects);
+      ["achievements", "allies", "enemies"].forEach(k => lenCheck(`session ${no} global.${k}`, ts.global && ts.global[k], src.global && src.global[k]));
       if (ts.recap && nonEmpty(ts.recap.summary) && !(src.recap && nonEmpty(src.recap.summary))) warn(`session ${no}: recap.summary has no English source — it is never shown`);
       ["activePlots", "completedPlots"].forEach(k => {
         lenCheck(`session ${no} ${k}`, ts[k], src[k]);
@@ -453,6 +454,27 @@
       const recap = { summaryEn: recapEn, summary: recapEn ? pickStr(trc, "summary", recapEn) : "",
         summaryFallback: !!recapEn && !(trc && nonEmpty(trc.summary)) && locale !== "en",
         highlightIds: arr(rc.highlights).map(str).filter(Boolean) };
+      // Optional Global Notes, as the DM's session log template has them at its end (a snapshot at that session):
+      // { achievements?: [{title, text}], allies?: [row], enemies?: [row] }, row = {name, location?, affiliations?, notes?}.
+      // Names are linked by the page only on an exact match, like a plot's who's-who.
+      const gIsObj = v => v && typeof v === "object" && !Array.isArray(v);
+      const g = gIsObj(s.global) ? s.global : {}, tg = gIsObj(tr.global) ? tr.global : {};
+      if (s.global != null && !gIsObj(s.global)) error(`Session ${no}: "global" must be an object { achievements?, allies?, enemies? }`);
+      const gList = (k, fields, need) => {
+        if (g[k] != null && !Array.isArray(g[k])) error(`Session ${no}: global.${k} must be a list`);
+        const list = arr(g[k]), tl = sameLen(tg[k], list) ? tg[k] : [];
+        return list.map((x, i) => {
+          x = gIsObj(x) ? x : {}; const y = gIsObj(tl[i]) ? tl[i] : {};
+          if (!fields.some(f => nonEmpty(x[f]))) error(`Session ${no}: global.${k}[${i}] is empty`);
+          else if (need && !nonEmpty(x[need])) error(`Session ${no}: global.${k}[${i}] has no ${need}`);
+          const o = {};
+          fields.forEach(f => { o[f] = pickStr(y, f, str(x[f])); o[`${f}En`] = str(x[f]); });
+          return o;
+        });
+      };
+      const rowFields = ["name", "location", "affiliations", "notes"];
+      const global = { achievements: gList("achievements", ["title", "text"], null), allies: gList("allies", rowFields, "name"), enemies: gList("enemies", rowFields, "name") };
+      global.has = global.achievements.length + global.allies.length + global.enemies.length > 0;
       const session = {
         ...s, no, isStub: !!stub,
         title: pickStr(tr, "title", titleEn), titleEn,
@@ -463,6 +485,7 @@
         effects: pickArr(tr, "effects", arr(s.effects)),
         activePlots: mapPlots(arr(s.activePlots), tr.activePlots, false),
         completedPlots: mapPlots(arr(s.completedPlots), tr.completedPlots, true),
+        global,
         recap,
         eventIds: [], characterIds: [], questIds: [], npcIds: [], placeIds: [], days: [],
       };
@@ -759,6 +782,9 @@
         at("opening", null, ["startedHere"]), at("ending", null, ["endedHere"]), at("recap", null, ["recap", "summary"]),
         ...s.eventIds.flatMap(id => eventParts.get(id)), ...plots,
         ...arr(src.effects).map((x, i) => at("effect", null, ["effects", i])),
+        ...arr(src.global && src.global.achievements).map((x, i) => at("global", null, ["global", "achievements", i, "title"], ["global", "achievements", i, "text"])),
+        ...["allies", "enemies"].flatMap(k => arr(src.global && src.global[k]).map((x, i) =>
+          at("global", null, ...["name", "location", "affiliations", "notes"].map(f => ["global", k, i, f])))),
         at("date", null, ["ig", "start"]), at("date", null, ["ig", "end"]), at("date", null, ["ig", "rest"]),
         ...s.questIds.map(id => named("quest", questById.get(id))),
         ...[...s.characterIds, ...s.npcIds].map(id => named("person", personById.get(id))),

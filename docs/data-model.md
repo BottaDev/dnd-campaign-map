@@ -159,7 +159,7 @@ Their Spanish goes in `data/i18n/es-AR.json` under the same event id — `descri
 
 ## `sessions.json`
 
-An object keyed by session number (as a string). Each entry is the session log:
+An object keyed by session number (as a string). Each entry is the session log, written from the DM's template — [session log template](session-log-template.md) shows the template and where each of its parts goes:
 
 ```json
 {
@@ -191,6 +191,26 @@ An object keyed by session number (as a string). Each entry is the session log:
 - `activePlots` are the threads still open at the end of the session (shown as *Unresolved threads*); `completedPlots` closed during it (with `"closed": "Closed this session"`).
 - `questId` links a plot to its quest, so the quest page can show this session's snapshot (warning if the quest's `sessions[]` does not list the session; error if the quest does not exist).
 - Plot `npcs` entries need a `name`; `race`, `role`, `region` are optional. They are shown in the session log and, when the name matches a person or place exactly, in that entity's *From the session logs*.
+
+### `global` — Global Notes (optional)
+
+The last part of the DM's [session log template](session-log-template.md): the party's achievements, allies and enemies as they stand at that session (a snapshot, like the plots).
+
+```json
+"17": {
+  "title": "…",
+  "global": {
+    "achievements": [{ "title": "Records", "text": "Heaviest lift: 85.4 lbs" }],
+    "allies": [{ "name": "Pike Trickfoot", "location": "Vasselheim", "affiliations": "Vox Machina", "notes": "Healed Cassandra." }],
+    "enemies": [{ "name": "Elías", "location": "Unknown", "notes": "Fled the temple." }]
+  }
+}
+```
+
+- Each list is optional. An achievement has a `title` and/or a `text`; an ally or enemy needs a `name`, with `location`, `affiliations` and `notes` optional. A `global` that is not an object, a list that is not a list, an empty item or a nameless ally/enemy is a validator error.
+- Shown at the end of the session's page under *Global notes* (after the closed threads). A name links to a person or place, a location to a place, an affiliation to a person (a faction) — only on an exact name or alias match, as with plot `npcs`; nothing is added to the session's people or to an entity's page.
+- Found by the Sessions search (the reason line says *Global notes*).
+- Translate under `sessions["17"].global` in `data/i18n/es-AR.json`, every list **positional** (same count and order); give `name` only when the name itself changes in Spanish.
 
 ### `recap` — Previously on… (optional)
 

@@ -964,6 +964,9 @@
         plotList(ctx, "completedPlots"),
         secH("s6", t("taller.sec.effects")),
         listField(ctx, ["effects"], { label: t("taller.f.effects"), item: t("taller.f.effect"), addLabel: t("taller.addEffect") }),
+        secH("s8", t("taller.sec.global")),
+        h("p", { className: "cc-tl-hint", key: "gh" }, t("taller.globalHint")),
+        globalList(ctx, "achievements"), globalList(ctx, "allies"), globalList(ctx, "enemies"),
         secH("s7", t("taller.sec.recap")),
         h("p", { className: "cc-tl-hint", key: "rh" }, t("taller.recapHint")),
         textField(ctx, ["recap", "summary"], { label: t("taller.f.recapSummary"), area: true, wide: true }),
@@ -1014,6 +1017,29 @@
             itemButtons(ctx, [pk], i, plots.length, t("taller.f.plot")));
         }),
         h("button", { type: "button", className: "cc-btn ghost cc-tl-add", onClick: () => put(ctx.kind, ctx.id, E.withList(rec(ctx.kind, ctx.id), [pk], "add", null, pk === "completedPlots" ? { closed: "Closed this session" } : {})) }, ico("plus"), t(pk === "activePlots" ? "taller.addPlot" : "taller.addClosedPlot")));
+    }
+    // A session's Global Notes (the session log template's last part): achievements (a title and what it holds),
+    // allies and enemies (name — linked like a who's-who entry —, location, affiliations, notes). Every field is translated.
+    function globalList(ctx, gk) {
+      const path = ["global", gk], items = arr(E.getIn(ctx.pair.en, path)), ach = gk === "achievements";
+      const what = t(ach ? "taller.f.achievement" : "taller.f.tie");
+      const add = () => put(ctx.kind, ctx.id, E.withList(rec(ctx.kind, ctx.id), path, "add", null, {}));
+      const label = { achievements: t("taller.f.achievements"), allies: t("taller.f.allies"), enemies: t("taller.f.enemies") }[gk];
+      const addLabel = { achievements: t("taller.addAchievement"), allies: t("taller.addAlly"), enemies: t("taller.addEnemy") }[gk];
+      return group({ key: gk, id: fid(ctx, path), label, langTag: langName(S.ui.textLang) },
+        h("div", { className: "cc-tl-items" },
+          items.map((x, i) => h("div", { key: i, className: "cc-tl-item" },
+            h("div", { style: { minWidth: 0 } },
+              ach ? h("div", { className: "cc-tl-grid" },
+                textField(ctx, [...path, i, "title"], { label: t("taller.f.achTitle"), key: "t", noteMissing: false }),
+                textField(ctx, [...path, i, "text"], { label: t("taller.f.achText"), key: "x", noteMissing: false }))
+                : h("div", { className: "cc-tl-grid" },
+                  whoName(ctx, [...path, i]),
+                  textField(ctx, [...path, i, "location"], { label: t("taller.f.tieLocation"), key: "l", noteMissing: false }),
+                  textField(ctx, [...path, i, "affiliations"], { label: t("taller.f.tieAffiliations"), key: "a", noteMissing: false })),
+              ach ? null : textField(ctx, [...path, i, "notes"], { label: t("taller.f.notes"), area: true, short: true, key: "n", noteMissing: false })),
+            itemButtons(ctx, path, i, items.length, what))),
+          h("button", { type: "button", className: "cc-btn ghost cc-tl-add", onClick: add }, ico("plus"), addLabel)));
     }
     // A who's-who name links to a person or place only by its exact English name or alias: choosing one from the
     // list writes that name (and its Spanish one); anything else stays free text (an item, someone unrecorded).

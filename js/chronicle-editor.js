@@ -178,7 +178,7 @@
   const FIELDS = {
     event: ["id", "date", "session", "campaignDay", "igDate", "igLabel", "order", "type", "title", "summary", "description", "consequences", "unresolved",
       "locationId", "xp", "yp", "characterIds", "npcIds", "questIds", "relatedEventIds"],
-    session: ["dateLabel", "title", "playedOn", "startedHere", "endedHere", "ig", "effects", "activePlots", "completedPlots", "recap"],
+    session: ["dateLabel", "title", "playedOn", "startedHere", "endedHere", "ig", "effects", "activePlots", "completedPlots", "global", "recap"],
     quest: ["id", "title", "status", "giver", "giverId", "summary", "objectives", "sessions", "characterIds"],
     place: ["id", "name", "aliases", "kind", "parentId", "xp", "yp", "mapPrecision"],
     character: ["id", "name", "role", "color", "sealImg", "aliases", "relations"],
@@ -186,14 +186,17 @@
   };
   const ES_FIELDS = {
     event: ["title", "summary", "igLabel", "description", "consequences", "unresolved"],
-    session: ["title", "startedHere", "endedHere", "ig", "effects", "activePlots", "completedPlots", "recap"],
+    session: ["title", "startedHere", "endedHere", "ig", "effects", "activePlots", "completedPlots", "global", "recap"],
     quest: ["title", "giver", "summary", "objectives"],
     place: ["name", "aliases"],
     character: ["name", "aliases", "race", "role", "relations"],
     npc: ["name", "aliases", "race", "role", "relations"],
   };
   const SUB_FIELDS = { ig: ["start", "end", "rest"], recap: ["summary", "highlights"], plot: ["name", "questId", "closed", "qt", "npcs", "notes"],
-    plotNpc: ["name", "race", "region", "role"], relation: ["id", "label", "reverseLabel"] };
+    plotNpc: ["name", "race", "region", "role"], relation: ["id", "label", "reverseLabel"],
+    global: ["achievements", "allies", "enemies"], achievement: ["title", "text"], tie: ["name", "location", "affiliations", "notes"] };
+  // A session's Global Notes (the session log template's last part): every field of every item is translated.
+  const GLOBAL_LISTS = { achievements: SUB_FIELDS.achievement, allies: SUB_FIELDS.tie, enemies: SUB_FIELDS.tie };
   // What is translated (and so written as a pair): plain texts, positional lists of texts, lists of objects
   // with translated fields — the overlays ChronicleModel.build() reads. Ids, dates, numbers and links never are.
   const TEXTS = {
@@ -238,13 +241,13 @@
   function tidyEn(kind, en, prev) {
     if (!isObj(en)) return null;
     let o = { ...en };
-    if (kind === "session") ["ig", "recap"].forEach(k => { if (isObj(o[k])) o[k] = tidyObject(o[k], SUB_FIELDS[k], prev && prev[k]); });
+    if (kind === "session") ["ig", "recap", "global"].forEach(k => { if (isObj(o[k])) o[k] = tidyObject(o[k], SUB_FIELDS[k], prev && prev[k]); });
     return tidyObject(o, FIELDS[kind], prev);
   }
   function tidyEs(kind, es) {
     if (!isObj(es)) return null;
     let o = { ...es };
-    if (kind === "session") ["ig", "recap"].forEach(k => { if (isObj(o[k])) o[k] = tidyObject(o[k], SUB_FIELDS[k], null); });
+    if (kind === "session") ["ig", "recap", "global"].forEach(k => { if (isObj(o[k])) o[k] = tidyObject(o[k], SUB_FIELDS[k], null); });
     const out = tidyObject(o, ES_FIELDS[kind], null);
     return Object.keys(out).length ? out : null;
   }
@@ -533,6 +536,10 @@
       ({ en, es } = finishList(en, es, [k], r => !isObj(r) || !nonEmpty(r.id), finObject(fields, SUB_FIELDS.relation)));
     });
     (spec.plots || []).forEach(k => { ({ en, es } = finishList(en, es, [k], blankPlot, finPlot)); });
+    // Global Notes: an item with nothing written in either language is an unused form row (dropped from both).
+    if (kind === "session") Object.entries(GLOBAL_LISTS).forEach(([k, fields]) => {
+      ({ en, es } = finishList(en, es, ["global", k], blankDeep, finObject(fields, fields)));
+    });
     if (ctx && ctx.isNew && kind === "event" && !en.date && ctx.playedOn) en.date = ctx.playedOn;
     if (ctx && ctx.isNew && kind === "session") {
       const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(str(en.playedOn));
@@ -751,6 +758,14 @@
             if (nos.length && !nos.includes(Number(id))) W(kind, id, `${pk}.${i}.questId`, "plotQuestSession", { ref: p.questId, n: Number(id) });
           }
         }));
+        // An ally or enemy needs a name (in either language) once anything else of it is written.
+        ["allies", "enemies"].forEach(gk => {
+          const list = arr(en.global && en.global[gk]), tl = es.global && Array.isArray(es.global[gk]) && es.global[gk].length === list.length ? es.global[gk] : [];
+          list.forEach((r, i) => {
+            const tr = isObj(tl[i]) ? tl[i] : {};
+            if (!blankDeep(r) || !blankDeep(tr)) { if (!(isObj(r) && nonEmpty(r.name)) && !nonEmpty(tr.name)) E(kind, id, `global.${gk}.${i}.name`, "required"); }
+          });
+        });
       }
       if (kind === "event") {
         need(["title"]); need(["summary"]);

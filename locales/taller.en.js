@@ -142,7 +142,7 @@
       partyMember: "Party",
       sec: {
         essential: "The essentials", where: "Where", who: "Who", links: "Quests and connections", depth: "The longer account (optional)",
-        session: "The session", span: "Where it began and where it ended", sessionEvents: "The session’s events", effects: "At the end of the session", recap: "Previously on… (optional)",
+        session: "The session", span: "Where it began and where it ended", sessionEvents: "The session’s events", effects: "At the end of the session", recap: "Previously on… (optional)", global: "Global notes (optional)",
         quest: "The quest", questLinks: "Sessions, characters and events", place: "The place", pc: "Party member", npc: "Character",
       },
       f: {
@@ -152,6 +152,8 @@
         plots: "Open threads", completedPlots: "Threads closed this session", plot: "Thread", plotName: "Thread name", plotQuest: "The thread’s quest",
         plotQt: "Where it stands", plotClosed: "Closing note", plotNpcs: "Who’s who", npcEntry: "Entry", npcName: "Name", npcRace: "Race or kind", npcRole: "Role", npcRegion: "Region",
         notes: "Notes", note: "Note", recapSummary: "Summary to read aloud", highlights: "Highlights",
+        achievements: "Achievements", achievement: "Achievement", achTitle: "Title", achText: "What it holds",
+        allies: "Allies", enemies: "Enemies", tie: "Entry", tieLocation: "Location", tieAffiliations: "Affiliations",
         session: "Session", summary: "Summary", type: "Kind of event", campaignDay: "Campaign day", igDate: "In-world date", igLabel: "Scene label",
         locationId: "Place", position: "Position on the map", characterIds: "Party members", npcIds: "Non-player characters, deities and factions",
         questIds: "Quests", relatedEventIds: "Related events", description: "Full account", consequences: "What changed", consequence: "Consequence",
@@ -224,6 +226,10 @@
       whoUnlinked: "Not linked: no character or place has exactly this name.",
       whoHint: "Type the name or choose it from the list.",
       addEffect: "Add an effect",
+      globalHint: "Optional, as at the end of the session log: the party’s achievements and records, and its allies and enemies as they stand at this session.",
+      addAchievement: "Add an achievement",
+      addAlly: "Add an ally",
+      addEnemy: "Add an enemy",
       recapHint: "Optional: without it, “Previously on…” lists every event of the session.",
       highlightsHint: "Three to five events of this session, in the order you choose them.",
       giverHint: "If whoever gave it is a recorded character, choose them: they are linked.",

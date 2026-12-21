@@ -55,6 +55,7 @@ Cada sección tiene un buscador y un botón para crear registros nuevos. Al abri
 | **Hilos abiertos** | Las tramas que siguen abiertas al terminar: nombre del hilo, misión del hilo, cómo quedó, quién es quién y notas. **Pasar a cerrados** lo mueve a los cerrados. |
 | **Hilos cerrados en esta sesión** | Las tramas que se cerraron, con su nota de cierre. **Reabrir** las devuelve a abiertas. |
 | **Al terminar la sesión** | Efectos activos (maldiciones, heridas, bendiciones…). |
+| **Notas globales (opcional)** | Lo del final del registro de sesión: **Logros** (un título y qué registra, por ejemplo *Récords* — *Mayor carga: 85,4 lb*), **Aliados** y **Enemigos** (nombre, ubicación, afiliaciones y notas), tal como están en esta sesión. El nombre se vincula como en *Quién es quién*: elegilo de la lista. |
 | **Anteriormente en… (opcional)** | Un resumen para leer en voz alta y entre 3 y 5 momentos destacados de esta sesión. Sin esto, *Anteriormente en…* lista todos los acontecimientos de la sesión. |
 
 > [!TIP]

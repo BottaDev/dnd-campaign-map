@@ -84,11 +84,11 @@ m.people.forEach(p => ["sealImg", "portrait"].forEach(k => {
 }));
 // Session-log notes that did not match any person/place (informational).
 const unmatched = new Set();
-m.sessions.forEach(s => [...s.activePlots, ...s.completedPlots].forEach(p => p.npcs.forEach(n => {
+m.sessions.forEach(s => [...[...s.activePlots, ...s.completedPlots].flatMap(p => p.npcs), ...s.global.allies, ...s.global.enemies].forEach(n => {
   const k = String(n.name || "").toLowerCase().replace(/\s+/g, " ").trim();
   const known = m.people.some(x => [x.name, ...x.aliases].some(a => a.toLowerCase() === k)) || m.places.some(x => [x.name, ...x.aliases].some(a => a.toLowerCase() === k));
   if (!known) unmatched.add(n.name);
-})));
+}));
 
 // The offline copy (sw.js) must list files that exist, or the service worker cannot install.
 const swFile = path.join(ROOT, "sw.js");

@@ -156,6 +156,7 @@ Más detalles en [docs/architecture.md](docs/architecture.md).
 | [Funcionalidades](docs/features.md) | Cada sección y herramienta: búsquedas, atajos de teclado, filtros, idiomas, enlaces y uso sin conexión. |
 | [Arquitectura](docs/architecture.md) | Estructura, módulos, rutas, estado, persistencia local, service worker, el Taller por dentro y publicación estática. |
 | [Modelo de datos](docs/data-model.md) | Los archivos JSON, identificadores, vínculos, traducciones y reglas de validación. |
+| [Plantilla del registro de sesión](docs/session-log-template.md) | El formato del registro de cada sesión del DM y dónde va cada parte en la crónica. |
 | [Sistema del mapa](docs/map-system.md) | Coordenadas, marcadores, recorridos, zoom, editor cartográfico y sugerencias de posición. |
 | [Sistema de diseño Grimorio](docs/design-system.md) | Concepto, tokens, paleta, tipografías, superficies, estados, íconos y accesibilidad. |
 | [Desarrollo](docs/development.md) | Requisitos, comandos, pruebas, validación, incorporación de borradores, despliegue y problemas frecuentes. |

@@ -142,7 +142,7 @@
       partyMember: "Del grupo",
       sec: {
         essential: "Lo esencial", where: "Dónde", who: "Quiénes", links: "Misiones y conexiones", depth: "Relato ampliado (opcional)",
-        session: "La sesión", span: "Dónde empezó y dónde terminó", sessionEvents: "Acontecimientos de la sesión", effects: "Al terminar la sesión", recap: "Anteriormente en… (opcional)",
+        session: "La sesión", span: "Dónde empezó y dónde terminó", sessionEvents: "Acontecimientos de la sesión", effects: "Al terminar la sesión", recap: "Anteriormente en… (opcional)", global: "Notas globales (opcional)",
         quest: "La misión", questLinks: "Sesiones, personajes y acontecimientos", place: "El lugar", pc: "Personaje del grupo", npc: "Personaje",
       },
       f: {
@@ -152,6 +152,8 @@
         plots: "Hilos abiertos", completedPlots: "Hilos cerrados en esta sesión", plot: "Hilo", plotName: "Nombre del hilo", plotQuest: "Misión del hilo",
         plotQt: "Cómo quedó", plotClosed: "Nota de cierre", plotNpcs: "Quién es quién", npcEntry: "Entrada", npcName: "Nombre", npcRace: "Raza o tipo", npcRole: "Papel", npcRegion: "Región",
         notes: "Notas", note: "Nota", recapSummary: "Resumen para leer en voz alta", highlights: "Momentos destacados",
+        achievements: "Logros", achievement: "Logro", achTitle: "Título", achText: "Qué registra",
+        allies: "Aliados", enemies: "Enemigos", tie: "Entrada", tieLocation: "Ubicación", tieAffiliations: "Afiliaciones",
         session: "Sesión", summary: "Resumen", type: "Tipo de acontecimiento", campaignDay: "Día de campaña", igDate: "Fecha en el mundo", igLabel: "Etiqueta de la escena",
         locationId: "Lugar", position: "Posición en el mapa", characterIds: "Personajes del grupo", npcIds: "Personajes no jugadores, deidades y facciones",
         questIds: "Misiones", relatedEventIds: "Acontecimientos relacionados", description: "Relato completo", consequences: "Qué cambió", consequence: "Consecuencia",
@@ -224,6 +226,10 @@
       whoUnlinked: "Sin vínculo: ningún personaje ni lugar se llama exactamente así.",
       whoHint: "Escribí el nombre o elegilo de la lista.",
       addEffect: "Agregar efecto",
+      globalHint: "Opcional, como al final del registro de sesión: los logros y récords del grupo, y sus aliados y enemigos tal como están en esta sesión.",
+      addAchievement: "Agregar logro",
+      addAlly: "Agregar aliado",
+      addEnemy: "Agregar enemigo",
       recapHint: "Opcional: sin esto, «Anteriormente en…» lista todos los acontecimientos de la sesión.",
       highlightsHint: "Entre 3 y 5 acontecimientos de esta sesión, en el orden en que los elegís.",
       giverHint: "Si quien la encargó es un personaje registrado, elegilo: queda vinculado.",

@@ -158,6 +158,7 @@ More in [docs/architecture.md](docs/architecture.md).
 | [Features](docs/features.md) | Every section and tool: searches, keyboard shortcuts, filters, languages, links and offline use. |
 | [Architecture](docs/architecture.md) | Structure, modules, routes, state, local persistence, service worker, the Taller's internals and static publishing. |
 | [Data model](docs/data-model.md) | The JSON files, ids, links, translations and validation rules. |
+| [Session log template](docs/session-log-template.md) | The DM's session log format and where each of its parts goes in the chronicle. |
 | [Map system](docs/map-system.md) | Coordinates, markers, routes, zoom, the map editor and position suggestions. |
 | [Grimorio design system](docs/design-system.md) | Concept, tokens, palette, typography, surfaces, states, icons and accessibility. |
 | [Development](docs/development.md) | Requirements, commands, tests, validation, incorporating drafts, deployment and troubleshooting. |
