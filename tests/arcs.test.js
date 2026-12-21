@@ -1,0 +1,420 @@
+// Narrative arcs (js/chronicle-arcs.js + js/chronicle-arcs-view.js): normalization and its derived fields, the reverse
+// indexes, every validation code (both ways), the hierarchy without loops, translations, the universal and the section
+// searches, the helpers other features read, the calendar used only when it is there, the view's renderers (on a
+// stand-in ui) and the base model left exactly as it was. Fixtures only: data/arcs.json waits for the DM's content.
+"use strict";
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const { Model, I18N, PCS, readText } = require("./helpers");
+const { baseView } = require("../tools/feature-modules.js");
+const Views = require("../js/chronicle-views.js");
+
+// The base model before the arcs module registers itself — to compare with the one built with it.
+const RAW_PEOPLE = {
+  characters: PCS,
+  npcs: [{ id: "dargan", name: "Dargan" }, { id: "sarenrae", name: "Sarenrae", category: "deity" }, { id: "caval", name: "Caval", aliases: ["The Betrayer"] }],
+};
+function fixture(arcs, more) {
+  return {
+    ...RAW_PEOPLE, routes: {},
+    locations: [{ id: "vasselheim", name: "Vasselheim", kind: "city" }, { id: "chapel", name: "Chapel of Pelor", kind: "site", parentId: "vasselheim" }],
+    sessions: { 1: { title: "One", playedOn: "2026-01-01" }, 2: { title: "Two", playedOn: "2026-01-08" }, 3: { title: "Three", playedOn: "2026-01-15" } },
+    quests: [{ id: "temple", title: "The Temple", status: "active", sessions: [1, 2, 3] }, { id: "fourteen", title: "The Fourteen", status: "active", sessions: [3] },
+      { id: "done", title: "A Closed Matter", status: "completed", sessions: [3] }],
+    events: [
+      { id: "e1", session: 1, campaignDay: 1, type: "revelation", title: "Sarenrae speaks", summary: "The goddess answers.", characterIds: ["sorfon"], npcIds: ["sarenrae"], questIds: ["temple"], locationId: "chapel" },
+      { id: "e2", session: 1, campaignDay: 2, type: "combat", title: "Ambush", summary: "Steel in the dark.", characterIds: ["sorfon", "mortis"], npcIds: ["caval"], locationId: "vasselheim" },
+      { id: "e3", session: 2, campaignDay: 5, type: "decision", title: "The road home", summary: "He decides.", characterIds: ["sorfon", "ayante"], npcIds: ["dargan"], questIds: ["temple"] },
+      { id: "e4", session: 2, campaignDay: 4, type: "conversation", title: "An old name", summary: "Caval is named.", characterIds: ["mortis"], npcIds: ["caval"], unresolved: ["Who was Caval to him?"] },
+      { id: "e5", session: 3, campaignDay: 6, type: "travel", title: "Back to the chapel", summary: "They return.", characterIds: ["sorfon"], questIds: ["fourteen"], locationId: "chapel" },
+      { id: "e6", session: 3, campaignDay: 3, type: "revelation", title: "Morgas", summary: "A voice calls him Morgas.", characterIds: ["mortis"], questIds: ["done"] },
+    ],
+    ...(arcs === undefined ? {} : { arcs }), ...(more || {}),
+  };
+}
+const ARCS = () => [
+  { id: "sorfon-origin", title: "The Origin of Sorfon", summary: "Who Sorfon is, and whose.", status: "active", scope: "individual",
+    protagonistIds: ["sorfon"], questIds: ["temple"],
+    beats: [{ eventId: "e3", role: "turning", note: "He chooses to go back." }, { eventId: "e1" }, { eventId: "e5", certainty: "suspected" }],
+    open: [{ text: "He means to go back to his mother.", eventIds: ["e3"] }, { text: "Gerard may be his kin.", certainty: "suspected" }],
+    relatedArcIds: ["mortis-past"] },
+  { id: "mortis-past", title: "The Past of Mortis", summary: "Morgas, eight hundred years ago.", status: "suspended", scope: "individual",
+    protagonistIds: ["mortis"], beats: [{ eventId: "e4" }, { eventId: "e6" }, { eventId: "e2" }] },
+  { id: "world-thread", title: "A World Thread", summary: "Something wider.", status: "resolved", scope: "world",
+    beats: [{ eventId: "e2" }, { eventId: "e5" }], resolution: "It was settled.", parentId: "sorfon-origin" },
+];
+const ES = {
+  arcs: { "sorfon-origin": { title: "El origen de Sorfon", summary: "Quién es Sorfon: una revelación sobre su familia.",
+    beats: [{ note: "Elige volver." }, {}, {}], open: [{ text: "Quiere volver con su madre." }, {}] } },
+};
+const translator = code => I18N.createTranslator(code);
+const searchTs = () => I18N.LOCALES.map(l => translator(l.code));
+const build = (raw, locale = "en", translations = {}) => Model.build(raw, { locale, t: translator(locale), translations, searchTs: searchTs() });
+
+const before = { none: build(fixture()), empty: build(fixture([])), arcs: build(fixture(ARCS())) };
+
+I18N.extend("en", require("../locales/arcs.en.js"));
+I18N.extend("es-AR", require("../locales/arcs.es-AR.js"));
+const A = require("../js/chronicle-arcs.js");
+
+const codesOf = raw => Model.validateData(raw).issues.filter(i => /^arcs\./.test(i.code || "")).map(i => i.code);
+const withArc = (patch, extra) => fixture([{ ...ARCS()[0], ...patch }, ...(extra || [])]);
+const ids = list => list.map(x => x.id);
+
+// ── The base model ───────────────────────────────────────────────────────────
+test("1 · the base model is unchanged: no file, an empty file, and arcs (apart from their declared arcIds)", () => {
+  const keys = Object.keys(before.none);
+  assert.deepStrictEqual(baseView(build(fixture()), keys), baseView(before.none, keys), "no arcs.json");
+  assert.deepStrictEqual(baseView(build(fixture([])), keys), baseView(before.empty, keys), "an empty arcs.json");
+  const m = build(fixture(ARCS()));
+  assert.deepStrictEqual(baseView(m, keys), baseView(before.arcs, keys), "with arcs, only arcIds were added");
+  assert.ok(Array.isArray(m.arcs) && m.arcById instanceof Map, "the arcs' own namespace");
+  assert.deepEqual(build(fixture()).arcs, [], "a missing file is no arcs");
+  assert.ok(Object.keys(m.eventById.get("e1")).includes("arcIds"), "arcIds is an ordinary enumerable property");
+  assert.equal(m.eventById.get("e1").hasOwnProperty("arcIds") && m.questById.get("done").arcIds, undefined, "entries no arc touches stay as they were");
+  assert.equal(m.issues.filter(i => /^arcs\./.test(i.code || "")).length, 0, "the fixture is clean");
+});
+
+// ── Normalization and derived fields ─────────────────────────────────────────
+test("2 · an arc: beats in story order, defaults, sessions, days, places, first/latest, the latest update", () => {
+  const m = build(fixture(ARCS())), a = m.arcById.get("sorfon-origin"), b = m.arcById.get("mortis-past");
+  assert.deepEqual(a.eventIds, ["e1", "e3", "e5"], "chronological whatever the stored order");
+  assert.deepEqual(a.beats.map(x => [x.eventId, x.role, x.roleDerived, x.certainty]),
+    [["e1", "revelation", true, "confirmed"], ["e3", "turning", false, "confirmed"], ["e5", "step", true, "suspected"]], "role from the event type, else a step");
+  assert.equal(b.beats.find(x => x.eventId === "e2").role, "conflict", "combat → conflict");
+  assert.deepEqual(a.sessionNos, [1, 2, 3], "events from different sessions");
+  assert.deepEqual(a.days, [1, 5, 6]);
+  assert.deepEqual(a.placeIds, ["chapel"]);
+  assert.deepEqual(a.allPlaceIds, ["chapel", "vasselheim"], "with the places they lie in");
+  assert.equal(a.firstEventId, "e1"); assert.equal(a.lastEventId, "e5");
+  assert.deepEqual(b.eventIds, ["e2", "e6", "e4"]);
+  assert.deepEqual(b.lastUpdate, { session: 3, eventId: "e6" }, "the highest session, not the latest day");
+  assert.equal(b.lastEventId, "e4", "the latest in the story is another thing");
+  assert.deepEqual([a.status, a.statusLabel, a.statusTone, a.scope, a.scopeLabel], ["active", "Active", "active", "individual", "Individual"]);
+  assert.deepEqual([b.statusTone, m.arcById.get("world-thread").statusTone], ["pending", "done"]);
+  assert.deepEqual(a.open.map(o => [o.text, o.eventIds, o.certainty]), [["He means to go back to his mother.", ["e3"], "confirmed"], ["Gerard may be his kin.", [], "suspected"]]);
+  assert.deepEqual(b.eventOpen, [{ eventId: "e4", text: "Who was Caval to him?" }], "the events' own unresolved lines");
+  assert.equal(a.situation, "", "never invented");
+});
+
+test("3 · protagonists vs. participants, and the reverse indexes both ways", () => {
+  const m = build(fixture(ARCS())), a = m.arcById.get("sorfon-origin"), b = m.arcById.get("mortis-past");
+  assert.deepEqual(a.protagonistIds, ["sorfon"]);
+  assert.deepEqual(a.participantIds, ["sarenrae", "ayante", "dargan"], "everyone in its events but the protagonists");
+  assert.deepEqual(b.participantIds, ["caval", "sorfon"], "most beats first");
+  assert.equal(b.beatCounts.caval, 2);
+  assert.deepEqual(m.eventById.get("e2").arcIds, ["mortis-past", "world-thread"], "an event in more than one arc");
+  assert.deepEqual(m.eventById.get("e5").arcIds, ["sorfon-origin", "world-thread"]);
+  assert.deepEqual(m.personById.get("sorfon").arcIds, ["sorfon-origin", "mortis-past", "world-thread"]);
+  assert.equal(A.roleOf(a, "sorfon"), "protagonist"); assert.equal(A.roleOf(b, "sorfon"), "participant"); assert.equal(A.roleOf(a, "caval"), null);
+  assert.deepEqual(m.questById.get("temple").arcIds, ["sorfon-origin"]);
+  assert.equal(m.questById.get("fourteen").arcIds, undefined, "a quest only through the arc's own questIds, never through its events");
+  assert.deepEqual(m.placeById.get("vasselheim").arcIds, ["sorfon-origin", "mortis-past", "world-thread"], "places include what lies inside them");
+  assert.deepEqual(m.placeById.get("chapel").arcIds, ["sorfon-origin", "world-thread"]);
+  assert.equal(Model.resolveRef(m, "arc", "mortis-past"), b);
+  assert.equal(Model.resolveRef(m, "arc", "nope"), null);
+});
+
+test("4 · an arc's status is its own: changing its quest's status leaves it as it was", () => {
+  const raw = fixture(ARCS());
+  const done = { ...raw, quests: raw.quests.map(q => (q.id === "temple" ? { ...q, status: "completed" } : q)) };
+  const x = build(raw).arcById.get("sorfon-origin"), y = build(done).arcById.get("sorfon-origin");
+  assert.deepEqual([y.status, y.statusLabel, y.statusTone], [x.status, x.statusLabel, x.statusTone]);
+  const keys = Object.keys(x).filter(k => !/^(find|findText|searchText|contextText|nameKeys)$/.test(k));
+  keys.forEach(k => assert.deepStrictEqual(y[k], x[k], `arc.${k}`));
+  assert.ok(!keys.some(k => /progress|percent/i.test(k)), "no progress figure");
+});
+
+// ── Validation: every code, positive and negative ───────────────────────────
+test("5 · validation codes — errors", () => {
+  const clean = codesOf(fixture(ARCS()));
+  assert.deepEqual(clean, [], "the clean fixture has none");
+  const cases = {
+    notArray: fixture({ "sorfon-origin": {} }),
+    noId: fixture([{ title: "x" }, ...ARCS()]),
+    dupId: fixture([...ARCS(), ARCS()[1]]),
+    badId: withArc({ id: "Sorfon_Origin" }),
+    noTitle: withArc({ title: "" }),
+    noSummary: withArc({ summary: " " }),
+    badStatus: withArc({ status: "done" }),
+    badScope: withArc({ scope: "personal" }),
+    noBeats: withArc({ beats: [] }),
+    unknownEvent: withArc({ beats: [...ARCS()[0].beats, { eventId: "zz" }] }),
+    dupEvent: withArc({ beats: [...ARCS()[0].beats, { eventId: "e1" }] }),
+    badRole: withArc({ beats: [{ eventId: "e1", role: "climax" }, { eventId: "e3" }] }),
+    badCertainty: withArc({ beats: [{ eventId: "e1", certainty: "likely" }, { eventId: "e3" }] }),
+    unknownPerson: withArc({ protagonistIds: ["sorfon", "nobody"] }),
+    unknownQuest: withArc({ questIds: ["temple", "nope"] }),
+    unknownParent: withArc({ parentId: "nope" }),
+    parentSelf: withArc({ parentId: "sorfon-origin" }),
+    unknownRelated: withArc({ relatedArcIds: ["nope"] }),
+    unknownOpenEvent: withArc({ open: [{ text: "x", eventIds: ["zz"] }] }),
+  };
+  Object.entries(cases).forEach(([code, raw]) => {
+    const got = codesOf(raw), level = Model.validateData(raw).issues.find(i => i.code === `arcs.${code}`);
+    assert.ok(got.includes(`arcs.${code}`), `${code}: reported (got ${got.join(", ")})`);
+    assert.equal(level.level, "error", `${code} is an error`);
+  });
+  // Open-item certainty too, and the model keeps loading.
+  assert.ok(codesOf(withArc({ open: [{ text: "x", certainty: "maybe" }] })).includes("arcs.badCertainty"));
+  assert.equal(build(cases.unknownEvent).arcById.get("sorfon-origin").eventIds.length, 3, "an unknown event is dropped, the arc kept");
+  assert.equal(build(cases.dupId).arcs.length, 3, "the duplicate is ignored");
+  assert.equal(build(cases.badRole).arcById.get("sorfon-origin").beats[0].role, "revelation", "a bad role falls back to the derived one");
+});
+
+test("6 · validation codes — warnings", () => {
+  const second = { id: "mortis-past", title: "M", summary: "S", status: "active", scope: "individual", protagonistIds: ["mortis"], beats: [{ eventId: "e2" }, { eventId: "e6" }] };
+  const cases = {
+    protagonistAbsent: withArc({ protagonistIds: ["sorfon", "ereldra"], scope: "group" }),
+    sameAsQuest: withArc({ beats: [{ eventId: "e1" }, { eventId: "e3" }] }),
+    questDisjoint: withArc({ questIds: ["temple", "done"] }),
+    scopeMismatch: withArc({ protagonistIds: [] }),
+    oneSession: withArc({ beats: [{ eventId: "e1" }, { eventId: "e2" }] }),
+    resolvedNoResolution: withArc({ status: "resolved" }),
+    resolutionNotResolved: withArc({ resolution: "It ended." }),
+    relatedIsParent: withArc({ relatedArcIds: ["mortis-past"] }, [{ ...second, parentId: "sorfon-origin" }]),
+    emptyOpen: withArc({ open: [{ text: "" }] }),
+  };
+  Object.entries(cases).forEach(([code, raw]) => {
+    const issue = Model.validateData(raw).issues.find(i => i.code === `arcs.${code}`);
+    assert.ok(issue, `${code}: reported (got ${codesOf(raw).join(", ")})`);
+    assert.equal(issue.level, "warn", `${code} is a warning`);
+  });
+  assert.ok(codesOf(withArc({ scope: "group" })).includes("arcs.scopeMismatch"), "a group arc needs two protagonists");
+  assert.ok(!codesOf(withArc({ scope: "group", protagonistIds: ["sorfon", "ayante"] })).includes("arcs.scopeMismatch"));
+  assert.ok(!codesOf(withArc({ questIds: [] })).includes("arcs.sameAsQuest"), "no quest, no sameAsQuest");
+  assert.deepEqual(build(cases.emptyOpen).arcById.get("sorfon-origin").open, [], "an empty open item is dropped");
+});
+
+test("7 · hierarchy: loops reported and cut at their first arc; related arcs symmetric, no self-links, no duplicates", () => {
+  const base = { title: "T", summary: "S", status: "active", scope: "world", beats: [{ eventId: "e1" }, { eventId: "e3" }] };
+  const two = build(fixture([{ ...base, id: "a", parentId: "b" }, { ...base, id: "b", parentId: "a" }]));
+  assert.deepEqual([two.arcById.get("a").parentId, two.arcById.get("b").parentId], [null, "a"], "A→B→A: cut at A");
+  assert.deepEqual(two.arcById.get("a").childIds, ["b"]);
+  assert.equal(two.issues.filter(i => i.code === "arcs.parentLoop").length, 1, "reported once");
+  const three = build(fixture([{ ...base, id: "a", parentId: "b" }, { ...base, id: "b", parentId: "c" }, { ...base, id: "c", parentId: "a" }]));
+  assert.deepEqual(["a", "b", "c"].map(x => three.arcById.get(x).parentId), [null, "c", "a"], "A→B→C→A: cut at A");
+  assert.equal(three.issues.filter(i => i.code === "arcs.parentLoop").length, 1);
+  assert.ok(!codesOf(fixture(ARCS())).includes("arcs.parentLoop"), "a plain parent is no loop");
+  const rel = build(fixture([{ ...base, id: "a", relatedArcIds: ["a", "b", "b"] }, { ...base, id: "b", relatedArcIds: ["a"] }, { ...base, id: "c" }]));
+  assert.deepEqual(rel.arcById.get("a").relatedIds, ["b"]);
+  assert.deepEqual(rel.arcById.get("b").relatedIds, ["a"]);
+  const m = build(fixture(ARCS()));
+  assert.deepEqual(m.arcById.get("mortis-past").relatedIds, ["sorfon-origin"], "stored once, shown from both sides");
+  assert.deepEqual(m.arcById.get("sorfon-origin").childIds, ["world-thread"]);
+});
+
+// ── Translations ─────────────────────────────────────────────────────────────
+test("8 · Spanish overlay: per-field fallback, positional beats/open only when as long as the English", () => {
+  const es = build(fixture(ARCS()), "es-AR", { "es-AR": ES }), a = es.arcById.get("sorfon-origin");
+  assert.equal(a.title, "El origen de Sorfon"); assert.equal(a.titleEn, "The Origin of Sorfon");
+  assert.equal(a.statusLabel, "Activo"); assert.equal(a.scopeLabel, "Individual");
+  assert.equal(a.beats.find(b => b.eventId === "e3").note, "Elige volver.", "matched by stored position");
+  assert.equal(a.open[0].text, "Quiere volver con su madre."); assert.equal(a.open[1].text, "Gerard may be his kin.", "an empty translation falls back");
+  assert.deepEqual(a.enOnly, [], "everything shown has its Spanish");
+  const b = es.arcById.get("mortis-past");
+  assert.deepEqual(b.enOnly, ["title", "summary"], "untranslated texts are marked as English");
+  const short = build(fixture(ARCS()), "es-AR", { "es-AR": { arcs: { "sorfon-origin": { beats: [{ note: "x" }] } } } });
+  assert.equal(short.arcById.get("sorfon-origin").beats.find(x => x.eventId === "e3").note, "He chooses to go back.", "mismatched length → English");
+  assert.equal(build(fixture(ARCS())).arcById.get("sorfon-origin").enOnly.length, 0, "English needs no mark");
+});
+
+test("9 · translation checks: unknown arc, lengths, texts without an English source", () => {
+  const check = content => Model.validateData(fixture(ARCS()), { translations: { "es-AR": content } }).issues.filter(i => /^arcs\.i18n/.test(i.code || ""));
+  assert.deepEqual(check(ES), [], "a good translation");
+  const codes = list => list.map(i => i.code);
+  assert.deepEqual(codes(check({ arcs: { ghost: { title: "x" } } })), ["arcs.i18n.unknownArc"]);
+  assert.match(check({ arcs: { ghost: {} } })[0].msg, /^i18n\/es-AR: /, "the shared prefix");
+  assert.deepEqual(codes(check({ arcs: { "sorfon-origin": { beats: [{}] } } })), ["arcs.i18n.beatsLength"]);
+  assert.deepEqual(codes(check({ arcs: { "sorfon-origin": { open: [] } } })), ["arcs.i18n.openLength"]);
+  assert.deepEqual(codes(check({ arcs: { "sorfon-origin": { situation: "Aún no." } } })), ["arcs.i18n.noSource"]);
+  assert.deepEqual(codes(check({ arcs: { "mortis-past": { beats: [{ note: "x" }, {}, {}] } } })), ["arcs.i18n.noSource"], "a note the English beat lacks");
+  assert.ok(build(fixture(ARCS()), "es-AR", { "es-AR": { arcs: { ghost: {} } } }).issues.some(i => i.code === "arcs.i18n.unknownArc"), "also when the page builds");
+});
+
+// ── Search ───────────────────────────────────────────────────────────────────
+test("10 · the universal search: arcs in either language, accents ignored, numbers as sessions or days", () => {
+  const tr = { "es-AR": ES };
+  for (const locale of ["en", "es-AR"]) {
+    const m = build(fixture(ARCS()), locale, tr);
+    const arcIds = q => { const g = Model.searchAll(m, q).groups.find(x => x.kind === "arc"); return g ? g.items.map(i => i.id) : []; };
+    assert.deepEqual(arcIds("origen"), ["sorfon-origin"], `${locale}: the Spanish title`);
+    assert.deepEqual(arcIds("origin of sorfon"), ["sorfon-origin"], `${locale}: the English title`);
+    assert.deepEqual(arcIds("revelacion familia"), ["sorfon-origin"], `${locale}: accents ignored, the summary`);
+    assert.deepEqual(arcIds("suspended"), ["mortis-past"], `${locale}: the status, in English`);
+    assert.deepEqual(arcIds("suspendido"), ["mortis-past"], `${locale}: and in Spanish`);
+    assert.deepEqual(arcIds("caval"), ["world-thread", "mortis-past"], `${locale}: its wider context (equal scores: by English title)`);
+    assert.deepEqual(arcIds("2"), ["sorfon-origin", "mortis-past"], `${locale}: session 2, ties by English title`);
+    assert.deepEqual(arcIds("5"), ["sorfon-origin"], `${locale}: no session 5 → campaign day 5`);
+    assert.deepEqual(arcIds("s5"), [], `${locale}: an explicit session that does not exist`);
+  }
+});
+
+test("11 · the section's search: the reason, the session number, both languages", () => {
+  const m = build(fixture(ARCS()), "es-AR", { "es-AR": ES });
+  const r = A.findArcs(m, "Caval");
+  assert.deepEqual([...r.hits.keys()], ["mortis-past", "world-thread"]);
+  assert.equal(r.hits.get("world-thread").field, "person");
+  const note = A.findArcs(m, "elige").hits.get("sorfon-origin");
+  assert.deepEqual([note.field, note.ref, note.text], ["note", "e3", "Elige volver."], "a beat's note, in the language on screen");
+  assert.ok(A.findArcs(m, "chooses").hits.has("sorfon-origin"), "the English note finds it too");
+  assert.equal(A.findArcs(m, "madre").hits.get("sorfon-origin").field, "open");
+  assert.equal(A.findArcs(m, "chapel pelor").hits.get("sorfon-origin").field, "place");
+  assert.equal(A.findArcs(m, "vasselheim").hits.get("sorfon-origin").field, "place", "places count with what holds them");
+  const n = A.findArcs(m, "Sesión 3");
+  assert.equal(n.number, 3);
+  assert.deepEqual([...n.hits.keys()].sort(), ["mortis-past", "sorfon-origin", "world-thread"]);
+  assert.deepEqual(n.hits.get("mortis-past"), { field: "session", ref: 3, text: "Morgas" });
+  assert.equal(A.findArcs(m, "").searching, false);
+  assert.equal(A.findArcs(m, "zzz").hits.size, 0);
+});
+
+test("12 · listing: status, kind and character filters, two orders", () => {
+  const m = build(fixture(ARCS()));
+  assert.deepEqual(ids(A.listArcs(m, {})), ["world-thread", "sorfon-origin", "mortis-past"], "latest update, then the story, then the title");
+  assert.deepEqual(ids(A.listArcs(m, { sort: "start" })), ["sorfon-origin", "world-thread", "mortis-past"], "chronological start");
+  assert.deepEqual(ids(A.listArcs(m, { status: "suspended" })), ["mortis-past"]);
+  assert.deepEqual(ids(A.listArcs(m, { scope: "world" })), ["world-thread"]);
+  assert.deepEqual(ids(A.listArcs(m, { personId: "caval" })), ["world-thread", "mortis-past"]);
+  assert.deepEqual(ids(A.listArcs(m, { personId: "caval", status: "resolved", scope: "world" })), ["world-thread"], "filters combine");
+  assert.deepEqual(ids(A.listArcs(m, { status: "all", scope: "all" })).length, 3);
+  assert.deepEqual(A.listArcs(build(fixture()), {}), []);
+});
+
+// ── What other features read ────────────────────────────────────────────────
+test("13 · helpers for the dashboard and the battles: active arcs, recent beats, open items, arcs of events", () => {
+  const m = build(fixture(ARCS()));
+  assert.deepEqual(ids(A.activeArcs(m)), ["sorfon-origin"]);
+  assert.deepEqual(A.recentBeats(m, { roles: ["revelation", "turning"] }).map(b => [b.arcId, b.eventId, b.role]),
+    [["mortis-past", "e6", "revelation"], ["sorfon-origin", "e3", "turning"], ["sorfon-origin", "e1", "revelation"]]);
+  assert.deepEqual(A.recentBeats(m, { sinceSession: 3, limit: 2 }).map(b => b.eventId), ["e5", "e5"]);
+  assert.deepEqual(A.openItems(m).map(o => [o.arcId, o.source, o.certainty]),
+    [["sorfon-origin", "arc", "confirmed"], ["sorfon-origin", "arc", "suspected"], ["mortis-past", "event", "confirmed"]], "only arcs still under way");
+  assert.deepEqual(ids(A.arcsOfEvents(m, ["e2"])), ["mortis-past", "world-thread"]);
+  assert.deepEqual(A.arcsOfEvents(m, ["zz"]), []);
+  assert.deepEqual(A.arcsOfEvents(build(fixture()), ["e2"]), [], "no arcs file");
+});
+
+test("14 · dates come only from the calendar: used when present, null without it", () => {
+  const m = build(fixture(ARCS())), a = m.arcById.get("sorfon-origin");
+  const none = A.dates(m, a, null);
+  assert.deepEqual([none.first.id, none.last.id, none.span], ["e1", "e5", null]);
+  assert.equal(A.dates(m, a).span, null, "no ChronicleCalendar loaded here");
+  let asked = null;
+  const cal = { spanOf: (model, evIds) => { asked = evIds; return { from: 1, to: 6, precision: "exact" }; } };
+  assert.deepEqual(A.dates(m, a, cal).span, { from: 1, to: 6, precision: "exact" });
+  assert.deepEqual(asked, ["e1", "e3", "e5"], "the calendar gets the arc's events");
+  assert.equal(A.dates(m, a, { spanOf: "nope" }).span, null, "an incomplete calendar is ignored");
+  const src = readText("js/chronicle-arcs.js") + readText("js/chronicle-arcs-view.js");
+  assert.doesNotMatch(src.replace(/^\s*\/\/.*$/gm, ""), /\bDate\b/, "no device clock, no date arithmetic");
+});
+
+// ── Strings ─────────────────────────────────────────────────────────────────
+test("15 · strings: every vocabulary has its label in both languages; no percentages anywhere", () => {
+  for (const l of I18N.LOCALES) {
+    const t = translator(l.code), missing = [];
+    [...Object.keys(A.ARC_STATUS).map(k => `arcs.status.${k}`), ...Object.keys(A.ARC_SCOPES).map(k => `arcs.scope.${k}`),
+      ...Object.keys(A.BEAT_ROLES).map(k => `arcs.role.${k}`), ...["summary", "situation", "resolution", "open", "note", "event", "person", "place", "quest"].map(k => `arcs.field.${k}`),
+      ...["character", "event", "quest", "place", "session"].map(k => `arcs.block.${k}`)].forEach(k => { if (!t(k)) missing.push(k); });
+    assert.deepEqual(missing, [], l.code);
+  }
+  const used = [...readText("js/chronicle-arcs-view.js").matchAll(/t\(\s*"(arcs\.[a-zA-Z.]+)"/g)].map(x => x[1]);
+  const en = translator("en"), es = translator("es-AR");
+  used.forEach(k => { assert.ok(en(k, { count: 1 }), `en ${k}`); assert.ok(es(k, { count: 1 }), `es ${k}`); });
+  const all = JSON.stringify([require("../locales/arcs.en.js"), require("../locales/arcs.es-AR.js")]);
+  assert.doesNotMatch(all, /%/, "no progress percentages");
+});
+
+// ── The view, on a stand-in ui ──────────────────────────────────────────────
+const el = (type, props, ...kids) => ({ type, props: props || {}, kids: kids.flat(Infinity).filter(k => k != null && k !== false) });
+const text = n => (n == null ? "" : typeof n !== "object" ? String(n) : Array.isArray(n) ? n.map(text).join("") : (n.kids || []).map(text).join(""));
+const all = (n, pred, out = []) => { if (n && typeof n === "object") { if (pred(n)) out.push(n); (n.kids || []).forEach(k => all(k, pred, out)); } return out; };
+function stubUi(model, locale, extra) {
+  const t = translator(locale), href = (k, id) => `#/arcs/${k}/${id}`;
+  return {
+    h: el, t, model, isMobile: false, local: {}, href, viewHref: (s, mo, a) => `#/${s}/${mo}/${a}`,
+    sessLabel: n => t("common.session", { n }), dayText: ev => t("common.day", { n: ev.campaignDay }), title: ev => ev.title,
+    metaLine: p => p.filter(Boolean).join(" · "), cmp: (a, b) => String(a).localeCompare(String(b)), isOpen: () => false, curOf: () => undefined,
+    badge: (tone, label) => el("span", { className: `cc-badge tone-${tone}` }, label), statusIcon: () => null, icon: () => null,
+    relRow: vm => el("a", { href: vm.href, className: "cc-relrow" }, vm.title, vm.sub ? el("span", null, " ", vm.sub) : null, vm.badge ? el("span", null, " ", vm.badge) : null),
+    chip: vm => el("a", { href: vm.href, className: "cc-chip" }, vm.label, vm.sub ? ` (${vm.sub})` : ""),
+    personChip: (p, sub) => ({ href: href("character", p.id), label: p.name, sub }), placeChip: pl => ({ href: href("place", pl.id), label: pl.name }),
+    questRow: q => ({ href: href("quest", q.id), title: q.title, badge: q.statusLabel }),
+    beats: (refs, o) => el("ol", { className: "cc-beats" }, refs.map(r => el("li", { "data-ev": r.eventId }, o.roles[r.role], ": ", r.note))),
+    headRef: () => {}, sealCls: () => "cc-seal", seal: () => ({}), mono: () => "", hl: s => s, marked: s => s, excerpt: s => ({ text: s, ranges: [] }),
+    findVm: () => ({ query: "", inputRef() {}, onQuery() {}, onClear() {}, onKey() {} }), findMsg() {}, setLocal() {}, say() {}, openSearch() {},
+    options: (list, any) => [el("option", { value: "" }, any), ...list.map(o => el("option", { value: o.value }, o.label))],
+    ...(extra || {}),
+  };
+}
+global.self = { ChronicleViews: Views, ChronicleArcs: A };
+require("../js/chronicle-arcs-view.js");
+const V = Views.list().find(v => v.id === "arcs");
+
+test("16 · view: the section — a tab only with arcs, filters from the visit, cards, the empty state", () => {
+  assert.equal(V.section.has(build(fixture())), false);
+  assert.equal(V.section.has(build(fixture(ARCS()))), true);
+  const m = build(fixture(ARCS()), "es-AR", { "es-AR": ES });
+  const cards = node => all(node, n => /cc-arccard/.test(n.props.className || "")).map(n => n.props.href);
+  assert.deepEqual(cards(V.section.render(stubUi(m, "es-AR"))), ["#/arcs/arc/world-thread", "#/arcs/arc/sorfon-origin", "#/arcs/arc/mortis-past"]);
+  assert.deepEqual(cards(V.section.render(stubUi(m, "es-AR", { local: { status: "suspended" } }))), ["#/arcs/arc/mortis-past"]);
+  assert.deepEqual(cards(V.section.render(stubUi(m, "es-AR", { local: { person: "caval", sort: "start" } }))), ["#/arcs/arc/world-thread", "#/arcs/arc/mortis-past"]);
+  const page = V.section.render(stubUi(m, "es-AR"));
+  assert.match(text(page), /1 en curso · 3 registrados\./);
+  assert.match(text(page), /Sesiones 1–3 · 3 momentos · Actualizado en la sesión 3/);
+  const none = V.section.render(stubUi(m, "es-AR", { local: { status: "abandoned" } }));
+  assert.match(text(none), /Ningún arco coincide con los filtros elegidos\. ?Quitar los filtros/);
+  assert.match(text(V.section.render(stubUi(build(fixture()), "es-AR"))), /Aún no hay arcos narrativos registrados\./);
+});
+
+test("17 · view: an arc's page — pure of the visit state; timeline, open items, hypothesis, fallback situation, not found", () => {
+  const m = build(fixture(ARCS()), "es-AR", { "es-AR": ES });
+  const ui = stubUi(m, "es-AR");
+  Object.defineProperty(ui, "local", { get() { throw new Error("the entry read ui.local"); } });
+  assert.equal(V.details.arc.render(ui, "nope"), null, "not found");
+  const [meta, page] = V.details.arc.render(ui, "sorfon-origin"), s = text(page);
+  assert.equal(meta.kindLabel, "Arco narrativo");
+  assert.equal(all(page, n => n.type === "h1")[0].kids[0], "El origen de Sorfon");
+  assert.deepEqual(all(page, n => n.props["data-ev"]).map(n => n.props["data-ev"]), ["e1", "e3", "e5"], "the story's order");
+  assert.match(s, /Punto de inflexión: Elige volver\./);
+  assert.match(s, /Sin resolver 2/); assert.match(s, /Quiere volver con su madre\./); assert.match(s, /Gerard may be his kin\.Hipótesis/);
+  assert.match(s, /Último momento registrado/, "no situation recorded: the latest moment, said as such");
+  assert.match(s, /Back to the chapel · Sesión 3/);
+  assert.match(s, /Sarenrae \(en 1 momento\)/, "who else takes part");
+  assert.match(s, /Misiones relacionadasThe Temple/);
+  assert.match(s, /Primera aparición.*Sarenrae speaks.*Día 1 · Sesión 1/);
+  assert.match(s, /En el mundoDías 1–6/, "the events' days without the calendar");
+  assert.match(s, /Arcos secundariosA World Thread/); assert.match(s, /Arcos relacionadosThe Past of Mortis/);
+  assert.doesNotMatch(s, /Resolución/, "an active arc shows no resolution");
+  assert.match(text(V.details.arc.render(ui, "world-thread")[1]), /ResoluciónIt was settled\.Evolución/);
+  assert.match(text(V.details.arc.render(ui, "mortis-past")[1]), /Abierto en sus acontecimientos.*Who was Caval to him\?/);
+});
+
+test("18 · view: the calendar's span and day labels when it is loaded", () => {
+  const m = build(fixture(ARCS()), "es-AR", { "es-AR": ES });
+  m.eventById.get("e1").when = { from: 1, to: 1, precision: "exact", label: "1 de Horisal", key: "d0001" };
+  global.self.ChronicleCalendar = { spanOf: () => ({ from: 1, to: 6, precision: "approximate" }), labelFor: (model, d) => `D${d}`, dateKey: d => `d${String(d).padStart(4, "0")}` };
+  try {
+    const page = V.details.arc.render(stubUi(m, "es-AR"), "sorfon-origin")[1], s = text(page);
+    assert.match(s, /En el mundo≈ D1 – D6/);
+    assert.ok(all(page, n => n.props.href === "#/chronicle/calendar/d0001").length, "linked to the calendar's day");
+    assert.match(s, /Sarenrae speaks1 de Horisal · Sesión 1/, "an event's own calendar label");
+  } finally { delete global.self.ChronicleCalendar; delete m.eventById.get("e1").when; }
+});
+
+test("19 · view: blocks on other pages (null when nothing to show) and the search row", () => {
+  const m = build(fixture(ARCS()), "es-AR", { "es-AR": ES }), ui = stubUi(m, "es-AR");
+  const rows = n => (n ? all(n, x => x.props.className === "cc-relrow").map(x => text(x)) : null);
+  assert.deepEqual(rows(V.blocks.character(ui, m.personById.get("sorfon"))),
+    ["A World Thread Participa · Mundo Resuelto", "El origen de Sorfon Protagonista · Individual Activo", "The Past of Mortis Participa · Individual Suspendido"]);
+  assert.deepEqual(rows(V.blocks.event(ui, m.eventById.get("e5"))), ["A World Thread Paso Resuelto", "El origen de Sorfon Paso · sospechado Activo"]);
+  assert.deepEqual(rows(V.blocks.event(ui, m.eventById.get("e3"))), ["El origen de Sorfon Punto de inflexión — Elige volver. Activo"]);
+  assert.equal(rows(V.blocks.quest(ui, m.questById.get("temple"))).length, 1);
+  assert.equal(V.blocks.quest(ui, m.questById.get("fourteen")), null);
+  assert.equal(V.blocks.character(ui, m.personById.get("ereldra")), null);
+  assert.equal(rows(V.blocks.place(ui, m.placeById.get("vasselheim"))).length, 3);
+  assert.deepEqual(rows(V.blocks.session(ui, m.sessionByNo.get(2))), ["El origen de Sorfon 1 momento Activo", "The Past of Mortis 1 momento Suspendido"]);
+  assert.equal(V.searchRow(ui, "battle", {}), null);
+  const row = V.searchRow(ui, "arc", m.arcById.get("sorfon-origin"));
+  assert.deepEqual([row.title, row.sub, row.icoCls], ["El origen de Sorfon", "Activo · Individual · Sesiones 1–3", "cc-hitico tone-active"]);
+});
