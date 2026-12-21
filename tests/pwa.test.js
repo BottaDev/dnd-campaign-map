@@ -57,8 +57,12 @@ test("5 · the 15 MB full-resolution map is never stored (and no huge file is pr
   assert.ok(!pre.some(f => /exandria-map\.jpeg$/.test(f)));
   assert.match(sw, /const NEVER_CACHE = \/\\\/assets\\\/exandria-map\\\.jpeg\$\//);
   assert.match(sw, /if \(NEVER_CACHE\.test\(url\.pathname\)\) return;/, "left to the browser, not intercepted");
-  const total = pre.filter(f => f !== "./").reduce((n, f) => n + fs.statSync(path.join(ROOT, f)).size, 0);
-  assert.ok(total < 1.5e6, `precache is ${(total / 1e6).toFixed(2)} MB`);
+  // The offline copy stays light: no single big file (the map, images) and a total that leaves room for the campaign's
+  // growth (~30 KB of data per session) and the five campaign features (~60–80 KB each).
+  const sizes = pre.filter(f => f !== "./").map(f => [f, fs.statSync(path.join(ROOT, f)).size]);
+  sizes.forEach(([f, n]) => assert.ok(n < 6e5, `${f} is ${(n / 1e3).toFixed(0)} KB — too big to precache`));
+  const total = sizes.reduce((n, [, x]) => n + x, 0);
+  assert.ok(total < 2.5e6, `precache is ${(total / 1e6).toFixed(2)} MB`);
 });
 
 test("6 · updates: versioned caches, old ones deleted on activate, network first for pages, code and data", () => {
