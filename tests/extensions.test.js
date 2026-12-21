@@ -1,0 +1,192 @@
+// The campaign features' foundation (docs/plans/SHARED_ARCHITECTURE.md): ChronicleModel.use and its hooks
+// (build, validate, checkTranslations, search, resolveRef), the ChronicleViews registry, and the page's wiring —
+// every feature module, view, locale and stylesheet loaded and precached, the routes/kinds/modes tables, the shared
+// locale keys, and the rules every feature file keeps (no device clock, no HTML from strings, only theme tokens).
+"use strict";
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("fs");
+const path = require("path");
+const { Model, I18N, ROOT, campaign, ev, loadRealData, loadContent, readText } = require("./helpers");
+const { FEATURES, loadFeatures } = require("../tools/feature-modules.js");
+const Views = require("../js/chronicle-views.js");
+
+const html = readText("index.html");
+const sw = readText("sw.js");
+const realBuild = () => Model.build(loadRealData(), { locale: "es-AR", t: I18N.createTranslator("es-AR"),
+  translations: { "es-AR": loadContent("es-AR") }, searchTs: I18N.LOCALES.map(l => I18N.createTranslator(l.code)) });
+const plain = m => Object.fromEntries(Object.entries(m).filter(([, v]) => typeof v !== "function"));
+
+// Before any feature module is loaded: the base model, to compare with the one built with all of them.
+const baseline = realBuild();
+
+test("1 · the base model is the same with or without every feature module", () => {
+  assert.equal(Model.extensions().length, 0, "nothing registered before the modules load");
+  loadFeatures();
+  assert.deepEqual(Model.extensions().map(x => x.id), FEATURES, "registered in their order");
+  const withAll = realBuild();
+  const base = plain(baseline), now = plain(withAll);
+  Object.keys(base).forEach(k => assert.deepStrictEqual(now[k], base[k], `model.${k} unchanged`));
+  assert.deepEqual(Model.extensionFiles(), ["commitments", "arcs", "battles"]);
+  assert.equal(withAll.issues.length, baseline.issues.length, "no new issues");
+});
+
+test("2 · use(): one registration per id, kept in order; extensions() is a copy", () => {
+  const before = Model.extensions().length;
+  Model.use({ id: "zz-test", order: 99 });
+  Model.use({ id: "zz-test", order: 99, files: ["zz"] });
+  const list = Model.extensions();
+  assert.equal(list.length, before + 1);
+  assert.equal(list[list.length - 1].files[0], "zz", "a second use() replaces the first");
+  list.pop();
+  assert.equal(Model.extensions().length, before + 1, "the returned list is a copy");
+  assert.throws(() => Model.use({}), /needs an id/);
+  assert.deepEqual(Model.CERTAINTY, ["confirmed", "suspected"]);
+  assert.deepEqual(Model.DATE_PRECISION, ["exact", "approximate", "unknown"]);
+  assert.equal(typeof Model.findIn, "function");
+  assert.equal(typeof Model.numberQuery, "function");
+});
+
+test("3 · build(): each extension gets the model, the raw data and the shared helpers; a failure is an issue, not a crash", () => {
+  let seen = null;
+  Model.use({ id: "zz-build", order: 98, build(model, raw, ctx) {
+    seen = Object.keys(ctx);
+    model.zzThings = (raw.zz || []).map(x => ({ id: x.id, title: ctx.L("nope", x.title), variants: ctx.variants("events", "e1", "title", x.title) }));
+    model.zzById = new Map(model.zzThings.map(x => [x.id, x]));
+  } });
+  Model.use({ id: "zz-broken", order: 97, build() { throw new Error("boom"); } });
+  const m = campaign([ev("e1", ["ayante"])], { zz: [{ id: "a", title: "A thing" }] });
+  ["locale", "t", "L", "translations", "content", "warn", "error", "fold", "variants", "vocab", "part", "textsOf", "within", "dayRange", "dateLabel"]
+    .forEach(k => assert.ok(seen.includes(k), `ctx.${k}`));
+  assert.equal(m.zzThings[0].title, "A thing");
+  assert.ok(m.issues.some(i => i.level === "error" && i.code === "zz-broken.build" && /boom/.test(i.msg)));
+  assert.ok(Array.isArray(m.events) && m.events.length === 1, "the chronicle still builds");
+});
+
+test("4 · validate() and checkTranslations(): report(level, code, message) becomes the validator's issues", () => {
+  Model.use({ id: "zz-check", order: 96,
+    validate(raw, model, report) { (raw.zz || []).forEach(x => { if (!x.title) report("error", "zz.noTitle", `zz "${x.id}" has no title`); }); report("warning", "zz.note", "just a note"); },
+    checkTranslations(raw, content, report) { Object.keys(content.zz || {}).forEach(id => { if (!(raw.zz || []).some(x => x.id === id)) report("warning", "zz.unknown", `unknown zz "${id}"`); }); },
+  });
+  const raw = { characters: [], routes: {}, events: [], sessions: {}, quests: [], zz: [{ id: "a", title: "" }] };
+  const { issues } = Model.validateData(raw, { translations: { "es-AR": { zz: { b: { title: "B" } } } } });
+  assert.ok(issues.some(i => i.level === "error" && i.code === "zz.noTitle" && i.msg === `zz "a" has no title`));
+  assert.ok(issues.some(i => i.level === "warn" && i.code === "zz.note"), '"warning" is the model\'s "warn"');
+  assert.ok(issues.some(i => i.level === "warn" && i.code === "zz.unknown" && /^i18n\/es-AR: unknown zz "b"$/.test(i.msg)));
+});
+
+test("5 · searchAll: an extension's kind after the base kinds, same scale, numbers through byNumber; resolveRef through kinds", () => {
+  Model.use({ id: "zz-search", order: 95,
+    kinds: { zzkind: m => m.zzSearchById },
+    build(model) {
+      model.zzSearch = [
+        { id: "x1", name: "Silver Oath", nameEn: "Silver Oath", nameKeys: ["silver oath"], searchText: "silver oath a pact", contextText: "", sessions: [2] },
+        { id: "x2", name: "Iron Debt", nameEn: "Iron Debt", nameKeys: ["iron debt"], searchText: "iron debt", contextText: "silver", sessions: [1] },
+      ];
+      model.zzSearchById = new Map(model.zzSearch.map(x => [x.id, x]));
+    },
+    search: { kind: "zzkind", entries: m => m.zzSearch, tie: e => e.nameEn, byNumber: (e, no) => e.sessions.includes(no) },
+  });
+  const m = campaign([ev("e1", ["ayante"], { title: "Silver rain" })]);
+  const r = Model.searchAll(m, "silver");
+  const kinds = r.groups.map(g => g.kind);
+  assert.ok(kinds.includes("zzkind") && kinds.includes("event"));
+  const g = r.groups.find(x => x.kind === "zzkind");
+  assert.deepEqual(g.items.map(x => x.id), ["x1", "x2"], "name match before context match");
+  assert.deepEqual(Model.searchAll(m, "2").groups.find(x => x.kind === "zzkind").items.map(x => x.id), ["x1"], "a number: that session's records");
+  assert.equal(Model.searchAll(m, "silver", { kinds: ["event"] }).groups.some(x => x.kind === "zzkind"), false, "kinds option still filters");
+  assert.equal(Model.resolveRef(m, "zzkind", "x2").name, "Iron Debt");
+  assert.equal(Model.resolveRef(m, "zzkind", "nope"), null);
+  assert.equal(Model.resolveRef(m, "arc", "anything"), null, "a stub's kind resolves to nothing until it builds");
+});
+
+test("6 · ChronicleViews: section, modes, details, blocks, actions and search rows by registration order", () => {
+  Views.register({ id: "b", order: 30, blocks: { event: () => "b-block" }, modes: { chronicle: { calendar: { label: () => "Cal", render: () => "cal" } } } });
+  Views.register({ id: "a", order: 20, section: { id: "arcs", has: () => true, render: () => "arcs" }, details: { arc: { render: () => [{}, "arc"] } },
+    blocks: { event: () => "a-block" }, actions: { character: () => "graph" }, searchRow: () => ({ title: "A" }) });
+  assert.deepEqual(Views.list().map(v => v.id), ["a", "b"]);
+  assert.equal(Views.sectionOf("arcs").owner, "a");
+  assert.equal(Views.sectionOf("battles"), null);
+  assert.deepEqual(Views.modesOf("chronicle").map(x => [x.id, x.owner]), [["calendar", "b"]]);
+  assert.deepEqual(Views.modesOf("characters"), []);
+  assert.equal(Views.detailOf("arc").owner, "a");
+  assert.equal(Views.detailOf("battle"), null);
+  assert.deepEqual(Views.blocksFor("event").map(x => x.fn()), ["a-block", "b-block"]);
+  assert.deepEqual(Views.actionsFor("character").map(x => x.owner), ["a"]);
+  assert.equal(Views.searchRowsFor().length, 1);
+  Views.register({ id: "a", order: 20 });
+  assert.equal(Views.sectionOf("arcs"), null, "registering the same id again replaces it");
+  assert.throws(() => Views.register({}), /needs an id/);
+});
+
+// ── The page's wiring ────────────────────────────────────────────────────────
+const preList = (() => { const m = /const PRECACHE = \[([\s\S]*?)\];/.exec(sw); return [...m[1].matchAll(/"([^"]+)"/g)].map(x => x[1]); })();
+const codes = I18N.LOCALES.map(l => l.code);
+const featureFiles = FEATURES.flatMap(f => [`js/chronicle-${f}.js`, `js/chronicle-${f}-view.js`, `css/${f}.css`, ...codes.map(c => `locales/${f}.${c}.js`)]);
+
+test("7 · every feature file exists, is loaded at start and is precached; modules before the views, locales after the main ones", () => {
+  featureFiles.forEach(f => assert.ok(fs.existsSync(path.join(ROOT, f)), `${f} exists`));
+  featureFiles.forEach(f => assert.ok(preList.includes(f), `${f} is precached`));
+  const loaded = [...html.matchAll(/<(?:script src|link rel="stylesheet" href)="\.\/([^"]+)"/g)].map(m => m[1]);
+  featureFiles.forEach(f => assert.ok(loaded.includes(f), `${f} is loaded by index.html`));
+  const at = f => loaded.indexOf(f);
+  FEATURES.forEach(f => {
+    assert.ok(at(`js/chronicle-${f}.js`) > at("js/chronicle-model.js"), `${f} after the model`);
+    assert.ok(at(`js/chronicle-${f}-view.js`) > at("js/chronicle-views.js"), `${f} view after the registry`);
+    codes.forEach(c => assert.ok(at(`locales/${f}.${c}.js`) > at(`locales/${c}.js`), `${f}.${c} after ${c}`));
+    assert.ok(at(`locales/${f}.en.js`) < at("support.js"), "before the runtime");
+  });
+  assert.ok(at("js/chronicle-views.js") < at("support.js"));
+});
+
+test("8 · routes, kinds, modes, favourites, section searches and search icons know the new features", () => {
+  const line = name => (html.match(new RegExp(`^const ${name} = .*$`, "m")) || [""])[0];
+  ["arc", "battle", "commitment"].forEach(k => {
+    assert.match(line("KINDS"), new RegExp(`\\b${k}:1\\b`), `KINDS.${k}`);
+    assert.match(line("FAV_KINDS"), new RegExp(`\\b${k}:1\\b`), `FAV_KINDS.${k}`);
+    assert.match(line("GROUP_ICON"), new RegExp(`\\b${k}:"\\w+"`), `GROUP_ICON.${k}`);
+  });
+  assert.match(line("MODES"), /chronicle:\{ calendar:1 \}, characters:\{ graph:1 \}/);
+  assert.match(line("FIND_STATE"), /arcs:"arcsQuery", battles:"battlesQuery"/);
+  ["arcs", "battles", "now"].forEach(s => assert.match(html, new RegExp(`\\{ id:"${s}",\\s+icon:"${s}",\\s+view:true`), `section ${s}`));
+  const icons = html.slice(html.indexOf("const ICON_SHAPES = {"), html.indexOf("\n};", html.indexOf("const ICON_SHAPES = {")));
+  ["arcs", "battles", "calendar", "graph", "now"].forEach(k => assert.match(icons, new RegExp(`^\\s{2}${k}:\\s*\\[`, "m"), `icon ${k}`));
+  assert.match(html, /<sc-if value="\{\{ md\.view \}\}">\{\{ md\.view \}\}<\/sc-if>/, "a mode replaces a section's list");
+  assert.match(html, /<sc-if value="\{\{ v\.ext \}\}">\{\{ xs\.view \}\}<\/sc-if>/, "a feature's own section");
+  assert.match(html, /<sc-if value="\{\{ d\.ext \}\}">\{\{ x\.view \}\}<\/sc-if>/, "a feature's own entry");
+  assert.match(html, /<sc-if value="\{\{ xb \}\}"><div class="cc-xblocks">\{\{ xb \}\}<\/div><\/sc-if>/, "blocks at the end of an entry");
+  assert.ok((html.match(/\{\{ xa \}\}/g) || []).length >= 3, "actions on the event and character pages");
+  const data = /const extFiles=M\.extensionFiles\?M\.extensionFiles\(\):\[\];/;
+  assert.match(html, data, "the page fetches the features' files");
+});
+
+test("9 · the shared locale keys exist in every language, and each feature's strings have the same keys everywhere", () => {
+  for (const code of codes) {
+    const t = I18N.createTranslator(code), missing = [];
+    ["nav.arcs", "nav.battles", "nav.now", "nav.desc.arcs", "nav.desc.battles", "nav.desc.now", "kinds.arc", "kinds.battle", "kinds.commitment",
+      "person.viewGraph", "search.group.arc", "search.group.battle", "search.group.commitment", "modes.aria", "modes.chronicle", "modes.characters",
+      "common.suspected", "common.nothingYet"].forEach(k => { if (t(k) === k || !t(k)) missing.push(k); });
+    assert.deepEqual(missing, [], `${code}: shared keys`);
+    ["nav.desc.arcs", "nav.desc.battles", "nav.desc.now"].forEach(k => assert.ok(t(k).length <= 70, `${code} ${k} is one short line`));
+  }
+  const keys = (o, p = "") => Object.entries(o).flatMap(([k, v]) => v && typeof v === "object" && !Array.isArray(v) && !("other" in v) ? keys(v, `${p}${k}.`) : [`${p}${k}`]).sort();
+  FEATURES.forEach(f => {
+    const dicts = codes.map(c => require(`../locales/${f}.${c}.js`));
+    dicts.forEach((d, i) => assert.deepEqual(Object.keys(d), [f], `locales/${f}.${codes[i]}.js holds only the "${f}" namespace`));
+    dicts.slice(1).forEach((d, i) => assert.deepEqual(keys(d), keys(dicts[0]), `locales/${f}.${codes[i + 1]}.js has the same keys as ${codes[0]}`));
+  });
+});
+
+test("10 · feature files never read the device clock, never write HTML from strings, and style only with the theme's tokens", () => {
+  FEATURES.forEach(f => [`js/chronicle-${f}.js`, `js/chronicle-${f}-view.js`].forEach(file => {
+    const src = readText(file).replace(/^\s*\/\/.*$/gm, "");
+    assert.doesNotMatch(src, /\bDate\.now\b|\bnew Date\b|\bDate\(/, `${file}: dates come from the campaign calendar, never the device clock`);
+    assert.doesNotMatch(src, /innerHTML|dangerouslySetInnerHTML|insertAdjacentHTML|document\.write/, `${file}: no HTML from strings`);
+    assert.doesNotMatch(src, /\bfetch\(|XMLHttpRequest|localStorage|sessionStorage|indexedDB/, `${file}: data comes through the model, visit state through ui.local`);
+  }));
+  FEATURES.forEach(f => {
+    const src = readText(`css/${f}.css`).replace(/\/\*[\s\S]*?\*\//g, "");
+    assert.doesNotMatch(src, /#[0-9a-f]{3,8}\b|rgba?\(|hsla?\(/i, `css/${f}.css: colours only through the theme's custom properties`);
+    src.split("}").map(r => r.trim()).filter(Boolean).forEach(r => assert.match(r.split("{")[0], /^(\s*@media[^{]*\{)?\s*(\.cc-app|:where\(\.cc-app\)|\.cc-)/, `css/${f}.css: "${r.split("{")[0].trim()}" is scoped`));
+  });
+});

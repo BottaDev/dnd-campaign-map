@@ -6,7 +6,8 @@
     "start": "npx serve -p 5500 .",
     "validate": "node tools/validate-data.js",
     "test": "node tools/validate-data.js && node --test tests/*.test.js",
-    "test:browser": "node tests/browser/smoke.mjs && node tests/browser/taller.mjs",
+    "test:browser": "node tests/browser/smoke.mjs && node tests/browser/taller.mjs && node tests/browser/features.mjs",
+    "test:features": "node tests/browser/features.mjs",
     "test:taller": "node tests/browser/taller.mjs",
     "apply-draft": "node tools/apply-draft.js"
   },

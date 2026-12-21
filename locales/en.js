@@ -31,6 +31,9 @@
       map: "Map",
       saved: "Saved",
       taller: "Workshop",
+      arcs: "Arcs",
+      battles: "Battle Log",
+      now: "Now",
       more: "More",
       moreAria: "More sections",
       // What each section holds, in one line (tab titles and the help centre).
@@ -41,7 +44,16 @@
         characters: "Who takes part in the story and how they're related.",
         places: "The campaign's places, from continents to corners.",
         map: "Where each event happened, and the party's journeys.",
+        arcs: "The story’s threads: how each began, turned and stands.",
+        battles: "Every fight: the sides, what turned it and what it cost.",
+        now: "Where the story stands: last session, open matters, deadlines.",
       },
+    },
+    // A section's other views (the campaign features' modes): the switch and its first button.
+    modes: {
+      aria: "View",
+      chronicle: "Timeline",
+      characters: "List",
     },
     kinds: {
       event: "Event",
@@ -50,6 +62,9 @@
       character: "Character",
       place: "Place",
       recap: "Previously on…",
+      arc: "Narrative arc",
+      battle: "Battle",
+      commitment: "Commitment",
       partyMember: "Party member",
     },
     eventType: {
@@ -139,6 +154,8 @@
       events: { one: "{count} event", other: "{count} events" },
       members: { one: "{count} member", other: "{count} members" },
       listSep: ", ",
+      suspected: "suspected",
+      nothingYet: "Nothing has been recorded here yet.",
     },
     chronicle: {
       title: "Chronicle",
@@ -374,6 +391,7 @@
       sparse: "Little more than a name has been recorded so far.",
       mentioned: "Mentioned",
       recordedAs: "Recorded as “{name}”",
+      viewGraph: "See in the relationship graph",
     },
     place: {
       crumbsAria: "Location",
@@ -651,6 +669,9 @@
         quest: "Quests",
         place: "Places",
         session: "Sessions",
+        arc: "Narrative arcs",
+        battle: "Battles",
+        commitment: "Commitments",
       },
       more: { one: "Show {count} more", other: "Show {count} more" },
       allInChronicle: { one: "See it in the Chronicle", other: "See all {count} in the Chronicle" },

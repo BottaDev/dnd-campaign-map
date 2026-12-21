@@ -16,6 +16,24 @@
 <meta name="mobile-web-app-capable" content="yes">
 <script>if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol))addEventListener("load",function(){navigator.serviceWorker.register("./sw.js").catch(function(e){console.warn("[chronicle] offline copy unavailable:",e&&e.message);});});</script>
 <script src="./js/chronicle-model.js"></script>
+<!-- The campaign features (docs/plans/SHARED_ARCHITECTURE.md): each pure module registers itself with ChronicleModel.use,
+     each view with ChronicleViews.register; their strings extend the main locales below, their styles are scoped. -->
+<script src="./js/chronicle-calendar.js"></script>
+<script src="./js/chronicle-arcs.js"></script>
+<script src="./js/chronicle-battles.js"></script>
+<script src="./js/chronicle-graph.js"></script>
+<script src="./js/chronicle-now.js"></script>
+<script src="./js/chronicle-views.js"></script>
+<script src="./js/chronicle-calendar-view.js"></script>
+<script src="./js/chronicle-arcs-view.js"></script>
+<script src="./js/chronicle-battles-view.js"></script>
+<script src="./js/chronicle-graph-view.js"></script>
+<script src="./js/chronicle-now-view.js"></script>
+<link rel="stylesheet" href="./css/calendar.css">
+<link rel="stylesheet" href="./css/arcs.css">
+<link rel="stylesheet" href="./css/battles.css">
+<link rel="stylesheet" href="./css/graph.css">
+<link rel="stylesheet" href="./css/now.css">
 <script src="./js/chronicle-map.js"></script>
 <script src="./js/chronicle-library.js"></script>
 <!-- Interactive tours: Driver.js 1.8.0 (MIT, vendored unchanged from the npm package) + the tour steps. -->
@@ -25,6 +43,16 @@
 <script src="./js/i18n.js"></script>
 <script src="./locales/en.js"></script>
 <script src="./locales/es-AR.js"></script>
+<script src="./locales/calendar.en.js"></script>
+<script src="./locales/calendar.es-AR.js"></script>
+<script src="./locales/arcs.en.js"></script>
+<script src="./locales/arcs.es-AR.js"></script>
+<script src="./locales/battles.en.js"></script>
+<script src="./locales/battles.es-AR.js"></script>
+<script src="./locales/graph.en.js"></script>
+<script src="./locales/graph.es-AR.js"></script>
+<script src="./locales/now.en.js"></script>
+<script src="./locales/now.es-AR.js"></script>
 <script src="./support.js"></script>
 </head>
 <body>
@@ -595,6 +623,27 @@
   .cc-act{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0 2px;border:0;background:none;cursor:pointer;font-family:var(--font-ui);font-size:14px;font-weight:600;color:var(--gilt);}
   .cc-act:hover{text-decoration:underline;text-underline-offset:3px;}
   .cc-act .cc-ico{width:18px;height:18px;}
+  /* The campaign features' shared pieces (docs/plans/SHARED_ARCHITECTURE.md §8): the mode switch beside a section's
+     tools, the blocks at the end of an entry, and the event-reference timeline (arcs, battles). */
+  .cc-toolbar:has(.cc-modes){display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;}
+  .cc-toolbar:has(.cc-modes) .cc-search{flex:1 1 220px;min-width:0;}
+  .cc-toolbar .cc-modes{flex:none;}
+  .cc-xblocks{margin-top:6px;}
+  .cc-beats,.cc-beats-l{list-style:none;margin:0;padding:0;}
+  .cc-beats-s{margin:0 0 18px;}
+  .cc-beats-h{display:inline-flex;align-items:center;min-height:32px;font-family:var(--font-head);font-size:15px;letter-spacing:.03em;color:var(--muted);}
+  .cc-beats-h:hover{color:var(--title);}
+  .cc-beats-l{margin-left:6px;padding-left:16px;border-left:1px solid var(--line);}
+  .cc-beat{position:relative;margin:0 0 8px;}
+  .cc-beat::before{content:"";position:absolute;left:-21px;top:16px;width:9px;height:9px;border-radius:50%;background:var(--ev,var(--gilt-dim));}
+  .cc-beat-a{display:block;padding:8px 12px;border:1px solid transparent;border-radius:var(--r-sm);color:var(--body);transition:border-color .15s ease,background .15s ease;}
+  .cc-beat-a:hover{border-color:var(--line);background:var(--card-bg-hover);}
+  .cc-beat-a.is-sel{border-color:var(--card-border-sel);background:var(--card-bg-sel);}
+  .cc-beat.is-suspected .cc-beat-a{border-style:dashed;border-color:var(--line);}
+  .cc-beat-k{display:flex;align-items:center;gap:6px;font-family:var(--font-ui);font-size:13px;color:var(--muted);}
+  .cc-beat-k .cc-ico{flex:none;width:16px;height:16px;color:var(--ev,var(--gilt));}
+  .cc-beat-t{display:block;margin:2px 0;font-family:var(--font-read);font-size:18px;font-weight:600;line-height:1.3;color:var(--title);}
+  .cc-beat-n{display:block;font-family:var(--font-read);font-size:16px;line-height:1.45;color:var(--body);}
   /* Facts: a quiet definition list with rules, not a stack of boxes */
   .cc-facts{display:grid;margin:0 0 16px;padding:0;}
   .cc-fact{display:flex;gap:14px;align-items:baseline;padding:8px 0;border-bottom:1px solid var(--line);}
@@ -1416,11 +1465,14 @@
         <div class="cc-results">
           <span class="cc-results-t" aria-live="polite">{{ c.resultsText }}</span>
           <span class="cc-flex"></span>
+          <sc-if value="{{ md.sw }}">{{ md.sw }}</sc-if>
+          <sc-if value="{{ md.isList }}">
           <div class="cc-seg" role="group" aria-label="{{ t.chronicle.groupByAria }}">
             <button class="{{ c.byDayCls }}" onClick="{{ onGroupDay }}" aria-pressed="{{ c.byDay }}" title="{{ t.chronicle.groupDayTitle }}">{{ t.chronicle.groupDay }}</button>
             <button class="{{ c.bySessCls }}" onClick="{{ onGroupSession }}" aria-pressed="{{ c.bySession }}" title="{{ t.chronicle.groupSessionTitle }}">{{ t.chronicle.groupSession }}</button>
           </div>
           <div class="cc-seg"><button onClick="{{ onToggleSort }}" title="{{ c.sortTitle }}" aria-label="{{ c.sortTitle }}">{{ icons.sort }}{{ c.sortLabel }}</button></div>
+          </sc-if>
         </div>
 
         <sc-if value="{{ c.hasActives }}">
@@ -1431,6 +1483,10 @@
             <button class="cc-linkbtn" onClick="{{ onReset }}">{{ t.chronicle.clearAll }}</button>
           </div>
         </sc-if>
+
+        <!-- Another view of the same filtered events (a registered mode, e.g. the calendar) replaces the timeline. -->
+        <sc-if value="{{ md.view }}">{{ md.view }}</sc-if>
+        <sc-if value="{{ md.isList }}">
 
         <sc-if value="{{ c.hasQuick }}">
           <div class="cc-quick">
@@ -1469,6 +1525,7 @@
             </sc-if>
           </section>
         </sc-for>
+        </sc-if>
         <div class="cc-endnote">{{ sampleNote }}</div>
       </div>
       </sc-if>
@@ -1593,8 +1650,12 @@
             <input class="cc-input" ref="{{ pl.inputRef }}" type="search" value="{{ pl.query }}" onChange="{{ pl.onQuery }}" onKeyDown="{{ pl.onKey }}" placeholder="{{ pl.placeholder }}" aria-label="{{ t.characters.findAria }}" aria-describedby="{{ pl.statusId }}" enterKeyHint="search" autoComplete="off" spellCheck="false" />
             <sc-if value="{{ pl.query }}"><button class="cc-search-x" onClick="{{ pl.onClear }}" aria-label="{{ t.find.clear }}">✕</button></sc-if>
           </div>
+          <sc-if value="{{ md.sw }}">{{ md.sw }}</sc-if>
         </div>
         </sc-if>
+        <!-- Another view of the same people (a registered mode, e.g. the relationship graph) replaces the lists. -->
+        <sc-if value="{{ md.view }}">{{ md.view }}</sc-if>
+        <sc-if value="{{ md.isList }}">
         <sc-if value="{{ pl.searching }}"><div class="cc-results"><span class="cc-results-t" id="cc-characters-status">{{ pl.status }}</span></div></sc-if>
         <sc-if value="{{ pl.hasParty }}">
           <h2 class="cc-h2">{{ t.characters.partyName }}</h2>
@@ -1622,8 +1683,12 @@
           <div class="cc-empty"><p style="margin:0 0 4px;">{{ t.characters.none }}</p><button class="cc-linkbtn" onClick="{{ pl.onClear }}">{{ t.find.clear }}</button> <button class="cc-linkbtn" onClick="{{ pl.onSearchAll }}">{{ t.find.searchAll }}</button></div>
         </sc-if>
         <sc-if value="{{ pl.isEmpty }}"><div class="cc-empty">{{ t.characters.empty }}</div></sc-if>
+        </sc-if>
       </div>
       </sc-if>
+
+      <!-- ═══ THE CAMPAIGN FEATURES' OWN SECTIONS (arcs, battles, now) — rendered by their registered view. ═══ -->
+      <sc-if value="{{ v.ext }}">{{ xs.view }}</sc-if>
 
       <!-- ═══ PLACES — the atlas index: nested lists built in _buildPlaces (g.tree). Each branch's caret is a
            button (aria-expanded, aria-controls → its list); each name a link to the place; the map action a
@@ -1825,6 +1890,7 @@
           <div class="{{ e.kickCls }}">{{ e.icon }}<span>{{ e.typeLabel }}</span><span class="cc-dot"></span><span>{{ e.kickWhen }}</span></div>
           <h1 class="cc-doc-h" tabIndex="-1" ref="{{ headRef }}">{{ e.title }}</h1>
           <p class="cc-byline"><a class="cc-a" href="{{ e.sessionHref }}">{{ e.sessionLabel }}{{ e.sessionTitle }}</a><sc-if value="{{ e.place }}"><span class="cc-sep">·</span><a class="cc-a" href="{{ e.place.href }}">{{ e.place.name }}</a></sc-if><sc-if value="{{ e.placeOnly }}"><span class="cc-sep">·</span>{{ e.placeOnly }}</sc-if></p>
+          <sc-if value="{{ xa }}"><div class="cc-actrow">{{ xa }}</div></sc-if>
           <p class="{{ e.leadCls }}" data-initial="{{ e.initial }}">{{ e.summary }}</p>
           <sc-if value="{{ e.description }}"><div class="cc-prose">{{ e.description }}</div></sc-if>
           <sc-if value="{{ e.hasConsequences }}">
@@ -2024,7 +2090,8 @@
               <sc-if value="{{ p.sessText }}"><div class="cc-fact"><dt>{{ t.person.appears }}</dt><dd>{{ p.sessText }}</dd></div></sc-if>
             </dl>
           </sc-if>
-          <sc-if value="{{ p.canFilter }}"><div class="cc-actrow" style="margin-top:-6px;"><button class="cc-act" onClick="{{ p.onFilter }}">{{ icons.chronicle }}{{ t.common.showInChronicle }}</button></div></sc-if>
+          <sc-if value="{{ p.canFilter }}"><div class="cc-actrow" style="margin-top:-6px;"><button class="cc-act" onClick="{{ p.onFilter }}">{{ icons.chronicle }}{{ t.common.showInChronicle }}</button>{{ xa }}</div></sc-if>
+          <sc-if value="{{ p.extActsOnly }}"><div class="cc-actrow" style="margin-top:-6px;">{{ xa }}</div></sc-if>
           <sc-if value="{{ p.hasNotes }}">
             <h2 class="cc-h2">{{ t.person.fromLogs }}</h2>
             <div class="cc-rows"><sc-for list="{{ p.notes }}" as="n"><div class="cc-note"><div class="cc-note-k"><a href="{{ n.href }}">{{ n.sessionLabel }}</a> · {{ n.plot }}</div><div class="cc-note-t">{{ n.text }}</div><sc-if value="{{ n.recordedAs }}"><div class="cc-note-r">{{ n.recordedAs }}</div></sc-if></div></sc-for></div>
@@ -2152,6 +2219,11 @@
           </sc-if>
           <div class="cc-btnrow" style="margin-top:22px;"><a class="cc-btn" href="{{ rc.sessionHref }}">{{ icons.sessions }}{{ t.recap.fullSession }}</a><sc-if value="{{ rc.canFilter }}"><button class="cc-btn ghost" onClick="{{ rc.onFilter }}">{{ icons.chronicle }}{{ t.recap.inChronicle }}</button></sc-if></div>
         </sc-if>
+
+        <!-- A CAMPAIGN FEATURE'S ENTRY (arc, battle, commitment): drawn by its registered view. -->
+        <sc-if value="{{ d.ext }}">{{ x.view }}</sc-if>
+        <!-- What the campaign features add at the end of any entry (commitments, arcs, battles, relations…). -->
+        <sc-if value="{{ xb }}"><div class="cc-xblocks">{{ xb }}</div></sc-if>
 
         <!-- CANON LORE (characters, places): curated background, collapsed, after our own story.
              key = entity, so it starts folded again on every entry; the language switch keeps it open. -->
@@ -2320,6 +2392,9 @@ const M = window.ChronicleModel;
 const MapL = window.ChronicleMap;
 const I18N = window.ChronicleI18n;
 const h = React.createElement;
+const Fragment = React.Fragment;
+// "a:b;c-d:e" (the style strings the template takes) → the object React elements built with h() need.
+const styleOf = css => { const o={}; String(css||"").split(";").forEach(d=>{ const i=d.indexOf(":"); if(i>0) o[d.slice(0,i).trim().replace(/-([a-z])/g,(x,c)=>c.toUpperCase())]=d.slice(i+1).trim(); }); return o; };
 
 // ── MapViewport — viewport math + DOM event wiring (SRP) ─────────────────
 class MapViewport {
@@ -2461,6 +2536,12 @@ const ICON_SHAPES = {
   trash:    ["M4.5 7h15","M9.5 7V4.5h5V7","M6.5 7l1 13h9l1-13"],
   warn:     ["M12 4 2.5 20h19z","M12 10v4.5","M12 17.3v.2"],
   crosshair:["M12 19.5a7.5 7.5 0 1 0 0-15 7.5 7.5 0 0 0 0 15z","M12 2.5v5","M12 16.5v5","M2.5 12h5","M16.5 12h5"],
+  // The campaign features (sections, modes and their kinds of entry)
+  arcs:     ["M3.5 18.5c2.5-8 5.5-12 8.5-12s6 4 8.5 12","M17.5 16.2l3 2.3 1.6-3.2","M12 6.5v-3"],                                   // an arc rising and falling
+  battles:  ["M12 3.5 19 6v5.5c0 4.3-2.9 7.6-7 9-4.1-1.4-7-4.7-7-9V6z","M12 8v8.5","M8.5 11.5h7"],                                    // a shield
+  calendar: ["M4.5 6.5h15v13h-15z","M4.5 10.5h15","M8.5 4v4","M15.5 4v4","M8.5 14h.01","M12 14h.01","M15.5 14h.01","M8.5 17h.01","M12 17h.01"],
+  graph:    ["M6 9a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z","M18 9a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z","M12 20.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z","M8.5 6.5h7","M7.3 8.8l3.5 6.6","M16.7 8.8l-3.5 6.6"],
+  now:      ["M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z","M12 3v2.5","M12 18.5V21","M3 12h2.5","M18.5 12H21","M5.6 5.6l1.8 1.8","M16.6 16.6l1.8 1.8","M5.6 18.4l1.8-1.8","M16.6 7.4l1.8-1.8"],   // the sun overhead
 };
 // Event types — exactly one icon per type of ChronicleModel.EVENT_TYPES, always shown with the
 // type's label and tinted with its family colour (--ev-<family>). Same 24px stroke style as above.
@@ -2529,13 +2610,22 @@ const SECTIONS = [
   { id:"quests",     icon:"quests",     primary:true },
   { id:"characters", icon:"characters" },
   { id:"places",     icon:"places" },
+  // The campaign features' own sections (ChronicleViews): a tab only while the section has records (section.has);
+  // the URL always works and shows the section's empty state. "now" stays hidden until it becomes the home (phase 7).
+  { id:"arcs",       icon:"arcs",    view:true },
+  { id:"battles",    icon:"battles", view:true },
+  { id:"now",        icon:"now",     view:true, hidden:true },
   { id:"map",        icon:"map" },
   { id:"saved",      icon:"star", hidden:true },     // favourites + history: the star in the top bar / More, never a tab
   { id:"taller",     icon:"quill", hidden:true },    // the Taller del Cronista (the DM's editor): reached by its link, never a tab
 ];
 const SECTION_IDS = SECTIONS.map(s=>s.id);
 // Detail kinds open the reading pane; "at" (map only) just focuses a pin. "recap" = "Previously on…" for a session.
-const KINDS = { event:1, session:1, quest:1, character:1, place:1, recap:1 };
+// arc / battle / commitment are the campaign features' entries (ChronicleViews.detailOf renders them).
+const KINDS = { event:1, session:1, quest:1, character:1, place:1, recap:1, arc:1, battle:1, commitment:1 };
+// A section's other views (#/<section>/<mode>[/<arg>]): visit state, kept while an entry is open beside it. The
+// feature that registers the mode renders it; without one the route shows the section's list.
+const MODES = { chronicle:{ calendar:1 }, characters:{ graph:1 } };
 // Map-only kinds that open no pane: "at" focuses a pin, "near" a place's own position; "edit" / "editplace" are the
 // map editor (an event's or a place's position; "edit" alone is its list).
 const MAP_KINDS = { at:1, near:1, edit:1, editplace:1 };
@@ -2544,29 +2634,31 @@ const TALLER_KINDS = { tab:1, session:1, event:1, quest:1, character:1, place:1 
 // The Taller's scripts and interface strings, loaded only when the Taller or the map editor opens (the public chronicle
 // never downloads them; sw.js keeps them in the offline copy from their first use online).
 const TALLER_SCRIPTS = ["js/chronicle-editor.js",...I18N.LOCALES.map(l=>`locales/taller.${l.code}.js`),"js/chronicle-taller.js"];
-const FAV_KINDS = { event:1, session:1, quest:1, character:1, place:1 };
+const FAV_KINDS = { event:1, session:1, quest:1, character:1, place:1, arc:1, battle:1, commitment:1 };
 // Interactive tours (js/chronicle-tour.js on top of Driver.js): optional, never opened by themselves.
 const Tour = window.ChronicleTour;
 const TOUR_IDS = ["main","map","search"];
 const SEARCH_LIMIT = 5;                           // results per group before "show more"
 // Each section's own search field (the Chronicle's lives with its filters): where its words are kept.
-const FIND_STATE = { sessions:"sessionsQuery", quests:"questsQuery", characters:"peopleQuery", places:"placesQuery" };
+const FIND_STATE = { sessions:"sessionsQuery", quests:"questsQuery", characters:"peopleQuery", places:"placesQuery", arcs:"arcsQuery", battles:"battlesQuery" };
 const FIND_SAY = 900;                              // ms of quiet after typing before the new count is said aloud
 const RECENT_DWELL = 1200;                         // ms an entry stays open before it counts as viewed
 const IS_MAC = /Mac|iPhone|iPad/.test((navigator.platform||"")+(navigator.userAgent||""));
-const GROUP_ICON = { character:"characters", event:"chronicle", quest:"quests", place:"places", session:"sessions", recent:"recent" };
+const GROUP_ICON = { character:"characters", event:"chronicle", quest:"quests", place:"places", session:"sessions", recent:"recent", arc:"arcs", battle:"battles", commitment:"calendar" };
+const Views = window.ChronicleViews || { list:()=>[], sectionOf:()=>null, modesOf:()=>[], detailOf:()=>null, blocksFor:()=>[], actionsFor:()=>[], searchRowsFor:()=>[] };
 const enc = s => encodeURIComponent(s);
 const HI_RES_MAP = "assets/exandria-map.jpeg";
 function parseHash(hash){
   const parts=String(hash||"").replace(/^#\/?/,"").split("/").filter(Boolean).map(s=>{ try{ return decodeURIComponent(s); }catch(e){ return s; } });
   let [section,kind,id]=parts;
   if(!SECTION_IDS.includes(section)) section="chronicle";
+  if(MODES[section]&&kind in MODES[section]) return { section, kind:null, id:null, mode:kind, modeId:id==null?null:id };
   if(section==="taller"?!(kind in TALLER_KINDS):!(kind in KINDS)&&!(section==="map"&&kind in MAP_KINDS)) kind=null;
   if(section==="map"&&kind==="edit"&&!id) return { section, kind, id:null };      // the map editor's list
   if(!kind||!id){ kind=null; id=null; }
   return { section, kind, id };
 }
-const routeHash = r => "#/"+r.section+(r.kind?`/${r.kind}`+(r.id!=null?`/${enc(r.id)}`:""):"");
+const routeHash = r => "#/"+r.section+(r.kind?`/${r.kind}`+(r.id!=null?`/${enc(r.id)}`:""):r.mode?`/${r.mode}`+(r.modeId!=null?`/${enc(r.modeId)}`:""):"");
 const isEntryRoute = r => r.section!=="taller"&&!!r.kind&&r.kind in KINDS;      // a route that opens an entry in the reading pane
 const isMapEdit = r => r.section==="map"&&(r.kind==="edit"||r.kind==="editplace");
 
@@ -2598,6 +2690,9 @@ class Component extends DCLogic {
       peopleQuery:"",
       placesQuery:"",                                // the Places filter (this visit only, like the Characters one)
       sessionsQuery:"", questsQuery:"",              // the Sessions and Quests searches (this visit only too: see setFind)
+      arcsQuery:"", battlesQuery:"",                 // the campaign features' section searches (same rules)
+      modes:{},                                      // { section: {id, arg} } — a section's other view (MODES), this visit only
+      local:{},                                      // { featureId: {...} } — each feature view's own visit state (ui.local)
       placesOpen:{},                                 // { placeId: true|false } — branches opened/closed this visit (M.isPlaceOpen)
       showRoute:props.showRoutes??true,
       view:{ scale:1, x:0, y:0 },
@@ -2614,6 +2709,8 @@ class Component extends DCLogic {
       tlRev:0, tlReady:false, tlError:null,           // the Taller del Cronista: re-render counter, scripts loaded, load failure
     };
     if(!Array.isArray(this.state.filters.pcs)) this.state.filters.pcs=[];
+    this.state.modes=this._modesFor({},this.state.route);
+    this._uis={};
     this._applyDocLang(lang);
     this.viewport = new MapViewport({ max:6, aspectRatio:5400/8100 });
     this.store    = new DocsStore("chronicle-docs");
@@ -2724,9 +2821,14 @@ class Component extends DCLogic {
       fetch(`data/i18n/${l.code}.json`).then(r=>r.ok?r.json():null).catch(err=>{ console.warn(`[chronicle] data/i18n/${l.code}.json ignored: ${err.message}`); return null; })
         .then(c=>[l.code,c]));
     const files=[["characters"],["routes"],["events"],["sessions"],["quests"],["npcs",true],["locations",true],["lore",true]];
-    Promise.all([Promise.all(files.map(([n,o])=>load(`data/${n}.json`,n,o))),Promise.all(loadContent)])
-      .then(([[characters,routes,events,sessions,quests,npcs,locations,lore],contents])=>{
+    // The campaign features' own files (data/commitments.json, arcs.json, battles.json…) are optional too: a 404, or a
+    // broken file, is that feature with no records — the chronicle itself never waits on them.
+    const extFiles=M.extensionFiles?M.extensionFiles():[];
+    const loadExt=extFiles.map(n=>load(`data/${n}.json`,n,true).catch(err=>{ console.warn(`[chronicle] data/${n}.json ignored: ${err.message}`); return null; }));
+    Promise.all([Promise.all(files.map(([n,o])=>load(`data/${n}.json`,n,o))),Promise.all(loadContent),Promise.all(loadExt)])
+      .then(([[characters,routes,events,sessions,quests,npcs,locations,lore],contents,extData])=>{
         this.raw={characters,routes,events,sessions,quests,npcs:npcs||[],locations:locations||[],lore:lore||null};
+        extFiles.forEach((n,i)=>{ if(extData[i]!=null) this.raw[n]=extData[i]; });
         contents.forEach(([code,c])=>{ if(c&&typeof c==="object") this._content[code]=c; });
         this.model=this._modelFor(this.state.lang);
         if(this.model.issues.length) console.warn("[chronicle] data issues:\n"+this.model.issues.map(i=>`${i.level}: ${i.msg}`).join("\n"));
@@ -2838,17 +2940,27 @@ class Component extends DCLogic {
     const prev=this.state.route;
     if(r.section==="taller"||isMapEdit(r)) this._taller();
     this._overlay=null;                                            // any route change closes the help and the search
-    this.setState(s=>({route:r,moreOpen:false,help:null,search:s.search.open?{...s.search,open:false}:s.search,placesOpen:this._revealPlace(s.placesOpen,r)}),()=>this._afterRoute(prev,r));
+    this.setState(s=>({route:r,modes:this._modesFor(s.modes,r),moreOpen:false,help:null,search:s.search.open?{...s.search,open:false}:s.search,placesOpen:this._revealPlace(s.placesOpen,r)}),()=>this._afterRoute(prev,r));
   }
+  // A section's mode follows its routes: a mode route sets it, the bare section returns to the list, and an entry
+  // (or any other section) leaves it as it was — so the left page beside an open entry keeps the chosen view.
+  _modesFor(modes,r){
+    if(!MODES[r.section]||r.kind) return modes;
+    const cur=modes[r.section]||null, next=r.mode?{id:r.mode,arg:r.modeId}:null;
+    if(cur===next||(cur&&next&&cur.id===next.id&&cur.arg===next.arg)) return modes;
+    return {...modes,[r.section]:next};
+  }
+  // The section's route as the user left it: its mode (and the mode's argument), else its list.
+  sectionRoute(section){ const md=this.state.modes[section]; return md?{section,mode:md.id,modeId:md.arg}:{section}; }
   // A place opened in the Places section unfolds its ancestors in the index, so its row is in view
   // (the place itself and every other branch stay as they were).
   _revealPlace(open,r){ return this.model&&r.section==="places"&&r.kind==="place"?M.revealPlace(this.model,open,r.id):open; }
   canGoBack(){ return this._stack.length>1; }
   goBack(){
     if(this.canGoBack()&&!this.state.tourOn) history.back();
-    else { const r=this.state.route; this.navigate(routeHash({section:r.section}),{replace:true}); }
+    else { const r=this.state.route; this.navigate(routeHash(this.sectionRoute(r.section)),{replace:true}); }
   }
-  closeDetail(){ const r=this.state.route; this.navigate(routeHash({section:r.section})); }
+  closeDetail(){ const r=this.state.route; this.navigate(routeHash(this.sectionRoute(r.section))); }
   _afterRoute(prev,r){
     if(!this.model) return;
     const listVisible=!isEntryRoute(r)||this.state.isWide;
@@ -3209,6 +3321,125 @@ class Component extends DCLogic {
   options(list,anyLabel){ return [h("option",{key:"_",value:""},anyLabel),...list.map(o=>h("option",{key:o.value,value:o.value},o.label))]; }
   _memoize(slot,key,fn){ const m=this._memo[slot]; if(m&&m.key===key) return m.val; const val=fn(); this._memo[slot]={key,val}; return val; }
 
+  // ── The campaign features' views (ChronicleViews, docs/plans/SHARED_ARCHITECTURE.md §7) ──
+  // The ui facade is the only API a feature's view uses: one per feature, made once; its getters always read the
+  // current model, language, route and layout, so a view never keeps a stale copy of any of them.
+  ui(id){ return this._uis[id]||(this._uis[id]=this._makeUi(id)); }
+  _makeUi(id){
+    const app=this;
+    return {
+      id, h, M, MapL, I18N,
+      get t(){ return app.t; }, get model(){ return app.model; }, get lang(){ return app.state.lang; },
+      get isWide(){ return app.state.isWide; }, get isMobile(){ return app.state.isMobile; }, get route(){ return app.state.route; },
+      get mode(){ const r=app.state.route, md=app.state.modes[r.section]; return md||null; },
+      // This feature's own visit state (never stored): kept across entries, sections and languages, gone on the next visit.
+      get local(){ return app.state.local[id]||{}; },
+      setLocal(patch,cb){ app.setState(s=>{ const cur=s.local[id]||{}; return { local:{...s.local,[id]:{...cur,...(typeof patch==="function"?patch(cur):patch)}} }; },cb); },
+      href:(kind,ent)=>app.href(kind,ent),
+      viewHref:(section,mode,arg)=>routeHash(mode?{section,mode,modeId:arg==null?null:String(arg)}:{section}),
+      navigate:(hash,o)=>app.navigate(hash,o), say:msg=>app._say(msg), headRef:app.headRef,
+      personChip:(p,sub)=>app.personChip(p,sub), placeChip:pl=>app.placeChip(pl), entityRow:(k,e,q)=>app.entityRow(k,e,q),
+      evRow:ev=>app.evRow(ev), questRow:q=>app.questRow(q), eventCard:(ev,o)=>app.eventCard(ev,o),
+      hl:(text,q)=>app.hl(text,q), marked:(text,r)=>app.marked(text,r), excerpt:(text,q)=>M.excerpt(text,q), why:(hit,words,own)=>app._why(hit,words,own),
+      metaLine:parts=>app.metaLine(parts), dayText:ev=>app.dayText(ev), sessLabel:n=>app.sessLabel(n), title:ev=>app.title(ev),
+      fmtPlayed:iso=>M.fmtDate(iso,app.t("date.monthsShort")), options:(l,a)=>app.options(l,a), cmp:(a,b)=>app.cmp(a,b),
+      isOpen:(k,i)=>app.isOpen(k,i), curOf:(k,i)=>app.curOf(k,i), evFamily:ev=>app.evFamily(ev),
+      seal:p=>styleOf(app.seal(p)), sealCls:(p,x)=>app.sealCls(p,x), mono:p=>app.mono(p),
+      icon:name=>ICONS[name]||null, eventIcon:ev=>app.evIcon(ev), statusIcon:tone=>app.statusIcon(tone), placeIcon:pl=>app.placeIcon(pl),
+      // The page's own markup for what the helpers above describe (chips, rows, badges, event timelines).
+      chip:vm=>app.chipEl(vm), relRow:vm=>app.relRowEl(vm), evRowEl:vm=>app.evRowEl(vm), badge:(tone,label)=>app.badgeEl(tone,label),
+      beats:(refs,o)=>app.beatsEl(refs,o), action:(href,icon,label)=>h("a",{className:"cc-act",href},ICONS[icon]||null,label),
+      findVm:key=>app._findVm(key), setFind:(key,q,focus)=>app.setFind(key,q,focus), findMsg:(key,msg)=>{ app._findMsg[key]=msg; },
+      openSearch:q=>app.openSearch(q),
+      filteredEvents:()=>app._filteredEvents(), get activeFilterCount(){ return M.activeFilterCount(app.state.filters); },
+      Viewport:o=>new MapViewport(o),
+    };
+  }
+  // The Chronicle's events under its current filters (what its timeline shows), once per model and filters.
+  _filteredEvents(){
+    const c=this._memo.extEvents, f=this.state.filters;
+    if(c&&c.model===this.model&&c.f===f) return c.val;
+    const val=M.filterEvents(this.model,f); this._memo.extEvents={model:this.model,f,val}; return val;
+  }
+  // A feature view's renderer, called safely: a view that throws shows nothing (and says why in the console) — never a
+  // blank chronicle.
+  _run(owner,what,fn){
+    try{ return fn(); }catch(e){ if(!this._viewErrs) this._viewErrs=new Set(); const k=owner+":"+what; if(!this._viewErrs.has(k)){ this._viewErrs.add(k); console.error(`[chronicle] ${owner} ${what}:`,e); } return null; }
+  }
+  // The Chronicle's event card (the timeline's own markup), for views that list events.
+  eventCard(ev,o){
+    const opts=o||{}, meta=opts.meta!=null?opts.meta:this.metaLine([ev.typeLabel,this.dayText(ev),this.sessLabel(ev.session)]);
+    return h("a",{key:opts.key||ev.id,className:`cc-card ${this.evFamily(ev)}`+(this.isOpen("event",ev.id)?" is-sel":""),href:this.href("event",ev.id),"data-ev":ev.id,"aria-current":this.curOf("event",ev.id)},
+      h("span",{className:"cc-kind"},this.evIcon(ev),h("span",{className:"cc-kind-l"},meta)),
+      h("span",{className:"cc-card-t"},this.title(ev)),
+      opts.summary===false?null:h("span",{className:"cc-card-s"},opts.summary!=null?opts.summary:ev.summary),
+      h("span",{className:"cc-go"},ICONS.next));
+  }
+  // A chip (personChip / placeChip view-model) as the event page draws it.
+  chipEl(it){
+    const lead=it.hasSeal?h("span",{className:it.sealCls,style:styleOf(it.seal)},it.mono):it.icon?h("span",{className:it.icoCls||"cc-chip-ico"},it.icon):null;
+    return h("a",{key:it.key||it.href,className:(it.cls||"cc-chip")+(it.icon&&!it.hasSeal?" is-place":""),href:it.href},lead,
+      h("span",{className:"cc-chip-b"},h("span",{className:"cc-chip-l"},it.label),it.sub?h("span",{className:"cc-chip-sub"},it.sub):null));
+  }
+  // A quest row (questRow) or any title + badge row, as the event and character pages draw them.
+  relRowEl(q){
+    return h("a",{key:q.key||q.href,className:"cc-relrow",href:q.href},h("span",{className:"cc-relrow-b"},h("span",{className:"cc-evrow-t"},q.title),q.sub?h("span",{className:"cc-row-sub"},q.sub):null),
+      h("span",{className:"cc-flex"}),q.badge?h("span",{className:q.badgeCls},q.badgeIcon,q.badge):null);
+  }
+  // An event row (evRow), as the character page lists appearances.
+  evRowEl(r){
+    return h("a",{key:r.key||r.href,className:r.cls,href:r.href},h("span",{className:r.icoCls},r.icon),
+      h("span",{className:"cc-evrow-b"},h("span",{className:"cc-evrow-m"},`${r.when} · ${r.sessionLabel}`),h("span",{className:"cc-evrow-t"},r.title)));
+  }
+  // A status / result badge: the tone's icon and its label (never colour alone).
+  badgeEl(tone,label){ return h("span",{className:`cc-badge tone-${tone||"other"}`},this.statusIcon(tone),label); }
+  // An event-reference timeline — [{eventId, role?, note?, certainty?}] in their recorded order, grouped by session:
+  // each beat its role's label (opts.roles[role]), the event's title and the note, else the event's summary.
+  // Unknown events are skipped (the feature's validator reports them). Shared by arcs and battles.
+  beatsEl(refs,o){
+    const opts=o||{}, m=this.model, t=this.t, roles=opts.roles||{}, items=[];
+    (Array.isArray(refs)?refs:[]).forEach((ref,i)=>{ const ev=ref&&m.eventById.get(ref.eventId); if(ev) items.push({ref,ev,i}); });
+    if(!items.length) return null;
+    const beat=({ref,ev,i})=>h("li",{key:`${ev.id}:${i}`,className:`cc-beat ${this.evFamily(ev)}`+(ref.certainty==="suspected"?" is-suspected":"")},
+      h("a",{className:"cc-beat-a"+(this.isOpen("event",ev.id)?" is-sel":""),href:this.href("event",ev.id),"aria-current":this.curOf("event",ev.id)},
+        h("span",{className:"cc-beat-k"},this.evIcon(ev),h("span",null,this.metaLine([roles[ref.role]||"",this.dayText(ev),ref.certainty==="suspected"?t("common.suspected"):""]))),
+        h("span",{className:"cc-beat-t"},this.title(ev)),
+        h("span",{className:"cc-beat-n"},ref.note||ev.summary)));
+    if(opts.groupBySession===false) return h("ol",{className:"cc-beats"},items.map(beat));
+    const groups=[]; items.forEach(it=>{ const g=groups[groups.length-1]; if(g&&g.no===it.ev.session) g.items.push(it); else groups.push({no:it.ev.session,items:[it]}); });
+    return h("ol",{className:"cc-beats"},groups.map((g,gi)=>h("li",{key:`${g.no}:${gi}`,className:"cc-beats-s"},
+      h("a",{className:"cc-beats-h",href:this.href("session",g.no)},this.sessLabel(g.no)),
+      h("ol",{className:"cc-beats-l"},g.items.map(beat)))));
+  }
+  // A base section's mode switch and current mode (MODES + the views that render them).
+  _modeVm(section){
+    const modes=Views.modesOf(section).filter(x=>MODES[section]&&MODES[section][x.id]);
+    if(!modes.length) return { isList:true, sw:null, view:null };
+    const cur=this.state.modes[section], md=cur?modes.find(x=>x.id===cur.id):null, t=this.t;
+    const btn=(key,label,icon,on,go)=>h("button",{key,type:"button",className:on?"is-on":"","aria-pressed":on?"true":"false",onClick:()=>{ if(!on) this.navigate(go); }},icon,h("span",null,label));
+    const sw=h("div",{className:"cc-seg cc-modes",role:"group","aria-label":t("modes.aria")},
+      btn("list",t(`modes.${section}`),ICONS[section==="chronicle"?"chronicle":"legend"],!md,routeHash({section})),
+      ...modes.map(x=>btn(x.id,this._run(x.owner,"mode label",()=>x.label(this.ui(x.owner)))||x.id,ICONS[x.icon]||null,!!md&&md.id===x.id,routeHash({section,mode:x.id}))));
+    const view=md?this._run(md.owner,`mode ${md.id}`,()=>md.render(this.ui(md.owner),cur.arg)):null;
+    return { isList:!md, sw, view };
+  }
+  // A section of a feature's own (arcs, battles, now): its tab shows only while it has records.
+  _sectionShown(s){
+    if(!s.view) return true;
+    const sv=Views.sectionOf(s.id); if(!sv||!this.model) return false;
+    return !!this._run(sv.owner,"section has",()=>typeof sv.has==="function"&&sv.has(this.model));
+  }
+  _buildExtSection(section){
+    const sv=Views.sectionOf(section), t=this.t;
+    const view=sv?this._run(sv.owner,"section",()=>sv.render(this.ui(sv.owner))):null;
+    return { view:view||h("div",{className:"cc-page"},h("div",{className:"cc-sechead"},h("h1",{className:"cc-sec-h"},t(`nav.${section}`))),h("div",{className:"cc-empty"},t("common.nothingYet"))) };
+  }
+  // The blocks every view adds at the end of an entity page, and the links it adds to the page's action row.
+  _extSlot(list,what,ent){
+    const out=list.map(x=>{ const el=this._run(x.owner,what,()=>x.fn(this.ui(x.owner),ent)); return el?h(Fragment,{key:x.owner},el):null; }).filter(Boolean);
+    return out.length?out:null;
+  }
+
   // ── Chronicle (list) ──────────────────────────────────────────────────────
   _buildChronicle(){
     const m=this.model, f=this.state.filters, st=this.state, t=this.t;
@@ -3515,8 +3746,14 @@ class Component extends DCLogic {
       ico={ icoCls:`cc-hitico tone-${ent.statusTone}`, icon:this.statusIcon(ent.statusTone) }; }
     else if(kind==="place"){ const parent=ent.parentId&&m.placeById.get(ent.parentId); title=ent.name; sub=this.metaLine([ent.kindLabel,parent?parent.name:""]);
       ico={ icoCls:"cc-hitico"+(ent.isPlanar?" is-planar":""), icon:this.placeIcon(ent) }; }
-    else { title=ent.title||this.sessLabel(ent.no); sub=this.metaLine([this.sessLabel(ent.no),ent.playedLabel?t("common.played",{date:ent.playedLabel}):"",ent.dayText]);
+    else if(kind==="session"){ title=ent.title||this.sessLabel(ent.no); sub=this.metaLine([this.sessLabel(ent.no),ent.playedLabel?t("common.played",{date:ent.playedLabel}):"",ent.dayText]);
       ico={ icoCls:"cc-hitno", icon:String(ent.no) }; }
+    else {
+      // A campaign feature's kind (arc, battle, commitment): the first view that draws a row for it.
+      const row=Views.searchRowsFor().reduce((got,x)=>got||this._run(x.owner,"search row",()=>x.fn(this.ui(x.owner),kind,ent,q)),null)||{};
+      title=row.title||ent.name||ent.title||String(id); sub=row.sub||"";
+      ico={ icoCls:row.icoCls||"cc-hitico", icon:row.icon||ICONS[GROUP_ICON[kind]]||null };
+    }
     return { kind, id:String(id), key:`${kind}:${id}`, href:this.href(kind,id), title, titleNode:this.hl(title,q), sub, icoStyle:"", ...ico, cls:"cc-hit" };
   }
 
@@ -3582,7 +3819,7 @@ class Component extends DCLogic {
     const tours=TOUR_IDS.map(id=>({ id, cls:"cc-tourrow"+(id==="main"?" is-main":""), icon:ICONS[icon[id]],
       title:t(`help.tour.${id}`), sub:t(`help.tour.${id}Sub`), done:this.onboarding.isCompleted(id)?t("help.completed"):"",
       onStart:()=>this.startTour(id) }));
-    const sections=SECTIONS.filter(s=>!s.hidden).map(s=>({ icon:ICONS[s.icon], label:t(`nav.${s.id}`), text:t(`nav.desc.${s.id}`) }));
+    const sections=SECTIONS.filter(s=>!s.hidden&&this._sectionShown(s)).map(s=>({ icon:ICONS[s.icon], label:t(`nav.${s.id}`), text:t(`nav.desc.${s.id}`) }));
     const faq=[1,2,3,4,5,6].map(n=>({ q:t(`help.faq.q${n}`), a:t(`help.faq.a${n}`) }));
     return { ...base, canTour, noTour:!canTour, tours, sections, faq, onTaller:e=>{ e.preventDefault(); this._goFromOverlay("#/taller"); } };
   }
@@ -3648,15 +3885,23 @@ class Component extends DCLogic {
   _buildDetail(){
     const r=this.state.route, st=this.state;
     // Memoized: the pane does not change while the map beside it is panned or zoomed.
-    const key=[routeHash(r),st.lang,st.isWide,st.isMobile].join("|"), c=this._memo.detail;
+    const key=[routeHash(r),st.lang,st.isWide,st.isMobile,routeHash(this.sectionRoute(r.section))].join("|"), c=this._memo.detail;
     if(c&&c.key===key&&c.model===this.model&&c.docs===st.docs) return c.val;
     const val=this._buildDetailNow();
     this._memo.detail={key,model:this.model,docs:st.docs,val};
     return val;
   }
+  // The entry's page, then what the campaign features add to it: their blocks at its end, their links in its action row.
   _buildDetailNow(){
+    const r=this.state.route, [meta,vm]=this._baseDetail();
+    if(!meta.open||meta.notFound||r.kind==="recap") return [meta,vm];
+    const ent=M.resolveRef(this.model,r.kind,r.id);
+    if(!ent) return [meta,vm];
+    return [{...meta,xb:this._extSlot(Views.blocksFor(r.kind),`block ${r.kind}`,ent),xa:this._extSlot(Views.actionsFor(r.kind),`action ${r.kind}`,ent)},vm];
+  }
+  _baseDetail(){
     const r=this.state.route, m=this.model, t=this.t;
-    const base={ open:true, kindLabel:t(`kinds.${r.kind}`), onBack:()=>this.goBack(), onClose:()=>this.closeDetail(), homeHref:routeHash({section:r.section}) };
+    const base={ open:true, kindLabel:t(`kinds.${r.kind}`), onBack:()=>this.goBack(), onClose:()=>this.closeDetail(), homeHref:routeHash(this.sectionRoute(r.section)) };
     const notFound={...base,notFound:true};
     if(r.kind==="event"){
       const ev=m.eventById.get(r.id); if(!ev) return [notFound,{}];
@@ -3676,6 +3921,13 @@ class Component extends DCLogic {
       const pn=n=>n!=null&&this.href("recap",n), pl=n=>n!=null&&this.sessLabel(n);
       return [{...base,recap:true,...this._pn(pn(s.prevNo),pl(s.prevNo),pn(s.nextNo),pl(s.nextNo),t("recap.prev"),t("recap.next"))},this._recapVm(s.no)];
     }
+    // A campaign feature's entry (arc, battle, commitment): its view renders [meta, element]; null = not found.
+    const dv=Views.detailOf(r.kind);
+    if(dv){
+      const out=this._run(dv.owner,`detail ${r.kind}`,()=>dv.render(this.ui(dv.owner),r.id));
+      return out?[{...base,...(out[0]||{}),ext:true},{view:out[1]}]:[notFound,{}];
+    }
+    if(r.kind in KINDS) return [notFound,{}];
     return [{open:false},{}];
   }
   _pn(prevHref,prevName,nextHref,nextName,prevKind,nextKind){
@@ -4077,15 +4329,17 @@ class Component extends DCLogic {
     const hasDetail=ready&&(sec==="taller"?!!tlDetail:mxAside||isEntryRoute(r));
     const latest=ready?M.latestSession(m):null, lastSess=latest?latest.no:0;
     const label=s=>t(`nav.${s.id}`);
-    const nav=SECTIONS.filter(s=>!s.hidden).map(s=>({ href:`#/${s.id}`, label:label(s), title:`${label(s)} — ${t(`nav.desc.${s.id}`)}`, icon:ICONS[s.icon], current:s.id===sec?"page":undefined, cls:"cc-tab"+(s.id===sec?" is-on":"") }));
-    const secondary=SECTIONS.filter(s=>!s.primary), onSecondary=secondary.find(s=>s.id===sec);
+    const shown=SECTIONS.filter(s=>!s.hidden&&this._sectionShown(s));
+    const nav=shown.map(s=>({ href:`#/${s.id}`, label:label(s), title:`${label(s)} — ${t(`nav.desc.${s.id}`)}`, icon:ICONS[s.icon], current:s.id===sec?"page":undefined, cls:"cc-tab"+(s.id===sec?" is-on":"") }));
+    const secondary=SECTIONS.filter(s=>!s.primary&&this._sectionShown(s)), onSecondary=secondary.find(s=>s.id===sec);
     const bottomNav=[...SECTIONS.filter(s=>s.primary).map(s=>({ isLink:true, href:`#/${s.id}`, label:label(s), icon:ICONS[s.icon], current:s.id===sec?"page":undefined, cls:"cc-bn"+(s.id===sec?" is-on":"") })),
       { isMore:true, label:onSecondary?label(onSecondary):t("nav.more"), icon:onSecondary?ICONS[onSecondary.icon]:ICONS.more, cls:"cc-bn"+(onSecondary||st.moreOpen?" is-on":"") }];
     const langs=I18N.LOCALES.map(l=>({ code:l.code, short:l.short, lang:l.htmlLang, on:l.code===st.lang, cls:l.code===st.lang?"is-on":"",
       title:this._translator(l.code)("lang.switchTo",{name:l.name}), onClick:()=>this.setLang(l.code) }));
     const [d,dv]=sec==="taller"?(tlDetail||[{open:false},{}]):hasDetail&&!mxAside?this._buildDetail():[{open:false},{}];
     const v={ chronicle:ready&&sec==="chronicle", sessions:ready&&sec==="sessions", quests:ready&&sec==="quests",
-              characters:ready&&sec==="characters", places:ready&&sec==="places", map:ready&&sec==="map", saved:ready&&sec==="saved", taller:ready&&sec==="taller" };
+              characters:ready&&sec==="characters", places:ready&&sec==="places", map:ready&&sec==="map", saved:ready&&sec==="saved", taller:ready&&sec==="taller",
+              ext:ready&&!!(SECTIONS.find(s=>s.id===sec)||{}).view };
     // The star in the reading pane (not built into the memoized pane, so toggling it is instant).
     const favRef=hasDetail&&d.open&&!d.notFound&&isEntryRoute(r)&&r.kind in FAV_KINDS?{kind:r.kind,id:String(r.id)}:null, favOn=!!favRef&&this.lib.isFavorite(favRef);
     const recapEntry=latest&&(v.chronicle||v.sessions)?{ href:this.href("recap",latest.no), label:this.sessLabel(latest.no), title:latest.title?`· ${latest.title}`:"",
@@ -4118,7 +4372,9 @@ class Component extends DCLogic {
       mp:v.map?this._buildMap():{},
       tl:v.taller?{ view:tl?tl.render():h("div",{className:"cc-page"},h("p",{className:"cc-loading",role:"status"},st.tlError?t("taller.loadError",{error:st.tlError}):t("taller.loading"))) }:{},
       mx:{ aside:mxAside?tl.mapPanel():null },
-      d, e:d.event?dv:{}, s:d.session?dv:{}, q:d.quest?dv:{}, p:d.character?dv:{}, pp:d.place?dv:{}, rc:d.recap?dv:{}, lo:d.lore||{},
+      d, e:d.event?dv:{}, s:d.session?dv:{}, q:d.quest?dv:{}, p:d.character?(d.xa&&!dv.canFilter?{...dv,extActsOnly:true}:dv):{}, pp:d.place?dv:{}, rc:d.recap?dv:{}, lo:d.lore||{},
+      x:d.ext?dv:{}, xb:d.xb||null, xa:d.xa||null,
+      xs:v.ext?this._buildExtSection(sec):{}, md:v.chronicle?this._modeVm("chronicle"):v.characters?this._modeVm("characters"):{ isList:true },
       dateType:"date",
       onText:e=>this.setF("text",e.target.value), onClearText:()=>{ this.setF("text",""); if(this._searchEl) this._searchEl.focus(); },
       onNpc:e=>this.setF("npc",e.target.value), onQuest:e=>this.setF("quest",e.target.value), onSession:e=>this.setF("session",e.target.value),

@@ -15,6 +15,8 @@
 const fs = require("fs");
 const path = require("path");
 const zlib = require("zlib");
+// The campaign features register their rules first, so a draft that breaks one of their references is refused too.
+const Model = require("./feature-modules.js").loadFeatures();
 const Editor = require("../js/chronicle-editor.js");
 
 const args = process.argv.slice(2);
@@ -43,6 +45,7 @@ if (!input) { console.error("usage: node tools/apply-draft.js <cambios.json | pa
   const read = (rel, fb) => { const f = path.join(DATA, rel); return fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, "utf8")) : fb; };
   const raw = { characters: read("characters.json", []), routes: read("routes.json", {}), events: read("events.json", []), sessions: read("sessions.json", {}),
     quests: read("quests.json", []), npcs: read("npcs.json", []), locations: read("locations.json", []), lore: read("lore.json", null) };
+  Model.extensionFiles().forEach(n => { const v = read(`${n}.json`, undefined); if (v !== undefined) raw[n] = v; });
   const content = read(path.join("i18n", `${Editor.LOCALE}.json`), {});
   const base = { raw, content };
 

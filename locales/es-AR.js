@@ -31,6 +31,9 @@
       map: "Mapa",
       saved: "Guardados",
       taller: "Taller",
+      arcs: "Arcos",
+      battles: "Combates",
+      now: "Ahora",
       more: "Más",
       moreAria: "Más secciones",
       // Qué guarda cada sección, en una línea (títulos de las pestañas y la ayuda).
@@ -41,7 +44,16 @@
         characters: "Quiénes participan de la historia y cómo se relacionan.",
         places: "Los lugares de la campaña, de continentes a rincones.",
         map: "Dónde ocurrió cada acontecimiento y los viajes del grupo.",
+        arcs: "Los hilos de la historia: cómo empezó, cambió y sigue cada uno.",
+        battles: "Cada enfrentamiento: los bandos, qué lo decidió y qué costó.",
+        now: "Dónde está la historia: última sesión, asuntos abiertos, plazos.",
       },
+    },
+    // Las otras vistas de una sección (los modos de las funciones de campaña): el selector y su primer botón.
+    modes: {
+      aria: "Vista",
+      chronicle: "Cronología",
+      characters: "Lista",
     },
     kinds: {
       event: "Acontecimiento",
@@ -50,6 +62,9 @@
       character: "Personaje",
       place: "Lugar",
       recap: "Anteriormente en…",
+      arc: "Arco narrativo",
+      battle: "Enfrentamiento",
+      commitment: "Compromiso",
       partyMember: "Miembro del grupo",
     },
     eventType: {
@@ -139,6 +154,8 @@
       events: { one: "{count} acontecimiento", other: "{count} acontecimientos" },
       members: { one: "{count} miembro", other: "{count} miembros" },
       listSep: ", ",
+      suspected: "sospechado",
+      nothingYet: "Todavía no hay nada registrado aquí.",
     },
     chronicle: {
       title: "Crónica",
@@ -374,6 +391,7 @@
       sparse: "Por ahora se registró poco más que un nombre.",
       mentioned: "Mencionado",
       recordedAs: "Registrado como “{name}”",
+      viewGraph: "Ver en el grafo de relaciones",
     },
     place: {
       crumbsAria: "Ubicación",
@@ -651,6 +669,9 @@
         quest: "Misiones",
         place: "Lugares",
         session: "Sesiones",
+        arc: "Arcos narrativos",
+        battle: "Enfrentamientos",
+        commitment: "Compromisos",
       },
       more: { one: "Mostrar {count} más", other: "Mostrar {count} más" },
       allInChronicle: { one: "Verlo en la Crónica", other: "Ver los {count} en la Crónica" },

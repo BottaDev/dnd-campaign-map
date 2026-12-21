@@ -74,6 +74,34 @@
   //   NO_ONE       — every party member switched off: nothing character-bound is shown
   const NO_CHARACTER = "_none";
   const NO_ONE = "_nobody";
+  // Shared by the campaign features (docs/plans/SHARED_ARCHITECTURE.md §1): whether a recorded link or fact is
+  // established or only suspected, and how precisely a narrative date is known.
+  const CERTAINTY = ["confirmed", "suspected"];
+  const DATE_PRECISION = ["exact", "approximate", "unknown"];
+
+  // ── Extensions: the campaign features (calendar, arcs, battles, graph, now) ──
+  // Each feature module registers itself once at load with use({ id, order, files, kinds, build, validate,
+  // checkTranslations, search }). build() runs after the base model is linked and writes only the feature's own
+  // namespace and reverse indexes; the base model is the same with or without any extension. See
+  // docs/plans/SHARED_ARCHITECTURE.md §3.
+  const EXTENSIONS = [];
+  function use(ext) {
+    if (!ext || typeof ext.id !== "string" || !ext.id) throw new Error("ChronicleModel.use: an extension needs an id");
+    const at = EXTENSIONS.findIndex(x => x.id === ext.id);
+    if (at >= 0) EXTENSIONS[at] = ext; else EXTENSIONS.push(ext);
+    EXTENSIONS.sort((a, b) => (a.order || 0) - (b.order || 0) || a.id.localeCompare(b.id));
+    return ext;
+  }
+  const extensions = () => EXTENSIONS.slice();
+  // The optional data files the extensions read (data/<name>.json → raw[name]).
+  const extensionFiles = () => [...new Set(EXTENSIONS.flatMap(e => (Array.isArray(e.files) ? e.files : [])))];
+  // report(level, code, message) for an extension: "warning" is the model's "warn"; the code travels with the issue.
+  const reporter = (out, id, tag) => (level, code, msg) => out.push({ level: level === "error" ? "error" : "warn",
+    code: code || `${id}.issue`, msg: tag ? `${tag}: ${msg || code}` : String(msg || code) });
+  // An extension that throws must not take the chronicle down with it: its failure becomes an error issue.
+  function runExt(out, ext, phase, fn) {
+    try { fn(); } catch (e) { out.push({ level: "error", code: `${ext.id}.${phase}`, msg: `${ext.id} ${phase}: ${e && e.message || e}` }); }
+  }
 
   // ── Small helpers ─────────────────────────────────────────────────────────
   const arr  = v => Array.isArray(v) ? v : (v == null || v === "" ? [] : [v]);
@@ -195,6 +223,8 @@
         });
       });
     });
+    EXTENSIONS.forEach(ext => { if (typeof ext.checkTranslations === "function")
+      runExt(out, ext, "checkTranslations", () => ext.checkTranslations(raw, content, reporter(out, ext.id, tag))); });
     return out;
   }
 
@@ -839,7 +869,7 @@
     const dayLabels = {};
     events.forEach(e => { if (e.campaignDay != null && e.igDate && !e.dayApprox && !dayLabels[e.campaignDay]) dayLabels[e.campaignDay] = e.igDate; });
 
-    return {
+    const model = {
       locale, events, eventById, sessions, sessionByNo, quests, questById, people, personById, places, placeById,
       routes, routeById, days, dayLabels, issues, lore: lore.byId, loreSources: lore.sources,
       // Exact (case/space-insensitive) English name or alias → { type: "person"|"place", id }.
@@ -849,6 +879,15 @@
       hasUnassigned: events.some(e => !e.characterIds.length),
       fmtDate: dateLabel,
     };
+    // The campaign features, in their order: each reads the base model (and the namespaces of the ones before
+    // it) through the same bilingual helpers the base model uses, so none re-implements them.
+    if (EXTENSIONS.length) {
+      const ctx = { locale, t, L, translations, content, overlays, warn, error, fold, foldAll, nonEmpty, arr, str, uniq,
+        overlay: (kind, id) => overlay(content, kind, id), pickStr, pickArr, sameLen,
+        variants, vocab, part, named, textsOf, within, dayRange, dateLabel };
+      EXTENSIONS.forEach(ext => { if (typeof ext.build === "function") runExt(issues, ext, "build", () => ext.build(model, raw, ctx)); });
+    }
+    return model;
   }
 
   // ── Validation shared by the validator and the Taller del Cronista ─────────
@@ -887,6 +926,8 @@
     Object.entries(o.translations || {}).forEach(([code, content]) => { if (content) checkTranslations(raw, content, code).forEach(i => issues.push(i)); });
     // Lore links to party members are allowed but unusual (player characters are our own creations).
     m.lore.forEach((x, id) => { const p = m.personById.get(id); if (p && p.kind === "pc") warn(`lore.json: "${id}" is a party member — lore is meant for entities from published canon (Exandria, other D&D worlds)`); });
+    // The campaign features' own rules (their data files, references and vocabularies).
+    EXTENSIONS.forEach(ext => { if (typeof ext.validate === "function") runExt(issues, ext, "validate", () => ext.validate(raw, m, reporter(issues, ext.id))); });
     return { model: m, issues };
   }
 
@@ -1037,7 +1078,10 @@
     if (!toks.length) return empty;
     const num = numberQuery(q);
     if (num) num.day = num.bare && !model.sessionByNo.has(num.no);   // "39": no session 39, so campaign day 39
-    const kinds = o.kinds || SEARCH_KINDS;
+    // The campaign features' kinds follow the base ones, in their order (an extension's `search`).
+    const extSearch = EXTENSIONS.filter(x => x.search && x.search.kind && typeof x.search.entries === "function").map(x => x.search);
+    const allKinds = [...SEARCH_KINDS, ...extSearch.map(s => s.kind)];
+    const kinds = o.kinds || allKinds;
     const candidates = {
       character: model.people.map(p => [p, scoreEntry(q, toks, p.nameKeys, p.searchText)]),
       place: model.places.map(p => [p, scoreEntry(q, toks, p.nameKeys, p.searchText)]),
@@ -1054,13 +1098,22 @@
       session: (a, b) => b.no - a.no,
       event: (a, b) => b.chronoIndex - a.chronoIndex,                       // latest first, like the Chronicle
     };
-    const groups = kinds.map(kind => {
+    // An extension's entries: the same scale; a number means that session's records (byNumber), never stray digits.
+    extSearch.forEach(s => {
+      if (!kinds.includes(s.kind)) return;
+      const list = s.entries(model), entries = Array.isArray(list) ? list : [];
+      candidates[s.kind] = entries.map(e => [e, num ? (typeof s.byNumber === "function" && s.byNumber(e, num.no, num) ? 4 : null)
+        : scoreEntry(q, toks, e.nameKeys, e.searchText, e.contextText)]);
+      const key = typeof s.tie === "function" ? s.tie : e => str(e.nameEn || e.titleEn || e.id);
+      tie[s.kind] = (a, b) => str(key(a)).localeCompare(str(key(b)));
+    });
+    const groups = kinds.filter(kind => candidates[kind]).map(kind => {
       const items = candidates[kind].filter(([, s]) => s != null && s <= maxScore)
         .sort((a, b) => a[1] - b[1] || tie[kind](a[0], b[0]))
         .map(([entity, score]) => ({ kind, id: kind === "session" ? entity.no : entity.id, score, entity }));
       return { kind, items, best: items.length ? items[0].score : Infinity };
     }).filter(g => g.items.length)
-      .sort((a, b) => a.best - b.best || SEARCH_KINDS.indexOf(a.kind) - SEARCH_KINDS.indexOf(b.kind));
+      .sort((a, b) => a.best - b.best || allKinds.indexOf(a.kind) - allKinds.indexOf(b.kind));
     return { query: q, total: groups.reduce((n, g) => n + g.items.length, 0), groups };
   }
 
@@ -1244,6 +1297,11 @@
     if (kind === "quest") return model.questById.get(String(id)) || null;
     if (kind === "character") return model.personById.get(String(id)) || null;
     if (kind === "place") return model.placeById.get(String(id)) || null;
+    // A campaign feature's kinds (arc, battle, commitment): its `kinds` map names the index that resolves them.
+    for (const ext of EXTENSIONS) {
+      const byId = ext.kinds && typeof ext.kinds[kind] === "function" ? ext.kinds[kind](model) : null;
+      if (byId) return (byId instanceof Map ? byId.get(String(id)) : byId[String(id)]) || null;
+    }
     return null;
   }
 
@@ -1288,6 +1346,7 @@
   }
 
   return { build, validateData, filterEvents, search, searchAll, chronicleFilterFor, highlightRanges, findSessions, findQuests, findPeople, excerpt,
+    use, extensions, extensionFiles, findIn, numberQuery, CERTAINTY, DATE_PRECISION,
     SEARCH_KINDS, resolveRef, latestSession, recapOf, guideExamples,
     placeIndex, placeOrder, placeTreeView, isPlaceOpen, revealPlace,
     activeFilterCount, matchesCharacters, selectedCharacterIds, toggleVisibleCharacter,

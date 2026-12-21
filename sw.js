@@ -14,17 +14,26 @@
 // Favourites, history and preferences live in localStorage — never in these caches — so updates,
 // cache clean-ups and new versions never touch them. Bump VERSION when the precache list changes
 // (adding a file); old caches are deleted when the new worker activates.
-const VERSION = "2026-10-18.1";
+const VERSION = "2026-12-21.1";
 const SHELL = `chronicle-shell-${VERSION}`;
 const RUNTIME = `chronicle-runtime-${VERSION}`;
 
 const PRECACHE = [
   "./", "index.html", "support.js", "manifest.webmanifest",
   "js/chronicle-model.js", "js/chronicle-map.js", "js/chronicle-library.js", "js/chronicle-tour.js", "js/i18n.js",
+  // The campaign features (their data files — empty arrays until their records are approved — are listed below).
+  "js/chronicle-calendar.js", "js/chronicle-arcs.js", "js/chronicle-battles.js", "js/chronicle-graph.js", "js/chronicle-now.js",
+  "js/chronicle-views.js", "js/chronicle-calendar-view.js", "js/chronicle-arcs-view.js", "js/chronicle-battles-view.js",
+  "js/chronicle-graph-view.js", "js/chronicle-now-view.js",
+  "css/calendar.css", "css/arcs.css", "css/battles.css", "css/graph.css", "css/now.css",
+  "locales/calendar.en.js", "locales/calendar.es-AR.js", "locales/arcs.en.js", "locales/arcs.es-AR.js",
+  "locales/battles.en.js", "locales/battles.es-AR.js", "locales/graph.en.js", "locales/graph.es-AR.js",
+  "locales/now.en.js", "locales/now.es-AR.js",
   "vendor/driver.js/driver.js.iife.js", "vendor/driver.js/driver.css",
   "locales/en.js", "locales/es-AR.js",
   "data/characters.json", "data/routes.json", "data/events.json", "data/sessions.json", "data/quests.json",
   "data/npcs.json", "data/locations.json", "data/lore.json", "data/i18n/es-AR.json",
+  "data/commitments.json", "data/arcs.json", "data/battles.json",
   "assets/app-icon.svg", "assets/app-icon-192.png", "assets/icon-bund-der-vier.png",
   "assets/icon-ayante.jpeg", "assets/icon-ereldra.jpeg", "assets/icon-mortis.jpeg", "assets/icon-sorfon.jpeg",
   "assets/textures/paper.webp", "assets/textures/leather.webp",

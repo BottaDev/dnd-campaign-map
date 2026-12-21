@@ -15,7 +15,8 @@
 "use strict";
 const fs = require("fs");
 const path = require("path");
-const Model = require("../js/chronicle-model.js");
+// The model with every campaign feature registered (tools/feature-modules.js: the list the tests load too).
+const Model = require("./feature-modules.js").loadFeatures();
 const I18N = require("../js/i18n.js");
 
 const ROOT = path.resolve(__dirname, "..");
@@ -29,6 +30,9 @@ const FILES = {
   locations:  { required: false, shape: "array" },
   lore:       { required: false, shape: "object" },
 };
+// The campaign features' own files (data/commitments.json, arcs.json, battles.json): optional arrays — a missing one
+// is that feature with no records yet, so it is not even a warning.
+Model.extensionFiles().forEach(name => { if (!FILES[name]) FILES[name] = { required: false, shape: "array", quiet: true }; });
 
 const argAt = process.argv.indexOf("--data");
 const OVERRIDE = argAt > 0 ? path.resolve(process.argv[argAt + 1] || "") : null;
@@ -49,7 +53,7 @@ console.log(OVERRIDE ? `Parsing data/*.json (files in ${OVERRIDE} take precedenc
 for (const [name, spec] of Object.entries(FILES)) {
   const file = dataFile(name + ".json");
   if (OVERRIDE && !file.startsWith(ROOT + path.sep)) console.log(`  · ${name}.json from ${file}`);
-  if (!fs.existsSync(file)) { (spec.required ? err : warn)(`data/${name}.json is missing`); raw[name] = spec.shape === "array" ? [] : {}; continue; }
+  if (!fs.existsSync(file)) { if (spec.quiet) continue; (spec.required ? err : warn)(`data/${name}.json is missing`); raw[name] = spec.shape === "array" ? [] : {}; continue; }
   try {
     const v = JSON.parse(fs.readFileSync(file, "utf8"));
     const ok = spec.shape === "array" ? Array.isArray(v) : v && typeof v === "object" && !Array.isArray(v);
@@ -96,7 +100,7 @@ if (fs.existsSync(swFile)) {
   const sw = fs.readFileSync(swFile, "utf8"), list = /const PRECACHE = \[([\s\S]*?)\];/.exec(sw);
   if (!list) warn("sw.js: PRECACHE list not found");
   else [...list[1].matchAll(/"([^"]+)"/g)].map(x => x[1]).filter(f => f !== "./").forEach(f => { if (!fs.existsSync(path.join(ROOT, f))) err(`sw.js precaches "${f}", which does not exist (bump VERSION after fixing the list)`); });
-  ["characters", "routes", "events", "sessions", "quests", "npcs", "locations", "lore"].forEach(n => {
+  ["characters", "routes", "events", "sessions", "quests", "npcs", "locations", "lore", ...Model.extensionFiles()].forEach(n => {
     if (fs.existsSync(path.join(ROOT, "data", n + ".json")) && list && !list[1].includes(`"data/${n}.json"`)) warn(`sw.js does not precache data/${n}.json — it would be missing offline`);
   });
 }

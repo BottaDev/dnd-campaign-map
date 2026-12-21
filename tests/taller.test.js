@@ -71,11 +71,11 @@ test("3 · the issue codes of js/chronicle-editor.js all have a message", () => 
 
 test("4 · routes: #/taller/… and the map editor never open the public reading pane, history or favourites", () => {
   const fn = html.slice(html.indexOf("function parseHash(hash){"), html.indexOf("const routeHash"));
-  const consts = ["SECTION_IDS", "KINDS", "MAP_KINDS", "TALLER_KINDS"];
+  const consts = ["SECTION_IDS", "KINDS", "MAP_KINDS", "TALLER_KINDS", "MODES"];
   const parseHash = new Function(...consts, `${fn}; return parseHash;`)(
     ["chronicle", "sessions", "quests", "characters", "places", "map", "saved", "taller"],
     { event: 1, session: 1, quest: 1, character: 1, place: 1, recap: 1 }, { at: 1, near: 1, edit: 1, editplace: 1 },
-    { tab: 1, session: 1, event: 1, quest: 1, character: 1, place: 1 });
+    { tab: 1, session: 1, event: 1, quest: 1, character: 1, place: 1 }, { chronicle: { calendar: 1 }, characters: { graph: 1 } });
   assert.deepEqual(parseHash("#/taller"), { section: "taller", kind: null, id: null });
   assert.deepEqual(parseHash("#/taller/tab/draft"), { section: "taller", kind: "tab", id: "draft" });
   assert.deepEqual(parseHash("#/taller/event/s13_01"), { section: "taller", kind: "event", id: "s13_01" });
@@ -85,7 +85,12 @@ test("4 · routes: #/taller/… and the map editor never open the public reading
   assert.deepEqual(parseHash("#/map/editplace/emon"), { section: "map", kind: "editplace", id: "emon" });
   assert.deepEqual(parseHash("#/map/near/emon"), { section: "map", kind: "near", id: "emon" });
   assert.deepEqual(parseHash("#/chronicle/edit/s1_01"), { section: "chronicle", kind: null, id: null }, "map kinds stay on the map");
-  assert.match(html, /const routeHash = r => "#\/"\+r\.section\+\(r\.kind\?`\/\$\{r\.kind\}`\+\(r\.id!=null\?`\/\$\{enc\(r\.id\)\}`:""\):""\);/);
+  // A section's other views (the campaign features' modes) are routes of their own, never an entry.
+  assert.deepEqual(parseHash("#/chronicle/calendar"), { section: "chronicle", kind: null, id: null, mode: "calendar", modeId: null });
+  assert.deepEqual(parseHash("#/chronicle/calendar/d0040"), { section: "chronicle", kind: null, id: null, mode: "calendar", modeId: "d0040" });
+  assert.deepEqual(parseHash("#/characters/graph/sorfon"), { section: "characters", kind: null, id: null, mode: "graph", modeId: "sorfon" });
+  assert.deepEqual(parseHash("#/taller/calendar"), { section: "taller", kind: null, id: null }, "modes belong to their section only");
+  assert.match(html, /const routeHash = r => "#\/"\+r\.section\+\(r\.kind\?`\/\$\{r\.kind\}`\+\(r\.id!=null\?`\/\$\{enc\(r\.id\)\}`:""\):r\.mode\?/);
   assert.match(html, /const isEntryRoute = r => r\.section!=="taller"&&!!r\.kind&&r\.kind in KINDS;/);
   assert.match(html, /if\(isEntryRoute\(r\)&&r\.kind in FAV_KINDS&&M\.resolveRef/, "Taller pages never enter the recently viewed");
   assert.match(html, /favRef=hasDetail&&d\.open&&!d\.notFound&&isEntryRoute\(r\)&&r\.kind in FAV_KINDS/, "no favourite star on a preview");
