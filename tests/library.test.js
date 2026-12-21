@@ -109,3 +109,15 @@ test("7 · another tab's change is picked up by reload()", () => {
   b.reload();
   assert.deepEqual(keys(b.favorites()), ["quest:locus"]);
 });
+
+test("the campaign features' entries (arcs, battles, commitments) are kept like any other, and match the page's FAV_KINDS", () => {
+  const lib = L.createLibrary(memStorage(), { now });
+  ["arc", "battle", "commitment"].forEach(kind => {
+    assert.equal(lib.toggleFavorite({ kind, id: "x" }), true, `${kind} favourite`);
+    assert.equal(lib.addRecent({ kind, id: "x" }), true, `${kind} history`);
+  });
+  assert.deepEqual(keys(lib.favorites()).sort(), ["arc:x", "battle:x", "commitment:x"]);
+  const html = require("./helpers").readText("index.html");
+  const fav = Object.keys(Function(`return ${/const FAV_KINDS = (\{[^}]*\});/.exec(html)[1]}`)());
+  assert.deepEqual(fav.slice().sort(), L.KINDS.slice().sort(), "every kind with a star can be saved");
+});
