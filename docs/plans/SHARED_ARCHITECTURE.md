@@ -306,3 +306,10 @@ section → list; entries keep it); closing an entry / Back fallback / *Return* 
 selectors must start with `.cc-` or `.cc-app`); `tests/browser/features.mjs` runs `tests/browser/<feature>.mjs` for every
 feature that has one (`npm run test:features`, also the end of `npm run test:browser`; `FEATURES_ONLY=<regex>`).
 Known, pre-existing: smoke check *find · 320px* fails on this machine on `main` too (hint 195 px in a 174 px field).
+
+**v1.2 — reverse-index properties (TL decision after the calendar's C1).** The properties a feature adds to base
+entities (`EXTENSION_PROPS` in `tools/feature-modules.js`: `when`, `commitmentIds`, `arcIds`, `battleIds`,
+`relationEdges`, `relationEdgeIds`) are **ordinary enumerable properties** — never `Object.defineProperty` tricks, which
+spread/JSON copies silently drop. Deep-equal tests compare `baseView(model, Object.keys(baseline))` (same file), which
+drops those names and the features' namespaces; any other change to a base field still fails. A new name goes on that
+list only through the TL.
