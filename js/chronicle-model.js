@@ -93,6 +93,9 @@
     return ext;
   }
   const extensions = () => EXTENSIONS.slice();
+  // Another feature's public API, as it registered it (use({ id, api })) — the one way features reach each other, in the
+  // page and in Node alike (never a global or a require). null when that feature is not loaded: callers degrade.
+  const peer = id => { const x = EXTENSIONS.find(e => e.id === id); return (x && x.api) || null; };
   // The optional data files the extensions read (data/<name>.json → raw[name]).
   const extensionFiles = () => [...new Set(EXTENSIONS.flatMap(e => (Array.isArray(e.files) ? e.files : [])))];
   // report(level, code, message) for an extension: "warning" is the model's "warn"; the code travels with the issue.
@@ -1346,7 +1349,7 @@
   }
 
   return { build, validateData, filterEvents, search, searchAll, chronicleFilterFor, highlightRanges, findSessions, findQuests, findPeople, excerpt,
-    use, extensions, extensionFiles, findIn, numberQuery, CERTAINTY, DATE_PRECISION,
+    use, extensions, extensionFiles, peer, findIn, numberQuery, CERTAINTY, DATE_PRECISION,
     SEARCH_KINDS, resolveRef, latestSession, recapOf, guideExamples,
     placeIndex, placeOrder, placeTreeView, isPlaceOpen, revealPlace,
     activeFilterCount, matchesCharacters, selectedCharacterIds, toggleVisibleCharacter,
