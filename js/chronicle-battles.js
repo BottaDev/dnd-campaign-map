@@ -90,7 +90,7 @@
           joinedAt: ev(p.joinedAt) ? p.joinedAt : null, leftAt: ev(p.leftAt) ? p.leftAt : null,
           evidence: ev(p.evidence) ? p.evidence : null,
           note: text("sides", si, "participants", pi, "note"),
-        } : null)).filter(Boolean);
+        } : null)).filter(Boolean).filter((p, i, all) => all.findIndex(x => x.personId === p.personId) === i);
         const named = participants.map(p => person(p.personId).name).join(", ");
         const label = text("sides", si, "label");
         return { id: s.id, label: label || named, ownLabel: !!label, neutral: s.neutral === true, note: text("sides", si, "note"),

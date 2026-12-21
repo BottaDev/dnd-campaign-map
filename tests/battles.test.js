@@ -132,6 +132,8 @@ test("2 · incomplete and ongoing battles stay consistent; bad references are sk
   assert.equal(bad.outcomes.length, 0, "unknown side / result dropped");
   assert.equal(bad.moments.length, 7, "unknown and duplicate events dropped");
   assert.equal(bad.sides.length, 3, "duplicate and id-less sides dropped");
+  const twice = build([{ ...GLADE, sides: [{ id: "foes", participants: [{ id: "witch" }, { id: "witch", outcome: "dead" }, { id: "nobody" }] }] }]).battles[0];
+  assert.deepEqual(twice.sides[0].participants.map(p => [p.personId, p.outcome]), [["witch", "unknown"]], "a person once per side; unknown people dropped");
   const ongoingWithOutcome = build([{ ...SIEGE, outcomes: [{ side: "dragon", result: "victory" }] }]).battles[0];
   assert.deepEqual(ongoingWithOutcome.outcomes, [], "an ongoing battle shows no outcome");
   assert.equal(build([{ id: "x" }, { title: "no id" }, GLADE, { ...GLADE, title: "Again" }]).battles.length, 1, "no title / no id / duplicate id skipped");
@@ -376,7 +378,12 @@ test("16 · every label the vocabularies need exists in both languages; the view
       ...["context", "side", "participant", "moment", "outcome", "consequence", "reward"].map(k => `field.${k}`),
       ...["character", "event", "session", "place"].map(k => `block.${k}`)].forEach(k => assert.ok(all.has(`battles.${k}`), `battles.${k}`));
     const view = readText("js/chronicle-battles-view.js");
-    [...view.matchAll(/tb\(ui, "([\w.]+)"/g)].forEach(([, k]) => assert.ok(all.has(`battles.${k}`), `view key battles.${k}`));
+    // Every key the view reads is a label (a string or a plural) — never a whole vocabulary.
+    const tr = I18N.createTranslator(dict === EN ? "en" : "es-AR");
+    [...[...view.matchAll(/tb\(ui, "([\w.]+)"/g)].map(x => x[1]), ...["session", "person", "place", "result"].map(k => `filter.${k}`)].forEach(k => {
+      assert.ok(all.has(`battles.${k}`), `view key battles.${k}`);
+      assert.equal(typeof tr(`battles.${k}`, { count: 1 }), "string", `battles.${k} is a label`);
+    });
     [...view.matchAll(/ui\.t\("([\w.]+)"/g), ...view.matchAll(/\bt\("([\w.]+)"/g)].forEach(([, k]) => {
       const t = I18N.createTranslator(dict === EN ? "en" : "es-AR");
       assert.ok(t(k) && t(k) !== k, `main key ${k}`);
