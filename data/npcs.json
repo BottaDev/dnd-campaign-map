@@ -217,9 +217,15 @@
     "category": "person",
     "race": "wood elf",
     "relations": [
-      { "id": "ayante", "label": "Gave her his helmet for a lock of her hair", "reverseLabel": "Gave him a lock of her hair for his helmet" },
+      { "id": "ayante", "label": "Gave her his helmet for a lock of her hair; kissed her under the stars", "reverseLabel": "Gave him a lock of her hair for his helmet; kissed under the stars" },
       { "id": "sorfon", "label": "Shared her wine, then slept on her carpet", "reverseLabel": "Shared her wine with him on the mountain" }
     ]
+  },
+  {
+    "id": "forge-satyr",
+    "name": "The satyr behind the closet",
+    "category": "person",
+    "race": "satyr"
   },
   {
     "id": "dargan",
@@ -291,6 +297,15 @@
     ]
   },
   {
+    "id": "melissas-blink-dog",
+    "name": "Melissa's blink dog",
+    "category": "creature",
+    "race": "blink dog",
+    "relations": [
+      { "id": "melissa", "label": "His mistress; he comes to her whistle", "reverseLabel": "Her blink dog" }
+    ]
+  },
+  {
     "id": "ashardalon",
     "name": "Ashardalon",
     "category": "creature",
@@ -357,7 +372,8 @@
     "category": "deity",
     "race": "Betrayer God",
     "relations": [
-      { "id": "haftifaflmorhen", "label": "The dragon he corrupted", "reverseLabel": "His corrupter" }
+      { "id": "haftifaflmorhen", "label": "The dragon he corrupted", "reverseLabel": "His corrupter" },
+      { "id": "ereldra", "label": "The warlock who made a pact with him: the Soul Forge for her freedom", "reverseLabel": "The lord of secrets she made a pact with" }
     ]
   },
   {

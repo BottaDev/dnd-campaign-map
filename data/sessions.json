@@ -1346,7 +1346,7 @@
     "title": "Revelations at the Temple",
     "playedOn": "2026-11-11",
     "startedHere": "The clearing on the mountain above Vasselheim, minutes after the fight — the party levelled up, Elías tied with rope, Eskeliga unconscious in Fungrim's chains, and everyone arguing over the prisoners and the road ahead.",
-    "endedHere": "Night. In the woods on the mountain, Ayante walks on alone — Melissa, her floating carpet and the sleeping Sorfon are gone. In the Temple of Sarenrae, Mortis is back from the Shadowfell after opening the hatch, and Ereldra, lost in a corridor with no end while he was gone, is free again.",
+    "endedHere": "Night. In the woods on the mountain, Ayante walks on alone — Melissa, her floating carpet and the sleeping Sorfon are gone. In the Temple of Sarenrae, Mortis is back from the Shadowfell after opening the hatch, and Ereldra is still lost in a corridor with no end.",
     "ig": {
       "start": "40 Horisal 867 — the clearing on the mountain, just after the fight",
       "end": "40 Horisal 867 — night: the woods on the mountain, and the Temple of Sarenrae",
@@ -1355,7 +1355,7 @@
     "effects": [
       "The party has levelled up; still no long rest since the night of 39 Horisal.",
       "Mortis took 18 psychic damage reading page 666, then killed himself with Toll the Dead to escape the hatch's grey hands into the Shadowfell; the Raven Queen has sent him back.",
-      "Ereldra was lost in a corridor of the temple with no end for as long as Mortis was in the Shadowfell; she is free again.",
+      "Ereldra is lost in a corridor of the temple with no end, and still trapped there after Mortis comes back.",
       "Mortis has kept hold of Polymorph from Eskeliga's tome but cannot cast it yet. The tome is in the bag of holding, and Eskeliga can call it back to her hands the moment she wakes.",
       "Elías and Eskeliga lie bound in the middle of the Temple of Sarenrae; Fungrim (?) has gone his own way.",
       "Sorfon is very drunk and asleep on Melissa's floating carpet — and Melissa, the carpet and Sorfon have slipped away from Ayante in the woods.",
@@ -1422,7 +1422,7 @@
           "The voice wants everyone freed — 'trust is a great prison'. It is dying, as Mortis has been for 800 years, and gives nothing for free.",
           "It says its age had no divine gates and no exile; what changed is that a woman killed the god of death and took the role.",
           "The Raven Queen: he never claims what he cannot do; he wants her to obey him and to face Pelor. For now they help no one, and Mortis is not to come back unless he must.",
-          "Ereldra, sent for Pike, was lost in a corridor of the temple with no end for as long as Mortis was in the Shadowfell; she is free again."
+          "Ereldra, sent for Pike, is lost in a corridor of the temple with no end, and still trapped there after Mortis comes back."
         ]
       },
       {
@@ -1545,6 +1545,221 @@
           "Sorfon tossed Eskeliga to a companion to free his hands; they went down under both prisoners, Elías at the bottom.",
           "Ayante walked into the choir's dressing room unannounced; one priestess handed him his things, pushed him out — 'don't come in' — and flared up laughing.",
           "Agro has had his master too long to be taken."
+        ]
+      }
+    ]
+  },
+  "17": {
+    "dateLabel": "Recorded 10 Dec 2026 · Three Knocks on the Floor",
+    "title": "Three Knocks on the Floor",
+    "playedOn": "2026-12-10",
+    "startedHere": "The Temple of Sarenrae, by night — Ereldra, lost in the corridor with no end, watches Mortis open the hatch and die in the grey hands; in the woods on the mountain, Ayante rides Melissa's floating carpet with her, the drunk Sorfon asleep behind them.",
+    "endedHere": "Night. In the Temple of Sarenrae, Ereldra is free after a pact with the lord of secrets, page 666 in her hands; Pike has walked away, and Ereldra has told Mortis she needs to be alone. In the woods, Ayante has kissed Melissa under the stars. In Tyr's forge in High Pass, Sorfon has opened a broom closet onto a sunlit glade and woken a satyr — and Aldis has stepped out of his plate.",
+    "ig": {
+      "start": "40 Horisal 867 — night: the hatch in the Temple of Sarenrae",
+      "end": "40 Horisal 867 — night: the Temple of Sarenrae, the woods on the mountain, and Tyr's forge",
+      "rest": "39 Horisal 867 — the night before"
+    },
+    "effects": [
+      "Ereldra is free of the Mental Prison through a pact with Torog (?): she is to get him into Ashardalon's Soul Forge, and he is to free her from her patron. Three knocks on the floor call the one window of opportunity he promised.",
+      "Ereldra carries a great white stone with a green glow — residuum conjured by Torog — and a second, real page 666 of Baba Yaga's book, enchanted against water and fire; the first is still in the book.",
+      "Haftifaflmorhen is to answer Ereldra's call only when she needs a distraction to enter the Soul Forge.",
+      "Ereldra has told Mortis she will go nowhere with him again; the bond between them has cracked.",
+      "Mortis is back from the Shadowfell and refuses any deal with the god of secrets.",
+      "Ayante is alone with Melissa and her blink dog in the woods, after a kiss under the stars.",
+      "Sorfon, still very drunk and feeling inspired, has opened the broom closet of Tyr's forge onto a sunlit glade; a satyr there took him for a guard, and Aldis has stepped out of his plate.",
+      "Still no long rest since the night of 39 Horisal."
+    ],
+    "activePlots": [
+      {
+        "name": "Plot A — The Lord of Secrets",
+        "questId": "soul-forge",
+        "qt": "Trapped in a Mental Prison in an endless corridor of the Temple of Sarenrae, Ereldra was offered a way out by the voice that has been in her head: Torog (?), lord of secrets, not of lies. His goal is to free everyone from their prisons — to stop the souls waiting to be born from entering their bodies, then to free the living from life itself. The key is Ashardalon's Soul Forge, hidden in the dragon's true home. Ereldra made the pact: she will get him into the forge, and he will free her from her patron. He will open her one window of opportunity, called by three knocks on the floor.",
+        "npcs": [
+          {
+            "name": "Torog (?)",
+            "race": "Betrayer God",
+            "role": "'the octopus man'; what reached her is only a cutting of him — a grim, man-shaped monster with a smile and two eyes"
+          },
+          {
+            "name": "Ashardalon",
+            "race": "red dragon",
+            "role": "will lead Torog to his lair without knowing who he is"
+          },
+          {
+            "name": "Haftifaflmorhen",
+            "role": "refused one of Torog's deals and became his puppet; will answer Ereldra's call only when she needs a distraction"
+          },
+          {
+            "name": "Fungrim (?)",
+            "race": "dwarf",
+            "role": "the heart Ashardalon wants; Ereldra will not have him die for it"
+          }
+        ],
+        "notes": [
+          "They have spoken before, in her dreams: he showed her her brothers, and she ignored his calls.",
+          "No one is the exception — not Ereldra, Percival de Rolo, Pike Trickfoot, Morgas, her companions or her two brothers. 'This was my world before, and I want them out of it.'",
+          "Only one who shares his goal — ready to wipe out everything for what they want — can stand against him; resisting only drags his plan out.",
+          "Trust, ego and opportunity are no secrets, and he cannot make his own chances: 'how do you think gods are born?'",
+          "She refused him once before; he will not ask twice the same way."
+        ]
+      },
+      {
+        "name": "Plot B — The Soul Forge and the White Stone",
+        "questId": "ashardalon",
+        "qt": "For Ashardalon's demands, Torog conjured a great white stone with a green glow — residuum, the fuel of the army of machines the dragon is building — and, though Ereldra asked for a fake, a second, real page 666 of Baba Yaga's book; the first stays in the book. The page is enchanted against water and fire. The place where Ereldra meets her patron is only his hoard: his true home, more treasured than his treasures, hides the Soul Forge, which no enemy must find.",
+        "npcs": [
+          {
+            "name": "Ashardalon",
+            "race": "red dragon",
+            "role": "roams the Hells conquering their layers; a conqueror without his own means of conquest, who craves divinity"
+          },
+          {
+            "name": "Percy",
+            "role": "knows the white stone best, says Torog; the house of de Rolo has always lived ringed by a natural prison"
+          },
+          {
+            "name": "Baba Yaga",
+            "role": "page 666 of her book now exists twice"
+          },
+          {
+            "name": "Pike Trickfoot",
+            "race": "gnome",
+            "role": "saw the page, wished them luck and walked away"
+          }
+        ],
+        "notes": [
+          "Torog is the lord of secrets, not of lies: whatever he brings has to be real. A page that already exists now exists twice — a dangerous power.",
+          "Mortis tried to soak and freeze the page; their rolls tied at 20, and it neither wets nor burns.",
+          "Whether Ereldra's page is a copy or the original, she cannot tell (Arcana 4).",
+          "Mortis warned that handing it to the god of secrets or to Ashardalon dooms them all; Ereldra says she will give it to no one, and he does not believe her."
+        ]
+      },
+      {
+        "name": "Plot C — One of Two Prisoners",
+        "questId": "raven-queen",
+        "qt": "In the Shadowfell, Mortis told the Raven Queen of the god of secrets who promised to free him from his curse. A deal, she answered, would only turn their plight around: she cannot hold him now, and he could not hold her then — 'it is freeing one of two prisoners'. Mortis refused: his place in the balance matters more, and he would sooner try killing Caval first. Through a ruby left in his crushed chest, Ereldra saw and heard it all.",
+        "npcs": [
+          {
+            "name": "The Raven Queen",
+            "race": "goddess",
+            "role": "seen unmasked: a beautiful woman in a great dress, a tiara beneath a twisted crown of black metal"
+          },
+          {
+            "name": "Caval",
+            "role": "Mortis wonders whether killing him might free him"
+          },
+          {
+            "name": "Torog (?)",
+            "race": "Betrayer God",
+            "role": "a very powerful creature, she warns"
+          }
+        ],
+        "notes": [
+          "'Who says I am not a prisoner without you, every day, every eternity?'",
+          "'I lived, I live and I will live to serve you.'",
+          "The ruby tinkled, flew up before Ereldra, dropped onto a tentacle and vanished, and Mortis re-formed."
+        ]
+      },
+      {
+        "name": "Plot D — Words That Cut",
+        "questId": "voice-beneath-temple",
+        "qt": "Free of the corridor, Ereldra told Mortis she had made a pact with the god of secrets — did she look like she had a choice? — and that she will go nowhere with him again. He refused that god; she could not go to the Hells, and dying means nothing to her: what matters is whether the god knows where her family is. Her words about his dead love cut him; he hid it, but the bond they were forging cracked.",
+        "npcs": [
+          {
+            "name": "Torog (?)",
+            "race": "Betrayer God",
+            "role": "one of the most powerful gods there ever was, says Mortis; freed, he could not be held"
+          },
+          {
+            "name": "The Raven Queen",
+            "race": "goddess",
+            "role": "the 'dead girlfriend' Ereldra threw at Mortis"
+          }
+        ],
+        "notes": [
+          "'I don't have the privilege of being an 800,000-year-old man whose dead girlfriend tells him what to do.'",
+          "'I'm surrounded by powerful gods, I'm sick of it.' — 'Maybe I'm not the link that solves your life.'",
+          "Ereldra has a family she is looking for, two brothers among them.",
+          "Ereldra threw up in front of Mortis the moment time came back; he half dodged."
+        ]
+      },
+      {
+        "name": "Plot E — Melissa and the Blink Dog",
+        "questId": "aristeia",
+        "qt": "Ayante rode on with Melissa on her floating carpet. She whistled up her blink dog and had it lick Sorfon sober; Sorfon, seeing his friend wanted her to himself, walked off alone. On a walk through the woods Ayante told her of Ilión and its great deeds, and said that love too calls for sacrifice; she answered that love needs none — that two people meeting among so many is a miracle. He kissed her under the stars.",
+        "npcs": [
+          {
+            "name": "Melissa",
+            "race": "wood elf",
+            "role": "troubadour; speaks Sylvan; to her, love is wild, a leap into the void"
+          },
+          {
+            "name": "Melissa's blink dog",
+            "race": "blink dog",
+            "role": "like a Great Dane, ochre with brown patches, green eyes with black sclera, a long bare tail tufted at the end, tall elfin ears"
+          },
+          {
+            "name": "Ilión",
+            "role": "its school prepares the young to govern the city once they achieve a great deed; one of its men threw himself into a volcano to seal it"
+          }
+        ],
+        "notes": [
+          "Ayante wrestled the blink dog (a natural 20); it blinked above him, and he caught it out of the air (another natural 20).",
+          "In Melissa's village, animals were set to lick drunk men's feet to bring them round; Ayante told Sorfon it was tree sap.",
+          "Ayante and Sorfon staged a quarrel; Ayante told her Sorfon needed to be alone, having just learned his father is not his father.",
+          "Melissa likened Ilión's school to the college of bards, which prepares you to travel the world."
+        ]
+      },
+      {
+        "name": "Plot F — The Satyr Behind the Broom Closet",
+        "qt": "Very drunk, Sorfon walked down the mountain to Tyr's forge in High Pass, asleep for the night, believing the armour and helm were still to be collected. The knob of its broom closet wandered from right to left; caught halfway, it opened onto a sunlit glade that smelled of plums, where a satyr high on his pipe took him for a guard. When the satyr touched his plate, Aldis stepped out of it.",
+        "npcs": [
+          {
+            "name": "The satyr behind the closet",
+            "race": "satyr",
+            "role": "lying on the floor with his pipe; asked whether they had collected 'those things' yet"
+          },
+          {
+            "name": "Aldis (?)",
+            "race": "spirit",
+            "role": "came out of the plate: 'Master, why did you call me out at this hour?'"
+          },
+          {
+            "name": "Tyr's forge",
+            "region": "High Pass, Vasselheim",
+            "role": "an open nook in the mountain with no doors: gloves, tongs and rows of hammers"
+          }
+        ],
+        "notes": [
+          "Sorfon reached Vasselheim by its northern entrance, inspired after leaving Ayante and Melissa alone.",
+          "Inside the closet it was day, though night outside, and the soil was another colour than the mountain's.",
+          "Sorfon was far drunker than he felt; he could just about stay on his feet."
+        ]
+      }
+    ],
+    "completedPlots": [
+      {
+        "name": "The Corridor with No End",
+        "closed": "Closed this session",
+        "qt": "Ereldra was lost for an hour in a corridor of the temple that reeled away whenever she looked down it. Mortis's ritual Identify found three spells on her, Phantasmal Force and Mental Prison among them; breaking out could have killed her. Mortis went for Pike, and the voice in her head offered the way out; she took it with a pact.",
+        "npcs": [
+          {
+            "name": "Pike Trickfoot",
+            "race": "gnome",
+            "role": "Mortis went to fetch her; she was coming back with him when time froze"
+          },
+          {
+            "name": "Temple of Sarenrae",
+            "region": "Vasselheim",
+            "role": "the corridor and the hatch"
+          }
+        ],
+        "notes": [
+          "Mortis's ritual: incense from his pack, bones crushed under a spectral bell, a circle round her and Thaumaturgy colouring the smoke into an aura (Arcana 23).",
+          "Mental Prison: 5d10 psychic damage if she is moved, 10d10 if anyone meddles with the illusion.",
+          "For Ereldra the illusion was endless retching; it stopped the moment Mortis walked away.",
+          "Ereldra saw Mortis die in frozen, overlapping images, as if at ten frames a second."
         ]
       }
     ]
