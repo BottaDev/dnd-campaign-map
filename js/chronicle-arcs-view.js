@@ -1,9 +1,230 @@
 // ── Chronicle arcs — view
-// Browser only: registers this feature's section / modes / details / blocks / actions / search rows with
-// ChronicleViews (docs/plans/SHARED_ARCHITECTURE.md §7), rendering React elements through the ui facade (ui.h).
-// Created as an empty, registered stub by the foundation (F0); its owner fills it in (docs/plans/NARRATIVE_ARCS_PLAN.md).
+// Browser only: registers the arcs' section (#/arcs), their entry (#/<section>/arc/<id>), the blocks they add to the
+// character, event, quest, place and session pages, and their rows in the universal search, Saved and history
+// (docs/plans/SHARED_ARCHITECTURE.md §7 / §12). Everything is drawn through the ui facade (ui.h, ui.t, ui.* helpers);
+// the data comes from the model (ChronicleArcs built it). The entry and the blocks are pure functions of the model and
+// the entity (the reading pane is memoized); only the section reads this visit's filters (ui.local).
 (function (root) {
-  const Views = root.ChronicleViews;
-  if (!Views) return;
-  Views.register({ id: "arcs", order: 20 });
+  const Views = root.ChronicleViews, A = root.ChronicleArcs;
+  if (!Views || !A) return;
+
+  // The section's filters, this visit only (never stored): status, kind of arc, character, order.
+  const FILTERS = { status: "all", scope: "all", person: "", sort: "updated" };
+  const MORE_PEOPLE = 8;                                    // participant chips shown before "Show N more"
+
+  const arcsOf = m => (m && Array.isArray(m.arcs) ? m.arcs : []);
+  const sessionsText = (ui, nos) => (!nos.length ? "" : nos.length === 1 ? ui.sessLabel(nos[0])
+    : ui.t("common.sessionRange", { a: nos[0], b: nos[nos.length - 1] }));
+  const langOf = (arc, field) => (arc.enOnly.includes(field) ? "en" : undefined);
+  const roleLabels = ui => Object.fromEntries(Object.keys(A.BEAT_ROLES).map(k => [k, ui.t(`arcs.role.${k}`)]));
+  const badge = (ui, arc) => ui.badge(arc.statusTone, arc.statusLabel);
+  // An arc as a row (the quest rows' markup): title, a second line, its status badge.
+  const arcRow = (ui, arc, sub) => ui.relRow({ key: arc.id, href: ui.href("arc", arc.id), title: arc.title, sub,
+    badge: arc.statusLabel, badgeCls: `cc-badge tone-${arc.statusTone}`, badgeIcon: ui.statusIcon(arc.statusTone) });
+  const arcSub = (ui, arc) => ui.metaLine([arc.scopeLabel, sessionsText(ui, arc.sessionNos)]);
+  const heading = (ui, text, n) => ui.h("h2", { className: "cc-h2" }, text, n != null ? " " : null, n != null ? ui.h("span", { className: "n" }, String(n)) : null);
+  const part = (ui, cls, title, n, ...body) => ui.h("div", { className: `cc-arc-sec ${cls}` }, heading(ui, title, n), ...body);
+
+  // Why an arc appeared in the section's search: a quiet label naming where the words were, and the words in their
+  // sentence, marked. Found in its title or its summary, the card's own lines are marked instead.
+  function why(ui, hit, words) {
+    if (!hit || hit.field === "title" || hit.field === "summary") return null;
+    const h = ui.h, ex = ui.excerpt(hit.text, words);
+    const label = hit.field === "session" ? ui.sessLabel(hit.ref) : ui.t(`arcs.field.${hit.field}`);
+    return h("span", null, h("span", { className: "cc-why-k" }, label, h("span", { className: "cc-sr" }, ": ")), ui.marked(ex.text, ex.ranges));
+  }
+
+  // ── The section: #/arcs ────────────────────────────────────────────────────
+  function renderSection(ui) {
+    const { h, t, model: m } = ui, loc = { ...FILTERS, ...ui.local };
+    const all = A.listArcs(m, {});
+    const head = h("div", { className: "cc-sechead" },
+      h("p", { className: "cc-kicker" }, t("characters.partyName")),
+      h("h1", { className: "cc-sec-h" }, t("arcs.title")),
+      all.length ? h("p", { className: "cc-sec-sub" }, t("arcs.sub", { active: A.activeArcs(m).length, count: all.length })) : null,
+      h("div", { className: "cc-orn", "aria-hidden": "true" }, h("i"), h("i"), h("i")));
+    if (!all.length) return h("div", { className: "cc-page cc-arcs" }, head, h("div", { className: "cc-empty" }, t("arcs.empty")));
+
+    // The section's own search (the shared field behaviour) and the filters apply together: status AND kind AND
+    // character AND the words; the order applies to what is left.
+    const find = ui.findVm("arcs"), query = find.query || "", r = A.findArcs(m, query), words = r.number == null ? query : "";
+    const visible = l => A.listArcs(m, { status: l.status, scope: l.scope, personId: l.person, sort: l.sort }).filter(a => !r.searching || r.hits.has(a.id));
+    const shown = visible(loc);
+    const filtered = loc.status !== "all" || loc.scope !== "all" || !!loc.person;
+    // A filter's new count is said at once (the words' count waits for typing to pause: ui.findMsg).
+    const set = patch => { const n = visible({ ...loc, ...patch }).length; ui.setLocal(patch, () => ui.say(t("arcs.shown", { count: n }))); };
+    const status = r.searching ? t("arcs.found", { shown: shown.length, count: all.length }) : "";
+    ui.findMsg("arcs", !r.searching ? "" : shown.length ? status : t("arcs.none"));
+
+    const field = h("div", { className: "cc-toolbar" }, h("div", { className: "cc-search" },
+      h("span", { className: "cc-search-ico" }, ui.icon("search")),
+      h("input", { className: "cc-input", ref: find.inputRef, type: "search", value: query, onChange: find.onQuery, onKeyDown: find.onKey,
+        placeholder: t(ui.isMobile ? "arcs.findShort" : "arcs.findPlaceholder"), "aria-label": t("arcs.findAria"),
+        "aria-describedby": r.searching ? "cc-arcs-status" : undefined, enterKeyHint: "search", autoComplete: "off", spellCheck: false }),
+      query ? h("button", { className: "cc-search-x", type: "button", onClick: find.onClear, "aria-label": t("find.clear") }, "✕") : null));
+
+    // Status tabs, counting every arc (like Quests); only the statuses recorded.
+    const statuses = [...new Set(all.slice().sort((a, b) => a.statusOrder - b.statusOrder).map(a => a.status))];
+    const tab = (key, label, tone, count) => h("button", { key, type: "button", onClick: () => set({ status: key }), "aria-pressed": loc.status === key ? "true" : "false",
+      className: "cc-btn ghost" + (tone ? ` tone-${tone}` : "") + (loc.status === key ? " is-on" : "") }, tone ? ui.statusIcon(tone) : null, label, " ", h("span", { className: "cc-count" }, String(count)));
+    const tabs = h("div", { className: "cc-statusbar", role: "group", "aria-label": t("arcs.statusAria") },
+      tab("all", t("arcs.all"), "", all.length),
+      ...statuses.map(st => { const x = all.find(a => a.status === st); return tab(st, x.statusLabel, x.statusTone, all.filter(a => a.status === st).length); }));
+
+    const seg = (cls, aria, items, cur, pick) => h("div", { className: `cc-seg ${cls}`, role: "group", "aria-label": aria },
+      items.map(([k, label]) => h("button", { key: k, type: "button", className: cur === k ? "is-on" : "", "aria-pressed": cur === k ? "true" : "false", onClick: () => { if (cur !== k) pick(k); } }, label)));
+    const scopes = Object.keys(A.ARC_SCOPES).filter(s => all.some(a => a.scope === s));
+    const people = [...new Set(all.flatMap(a => [...a.protagonistIds, ...a.participantIds]))].map(id => m.personById.get(id))
+      .sort((a, b) => (a.kind === "pc" ? 0 : 1) - (b.kind === "pc" ? 0 : 1) || ui.cmp(a.name, b.name));
+    const tools = h("div", { className: "cc-arcs-tools" },
+      scopes.length > 1 ? seg("cc-arcs-scope", t("arcs.scopeAria"), [["all", t("arcs.all")], ...scopes.map(s => [s, t(`arcs.scope.${s}`)])], loc.scope, k => set({ scope: k })) : null,
+      h("label", { className: "cc-field cc-arcs-person" }, h("span", { className: "cc-flabel" }, t("arcs.person")),
+        h("select", { className: "cc-select", value: loc.person, onChange: e => set({ person: e.target.value }) },
+          ui.options(people.map(p => ({ value: p.id, label: p.name })), t("arcs.anyone")))),
+      seg("cc-arcs-sort", t("arcs.sortAria"), [["updated", t("arcs.sortUpdated")], ["start", t("arcs.sortStart")]], loc.sort, k => set({ sort: k })));
+
+    const card = arc => {
+      const hit = r.hits.get(arc.id), role = loc.person ? A.roleOf(arc, loc.person) : null;
+      const prots = arc.protagonistIds.map(id => m.personById.get(id));
+      const reason = why(ui, hit, words);
+      const foot = ui.metaLine([sessionsText(ui, arc.sessionNos), t("arcs.beats", { count: arc.beats.length }),
+        arc.lastUpdate ? t("arcs.updated", { n: arc.lastUpdate.session }) : "", role ? t(`arcs.${role}`) : ""]);
+      return h("a", { key: arc.id, href: ui.href("arc", arc.id), "aria-current": ui.curOf("arc", arc.id),
+        className: `cc-qcard cc-arccard tone-${arc.statusTone}` + (ui.isOpen("arc", arc.id) ? " is-sel" : "") },
+        h("span", { className: "cc-qcard-h" }, h("span", { className: "cc-ctitle" }, words ? ui.hl(arc.title, words) : arc.title), badge(ui, arc)),
+        arc.scopeLabel || prots.length ? h("span", { className: "cc-arc-who" }, arc.scopeLabel ? h("span", { className: "cc-arc-scope" }, arc.scopeLabel) : null,
+          ...prots.map(p => h("span", { key: p.id, className: "cc-arc-prot" }, h("span", { className: ui.sealCls(p, "sm"), style: ui.seal(p), "aria-hidden": "true" }, ui.mono(p)), p.name))) : null,
+        h("span", { className: "cc-ctext", lang: reason ? undefined : langOf(arc, "summary") }, reason || (words ? ui.hl(arc.summary, words) : arc.summary)),
+        foot ? h("span", { className: "cc-cmeta" }, foot) : null,
+        h("span", { className: "cc-go" }, ui.icon("next")));
+    };
+
+    const link = (label, onClick) => h("button", { className: "cc-linkbtn", type: "button", onClick }, label);
+    const none = shown.length ? null : h("div", { className: "cc-empty" },
+      h("p", { style: { margin: "0 0 4px" } }, t(r.searching ? "arcs.none" : "arcs.noneFiltered")),
+      r.searching ? link(t("find.clear"), find.onClear) : null, " ",
+      filtered ? link(t("arcs.clearFilters"), () => set({ status: "all", scope: "all", person: "" })) : null, " ",
+      r.searching ? link(t("find.searchAll"), () => ui.openSearch(query.trim())) : null);
+
+    return h("div", { className: "cc-page cc-arcs" }, head, field, tabs, tools,
+      r.searching ? h("div", { className: "cc-results" }, h("span", { className: "cc-results-t", id: "cc-arcs-status" }, status)) : null,
+      shown.length ? h("div", { className: "cc-list" }, shown.map(card)) : null, none);
+  }
+
+  // ── An arc's page: #/<section>/arc/<id> ────────────────────────────────────
+  // Where it stands; what stays open; how it unfolded (the shared event timeline); who else, which quests, where; first
+  // and latest appearance; its place among the other arcs.
+  function whenText(ui, ev) { return ev.when && ev.when.label ? ev.when.label : ui.dayText(ev); }
+  // The in-world span: the campaign calendar's (ChronicleCalendar.spanOf / labelFor, linked to its day) when it is
+  // loaded, else the events' own campaign days. Dates are never computed here.
+  function spanOf(ui, arc, span) {
+    const t = ui.t, Cal = A.calendar();
+    if (span && span.from != null && span.precision !== "unknown" && Cal && typeof Cal.labelFor === "function") {
+      const a = Cal.labelFor(ui.model, span.from), b = span.to != null && span.to !== span.from ? Cal.labelFor(ui.model, span.to) : "";
+      const text = (span.precision === "approximate" ? "≈ " : "") + (b ? `${a} – ${b}` : a);
+      const key = typeof Cal.dateKey === "function" ? Cal.dateKey(span.from) : null;
+      return key ? ui.h("a", { className: "cc-a", href: ui.viewHref("chronicle", "calendar", key) }, text) : text;
+    }
+    const d = arc.days;
+    return !d.length ? null : d.length === 1 ? t("days.one", { n: d[0] }) : t("days.range", { a: d[0], b: d[d.length - 1] });
+  }
+
+  function renderDetail(ui, id) {
+    const { h, t, model: m } = ui, arc = m.arcById && m.arcById.get(String(id));
+    if (!arc) return null;
+    const ev = x => m.eventById.get(x), person = x => m.personById.get(x);
+    const sep = key => h("span", { key, className: "cc-sep" }, "·");
+
+    const kick = h("div", { className: "cc-kick" }, ui.icon("arcs"), h("span", null, [t("kinds.arc"), arc.scopeLabel].filter(Boolean).join(" · ")), badge(ui, arc));
+    const title = h("h1", { className: "cc-doc-h", tabIndex: -1, ref: ui.headRef }, arc.title);
+    const byline = h("p", { className: "cc-byline" }, sessionsText(ui, arc.sessionNos), sep("a"), t("arcs.beats", { count: arc.beats.length }),
+      arc.lastUpdate ? sep("b") : null,
+      arc.lastUpdate ? h("a", { className: "cc-a", href: ui.href("session", arc.lastUpdate.session) }, t("arcs.updated", { n: arc.lastUpdate.session })) : null);
+    const prots = arc.protagonistIds.length ? h("div", { className: "cc-chips cc-arc-prots" },
+      arc.protagonistIds.map(pid => ui.chip({ ...ui.personChip(person(pid), t("arcs.protagonist")), key: pid }))) : null;
+    const lead = arc.summary ? h("p", { className: "cc-lead", lang: langOf(arc, "summary") }, arc.summary) : null;
+    const english = arc.enOnly.length ? h("p", { className: "cc-lore-note" }, t("arcs.inEnglish")) : null;
+
+    // Where it stands: the arc's own words, else the latest moment recorded (a link), said as such — never inferred.
+    const last = arc.lastUpdate && ev(arc.lastUpdate.eventId);
+    const situation = arc.situation ? part(ui, "is-situation", t("arcs.situation"), null, h("p", { className: "cc-prose", lang: langOf(arc, "situation") }, arc.situation))
+      : last ? part(ui, "is-situation", t("arcs.situation"), null, h("div", { className: "cc-where" },
+        h("div", { className: "cc-where-k" }, t("arcs.lastRecorded")),
+        h("p", { className: "cc-where-t" }, h("a", { className: "cc-a", href: ui.href("event", last.id) }, ui.title(last)), ` · ${ui.sessLabel(last.session)}`)),
+        h("p", { className: "cc-muted cc-arc-fine" }, t("arcs.noSituation"))) : null;
+
+    const evLinks = ids => (ids.length ? h("span", { className: "cc-arc-refs" }, ids.map(x => h("a", { key: x, className: "cc-a", href: ui.href("event", x) }, ui.title(ev(x))))) : null);
+    const openCount = arc.open.length + arc.eventOpen.length;
+    const open = openCount ? part(ui, "is-open", t("arcs.open"), openCount,
+      arc.open.length ? h("ul", { className: "cc-bullets cc-arc-open" }, arc.open.map(o => h("li", { key: o.index },
+        h("span", { className: "cc-arc-open-b" }, h("span", null, o.text), o.certainty === "suspected" ? ui.badge("other", t("arcs.hypothesis")) : null, evLinks(o.eventIds))))) : null,
+      arc.eventOpen.length ? h("h3", { className: "cc-plot-k" }, t("arcs.fromEvents")) : null,
+      arc.eventOpen.length ? h("div", { className: "cc-rows" }, arc.eventOpen.map((u, i) => h("div", { key: i, className: "cc-note" },
+        h("div", { className: "cc-note-k" }, h("a", { href: ui.href("event", u.eventId) }, ui.title(ev(u.eventId)))), h("div", { className: "cc-note-t" }, u.text)))) : null) : null;
+
+    const resolution = arc.status === "resolved" && arc.resolution
+      ? part(ui, "is-resolution", t("arcs.resolution"), null, h("p", { className: "cc-prose", lang: langOf(arc, "resolution") }, arc.resolution)) : null;
+    const timeline = arc.beats.length ? part(ui, "is-timeline", t("arcs.evolution"), arc.beats.length,
+      h("div", { className: "cc-arc-tl" }, ui.beats(arc.beats, { roles: roleLabels(ui) }))) : null;
+
+    const chips = arc.participantIds.map(pid => ui.chip({ ...ui.personChip(person(pid), t("arcs.inBeats", { count: arc.beatCounts[pid] })), key: pid }));
+    const involved = chips.length ? part(ui, "is-people", t("arcs.alsoInvolved"), chips.length,
+      h("div", { className: "cc-chips" }, chips.slice(0, MORE_PEOPLE)),
+      chips.length > MORE_PEOPLE ? h("details", { key: arc.id, className: "cc-disc cc-arc-more" },
+        h("summary", null, t("arcs.more", { count: chips.length - MORE_PEOPLE })),
+        h("div", { className: "cc-disc-b" }, h("div", { className: "cc-chips" }, chips.slice(MORE_PEOPLE)))) : null) : null;
+    const quests = arc.questIds.length ? part(ui, "is-quests", t("arcs.quests"), null,
+      h("div", { className: "cc-rows" }, arc.questIds.map(q => ui.relRow({ ...ui.questRow(m.questById.get(q)), key: q })))) : null;
+    const places = arc.placeIds.length ? part(ui, "is-places", t("arcs.places"), null,
+      h("div", { className: "cc-chips" }, arc.placeIds.map(pid => ui.chip({ ...ui.placeChip(m.placeById.get(pid)), cls: "cc-chip plain", key: pid })))) : null;
+
+    const d = A.dates(m, arc), span = spanOf(ui, arc, d.span);
+    const fact = (key, label, body) => (body ? h("div", { key, className: "cc-fact" }, h("dt", null, label), h("dd", null, body)) : null);
+    const evFact = (key, label, e) => fact(key, label, e ? [h("a", { key: "a", className: "cc-a", href: ui.href("event", e.id) }, ui.title(e)),
+      h("span", { key: "s", className: "sub" }, ui.metaLine([whenText(ui, e), ui.sessLabel(e.session)]))] : null);
+    const facts = d.first ? h("dl", { className: "cc-facts cc-arc-facts" }, evFact("f", t("arcs.first"), d.first),
+      d.last && d.last !== d.first ? evFact("l", t("arcs.last"), d.last) : null, fact("w", t("arcs.span"), span)) : null;
+
+    const rel = (cls, key, ids) => (ids.length ? part(ui, cls, t(key), null,
+      h("div", { className: "cc-rows" }, ids.map(x => arcRow(ui, m.arcById.get(x), arcSub(ui, m.arcById.get(x)))))) : null);
+
+    return [{ kindLabel: t("kinds.arc") }, h("div", { className: "cc-arc" }, kick, title, byline, prots, lead, english,
+      situation, open, resolution, timeline, involved, quests, places, facts,
+      rel("is-parent", "arcs.parent", arc.parentId ? [arc.parentId] : []), rel("is-children", "arcs.children", arc.childIds), rel("is-related", "arcs.related", arc.relatedIds))];
+  }
+
+  // ── Blocks at the end of other pages: the arcs an entry belongs to (none → nothing) ──
+  function block(ui, kind, ids, subOf) {
+    const set = new Set(ids || []);
+    if (!set.size) return null;
+    const list = A.listArcs(ui.model, {}).filter(a => set.has(a.id));
+    if (!list.length) return null;
+    return ui.h("div", { className: `cc-arc-block is-${kind}` }, heading(ui, ui.t(`arcs.block.${kind}`), list.length),
+      ui.h("div", { className: "cc-rows" }, list.map(a => arcRow(ui, a, subOf(a)))));
+  }
+  const blocks = {
+    // Protagonist or participant — never confused.
+    character: (ui, p) => block(ui, "character", p.arcIds, a => ui.metaLine([ui.t(`arcs.${A.roleOf(a, p.id)}`), a.scopeLabel])),
+    // The event's part in each arc: its role, a hypothesis said as such, and the arc's note.
+    event: (ui, ev) => block(ui, "event", ev.arcIds, a => { const b = a.beats.find(x => x.eventId === ev.id);
+      return [ui.metaLine([ui.t(`arcs.role.${b.role}`), b.certainty === "suspected" ? ui.t("common.suspected") : ""]), b.note].filter(Boolean).join(" — "); }),
+    quest: (ui, q) => block(ui, "quest", q.arcIds, a => arcSub(ui, a)),
+    place: (ui, pl) => block(ui, "place", pl.arcIds, a => arcSub(ui, a)),
+    // The arcs with a beat in this session, and how many.
+    session: (ui, s) => block(ui, "session", arcsOf(ui.model).filter(a => a.sessionNos.includes(s.no)).map(a => a.id),
+      a => ui.t("arcs.beats", { count: a.beats.filter(b => ui.model.eventById.get(b.eventId).session === s.no).length })),
+  };
+
+  Views.register({
+    id: "arcs", order: 20,
+    section: { id: "arcs", has: m => arcsOf(m).length > 0, render: renderSection },
+    details: { arc: { render: renderDetail } },
+    blocks,
+    // The universal search, Saved and history: the arc's status (icon + label), kind and sessions.
+    searchRow(ui, kind, arc) {
+      if (kind !== "arc") return null;
+      return { title: arc.title, sub: ui.metaLine([arc.statusLabel, arc.scopeLabel, sessionsText(ui, arc.sessionNos)]),
+        icon: ui.statusIcon(arc.statusTone), icoCls: `cc-hitico tone-${arc.statusTone}` };
+    },
+  });
 })(typeof self !== "undefined" ? self : this);
