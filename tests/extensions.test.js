@@ -192,6 +192,10 @@ test("10 · feature files never read the device clock, never write HTML from str
   FEATURES.forEach(f => {
     const src = readText(`css/${f}.css`).replace(/\/\*[\s\S]*?\*\//g, "");
     assert.doesNotMatch(src, /#[0-9a-f]{3,8}\b|rgba?\(|hsla?\(/i, `css/${f}.css: colours only through the theme's custom properties`);
-    src.split("}").map(r => r.trim()).filter(Boolean).forEach(r => assert.match(r.split("{")[0], /^(\s*@media[^{]*\{)?\s*(\.cc-app|:where\(\.cc-app\)|\.cc-)/, `css/${f}.css: "${r.split("{")[0].trim()}" is scoped`));
+    // @media / @supports blocks are allowed: their headers are dropped and the rules inside are checked like any other.
+    const rules = src.replace(/@(media|supports)[^{]*\{/g, "");
+    assert.doesNotMatch(rules, /@(?!media|supports)[a-z-]+/i, `css/${f}.css: only @media / @supports blocks`);
+    rules.split("}").map(r => r.trim()).filter(Boolean).forEach(r => r.split("{")[0].split(",").forEach(sel =>
+      assert.match(sel.trim(), /^(\.cc-app|:where\(\.cc-app\)|\.cc-)/, `css/${f}.css: "${sel.trim()}" is scoped`)));
   });
 });
