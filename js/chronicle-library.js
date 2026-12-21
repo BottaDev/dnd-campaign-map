@@ -12,7 +12,8 @@
 })(typeof self !== "undefined" ? self : this, function () {
   "use strict";
 
-  const KINDS = ["event", "session", "quest", "character", "place"];
+  // The campaign features' kinds (arc, battle, commitment) are entries like any other (index.html FAV_KINDS).
+  const KINDS = ["event", "session", "quest", "character", "place", "arc", "battle", "commitment"];
   const FAV_KEY = "chronicle-favorites";
   const RECENT_KEY = "chronicle-recent";
   const MAX_FAVORITES = 200;
