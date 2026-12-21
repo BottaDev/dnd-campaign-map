@@ -1,2 +1,33 @@
 /* Chronicle arcs — styles. Only the Grimorio tokens of index.html (.cc-app custom properties); selectors scoped under
-   .cc-app; no new colours (tests/design.test.js scans this file). Filled in by the feature's owner. */
+   .cc-; no new colours (tests/extensions.test.js scans this file). Everything else reuses the page's own plates:
+   .cc-qcard (cards), .cc-statusbar (status tabs), .cc-seg, .cc-select, .cc-beats (the timeline), .cc-relrow, .cc-chip. */
+
+/* The filters under the status tabs: kind of arc, character, order. They wrap: side by side on wide pages, one per
+   line on phones, each filling its line (the segmented ones scroll sideways rather than squeeze their labels). */
+.cc-arcs-tools{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px 12px;margin:4px 0 12px;}
+.cc-arcs-tools>*{flex:1 1 auto;}
+.cc-arcs-tools .cc-seg{max-width:100%;overflow-x:auto;scrollbar-width:none;}
+.cc-arcs-tools .cc-seg button{flex:1 0 auto;justify-content:center;}
+.cc-arcs-person{min-width:200px;}
+
+/* A card's second line: the kind of arc and its protagonists' seals and names. */
+.cc-arc-who{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;font-family:var(--font-ui);font-size:13.5px;line-height:1.35;color:var(--muted);}
+.cc-arc-scope{font-weight:600;letter-spacing:.02em;}
+.cc-arc-prot{display:inline-flex;align-items:center;gap:6px;color:var(--body2);}
+.cc-arc-prot .cc-seal{flex:none;}
+
+/* An arc's page. */
+.cc-arc .cc-kick .cc-badge{margin-left:2px;}
+.cc-arc-prots{margin:14px 0 4px;}
+.cc-arc-fine{margin:6px 0 0;font-size:14px;}
+.cc-arc-open li{align-items:flex-start;}
+.cc-arc-open-b{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;min-width:0;}
+.cc-arc-refs{display:flex;flex-wrap:wrap;gap:2px 12px;flex-basis:100%;font-family:var(--font-ui);font-size:14px;}
+.cc-arc-sec .cc-plot-k{margin-top:16px;}
+.cc-arc-more{margin-top:12px;}
+.cc-arc-facts{margin-top:26px;}
+/* The timeline keeps the story first: an event's summary (used when the arc has no note for it) stays short. */
+.cc-arc-tl .cc-beat-n{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;}
+
+/* The blocks other pages end with. */
+.cc-arc-block{margin-top:6px;}
