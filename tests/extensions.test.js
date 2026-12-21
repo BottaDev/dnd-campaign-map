@@ -8,14 +8,13 @@ const assert = require("node:assert/strict");
 const fs = require("fs");
 const path = require("path");
 const { Model, I18N, ROOT, campaign, ev, loadRealData, loadContent, readText } = require("./helpers");
-const { FEATURES, loadFeatures } = require("../tools/feature-modules.js");
+const { FEATURES, loadFeatures, baseView, EXTENSION_PROPS } = require("../tools/feature-modules.js");
 const Views = require("../js/chronicle-views.js");
 
 const html = readText("index.html");
 const sw = readText("sw.js");
 const realBuild = () => Model.build(loadRealData(), { locale: "es-AR", t: I18N.createTranslator("es-AR"),
   translations: { "es-AR": loadContent("es-AR") }, searchTs: I18N.LOCALES.map(l => I18N.createTranslator(l.code)) });
-const plain = m => Object.fromEntries(Object.entries(m).filter(([, v]) => typeof v !== "function"));
 
 // Before any feature module is loaded: the base model, to compare with the one built with all of them.
 const baseline = realBuild();
@@ -25,8 +24,14 @@ test("1 · the base model is the same with or without every feature module", () 
   loadFeatures();
   assert.deepEqual(Model.extensions().map(x => x.id), FEATURES, "registered in their order");
   const withAll = realBuild();
-  const base = plain(baseline), now = plain(withAll);
-  Object.keys(base).forEach(k => assert.deepStrictEqual(now[k], base[k], `model.${k} unchanged`));
+  // Features add their namespaces and the declared reverse-index properties (ordinary properties); nothing else changes.
+  const keys = Object.keys(baseline), base = baseView(baseline, keys), now = baseView(withAll, keys);
+  keys.filter(k => k in base).forEach(k => assert.deepStrictEqual(now[k], base[k], `model.${k} unchanged`));
+  assert.deepEqual(EXTENSION_PROPS, ["when", "commitmentIds", "arcIds", "battleIds", "relationEdges", "relationEdgeIds"]);
+  // …and baseView really sees an added property (a feature that changed a base field would fail above).
+  const ev0 = withAll.events[0], had = ev0.title; ev0.title = "changed";
+  assert.notDeepStrictEqual(baseView(withAll, ["events"]).events, baseView(baseline, ["events"]).events);
+  ev0.title = had;
   assert.deepEqual(Model.extensionFiles(), ["commitments", "arcs", "battles"]);
   assert.equal(withAll.issues.length, baseline.issues.length, "no new issues");
 });
