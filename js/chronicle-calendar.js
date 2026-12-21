@@ -10,8 +10,8 @@
 //     computed "N Month YYYY" depend on it. While a definition is not `confirmed`, computed dates are never shown as
 //     facts (labelFor falls back to the recorded label) and the view keeps the agenda as its default.
 //   - No device clock: "now" is the campaign's current date (currentDate), derived from the session logs.
-//   - Reverse-index properties on base entities are non-enumerable, so the base model stays deep-equal with this
-//     module loaded (tests/extensions.test.js, tests/calendar.test.js).
+//   - It adds to base entities only the reverse-index properties the contract allows (event.when, event/person/
+//     quest.commitmentIds — tools/feature-modules.js EXTENSION_PROPS); everything else in the base model is unchanged.
 (function (root, factory) {
   const Model = root.ChronicleModel || (typeof require === "function" ? require("./chronicle-model.js") : null);
   const api = factory(Model);
@@ -29,8 +29,6 @@
   const isObj = v => !!v && typeof v === "object" && !Array.isArray(v);
   // The coarser of two precisions (exact < approximate < unknown).
   const worse = (a, b) => PRECISION[Math.max(PRECISION.indexOf(a), PRECISION.indexOf(b))] || "unknown";
-  // A property the base model's deep-equal comparison does not see (own, non-enumerable, replaceable on rebuild).
-  const hide = (obj, key, value) => Object.defineProperty(obj, key, { value, writable: true, configurable: true, enumerable: false });
 
   // ── Calendar definitions ───────────────────────────────────────────────────
   // Exandria's calendar (Tal'Dorei Campaign Setting / Explorer's Guide to Wildemount): 11 months, 328 days, 7-day
@@ -239,15 +237,173 @@
     return date ? `${head} · ${date}` : head;
   }
 
-  // ── Commitments (filled in by the next step) ─────────────────────────────────
+  // ── Commitments (data/commitments.json) ──────────────────────────────────────
+  // [{ id, title, summary?, status, setBy?: {eventId?, day?}, deadline: {day? | after?: {amount, unit}, precision, text?},
+  //    resolution?: {eventId?, day?, note?}, characterIds?, npcIds?, questIds?, eventIds? }] — English; Spanish in
+  // data/i18n/es-AR.json → commitments[id] { title, summary, deadline: {text}, resolution: {note} }.
+  // Status as the DM recorded it; the tone reuses the quests' (cancelled → other, contracts CCR-4).
+  const STATUS = { pending: "pending", fulfilled: "done", overdue: "failed", cancelled: "other" };
+  const STATUS_EN = { pending: "Pending", fulfilled: "Fulfilled", overdue: "Overdue", cancelled: "Cancelled" };
+  const UNITS = ["day", "hour"];
+  const isDay = v => isInt(v) && v >= 1;
+
+  // When the clock started: the recorded day, else the day of the event that set it.
+  function startOf(model, setBy) {
+    if (isDay(setBy.day)) return { day: setBy.day, precision: "exact" };
+    const ev = setBy.eventId && model.eventById.get(setBy.eventId);
+    return ev && ev.when && ev.when.from != null ? { day: ev.when.from, precision: ev.when.precision } : { day: null, precision: "unknown" };
+  }
+  // The deadline as a window of days: a recorded day, or `after` counted from the start (hours at day granularity: the
+  // day it falls on is not known, so the window spans both candidates and is approximate). `day` = the latest one.
+  function dueOf(model, c) {
+    const dl = c.deadline, none = { day: null, from: null, to: null, precision: "unknown" };
+    if (!PRECISION.includes(dl.precision) || dl.precision === "unknown") return none;
+    if (isDay(dl.day)) return { day: dl.day, from: dl.day, to: dl.day, precision: dl.precision };
+    const a = dl.after, start = startOf(model, c.setBy);
+    if (!a || start.day == null || !(typeof a.amount === "number" && a.amount > 0) || !UNITS.includes(a.unit)) return none;
+    if (a.unit === "day") { const d = start.day + Math.round(a.amount); return { day: d, from: d, to: d, precision: worse(dl.precision, start.precision) }; }
+    const from = start.day + Math.floor(a.amount / 24), to = start.day + Math.ceil(a.amount / 24);
+    return { day: to, from, to, precision: worse(worse(dl.precision, start.precision), "approximate") };
+  }
+
+  // A commitment as of the campaign's current date: the recorded status, what to display (a pending one past its latest
+  // possible day shows as overdue, flagged `computed`), the deadline window and the narrative time left. Never the
+  // device clock: "today" is currentDate(model).
   function commitmentState(model, c) {
-    return { status: c.status, display: c.status, computed: false, tone: "other", due: { day: null, from: null, to: null, precision: "unknown" }, remaining: null, dueNow: false };
+    const due = dueOf(model, c), cur = currentDate(model), known = due.to != null && cur.day != null;
+    const overdue = c.status === "pending" && known && due.to < cur.day;
+    const display = overdue ? "overdue" : c.status;
+    const open = display === "pending" && known;
+    const L = (calOf(model) && calOf(model).L) || ((k, fb) => fb);
+    return {
+      status: c.status, display, computed: overdue, tone: STATUS[display] || "other",
+      label: L(`calendar.status.${display}`, STATUS_EN[display] || c.status),
+      due, current: cur.day,
+      remaining: open ? { days: due.to - cur.day, precision: worse(due.precision, cur.precision) } : null,
+      dueNow: open && due.from <= cur.day && cur.day <= due.to,
+    };
+  }
+  // The commitments still open (recorded pending, overdue by the narrative clock or not), soonest deadline first;
+  // optionally only a person's or a quest's.
+  function openCommitments(model, o) {
+    const opt = o || {};
+    return (model.commitments || []).filter(c => c.status === "pending"
+      && (!opt.personId || c.characterIds.includes(opt.personId) || c.npcIds.includes(opt.personId))
+      && (!opt.questId || c.questIds.includes(opt.questId)))
+      .map(c => ({ c, due: commitmentState(model, c).due.day }))
+      .sort((a, b) => (a.due == null) - (b.due == null) || (a.due || 0) - (b.due || 0) || a.c.titleEn.localeCompare(b.c.titleEn))
+      .map(x => x.c);
+  }
+
+  function buildCommitments(model, raw, ctx) {
+    const list = Array.isArray(raw.commitments) ? raw.commitments : [];
+    const commitments = [], byId = new Map();
+    const known = (ids, byIdMap) => uniq(arr(ids).map(str)).filter(id => byIdMap.has(id));
+    list.forEach(r => {
+      if (!isObj(r) || !nonEmpty(r.id) || byId.has(r.id) || !nonEmpty(r.title)) return;   // reported by validate()
+      const tr = ctx.overlay("commitments", r.id) || {}, trd = isObj(tr.deadline) ? tr.deadline : {}, trr = isObj(tr.resolution) ? tr.resolution : {};
+      const sb = isObj(r.setBy) ? r.setBy : {}, dl = isObj(r.deadline) ? r.deadline : {}, rs = isObj(r.resolution) ? r.resolution : {};
+      const ev = id => (nonEmpty(id) && model.eventById.has(id) ? id : null);
+      const titleEn = r.title.trim(), summaryEn = str(r.summary).trim(), textEn = str(dl.text).trim(), noteEn = str(rs.note).trim();
+      const c = {
+        id: r.id, title: ctx.pickStr(tr, "title", titleEn), titleEn,
+        summary: summaryEn ? ctx.pickStr(tr, "summary", summaryEn) : "", summaryEn,
+        status: str(r.status),
+        setBy: { eventId: ev(sb.eventId), day: isDay(sb.day) ? sb.day : null },
+        deadline: { day: isDay(dl.day) ? dl.day : null, after: isObj(dl.after) ? { amount: dl.after.amount, unit: dl.after.unit } : null,
+          precision: PRECISION.includes(dl.precision) ? dl.precision : "unknown", text: textEn ? ctx.pickStr(trd, "text", textEn) : "", textEn },
+        resolution: { eventId: ev(rs.eventId), day: isDay(rs.day) ? rs.day : null, note: noteEn ? ctx.pickStr(trr, "note", noteEn) : "", noteEn },
+        characterIds: known(r.characterIds, model.personById), npcIds: known(r.npcIds, model.personById),
+        questIds: known(r.questIds, model.questById), eventIds: known(r.eventIds, model.eventById),
+      };
+      c.linkedEventIds = uniq([c.setBy.eventId, c.resolution.eventId, ...c.eventIds].filter(Boolean))
+        .sort((a, b) => model.eventById.get(a).chronoIndex - model.eventById.get(b).chronoIndex);
+      c.sessionNos = uniq(c.linkedEventIds.map(id => model.eventById.get(id).session).filter(n => n != null)).sort((a, b) => a - b);
+      c.dayNos = uniq([startOf(model, c.setBy).day, dueOf(model, c).day, c.resolution.day].filter(d => d != null));
+      // The universal search: names (both languages), own text, then what it is linked to.
+      const nested = (field, key, base) => [base, ...ctx.overlays.map(o => { const x = o && o.commitments && o.commitments[c.id]; return x && isObj(x[field]) ? x[field][key] : null; })];
+      c.name = c.title; c.nameEn = titleEn;
+      c.nameKeys = ctx.foldAll(ctx.variants("commitments", c.id, "title", titleEn));
+      c.searchText = ctx.fold([...ctx.variants("commitments", c.id, "title", titleEn), ...ctx.variants("commitments", c.id, "summary", summaryEn),
+        ...nested("deadline", "text", textEn), ...nested("resolution", "note", noteEn), ...ctx.vocab(`calendar.status.${c.status}`, STATUS_EN[c.status] || c.status)]
+        .filter(nonEmpty).join(" • "));
+      const names = [...[...c.characterIds, ...c.npcIds].map(id => model.personById.get(id)), ...c.questIds.map(id => model.questById.get(id)),
+        ...c.linkedEventIds.map(id => model.eventById.get(id))].flatMap(x => x.nameKeys);
+      c.contextText = ctx.fold(names.join(" • "));
+      commitments.push(c); byId.set(c.id, c);
+    });
+    // Reverse indexes on the base entities.
+    [...model.events, ...model.people, ...model.quests].forEach(x => { x.commitmentIds = []; });
+    commitments.forEach(c => {
+      c.linkedEventIds.forEach(id => model.eventById.get(id).commitmentIds.push(c.id));
+      uniq([...c.characterIds, ...c.npcIds]).forEach(id => model.personById.get(id).commitmentIds.push(c.id));
+      c.questIds.forEach(id => model.questById.get(id).commitmentIds.push(c.id));
+    });
+    model.commitments = commitments;
+    model.commitmentById = byId;
+  }
+
+  function validateCommitments(raw, model, report) {
+    if (raw.commitments == null) return;
+    if (!Array.isArray(raw.commitments)) { report("error", "calendar.notArray", "commitments.json must be a JSON array of commitments"); return; }
+    const seen = new Set(), cur = currentDate(model);
+    raw.commitments.forEach((r, i) => {
+      const at = isObj(r) && nonEmpty(r.id) ? `commitments.json "${r.id}"` : `commitments.json[${i}]`;
+      if (!isObj(r) || !nonEmpty(r.id)) { report("error", "calendar.commitment.noId", `${at}: a commitment needs an id`); return; }
+      if (seen.has(r.id)) { report("error", "calendar.commitment.duplicateId", `${at}: duplicate id (the first one is used)`); return; }
+      seen.add(r.id);
+      if (!nonEmpty(r.title)) report("error", "calendar.commitment.noTitle", `${at}: a commitment needs a title (not shown without one)`);
+      if (!STATUS[r.status]) report("error", "calendar.commitment.badStatus", `${at}: status must be one of ${Object.keys(STATUS).join(", ")}`);
+      const unknown = (what, ids, has) => arr(ids).forEach(id => { if (!has(str(id))) report("error", "calendar.commitment.unknownRef", `${at}: unknown ${what} "${id}"`); });
+      unknown("person", r.characterIds, id => model.personById.has(id));
+      unknown("person", r.npcIds, id => model.personById.has(id));
+      unknown("quest", r.questIds, id => model.questById.has(id));
+      unknown("event", r.eventIds, id => model.eventById.has(id));
+      const sb = isObj(r.setBy) ? r.setBy : {}, rs = isObj(r.resolution) ? r.resolution : {};
+      if (sb.eventId != null) unknown("setBy event", [sb.eventId], id => model.eventById.has(id));
+      if (rs.eventId != null) unknown("resolution event", [rs.eventId], id => model.eventById.has(id));
+      const bad = msg => report("error", "calendar.commitment.badDeadline", `${at}: ${msg}`);
+      if (sb.day != null && !isDay(sb.day)) bad("setBy.day must be a campaign day (a whole number from 1)");
+      if (rs.day != null && !isDay(rs.day)) bad("resolution.day must be a campaign day (a whole number from 1)");
+      const dl = r.deadline;
+      if (!isObj(dl)) { bad("needs a deadline { day | after, precision } (precision \"unknown\" when the source gives none)"); return; }
+      if (!PRECISION.includes(dl.precision)) bad(`deadline.precision must be one of ${PRECISION.join(", ")}`);
+      if (dl.day != null && !isDay(dl.day)) bad("deadline.day must be a campaign day (a whole number from 1)");
+      if (dl.after != null) {
+        const a = isObj(dl.after) ? dl.after : {};
+        if (!(typeof a.amount === "number" && isFinite(a.amount) && a.amount > 0)) bad("deadline.after.amount must be a number above 0");
+        if (!UNITS.includes(a.unit)) bad(`deadline.after.unit must be one of ${UNITS.join(", ")}`);
+        if (dl.day != null) bad("deadline: give a day or an amount after the start, not both");
+        if (startOf(model, { day: sb.day, eventId: model.eventById.has(str(sb.eventId)) ? sb.eventId : null }).day == null) bad("deadline.after counts from setBy, which has no day (setBy.day, or a dated setBy.eventId)");
+      }
+      if (PRECISION.includes(dl.precision) && dl.precision !== "unknown" && dl.day == null && dl.after == null) bad(`deadline.precision "${dl.precision}" needs a day or an amount after the start`);
+      const c = model.commitmentById && model.commitmentById.get(r.id);
+      if (!c) return;
+      const st = commitmentState(model, c), start = startOf(model, c.setBy);
+      if (st.due.to != null && start.day != null && st.due.to < start.day) report("error", "calendar.commitment.deadlineBeforeStart", `${at}: the deadline (day ${st.due.to}) comes before it was set (day ${start.day})`);
+      if (st.computed) report("warning", "calendar.commitment.overdueNotMarked", `${at}: still "pending" but its deadline (day ${st.due.to}) is before the campaign's current date (day ${cur.day}) — shown as overdue`);
+      if (c.status === "overdue" && !(st.due.to != null && cur.day != null && st.due.to < cur.day)) report("warning", "calendar.commitment.overdueNotDue", `${at}: marked "overdue" but its deadline has not passed by the campaign's current date`);
+      if ((c.status === "fulfilled" || c.status === "cancelled") && !c.resolution.eventId) report("warning", "calendar.commitment.resolvedWithoutEvent", `${at}: ${c.status} without resolution.eventId — link the event that settled it`);
+    });
+  }
+
+  function checkTranslations(raw, content, report) {
+    const tr = content && isObj(content.commitments) ? content.commitments : null;
+    if (!tr) return;
+    const src = new Map((Array.isArray(raw.commitments) ? raw.commitments : []).filter(r => isObj(r) && nonEmpty(r.id)).map(r => [r.id, r]));
+    Object.keys(tr).forEach(id => {
+      const r = src.get(id), t = isObj(tr[id]) ? tr[id] : {};
+      if (!r) { report("warning", "calendar.i18n.unknown", `unknown commitment "${id}"`); return; }
+      [["summary", t.summary, r.summary], ["deadline.text", isObj(t.deadline) && t.deadline.text, isObj(r.deadline) && r.deadline.text],
+        ["resolution.note", isObj(t.resolution) && t.resolution.note, isObj(r.resolution) && r.resolution.note]]
+        .forEach(([k, mine, en]) => { if (nonEmpty(mine) && !nonEmpty(en)) report("warning", "calendar.i18n.noSource", `commitment "${id}": ${k} has no English source — it is never shown`); });
+    });
   }
 
   // ── The extension ────────────────────────────────────────────────────────────
   function build(model, raw, ctx) {
     const def = CALENDARS[ACTIVE];
-    model.events.forEach(ev => hide(ev, "when", whenOf(ev)));
+    model.events.forEach(ev => { ev.when = whenOf(ev); });
     // The DM's own pairs: recorded igDate → campaign day (first exact event per label).
     const labelDays = new Map();
     model.events.forEach(ev => { const p = parseIgDay(ev.igDate); if (p && ev.campaignDay != null && !ev.dayApprox && !labelDays.has(p.text)) labelDays.set(p.text, ev.campaignDay); });
@@ -261,8 +417,10 @@
     const cal = { def, labelDays, sessionSpans, L: ctx.L };
     model.calendar = cal;
     cal.current = computeCurrent(model, sessionSpans);
+    buildCommitments(model, raw, ctx);
     cal.index = dayIndex(model);
-    const bounds = [...cal.index.keys()];
+    // The recorded narrative's bounds (events and session spans; a deadline beyond them does not stretch them).
+    const bounds = [...cal.index.values()].filter(v => v.eventIds.length || v.spanIds.length || v.sessionNos.length).map(v => v.day);
     cal.first = bounds.length ? bounds[0] : null;
     cal.last = bounds.length ? bounds[bounds.length - 1] : null;
   }
@@ -279,6 +437,7 @@
   function validate(raw, model, report) {
     const cal = model.calendar;
     if (!cal) return;
+    validateCommitments(raw, model, report);
     // A recorded date a confirmed definition reads differently, once per day. An unconfirmed definition (D1 pending)
     // is not authoritative, so it never calls the recorded dates wrong (dateMismatches lists them for the docs/tests).
     if (cal.def.confirmed) dateMismatches(model, cal.def).forEach(x =>
@@ -307,12 +466,18 @@
     });
   }
 
-  const extension = { id: "calendar", order: 10, files: ["commitments"], kinds: { commitment: m => m.commitmentById }, build, validate };
+  const extension = { id: "calendar", order: 10, files: ["commitments"], kinds: { commitment: m => m.commitmentById },
+    build, validate, checkTranslations,
+    // The universal search: a commitment by its title (both languages), its own texts, then who and what it is linked to.
+    // A number = the commitments of that session's events, or — a campaign day — those set, due or settled that day.
+    search: { kind: "commitment", entries: m => m.commitments || [], tie: c => c.titleEn,
+      byNumber: (c, no, num) => (num && num.day ? c.dayNos.includes(no) : c.sessionNos.includes(no)) } };
   if (Model && typeof Model.use === "function") Model.use(extension);
 
   return {
     extension, CALENDARS, ACTIVE, PRECISION,
     dateKey, monthKey, parseDateKey, yearLength, resolveDay, dayOf, monthGrid, parseIgDay, formatDate,
-    whenOf, spanOf, sessionSpan, currentDate, dayIndex, labelFor, dateMismatches, commitmentState,
+    whenOf, spanOf, sessionSpan, currentDate, dayIndex, labelFor, dateMismatches,
+    STATUS, commitmentState, openCommitments,
   };
 });
