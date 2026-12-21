@@ -10,8 +10,8 @@ Notes from the calendar engineer for the Technical Lead to fold into `architectu
 | `js/chronicle-calendar.js` | `window.ChronicleCalendar` (+ `module.exports`): pure, no DOM, no clock. The calendar definition, keys, `event.when`, spans, the current date, the day index, commitments (normalise, state, validate, translations, search). Registers `ChronicleModel.use(extension)`. |
 | `js/chronicle-calendar-view.js` | `ChronicleViews.register({id:"calendar"})`: the Chronicle's `calendar` mode, the `commitment` detail page, blocks on `event`/`character`/`quest`/`session`, the event action, the search row. `ui.*` only. |
 | `locales/calendar.{en,es-AR}.js` | Namespace `calendar`, identical keys. |
-| `css/calendar.css` | `.cc-cal*`, `.cc-commit`; Grimorio tokens only; sizes adapt with `clamp()` (no `@media`, see CCR 1). |
-| `tests/calendar.test.js` | 16 unit tests (fixtures + real data). |
+| `css/calendar.css` | `.cc-cal*`, `.cc-commit`; Grimorio tokens only; sizes adapt with `clamp()`; one `@media` (<720 px) hides the keyboard hint. |
+| `tests/calendar.test.js` | 17 unit tests (fixtures + real data). |
 | `tests/browser/calendar.mjs` | 10 browser checks (run by `tests/browser/features.mjs`). |
 
 ## The model
@@ -24,7 +24,8 @@ Notes from the calendar engineer for the Technical Lead to fold into `architectu
 - **`model.calendar`** = `{def, labelDays, sessionSpans, current, index, first, last, L}`.
   `labelDays` = the DM's own `igDate → campaignDay` pairs (independent of the definition), used to read a session
   log's `ig.start`/`ig.end`.
-- **Signatures consumed by other features** (keep): `spanOf(model, eventIds) → {from, to, precision}`
+- **Signatures consumed by other features** (keep) — registered as the extension's `api` and reached with
+  `ChronicleModel.peer("calendar")` (contract v1.3; null when the calendar is not loaded): `spanOf(model, eventIds) → {from, to, precision}`
   (an undated or approximate event makes the span `approximate`; none dated → `{from:null,to:null,precision:"unknown"}`),
   `sessionSpan(model, no)`, `currentDate(model) → {day, precision, source:{session}}`, `dayIndex(model, events?)` →
   `Map(day → {day, eventIds, spanIds, sessionNos, dueIds})`, `labelFor(model, day, fmt)`, `dateKey(day)` → `"d0040"`,

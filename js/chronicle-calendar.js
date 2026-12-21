@@ -471,7 +471,9 @@
     // The universal search: a commitment by its title (both languages), its own texts, then who and what it is linked to.
     // A number = the commitments of that session's events, or — a campaign day — those set, due or settled that day.
     search: { kind: "commitment", entries: m => m.commitments || [], tie: c => c.titleEn,
-      byNumber: (c, no, num) => (num && num.day ? c.dayNos.includes(no) : c.sessionNos.includes(no)) } };
+      byNumber: (c, no, num) => (num && num.day ? c.dayNos.includes(no) : c.sessionNos.includes(no)) },
+    // What other features may call, through ChronicleModel.peer("calendar") (contract v1.3): pure, signatures fixed.
+    api: { spanOf, dateKey, labelFor, currentDate, sessionSpan, dayIndex, commitmentState, openCommitments } };
   if (Model && typeof Model.use === "function") Model.use(extension);
 
   return {

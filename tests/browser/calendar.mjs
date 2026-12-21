@@ -277,6 +277,7 @@ await check("phone 375 · agenda, 44 px targets, no sideways scroll; an event fu
   assert(cells.every(([w, h]) => w >= 40 && h >= 44), `grid cells fit: ${JSON.stringify(cells.slice(0, 2))}`);
   const sw2 = await page.evaluate(() => document.documentElement.scrollWidth);
   assert(sw2 <= 375, `month: no sideways scroll (${sw2}px)`);
+  assert(!(await page.isVisible(".cc-cal-keys")), "no keyboard hint on a phone");
   await shot(page, "phone-month");
   await ctx.close();
 });

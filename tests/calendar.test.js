@@ -41,6 +41,17 @@ test("1 · the base model is deep-equal with the calendar loaded (but for its de
   assert.deepEqual(now.commitments, [], "data/commitments.json is still empty (content decision D2)");
 });
 
+test("1b · other features reach the calendar through Model.peer(\"calendar\"): the same pure functions", () => {
+  const api = Model.peer("calendar");
+  assert.ok(api, "registered");
+  assert.equal(api.spanOf, Cal.spanOf);
+  assert.deepEqual(Object.keys(api).sort(), ["commitmentState", "currentDate", "dateKey", "dayIndex", "labelFor", "openCommitments", "sessionSpan", "spanOf"]);
+  Object.keys(api).forEach(k => assert.equal(api[k], Cal[k], k));
+  const m = realBuild("en");
+  assert.equal(api.dateKey(40), "d0040");
+  assert.equal(api.labelFor(m, 40, "date"), "40 Horisal 867", "the recorded date (the definition is not confirmed)");
+});
+
 test("2 · definition arithmetic: day ↔ date round trip across months and years; month grids; any definition", () => {
   assert.equal(Cal.yearLength(CANON), 328);
   assert.deepEqual(Cal.resolveDay(CANON, 1), { year: 867, month: 0, date: 1, monthName: "Horisal", monthKey: "m0867-01" });

@@ -1,6 +1,6 @@
 /* Chronicle calendar — styles. Only the Grimorio tokens of index.html (.cc-app custom properties); every selector starts
-   with .cc-; no new colours (tests/extensions.test.js scans this file). Sizes adapt with clamp() rather than @media (that test reads
-   an @media block as an unscoped selector — reported to the TL). The selection carries the ribbon (state), the
+   with .cc-; no new colours (tests/extensions.test.js scans this file). Sizes adapt with clamp(); phones
+   (<720px, the app's own break) drop the keyboard hint. The selection carries the ribbon (state), the
    campaign's current date a gilt ring; colour is never the only cue (labels and aria-labels say the same). */
 .cc-cal{margin-top:14px;}
 .cc-cal-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;}
@@ -68,3 +68,6 @@
 .cc-cal-cell.is-span .cc-cal-bars{height:3px;background:var(--ev-journey);}
 .cc-cal-keys{margin:8px 0 0;font-family:var(--font-ui);font-size:12.5px;color:var(--muted);}
 .cc-cal-pick{margin-top:16px;}
+@media (max-width:719px){
+  .cc-cal-keys{display:none;}
+}
