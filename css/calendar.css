@@ -1,2 +1,70 @@
-/* Chronicle calendar — styles. Only the Grimorio tokens of index.html (.cc-app custom properties); selectors scoped under
-   .cc-app; no new colours (tests/design.test.js scans this file). Filled in by the feature's owner. */
+/* Chronicle calendar — styles. Only the Grimorio tokens of index.html (.cc-app custom properties); every selector starts
+   with .cc-; no new colours (tests/extensions.test.js scans this file). Sizes adapt with clamp() rather than @media (that test reads
+   an @media block as an unscoped selector — reported to the TL). The selection carries the ribbon (state), the
+   campaign's current date a gilt ring; colour is never the only cue (labels and aria-labels say the same). */
+.cc-cal{margin-top:14px;}
+.cc-cal-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;}
+.cc-cal-now{display:flex;align-items:center;gap:8px;flex:1 1 260px;margin:0;font-family:var(--font-ui);font-size:14.5px;line-height:1.4;color:var(--body2);}
+.cc-cal-now .cc-ico{flex:none;width:18px;height:18px;color:var(--gilt);}
+.cc-cal-sub{color:var(--muted);}
+.cc-cal-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.cc-cal-today{min-height:44px;}
+.cc-cal-today .cc-ico{width:17px;height:17px;}
+.cc-cal-note{margin:8px 0 0;font-family:var(--font-ui);font-size:13px;line-height:1.45;color:var(--muted);}
+.cc-cal-note.is-provisional{display:flex;gap:8px;align-items:flex-start;padding:8px 10px;border:1px dashed var(--control-border);border-radius:var(--r-sm);}
+.cc-cal-note.is-provisional .cc-ico{flex:none;width:16px;height:16px;margin-top:1px;color:var(--st-pending);}
+
+/* Agenda: one row per recorded day; a run of days without a record is one quiet line */
+.cc-cal-agenda{list-style:none;margin:14px 0 0;padding:0;border-top:1px solid var(--line);}
+.cc-cal-row{border-bottom:1px solid var(--line-faint);}
+.cc-cal-dayl{position:relative;display:flex;align-items:center;flex-wrap:wrap;gap:4px 12px;min-height:52px;padding:8px 10px 8px 14px;color:var(--body);transition:background .15s ease;}
+.cc-cal-dayl:hover{background:var(--card-bg-hover);}
+.cc-cal-row.is-sel>.cc-cal-dayl{background:var(--elev);}
+.cc-cal-row.is-sel>.cc-cal-dayl::before{content:"";position:absolute;left:0;top:8px;bottom:8px;width:3px;background:var(--ribbon);}
+.cc-cal-dn{font-family:var(--font-display);font-size:22px;font-weight:700;line-height:1.1;color:var(--title);}
+.cc-cal-dl{font-family:var(--font-ui);font-size:13.5px;color:var(--muted);}
+.cc-cal-n{font-family:var(--font-ui);font-size:13px;font-weight:600;color:var(--body2);}
+.cc-cal-n.is-zero{font-weight:400;color:var(--muted);}
+.cc-cal-curtag{padding:2px 8px;border:1px solid var(--gilt);border-radius:var(--r-sm);font-family:var(--font-ui);font-size:12px;font-weight:600;color:var(--gilt);}
+.cc-cal-due{display:inline-flex;align-items:center;color:var(--st-pending);}
+.cc-cal-due .cc-ico{width:16px;height:16px;}
+.cc-cal-gap{padding:10px 14px;font-family:var(--font-ui);font-size:13px;font-style:italic;color:var(--muted);border-bottom:1px solid var(--line-faint);}
+
+/* The selected day */
+.cc-cal-day{padding:6px 4px 18px clamp(4px,2vw,14px);}
+.cc-cal-month .cc-cal-day{margin-top:18px;border-top:1px solid var(--line);}
+.cc-cal-dayh{margin:14px 0 6px;font-family:var(--font-display);font-size:26px;font-weight:700;line-height:1.15;color:var(--h1);}
+.cc-cal-sess .cc-cal-sl{color:var(--section);}
+.cc-cal-st{font-family:var(--font-read);font-size:16px;font-weight:600;letter-spacing:0;color:var(--title);}
+.cc-cal-sess>summary{flex-wrap:wrap;row-gap:2px;padding-top:6px;padding-bottom:6px;}
+.cc-cal-h3{margin:18px 0 8px;font-family:var(--font-head);font-size:14px;font-weight:700;letter-spacing:.1em;color:var(--section);}
+.cc-cal-told{margin:12px 0 0;font-family:var(--font-ui);font-size:13.5px;color:var(--muted);}
+.cc-cal-block .cc-h2 .cc-ico{width:18px;height:18px;}
+.cc-cal-span{margin:0 0 8px;font-size:17px;color:var(--body2);}
+.cc-cal-status{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:4px 0 16px;font-family:var(--font-ui);font-size:13.5px;}
+.cc-cal-undated{margin-top:22px;}
+
+/* Month grid: rows of the definition's week length, no weekday names */
+.cc-cal-month{margin-top:16px;}
+.cc-cal-mhead{display:flex;align-items:center;justify-content:center;gap:4px;margin-bottom:10px;}
+.cc-cal-mh{flex:0 1 auto;min-width:7em;margin:0 6px;text-align:center;font-family:var(--font-display);font-size:clamp(22px,4vw,26px);font-weight:700;color:var(--h1);}
+.cc-cal-mhead .cc-iconbtn{min-width:44px;min-height:44px;font-size:18px;}
+.cc-cal-grid{display:grid;gap:clamp(3px,.8vw,4px);}
+.cc-cal-week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:clamp(3px,.8vw,4px);}
+.cc-cal-gc{display:flex;}
+.cc-cal-cell{position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;width:100%;min-height:clamp(48px,10vw,58px);padding:4px 5px 7px;border:1px solid var(--line-faint);border-radius:var(--r-sm);background:transparent;color:var(--muted);font-family:var(--font-ui);cursor:pointer;transition:background .15s ease,border-color .15s ease;}
+.cc-cal-cell:hover{background:var(--card-bg-hover);border-color:var(--card-border-hover);}
+.cc-cal-cell:focus-visible{outline:2px solid var(--gilt);outline-offset:2px;}
+.cc-cal-cell.is-has{background:var(--card-bg);border-color:var(--card-border);color:var(--title);}
+.cc-cal-cell.is-cur{box-shadow:inset 0 0 0 2px var(--gilt);}
+.cc-cal-cell.is-sel{background:var(--elev);border-color:var(--card-border-sel);}
+.cc-cal-cell.is-sel::before{content:"";position:absolute;left:-1px;top:6px;bottom:6px;width:3px;background:var(--ribbon);}
+.cc-cal-date{font-size:15px;font-weight:600;line-height:1;}
+.cc-cal-cn{align-self:flex-end;padding:0 5px;border-radius:var(--r-sm);background:var(--gilt-hair);font-size:12px;font-weight:700;text-align:center;color:var(--gilt);}
+.cc-cal-cell .cc-cal-due{position:absolute;top:4px;right:4px;}
+.cc-cal-cell .cc-cal-due .cc-ico{width:14px;height:14px;}
+.cc-cal-bars{position:absolute;left:6px;right:6px;bottom:3px;height:2px;border-radius:1px;}
+.cc-cal-cell.is-told .cc-cal-bars{background:var(--gilt-dim);}
+.cc-cal-cell.is-span .cc-cal-bars{height:3px;background:var(--ev-journey);}
+.cc-cal-keys{margin:8px 0 0;font-family:var(--font-ui);font-size:12.5px;color:var(--muted);}
+.cc-cal-pick{margin-top:16px;}
