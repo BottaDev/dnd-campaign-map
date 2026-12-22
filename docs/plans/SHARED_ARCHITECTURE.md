@@ -320,3 +320,9 @@ A feature that offers functions to others registers them as `use({ id, …, api:
 page and in Node (validator, tests) — never `root.ChronicleCalendar` (absent in Node) or `require.cache` lookups by
 file name. The calendar's `api` holds at least `spanOf`, `dateKey`, `labelFor`; arcs' and battles' hold their dashboard
 helpers. Also: `ui.metaLine` joins parts with no-break spaces (`\u00a0`) — tests reading meta lines normalise them.
+
+**v1.4 — no texture tokens in feature stylesheets (TL decision after the graph's CCR).** `--paper`/`--leather` and
+the surfaces built on them (`--page-bg`, `--panel-bg`, `--popup-bg`, `--bar-bg`, `--float-bg`) hold `url()`s relative
+to `index.html`; used from `css/<feature>.css` they resolve against `css/` (404). Root-relative paths would break the
+GitHub Pages sub-path, so feature sheets use the flat tokens (`--popup-top`, `--card-bg`, …) and draw inside the page's
+own textured surfaces. `tests/extensions.test.js` #10 enforces it.

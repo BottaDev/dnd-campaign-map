@@ -199,6 +199,9 @@ test("10 · feature files never read the device clock, never write HTML from str
   FEATURES.forEach(f => {
     const src = readText(`css/${f}.css`).replace(/\/\*[\s\S]*?\*\//g, "");
     assert.doesNotMatch(src, /#[0-9a-f]{3,8}\b|rgba?\(|hsla?\(/i, `css/${f}.css: colours only through the theme's custom properties`);
+    // Texture tokens hold url()s relative to index.html; from css/*.css they would resolve against css/ (a 404). The
+    // page's own surfaces (cc-page, cc-doc, popups) already carry them; feature sheets use the flat tokens (--popup-top…).
+    assert.doesNotMatch(src, /var\(--(paper|leather|page-bg|panel-bg|popup-bg|bar-bg|float-bg)\b/, `css/${f}.css: no texture tokens in a feature stylesheet`);
     // @media / @supports blocks are allowed: their headers are dropped and the rules inside are checked like any other.
     const rules = src.replace(/@(media|supports)[^{]*\{/g, "");
     assert.doesNotMatch(rules, /@(?!media|supports)[a-z-]+/i, `css/${f}.css: only @media / @supports blocks`);
