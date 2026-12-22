@@ -52,9 +52,7 @@
   // Why a card appeared in a search: this feature's own fields get its labels, the shared ones the page's (ui.why).
   function why(ui, hit, words) {
     if (!hit || !words) return null;
-    if (!OWN_FIELDS.includes(hit.field)) return ui.why(hit, words, "summary");
-    const ex = ui.excerpt(hit.text, words), h = ui.h;
-    return h("span", null, h("span", { className: "cc-why-k" }, tb(ui, `field.${hit.field}`), h("span", { className: "cc-sr" }, ": ")), ui.marked(ex.text, ex.ranges));
+    return ui.why(hit, words, OWN_FIELDS.includes(hit.field) ? null : "summary", field => (OWN_FIELDS.includes(field) ? tb(ui, `field.${field}`) : null));
   }
 
   // ── The section: search, filters, order, cards ─────────────────────────────
@@ -72,11 +70,7 @@
       ui.say(n ? tb(ui, "found", { shown: n, count: all.length }) : tb(ui, "noneFiltered")); };
     const set = patch => ui.setLocal(patch, say);
 
-    const head = h("div", { className: "cc-sechead" },
-      h("p", { className: "cc-kicker" }, t("characters.partyName")),
-      h("h1", { className: "cc-sec-h" }, t("nav.battles")),
-      h("p", { className: "cc-sec-sub" }, all.length ? tb(ui, "sub", { count: all.length }) : t("nav.desc.battles")),
-      h("div", { className: "cc-orn", "aria-hidden": "true" }, h("i"), h("i"), h("i")));
+    const head = ui.sectionHead(t("nav.battles"), all.length ? tb(ui, "sub", { count: all.length }) : t("nav.desc.battles"));
     if (!all.length) return h("div", { className: "cc-page cc-bt-page" }, head, h("div", { className: "cc-empty" }, tb(ui, "empty")));
 
     const open = !!ui.local.filtersOpen, opts = B.filterOptions(m);

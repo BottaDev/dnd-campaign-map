@@ -28,21 +28,15 @@
   // Why an arc appeared in the section's search: a quiet label naming where the words were, and the words in their
   // sentence, marked. Found in its title or its summary, the card's own lines are marked instead.
   function why(ui, hit, words) {
-    if (!hit || hit.field === "title" || hit.field === "summary") return null;
-    const h = ui.h, ex = ui.excerpt(hit.text, words);
-    const label = hit.field === "session" ? ui.sessLabel(hit.ref) : ui.t(`arcs.field.${hit.field}`);
-    return h("span", null, h("span", { className: "cc-why-k" }, label, h("span", { className: "cc-sr" }, ": ")), ui.marked(ex.text, ex.ranges));
+    if (!hit || hit.field === "summary") return null;
+    return ui.why(hit, words, null, field => ui.t(`arcs.field.${field}`));
   }
 
   // ── The section: #/arcs ────────────────────────────────────────────────────
   function renderSection(ui) {
     const { h, t, model: m } = ui, loc = { ...FILTERS, ...ui.local };
     const all = A.listArcs(m, {});
-    const head = h("div", { className: "cc-sechead" },
-      h("p", { className: "cc-kicker" }, t("characters.partyName")),
-      h("h1", { className: "cc-sec-h" }, t("arcs.title")),
-      all.length ? h("p", { className: "cc-sec-sub" }, t("arcs.sub", { active: A.activeArcs(m).length, count: all.length })) : null,
-      h("div", { className: "cc-orn", "aria-hidden": "true" }, h("i"), h("i"), h("i")));
+    const head = ui.sectionHead(t("arcs.title"), all.length ? t("arcs.sub", { active: A.activeArcs(m).length, count: all.length }) : null);
     if (!all.length) return h("div", { className: "cc-page cc-arcs" }, head, h("div", { className: "cc-empty" }, t("arcs.empty")));
 
     // The section's own search (the shared field behaviour) and the filters apply together: status AND kind AND

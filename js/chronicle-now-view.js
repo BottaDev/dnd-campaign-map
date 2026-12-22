@@ -10,11 +10,7 @@
 
   function renderSection(ui) {
     const { h, t, model: m } = ui, now = N.nowOf(m);
-    const head = h("div", { className: "cc-sechead" },
-      h("p", { className: "cc-kicker" }, t("characters.partyName")),
-      h("h1", { className: "cc-sec-h" }, t("now.title")),
-      now && now.through != null ? h("p", { className: "cc-sec-sub" }, t("now.through", { n: now.through })) : null,
-      h("div", { className: "cc-orn", "aria-hidden": "true" }, h("i"), h("i"), h("i")));
+    const head = ui.sectionHead(t("now.title"), now && now.through != null ? t("now.through", { n: now.through }) : null);
     if (!now || now.through == null) return h("div", { className: "cc-page cc-now" }, head, h("div", { className: "cc-empty" }, t("now.empty")));
 
     const block = (key, title, ...body) => h("section", { key, className: `cc-now-b is-${key}`, "aria-labelledby": `cc-now-${key}` },

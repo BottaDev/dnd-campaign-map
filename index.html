@@ -3341,7 +3341,7 @@ class Component extends DCLogic {
       navigate:(hash,o)=>app.navigate(hash,o), say:msg=>app._say(msg), headRef:app.headRef,
       personChip:(p,sub)=>app.personChip(p,sub), placeChip:pl=>app.placeChip(pl), entityRow:(k,e,q)=>app.entityRow(k,e,q),
       evRow:ev=>app.evRow(ev), questRow:q=>app.questRow(q), eventCard:(ev,o)=>app.eventCard(ev,o),
-      hl:(text,q)=>app.hl(text,q), marked:(text,r)=>app.marked(text,r), excerpt:(text,q)=>M.excerpt(text,q), why:(hit,words,own)=>app._why(hit,words,own),
+      hl:(text,q)=>app.hl(text,q), marked:(text,r)=>app.marked(text,r), excerpt:(text,q)=>M.excerpt(text,q), why:(hit,words,own,labelOf)=>app._why(hit,words,own,labelOf),
       metaLine:parts=>app.metaLine(parts), dayText:ev=>app.dayText(ev), sessLabel:n=>app.sessLabel(n), title:ev=>app.title(ev),
       fmtPlayed:iso=>M.fmtDate(iso,app.t("date.monthsShort")), options:(l,a)=>app.options(l,a), cmp:(a,b)=>app.cmp(a,b),
       isOpen:(k,i)=>app.isOpen(k,i), curOf:(k,i)=>app.curOf(k,i), evFamily:ev=>app.evFamily(ev),
@@ -3350,6 +3350,9 @@ class Component extends DCLogic {
       // The page's own markup for what the helpers above describe (chips, rows, badges, event timelines).
       chip:vm=>app.chipEl(vm), relRow:vm=>app.relRowEl(vm), evRowEl:vm=>app.evRowEl(vm), badge:(tone,label)=>app.badgeEl(tone,label),
       beats:(refs,o)=>app.beatsEl(refs,o), action:(href,icon,label)=>h("a",{className:"cc-act",href},ICONS[icon]||null,label),
+      // A feature section's heading, as the page's own sections draw it: the party's name, the title, a line under it.
+      sectionHead:(title,sub)=>h("div",{className:"cc-sechead"},h("p",{className:"cc-kicker"},app.t("characters.partyName")),
+        h("h1",{className:"cc-sec-h"},title),sub?h("p",{className:"cc-sec-sub"},sub):null,h("div",{className:"cc-orn","aria-hidden":"true"},h("i"),h("i"),h("i"))),
       findVm:key=>app._findVm(key), setFind:(key,q,focus)=>app.setFind(key,q,focus), findMsg:(key,msg)=>{ app._findMsg[key]=msg; },
       openSearch:q=>app.openSearch(q),
       filteredEvents:()=>app._filteredEvents(), get activeFilterCount(){ return M.activeFilterCount(app.state.filters); },
@@ -3571,10 +3574,12 @@ class Component extends DCLogic {
   // The line saying why an entry appeared: the words in their sentence, marked, after a quiet label naming
   // where they were found. Found in its title (or by its number) the card keeps its usual line; found in
   // that usual line (`own`: a session's opening, a quest's summary) the line needs no label.
-  _why(hit,words,own){
+  // labelOf(field): a feature's own label for its own fields (null/undefined = the page's find.field.* label).
+  _why(hit,words,own,labelOf){
     if(!hit||hit.field==="title"||hit.field==="number") return null;
     const ex=M.excerpt(hit.text,words), bySession=hit.field==="session"||(hit.field==="plot"&&own==="summary");
-    const label=hit.field===own?"":bySession?this.sessLabel(hit.ref):this.t(`find.field.${hit.field}`);
+    const mine=labelOf?labelOf(hit.field):null;
+    const label=hit.field===own?"":bySession?this.sessLabel(hit.ref):mine!=null?mine:this.t(`find.field.${hit.field}`);
     return h("span",null,label?h("span",{className:"cc-why-k"},label,h("span",{className:"cc-sr"},": ")):null,this.marked(ex.text,ex.ranges));
   }
 

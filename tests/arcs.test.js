@@ -344,6 +344,11 @@ function stubUi(model, locale, extra) {
     headRef: () => {}, sealCls: () => "cc-seal", seal: () => ({}), mono: () => "", hl: s => s, marked: s => s, excerpt: s => ({ text: s, ranges: [] }),
     findVm: () => ({ query: "", inputRef() {}, onQuery() {}, onClear() {}, onKey() {} }), findMsg() {}, setLocal() {}, say() {}, openSearch() {},
     options: (list, any) => [el("option", { value: "" }, any), ...list.map(o => el("option", { value: o.value }, o.label))],
+    // The page's facade (index.html _makeUi): the section heading and the search's reason line.
+    sectionHead: (title, sub) => el("div", { className: "cc-sechead" }, el("h1", { className: "cc-sec-h" }, title), sub ? el("p", { className: "cc-sec-sub" }, sub) : null),
+    why: (hit, words, own, labelOf) => { if (!hit || hit.field === "title" || hit.field === own) return null;
+      const label = hit.field === "session" ? t("common.session", { n: hit.ref }) : (labelOf && labelOf(hit.field)) || hit.field;
+      return el("span", null, el("span", { className: "cc-why-k" }, label, ": "), hit.text); },
     ...(extra || {}),
   };
 }
