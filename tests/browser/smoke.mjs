@@ -821,7 +821,7 @@ await check("theme · always dark: no toggle, an old light preference is ignored
   await page.waitForSelector(".cc-sheet");
   const sheet = (await page.textContent(".cc-sheet")).toLowerCase();
   assert(!/modo|claro|oscuro|tema/.test(sheet), `sheet: ${sheet}`);
-  eq(await page.locator(".cc-sheet-item").count(), 6, "Characters, Places, Map + Saved, Guide, Icons & colours");
+  eq(await page.locator(".cc-sheet-item").count(), 7, "Characters, Places, Now, Map + Saved, Guide, Icons & colours (Arcs and Battle Log only with records)");
   await page.keyboard.press("Escape");
   // Secondary surfaces use the dark tokens: lore text, popup panels, map controls.
   await page.evaluate(() => { location.hash = "#/places/place/vasselheim"; });
@@ -1453,7 +1453,7 @@ await check("help · centre: three tours with “Hecho”, answers that fold, ev
   eq(await page.locator(".cc-faq-i").count(), 7, "sections + six answers");
   eq(await page.locator(".cc-faq-i[open]").count(), 0, "all folded");
   await page.locator(".cc-faq-i summary").first().tap();
-  eq(await page.locator(".cc-sec").count(), 6, "every section in one line");
+  eq(await page.locator(".cc-sec").count(), 7, "every section in one line (Now included; Arcs and Battle Log only with records)");
   await page.locator(".cc-faq-i summary", { hasText: "líneas punteadas" }).tap();
   assert(await page.isVisible(".cc-faq-a:has-text('viajes registrados')"), "a short answer");
   eq(await page.$eval(".cc-help", el => [el.scrollWidth <= el.clientWidth, document.documentElement.scrollWidth]), [true, 320], "no sideways scroll");

@@ -1,2 +1,28 @@
-/* Chronicle now — styles. Only the Grimorio tokens of index.html (.cc-app custom properties); selectors scoped under
-   .cc-app; no new colours (tests/design.test.js scans this file). Filled in by the feature's owner. */
+/* Chronicle now — the dashboard «Ahora». Only the Grimorio tokens of index.html (.cc-app custom properties), no texture
+   tokens (contract v1.4); selectors start with .cc-. Compact blocks, one column, readable on a phone during play. */
+.cc-now-b{margin:0 0 22px;padding:0 0 4px;}
+.cc-now-b>.cc-h2{margin:0 0 10px;}
+.cc-now-facts{margin-bottom:10px;}
+.cc-now-facts .cc-fact dt{width:96px;}
+.cc-now-sit{margin:0 0 6px;font-size:17px;line-height:1.5;color:var(--body2);}
+.cc-now-src{margin:4px 0 0;font-family:var(--font-ui);font-size:13px;line-height:1.4;color:var(--muted);}
+.cc-now-pcs{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:minmax(0,1fr);gap:10px;}
+.cc-now-pc{min-width:0;padding:10px 12px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--card-bg);}
+.cc-now-pc-h{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;}
+.cc-now-seen{display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px;min-width:0;max-width:100%;font-family:var(--font-ui);font-size:14px;color:var(--muted);}
+.cc-now-recent,.cc-now-threads{margin:8px 0 0;font-size:15.5px;line-height:1.45;color:var(--body2);}
+.cc-now-recent .cc-sep,.cc-now-threads .cc-sep{margin:0 6px;color:var(--muted);}
+.cc-now-recent .cc-why-k{margin-right:6px;}
+.cc-now-threads:empty{display:none;}
+.cc-now-list{display:grid;gap:6px;margin:0 0 8px;}
+.cc-now-h3{margin:4px 0 2px;font-family:var(--font-head);font-size:15px;letter-spacing:.04em;color:var(--muted);}
+.cc-now-fx{margin:0;padding:0 0 0 20px;display:grid;gap:6px;font-size:16px;line-height:1.45;color:var(--body2);}
+.cc-now-links{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 24px;}
+.cc-now-links .cc-act{min-height:44px;}
+@media (max-width:719px){
+  .cc-now-facts .cc-fact{flex-direction:column;gap:2px;}
+  .cc-now-facts .cc-fact dt{width:auto;}
+  .cc-now-pc{padding:9px 10px;}
+}
+.cc-now-pc-h .cc-chip,.cc-now-seen .cc-chip{min-width:0;max-width:100%;}
+.cc-now-recent,.cc-now-threads{overflow-wrap:anywhere;}

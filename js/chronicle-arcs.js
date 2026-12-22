@@ -294,6 +294,8 @@
 
   const extension = {
     id: "arcs", order: 20, files: ["arcs"], kinds: { arc: m => m.arcById },
+    // What other features read (ChronicleModel.peer("arcs")): the dashboard, the battles.
+    api: { listArcs, activeArcs, recentBeats, openItems, arcsOfEvents, roleOf },
     build(model, raw, ctx) {
       const out = normalize(raw.arcs, model, ctx);
       model.arcs = out.arcs; model.arcById = out.arcById;

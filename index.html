@@ -2611,10 +2611,11 @@ const SECTIONS = [
   { id:"characters", icon:"characters" },
   { id:"places",     icon:"places" },
   // The campaign features' own sections (ChronicleViews): a tab only while the section has records (section.has);
-  // the URL always works and shows the section's empty state. "now" stays hidden until it becomes the home (phase 7).
+  // the URL always works and shows the section's empty state. «Now» is a tab once a session is recorded; making it the
+  // home and the first tab waits on the DM's decision (docs/plans/MASTER_IMPLEMENTATION_PLAN.md D11).
   { id:"arcs",       icon:"arcs",    view:true },
   { id:"battles",    icon:"battles", view:true },
-  { id:"now",        icon:"now",     view:true, hidden:true },
+  { id:"now",        icon:"now",     view:true },
   { id:"map",        icon:"map" },
   { id:"saved",      icon:"star", hidden:true },     // favourites + history: the star in the top bar / More, never a tab
   { id:"taller",     icon:"quill", hidden:true },    // the Taller del Cronista (the DM's editor): reached by its link, never a tab
