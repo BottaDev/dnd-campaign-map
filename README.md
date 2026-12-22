@@ -38,11 +38,11 @@ Cada acontecimiento está vinculado con su sesión, sus personajes, sus misiones
 <tr>
 <td width="50%" valign="top">
 <strong>Crónica y Sesiones</strong><br>
-Una línea de tiempo de todos los acontecimientos, por día de campaña o por sesión, con filtros combinables. Cada sesión tiene su registro y un «Anteriormente en…» para ponerse al día.
+Una línea de tiempo de todos los acontecimientos, por día de campaña o por sesión, con filtros combinables. Cada sesión tiene su registro y un «Anteriormente en…» para ponerse al día. Un calendario de la campaña muestra los días de la historia y los compromisos con plazo.
 </td>
 <td width="50%" valign="top">
 <strong>Misiones y Personajes</strong><br>
-Las misiones por estado, con su historia sesión por sesión. El grupo, los personajes no jugadores, deidades y facciones, con sus relaciones y apariciones.
+Las misiones por estado, con su historia sesión por sesión. El grupo, los personajes no jugadores, deidades y facciones, con sus relaciones y apariciones. Un grafo de relaciones muestra quién está ligado a quién.
 </td>
 </tr>
 <tr>
@@ -53,6 +53,16 @@ El mapa de Exandria con zoom: marcadores por acontecimiento, grupos que se separ
 <td valign="top">
 <strong>Búsqueda y navegación</strong><br>
 Un buscador universal (<kbd>Ctrl</kbd>+<kbd>K</kbd>) en español e inglés, sin importar tildes; buscadores propios en cada sección, enlaces compartibles y favoritos.
+</td>
+</tr>
+<tr>
+<td valign="top">
+<strong>Arcos y Combates</strong><br>
+Los hilos de la historia, contados por los acontecimientos que los movieron, y cada enfrentamiento con sus bandos, su desarrollo y su resultado. Aparecen en cuanto haya alguno registrado.
+</td>
+<td valign="top">
+<strong>Ahora</strong><br>
+Dónde está la historia tras la última sesión: la fecha, dónde se vio por última vez a cada integrante del grupo, lo pendiente y lo que conviene recordar.
 </td>
 </tr>
 <tr>

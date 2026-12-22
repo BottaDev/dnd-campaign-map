@@ -1,5 +1,7 @@
 # Campaign calendar — technical notes
 
+> Folded into the shared documentation at integration ([features](features.md#the-campaign-calendar), [data model](data-model.md#commitmentsjson--promises-and-deadlines), [architecture](architecture.md#campaign-features-extensions), [development](development.md#tests)); kept for the engineer-level detail. Where they differ, the shared docs and the code win.
+
 Notes from the calendar engineer for the Technical Lead to fold into `architecture.md`, `data-model.md`,
 `features.md` and `development.md`. Feature id `calendar`, order 10, file `commitments`, kind `commitment`.
 
@@ -74,4 +76,5 @@ Notes from the calendar engineer for the Technical Lead to fold into `architectu
   month view becomes the default at ≥720 px, the provisional note goes, `labelFor` shows computed dates, and
   `igDateMismatch` reports any log that disagrees. No other code changes.
 - **D2 (which commitments are real)** — `data/commitments.json` stays `[]`; everything is tested on fixtures.
-- **D4 (Spanish wording of commitments)** — no `commitments` key in `es-AR.json` yet; English falls back.
+- **D4 (the optional `campaignDayEnd` / `datePrecision` event fields)** — read by `event.when` and validated, carried by no event yet.
+- **Spanish wording of commitments** — no `commitments` key in `es-AR.json` yet (it follows D2); English falls back.

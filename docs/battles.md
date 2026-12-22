@@ -1,5 +1,7 @@
 # Battle log «Combates» — technical notes
 
+> Folded into the shared documentation at integration ([features](features.md#battle-log), [data model](data-model.md#battlesjson--the-battle-log), [architecture](architecture.md#campaign-features-extensions), [development](development.md#tests)); kept for the engineer-level detail. Where they differ, the shared docs and the code win.
+
 For the Technical Lead to fold into `docs/data-model.md`, `docs/features.md`, `docs/architecture.md` and `CLAUDE.md` at
 integration. Plan: `docs/plans/BATTLE_LOG_PLAN.md`; contracts: `docs/plans/SHARED_ARCHITECTURE.md` §12.
 
@@ -68,9 +70,9 @@ enumerable properties, set only on entities that have battles (absent = none; re
 `event.battleIds` (every moment, context too), `person.battleIds`, `session.battleIds` (core sessions), `place.battleIds`
 (core places and every place they lie in).
 
-Soft dependencies: the calendar through `globalThis.ChronicleCalendar` (the page) or the module already in Node's
-`require.cache` (validator/tests) — never required from here; a calendar without `spanOf`, or one that throws, leaves
-`when` null. Arcs through `ev.arcIds` / `model.arcById` only.
+Soft dependencies: the calendar through `ChronicleModel.peer("calendar")` (contract v1.3; `ChronicleBattles.calendar()`),
+the same in the page and in Node — never required from here; no calendar, a calendar without `spanOf`, or one that
+throws leaves `when` null. Arcs through `ev.arcIds` / `model.arcById` only.
 
 API: `STATUS`, `RESULTS` (result → tone), `INVOLVEMENT`, `PERSONAL_OUTCOMES`, `MOMENT_ROLES`, `CORE_ROLES`, `FIELDS`;
 `has`, `all`, `find(model, q)` (`findIn`; a number = that session), `list(model, {query, session, person, place, result,

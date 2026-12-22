@@ -40,11 +40,11 @@ Every event is linked to its session, its characters, its quests and its place, 
 <tr>
 <td width="50%" valign="top">
 <strong>Chronicle and Sessions</strong><br>
-A timeline of every event, by campaign day or by session, with combinable filters. Each session has its log and a “Previously on…” to catch up.
+A timeline of every event, by campaign day or by session, with combinable filters. Each session has its log and a “Previously on…” to catch up. A campaign calendar shows the story's days and the commitments with a deadline.
 </td>
 <td width="50%" valign="top">
 <strong>Quests and Characters</strong><br>
-Quests by status, with their story session by session. The party, NPCs, deities and factions, with their relationships and appearances.
+Quests by status, with their story session by session. The party, NPCs, deities and factions, with their relationships and appearances. A relationship graph shows who is tied to whom.
 </td>
 </tr>
 <tr>
@@ -55,6 +55,16 @@ The map of Exandria with zoom: markers per event, groups that split as you zoom 
 <td valign="top">
 <strong>Search and navigation</strong><br>
 A universal search (<kbd>Ctrl</kbd>+<kbd>K</kbd>) in Spanish and English, accent-insensitive; each section's own search, shareable links and favourites.
+</td>
+</tr>
+<tr>
+<td valign="top">
+<strong>Arcs and Battle Log</strong><br>
+The story's threads, told through the events that moved them, and every fight with its sides, how it went and how it ended. They appear as soon as one is recorded.
+</td>
+<td valign="top">
+<strong>Now</strong><br>
+Where the story stands after the latest session: the date, where each party member was last seen, what is pending and what is worth remembering.
 </td>
 </tr>
 <tr>

@@ -4,7 +4,7 @@ All campaign content lives in JSON files under `data/`, fetched by the page at r
 
 ← [Back to the README](../README.md) · Related: [Map system](map-system.md) · [Architecture](architecture.md) · [Taller guide (ES)](editor-guide.md)
 
-**Contents:** [Files](#files) · [Identifiers and links](#identifiers-and-links) · [Dates](#dates-at-the-table-vs-in-the-world) · [`events.json`](#eventsjson) · [`sessions.json`](#sessionsjson) · [`quests.json`](#questsjson) · [`characters.json` and `npcs.json`](#charactersjson-and-npcsjson) · [`locations.json`](#locationsjson) · [`routes.json`](#routesjson) · [`lore.json`](#lorejson--canon-lore) · [Translations](#translations-datai18nes-arjson) · [Validation](#validation-and-integrity-rules) · [Legacy records](#legacy-records) · [Current data status](#current-data-status)
+**Contents:** [Files](#files) · [Identifiers and links](#identifiers-and-links) · [Dates](#dates-at-the-table-vs-in-the-world) · [`events.json`](#eventsjson) · [`sessions.json`](#sessionsjson) · [`quests.json`](#questsjson) · [`characters.json` and `npcs.json`](#charactersjson-and-npcsjson) · [`locations.json`](#locationsjson) · [`routes.json`](#routesjson) · [`lore.json`](#lorejson--canon-lore) · [`commitments.json`](#commitmentsjson--promises-and-deadlines) · [`arcs.json`](#arcsjson--narrative-arcs) · [`battles.json`](#battlesjson--the-battle-log) · [Translations](#translations-datai18nes-arjson) · [Validation](#validation-and-integrity-rules) · [Legacy records](#legacy-records) · [Current data status](#current-data-status)
 
 ## Files
 
@@ -18,10 +18,13 @@ data/
   npcs.json         NPCs, deities, creatures and factions             optional · array
   locations.json    places, as a hierarchy                            optional · array
   lore.json         canon lore: curated summaries + references        optional · object
+  commitments.json  promises and deadlines (the calendar feature)     optional · array
+  arcs.json         narrative arcs (the arcs feature)                 optional · array
+  battles.json      the battle log (the battles feature)              optional · array
   i18n/es-AR.json   Spanish translation of the content above         optional · object
 ```
 
-A missing required file is a validator error and the page cannot load; a missing optional file simply means "none" (the page treats a 404 as empty).
+A missing required file is a validator error and the page cannot load; a missing optional file simply means "none" (the page treats a 404 as empty). The three feature files are declared by their feature modules (`files` in `ChronicleModel.use`, [architecture](architecture.md#campaign-features-extensions)): the page fetches `ChronicleModel.extensionFiles()`, and `tools/validate-data.js` / `tools/apply-draft.js` read the same list. A missing or broken feature file means that feature has no records — the rest of the chronicle loads. Today all three are `[]`.
 
 **Rules for every file:** valid JSON only — double-quoted keys and strings, no trailing commas, no comments.
 
@@ -32,6 +35,8 @@ A missing required file is a validator error and the page cannot load; a missing
 | pretty | `events`, `sessions`, `characters`, `routes`, `i18n/es-AR` | `JSON.stringify(value, null, 2)` + final newline |
 | compact | `quests`, `npcs` | records expanded; lists of plain values and small flat objects on one line |
 | rows | `locations` | one record per line |
+
+The Taller does not edit the feature files (`commitments`, `arcs`, `battles`); they are written by hand (`battles.json`: pretty, `id` first).
 
 > [!IMPORTANT]
 > `npm test` checks that every data file is byte-for-byte what `ChronicleEditor.serialize` would write (`tests/editor.test.js`, *export · every data file is written back byte for byte*). When editing by hand, follow the layout of the file you are editing — the easiest way is to copy a neighbouring record. Line endings do not matter (the tests read files with CRLF turned into LF).
@@ -48,6 +53,8 @@ NPC   ──factionIds───▶ faction        NPC/PC ──relations──�
 ```
 
 So a person's appearances, a quest's events and places, a place's events and visitors, a session's quests and characters are all computed — never typed twice.
+
+The feature files link the same way, one direction only: a commitment, an arc or a battle lists its events, people and quests; the model adds the reverse indexes `commitmentIds` (on every event, person and quest), `arcIds` (events, people, quests, places) and `battleIds` (events, people, sessions, places) — these two only on the entities that have one —, `relationEdges` on every person and `relationEdgeIds` on every event (the graph), and `when` on every event (the calendar). Those six names are the only properties the features add to base entities.
 
 | Record | Id convention | Notes |
 |---|---|---|
@@ -71,6 +78,8 @@ So a person's appearances, a quest's events and places, a place's events and vis
 | `date` | event | **Legacy** sort date from the original app, kept for compatibility. It is *not* the real play date (use the session's `playedOn`). |
 
 Nothing requires an exact date: an event with no day inherits the day of its neighbours in the same session (shown as "About Day N"), and one with no dating at all is listed as *Undated*. Ordering never depends on the interface language.
+
+Narrative dates are computed in one place only, the calendar feature (`js/chronicle-calendar.js`), from `campaignDay`: every other feature asks it (`spanOf`, `labelFor`). Its definition is Exandria's canon calendar, **not confirmed** for this table (D1: the logs record *32–40 Horisal 867*, canon Horisal has 29 days), so for now no date is computed: `igDate`/`igLabel` are shown verbatim and a day's place comes from `campaignDay` alone. The calendar also reads a session's `ig.start`/`ig.end` (through the `igDate → campaignDay` pairs the events record) to know which days the session covers; the campaign's current date is the end of the latest session.
 
 ## `events.json`
 
@@ -107,6 +116,7 @@ A real record:
 | `relatedEventIds` | List a connection once (usually on the later event); it shows on both. |
 | `order` | See [Dates](#dates-at-the-table-vs-in-the-world). |
 | `description`, `consequences`, `unresolved` | Optional narrative depth (below). |
+| `campaignDayEnd`, `datePrecision` | Optional, read by the calendar only; proposed in D4 (pending) and carried by no event yet. `campaignDayEnd` — the last day of an event that spans several (a whole number ≥ `campaignDay`; error otherwise). `datePrecision` — `exact`, `approximate` or `unknown` (`unknown` together with a `campaignDay` is an error). Without them an event lasts its one `campaignDay`, `exact` when recorded, `approximate` when the day was inferred from its neighbours. |
 
 ### Narrative depth: `description`, `consequences`, `unresolved`
 
@@ -279,6 +289,25 @@ An NPC (`npcs.json`):
 - `factionIds` — factions (entries with `category: "faction"`) the person belongs to; the faction lists its members automatically.
 - `relations` — written once, on either person. `label` describes the *other* person as seen from this one (shown on this person's page); `reverseLabel` describes this person as seen from the other (shown on the other's page; defaults to `label`).
 
+### Relation types (optional, for the relationship graph)
+
+A relation may also carry, besides `id` / `label` / `reverseLabel`:
+
+```json
+{ "id": "some-deity", "label": "His patron goddess", "reverseLabel": "Her devotee", "type": "devotion", "role": "deity", "certainty": "confirmed", "eventIds": ["s99_01"] }
+```
+
+(Illustrative ids, stored on the devotee: `role` names what the target, `some-deity`, is. **No real record carries these fields yet** — the classification of the 43 recorded relations waits on the DM, D10.)
+
+| Field | Values |
+|---|---|
+| `type` | A `RELATION_TYPES` key: `family` (roles `parent`/`child`, direction optional), `romance`, `friend`, `ally`, `acquaintance`, `pact` (symmetric), `patronage` (`patron`/`warlock`), `devotion` (`deity`/`devotee`), `service` (`master`/`servant`), `mentorship` (`mentor`/`student`), `protection` (`protector`/`protected`), `binding` (`binder`/`bound`) — these five always directed —, `enemy` (`aggressor`/`target`, optional). Missing = `unknown`: drawn plain, without arrow, listed as unclassified. |
+| `role` | The role of the record's **target** (`id`) in a directed type; it decides the arrow whichever person stores the record (`roles[0]` = the arrow starts at the target, `roles[1]` = it ends there). |
+| `certainty` | `confirmed` (default) or `suspected` (dashed, “?”). |
+| `eventIds` | Events that show the tie; kept unique, in story order. |
+
+Faction membership is **not** a relation: it comes from `factionIds` (the graph draws it as a `membership` edge, faction → member; `type: "membership"` written by hand is an error). These fields are never translated (`label` / `reverseLabel` are, as before), and the Taller keeps them intact when it edits, translates, reorders or renames a person.
+
 ## `locations.json`
 
 One record per line:
@@ -367,6 +396,90 @@ Background from **published canon** — Critical Role's Exandria, and the wider 
 
 **Current coverage.** From the Critical Role Wiki (reviewed 2026-10-14): places Tal'Dorei, Emon, Greyskull Keep, Gilmore's shop (*Gilmore's Glorious Goods*), Kraghammer, the Ozmit Sea, Whitestone, Vasselheim, the Shadowfell, the Far Realm; deities Pelor, Sarenrae, the Raven Queen, Bahamut, Torog; factions La Toma (*Slayer's Take*) and the shadar-kai; people Gilmore, Pike Trickfoot, Allura Vysoren, Cassandra and Percival de Rolo, Vax'ildan, and (reviewed 2026-11-13) Zerxus Ilerez. From the Forgotten Realms Wiki (reviewed 2026-10-20): the creatures Ashardalon and Strahd von Zarovich. Not covered yet, although the Forgotten Realms Wiki has articles for them: Baba Yaga (*Baba Yaga*) and Ravenloft/Barovia (*Barovia*). Without an article in either wiki (left without lore on purpose): the Monster Jägers, Haftifaflmorhen, Cromulus, Ilión, Damali, and every DM-original NPC and place.
 
+## `commitments.json` — promises and deadlines
+
+Read by the calendar feature. An array; **empty today** — which commitments are real waits on the DM (D2).
+
+```json
+{
+  "id": "some-deadline", "title": "Back within a day", "summary": "…", "status": "pending",
+  "setBy": { "eventId": "s99_01" },
+  "deadline": { "after": { "amount": 24, "unit": "hour" }, "precision": "exact", "text": "before the next sunset" },
+  "resolution": { "eventId": "s99_04", "note": "…" },
+  "characterIds": ["ayante"], "npcIds": [], "questIds": ["some-quest"], "eventIds": []
+}
+```
+
+| Field | Notes |
+|---|---|
+| `id`, `title` | Required. |
+| `status` | `pending`, `fulfilled`, `overdue` or `cancelled` (the quests' tones: pending, completed, failed, other). The recorded status is never rewritten: a `pending` one whose deadline is before the campaign's current date is *shown* as overdue (and warned about). |
+| `setBy` | When the clock started: `{ eventId }` (that event's day) or `{ day }`. Needed by a deadline given as `after`. |
+| `deadline` | Required: `{ day }` **or** `{ after: { amount, unit } }` counted from `setBy` (`unit` `day` or `hour`; hours give an approximate window of days), with `precision` `exact` / `approximate` / `unknown` (`unknown` when the source gives no day) and the source's own wording in `text`. |
+| `resolution` | Optional `{ eventId?, day?, note? }`: how it was settled. |
+| `characterIds`, `npcIds`, `questIds`, `eventIds` | Links (unknown ids are errors). |
+
+Spanish: `commitments.<id>` → `title`, `summary`, `deadline.text`, `resolution.note`.
+
+## `arcs.json` — narrative arcs
+
+An array; **empty today** — the arcs and their texts wait on the DM (D5–D7). An arc is read through its events; it stores only what they cannot say.
+
+```json
+{
+  "id": "some-origin", "title": "…", "summary": "…", "status": "active", "scope": "individual",
+  "protagonistIds": ["sorfon"], "questIds": [],
+  "beats": [{ "eventId": "s99_01", "role": "revelation", "note": "…" }, { "eventId": "s99_04", "certainty": "suspected" }],
+  "situation": "…", "open": [{ "text": "…", "eventIds": ["s99_04"], "certainty": "suspected" }],
+  "resolution": "…", "parentId": "some-wider-arc", "relatedArcIds": []
+}
+```
+
+| Field | Notes |
+|---|---|
+| `id` | Required, lower-case kebab-case. |
+| `title`, `summary` | Required. |
+| `status` | `active`, `suspended`, `resolved` or `abandoned` (the quests' tones: in progress, pending, completed, other). Its own: a quest's status never changes it. |
+| `scope` | `individual` (one protagonist), `group` (two or more) or `world` (a mismatch is a warning). |
+| `beats` | Required, at least one: `{ eventId, role?, note?, certainty? }`, shown in story order whatever the stored order. `role`: `revelation`, `conflict`, `decision`, `turning`, `step` — without one it comes from the event's type (revelation, decision, combat → conflict, else step). `certainty`: `confirmed` (default) or `suspected`. |
+| `protagonistIds`, `questIds` | People and quests (everyone else in the beats' events is a participant). |
+| `situation`, `resolution` | Where it stands; how it ended. Without a situation the page shows the latest recorded moment and says so. |
+| `open` | What is still open: `{ text, eventIds?, certainty? }`. The events' own `unresolved[]` are added on the page. |
+| `parentId`, `relatedArcIds` | Hierarchy (loops are errors, cut at their first arc) and related arcs (shown on both). |
+
+Spanish: `arcs.<id>` → `title`, `summary`, `situation`, `resolution`, `beats[{note}]`, `open[{text}]` (positional, used only when as long as the English).
+
+## `battles.json` — the battle log
+
+An array (`id` first, pretty JSON); **empty today** — the battles and their outcomes wait on the DM (D8/D9). A battle stores only what its events cannot say:
+
+```json
+{
+  "id": "some-battle", "title": "…", "status": "finished", "summary": "…", "context": "…",
+  "sides": [
+    { "id": "party", "label": "…", "participants": [
+      { "id": "ereldra", "involvement": "confirmed", "outcome": "survived" },
+      { "id": "some-npc", "leftAt": "s99_02" } ] },
+    { "id": "watcher", "neutral": true, "participants": [{ "id": "some-deity", "involvement": "indirect" }] }
+  ],
+  "moments": [{ "eventId": "s99_01", "role": "start" }, { "eventId": "s99_02", "role": "turn", "note": "…", "certainty": "suspected" }],
+  "outcomes": [{ "side": "party", "result": "victory", "evidence": "s99_03", "note": "…" }],
+  "consequences": [{ "text": "…", "eventId": "s99_04" }],
+  "rewards": [{ "text": "…", "eventId": "s99_04", "personIds": ["ereldra"] }]
+}
+```
+
+| Field | Values |
+|---|---|
+| `id`, `title`, `status` | Required; `status`: `ongoing`, `finished` or `unknown`. |
+| `sides[]` | `{ id, label?, note?, neutral?, participants[] }` — per battle, never relation edges; a side without a label is named by its people; a `neutral` side is a third party. |
+| participant | `{ id, involvement?, outcome?, joinedAt?, leftAt?, evidence?, note? }`; `involvement` `confirmed` (default), `indirect`, `unknown`; `outcome` `survived`, `defeated`, `dead`, `captured`, `escaped`, `unknown` (default). Changing sides = the same person on two sides, `leftAt` on the first before `joinedAt` on the next (event ids among the moments). |
+| `moments[]` | `{ eventId, role?, note?, certainty? }`, shown in story order. `role`: `prelude`, `start`, `join`, `action`, `turn`, `revelation`, `outcome`, `aftermath`; `prelude` and `aftermath` are context — they do not date, place or session the battle. |
+| `outcomes[]` | `{ side, result, note?, evidence? }` — `side` required (every result has a perspective; the first is the main one); `result`: `victory`, `defeat`, `retreat`, `interrupted`, `inconclusive`, `ambiguous`. None while `ongoing`. |
+| `consequences[]`, `rewards[]` | `{ text, eventId? }`; a reward may name `personIds`. |
+
+A battle's sessions, places (and the places they lie in) and days come from its core moments; its dates from the calendar. Hit points, initiative and other mechanics are out of scope (`unknown-field` warning). Spanish: `battles.<id>` → `title`, `summary`, `context`, `sides[i].label/note`, `sides[i].participants[j].note`, `moments[i].note`, `outcomes[i].note`, `consequences[i].text`, `rewards[i].text` — positional, in the file's order, used only when as long as the English.
+
 ## Translations (`data/i18n/es-AR.json`)
 
 Spanish of Argentina (`es-AR`) is the interface's default language; English is the **source language of the data**. The English `data/*.json` files stay the source of truth; the Spanish overlay is keyed by stable ids:
@@ -379,9 +492,14 @@ Spanish of Argentina (`es-AR`) is the interface's default language; English is t
   "quests":   { "cassandra": { "title": "…", "summary": "…", "objectives": ["…"] } },
   "people":   { "sorfons-mother": { "aliases": ["La madre de Sorfon"], "race": "humana", "relations": [ { "label": "…", "reverseLabel": "…" } ] } },
   "places":   { "gilmores-shop": { "name": "La tienda de Gilmore" } },
-  "lore":     { "pelor": { "summary": "…", "facts": { "domains": "Vida, Luz, Naturaleza" } } }
+  "lore":     { "pelor": { "summary": "…", "facts": { "domains": "Vida, Luz, Naturaleza" } } },
+  "commitments": { "<id>": { "title": "…", "summary": "…", "deadline": { "text": "…" }, "resolution": { "note": "…" } } },
+  "arcs":        { "<id>": { "title": "…", "summary": "…", "situation": "…", "beats": [ { "note": "…" } ], "open": [ { "text": "…" } ] } },
+  "battles":     { "<id>": { "title": "…", "context": "…", "sides": [ { "label": "…" } ], "moments": [ { "note": "…" } ] } }
 }
 ```
+
+The `commitments`, `arcs` and `battles` keys translate the feature files (above); none is written yet — each waits for its file's content. Relation `type` / `role` / `certainty` / `eventIds` are never translated (a translated one is a `graph.translatedField` warning).
 
 - **Positional arrays.** Effects, plots, plot `npcs`, notes, objectives, consequences, unresolved, aliases and relations are matched by position: same length and order as the English source. A list of another length is ignored (English shown, validator warning).
 - **Never translated:** ids, coordinates, dates (`playedOn`, `igDate`), `questId`s and links. Session-log names keep linking by their English spelling even when a translated `name` is shown.
@@ -415,7 +533,18 @@ How interface strings (not content) are translated is described in [Architecture
 - lore: unknown source, duplicate link, unknown or empty fact, long summary, bad `lastReviewed`, lore on a party member;
 - a name declared by two entities; a data file not listed in `PRECACHE`.
 
-Its last lines are informational: counts, translation coverage, what is **still to be written** (unchronicled sessions, events without narrative depth, sessions without an editorial recap), session-log entries that did not match any entity, and top-level places of the Atlas without `parentId`.
+### The features' rules
+
+Each feature module adds its own rules to `validateData` and `checkTranslations` (also run by the Taller and `tools/apply-draft.js`); their issues carry a code `<feature>.<code>`. An extension that throws becomes an error `<feature>.build` / `.validate` / `.checkTranslations` — the chronicle still loads. The real data raises none of them.
+
+| Prefix | Errors | Warnings |
+|---|---|---|
+| `calendar.*` | `notArray`; `commitment.noId`, `.duplicateId`, `.noTitle`, `.badStatus`, `.unknownRef`, `.badDeadline`, `.deadlineBeforeStart`; `event.badDayEnd`, `event.badPrecision` | `commitment.overdueNotMarked`, `.overdueNotDue`, `.resolvedWithoutEvent`; `sessionIgUnparsed`, `sessionIgReversed` (the session's span then comes from its events); `eventOutsideSession`; `igDateMismatch` (only once the calendar definition is confirmed, D1); translations `i18n.unknown`, `i18n.noSource` |
+| `arcs.*` | `notArray`, `noId`, `dupId`, `badId`, `noTitle`, `noSummary`, `badStatus`, `badScope`, `noBeats`, `unknownEvent`, `dupEvent`, `badRole`, `badCertainty`, `unknownPerson`, `unknownQuest`, `unknownOpenEvent`, `parentSelf`, `unknownParent`, `parentLoop`, `unknownRelated` | `protagonistAbsent` (in no beat), `sameAsQuest` (one quest holding every event), `questDisjoint`, `scopeMismatch`, `oneSession`, `resolvedNoResolution`, `resolutionNotResolved`, `relatedIsParent`, `emptyOpen`; translations `i18n.unknownArc`, `i18n.beatsLength`, `i18n.openLength`, `i18n.noSource` |
+| `battles.*` | `file-shape`, `no-id`, `duplicate-id`, `no-title`, `no-status`, `unknown-status`, `unknown-result`, `unknown-involvement`, `unknown-personal-outcome`, `unknown-role`, `unknown-certainty`, `unknown-event`, `duplicate-moment`, `unknown-person`, `duplicate-participant`, `no-side-id`, `duplicate-side-id`, `outcome-no-perspective`, `unknown-side`, `duplicate-perspective`, `participant-two-sides` (no recorded change), `change-not-moment`, `change-order`, `ongoing-with-outcome` | `no-moments`, `side-empty`, `outcome-no-evidence`, `evidence-before-battle`, `participant-not-in-events` (a confirmed fighter in none of its events), `unknown-field`; translations `i18n-unknown`, `i18n-length` |
+| `graph.*` | `self`, `duplicate` (two typed records of one type between one pair agreeing in direction and certainty), `badRole`, `membershipInRelations`, `unknownEvent` | `unknownType`, `missingRole`, `roleOnSymmetric`, `contradiction` (same type, disagreeing direction or certainty), `badCertainty`, `dupEvent`, `translatedField` |
+
+The validator's last lines are informational: counts, translation coverage, what is **still to be written** (unchronicled sessions, events without narrative depth, sessions without an editorial recap), session-log entries that did not match any entity, and top-level places of the Atlas without `parentId`.
 
 `--data <folder>` checks a package exported from the Taller before copying it in: `<folder>/<name>.json` (and `<folder>/i18n/es-AR.json`) take precedence over the repository's files. See [Development › Validating data](development.md#validating-data).
 
@@ -431,6 +560,7 @@ Nothing in the chronicle is filled in automatically, and nothing is invented to 
 
 - 11 sessions (1, 2, 8, 10–17), 97 events (all with a map position), 21 quests, 4 party members, 51 NPCs/deities/creatures/factions, 33 places, lore for 26 entities; every event, session, quest and lore summary has its Spanish translation (people and places only need one when their name has translatable words).
 - **Sessions 3–7 and 9 have not been chronicled** (no log, no events): the Sessions list shows them as gaps. They should be written from the table's notes, not reconstructed.
-- **No event has `description`, `consequences` or `unresolved` yet** (0 of 80), and **no session has an editorial `recap`** (0 of 10), so *Previously on…* lists every recorded event of the latest session.
+- **No event has `description`, `consequences` or `unresolved` yet** (0 of 97), and **no session has an editorial `recap`** (0 of 11), so *Previously on…* lists every recorded event of the latest session.
 - **No place has its own map position yet**; they are added in the map editor when known, never inferred.
+- **The feature files are empty** (`commitments.json`, `arcs.json`, `battles.json` are `[]`, and `es-AR.json` has no `commitments` / `arcs` / `battles` key), **no relation carries a `type`** (43 relations, all unclassified, plus 4 faction memberships) and **no event has `campaignDayEnd` / `datePrecision`**: each waits on the DM's decisions (D2, D4–D10), and the calendar definition on D1.
 - **Eight places of the Atlas have no `parentId`** (Ilión, Damali, Kraghammer, the Ozmit Sea, Whitestone, Vasselheim, the high peak of the Calamity, the mountain above Vasselheim — the table only says it overlooks the city), so they sit at the top level of the Places index beside Tal'Dorei. Some have hints outside the campaign's links — Vasselheim's lore names the continent Issylra (not a recorded place), Whitestone's the Parchwood Timberlands, and the session 1 log calls Ilión "the far continent" while `locations.json` records it as a `region` — but nothing is nested or re-kinded from hints: add `parentId` / `kind` when the table confirms it.

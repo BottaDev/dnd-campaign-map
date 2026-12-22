@@ -1,5 +1,7 @@
 # Narrative arcs — technical notes
 
+> Folded into the shared documentation at integration ([features](features.md#narrative-arcs), [data model](data-model.md#arcsjson--narrative-arcs), [architecture](architecture.md#campaign-features-extensions), [development](development.md#tests)); kept for the engineer-level detail. Where they differ, the shared docs and the code win.
+
 Notes on the arcs feature for the technical lead. The plan is `docs/plans/NARRATIVE_ARCS_PLAN.md` and the contracts are in `docs/plans/SHARED_ARCHITECTURE.md` (§12 is binding). The user-facing documentation (`features.md`, `data-model.md`) waits for the merge and for content decisions D5–D7. Until then `data/arcs.json` stays `[]` and no `arcs` key is written to `data/i18n/es-AR.json`.
 
 ## Files
@@ -76,7 +78,7 @@ Translation checks (`checkTranslations`): `arcs.i18n.unknownArc`, `beatsLength`,
 | `dates(model, arc, calendar?)` | `{first, last, span}`. |
 | `findArcs(model, query)` | The section's search: `Model.findIn` over the `find` parts. A number means that session only. |
 
-`dates` gets its span only from `calendar.spanOf(model, eventIds)`. The calendar is injected, or else read from `root.ChronicleCalendar` when it has a `spanOf` function. Without it, `span` is `null` and the page shows the events' days (`days.one` / `days.range`). The view links days through `ChronicleCalendar.dateKey` and labels them through `labelFor` when they exist, and uses `ev.when.label` when an event has it. Nothing in these files computes a date or uses `Date`; a test checks this.
+`dates` gets its span only from `calendar.spanOf(model, eventIds)`. The calendar is injected, or else reached through `ChronicleModel.peer("calendar")` (contract v1.3; `ChronicleArcs.calendar()`). Without it, `span` is `null` and the page shows the events' days (`days.one` / `days.range`). The view links days through the calendar's `dateKey` and labels them through `labelFor` when they exist, and uses `ev.when.label` when an event has it. Nothing in these files computes a date or uses `Date`; a test checks this.
 
 ## The view
 
@@ -89,6 +91,6 @@ Translation checks (`checkTranslations`): `arcs.i18n.unknownArc`, `beatsLength`,
 
 ## Contract change requests
 
-1. **`tests/extensions.test.js` CSS scoping rejects `@media`.** The rule splits on `}` and then on `{`, so the selector of a rule nested in `@media` reads as the `@media` line, and the check fails. `css/arcs.css` uses a wrap layout instead, which works at 375 px. If features may use media queries, the check should skip the at-rule line. Suggested change: strip `@media…{` before splitting.
+1. *(Done in 9b40f93 / 7524fb4: the scoping check now accepts media queries.)* **`tests/extensions.test.js` CSS scoping rejects `@media`.** The rule splits on `}` and then on `{`, so the selector of a rule nested in `@media` reads as the `@media` line, and the check fails. `css/arcs.css` uses a wrap layout instead, which works at 375 px. If features may use media queries, the check should skip the at-rule line. Suggested change: strip `@media…{` before splitting.
 2. *(Done in b46a921.)* `ChronicleLibrary.KINDS` lacked the feature kinds.
 3. **The Taller does not load arcs.** A deleted event that a beat references is caught only by the validator (`arcs.unknownEvent`), not by the Taller's form checks. Editing arcs in the Taller is out of this feature's scope.

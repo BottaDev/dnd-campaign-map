@@ -1,5 +1,7 @@
 # Relationship graph — technical notes
 
+> Folded into the shared documentation at integration ([features](features.md#the-relationship-graph), [data model](data-model.md#relation-types-optional-for-the-relationship-graph), [architecture](architecture.md#campaign-features-extensions), [development](development.md#tests)); kept for the engineer-level detail and the D10 candidate table. Where they differ, the shared docs and the code win.
+
 The Characters section's second mode: who is tied to whom, drawn from what the chronicle records. Plan:
 `docs/plans/RELATIONSHIP_GRAPH_PLAN.md` (approved; contract `docs/plans/SHARED_ARCHITECTURE.md` §12). These notes say what
 was built, how, and what still waits on the DM.
@@ -140,7 +142,7 @@ Also pending in D10: the default centre (most connected = Sorfon), the arrow con
 
 ## Contract change requests
 
-1. **Token values with relative `url()`** (`--paper`, hence `--popup-bg`, `--page-bg`, `--panel-bg`, `--bar-bg`,
+1. *(Decided in `SHARED_ARCHITECTURE.md` v1.4: feature stylesheets use no texture tokens; `tests/extensions.test.js` #10 enforces it.)* **Token values with relative `url()`** (`--paper`, hence `--popup-bg`, `--page-bg`, `--panel-bg`, `--bar-bg`,
    `--float-bg`) resolve against the stylesheet that uses them: from `css/*.css` they request `css/assets/…` (404). The
    graph uses `--popup-top`; an absolute or root-relative path in the tokens (or a note in §12) would let feature CSS use
    the textured surfaces.

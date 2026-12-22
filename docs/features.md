@@ -4,22 +4,27 @@ Everything the public chronicle does, section by section: what each screen shows
 
 ← [Back to the README](../README.md)
 
-**Contents:** [Sections](#sections) · [Tools available everywhere](#tools-available-everywhere) · [The Chronicle's home](#the-chronicles-home) · [Reading an entry](#reading-an-entry) · [Section searches](#section-searches) · [Keyboard](#keyboard) · [The party-member filter](#the-party-member-filter) · [Guided tours and help](#guided-tours-and-help) · [Languages](#languages) · [Shareable links](#shareable-links) · [Offline and installing](#offline-and-installing)
+**Contents:** [Sections](#sections) · [Tools available everywhere](#tools-available-everywhere) · [The Chronicle's home](#the-chronicles-home) · [Reading an entry](#reading-an-entry) · [The campaign calendar](#the-campaign-calendar) · [Narrative arcs](#narrative-arcs) · [Battle Log](#battle-log) · [The relationship graph](#the-relationship-graph) · [Now](#now) · [What the features add to entry pages](#what-the-features-add-to-entry-pages) · [Section searches](#section-searches) · [Keyboard](#keyboard) · [The party-member filter](#the-party-member-filter) · [Guided tours and help](#guided-tours-and-help) · [Languages](#languages) · [Shareable links](#shareable-links) · [Offline and installing](#offline-and-installing)
 
 ## Sections
 
-The app has six sections. On desktop and tablet they are tabs in the top bar; on a phone, **Chronicle**, **Sessions** and **Quests** sit in the bottom bar and **Characters**, **Places** and **Map** are under **More**.
+The app has six base sections and three more that appear only when they have something to show: **Arcs** and **Battle Log** once their data files hold a record (today both are empty, so neither tab shows), **Now** once a session is recorded. On desktop and tablet they are tabs in the top bar; on a phone, **Chronicle**, **Sessions** and **Quests** sit in the bottom bar and the others (Characters, Places, Arcs, Battle Log, Now, Map) are under **More**. A feature section's address (`#/arcs`, `#/battles`, `#/now`) always works, and says so when there is nothing recorded yet.
 
 | Section | What it shows |
 |---|---|
-| **Chronicle** (home) | Every event as a narrative timeline grouped by campaign day (or by session), **latest first** by default (one tap switches to oldest first; inside a day the events keep their recorded order). Each card shows the event's type as an icon, colour and label. Free-text search (in both languages, ignoring accents and case) plus filters for party member, NPC/deity/faction, quest, session, event type, place, in-world period (campaign days) and real-world play date — all combinable. Typing a search also lists matching people, quests, places and sessions. |
+| **Chronicle** (home) | Every event as a narrative timeline grouped by campaign day (or by session), **latest first** by default (one tap switches to oldest first; inside a day the events keep their recorded order). Each card shows the event's type as an icon, colour and label. Free-text search (in both languages, ignoring accents and case) plus filters for party member, NPC/deity/faction, quest, session, event type, place, in-world period (campaign days) and real-world play date — all combinable. Typing a search also lists matching people, quests, places and sessions. A **Timeline · Calendar** switch shows the same events as the [campaign calendar](#the-campaign-calendar). |
 | **Sessions** | The sessions played, **oldest first** by default (or latest first), in numeric order with gaps for sessions that were never written up. A search above the order finds a session by its **number** (`12`, `s12`, `Sesión 12`, `Session 12` — that session only, never stray digits), its **title**, what its log and its events recorded (opening and closing lines, events, plots and their notes, effects, global notes, in-world dates) and who and where it involved (people, places — a place counts with the places it lies in —, quests). Each session page has the real date it was played, the in-world days it covered, where it started and ended, its events, the quests in play, the people and places involved, active effects, unresolved and closed threads and, when the log has them, its **global notes**: the party's achievements, allies and enemies at that session (names linked to their pages when recorded). |
 | **Quests** | Every quest by status. A search above the status filter finds quests by name, summary, objectives, giver, the session notes of their thread, the events that moved them and the people and places linked to them; it combines with the status (*In progress* + `Cassandra` = the quests in progress that mention Cassandra), neither clears the other, the count reads *4 of 17 quests*, matches hidden by the status are one tap away (*See 2 in other statuses*), and *no results* names both criteria. A quest page shows where it stands now and *the story so far*: session by session, the events that advanced it and the session-log snapshot of the thread. |
-| **Characters** | The party and every NPC, deity, creature and faction recorded in the session logs, with a search above them (name, alias, kind or role, either language): a count (*3 of 42 characters*), the names marked and, when the name does not hold the words, the row's quiet line saying why (*Alias · …*, or the kind or role it already shows, marked). A character's page lists their relationships (both directions), factions/members, appearances, quests, places, and everything the session logs noted about them. |
+| **Characters** | The party and every NPC, deity, creature and faction recorded in the session logs, with a search above them (name, alias, kind or role, either language): a count (*3 of 42 characters*), the names marked and, when the name does not hold the words, the row's quiet line saying why (*Alias · …*, or the kind or role it already shows, marked). A character's page lists their relationships (both directions), factions/members, appearances, quests, places, and everything the session logs noted about them. A **List · Graph** switch draws the same people as the [relationship graph](#the-relationship-graph). |
 | **Places** | An atlas index: the places as a tree of what lies inside what (continent › city › district › site), the *Atlas of Exandria* apart from the *other planes*. Each row has the kind's icon, the name, the kind, how many events were recorded there or inside, and the map one tap away. Branches fold and unfold with their caret — the main places and their first level start open, *Expand all* / *Collapse all* sit above the tree, and opening a place unfolds the branches above it — and a filter finds a place by name, alias or kind (either language, no accents needed) while keeping where it lies in view. A place's page starts with its location (each step a link one level up), a small map preview, then what happened there and what lies inside. |
+| **Arcs** (only with records) | The story's threads, each told through the events that moved it: by status, kind and character, with its own search. See [Narrative arcs](#narrative-arcs). |
+| **Battle Log** (*Combates*; only with records) | Every recorded fight: sides, how it went, outcome, consequences. See [Battle Log](#battle-log). |
+| **Now** (*Ahora*; once a session is recorded) | Where the story stands after the latest session: date, the party as last seen, what is pending, what to remember. See [Now](#now). It is a tab, not the home page: whether it becomes the home is still to be decided (D11). |
 | **Map** | The full interactive map — pan, zoom (wheel, buttons, pinch), event pins captioned by session, nearby pins gathered into numbered seals that split as you zoom in, each character's recorded journeys as dashed lines, party toggles. Tapping a pin shows the event (**Read entry** opens it, **Session log** opens that session); tapping a group lists its events. Details in [Map system](map-system.md). |
 
 Two more screens are never tabs: **Saved** (favourites and history, `#/saved`) and the **Taller del Cronista** (`#/taller`).
+
+The decisions still open with the DM (D1–D11) are listed in the [master plan › §7](plans/MASTER_IMPLEMENTATION_PLAN.md); until each is answered, the feature it concerns works on what is recorded and invents nothing.
 
 ## Tools available everywhere
 
@@ -27,7 +32,7 @@ They never add a tab or a permanent bar.
 
 | Tool | Where | What it does |
 |---|---|---|
-| **Search** (magnifier) | top bar on every screen (also on phones); `Ctrl+K` / `⌘K` | One search over **everything**: characters, NPCs, deities, factions, events, quests, places and sessions, grouped by kind with an icon, the name and one context line. Direct name matches come first (one relevance scale for every kind); a person also finds the events, quests and sessions linked to them. Works in Spanish and English whichever the interface is in, ignores case and accents (`revelacion` finds *Revelación*), understands `12` / `s12` / `sesión 12`. `↑ ↓ Enter Esc` on a keyboard; on a phone it opens as its own screen with the field at the top (results stay above the keyboard). Nothing typed yet → your recently viewed entries. Many events → *See all N in the Chronicle* applies the same text as a Chronicle filter. |
+| **Search** (magnifier) | top bar on every screen (also on phones); `Ctrl+K` / `⌘K` | One search over **everything**: characters, NPCs, deities, factions, events, quests, places and sessions — and commitments, arcs and battles once any is recorded (after the base kinds) —, grouped by kind with an icon, the name and one context line. Direct name matches come first (one relevance scale for every kind); a person also finds the events, quests and sessions linked to them. Works in Spanish and English whichever the interface is in, ignores case and accents (`revelacion` finds *Revelación*), understands `12` / `s12` / `sesión 12`. `↑ ↓ Enter Esc` on a keyboard; on a phone it opens as its own screen with the field at the top (results stay above the keyboard). Nothing typed yet → your recently viewed entries. Many events → *See all N in the Chronicle* applies the same text as a Chronicle filter. |
 | **Previously on Bund Der Vier…** | one line under the Chronicle and Sessions headings | A recap of the **latest session** (the highest session number with a log): where the party was left, the recorded events (or the editor's highlights), decisions, threads still open, quests in play, effects at the session's end, and links to the full log and to its events in the Chronicle. Built only from the data ([`recap`](data-model.md#recap--previously-on-optional)). |
 | **Saved** (star) | top bar on desktop; **More → Saved** on phones | Favourites (tap ☆ in any entry's top bar) and the last five entries you opened. Kept in this browser only (`localStorage`): no account, no sync. |
 | **Guided tours** | the first-visit welcome on the Chronicle; **Help**; the map's **How does it work?** | Interactive walk-throughs on the real page (see [below](#guided-tours-and-help)). |
@@ -44,15 +49,70 @@ They never add a tab or a permanent bar.
 
 ## Reading an entry
 
-- Opening anything (an event, session, quest, person or place) shows its full page: beside the list on wide screens (the "open book"), full screen with a **Back** button on phones.
+- Opening anything (an event, session, quest, person or place — or a commitment, arc or battle) shows its full page: beside the list on wide screens (the "open book"), full screen with a **Back** button on phones.
 - Everything links to everything else, and **Back** (the app button, the browser button or Android's back gesture) returns to where you were, with filters and scroll position kept.
 - An event with a location offers **View on map** and a small expandable map preview; the map is never opened automatically.
 - An important event can carry a longer account, *What changed* and *Still unresolved* ([narrative depth](data-model.md#narrative-depth-description-consequences-unresolved)).
 - Characters and places that also exist in published canon — Critical Role's Exandria, or another Dungeons & Dragons setting the campaign brings in, like Strahd's — end with a folded **Canon lore** section: a short, spoiler-free summary and a link to the source article on the Critical Role Wiki or the Forgotten Realms Wiki ([`lore.json`](data-model.md#lorejson--canon-lore)); our own story always comes first. It starts folded on every page.
 
+## The campaign calendar
+
+`#/chronicle/calendar` — the Chronicle's second view, behind its **Timeline · Calendar** switch. It shows the story's days (narrative time: the device's clock is never read); the Chronicle's toolbar, filters and active-filter chips stay above it and apply to it.
+
+- **Agenda** (the default): only the days with something recorded — events, a session set on that day, a deadline —, each run of unrecorded days before the current date folded into one quiet line (*Days 30–31: no record*). Choosing a day opens it in place: its events grouped by the session that told them (the latest one open), events still under way from an earlier day, the sessions set on it and the commitments due. A day the filters empty says so. **Current date** goes to the campaign's current date (the end of the latest session).
+- **Month**: the calendar definition's month as a grid (one tab stop; keys [below](#keyboard)), each day marked with its events and deadlines. **Provisional:** the definition is Exandria's canon calendar, where Horisal has 29 days, while the session logs say *32–40 Horisal 867*. Until the DM settles which calendar the table uses (D1), the month view is opt-in and carries a note, recorded dates are shown exactly as written, no date is computed, and a day's place always comes from the event's campaign day. Once confirmed it becomes the default on screens of 720 px and up.
+- The selected day is in the address (`#/chronicle/calendar/d0040`; a month: `/m0867-01`). Choosing a day replaces the address, so Back leaves the calendar instead of walking back through days; opening an event adds a history entry, so Back returns to that day. Beside an open entry (≥ 1024 px) the calendar stays on the left page.
+
+**Commitments** are promises, debts and deadlines set in the story (*within 24 hours*, *by day 42*). Each has its own page: the status (*Pending*, *Fulfilled*, *Overdue*, *Cancelled*) — a pending one whose deadline is before the campaign's current date shows as overdue with a note, the record unchanged —, the deadline with its precision and the source's own wording, the time left in story days, when it was set and how it was settled, its people, quests and events. They appear on their due day, on event, character and quest pages, in Now and in the search. **None is recorded yet**: which commitments are real waits on the DM (D2).
+
+## Narrative arcs
+
+`#/arcs` — a tab only once `data/arcs.json` holds an arc (today it is empty: the arcs wait on the DM, D5–D7). An arc is a thread of the story — an origin, a pact, a mystery — told through the events that moved it, its *moments*.
+
+- **The list**: its own search (name or content, with the reason line), status tabs with counts (*Active*, *Suspended*, *Resolved*, *Abandoned*), the kind (*Individual*, *Group*, *World*; only when more than one is present), a character, and the order (*Latest update* / *Chronological start*), all for this visit. Each card shows its status, sessions, number of moments and *Updated in session N*.
+- **An arc's page**: *Where it stands* (when no situation is recorded, *Latest recorded moment* says that is what is shown — nothing is invented), *Unresolved* (its own items, then what its events left open; suspected items marked, hypotheses badged), *Resolution*, *How it unfolded* (the moments grouped by session, each with its role: *Revelation*, *Conflict*, *Decision*, *Turning point*, *Step*), *Also involved* (the first eight, the rest folded), related quests, places, first and latest appearance, the span in the world (from the calendar, linked to its day), the arc it is part of, its secondary and related arcs. No progress figure, no percentage. A text not translated yet is shown in English and says so.
+- An arc's status is its own: closing a quest never closes the arc.
+
+## Battle Log
+
+`#/battles` (*Combates*) — a tab only once `data/battles.json` holds a battle (today it is empty: the battles wait on the DM, D8/D9). A battle gathers the events of one fight, across scenes and sessions, and records only what those events cannot say: the sides, each fighter's involvement and fate, the outcome from each side's perspective, consequences and rewards. Hit points, initiative and the like are out of scope.
+
+- **The list**: its own search (battle, fighter, place — with the reason line), **Filters** (session, character, outcome, place; a count on the button, *Clear filters*) and *Oldest first* / *Latest first*. Each card's badge names the outcome and whose it is (*Victory — for …*), or *Ongoing* / *Outcome not recorded*.
+- **A battle's page**: when (days linked to the calendar), sessions and places; the outcome; the summary and *Context*; *Sides* (each fighter with their involvement, their own fate and the event where they joined or left; third parties drawn dashed); *How it went* (the moments grouped by session, those before or after the fight folded); *Outcome*; *Consequences* (the recorded ones, then those its events record); *Rewards*; *Quests*; *Narrative arcs*. A battle without moments says it is incomplete.
+
+## The relationship graph
+
+`#/characters/graph[/<id>]` — the Characters section's second view, behind its **List · Graph** switch. It draws who is tied to whom from what is recorded: each person's relationships and faction memberships. The Characters search stays above it: matches light up, and those not drawn offer *Centre on …*.
+
+- **Centre**: the person in the address, else the last centre of this visit, else the most connected person (party first on a tie). Around them come their relations; expanding a person adds theirs, once; collapsing removes what hung from them. Every tie between people on screen is drawn.
+- **Lines**: coloured by kind of relation, an arrow on directed kinds (from the acting or senior party), dashed with “?” when only suspected; an unclassified relation is plain, without arrow. **Today every recorded relation is unclassified**: their kinds wait on the DM (D10), and so does the default centre.
+- **Panels** (beside the plate; a bottom sheet on phones): a person's card (*Open page*, *Centre here*, *Expand* / *Collapse*, their ties on screen), a relation's (direction in words, kind and role, each side's own label, the events that show it with their dates), **Filters** (kind of entity, kind of relation, certainty, only the party's relations, factions; how many people they hide) and a legend. Drag, wheel or pinch to move and zoom; *Fit to view*.
+- A list under the graph says the same in words. Going back to a centre finds its expansion, zoom and selection again; the language switch keeps them. Beside an open entry (≥ 1024 px) the graph stays on the left page.
+
+## Now
+
+`#/now` (*Ahora*) — where the story stands after the latest session; a tab once a session is recorded. It is **not** the home page: whether it becomes the home and first tab is still to be decided (D11). Everything is derived when the page is read, so a new session moves every block by itself; what is not recorded is said to be unknown, never inferred.
+
+1. **Where and when** — the narrative date (linked to its day in the calendar), the latest session, where the party is (one place when everyone seen in that session was last seen there, *Split up* otherwise, or *Not recorded*), the session log's closing line as written, and a link to its recap (never repeated here).
+2. **The party** — each member *last seen at* the place of the latest event they take part in (with its session when it was not the latest — never "is at"), their notable events of that session, their active quests and arcs.
+3. **Pending** — open commitments (overdue first, then the nearest deadline, with the days left in story time) and the active quests by latest update (five, then *See all N*). Priorities and next steps are not recorded, and the page says so.
+4. **Open stories** (arcs under way), **Battles with open consequences** (ongoing battles, documented captures and escapes — "documented in session N", never "still"), **To remember** (the latest log's active effects) and **Quick links**. A feature with no records adds no block.
+
+## What the features add to entry pages
+
+Each block appears only when it has something to show.
+
+| Page | Added |
+|---|---|
+| Event | *View on the calendar* (action, to its day); its **Commitments**; *In the narrative arcs* (with its role in each); *Part of a battle* (with its role). |
+| Session | *Time in the story* (*Days a–b · N days*, *View on the calendar*); *Arcs that moved on*; *Battles this session*. |
+| Character | Their **Commitments**; *Narrative arcs* (protagonist or taking part); *Battles* (side, own fate, outcome); *See in the relationship graph* (action, only with relationships) and *Relations in detail* (only for classified, suspected or evidenced relationships — none today). |
+| Quest | Its **Commitments**; *Part of the arcs*. |
+| Place | *Arcs that pass through here*; *Battles here* (sub-places included). |
+
 ## Section searches
 
-Each section's own search (Sessions, Quests, Characters, Places) behaves the same:
+Each section's own search (Sessions, Quests, Characters, Places, Arcs, Battle Log) behaves the same:
 
 - results as you type, in either language, without accents or capitals;
 - the words marked, and — when they were not in the title or name — a short line saying where they were found;
@@ -73,6 +133,12 @@ Each section's own search (Sessions, Quests, Characters, Places) behaves the sam
 | `Tab` | during a tour, in dialogs | Stays inside the tour or dialog. |
 | `Esc` | during a tour | Leave it (restores where it started). |
 | `Enter` / `Space` | Places carets | Fold or unfold a branch (never opens the place). |
+| `←` `→` `↑` `↓` | calendar month | Previous / next day, previous / next week. |
+| `Home` / `End`, `PgUp` / `PgDn`, `Shift+PgUp` / `Shift+PgDn` | calendar month | The month's first / last day; previous / next month; previous / next year. |
+| `Enter` / `Space` | calendar month | Select the day. |
+| `←` `→` `↑` `↓` | relationship graph | The nearest person in that direction. |
+| `Home` | relationship graph | Back to the centre. |
+| `Enter` / `Space`, `+` / `−`, `Esc` | relationship graph | Select a person; expand / collapse them; close the card. |
 
 Dialogs keep the keyboard focus inside and give it back when they close; Back (including Android's gesture) closes an open search or help — or ends a running tour where it started — instead of leaving the page. Keys of the map editor are in [Map system › The map editor](map-system.md#the-map-editor).
 
@@ -118,11 +184,16 @@ Every page has a shareable URL. The language is a personal preference, never par
 | `#/places/place/vasselheim` | A place. |
 | `#/map/at/s11_06` | The map, focused on an event's pin. |
 | `#/chronicle/recap/12` | *Previously on…*, session 12. |
+| `#/chronicle/calendar/d0040` | The calendar on campaign day 40 (`/m0867-01`: a month; `#/chronicle/calendar`: the agenda). |
+| `#/chronicle/commitment/<id>` | A commitment. |
+| `#/characters/graph/sorfon` | The relationship graph centred on a person (`#/characters/graph`: the default centre). |
+| `#/arcs/arc/<id>`, `#/battles/battle/<id>` | An arc, a battle (also inside any other section: `#/<section>/arc/<id>`). |
+| `#/now` | Now. |
 | `#/saved` | Your own favourites and history (they live in your browser, so this link shows each reader their own). |
 
 ## Offline and installing
 
-After one visit with a connection, the chronicle is readable **offline**: Chronicle, Sessions, Quests, Characters, Places, every entry page, both languages, search, favourites, the help and the guided tours. When it is showing a saved copy, a small note says *Offline — you are reading the last copy saved on this device*.
+After one visit with a connection, the chronicle is readable **offline**: Chronicle (and its calendar), Sessions, Quests, Characters (and the graph), Places, Arcs, Battle Log, Now, every entry page, both languages, search, favourites, the help and the guided tours. When it is showing a saved copy, a small note says *Offline — you are reading the last copy saved on this device*.
 
 Browsers that support it offer to **install** it (Chrome/Edge: the install icon in the address bar; Android: *Add to home screen*; iOS Safari: *Share → Add to Home Screen*), and it then opens in its own dark window.
 
