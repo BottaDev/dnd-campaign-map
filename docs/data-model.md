@@ -451,7 +451,7 @@ Spanish: `arcs.<id>` → `title`, `summary`, `situation`, `resolution`, `beats[{
 
 ## `battles.json` — the battle log
 
-An array (`id` first, pretty JSON); **empty today** — the battles and their outcomes wait on the DM (D8/D9). A battle stores only what its events cannot say:
+An array (`id` first, pretty JSON). It holds the two battles the DM approved (D8/D9, 2026-12-22): `hunt-for-elias` (one pursuit from `s13_11` to `s15_07`; the clearing begins at `s14_08`, role `turn`; Elías and Eskeliga one side, Hungar another) and `kraghammer-dragon` (only its aftermath `s8_01` is recorded, so it has no date or place). A battle stores only what its events cannot say:
 
 ```json
 {
@@ -562,5 +562,5 @@ Nothing in the chronicle is filled in automatically, and nothing is invented to 
 - **Sessions 3–7 and 9 have not been chronicled** (no log, no events): the Sessions list shows them as gaps. They should be written from the table's notes, not reconstructed.
 - **No event has `description`, `consequences` or `unresolved` yet** (0 of 97), and **no session has an editorial `recap`** (0 of 11), so *Previously on…* lists every recorded event of the latest session.
 - **No place has its own map position yet**; they are added in the map editor when known, never inferred.
-- **The feature files are empty** (`commitments.json`, `arcs.json`, `battles.json` are `[]`, and `es-AR.json` has no `commitments` / `arcs` / `battles` key), **no relation carries a `type`** (43 relations, all unclassified, plus 4 faction memberships) and **no event has `campaignDayEnd` / `datePrecision`**: each waits on the DM's decisions (D2, D4–D10), and the calendar definition on D1.
+- **Two feature files are empty** (`commitments.json`, `arcs.json` are `[]`, and `es-AR.json` has no `commitments` / `arcs` key; `battles.json` holds the two battles of D8/D9, translated under `battles`), **no relation carries a `type`** (43 relations, all unclassified, plus 4 faction memberships) and **no event has `campaignDayEnd` / `datePrecision`**: each waits on the DM's decisions (D2, D4–D10), and the calendar definition on D1.
 - **Eight places of the Atlas have no `parentId`** (Ilión, Damali, Kraghammer, the Ozmit Sea, Whitestone, Vasselheim, the high peak of the Calamity, the mountain above Vasselheim — the table only says it overlooks the city), so they sit at the top level of the Places index beside Tal'Dorei. Some have hints outside the campaign's links — Vasselheim's lore names the continent Issylra (not a recorded place), Whitestone's the Parchwood Timberlands, and the session 1 log calls Ilión "the far continent" while `locations.json` records it as a `region` — but nothing is nested or re-kinded from hints: add `parentId` / `kind` when the table confirms it.

@@ -161,7 +161,7 @@ test("4 · the base model is the same with or without the module — real data a
   const real = () => Model.build(loadRealData(), { locale: "es-AR", t: I18N.createTranslator("es-AR"), translations: { "es-AR": loadContent("es-AR") }, searchTs: ts() });
   const realWithout = without(real), realWith = real(), keys = Object.keys(realWithout);
   assert.deepStrictEqual(baseView(realWith, keys), baseView(realWithout, keys));
-  assert.deepEqual(realWith.battles, [], "data/battles.json is still empty (content waits for the DM)");
+  assert.deepEqual(realWith.battles.map(b => b.id), ["hunt-for-elias", "kraghammer-dragon"], "the shipped battles (D8/D9)");
   assert.equal(realWith.issues.length, realWithout.issues.length);
   const fx = () => build(BATTLES), fxWithout = without(fx), fxWith = fx(), k2 = Object.keys(fxWithout);
   assert.deepStrictEqual(baseView(fxWith, k2), baseView(fxWithout, k2), "only battleIds (EXTENSION_PROPS) added to entities");
@@ -394,10 +394,24 @@ test("16 · every label the vocabularies need exists in both languages; the view
   assert.equal(ES.battles.block.character, "Combates");
 });
 
-test("17 · the shipped data: data/battles.json is still [] and es-AR has no battles key (content waits for D8/D9); it validates", () => {
-  assert.deepEqual(readJson("data/battles.json"), []);
-  assert.equal("battles" in loadContent("es-AR"), false);
-  const raw = { ...loadRealData(), battles: readJson("data/battles.json") };
-  const { issues } = Model.validateData(raw, { translations: { "es-AR": loadContent("es-AR") } });
+test("17 · the shipped data (D8/D9): one hunt for Elías, the dragon at Kraghammer; both languages; no battles.* issue", () => {
+  const raw = loadRealData(), content = loadContent("es-AR");
+  assert.deepEqual(raw.battles.map(b => b.id), ["hunt-for-elias", "kraghammer-dragon"]);
+  assert.deepEqual(Object.keys(content.battles).sort(), ["hunt-for-elias", "kraghammer-dragon"]);
+  const { issues } = Model.validateData(raw, { translations: { "es-AR": content } });
   assert.deepEqual(issues.filter(i => /^battles\./.test(i.code || "")), []);
+  const m = Model.build(raw, { locale: "es-AR", t: I18N.createTranslator("es-AR"), translations: { "es-AR": content }, searchTs: ts() });
+  const hunt = m.battleById.get("hunt-for-elias");
+  assert.equal(hunt.title, "La persecución de Elías");
+  // One pursuit (D8): the sniper at the temple, the duel by the stream and the clearing; the clearing begins at s14_08.
+  assert.equal(hunt.coreEventIds[0], "s13_11");
+  assert.equal(B.roleIn(hunt, "s14_08"), "turn");
+  assert.equal(B.roleIn(hunt, "s15_07"), "outcome");
+  // Elías and Eskeliga one side, Hungar another.
+  assert.deepEqual(hunt.sides.map(sd => sd.participants.map(p => p.personId)), [["sorfon", "ayante", "mortis", "ereldra", "fungrim", "locus", "aldis"], ["elias", "eskliga"], ["hungar"]]);
+  assert.deepEqual(hunt.sessionNos, [13, 14, 15]);
+  // Kraghammer: only the aftermath was played on record — no date, no place, the dragon linked through s8_01.
+  const drake = m.battleById.get("kraghammer-dragon");
+  assert.deepEqual(drake.coreEventIds, []);
+  assert.ok(m.eventById.get("s8_01").npcIds.includes("haftifaflmorhen"));
 });

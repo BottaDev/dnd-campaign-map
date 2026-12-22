@@ -99,7 +99,7 @@ real modules, and with no feature loaded. Battle sides never become relation edg
 | D1 calendar definition (logs' 32–40 Horisal vs. canon 29 days) | month view as default; computed dates; `igDateMismatch` | agenda default, month view marked provisional |
 | D2 / D4 commitments content; event date precision fields | `data/commitments.json` | empty, no block shown |
 | D5–D7 arcs content (and drafting of texts) | `data/arcs.json` | empty, no Arcs tab |
-| D8 / D9 battles content (six candidates; session 17 adds none) | `data/battles.json` | empty, no Battle Log tab |
+| ~~D8 / D9 battles content~~ — **decided 2026-12-22**: `hunt-for-elias`, `kraghammer-dragon` | — | the Battle Log tab shows |
 | D10 relation types (43 records now; new candidates from session 17: Melissa → Ayante romance, the blink dog service, Torog → Ereldra pact) | typed edges, arrows | every edge drawn plain |
 | D11 «Ahora» as home page and first tab | the home switch, tour/onboarding update | a normal tab (More on phones) |
 | D3, D12, D13 | weekday headers; wording; hidden empty tabs | as proposed in the master plan |

@@ -2780,5 +2780,158 @@
         "role": "Primer Caballero de Avalir"
       }
     }
+  },
+  "battles": {
+    "hunt-for-elias": {
+      "title": "La persecución de Elías",
+      "summary": "Un solo día, una sola persecución: de los disparos de Elías en el Templo de Sarenrae, pasando por el duelo de Ayante junto al arroyo, hasta la batalla del claro en la montaña sobre Vasselheim, donde se sumaron Hungar (?) de La Toma y la bruja Eskeliga. Hungar quedó reducido a cenizas; Eskeliga y Elías fueron capturados.",
+      "context": "Ashardalon les dijo a sus otros brujos que Ereldra debía morir, y Fungrim (?) se negó. El diablillo de Elías mintió por su amo mientras le buscaba un tiro limpio contra ella.",
+      "sides": [
+        {
+          "label": "El grupo",
+          "participants": [
+            {},
+            {
+              "note": "Solo contra Elías junto al arroyo, logró zafarse sangrando."
+            },
+            {
+              "note": "Quedó con 3 puntos de golpe por el rayo de Eskeliga."
+            },
+            {
+              "note": "Hechizada por Eskeliga hasta que Sorfon le rompió la concentración; aun así golpeó a Hungar y se negó a entregar el hacha."
+            },
+            {
+              "note": "Golpeó a Sorfon de verdad para la farsa en la puerta del templo; en el claro empujó a Elías fuera de la luz y cayó él mismo en ella: si fue traición, el grupo no puede saberlo."
+            },
+            {},
+            {
+              "note": "Invocado por Sorfon; recibió un último disparo por él y se desvaneció, ardiendo."
+            }
+          ]
+        },
+        {
+          "label": "Elías y Eskeliga",
+          "participants": [
+            {
+              "note": "Inmovilizado por el Hold Person de Mortis, después atado y retenido para la justicia: hay una recompensa de 5.000 po por él en Emon."
+            },
+            {
+              "note": "Aturdida, no muerta, a pedido de Sorfon, y encadenada por Fungrim (?)."
+            }
+          ]
+        },
+        {
+          "note": "De La Toma; no consta por qué se sumó a la pelea.",
+          "participants": [
+            {
+              "note": "Reducido a cenizas por la luz del Barûk-Kazad."
+            }
+          ]
+        }
+      ],
+      "moments": [
+        {
+          "note": "Un diablillo nombra a Fungrim (?); el colgante de abrojo lo llama."
+        },
+        {
+          "note": "Disparos desde la montaña: el tirador es Elías."
+        },
+        {
+          "note": "Un plan tras las puertas atrancadas."
+        },
+        {
+          "note": "La pelea fingida en la puerta del templo."
+        },
+        {
+          "note": "Elías encuentra a Ayante junto al arroyo."
+        },
+        {
+          "note": "El duelo de Ayante con Elías."
+        },
+        {
+          "note": "El grupo sube tras ellos."
+        },
+        {
+          "note": "Locus sigue la sangre."
+        },
+        {
+          "note": "Empieza la batalla del claro."
+        },
+        {
+          "note": "Llega Locus."
+        },
+        {
+          "note": "Hungar (?) se suma a la pelea."
+        },
+        {
+          "note": "Llega Eskeliga y hechiza a Ereldra."
+        },
+        {},
+        {},
+        {
+          "note": "Se rompe el hechizo."
+        },
+        {},
+        {
+          "note": "Ereldra se queda con el revólver."
+        },
+        {
+          "note": "Ashardalon admite que mandó a los otros."
+        },
+        {
+          "note": "Elías queda retenido para la justicia."
+        }
+      ],
+      "outcomes": [
+        {
+          "note": "Hungar reducido a cenizas, Eskeliga encadenada, Elías atado."
+        }
+      ],
+      "consequences": [
+        {
+          "text": "Elías queda retenido, para entregarlo a la justicia."
+        },
+        {
+          "text": "Ashardalon admite que mandó a los brujos a apurar a Ereldra, y que no puede retirarlos sin quedar mal."
+        }
+      ],
+      "rewards": [
+        {
+          "text": "El revólver dorado, ganado a Ashardalon en una contienda de voluntades."
+        },
+        {
+          "text": "El sombrero bordó de Elías."
+        }
+      ]
+    },
+    "kraghammer-dragon": {
+      "title": "El dragón de Kraghammer",
+      "summary": "Se peleó en sesiones que esta crónica no registra. El antiguo dragón negro Haftifaflmorhen fue expulsado de Kraghammer y Cassandra de Rolo murió en el palacio en ruinas; la sesión 8 empieza momentos después.",
+      "sides": [
+        {
+          "participants": [
+            {
+              "note": "Expulsado."
+            }
+          ]
+        },
+        {
+          "label": "En Kraghammer",
+          "participants": [
+            {}
+          ]
+        }
+      ],
+      "moments": [
+        {
+          "note": "La vigilia por Cassandra."
+        }
+      ],
+      "outcomes": [
+        {
+          "note": "Expulsado."
+        }
+      ]
+    }
   }
 }

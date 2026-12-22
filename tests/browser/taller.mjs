@@ -302,7 +302,16 @@ await check("taller · the whole path: a test session, two events, a party membe
   await page.click(".cc-mx-sug button");
   const sug = await pending(page);
   const vp = await vpRect(page);
-  await page.mouse.click(vp.left + vp.width * 0.52, vp.top + vp.height * 0.48);
+  // A free spot of the map (a click on a marker chooses that marker instead of placing): near the middle, whole pixels.
+  const spot = await page.evaluate(([l, t, w, h]) => {
+    for (const [fx, fy] of [[0.52, 0.48], [0.6, 0.4], [0.42, 0.58], [0.66, 0.62], [0.36, 0.36], [0.7, 0.3]]) {
+      const x = Math.round(l + w * fx), y = Math.round(t + h * fy), e = document.elementFromPoint(x, y);
+      if (e && !e.closest("button, [data-ev], [data-nodrag]")) return { x, y };
+    }
+    return null;
+  }, [vp.left, vp.top, vp.width, vp.height]);
+  assert(spot, "a free spot on the map to click");
+  await page.mouse.click(spot.x, spot.y);
   const moved = await pending(page);
   assert(moved.x !== sug.x || moved.y !== sug.y, "adjusted after the suggestion");
   await page.click(".cc-mx-foot .cc-btn:not(.ghost)");

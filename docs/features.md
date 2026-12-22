@@ -8,7 +8,7 @@ Everything the public chronicle does, section by section: what each screen shows
 
 ## Sections
 
-The app has six base sections and three more that appear only when they have something to show: **Arcs** and **Battle Log** once their data files hold a record (today both are empty, so neither tab shows), **Now** once a session is recorded. On desktop and tablet they are tabs in the top bar; on a phone, **Chronicle**, **Sessions** and **Quests** sit in the bottom bar and the others (Characters, Places, Arcs, Battle Log, Now, Map) are under **More**. A feature section's address (`#/arcs`, `#/battles`, `#/now`) always works, and says so when there is nothing recorded yet.
+The app has six base sections and three more that appear only when they have something to show: **Arcs** and **Battle Log** once their data files hold a record (today only the Battle Log has some, so the Arcs tab does not show), **Now** once a session is recorded. On desktop and tablet they are tabs in the top bar; on a phone, **Chronicle**, **Sessions** and **Quests** sit in the bottom bar and the others (Characters, Places, Arcs, Battle Log, Now, Map) are under **More**. A feature section's address (`#/arcs`, `#/battles`, `#/now`) always works, and says so when there is nothing recorded yet.
 
 | Section | What it shows |
 |---|---|
@@ -75,7 +75,7 @@ They never add a tab or a permanent bar.
 
 ## Battle Log
 
-`#/battles` (*Combates*) — a tab only once `data/battles.json` holds a battle (today it is empty: the battles wait on the DM, D8/D9). A battle gathers the events of one fight, across scenes and sessions, and records only what those events cannot say: the sides, each fighter's involvement and fate, the outcome from each side's perspective, consequences and rewards. Hit points, initiative and the like are out of scope.
+`#/battles` (*Combates*) — a tab only once `data/battles.json` holds a battle. It holds two, as the DM decided (D8/D9): *The Hunt for Elías* (sessions 13–15: the sniper at the temple, the duel by the stream and the battle in the clearing, one pursuit) and *The Dragon at Kraghammer* (fought before the recorded sessions; only its aftermath, `s8_01`, is on record). A battle gathers the events of one fight, across scenes and sessions, and records only what those events cannot say: the sides, each fighter's involvement and fate, the outcome from each side's perspective, consequences and rewards. Hit points, initiative and the like are out of scope.
 
 - **The list**: its own search (battle, fighter, place — with the reason line), **Filters** (session, character, outcome, place; a count on the button, *Clear filters*) and *Oldest first* / *Latest first*. Each card's badge names the outcome and whose it is (*Victory — for …*), or *Ongoing* / *Outcome not recorded*.
 - **A battle's page**: when (days linked to the calendar), sessions and places; the outcome; the summary and *Context*; *Sides* (each fighter with their involvement, their own fate and the event where they joined or left; third parties drawn dashed); *How it went* (the moments grouped by session, those before or after the fight folded); *Outcome*; *Consequences* (the recorded ones, then those its events record); *Rewards*; *Quests*; *Narrative arcs*. A battle without moments says it is incomplete.

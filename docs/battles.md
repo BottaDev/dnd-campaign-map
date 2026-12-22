@@ -14,7 +14,7 @@ integration. Plan: `docs/plans/BATTLE_LOG_PLAN.md`; contracts: `docs/plans/SHARE
 | `locales/battles.{en,es-AR}.js` | the `battles` namespace (same keys in both) |
 | `css/battles.css` | `.cc-bt-*` styles, tokens only |
 | `tests/battles.test.js`, `tests/browser/battles.mjs` | unit tests on fixtures; browser suite (fixtures through `page.route`) |
-| `data/battles.json` | still `[]`: content waits for the DM (D8/D9) |
+| `data/battles.json` | two battles, as the DM decided (D8/D9): `hunt-for-elias`, `kraghammer-dragon` |
 
 ## Data — `data/battles.json` (optional; 404 = no battles)
 
@@ -112,7 +112,11 @@ Codes added beyond the plan: `unknown-certainty`, `duplicate-participant`, `no-s
 - Blocks: character «Combates» (side(s), own fate, verdict), event «Parte de un enfrentamiento» (role), session, place (incl.
   sub-places: "en <lugar>").
 
-## Candidate content after session 17 (for D8/D9 — not in `data/`)
+## The shipped content (D8/D9, decided 2026-12-22)
+
+The DM chose one battle for the whole hunt for Elías — the sniper at the temple, the duel by the stream and the clearing, which begins at `s14_08` —, Elías and Eskeliga one side, Hungar another; the dragon at Kraghammer kept; the imp at Ubu's feet and the siege of Dis left out. The outcome is "victory" for the party (Hungar ash, Eskeliga in chains, Elías tied up, `s15_07`/`s15_11`). For Kraghammer the dragon is now linked on `s8_01` (`npcIds`), the event whose text says it was driven off (session 8's log names Haftifaflmorhen); Fungrim's part, known only from Mortis's memory in `s13_03`, is left out.
+
+## Candidate content after session 17 (kept for reference)
 
 Session 17 records no combat event and no fight: `s17_01` (the grey hands take Mortis — seen, not fought, like `s16_13`
 already rejected), `s17_14` (a contested roll over page 666), `s17_06`/`s17_07` (play with the blink dog), `s17_17` (the

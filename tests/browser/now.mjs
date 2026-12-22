@@ -70,13 +70,13 @@ await check("now · desktop: the tab, the latest session's own words, the party 
   eq(nb(await page.textContent(".cc-now .cc-sec-h")), "Ahora", "title");
   assert(await page.isVisible(".cc-tab[href='#/now']"), "a tab");
   eq(nb(await page.textContent(".cc-now .cc-sec-sub")), `Al día hasta la sesión ${LAST}`, "up to date through the latest session");
-  eq(await blocks(page), ["where", "party", "pending", "remember"], "the blocks with something to show, in order (no arcs/battles recorded)");
+  eq(await blocks(page), ["where", "party", "pending", "battles", "remember"], "the blocks with something to show, in order (battles recorded, no arcs)");
   assert(nb(await page.textContent(".cc-now-sit")).startsWith(nb(closing["es-AR"]).slice(0, 40)), "the log's closing line, as written");
   eq(await page.$$eval(".cc-now-pc", els => els.length), 4, "four party members");
   eq(await page.$$eval(".cc-now-seen", els => els.filter(e => /Visto por última vez en/.test(e.textContent)).length), 4, "'last seen', never 'is at'");
   assert(/no están registrados/.test(await page.textContent(".is-pending .cc-now-src")), "no priority invented");
   const links = await page.$$eval(".cc-now-links a", as => as.map(a => a.getAttribute("href")));
-  eq(links, [`#/now/recap/${LAST}`, `#/now/session/${LAST}`, "#/quests", "#/characters", "#/chronicle/calendar"], "links only to what exists");
+  eq(links, [`#/now/recap/${LAST}`, `#/now/session/${LAST}`, "#/quests", "#/characters", "#/chronicle/calendar", "#/battles"], "links only to what exists (battles recorded, no arcs)");
   await page.screenshot({ path: path.join(OUT, "now-desktop.png"), fullPage: true });
   await ctx.close();
 });

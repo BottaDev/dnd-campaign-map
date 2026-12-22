@@ -39,6 +39,8 @@ function loadRealData() {
     characters: readJson("data/characters.json"), routes: readJson("data/routes.json"), events: readJson("data/events.json"),
     sessions: readJson("data/sessions.json"), quests: readJson("data/quests.json"), npcs: readJson("data/npcs.json"),
     locations: readJson("data/locations.json"), lore: readJson("data/lore.json"),
+    // The features' optional files, as the page fetches them (Model.extensionFiles(): commitments, arcs, battles).
+    ...Object.fromEntries(Model.extensionFiles().map(n => [n, readJson(`data/${n}.json`)])),
   };
 }
 const loadContent = code => readJson(`data/i18n/${code}.json`);
