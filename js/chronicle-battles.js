@@ -43,6 +43,7 @@
     reward: ["text", "eventId", "personIds"],
   };
   const FATES = ["captured", "escaped"];   // personal outcomes that leave a thread open (pendingFates)
+  const PROVEN = ["defeated", "dead", ...FATES];   // outcomes a record should prove with an event (surviving needs none)
   // The events that make up a battle's story, in its order: its own, else those around it.
   const storyOf = b => (b.coreEventIds.length ? b.coreEventIds : b.eventIds);
 
@@ -368,6 +369,7 @@
           if (momentIds.has(p.joinedAt) && momentIds.has(p.leftAt) && ev(p.leftAt).chronoIndex < ev(p.joinedAt).chronoIndex)
             err("change-order", `${pat}: leaves ("${p.leftAt}") before joining ("${p.joinedAt}")`);
           evidence(p.evidence, pat);
+          if (PROVEN.includes(p.outcome) && p.evidence == null) warn("fate-no-evidence", `${pat}: "${p.id}" is recorded as ${p.outcome}, but no event is given as evidence`);
           if (p.later != null) {
             const lat = `${pat} later`, l = isObj(p.later) ? p.later : {}, told = ev(p.evidence) || ev(p.leftAt) || ev(lastTold);
             extra("later", l, lat);
