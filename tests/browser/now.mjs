@@ -23,7 +23,12 @@ await new Promise(r => server.listen(0, "127.0.0.1", r));
 const BASE = `http://127.0.0.1:${server.address().port}/`;
 
 const json = f => JSON.parse(fs.readFileSync(path.join(ROOT, f), "utf8"));
-const sessions = json("data/sessions.json"), es = json("data/i18n/es-AR.json");
+const es = json("data/i18n/es-AR.json"), drop = (x, key) => { const { [key]: _, ...rest } = x; return rest; };
+// The real campaign without what only the DM can add (arcs, commitments, whose quest it is, where the log leaves each
+// one, what became of a fighter): what the dashboard says from the chronicle alone. `data: "real"` = as recorded.
+const sessions = Object.fromEntries(Object.entries(json("data/sessions.json")).map(([no, s]) => [no, drop(s, "partyAt")]));
+const PLAIN = { sessions, arcs: [], commitments: [], quests: json("data/quests.json").map(q => drop(q, "protagonistIds")),
+  battles: json("data/battles.json").map(b => ({ ...b, sides: b.sides.map(s => ({ ...s, participants: s.participants.map(p => drop(p, "later")) })) })) };
 const LAST = Math.max(...Object.keys(sessions).map(Number));
 const closing = { en: sessions[LAST].endedHere, "es-AR": (es.sessions && es.sessions[LAST] && es.sessions[LAST].endedHere) || sessions[LAST].endedHere };
 
@@ -41,7 +46,7 @@ const COMMITMENTS = [due("fx-exact", "Fixture: exact", { day: 42, precision: "ex
   due("fx-done", "Fixture: settled", { day: 41, precision: "exact" }, [], { status: "fulfilled", resolution: { eventId: "s17_13" } }),
   due("fx-old", "Fixture: settled long ago", { day: 30, precision: "exact" }, [], { status: "fulfilled", resolution: { eventId: "s15_10" } })];
 const LATER = "Fixture: still held in the tower, as the raven told them.";
-const BATTLES = [...json("data/battles.json"), { id: "fx-now-siege", title: "Fixture: a siege under way", status: "ongoing",
+const BATTLES = [...PLAIN.battles, { id: "fx-now-siege", title: "Fixture: a siege under way", status: "ongoing",
   sides: [{ id: "party", participants: [{ id: "mortis", outcome: "captured", later: { eventId: "s16_04", text: LATER } }] }, { id: "dragon", participants: [{ id: "ashardalon", outcome: "escaped" }] }],
   moments: [{ eventId: "s13_07", role: "start" }] }];
 const FULL = { arcs: ARCS, commitments: COMMITMENTS, battles: BATTLES };
@@ -63,7 +68,7 @@ const PHONE = { viewport: { width: 375, height: 812 }, hasTouch: true, isMobile:
 async function open(ctxOpts, hash, { data, lang } = {}) {
   const ctx = await browser.newContext({ ...ctxOpts, serviceWorkers: "block" });
   await ctx.addInitScript(l => { try { localStorage.setItem("chronicle-tour-version", "3"); localStorage.setItem("chronicle-tour-invite", "dismissed"); if (l) localStorage.setItem("chronicle-lang", l); } catch (e) {} }, lang || null);
-  for (const [name, body] of Object.entries(data || {})) await ctx.route(`**/data/${name}.json`, r => r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(body) }));
+  for (const [name, body] of Object.entries(data === "real" ? {} : { ...PLAIN, ...data })) await ctx.route(`**/data/${name}.json`, r => r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(body) }));
   const page = await ctx.newPage();
   page.on("pageerror", e => errors.push(`${hash}: ${e.message}`));
   page.on("console", m => { if (m.type() === "error" && !/Failed to load resource/.test(m.text())) errors.push(`${hash}: ${m.text()}`); });
@@ -110,6 +115,28 @@ await check("now · desktop: where things stand on the first screen, one card pe
   eq(await outside(page), [], "nothing sticks out");
   await page.screenshot({ path: path.join(OUT, "now-desktop.png"), fullPage: true });
   await ctx.close();
+});
+
+await check("now · as recorded: every block the campaign fills, on a computer and on a phone, in both languages", async () => {
+  for (const [view, lang, max] of [[DESKTOP, "es-AR", 1950], [PHONE, "es-AR", 2500], [PHONE, "en", 2500]]) {
+    const { ctx, page } = await open(view, "#/now", { data: "real", lang }), at = `${view.viewport.width} px, ${lang}`;
+    await page.waitForSelector(".cc-now .cc-now-pc");
+    eq(await blocks(page), ["where", "deadlines", "party", "quests", "arcs", "battles", "remember"], `${at}: the most urgent first`);
+    const group = await text(page, ".is-where .cc-fact:nth-child(2) dd");
+    assert(/^(Separados, en 3 lugares|Split up, in 3 places): Ereldra · Mortis · Ayante · Sorfon/.test(group) && !/últimas escenas|latest scenes/.test(group), `${at}: as the log leaves them, not as last seen: ${group}`);
+    const due = (await page.$$eval(".is-deadlines .cc-relrow", els => els.map(e => e.textContent))).map(nb);
+    assert(due.length === 4 && due.every(d => /Ereldra · .*≈ (Día|Day) 41/.test(d)), `${at}: Ashardalon's four demands, approximate: ${due.join(" | ")}`);
+    const list = await cards(page), words = await text(page, ".cc-now");
+    eq(list.map(c => /\b(Arco|Arc)\b/.test(c)), [false, true, true, true], `${at}: an arc on its protagonist's card`);
+    assert(!/undefined|null|\[object/.test(words), `${at}: nothing broken in the words`);
+    // The date, the party, the log's closing line and the first deadline without scrolling.
+    const seen = await page.evaluate(() => { const bar = document.querySelector(".cc-bottom"), r = bar && bar.getBoundingClientRect(), fold = r && r.height ? r.top : innerHeight; return [".cc-now-sit", ".is-deadlines .cc-relrow"].map(q => document.querySelector(q).getBoundingClientRect().bottom <= fold); });
+    eq(seen, [true, true], `${at}: where things stand and what is due, on the first screen`);
+    const h = await height(page); assert(h <= max, `${at}: at most ${max} px: ${h}`);
+    eq(await outside(page), [], `${at}: nothing sticks out`);
+    await page.screenshot({ path: path.join(OUT, `now-recorded-${view.viewport.width}-${lang}.png`), fullPage: true });
+    await ctx.close();
+  }
 });
 
 await check("now · links open their entry beside the dashboard, which still fits; Back returns; the keyboard does it too", async () => {

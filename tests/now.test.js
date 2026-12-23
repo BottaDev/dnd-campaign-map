@@ -76,7 +76,7 @@ test("3 · the real campaign: the latest session's own words, each member's own 
   n.party.forEach(p => {
     const pc = m.personById.get(p.id);
     assert.equal(p.eventId, pc.eventIds[pc.eventIds.length - 1], `${p.id}: their latest scene, whatever its kind`);
-    assert.equal(p.goalIds.length, 1, `${p.id}: one goal of their own (not the dozen quests they took part in)`);
+    assert.ok(p.goalIds.length >= 1 && p.goalIds.length <= 2, `${p.id}: a goal or two of their own (not the dozen quests they took part in)`);
     assert.ok(p.shared.every(x => x.withIds.length && x.questIds.length));
     [...p.goalIds, ...p.shared.flatMap(x => x.questIds)].forEach(id => assert.equal(m.questById.get(id).status, "active"));
   });
@@ -86,7 +86,10 @@ test("3 · the real campaign: the latest session's own words, each member's own 
   assert.equal(n.quests.length, active.length);
   n.quests.forEach(q => assert.equal(q.onCard, own.has(q.id), `${q.id}: on a card or below, never both`));
   n.quests.reduce((prev, q) => { assert.ok(prev >= q.lastSession, "latest update first"); return q.lastSession; }, Infinity);
-  assert.deepEqual(n.fates, [], "no recorded situation since the battles yet: their results are not the present");
+  assert.ok(n.fates.length && n.fates.every(f => f.later && f.later.text), "a battle's result only with what the log says of them since");
+  assert.deepEqual(n.party.map(p => [p.id, p.commitmentIds.length]), [["ayante", 0], ["ereldra", 4], ["mortis", 0], ["sorfon", 0]], "Ashardalon's demands are Ereldra's");
+  const plain = clone(raw); plain.battles.forEach(b => b.sides.forEach(x => x.participants.forEach(p => { delete p.later; })));
+  assert.deepEqual(N.nowOf(build(plain)).fates, [], "with no recorded situation since, their results are not the present");
   assert.deepEqual(n.objectives, [], "no quest records objectives: nothing is made up");
 });
 
@@ -155,7 +158,10 @@ const after = (events, log) => campaign([ev("s1", ["ayante", "ereldra", "mortis"
 { locations: LOCATIONS, sessions: { 1: { title: "One" }, 2: { title: "Two", ...(log ? { partyAt: log } : {}) } } });
 
 test("8 · the group after every recorded session: from shared scenes, never from equal places alone", () => {
-  const raw = loadRealData(), got = {};
+  const raw = clone(loadRealData()), got = {}, last = latestOf(raw), real = stateOf(build(raw));
+  assert.deepEqual([real.state, real.confirmed, shape(real)], ["several", true, ["temple-of-sarenrae: ereldra | mortis", "vasselheim-mountain: ayante", "tyrs-forge: sorfon"]], "as the DM recorded it: under one roof, not together");
+  // Without that record, what the scenes alone say.
+  Object.keys(raw.sessions).forEach(no => { delete raw.sessions[no].partyAt; });
   Object.keys(raw.sessions).map(Number).forEach(no => {
     const cut = { ...raw, sessions: Object.fromEntries(Object.entries(raw.sessions).filter(([n]) => +n <= no)), events: raw.events.filter(e => e.session <= no) };
     const g = stateOf(build(cut), no);
@@ -166,7 +172,7 @@ test("8 · the group after every recorded session: from shared scenes, never fro
   assert.deepEqual(together, [2, 8, 10, 12, 13, 14, 15]);
   assert.match(got[1], /^unknown/, "not everyone had appeared yet");
   assert.match(got[11], /^several/); assert.match(got[16], /^several/); assert.match(got[17], /^several/);
-  assert.deepEqual(got[17].split(" · ").slice(1), ["temple-of-sarenrae: ereldra+mortis", "vasselheim-mountain: ayante", "tyrs-forge: sorfon"], "Ereldra and Mortis share their latest scene: not 'each in a different place'");
+  assert.deepEqual(got[last].split(" · ").slice(1), ["temple-of-sarenrae: ereldra+mortis", "vasselheim-mountain: ayante", "tyrs-forge: sorfon"], "Ereldra and Mortis share their latest scene: not 'each in a different place'");
 });
 
 test("9 · together, one place, partly apart, several places, unknown", () => {
@@ -214,10 +220,12 @@ test("11 · partyAt: the log's own word wins over the scenes and confirms the pl
 
 // ── Whose quest ─────────────────────────────────────────────────────────────
 test("12 · the real quests: personal, shared and party goals; taking part is not having the quest", () => {
-  const m = build(loadRealData()), pcs = ["ayante", "ereldra", "mortis", "sorfon"];
-  const roles = Object.fromEntries(m.quests.filter(q => q.status === "active").map(q => [q.id, pcs.map(id => N.questRole(m, q, id) || "-").join(" ")]));
-  const group = "group group group group";
-  assert.deepEqual(roles, {
+  const pcs = ["ayante", "ereldra", "mortis", "sorfon"], group = "group group group group", raw = clone(loadRealData());
+  const rolesOf = m => Object.fromEntries(m.quests.filter(q => q.status === "active").map(q => [q.id, pcs.map(id => N.questRole(m, q, id) || "-").join(" ")]));
+  const real = rolesOf(build(raw));
+  assert.deepEqual([real["pelor-charge"], real["soul-forge"]], ["direct incidental incidental personal", "- personal direct -"], "the two quests whose owner the DM recorded");
+  raw.quests.forEach(q => { delete q.protagonistIds; });
+  assert.deepEqual(rolesOf(build(raw)), {
     ashardalon: "secondary personal secondary incidental", "raven-queen": "incidental secondary personal incidental",
     "temple-sarenrae": "secondary secondary incidental personal", aristeia: "personal - - secondary",
     "pelor-charge": "direct incidental incidental direct", "soul-forge": "- direct direct -", "voice-beneath-temple": "- direct direct -",
@@ -226,7 +234,11 @@ test("12 · the real quests: personal, shared and party goals; taking part is no
 });
 
 test("13 · protagonistIds says whose goal it is where the names cannot; nobody else changes", () => {
-  const raw = clone(loadRealData()); raw.quests.find(q => q.id === "soul-forge").protagonistIds = ["ereldra"];
+  const raw = clone(loadRealData()), soul = raw.quests.find(q => q.id === "soul-forge");
+  delete soul.protagonistIds;
+  const before = build(raw), was = before.questById.get("soul-forge");
+  assert.deepEqual([N.questRole(before, was, "ereldra"), N.questRole(before, was, "mortis")], ["direct", "direct"]);
+  soul.protagonistIds = ["ereldra"];
   const m = build(raw), q = m.questById.get("soul-forge");
   assert.deepEqual([N.questRole(m, q, "ereldra"), N.questRole(m, q, "mortis")], ["personal", "direct"]);
   assert.equal(m.issues.length, build(loadRealData()).issues.length);
@@ -256,7 +268,9 @@ const codes = change => issuesOf(change).map(i => i.code);
 
 test("15 · validation: every now.* code, and silence when the fields are right or absent", () => {
   const no = latestOf(loadRealData()), at = v => raw => { raw.sessions[no].partyAt = v; }, own = v => raw => { raw.quests.find(q => q.id === "soul-forge").protagonistIds = v; };
-  assert.deepEqual(codes(() => {}), []);
+  const bare = raw => { Object.values(raw.sessions).forEach(s => { delete s.partyAt; }); raw.quests.forEach(q => { delete q.protagonistIds; }); };
+  assert.deepEqual(codes(() => {}), [], "as recorded");
+  assert.deepEqual(codes(bare), [], "absent");
   assert.deepEqual(codes(at([{ characterIds: ["ereldra", "mortis"], locationId: "temple-of-sarenrae" }, { characterIds: ["ayante"], locationId: "vasselheim-mountain" }])), []);
   assert.deepEqual(codes(own(["ereldra"])), []);
   assert.deepEqual(codes(at({ characterIds: ["ereldra"] })), ["now.party-at-shape"], "not an array");
@@ -270,7 +284,7 @@ test("15 · validation: every now.* code, and silence when the fields are right 
   assert.deepEqual(codes(own(["sorfon"])), ["now.protagonist-not-named"]);
   assert.ok(issuesOf(own(["sorfon"])).every(i => i.level === "error"));
   // What validation reports is skipped by the page, never shown.
-  const raw = clone(loadRealData()); at([{ characterIds: ["pike", "ereldra"], locationId: "emon" }, { characterIds: ["mortis"], locationId: "nowhere" }])(raw); own(["sorfon"])(raw);
+  const raw = clone(loadRealData()); bare(raw); at([{ characterIds: ["pike", "ereldra"], locationId: "emon" }, { characterIds: ["mortis"], locationId: "nowhere" }])(raw); own(["sorfon"])(raw);
   const m = build(raw);
   assert.deepEqual(m.now.partyAt.get(no), [{ placeId: "emon", characterIds: ["ereldra"] }]);
   assert.equal(m.now.protagonists.size, 0);

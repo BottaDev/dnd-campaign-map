@@ -4,7 +4,7 @@
 
 The Characters section's second mode: who is tied to whom, drawn from what the chronicle records. Plans:
 `docs/plans/RELATIONSHIP_GRAPH_PLAN.md` and `docs/plans/RELATIONSHIP_GRAPH_REFINEMENT.md` (approved; contract
-`docs/plans/SHARED_ARCHITECTURE.md` §12). These notes say what was built, how, and what still waits on the DM.
+`docs/plans/SHARED_ARCHITECTURE.md` §12). These notes say what was built, how, and what the DM decided.
 
 ## Files
 
@@ -40,8 +40,8 @@ the same order (an empty `{}` = English); a list of another length is ignored wi
 left without a list are named by `graph.untranslated`. Faction membership is **not** a relation: it comes from
 `factionIds` (edge `<member>@<faction>`, faction → member).
 
-**None of the real records carries these fields yet** (D10, below). Everything works on untyped data: 43 relations, all
-`unknown`, plus 4 memberships.
+The real records carry them since the DM approved the classification (D10, below): 53 relations, none `unknown`, plus 4
+memberships. Everything still works on untyped data.
 
 ### `RELATION_TYPES`
 
@@ -126,7 +126,7 @@ once; every edge between visible people is drawn; ring 1 puts people tied to eac
 - `edgeGeometry(view, layout)` → `[{id, d, mx, my, curve}]` — several ties of one pair side by side; a tie between two others
   bends just enough to pass clear of everyone else, never through the centre; ends stop at the rim or, from below, under
   the name while the line has room for it.
-- `labelPlaces(layout, geometry, [[edgeId, [line, …]]])` → where the words on the lines go: along (or just beside) their
+- `labelPlaces(layout, geometry, [[edgeId, [line, …]]])` → where the words on the lines go: along (or beside, 12 or 24 units off) their
   line, clear of people, names and the words already placed.
 - `bounds(place)` (a person with their name), `extent(layout, geometry)` (all of it, lines included).
 
@@ -141,7 +141,7 @@ Performance (Node, test 14): 300 people / 600 relations, build + ego + filters +
   The page draws the List | Graph switch and keeps the Characters search above; the search lights matches in the graph
   and offers *Centrar en …* for those not shown (`ui.M.findPeople`, count through `ui.findMsg`).
 - Centre: the route's id, else the last centre of this visit (`ui.local.center`), else `defaultCenter` (the most
-  connected, party first on a tie — Sorfon on the real data; D10).
+  connected, party first on a tie — Sorfon on the real data).
 - Visit state in `ui.local`: `center`, `filters`, `byCenter[centre] = {expanded, view, selected, focus}`. Back to a centre
   finds its expansion, zoom/pan, selection and focus again; the language switch keeps them.
 - **The pose** `{k, cx, cy}` = screen pixels per world unit and the world point (from the centre) in the middle of the
@@ -172,15 +172,14 @@ Performance (Node, test 14): 300 people / 600 relations, build + ego + filters +
 - Text alternative: `#cc-graph-list` (`aria-describedby` of the SVG), `listOf` as a nested list plus *Entre ellos*.
 - At ≥ 1024 px with an entry open the graph stays on the left page (the plate is narrower, not docked).
 - Character page: *Ver en el grafo de relaciones* (`actions.character`, only with relations) and, for the relations with
-  events or changes, the folded block *Relaciones en detalle*: where each is recorded and what happened to it (nothing on
-  the real data today). The kind of each relation is on the page's own Relationships list, so it is not repeated.
+  events or changes, the folded block *Relaciones en detalle*: where each is recorded and what happened to it. The kind of each relation is on the page's own Relationships list, so it is not repeated.
 
-## D10 — still with the DM
+## D10 — answered on 2026-12-23
 
-Nothing has been written onto the data: which kind each of the 43 recorded relations is, and which documented ones are
-missing, is proposed row by row with its evidence in `docs/plans/RELATIONSHIP_GRAPH_REFINEMENT.md` §6 and waits on the
-DM (its decisions in §10), as does the default centre (today the most connected person: Sorfon). When it lands, the
-relation and its Spanish pair change together, and unit test 11 (43 relations, all unclassified) with them.
+The DM approved the kind of the 43 recorded relations and the ten documented ones that were missing, row by row with
+their evidence in `docs/plans/CONTENT_PROPOSAL.md`. Five stay `suspected`, as the chronicle words them. A relation and
+its Spanish pair change together, and unit test 11 (53 relations, all classified) with them. The default centre stays the
+most connected person (Sorfon).
 
 ## Contract change requests
 

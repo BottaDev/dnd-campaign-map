@@ -479,7 +479,7 @@
   // Where the words on the lines go: for each edge with some ([[edge id, [line, …]]]), the point of its line nearest the
   // middle — or, failing that, just beside it — that is clear of every person, name and label already placed (else the
   // least covered) → Map(id → {x, y}), the middle of the words.
-  const PLACES = [0, 12, -12].flatMap(off => [0.5, 0.55, 0.45, 0.6, 0.4, 0.65, 0.35, 0.7, 0.3, 0.75, 0.25].map(t => [t, off]));
+  const PLACES = [0, 12, -12, 24, -24].flatMap(off => [0.5, 0.55, 0.45, 0.6, 0.4, 0.65, 0.35, 0.7, 0.3, 0.75, 0.25].map(t => [t, off]));
   function labelPlaces(lay, geo, texts) {
     const taken = [...lay.nodes.values()].flatMap(bodyOf), byId = new Map(geo.map(g => [g.id, g])), out = new Map();
     texts.forEach(([id, lines]) => {

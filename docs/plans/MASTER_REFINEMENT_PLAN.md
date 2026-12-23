@@ -216,7 +216,7 @@ Suites run in parallel parts, never skipping a check. **Not covered by this setu
 
 ## 10. Decisions
 
-**Answered by the DM on 2026-12-23:** the plan is approved (U1–U4) · **U5** the real dates, so day 40 = 11 Misuthar 867 · **U8**, in part: the 24 hours probably cover the four demands (recorded as approximate) · **U13** the four recommended arcs. The others wait in [CONTENT_PROPOSAL.md](CONTENT_PROPOSAL.md).
+**Answered by the DM on 2026-12-23:** the plan is approved (U1–U4) · **U5** the real dates, so day 40 = 11 Misuthar 867 · **U8**, in part: the 24 hours probably cover the four demands (recorded as approximate) · **U13** the four recommended arcs. The same day the DM approved the whole [CONTENT_PROPOSAL.md](CONTENT_PROPOSAL.md) with its recommendations, which answers the others; **U7** (who of the party fought at Kraghammer) and **U15** (the debt to Allura) stay open, with nothing recorded about them.
 
 **Approving this plan accepts the recommendations U1–U4**, unless you say otherwise. U5–U16 are about the story: they are never assumed, and they block only the content they name.
 

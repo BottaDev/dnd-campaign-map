@@ -29,7 +29,7 @@ const onDay = d => events.filter(e => e.campaignDay === d);
 const CUR = 40;
 const sessionsOn40 = [...new Set(onDay(CUR).map(e => e.session))];
 const ev = id => { const e = events.find(x => x.id === id); if (!e) throw new Error(`fixture event ${id} is gone`); return e; };
-// Commitments fixture on real events (content decision D2 is still open: nothing of this is in data/).
+// Commitments fixture on real events: the states the real commitments do not have (nothing of this is in data/).
 const SET = ev("s15_10");
 ev("s8_01"); ev("s13_04");
 const COMMITMENTS = [

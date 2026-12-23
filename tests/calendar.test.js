@@ -41,7 +41,10 @@ test("1 · the base model is deep-equal with the calendar loaded (but for its de
   assert.deepEqual(added(baseline.people[0], now.people[0]), ["commitmentIds"]);
   assert.deepEqual(added(baseline.quests[0], now.quests[0]), ["commitmentIds"]);
   assert.ok(added(baseline.events[0], now.events[0]).every(k => EXTENSION_PROPS.includes(k)));
-  assert.deepEqual(now.commitments, [], "data/commitments.json is still empty (content decision D2)");
+  // The commitments the DM approved: Ashardalon's four demands are one deadline, "within 24 hours", never made exact.
+  const demands = now.commitments.filter(c => c.setBy && c.setBy.personId === "ashardalon");
+  assert.equal(demands.length, 4);
+  demands.forEach(c => assert.deepEqual([c.deadline.precision, c.deadline.after, Cal.commitmentState(now, c).display], ["approximate", { amount: 24, unit: "hour" }, "pending"], c.id));
 });
 
 test("1b · other features reach the calendar through Model.peer(\"calendar\"): the same pure functions", () => {
@@ -474,8 +477,8 @@ test("16 · a missing or broken commitments file: no commitments, the chronicle 
     assert.ok(m.events.every(e => Array.isArray(e.commitmentIds) && !e.commitmentIds.length));
     assert.equal(m.issues.filter(i => i.level === "error").length, 0, "the build itself raises nothing (the validator does)");
   });
-  assert.deepEqual(require("../data/commitments.json"), [], "the real file stays empty until D2");
-  const es = loadContent("es-AR");
-  assert.equal("commitments" in es, false, "no Spanish commitments until D2");
+  const real = require("../data/commitments.json"), es = loadContent("es-AR").commitments;
+  assert.deepEqual(Object.keys(es).sort(), real.map(c => c.id).sort(), "every real commitment has its Spanish text");
+  real.forEach(c => assert.ok(es[c.id].title && es[c.id].title !== c.title, c.id));
   assert.deepEqual(Cal.extension.files, ["commitments"]); assert.equal(Cal.extension.order, 10);
 });

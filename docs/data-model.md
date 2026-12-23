@@ -302,7 +302,7 @@ A relation may also carry, besides `id` / `label` / `reverseLabel`:
 { "id": "some-deity", "label": "His patron goddess", "reverseLabel": "Her devotee", "type": "devotion", "role": "deity", "certainty": "confirmed", "eventIds": ["s99_01"] }
 ```
 
-(Illustrative ids, stored on the devotee: `role` names what the target, `some-deity`, is. **No real record carries these fields yet** — the classification of the 43 recorded relations waits on the DM, D10.)
+(Illustrative ids, stored on the devotee: `role` names what the target, `some-deity`, is. Every recorded relation has a `type` since the DM approved them, D10: 53, five of them `suspected`.)
 
 | Field | Values |
 |---|---|
@@ -404,7 +404,7 @@ Background from **published canon** — Critical Role's Exandria, and the wider 
 
 ## `commitments.json` — promises and deadlines
 
-Read by the calendar feature. An array; **empty today** — which commitments are real waits on the DM (D2).
+Read by the calendar feature. An array. It holds the five the DM approved (D2): Ashardalon's four demands *within 24 hours* — one record each, `approximate`, because the log does not say what the hours cover — and the debt to bring Cassandra back, `fulfilled`.
 
 ```json
 {
@@ -430,7 +430,7 @@ One thing owed is one record. Spanish: `commitments.<id>` → `title`, `summary`
 
 ## `arcs.json` — narrative arcs
 
-An array; **empty today** — the arcs and their texts wait on the DM (D5–D7). An arc is read through its events; it stores only what they cannot say.
+An array. It holds the four the DM approved (D5–D7): `sorfon-origin`, `mortis-past`, `ereldra-ashardalon` and `torog`. An arc is read through its events; it stores only what they cannot say.
 
 ```json
 {
@@ -565,11 +565,12 @@ Older records keep working: events with only `date`/`igLabel`/`xp`/`yp`, session
 
 ## Current data status
 
-Nothing in the chronicle is filled in automatically, and nothing is invented to complete optional fields. As of 2026-12-21 (`node tools/validate-data.js` prints the current state):
+Nothing in the chronicle is filled in automatically, and nothing is invented to complete optional fields. As of 2026-12-23 (`node tools/validate-data.js` prints the current state):
 
 - 11 sessions (1, 2, 8, 10–17), 97 events (all with a map position), 21 quests, 4 party members, 51 NPCs/deities/creatures/factions, 33 places, lore for 26 entities; every event, session, quest and lore summary has its Spanish translation (people and places only need one when their name has translatable words).
 - **Sessions 3–7 and 9 have not been chronicled** (no log, no events): the Sessions list shows them as gaps. They should be written from the table's notes, not reconstructed.
 - **No event has `description`, `consequences` or `unresolved` yet** (0 of 97), and **no session has an editorial `recap`** (0 of 11), so *Previously on…* lists every recorded event of the latest session.
 - **No place has its own map position yet**; they are added in the map editor when known, never inferred.
-- **Two feature files are empty** (`commitments.json`, `arcs.json` are `[]`, and `es-AR.json` has no `commitments` / `arcs` key; `battles.json` holds the two battles of D8/D9, translated under `battles`), **no relation carries a `type`** (43 relations, all unclassified, plus 4 faction memberships) and **no event has `campaignDayEnd` / `datePrecision`**: each waits on the DM's decisions (D2, D4–D10).
+- 4 arcs, 5 commitments, 2 battles and 53 classified relations (plus 4 faction memberships), as the DM approved them, all translated; session 17 says where each member is (`partyAt`) and two quests say whose they are (`protagonistIds`). **No event has `campaignDayEnd` / `datePrecision`** (D4).
+- **Two questions of the [content proposal](plans/CONTENT_PROPOSAL.md) stay with the DM**: who of the party fought the dragon at Kraghammer (nobody is listed), and whether the debt to Allura is still open (its quest is unchanged).
 - **Eight places of the Atlas have no `parentId`** (Ilión, Damali, Kraghammer, the Ozmit Sea, Whitestone, Vasselheim, the high peak of the Calamity, the mountain above Vasselheim — the table only says it overlooks the city), so they sit at the top level of the Places index beside Tal'Dorei. Some have hints outside the campaign's links — Vasselheim's lore names the continent Issylra (not a recorded place), Whitestone's the Parchwood Timberlands, and the session 1 log calls Ilión "the far continent" while `locations.json` records it as a `region` — but nothing is nested or re-kinded from hints: add `parentId` / `kind` when the table confirms it.

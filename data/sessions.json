@@ -1555,6 +1555,32 @@
     "playedOn": "2026-12-10",
     "startedHere": "The Temple of Sarenrae, by night — Ereldra, lost in the corridor with no end, watches Mortis open the hatch and die in the grey hands; in the woods on the mountain, Ayante rides Melissa's floating carpet with her, the drunk Sorfon asleep behind them.",
     "endedHere": "Night. In the Temple of Sarenrae, Ereldra is free after a pact with the lord of secrets, page 666 in her hands; Pike has walked away, and Ereldra has told Mortis she needs to be alone. In the woods, Ayante has kissed Melissa under the stars. In Tyr's forge in High Pass, Sorfon has opened a broom closet onto a sunlit glade and woken a satyr — and Aldis has stepped out of his plate.",
+    "partyAt": [
+      {
+        "characterIds": [
+          "ayante"
+        ],
+        "locationId": "vasselheim-mountain"
+      },
+      {
+        "characterIds": [
+          "ereldra"
+        ],
+        "locationId": "temple-of-sarenrae"
+      },
+      {
+        "characterIds": [
+          "mortis"
+        ],
+        "locationId": "temple-of-sarenrae"
+      },
+      {
+        "characterIds": [
+          "sorfon"
+        ],
+        "locationId": "tyrs-forge"
+      }
+    ],
     "ig": {
       "start": "40 Horisal 867 — night: the hatch in the Temple of Sarenrae",
       "end": "40 Horisal 867 — night: the Temple of Sarenrae, the woods on the mountain, and Tyr's forge",

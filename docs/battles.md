@@ -147,7 +147,8 @@ Codes added beyond the plan: `unknown-certainty`, `duplicate-participant`, `no-s
     outcome are marked through `data-role`. No internal index: `#anchors` belong to the router, and the folds do that job;
   - *Consecuencias* (stored, then "Según los acontecimientos"), *Recompensas*, *Contexto*, *Misiones*, *Arcos narrativos*
     (`ui.entityRow("arc", …)` when arcs are loaded).
-  - Length: the hunt for Elías, the longest, stays within 3,500 px at 375 px (checked by the browser suite).
+  - Length: the hunt for Elías, the longest, stays within 3,700 px at 375 px (checked by the browser suite; 3,500 before its
+    arc and what became of its fighters were recorded).
 - Blocks: character «Combates» (side(s), "En el combate: …", then "Después: …" or "Última mención: …"), event «Parte de un
   enfrentamiento» (role), session, place (incl. sub-places: "en <lugar>"), quest «Enfrentamientos de esta misión», arc
   «Enfrentamientos de este arco». A row's facts wrap and its verdict moves below them when both do not fit.

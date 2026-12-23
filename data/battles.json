@@ -32,11 +32,11 @@
           {
             "id": "fungrim",
             "outcome": "survived",
-            "note": "Beat Sorfon for show at the temple door; in the clearing he shoved Elías out of the light and fell into it himself — whether that was betrayal, the party cannot tell."
+            "note": "Beat Sorfon for real, to sell the staged fight at the temple door; in the clearing he shoved Elías out of the light and fell into it himself — whether that was betrayal, the party cannot tell."
           },
           {
             "id": "locus",
-            "joinedAt": "s15_01",
+            "joinedAt": "s14_07",
             "outcome": "survived"
           },
           {
@@ -44,7 +44,11 @@
             "joinedAt": "s14_08",
             "leftAt": "s14_08",
             "outcome": "unknown",
-            "note": "Called up by Sorfon; took a last shot for him and faded, burning."
+            "note": "Called up by Sorfon; took a last shot for him and faded, burning.",
+            "later": {
+              "eventId": "s17_17",
+              "text": "Steps out of Sorfon's plate in Tyr's forge."
+            }
           }
         ]
       },
@@ -56,14 +60,22 @@
             "id": "elias",
             "outcome": "captured",
             "evidence": "s15_11",
-            "note": "Pinned by Mortis's Hold Person, then tied up and kept for the law: there is a 5,000 gp bounty on him in Emon."
+            "note": "Pinned by Mortis's Hold Person, then tied up; there is a 5,000 gp bounty on him in Emon.",
+            "later": {
+              "eventId": "s16_04",
+              "text": "Laid, with Eskeliga, in the middle of the hall at the Temple of Sarenrae."
+            }
           },
           {
             "id": "eskliga",
             "joinedAt": "s15_03",
             "outcome": "captured",
             "evidence": "s15_07",
-            "note": "Rung senseless, not dead, at Sorfon's call, and chained by Fungrim (?)."
+            "note": "Rung senseless, not dead, at Sorfon's call, and chained by Fungrim (?).",
+            "later": {
+              "eventId": "s16_04",
+              "text": "Laid, with Elías, in the middle of the hall at the Temple of Sarenrae."
+            }
           }
         ]
       },
@@ -144,11 +156,13 @@
       },
       {
         "eventId": "s15_04",
-        "role": "action"
+        "role": "action",
+        "note": "Ereldra, charmed, strikes Hungar (?) in a column of light."
       },
       {
         "eventId": "s15_05",
-        "role": "action"
+        "role": "action",
+        "note": "Ayante bounces the light at Elías; Mortis pins him."
       },
       {
         "eventId": "s15_06",
@@ -157,7 +171,8 @@
       },
       {
         "eventId": "s15_07",
-        "role": "outcome"
+        "role": "outcome",
+        "note": "Hungar (?) burns to ash; Eskeliga falls senseless."
       },
       {
         "eventId": "s15_08",
@@ -172,7 +187,7 @@
       {
         "eventId": "s15_11",
         "role": "aftermath",
-        "note": "Elías is kept for the law."
+        "note": "Elías lies tied up; Sorfon wants him to go before the law."
       }
     ],
     "outcomes": [
@@ -180,17 +195,21 @@
         "side": "party",
         "result": "victory",
         "evidence": "s15_07",
-        "note": "Hungar reduced to ash, Eskeliga in chains, Elías tied up."
+        "note": "Hungar reduced to ash, Eskeliga senseless, Elías held."
       }
     ],
     "consequences": [
       {
-        "text": "Elías is held, to be handed over to the law.",
+        "text": "Elías is a prisoner; Sorfon wants him taken before the law, but his fate is not settled.",
         "eventId": "s15_11"
       },
       {
         "text": "Ashardalon admits the warlocks were sent to hurry Ereldra, and that he cannot call them off without losing face.",
         "eventId": "s15_09"
+      },
+      {
+        "text": "The Barûk-Kazad is now physically in Ereldra's hand.",
+        "eventId": "s15_08"
       }
     ],
     "rewards": [
@@ -222,7 +241,12 @@
           {
             "id": "haftifaflmorhen",
             "outcome": "escaped",
-            "note": "Driven off."
+            "note": "Driven off.",
+            "later": {
+              "eventId": "s17_13",
+              "text": "Torog says he will answer Ereldra's call only when she needs the distraction."
+            },
+            "evidence": "s8_01"
           }
         ]
       },
@@ -232,7 +256,16 @@
         "participants": [
           {
             "id": "cassandra",
-            "outcome": "dead"
+            "outcome": "dead",
+            "later": {
+              "eventId": "s13_04",
+              "text": "Pike brings her back: she draws breath again."
+            },
+            "evidence": "s8_01"
+          },
+          {
+            "id": "fungrim",
+            "evidence": "s13_03"
           }
         ]
       }
@@ -251,6 +284,9 @@
         "evidence": "s8_01",
         "note": "Driven off."
       }
+    ],
+    "locationIds": [
+      "kraghammer"
     ]
   }
 ]

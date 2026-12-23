@@ -381,14 +381,18 @@ test("10 · read helpers for other features: relationsOf, edgesAmong, stats, gra
   assert.equal(G.labelFrom(m.graph.edgeById.get("diomedes:0"), "ayante"), "His master");
 });
 
-test("11 · the real campaign: 43 recorded relations, 4 memberships, all unclassified until the DM reviews them (D10)", () => {
+test("11 · the real campaign: 53 recorded relations, 4 memberships, every one classified as the DM approved (D10)", () => {
   const m = realBuild("en");
-  assert.equal(m.graph.stats.relations, 43);
+  assert.equal(m.graph.stats.relations, 53);
   assert.equal(m.graph.stats.memberships, 4);
-  assert.equal(m.graph.stats.untyped, 43);
+  assert.equal(m.graph.stats.untyped, 0);
+  m.graph.edges.filter(e => G.RELATION_TYPES[e.type].direction === "required").forEach(e => assert.ok(e.directed, `${e.id}: a directed kind says who is what`));
+  // What the chronicle only makes likely stays marked, and two ties between the same two people stay two.
+  assert.deepEqual(m.graph.edges.filter(e => e.certainty === "suspected").map(e => e.id).sort(), ["elias:1", "eskliga:0", "fungrim:1", "gerard-cousland:0", "la-toma:1"]);
+  assert.deepEqual(m.graph.edges.filter(e => [e.from, e.to].sort().join() === "mortis,raven-queen").map(e => e.type).sort(), ["patronage", "romance"]);
   assert.equal(G.defaultCenter(m), "sorfon");
   const v = G.ego(m, "sorfon", []);
-  assert.equal(v.nodes.filter(n => n.ring === 1).length, 8, "Sorfon's eight direct relations");
+  assert.equal(v.nodes.filter(n => n.ring === 1).length, 9, "Sorfon's nine direct relations");
   assert.equal(v.nodes.find(n => n.id === "ayante").hiddenCount, 2);
   const v2 = G.ego(m, "sorfon", ["ayante"]);
   assert.deepEqual(v2.nodes.filter(n => n.parentId === "ayante").map(n => n.id).sort(), ["diomedes", "elias"], "no second Pelor or Melissa");

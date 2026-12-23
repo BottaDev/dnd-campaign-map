@@ -1,1 +1,166 @@
-[]
+[
+  {
+    "id": "ashardalon-white-stone",
+    "title": "Deliver a sample of the white stone",
+    "summary": "Ashardalon wants a sample of the white stone beneath Whitestone. Ereldra took a great white stone that Torog made appear, the residuum her patron needs; no delivery is recorded.",
+    "status": "pending",
+    "responsibleIds": [
+      "ereldra"
+    ],
+    "setBy": {
+      "eventId": "s15_10",
+      "personId": "ashardalon"
+    },
+    "deadline": {
+      "after": {
+        "amount": 24,
+        "unit": "hour"
+      },
+      "precision": "approximate",
+      "text": "within 24 hours"
+    },
+    "npcIds": [
+      "torog"
+    ],
+    "questIds": [
+      "ashardalon"
+    ],
+    "eventIds": [
+      "s13_08",
+      "s17_05"
+    ]
+  },
+  {
+    "id": "ashardalon-page-666",
+    "title": "Deliver page 666 of Baba Yaga's book",
+    "summary": "Ashardalon asked for page 666 of Baba Yaga's book. Ereldra holds a second, real one, while the first is still in the book; she says she won't give it to anyone, and Mortis does not believe her.",
+    "status": "pending",
+    "responsibleIds": [
+      "ereldra"
+    ],
+    "setBy": {
+      "eventId": "s15_10",
+      "personId": "ashardalon"
+    },
+    "deadline": {
+      "after": {
+        "amount": 24,
+        "unit": "hour"
+      },
+      "precision": "approximate",
+      "text": "within 24 hours"
+    },
+    "npcIds": [
+      "baba-yaga",
+      "torog"
+    ],
+    "questIds": [
+      "ashardalon"
+    ],
+    "eventIds": [
+      "s16_10",
+      "s17_13",
+      "s17_14"
+    ]
+  },
+  {
+    "id": "ashardalon-heart",
+    "title": "Bring Ashardalon a heart",
+    "summary": "He asked for Fungrim's; Ereldra refused and offered Elías's, and it was left unclear which stands. Fungrim has a hole where his heart should be, and she will not have him die for it.",
+    "status": "pending",
+    "responsibleIds": [
+      "ereldra"
+    ],
+    "setBy": {
+      "eventId": "s15_10",
+      "personId": "ashardalon"
+    },
+    "deadline": {
+      "after": {
+        "amount": 24,
+        "unit": "hour"
+      },
+      "precision": "approximate",
+      "text": "twenty-four hours"
+    },
+    "npcIds": [
+      "fungrim",
+      "elias"
+    ],
+    "questIds": [
+      "ashardalon"
+    ],
+    "eventIds": [
+      "s16_02",
+      "s17_13"
+    ]
+  },
+  {
+    "id": "ashardalon-dis-castle",
+    "title": "Find out how to get into the castle of the lord of Dis",
+    "summary": "Ashardalon wants Pike made to talk about her special bond with the lord of Dis, and to say how to get into his castle. Pike has spoken of Zerxus, who rules Dis by what Ereldra has heard; no way in is recorded.",
+    "status": "pending",
+    "responsibleIds": [
+      "ereldra"
+    ],
+    "setBy": {
+      "eventId": "s15_10",
+      "personId": "ashardalon"
+    },
+    "deadline": {
+      "after": {
+        "amount": 24,
+        "unit": "hour"
+      },
+      "precision": "approximate",
+      "text": "twenty-four hours"
+    },
+    "npcIds": [
+      "pike",
+      "zerxus"
+    ],
+    "questIds": [
+      "ashardalon"
+    ],
+    "eventIds": [
+      "s16_08"
+    ]
+  },
+  {
+    "id": "cassandra-limbo",
+    "title": "Revive Cassandra before her soul moves on",
+    "summary": "Cassandra de Rolo fell at Kraghammer, and her soul had roughly ten days in limbo. Pike brought her back at the Temple of Sarenrae.",
+    "status": "fulfilled",
+    "setBy": {
+      "eventId": "s8_01"
+    },
+    "deadline": {
+      "after": {
+        "amount": 10,
+        "unit": "day"
+      },
+      "precision": "approximate",
+      "text": "roughly ten days"
+    },
+    "resolution": {
+      "eventId": "s13_04"
+    },
+    "characterIds": [
+      "sorfon",
+      "ayante",
+      "mortis",
+      "ereldra"
+    ],
+    "npcIds": [
+      "cassandra",
+      "percy",
+      "pike"
+    ],
+    "questIds": [
+      "cassandra"
+    ],
+    "eventIds": [
+      "s8_03"
+    ]
+  }
+]

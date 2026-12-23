@@ -2,7 +2,7 @@
 
 > Folded into the shared documentation at integration ([features](features.md#narrative-arcs), [data model](data-model.md#arcsjson--narrative-arcs), [architecture](architecture.md#campaign-features-extensions), [development](development.md#tests)); kept for the engineer-level detail. Where they differ, the shared docs and the code win.
 
-Notes on the arcs feature for the technical lead. The plan is `docs/plans/NARRATIVE_ARCS_PLAN.md` and the contracts are in `docs/plans/SHARED_ARCHITECTURE.md` (§12 is binding). The user-facing documentation (`features.md`, `data-model.md`) waits for the merge and for content decisions D5–D7. Until then `data/arcs.json` stays `[]` and no `arcs` key is written to `data/i18n/es-AR.json`.
+Notes on the arcs feature for the technical lead. The plan is `docs/plans/NARRATIVE_ARCS_PLAN.md` and the contracts are in `docs/plans/SHARED_ARCHITECTURE.md` (§12 is binding). `data/arcs.json` holds the four arcs the DM approved on 2026-12-23 (D5–D7), with their Spanish under `arcs` in `data/i18n/es-AR.json`; their texts and evidence are in `docs/plans/CONTENT_PROPOSAL.md`.
 
 ## Files
 
@@ -12,7 +12,7 @@ Notes on the arcs feature for the technical lead. The plan is `docs/plans/NARRAT
 | `js/chronicle-arcs-view.js` | Registers through `ChronicleViews.register(...)`. Covers the `#/arcs` section, the `arc` detail, the blocks on other pages and `searchRow`. It uses only `ui.*`. |
 | `locales/arcs.en.js`, `locales/arcs.es-AR.js` | The `arcs.*` namespace. Both files have the same keys. |
 | `css/arcs.css` | Tokens only. Every selector starts with `.cc-`, and there is no `@media` (see the CCR below). |
-| `tests/arcs.test.js`, `tests/browser/arcs.mjs` | Unit tests on fixtures, and the browser tests. The browser suite serves fixture arcs through `ctx.route` and never writes `data/`. |
+| `tests/arcs.test.js`, `tests/browser/arcs.mjs` | Unit tests on fixtures (the last one on the real arcs), and the browser tests. The browser suite serves fixture arcs through `ctx.route` and never writes `data/`. |
 
 ## Data (`data/arcs.json`, optional)
 

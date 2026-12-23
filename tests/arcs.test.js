@@ -1,11 +1,11 @@
 // Narrative arcs (js/chronicle-arcs.js + js/chronicle-arcs-view.js): normalization and its derived fields, the reverse
 // indexes, every validation code (both ways), the hierarchy without loops, translations, the universal and the section
 // searches, the helpers other features read, the calendar used only when it is there, the view's renderers (on a
-// stand-in ui) and the base model left exactly as it was. Fixtures only: data/arcs.json waits for the DM's content.
+// stand-in ui) and the base model left exactly as it was. On fixtures, but for the last test: the real arcs.
 "use strict";
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { Model, I18N, PCS, readText } = require("./helpers");
+const { Model, I18N, PCS, readText, loadRealData, loadContent } = require("./helpers");
 const { baseView } = require("../tools/feature-modules.js");
 const Views = require("../js/chronicle-views.js");
 
@@ -422,4 +422,16 @@ test("19 · view: blocks on other pages (null when nothing to show) and the sear
   assert.equal(V.searchRow(ui, "battle", {}), null);
   const row = V.searchRow(ui, "arc", m.arcById.get("sorfon-origin"));
   assert.deepEqual([row.title, row.sub, row.icoCls], ["El origen de Sorfon", "Activo · Individual · Sesiones 1–3", "cc-hitico tone-active"]);
+});
+
+test("20 · the real arcs: the four the DM approved, led by whom they belong to, told in both languages", () => {
+  const raw = loadRealData(), content = loadContent("es-AR"), of = locale => Model.build(raw, { locale, t: I18N.createTranslator(locale), translations: { "es-AR": content } }), m = of("en"), es = of("es-AR");
+  assert.deepEqual(m.arcs.map(a => [a.id, a.status, a.protagonistIds]), [["sorfon-origin", "active", ["sorfon"]], ["mortis-past", "active", ["mortis"]], ["ereldra-ashardalon", "active", ["ereldra"]], ["torog", "active", []]]);
+  m.arcs.forEach(a => {
+    const x = es.arcById.get(a.id);
+    assert.ok(a.beats.length >= 3 && a.summary, `${a.id}: told through its events`);
+    assert.ok(x.title !== a.title && x.summary !== a.summary, `${a.id}: in Spanish`);
+    assert.deepEqual([x.beats.length, x.open.length], [a.beats.length, a.open.length], `${a.id}: the same moments and questions`);
+    x.beats.forEach((b, i) => assert.equal(!!b.note, !!a.beats[i].note, `${a.id}: moment ${i + 1}`));
+  });
 });

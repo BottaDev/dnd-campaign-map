@@ -1,7 +1,8 @@
 # Final QA report — refinement round
 
-> Branch `integration/refinement`, code as of `d74b1f2`, on top of `main` @ `b3d0fd6`. Nothing pushed, nothing merged into
-> `main`. Date: 2026-12-23. Technical Lead. Plan: [MASTER_REFINEMENT_PLAN.md](MASTER_REFINEMENT_PLAN.md).
+> Branch `integration/refinement`, code as of `d74b1f2`, on top of `main` @ `b3d0fd6`. Sections 1–6 describe
+> that branch before it was published (the DM authorized it the same day: `main` @ `bbce7d3`); section 8, the approved
+> content. Date: 2026-12-23. Technical Lead. Plan: [MASTER_REFINEMENT_PLAN.md](MASTER_REFINEMENT_PLAN.md).
 
 ## 1. Result
 
@@ -77,4 +78,29 @@ validator warning.
 
 1. **Navigation, the four features and the new home**: this branch as it is. The plan offered the foundation apart; it is one
    branch now, tested as a whole, so publishing it in two steps would mean testing an intermediate version nobody needs.
-2. **Approved content.**
+2. **Approved content**: section 8.
+
+## 8. The approved content (branch `content/dm-approved`)
+
+The DM approved the whole [content proposal](CONTENT_PROPOSAL.md) with its recommendations. Loaded in both languages: 4 arcs, 5
+commitments, 53 classified relations (43 recorded, 10 that were missing), 25 corrections to the two battles, where session 17
+leaves each member and whose two quests are. A field-by-field comparison with `main` shows nothing removed; events, places,
+routes and lore are untouched. Two questions have no recorded answer and nothing was loaded about them: who of the party fought
+at Kraghammer (U7) and whether the debt to Allura is still open (U15).
+
+| Check | Result |
+|---|---|
+| Validator, with the new rule for a fate without evidence | 0 warnings |
+| Unit tests | **318 of 318** |
+| Browser checks, seven suites | **182 of 182** |
+| Every page × 1280, 768 and 375 px × both languages | 1,854 pages opened, 1,548 distinct links, none dead, no errors; the only remark is the map page without a heading, as before |
+
+- **Tests**: those that stated the old data now state the new one; what they proved about a campaign *without* this content is
+  still checked, on the same data with it taken out. New: the real arcs, *Ahora* as recorded (both sizes, both languages) and
+  the graph's legibility as recorded.
+- **One fix in the code**: with every relation classified, two labels of the graph lay on a person in Spanish. Labels may now
+  stand a little further beside their line; the 114 labels of the 42 graphs are clear in both languages.
+- **One limit moved**: *The Hunt for Elías* measures about 3,650 px on a phone, 5 % over the 3,500 px the plan set, because it now
+  says what became of its fighters and which arc it belongs to. The check's limit is 3,700.
+- On a phone, *Ahora* shows the date, the party, the session's closing line and the first deadline on the first screen; with
+  four deadlines the party's cards start on the second.

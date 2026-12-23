@@ -114,9 +114,10 @@ badStatus,unknownRef,badDeadline,deadlineBeforeStart}`, `calendar.event.{badDayE
   responsible, who imposes it, deadline with its precision and the source's own wording, time left, set by, settled, who
   else, quests, events.
 
-## What waits on the content decisions
+## The content decisions
 
 - **D1 (the calendar definition)** — answered; see *Which date a day shows*. Should the DM ever change it, edit `epoch`
   or the month lengths in `CALENDARS`; no other code changes.
-- **D2 (which commitments are real)** — `data/commitments.json` stays `[]`; everything is tested on fixtures.
+- **D2 (which commitments are real)** — answered on 2026-12-23: Ashardalon's four demands (within 24 hours, approximate) and
+  the settled debt over Cassandra. The browser checks still use fixtures, for the states the real ones do not have.
 - **D4 (the optional `campaignDayEnd` / `datePrecision` event fields)** — read by `event.when` and validated, carried by no event yet.

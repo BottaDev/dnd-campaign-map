@@ -1,8 +1,8 @@
 # Propuesta de contenido
 
-Borradores para tu revisión. **Nada de esto está en `data/`**: entra solo lo que apruebes, en español y en inglés a la vez. Cada dato sale de los acontecimientos o registros citados; lo que no está escrito quedó afuera o va como pregunta.
+**Aprobada completa el 2026-12-23, con las recomendaciones de la tabla, y cargada en `data/`** en español y en inglés. Cada dato sale de los acontecimientos o registros citados; lo que no está escrito quedó afuera.
 
-Podés aprobar todo, un grupo o filas sueltas. Lo que depende de una pregunta sin responder espera, sin frenar al resto.
+Quedan dos preguntas que solo el DM puede responder, y sobre ellas no se cargó nada: quiénes del grupo pelearon contra el dragón en Kraghammer (U7) y si la deuda con Allura sigue activa (U15).
 
 ## 1. Preguntas
 
@@ -21,7 +21,7 @@ Podés aprobar todo, un grupo o filas sueltas. Lo que depende de una pregunta si
 
 ## 2. Arcos narrativos
 
-Los cuatro que aprobaste, con los textos para revisar. *Sin confirmar* = la crónica lo da como probable.
+Los cuatro que aprobaste, con sus textos. *Sin confirmar* = la crónica lo da como probable.
 
 ### El origen de Sorfon
 

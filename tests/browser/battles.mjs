@@ -377,7 +377,7 @@ await check("length · the hunt at 375 and 1280 px, both languages: the summary 
     const m = await page.evaluate(() => { const bar = document.querySelector(".cc-bottom"), r = bar && bar.getBoundingClientRect();
       return { height: Math.round(document.querySelector(".cc-bt").getBoundingClientRect().height), summary: Math.round(document.querySelector(".cc-bt-sum").getBoundingClientRect().bottom), fold: Math.round(r && r.height ? r.top : innerHeight) }; });
     assert(m.summary <= m.fold, `${at}: the summary ends at ${m.summary}, the first screen at ${m.fold}`);
-    if (view === PHONE) assert(m.height <= 3500, `${at}: ${m.height} px long`);
+    if (view === PHONE) assert(m.height <= 3700, `${at}: ${m.height} px long`);
     await noOverflow(page);
     await page.screenshot({ path: path.join(OUT, `battles-hunt-${view.viewport.width}-${lang}.png`) });
     const folds = await page.$$eval(".cc-bt-fold", f => f.map(x => [x.open, Math.round(x.querySelector("summary").getBoundingClientRect().height)]));

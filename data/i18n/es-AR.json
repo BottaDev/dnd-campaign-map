@@ -2161,6 +2161,10 @@
         {
           "label": "Pacto jurado bajo el sol del mediodía",
           "reverseLabel": "Pacto jurado bajo el sol del mediodía"
+        },
+        {
+          "label": "Su amigo",
+          "reverseLabel": "Su amigo"
         }
       ]
     },
@@ -2168,7 +2172,13 @@
       "role": "Bruja · El Filo Maldito"
     },
     "mortis": {
-      "role": "Mago · Escuela de Nigromancia / Clérigo · Dominio de la Muerte"
+      "role": "Mago · Escuela de Nigromancia / Clérigo · Dominio de la Muerte",
+      "relations": [
+        {
+          "label": "El vínculo que estaban forjando se quebró",
+          "reverseLabel": "El vínculo que estaban forjando se quebró"
+        }
+      ]
     },
     "sorfon": {
       "role": "Paladín · Juramento de Venganza"
@@ -2365,15 +2375,33 @@
       "aliases": [
         "Sarenrae, la Luz Eterna"
       ],
-      "race": "diosa"
+      "race": "diosa",
+      "relations": [
+        {
+          "label": "Su paladín, elegido por su buen corazón",
+          "reverseLabel": "La diosa que lo eligió como su paladín"
+        },
+        {
+          "label": "Su devota, sacerdotisa de su templo",
+          "reverseLabel": "Su diosa"
+        },
+        {
+          "label": "Su aliada",
+          "reverseLabel": "Su aliada"
+        }
+      ]
     },
     "raven-queen": {
       "name": "La Reina Cuervo",
       "race": "diosa",
       "relations": [
         {
-          "label": "Su devoto; alguna vez su amante mortal",
-          "reverseLabel": "Su patrona; alguna vez su amante mortal"
+          "label": "Su devoto",
+          "reverseLabel": "Su patrona"
+        },
+        {
+          "label": "Su amante cuando ella era mortal",
+          "reverseLabel": "Su amante cuando ella era mortal"
         }
       ]
     },
@@ -2409,7 +2437,13 @@
       ]
     },
     "sarenraes-faithful": {
-      "name": "Los fieles de Sarenrae"
+      "name": "Los fieles de Sarenrae",
+      "relations": [
+        {
+          "label": "La diosa a la que siguen",
+          "reverseLabel": "Sus fieles"
+        }
+      ]
     },
     "metrodidacts": {
       "name": "Los metrodidactas",
@@ -2503,6 +2537,10 @@
         {
           "label": "La bruja a la que hechizó para que llamara al hacha",
           "reverseLabel": "La hechizó para que llamara al Barûk-Kazad"
+        },
+        {
+          "label": "La bruja a la que cazaba",
+          "reverseLabel": "Una de los brujos que la cazaban"
         }
       ]
     },
@@ -2570,6 +2608,18 @@
         {
           "label": "Su dueña; acude a su silbido",
           "reverseLabel": "Su perro intermitente"
+        }
+      ]
+    },
+    "la-toma": {
+      "relations": [
+        {
+          "label": "El dampir al que persiguen",
+          "reverseLabel": "El gremio que lo persigue"
+        },
+        {
+          "label": "Dicen que es su presa",
+          "reverseLabel": "Dicen que lo persigue"
         }
       ]
     }
@@ -2805,7 +2855,10 @@
             },
             {},
             {
-              "note": "Invocado por Sorfon; recibió un último disparo por él y se desvaneció, ardiendo."
+              "note": "Invocado por Sorfon; recibió un último disparo por él y se desvaneció, ardiendo.",
+              "later": {
+                "text": "Sale de la armadura de Sorfon en la forja de Tyr."
+              }
             }
           ]
         },
@@ -2813,10 +2866,16 @@
           "label": "Elías y Eskeliga",
           "participants": [
             {
-              "note": "Inmovilizado por el Hold Person de Mortis, después atado y retenido para la justicia: hay una recompensa de 5.000 po por él en Emon."
+              "note": "Atrapado por el Inmovilizar persona de Mortis y después atado; hay una recompensa de 5.000 po por él en Emon.",
+              "later": {
+                "text": "Queda, con Eskeliga, en medio de la sala del Templo de Sarenrae."
+              }
             },
             {
-              "note": "Aturdida, no muerta, a pedido de Sorfon, y encadenada por Fungrim (?)."
+              "note": "Sin sentido, no muerta, a pedido de Sorfon, y encadenada por Fungrim (?).",
+              "later": {
+                "text": "Queda, con Elías, en medio de la sala del Templo de Sarenrae."
+              }
             }
           ]
         },
@@ -2837,7 +2896,7 @@
           "note": "Disparos desde la montaña: el tirador es Elías."
         },
         {
-          "note": "Un plan tras las puertas atrancadas."
+          "note": "Un plan tras las puertas trabadas."
         },
         {
           "note": "La pelea fingida en la puerta del templo."
@@ -2866,12 +2925,18 @@
         {
           "note": "Llega Eskeliga y hechiza a Ereldra."
         },
-        {},
-        {},
+        {
+          "note": "Ereldra, hechizada, golpea a Hungar (?) en una columna de luz."
+        },
+        {
+          "note": "Ayante hace rebotar la luz contra Elías; Mortis lo inmoviliza."
+        },
         {
           "note": "Se rompe el hechizo."
         },
-        {},
+        {
+          "note": "Hungar (?) queda hecho cenizas; Eskeliga cae sin sentido."
+        },
         {
           "note": "Ereldra se queda con el revólver."
         },
@@ -2879,25 +2944,28 @@
           "note": "Ashardalon admite que mandó a los otros."
         },
         {
-          "note": "Elías queda retenido para la justicia."
+          "note": "Elías está atado; Sorfon quiere que vaya ante la ley."
         }
       ],
       "outcomes": [
         {
-          "note": "Hungar reducido a cenizas, Eskeliga encadenada, Elías atado."
+          "note": "Hungar reducido a cenizas, Eskeliga sin sentido, Elías inmovilizado."
         }
       ],
       "consequences": [
         {
-          "text": "Elías queda retenido, para entregarlo a la justicia."
+          "text": "Elías queda prisionero; Sorfon quiere llevarlo ante la ley, pero su destino no está decidido."
         },
         {
           "text": "Ashardalon admite que mandó a los brujos a apurar a Ereldra, y que no puede retirarlos sin quedar mal."
+        },
+        {
+          "text": "El Barûk-Kazad está ahora físicamente en la mano de Ereldra."
         }
       ],
       "rewards": [
         {
-          "text": "El revólver dorado, ganado a Ashardalon en una contienda de voluntades."
+          "text": "El revólver dorado, ganado a Ashardalon en un pulso de voluntades."
         },
         {
           "text": "El sombrero bordó de Elías."
@@ -2906,18 +2974,26 @@
     },
     "kraghammer-dragon": {
       "title": "El dragón de Kraghammer",
-      "summary": "Se peleó en sesiones que esta crónica no registra. El antiguo dragón negro Haftifaflmorhen fue expulsado de Kraghammer y Cassandra de Rolo murió en el palacio en ruinas; la sesión 8 empieza momentos después.",
+      "summary": "Se peleó en sesiones que esta crónica no registra. El antiguo dragón negro Haftifaflmorhen fue ahuyentado de Kraghammer y Cassandra de Rolo murió en el palacio en ruinas; la sesión 8 empieza momentos después.",
       "sides": [
         {
           "participants": [
             {
-              "note": "Expulsado."
+              "note": "Ahuyentado.",
+              "later": {
+                "text": "Torog dice que va a acudir al llamado de Ereldra solo cuando ella necesite la distracción."
+              }
             }
           ]
         },
         {
           "label": "En Kraghammer",
           "participants": [
+            {
+              "later": {
+                "text": "Pike la trae de vuelta: vuelve a respirar."
+              }
+            },
             {}
           ]
         }
@@ -2929,7 +3005,98 @@
       ],
       "outcomes": [
         {
-          "note": "Expulsado."
+          "note": "Ahuyentado."
+        }
+      ]
+    }
+  },
+  "commitments": {
+    "ashardalon-white-stone": {
+      "title": "Entregar una muestra de la piedra blanca",
+      "summary": "Ashardalon quiere una muestra de la piedra blanca que hay bajo Whitestone. Ereldra agarró una gran piedra blanca que Torog hizo aparecer, el residuum que necesita su patrón; no hay registro de que la haya entregado.",
+      "deadline": {
+        "text": "en 24 horas"
+      }
+    },
+    "ashardalon-page-666": {
+      "title": "Entregar la página 666 del libro de Baba Yaga",
+      "summary": "Ashardalon pidió la página 666 del libro de Baba Yaga. Ereldra tiene una segunda, real, mientras la primera sigue en el libro; dice que no se la va a dar a nadie, y Mortis no le cree.",
+      "deadline": {
+        "text": "en 24 horas"
+      }
+    },
+    "ashardalon-heart": {
+      "title": "Llevarle un corazón a Ashardalon",
+      "summary": "Pidió el de Fungrim; Ereldra se negó y ofreció el de Elías, y no quedó claro cuál vale. Fungrim tiene un hueco donde debería estar su corazón, y ella no está dispuesta a que muera por él.",
+      "deadline": {
+        "text": "veinticuatro horas"
+      }
+    },
+    "ashardalon-dis-castle": {
+      "title": "Averiguar cómo entrar al castillo del señor de Dis",
+      "summary": "Ashardalon quiere que Pike hable de su lazo especial con el señor de Dis y diga cómo entrar a su castillo. Pike habló de Zerxus, que gobierna Dis según oyó Ereldra; no hay registro de cómo entrar.",
+      "deadline": {
+        "text": "veinticuatro horas"
+      }
+    },
+    "cassandra-limbo": {
+      "title": "Revivir a Cassandra antes de que su alma siga su camino",
+      "summary": "Cassandra de Rolo cayó en Kraghammer, y a su alma le quedaban unos diez días en el limbo. Pike la trajo de vuelta en el Templo de Sarenrae.",
+      "deadline": {
+        "text": "unos diez días"
+      }
+    }
+  },
+  "arcs": {
+    "sorfon-origin": {
+      "title": "El origen de Sorfon",
+      "summary": "Sorfon buscaba un templo antiguo por pedido de su madre, como paladín de Pelor. Lo que encontró es una respuesta sobre sí mismo: Sarenrae dice que lo anunció en el vientre de su madre, que no existe un padre de sangre y que Dargan lo crió como propio.",
+      "situation": "Se arrancó el talismán y se fue solo; borracho, le contó a Ayante que su padre no es su padre.",
+      "open": [
+        {
+          "text": "Piensa volver a ver a su madre: cree que ella sabe."
+        },
+        {
+          "text": "Gerard Cousland, antiguo dueño de su armadura, probablemente sea pariente suyo."
+        }
+      ]
+    },
+    "mortis-past": {
+      "title": "El pasado de Mortis",
+      "summary": "Mortis fue Morgas, amado por la Reina Cuervo cuando ella era mortal y traicionado por Caval. Murió por su propia mano para volver a estar frente a ella; después, un dios clavado por lanzas de luz solar le ofreció liberarlo de su maldición.",
+      "situation": "Rechazó el trato del dios: su lugar en el equilibrio le importa más que su libertad.",
+      "open": [
+        {
+          "text": "Prefiere intentar matar a Caval antes que liberar al dios."
+        },
+        {
+          "text": "Él y Ereldra acordaron guardar entre ellos lo que le contó de Caval."
+        }
+      ]
+    },
+    "ereldra-ashardalon": {
+      "title": "Ereldra y Ashardalon",
+      "summary": "Ereldra sirve a un antiguo dragón rojo cuyo plan, ella misma lo admite, es un genocidio. Lo que empezó con un patrón que exigía explicaciones se volvió una pulseada: él enfrenta entre sí a sus catorce brujos, ella le arrancó concesiones y ahora busca cómo salir del pacto.",
+      "situation": "Hizo un trato con Torog: ella lo lleva a la forja de almas y él la libera de su patrón.",
+      "open": [
+        {
+          "text": "Ashardalon le dio veinticuatro horas para cumplir sus condiciones."
+        },
+        {
+          "text": "No quedó claro qué corazón va a aceptar: él pidió el de Fungrim, ella ofreció el de Elías."
+        }
+      ]
+    },
+    "torog": {
+      "title": "El conflicto con Torog",
+      "summary": "El último Dios Traidor que derribó Pelor, atravesado con lanzas de luz solar, extiende la mano desde su prisión. Corrompió a Haftifaflmorhen, tentó a Mortis para llegar a la Reina Cuervo y dice que su objetivo es liberar a todos de la prisión de la vida.",
+      "situation": "Mortis lo rechazó; Ereldra aceptó un trato para llevarlo a la forja de almas de Ashardalon.",
+      "open": [
+        {
+          "text": "Para llamarlo: tres golpes en el suelo."
+        },
+        {
+          "text": "Haftifaflmorhen va a responder al llamado de Ereldra solo cuando ella necesite la distracción para entrar a la forja."
         }
       ]
     }

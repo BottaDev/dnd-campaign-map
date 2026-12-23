@@ -26,8 +26,12 @@ const server = http.createServer((req, res) => {
 await new Promise(r => server.listen(0, "127.0.0.1", r));
 const BASE = `http://127.0.0.1:${server.address().port}/`;
 
-// The real npcs.json with a few relations classified as the plan proposes (fixtures: D10 is still with the DM).
-const npcs = JSON.parse(fs.readFileSync(path.join(ROOT, "data/npcs.json"), "utf8"));
+// The real people with their ties as bare as they can be recorded: no kind, no events, one tie per pair. What each check
+// needs is classified here, so the campaign's own classification can change without breaking them; the checks named
+// «as recorded» read the real files.
+const bare = file => JSON.parse(fs.readFileSync(path.join(ROOT, file), "utf8")).map(p => (p.relations ? { ...p,
+  relations: p.relations.filter((r, i, all) => all.findIndex(x => x.id === r.id) === i).map(({ id, label, reverseLabel }) => ({ id, label, reverseLabel })) } : p));
+const npcs = bare("data/npcs.json"), PCS = JSON.stringify(bare("data/characters.json"));
 const relOf = (owner, target) => npcs.find(p => p.id === owner).relations.find(r => r.id === target);
 Object.assign(relOf("diomedes", "ayante"), { type: "mentorship", role: "student", eventIds: ["s1_03"] });
 Object.assign(relOf("fungrim", "ashardalon"), { type: "patronage", role: "patron", certainty: "suspected", eventIds: ["s13_03"] });
@@ -40,7 +44,7 @@ npcs.find(p => p.id === "eskliga").relations.push({ id: "ereldra", label: "Fixtu
 const NPCS = JSON.stringify(npcs);
 // Every other relation given a kind in turn, so that every line carries words (not a reading of the campaign).
 const WORDED = (() => {
-  const people = { npcs: JSON.parse(NPCS), characters: JSON.parse(fs.readFileSync(path.join(ROOT, "data/characters.json"), "utf8")) }, kinds = [["binding"], ["acquaintance"], ["patronage", "client"], ["protection", "protected"], ["friend"], ["rival"]];
+  const people = { npcs: JSON.parse(NPCS), characters: JSON.parse(PCS) }, kinds = [["binding"], ["acquaintance"], ["patronage", "client"], ["protection", "protected"], ["friend"], ["rival"]];
   let k = 0;
   Object.values(people).flat().forEach(p => (p.relations || []).filter(r => !r.type).forEach(r => { const [type, role] = kinds[k++ % kinds.length]; Object.assign(r, { type }, role ? { role } : {}, k % 4 ? {} : { certainty: "suspected" }); }));
   return Object.fromEntries(Object.entries(people).map(([n, v]) => [`data/${n}.json`, JSON.stringify(v)]));
@@ -60,7 +64,7 @@ const PHONE = { viewport: { width: 375, height: 812 }, hasTouch: true, isMobile:
 async function open(opts, hash, { lang = "es-AR", fixtures = true } = {}) {
   const ctx = await browser.newContext({ ...opts, serviceWorkers: "block" });
   await ctx.addInitScript(l => { try { localStorage.setItem("chronicle-tour-version", "3"); localStorage.setItem("chronicle-tour-invite", "dismissed"); localStorage.setItem("chronicle-lang", l); } catch (e) {} }, lang);
-  const files = fixtures === true ? { "data/npcs.json": NPCS } : fixtures || {};
+  const files = fixtures === true ? { "data/npcs.json": NPCS, "data/characters.json": PCS } : fixtures || {};
   for (const [name, body] of Object.entries(files)) await ctx.route(`**/${name}`, r => r.fulfill({ status: 200, contentType: "application/json", body }));
   const page = await ctx.newPage();
   page.on("pageerror", e => errors.push(`${hash}: ${e.message}`));
@@ -106,7 +110,7 @@ await check("switch · List | Graph in the Characters toolbar; the URL follows; 
   eq(await page.$$eval(".cc-pcard, .cc-row", ns => ns.length), 0, "the list is replaced");
   const ids = await nodeIds(page);
   eq(ids[0], "sorfon", "default centre: the most connected");
-  eq(ids.length, 9, "Sorfon and his eight direct relations");
+  eq(ids.length, 10, "Sorfon and his nine direct relations");
   await page.screenshot({ path: path.join(OUT, "graph-desktop.png") });
   await page.click(".cc-modes button:has-text('Lista')");
   await page.waitForSelector(".cc-pcard");
@@ -329,10 +333,11 @@ await check("character page · “See in the graph” when there are relations; 
   eq(await page.$(".cc-detail a[href^='#/characters/graph']"), null, "nobody to show: no link");
   eq(await page.$(".cc-gblock"), null, "and no block");
   await ctx.close();
-  // The real data (all unclassified): the link, no block.
+  // As recorded: the link, and each classified tie with the events that show it.
   const real = await open(DESKTOP, "#/characters/character/sorfon", { fixtures: false });
   assert(await real.page.$(".cc-detail a[href='#/characters/graph/sorfon']"), "link on real data");
-  eq(await real.page.$(".cc-gblock"), null, "unclassified relations are already listed on the page");
+  await real.page.click(".cc-gblock > summary");
+  assert(await real.page.$$eval(".cc-gblock [data-tie]", ns => ns.length > 5 && ns.every(n => n.querySelector("a[href*='/event/']"))), "every tie with its events");
   await real.ctx.close();
 });
 
@@ -381,8 +386,8 @@ await check("phone 375 · the plate fits, a tap opens the card as a bottom sheet
   await ctx.close();
 });
 
-for (const [name, view] of [["desktop 1280", DESKTOP], ["phone 375", PHONE]]) await check(`legible · ${name}: at the busiest centres nobody, no name and no words on top of another; the chosen person never under the card`, async () => {
-  const { ctx, page } = await open(view, "#/characters/graph/sorfon", { fixtures: WORDED });
+for (const [name, view, fixtures, lang] of [["desktop 1280", DESKTOP, WORDED], ["phone 375", PHONE, WORDED], ["desktop 1280, as recorded", DESKTOP, false], ["phone 375, as recorded, in English", PHONE, false, "en"]]) await check(`legible · ${name}: at the busiest centres nobody, no name and no words on top of another; the chosen person never under the card`, async () => {
+  const { ctx, page } = await open(view, "#/characters/graph/sorfon", { fixtures, lang });
   for (const c of ["sorfon", "ereldra", "mortis"]) {
     await page.evaluate(id => { location.hash = `#/characters/graph/${id}`; }, c);
     await page.waitForSelector(`[data-graph='${c}'] [data-node='${c}'].is-centre`);
@@ -390,7 +395,7 @@ for (const [name, view] of [["desktop 1280", DESKTOP], ["phone 375", PHONE]]) aw
     const words = await page.$$eval("[data-edge] .cc-ge-t", ts => ts.length);
     assert(words >= 3, `${c}: the ties in words (${words})`);
     eq(await clashes(page), [], `${c}, at rest`);
-    await page.locator(".cc-graph-plate").screenshot({ path: path.join(OUT, `graph-${view === PHONE ? "phone" : "desktop"}-${c}.png`) });
+    await page.locator(".cc-graph-plate").screenshot({ path: path.join(OUT, `graph-${view === PHONE ? "phone" : "desktop"}-${c}${fixtures ? "" : "-recorded"}.png`) });
     for (const id of await nodeIds(page)) {
       await page.focus(`[data-node='${id}']`);
       await page.keyboard.press("Enter");

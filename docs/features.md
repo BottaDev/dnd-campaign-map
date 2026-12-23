@@ -24,7 +24,7 @@ The app has six base sections and three more that appear only when they have som
 
 Two more screens are never tabs: **Saved** (favourites and history, `#/saved`) and the **Taller del Cronista** (`#/taller`).
 
-What still waits for the DM is listed in the [content proposal](plans/CONTENT_PROPOSAL.md); until it is approved, the feature it concerns works on what is recorded and invents nothing.
+The arcs, the kinds of relation, the commitments and the battles hold only what the DM approved, each with its evidence, in the [content proposal](plans/CONTENT_PROPOSAL.md); what is not recorded is left out or said to be unknown.
 
 ## Tools available everywhere
 
@@ -68,7 +68,7 @@ They never add a tab or a permanent bar.
 
 ## Narrative arcs
 
-`#/arcs` — a tab only once `data/arcs.json` holds an arc (today it is empty: the arcs wait on the DM, D5–D7). An arc is a thread of the story — an origin, a pact, a mystery — told through the events that moved it, its *moments*.
+`#/arcs` — a tab only once `data/arcs.json` holds an arc (today four, as the DM approved: *The Origin of Sorfon*, *The Past of Mortis*, *Ereldra and Ashardalon* and the conflict with Torog). An arc is a thread of the story — an origin, a pact, a mystery — told through the events that moved it, its *moments*.
 
 - **The list**: its own search (name or content, with the reason line), status tabs with counts (*Active*, *Suspended*, *Resolved*, *Abandoned*), the kind (*Individual*, *Group*, *World*; only when more than one is present), a character, and the order (*Latest update* / *Chronological start*), all for this visit. Each card shows its status, sessions, number of moments and *Updated in session N*.
 - **An arc's page**: *Where it stands* (when no situation is recorded, *Latest recorded moment* says that is what is shown — nothing is invented), *Unresolved* (its own items, then what its events left open; suspected items marked, hypotheses badged), *Resolution*, *How it unfolded* (the moments grouped by session, each with its role: *Revelation*, *Conflict*, *Decision*, *Turning point*, *Step*), *Also involved* (the first eight, the rest folded), related quests, places, first and latest appearance, the span in the world (from the calendar, linked to its day), the arc it is part of, its secondary and related arcs. No progress figure, no percentage. A text not translated yet is shown in English and says so.
@@ -86,7 +86,7 @@ They never add a tab or a permanent bar.
 `#/characters/graph[/<id>]` — the Characters section's second view, behind its **List · Graph** switch. It draws who is tied to whom from what is recorded: each person's relationships and faction memberships. The Characters search stays above it: matches light up, and those not drawn offer *Centre on …*.
 
 - **Centre**: the person in the address, else the last centre of this visit, else the most connected person (party first on a tie). Around them come their relations; expanding a person adds theirs, once; collapsing removes what hung from them. Every tie between people on screen is drawn.
-- **Lines**: coloured by kind of relation, an arrow on directed kinds (from the acting or senior party), dashed with “?” when only suspected, thin when it is over or a membership; the ties of the centre, or of whoever is chosen, carry their kind in words; an unclassified relation is plain, without arrow. **Today every recorded relation is unclassified**: their kinds wait on the DM (D10), and so does the default centre.
+- **Lines**: coloured by kind of relation, an arrow on directed kinds (from the acting or senior party), dashed with “?” when only suspected, thin when it is over or a membership; the ties of the centre, or of whoever is chosen, carry their kind in words; an unclassified relation is plain, without arrow. Every relation recorded today carries the kind the DM approved (D10); what the chronicle only makes likely stays marked as suspected.
 - **Panels** (beside the plate; a bottom sheet on phones): a person's card (*Open page*, *Centre here*, *Expand* / *Collapse*, their ties on screen), a relation's (its kind, what became of it and its direction in a sentence, each side's own label, what happened to it and the events that show it, with their dates), **Filters** (kind of entity, kind of relation, certainty, only the party's relations, factions — only those that leave something —; how many people they hide) and a legend. Drag, wheel or pinch to move and zoom; *Fit to view*.
 - A list under the graph holds the same people and the same relations in words. Going back to a centre finds its expansion, zoom and selection again; the language switch keeps them. Beside an open entry (≥ 1024 px) the graph stays on the left page.
 
@@ -107,7 +107,7 @@ Each block appears only when it has something to show.
 |---|---|
 | Event | *View on the calendar* (action, to its day); its **Commitments**; *In the narrative arcs* (with its role in each); *Part of a battle* (with its role). |
 | Session | *Time in the story* (*Days a–b · N days*, *View on the calendar*); *Arcs that moved on*; *Battles this session*. |
-| Character | Their **Commitments**; *Narrative arcs* (the ones they lead first; beyond three, folded); *Battles* (side, how it ended for them, what later events document); *See in the relationship graph* (action, only with relationships) and *Relations in detail* (folded; only relationships with recorded events or changes — none today). |
+| Character | Their **Commitments**; *Narrative arcs* (the ones they lead first; beyond three, folded); *Battles* (side, how it ended for them, what later events document); *See in the relationship graph* (action, only with relationships) and *Relations in detail* (folded; only relationships with recorded events or changes). |
 | Quest | Its **Commitments**; *Part of the arcs*; *Battles of this quest*. |
 | Place | *Arcs that pass through here*; *Battles here* (sub-places included). |
 | Arc | *Battles of this arc*. |

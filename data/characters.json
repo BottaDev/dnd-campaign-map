@@ -9,7 +9,28 @@
       {
         "id": "sorfon",
         "label": "Pact sworn beneath the noon sun",
-        "reverseLabel": "Pact sworn beneath the noon sun"
+        "reverseLabel": "Pact sworn beneath the noon sun",
+        "type": "pact",
+        "certainty": "confirmed",
+        "eventIds": [
+          "s1_03"
+        ],
+        "changes": [
+          {
+            "eventId": "s1_03",
+            "kind": "start"
+          }
+        ]
+      },
+      {
+        "id": "sorfon",
+        "label": "His friend",
+        "reverseLabel": "His friend",
+        "type": "friend",
+        "certainty": "confirmed",
+        "eventIds": [
+          "s17_08"
+        ]
       }
     ]
   },
@@ -28,6 +49,26 @@
     "sealImg": "assets/icon-mortis.jpeg",
     "aliases": [
       "Morgas"
+    ],
+    "relations": [
+      {
+        "id": "ereldra",
+        "label": "The bond they were forging has cracked",
+        "reverseLabel": "The bond they were forging has cracked",
+        "type": "ally",
+        "certainty": "confirmed",
+        "eventIds": [
+          "s10_02",
+          "s17_14",
+          "s17_15"
+        ],
+        "changes": [
+          {
+            "eventId": "s17_15",
+            "kind": "strain"
+          }
+        ]
+      }
     ]
   },
   {

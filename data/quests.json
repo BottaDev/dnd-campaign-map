@@ -17,7 +17,8 @@
     "giverId": "pelor",
     "summary": "Pelor set Sorfon to carry the sealed censer of incense some seven kilometres across Vasselheim, from the Temple of Pelor to the Temple of Sarenrae, and to guard the surviving de Rolos. The custodian Marco granted the party pilgrim rites and kept Cassandra's body overnight. The urn has now reached the Temple of Sarenrae: Sorfon handed it to Pike Trickfoot, and since she does not belong to that temple it is meant for the temple itself. Guarding the de Rolos — Cassandra alive again, Percy at her side — remains his charge.",
     "sessions": [8, 10, 11, 12, 13],
-    "characterIds": ["sorfon", "ayante"]
+    "characterIds": ["sorfon", "ayante"],
+    "protagonistIds": ["sorfon"]
   },
   {
     "id": "raven-queen",
@@ -103,7 +104,8 @@
     "giverId": "torog",
     "summary": "Caught in a Mental Prison in the Temple of Sarenrae, Ereldra struck a pact with the voice that had been in her head: Torog (?), the lord of secrets — 'not of lies'. He wants into Ashardalon's Soul Forge, hidden in the dragon's true home rather than with his hoard. Helping the dragon's work, he means to stop the souls waiting to be born from entering their bodies, so that no one is ever born again — and then to 'free' the living from the prison of life; no one, he says, is the exception. In return he will free Ereldra from her patron. He conjured her a stone of residuum and a true second page 666 of Baba Yaga's book, refused to fake anything, and will make Haftifaflmorhen answer her call only when she needs a distraction. He will open her a single window of opportunity, called by three knocks on the floor. Mortis, who refused the same god, fears no one could hold him if he were freed.",
     "sessions": [17],
-    "characterIds": ["ereldra", "mortis"]
+    "characterIds": ["ereldra", "mortis"],
+    "protagonistIds": ["ereldra"]
   },
   {
     "id": "greyskull-debt",
