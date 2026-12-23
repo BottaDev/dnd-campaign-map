@@ -106,4 +106,4 @@ person appears in a later session, the row says so).
 card or below); the group after each recorded session and every state on small fixtures; roles of the real active quests;
 each `now.*` code both ways; the Taller. `tests/browser/now.mjs`: order of the blocks, texts, size of the page (≤ 1850 px at
 1280 and ≤ 2350 px at 375 with today's data), beside an entry, keyboard, `partyAt`, a session without events, both languages,
-phone targets. Its `standIns` supply the v1.5 fields of the calendar and the battle log until the real ones exist.
+phone targets.
