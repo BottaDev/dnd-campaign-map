@@ -72,7 +72,6 @@
         changes: "What happened",
         events: "Recorded in",
         noEvents: "No events recorded for this relation.",
-        recorded: "the log says {date}",
         directed: "{from} → {to}",
         undirected: "{a} ↔ {b}",
       },

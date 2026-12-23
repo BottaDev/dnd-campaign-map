@@ -72,7 +72,6 @@
         changes: "Qué pasó",
         events: "Registrada en",
         noEvents: "Sin acontecimientos registrados para esta relación.",
-        recorded: "el registro dice {date}",
         directed: "{from} → {to}",
         undirected: "{a} ↔ {b}",
       },

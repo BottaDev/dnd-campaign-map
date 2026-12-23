@@ -14,7 +14,7 @@
 // Favourites, history and preferences live in localStorage — never in these caches — so updates,
 // cache clean-ups and new versions never touch them. Bump VERSION when the precache list changes
 // (adding a file); old caches are deleted when the new worker activates.
-const VERSION = "2026-12-21.1";
+const VERSION = "2026-12-23.1";
 const SHELL = `chronicle-shell-${VERSION}`;
 const RUNTIME = `chronicle-runtime-${VERSION}`;
 

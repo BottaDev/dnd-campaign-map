@@ -86,9 +86,9 @@ They never add a tab or a permanent bar.
 `#/characters/graph[/<id>]` — the Characters section's second view, behind its **List · Graph** switch. It draws who is tied to whom from what is recorded: each person's relationships and faction memberships. The Characters search stays above it: matches light up, and those not drawn offer *Centre on …*.
 
 - **Centre**: the person in the address, else the last centre of this visit, else the most connected person (party first on a tie). Around them come their relations; expanding a person adds theirs, once; collapsing removes what hung from them. Every tie between people on screen is drawn.
-- **Lines**: coloured by kind of relation, an arrow on directed kinds (from the acting or senior party), dashed with “?” when only suspected; an unclassified relation is plain, without arrow. **Today every recorded relation is unclassified**: their kinds wait on the DM (D10), and so does the default centre.
-- **Panels** (beside the plate; a bottom sheet on phones): a person's card (*Open page*, *Centre here*, *Expand* / *Collapse*, their ties on screen), a relation's (direction in words, kind and role, each side's own label, the events that show it with their dates), **Filters** (kind of entity, kind of relation, certainty, only the party's relations, factions; how many people they hide) and a legend. Drag, wheel or pinch to move and zoom; *Fit to view*.
-- A list under the graph says the same in words. Going back to a centre finds its expansion, zoom and selection again; the language switch keeps them. Beside an open entry (≥ 1024 px) the graph stays on the left page.
+- **Lines**: coloured by kind of relation, an arrow on directed kinds (from the acting or senior party), dashed with “?” when only suspected, thin when it is over or a membership; the ties of the centre, or of whoever is chosen, carry their kind in words; an unclassified relation is plain, without arrow. **Today every recorded relation is unclassified**: their kinds wait on the DM (D10), and so does the default centre.
+- **Panels** (beside the plate; a bottom sheet on phones): a person's card (*Open page*, *Centre here*, *Expand* / *Collapse*, their ties on screen), a relation's (its kind, what became of it and its direction in a sentence, each side's own label, what happened to it and the events that show it, with their dates), **Filters** (kind of entity, kind of relation, certainty, only the party's relations, factions — only those that leave something —; how many people they hide) and a legend. Drag, wheel or pinch to move and zoom; *Fit to view*.
+- A list under the graph holds the same people and the same relations in words. Going back to a centre finds its expansion, zoom and selection again; the language switch keeps them. Beside an open entry (≥ 1024 px) the graph stays on the left page.
 
 ## Now
 
@@ -107,7 +107,7 @@ Each block appears only when it has something to show.
 |---|---|
 | Event | *View on the calendar* (action, to its day); its **Commitments**; *In the narrative arcs* (with its role in each); *Part of a battle* (with its role). |
 | Session | *Time in the story* (*Days a–b · N days*, *View on the calendar*); *Arcs that moved on*; *Battles this session*. |
-| Character | Their **Commitments**; *Narrative arcs* (the ones they lead first; beyond three, folded); *Battles* (side, how it ended for them, what later events document); *See in the relationship graph* (action, only with relationships) and *Relations in detail* (only for classified, suspected or evidenced relationships — none today). |
+| Character | Their **Commitments**; *Narrative arcs* (the ones they lead first; beyond three, folded); *Battles* (side, how it ended for them, what later events document); *See in the relationship graph* (action, only with relationships) and *Relations in detail* (folded; only relationships with recorded events or changes — none today). |
 | Quest | Its **Commitments**; *Part of the arcs*; *Battles of this quest*. |
 | Place | *Arcs that pass through here*; *Battles here* (sub-places included). |
 | Arc | *Battles of this arc*. |

@@ -425,8 +425,6 @@ await check("one pair, two ties · drawn apart, the ended one thin and in words;
   assert(await thick("eskliga:2") < await thick("eskliga:1"), "over: a thinner line");
   eq(await page.$eval("[data-edge='eskliga:2'] .cc-ge-l", p => getComputedStyle(p).strokeDasharray), "none", "never dashed: that is suspected");
   eq(await page.$$eval("[data-edge='eskliga:2'] .cc-ge-t tspan", ts => ts.map(t => t.textContent)), ["Vínculo mágico", "terminó"], "in words");
-  // The dates are the calendar feature's: a stand-in shows they come from it.
-  await page.evaluate(() => Object.assign(window.ChronicleModel.peer("calendar"), { labelFor: (m, day, f) => (f === "date" ? `fecha ${day}` : ""), dateInfo: () => ({ recorded: "otra cosa" }) }));
   await page.focus("[data-node='eskliga']");
   await page.keyboard.press("Enter");
   await page.focus(".cc-gedge-btn:has-text('Vínculo mágico')");
@@ -434,7 +432,7 @@ await check("one pair, two ties · drawn apart, the ended one thin and in words;
   await page.waitForSelector(".cc-gchanges");
   eq(await page.evaluate(() => document.activeElement.className), "cc-gpanel-t", "the focus goes to the tie's title");
   eq(await page.$$eval(".cc-gchanges b", bs => bs.map(b => b.textContent)), ["Empezó", "Terminó"], "what happened");
-  eq(await page.$$eval(".cc-gchange-t", ps => ps.map(p => p.textContent)), ["Empezó · fecha 40 · el registro dice otra cosa", "Terminó · fecha 40 · el registro dice otra cosa"], "dated by the calendar, with what the log says");
+  eq(await page.$$eval(".cc-gchange-t", ps => ps.map(p => p.textContent)), ["Empezó · 11 Misuthar 867 · registrado como «40 Horisal 867»", "Terminó · 11 Misuthar 867 · registrado como «40 Horisal 867»"], "dated by the calendar, with what the log says");
   assert(/Vínculo mágico de Eskeliga sobre Ereldra/.test(await page.textContent(".cc-graph-panel")), "the direction in a sentence");
   await page.click(".cc-gchanges .cc-evrow");
   await page.waitForSelector(".cc-detail .cc-doc-h");
@@ -452,6 +450,11 @@ await check("one pair, two ties · drawn apart, the ended one thin and in words;
   await page.evaluate(() => document.querySelector("[data-node='elias']").dispatchEvent(new MouseEvent("click", { bubbles: true })));
   await settle(page);
   eq(await page.textContent(".cc-graph-panel h3"), "Elías", "chosen");
+  // Her own page says the same of each: one tie is over, the other is not.
+  await page.goto(BASE + "#/characters/character/ereldra");
+  await page.waitForSelector(".cc-detail .cc-doc-h");
+  const kinds = await page.$$eval(".cc-detail a[href$='/character/eskliga']", as => as.map(a => a.textContent.replace(/\s+/g, " ")));
+  assert(kinds.some(x => /Vínculo mágico · terminó/.test(x)) && kinds.some(x => /Enemistad/.test(x) && !/terminó/.test(x)), `the character's page: ${kinds}`);
   await ctx.close();
 });
 

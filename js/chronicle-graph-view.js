@@ -301,7 +301,7 @@
   function dateText(ui, ev) {
     const cal = ui.M.peer("calendar"), day = ev.when ? ev.when.from : null;
     if (!cal || day == null) return "";
-    const info = cal.dateInfo ? cal.dateInfo(ui.model, day) : null, recorded = info && info.recorded ? ui.t("graph.panel.recorded", { date: info.recorded }) : "";
+    const info = cal.dateInfo ? cal.dateInfo(ui.model, day) : null, recorded = info && info.recorded ? ui.t("calendar.recordedAs", { date: info.recorded }) : "";
     return [cal.labelFor(ui.model, day, "date"), recorded].filter(Boolean).join(" · ");
   }
   // Where the chronicle records a tie: what happened to it, in story order, then the other events that show it.
