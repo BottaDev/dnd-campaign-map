@@ -53,7 +53,8 @@ function standIns(later) {
   Object.defineProperty(window, "ChronicleNow", { configurable: true, get: () => now, set(v) {
     now = v;
     const M = window.ChronicleModel, cal = M.peer("calendar"), battles = M.peer("battles"), state = cal.commitmentState, fates = battles.pendingFates;
-    cal.commitmentState = (m, c) => { const x = state(m, c); return { dueText: x.due.day == null ? "FX no date" : `FX day ${x.due.day}`, leftText: x.remaining ? `FX ${x.remaining.days} left` : "", ...x }; };
+    cal.commitmentState = (m, c) => { const x = state(m, c); return { dueText: x.due.day == null ? "" : `Plazo: Día ${x.due.day}`,
+      leftText: x.remaining ? "Vence alrededor del día siguiente; la hora no está registrada" : "", ...x }; };
     cal.dateInfo = cal.dateInfo || ((m, day) => ({ day, date: "FX date", recorded: "FX recorded", provisional: "" }));
     cal.settledIn = cal.settledIn || ((m, no) => m.commitments.filter(c => c.resolution && c.resolution.eventId && m.eventById.get(c.resolution.eventId).session === no));
     battles.pendingFates = m => fates(m).map(f => ({ later: f.battleId === "fx-now-siege" && f.personId === "mortis" ? { eventId: "s16_04", session: 16, text: later } : null, mention: null, ...f }));
@@ -159,13 +160,14 @@ await check("now · deadlines, arcs and battles: overdue first, each on its memb
   const rows = (await page.$$eval(".is-deadlines .cc-relrow", els => els.map(e => e.textContent))).map(nb);
   eq(rows.map(r => r.match(/Fixture: (overdue|due today|hours|exact|no date)/)[1]), ["overdue", "due today", "hours", "exact", "no date"], "overdue, then the nearest, no date last");
   eq(rows.map(r => /Vencido/.test(r)), [true, false, false, false, false], "a badge only where the state is news");
-  assert(/^Fixture: hours\s*Ereldra · \S/.test(rows[2]), `whose it is, and the calendar's words: ${rows[2]}`);
+  assert(/^Fixture: hours\s*Ereldra · Plazo: .*Día.* · \S/.test(rows[2]), `whose it is, and the calendar's words: ${rows[2]}`);
+  assert(!/undefined|null/.test(rows.join()) && rows[4].length > "Fixture: no date".length, `a deadline nobody recorded is said to be unknown: ${rows[4]}`);
   const settled = await text(page, ".is-deadlines .cc-now-src");
   assert(/^Resuelto en la sesión 17: Fixture: settled/.test(settled) && !/long ago/.test(settled), `settled in the latest session only: ${settled}`);
   const list = await cards(page);
   eq(list.map(c => /Arco/.test(c)), [false, true, true, true], "an arc only on its protagonist's card");
   eq(list.map(c => (c.match(/Plazo (Fixture: [a-z ]+?)(?: ·|$)/) || [])[1]), ["Fixture: due today", "Fixture: hours", "Fixture: overdue", "Fixture: exact"], "each one's own deadline");
-  assert(/Fixture: overdue · \S/.test(list[2]), "an overdue one says so on the card too");
+  eq(list.map(c => /Fixture: [a-z ]+ · Vencido/.test(c)), [false, false, true, false], "an overdue one says so on the card too");
   eq(await page.$$eval(".is-arcs .cc-relrow", as => as.map(a => a.getAttribute("href"))), ["#/now/arc/fx-now-world"], "below, the arc that is nobody's own");
   assert(/Punto de inflexión: /.test(await text(page, ".is-arcs")), "its latest turning point");
   eq(await page.getAttribute(".is-arcs .cc-act", "aria-label"), "Ver los 4 arcos activos", "the whole list");
@@ -190,6 +192,21 @@ await check("now · the log's own word on where everyone is: confirmed, and stil
   await page.waitForSelector(".cc-now .cc-now-pc");
   assert(/^Same place \(.+\), separate groups: Ayante, Mortis,? and Sorfon · Ereldra/.test(await fact(page)), `one place, two groups: ${await fact(page)}`);
   await ctx.close();
+});
+
+await check("now · a session logged before its events, then with one member: unknown said as unknown, the cards as of their own session", async () => {
+  const next = LAST + 1, log = { title: "Fixture session", playedOn: "2027-01-02", endedHere: "Fixture: dawn.", effects: [] };
+  const lone = { id: `s${next}_01`, session: next, campaignDay: 41, title: "Fixture scene", summary: "Fixture.", type: "decision", locationId: "emon", characterIds: ["ayante"] };
+  for (const events of [[], [lone]]) {
+    const { ctx, page } = await open(DESKTOP, "#/now", { data: { sessions: { ...sessions, [next]: log }, events: [...json("data/events.json"), ...events] } });
+    await page.waitForSelector(".cc-now .cc-now-pc");
+    const fact = await text(page, ".is-where .cc-fact:nth-child(2) dd"), list = await cards(page);
+    if (!events.length) eq(fact, "No consta dónde está el grupo", "nobody placed in the new session");
+    else assert(/^No consta dónde están todos.*Sin lugar registrado en la sesión 18: Ereldra, Mortis y Sorfon\.$/.test(fact), `one member at Emon is not the party at Emon: ${fact}`);
+    eq(list.map(c => /Último lugar \(Sesión 17\)/.test(c)), [!events.length, true, true, true], "the others as of their own latest session");
+    assert(!/Situación/.test(list[1]), "no situation carried over from an older log");
+    await ctx.close();
+  }
 });
 
 await check("now · the language switch keeps the route and translates the dashboard", async () => {

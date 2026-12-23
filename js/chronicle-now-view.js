@@ -19,7 +19,6 @@
         o.all ? h("a", { className: "cc-act", href: ui.viewHref(o.all[0]), "aria-label": o.all[2] }, o.all[1]) : null), ...body);
     const a = (href, label, key) => h("a", { key: key || href, className: "cc-a", href }, label);
     const evLink = id => { const e = m.eventById.get(id); return e ? a(ui.href("event", id), ui.title(e)) : null; };
-    const placeLink = id => { const pl = m.placeById.get(id); return pl ? a(ui.href("place", id), pl.name) : null; };
     const questLink = id => a(ui.href("quest", id), m.questById.get(id).title);
     const nameOf = id => (m.personById.get(id) || { name: id }).name;
     const names = ids => new Intl.ListFormat(ui.lang, { type: "conjunction" }).format(ids.map(nameOf));
@@ -36,21 +35,23 @@
     const stateText = !g.places.length ? t("now.group.nowhere")
       : g.state === "together" || g.state === "samePlace" ? t(`now.group.${g.state}${log}`, { place: m.placeById.get(first.placeId).name })
       : t(`now.group.${g.state}`, { n: g.places.length });
-    const groups = g.state === "together" ? "" : g.places.flatMap(p => p.groups).map(x => names(x.characterIds)).join(" · ");
+    // Who is with whom; when somebody is missing, the line below says who, and the cards say where the others were.
+    const groups = g.state === "together" || g.state === "unknown" ? "" : g.places.flatMap(p => p.groups).map(x => names(x.characterIds)).join(" · ");
     const fact = (key, label, body, ...subs) => h("div", { key, className: "cc-fact" }, h("dt", null, label),
       h("dd", null, body, ...subs.filter(Boolean).map((x, i) => h("span", { key: i, className: "sub" }, x))));
     const where = block("where", t("now.where"), {},
       h("dl", { className: "cc-facts cc-now-facts" },
         fact("date", t("now.date"), date, d && d.recorded ? t("now.recorded", { date: d.recorded }) : ""),
-        fact("group", t("now.party"), [h("span", { key: "s", className: `cc-now-state is-${g.state}` }, stateText), groups ? h("span", { key: "g" }, `: ${groups}`) : null],
+        fact("group", t("now.party"), [h("span", { key: "s", className: "cc-now-state" }, stateText), groups ? h("span", { key: "g" }, `: ${groups}`) : null],
           g.places.length ? t(g.confirmed ? "now.group.srcLog" : "now.group.src", { n }) : "",
           g.places.length && g.unknown.length ? t("now.group.missing", { n, names: names(g.unknown) }) : "")),
       now.situation ? h("p", { className: "cc-now-sit" }, now.situation.text) : null,
       now.situation ? h("p", { className: "cc-now-src" }, t("now.situationSrc", { n }), " ", a(ui.href("session", n), t("now.readAll"))) : null);
 
-    // 2 · Deadlines: the open commitments (overdue first) in the calendar's words; what the latest session settled, in a line.
+    // 2 · Deadlines: the open commitments (overdue first) in the calendar's words, "no known deadline" included; what the
+    // latest session settled, in a line.
     const dueRow = ({ id, state, ownerIds }) => ui.relRow({ key: id, href: ui.href("commitment", id), title: m.commitmentById.get(id).title,
-      sub: parts([ownerIds.length ? names(ownerIds) : "", state.dueText, state.leftText]),
+      sub: parts([ownerIds.length ? names(ownerIds) : "", state.dueText || t("calendar.dueUnknown"), state.leftText]),
       ...(state.display === "pending" ? {} : { badge: state.label, badgeCls: `cc-badge tone-${state.tone}`, badgeIcon: ui.statusIcon(state.tone) }) });
     const deadlines = now.commitments.length || now.settled.length ? block("deadlines", t("now.deadlines"), {},
       now.commitments.length ? rows(...now.commitments.map(dueRow)) : null,
@@ -67,8 +68,8 @@
       p.shared.forEach((x, i) => lines.push(line(`shared${i}`, t("now.with", { names: names(x.withIds) }), ...dots(x.questIds.map(questLink)))));
       if (p.arcIds.length) lines.push(line("arc", t("now.arc", { count: p.arcIds.length }), ...dots(p.arcIds.map(id => a(ui.href("arc", id), m.arcById.get(id).title)))));
       const c = p.commitmentIds.length ? now.commitments.find(x => x.id === p.commitmentIds[0]) : null;
-      const left = c && (c.state.leftText || (c.state.display === "pending" ? "" : c.state.label));
-      if (c) lines.push(line("due", t("now.due"), a(ui.href("commitment", c.id), m.commitmentById.get(c.id).title), left ? ` · ${left}` : ""));
+      // Which one, and whether it is late: when it is due stands above, in the block of deadlines.
+      if (c) lines.push(line("due", t("now.due"), a(ui.href("commitment", c.id), m.commitmentById.get(c.id).title), c.state.display === "pending" ? "" : ` · ${c.state.label}`));
       return h("li", { key: p.id, className: "cc-now-pc" },
         h("div", { className: "cc-now-pc-h" }, h("h3", null, ui.chip({ ...ui.personChip(m.personById.get(p.id)), sub: "" })),
           pl ? h("a", { className: "cc-now-seen", href: ui.href("place", pl.placeId) }, h("span", { className: "cc-now-k" }, t(pl.confirmed ? "now.atClose" : "now.lastPlace"), old(pl.session), h("span", { className: "cc-sr" }, ": ")),

@@ -176,8 +176,8 @@
     const s = Model.latestSession(model), logged = s && !s.isStub ? s : null, through = logged ? logged.no : null;
     const members = membersOf(model, through), named = q => members.map(p => questRole(model, q, p.id));
 
-    // Active quests, the latest updated first. `onCard` (also on arcs and effects): it is some members' own, so it is on
-    // their cards; the page lists the others once, below — nothing twice.
+    // Active quests, the latest updated first. `onCard` (arcs too): somebody's own, so it is on their card; the
+    // page lists the others once, below the cards — nothing twice.
     const quests = model.quests.filter(q => q.status === "active")
       .map(q => ({ id: q.id, lastSession: q.lastSession == null ? null : q.lastSession, onCard: named(q).some(r => r === "personal" || r === "direct") }))
       .sort((a, b) => (b.lastSession == null ? -1 : b.lastSession) - (a.lastSession == null ? -1 : a.lastSession)
