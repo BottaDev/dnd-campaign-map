@@ -603,6 +603,24 @@ await check("places · the map: a row's map action, the page's preview (never fo
   await ctx.close();
 });
 
+await check("entries · phone 375: every page of the chronicle fits its width, whatever its texts", async () => {
+  const list = f => JSON.parse(fs.readFileSync(path.join(ROOT, "data", f + ".json"), "utf8")), of = (f, to) => list(f).map(x => `#/${to}/${x.id}`);
+  const hashes = [...of("characters", "characters/character"), ...of("npcs", "characters/character"), ...of("locations", "places/place"), ...of("quests", "quests/quest"),
+    ...of("events", "chronicle/event"), ...of("battles", "battles/battle"), ...of("arcs", "arcs/arc"), ...of("commitments", "chronicle/commitment"), ...Object.keys(list("sessions")).map(n => `#/sessions/session/${n}`)];
+  const { ctx, page } = await open(PHONE, "#/characters");
+  const wide = await page.evaluate(async all => {
+    const out = [];
+    for (const hash of all) {
+      location.hash = hash; await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+      const d = document.querySelector(".cc-detail");
+      if (!d || location.hash !== hash) out.push(`${hash}: not open`); else if (d.scrollWidth > d.clientWidth + 1) out.push(`${hash}: ${d.scrollWidth}/${d.clientWidth}`);
+    }
+    return out;
+  }, hashes);
+  eq(wide, [], "wider than the screen");
+  await ctx.close();
+});
+
 for (const [w, h] of [[320, 640], [375, 812]]) {
   await check(`places · ${w}px phone: everything expanded fits, carets and map actions are comfortable, Back keeps the folding`, async () => {
     const { ctx, page } = await open({ viewport: { width: w, height: h }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 }, "#/places");
