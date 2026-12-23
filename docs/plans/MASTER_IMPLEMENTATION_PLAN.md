@@ -116,7 +116,7 @@ built on fixtures). D11 must be answered before phase 7.
 
 | # | Decision | Recommendation |
 |---|---|---|
-| **D1** | The data says "32…40 Horisal 867", canon Horisal has 29 days. Is 40 Horisal 867 = 11 Misuthar 867 (a labelling slip, canon calendar), or does your table use its own calendar? | Answer the question; nothing is corrected silently. If canon: you correct the dates through the Taller; we verify the ten other month lengths against the book before coding them. |
+| **D1** (answered on 2026-12-23: the real dates; day 40 = 11 Misuthar 867, the recorded texts kept) | The data says "32…40 Horisal 867", canon Horisal has 29 days. Is 40 Horisal 867 = 11 Misuthar 867 (a labelling slip, canon calendar), or does your table use its own calendar? | Answer the question; nothing is corrected silently. If canon: you correct the dates through the Taller; we verify the ten other month lengths against the book before coding them. |
 | D2 | Commitments content: `cassandra-limbo` (fulfilled; which "days left" estimate is authoritative), `ashardalon-24h` (pending; does it cover page 666 too?), `kraghammer-leave` (status?) | Approve the first two; the third only with a status. |
 | D3 | Weekday of 1 Horisal 867, if known | Otherwise the grid has no weekday headers. |
 | D4 | Optional `campaignDayEnd` + `datePrecision` on events (multi-day events, travel durations) | Approve the fields; values only where a log states them. |

@@ -24,7 +24,7 @@ The app has six base sections and three more that appear only when they have som
 
 Two more screens are never tabs: **Saved** (favourites and history, `#/saved`) and the **Taller del Cronista** (`#/taller`).
 
-The decisions still open with the DM (D1–D11) are listed in the [master plan › §7](plans/MASTER_IMPLEMENTATION_PLAN.md); until each is answered, the feature it concerns works on what is recorded and invents nothing.
+What still waits for the DM is listed in the [content proposal](plans/CONTENT_PROPOSAL.md); until it is approved, the feature it concerns works on what is recorded and invents nothing.
 
 ## Tools available everywhere
 
