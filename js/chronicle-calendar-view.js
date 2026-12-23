@@ -28,34 +28,21 @@
 
   // ── Texts shared by the pages ─────────────────────────────────────────────
   const dayWord = (ui, d, approx) => ui.t(approx ? "common.dayApprox" : "common.day", { n: d });
-  // A deadline window: "Day 42", "≈ Day 42", "Days 40–41" (approximate windows say so).
-  function dueText(ui, due) {
-    if (due.day == null) return ui.t("calendar.dueUnknown");
-    const approx = due.precision !== "exact";
-    if (due.from !== due.to) return (approx ? "≈ " : "") + ui.t("days.range", { a: due.from, b: due.to });
-    return dayWord(ui, due.day, approx);
-  }
-  function leftText(ui, st) {
-    if (st.computed) return ui.t("calendar.computedOverdue");
-    if (!st.remaining) return "";
-    const r = st.remaining, at = ui.t("calendar.atDay", { n: st.current });
-    if (st.dueNow) return `${ui.t("calendar.dueNow")} · ${at}`;
-    if (r.days === 0) return `${ui.t("calendar.dueToday")} · ${at}`;
-    return `${ui.t(r.precision === "exact" ? "calendar.remaining" : "calendar.remainingApprox", { count: r.days })} · ${at}`;
-  }
+  // A commitment's words come from its state (dueText, leftText): the same ones wherever it is listed. Whole sentences,
+  // so they are joined as they are (metaLine would keep each on one line).
+  const dueLine = (ui, st) => st.dueText || ui.t("calendar.dueUnknown");
   const commitmentRow = (ui, c) => {
     const st = Cal.commitmentState(ui.model, c);
-    return ui.relRow({ key: c.id, href: ui.href("commitment", c.id), title: c.title,
-      sub: ui.metaLine([ui.t("calendar.due", { when: dueText(ui, st.due) }), leftText(ui, st)]),
+    return ui.relRow({ key: c.id, href: ui.href("commitment", c.id), title: c.title, sub: [dueLine(ui, st), st.leftText].filter(Boolean).join(" · "),
       badge: st.label, badgeCls: `cc-badge tone-${st.tone}`, badgeIcon: ui.statusIcon(st.tone) });
   };
-  const commitmentsBlock = (ui, ids) => {
-    const list = (ids || []).map(id => ui.model.commitmentById.get(id)).filter(Boolean);
-    if (!list.length) return null;
-    const h = ui.h;
-    return h("section", { className: "cc-cal-block" }, h("h2", { className: "cc-h2" }, ui.icon("calendar"), ui.t("calendar.blockH")),
-      h("div", { className: "cc-rows" }, list.map(c => commitmentRow(ui, c))));
-  };
+  const commitmentRows = (ui, ids) => ui.h("div", { className: "cc-rows" }, ids.map(id => commitmentRow(ui, ui.model.commitmentById.get(id))));
+  const commitmentsBlock = (ui, ids) => !ids || !ids.length ? null
+    : ui.h("section", { className: "cc-cal-block" }, ui.h("h2", { className: "cc-h2" }, ui.icon("calendar"), ui.t("calendar.blockH")), commitmentRows(ui, ids));
+  // What a day says of its commitments, in the agenda's row and the grid's cell: { cls, icon, text } per kind — deadlines
+  // that fall on it, and commitments settled on it (never their old deadline).
+  const dayMarks = (ui, x) => [["due", "pending", x.dueIds], ["done", x.doneIds.some(id => ui.model.commitmentById.get(id).status === "fulfilled") ? "done" : "other", x.doneIds]]
+    .filter(([, , ids]) => ids.length).map(([k, tone, ids]) => ({ cls: `cc-cal-mark tone-${tone}`, icon: ui.statusIcon(tone), text: ui.t(`calendar.${k}Mark`, { count: ids.length }) }));
 
   // ── The calendar mode ────────────────────────────────────────────────────
   function renderMode(ui, arg) {
@@ -119,7 +106,7 @@
           h("span", { className: "cc-cal-dl" }, ui.metaLine([label, entry.sessionNos.length ? sessionsText(ui, entry.sessionNos) : ""])),
           h("span", { className: "cc-flex" }),
           day === cur ? h("span", { className: "cc-cal-curtag" }, t("calendar.isToday")) : null,
-          entry.dueIds.length ? h("span", { className: "cc-cal-due", title: t("calendar.dueMark", { count: entry.dueIds.length }) }, ui.statusIcon("pending"), h("span", { className: "cc-sr" }, t("calendar.dueMark", { count: entry.dueIds.length }))) : null,
+          dayMarks(ui, entry).map(x => h("span", { key: x.cls, className: x.cls }, x.icon, x.text)),
           h("span", { className: "cc-cal-n" + (count ? "" : " is-zero") }, t("calendar.dayEvents", { count }))),
         on ? dayPanel(c, day, entry) : null));
     });
@@ -131,7 +118,7 @@
   // events still under way from an earlier day, the sessions set on it, and the deadlines that fall on it.
   function dayPanel(c, day, entry) {
     const { ui, h, t, m } = c;
-    const e = entry || { eventIds: [], spanIds: [], sessionNos: [], dueIds: [] };
+    const e = entry || { eventIds: [], spanIds: [], sessionNos: [], dueIds: [], doneIds: [] };
     const evs = e.eventIds.map(id => m.eventById.get(id));
     const groups = [];
     evs.forEach(ev => { const g = groups[groups.length - 1]; if (g && g.no === ev.session) g.evs.push(ev); else groups.push({ no: ev.session, evs: [ev] }); });
@@ -155,7 +142,8 @@
         h("div", { className: "cc-evlist" }, e.spanIds.map(id2 => m.eventById.get(id2)).filter(ev => c.events.includes(ev)).map(card))) : null,
       told.length ? h("p", { className: "cc-cal-told" }, told.map(no => t("calendar.sessionOnly", { session: ui.sessLabel(no) })).join(" ")) : null,
       e.dueIds.length ? h("div", { className: "cc-cal-dues" }, h("h3", { className: "cc-cal-h3" }, t("calendar.dueH")),
-        h("div", { className: "cc-rows" }, e.dueIds.map(cid => commitmentRow(ui, m.commitmentById.get(cid))))) : null);
+        commitmentRows(ui, e.dueIds)) : null,
+      e.doneIds.length ? h("div", { className: "cc-cal-dues" }, h("h3", { className: "cc-cal-h3" }, t("calendar.doneH")), commitmentRows(ui, e.doneIds)) : null);
   }
 
   // The month grid: the definition's month as rows of `weekLength` days from the 1st (no weekday names: the weekday
@@ -189,12 +177,12 @@
       if (to != null) { e.preventDefault(); move(to); return; }
       if (k === "PageUp" || k === "PageDown") { e.preventDefault(); shiftMonth(day, k === "PageUp", e.shiftKey); }
     };
-    const has = g.days.some(d => { const x = idx.get(d.day); return x && (x.eventIds.length || x.dueIds.length || x.spanIds.length); });
+    const has = g.days.some(d => { const x = idx.get(d.day); return x && (x.eventIds.length || x.dueIds.length || x.doneIds.length || x.spanIds.length); });
     const cell = d => {
-      const x = idx.get(d.day) || { eventIds: [], spanIds: [], sessionNos: [], dueIds: [] }, n = x.eventIds.length;
+      const x = idx.get(d.day) || { eventIds: [], spanIds: [], sessionNos: [], dueIds: [], doneIds: [] }, n = x.eventIds.length, marks = dayMarks(ui, x);
       const isSel = d.day === sel, isCur = d.day === cur;
       const aria = [`${d.date} ${g.name} ${g.year}`, ui.t("common.day", { n: d.day }), t("calendar.dayEvents", { count: n }),
-        x.dueIds.length ? t("calendar.dueMark", { count: x.dueIds.length }) : "", x.spanIds.length ? t("calendar.underWay", { count: x.spanIds.length }) : "",
+        ...marks.map(k => k.text), x.spanIds.length ? t("calendar.underWay", { count: x.spanIds.length }) : "",
         isCur ? t("calendar.isToday") : ""].filter(Boolean).join(", ");
       return h("div", { key: d.day, role: "gridcell", "aria-selected": isSel ? "true" : "false", className: "cc-cal-gc" },
         h("button", { type: "button", ref: cellRef(d.day), tabIndex: d.day === focusDay ? 0 : -1, "data-day": d.day, "aria-label": aria,
@@ -204,7 +192,7 @@
           onFocus: () => { if (local.focus !== d.day && inMonth(d.day)) ui.setLocal({ focus: d.day }); } },
           h("span", { className: "cc-cal-date", "aria-hidden": "true" }, d.date),
           n ? h("span", { className: "cc-cal-cn", "aria-hidden": "true" }, n) : null,
-          x.dueIds.length ? h("span", { className: "cc-cal-due", "aria-hidden": "true" }, ui.statusIcon("pending")) : null,
+          marks.length ? h("span", { className: "cc-cal-marks", "aria-hidden": "true" }, marks.map(k => h("span", { key: k.cls, className: k.cls }, k.icon))) : null,
           h("span", { className: "cc-cal-bars", "aria-hidden": "true" })));
     };
     const rows = [];
@@ -240,23 +228,28 @@
     const sub = text => (text ? h("span", { className: "sub" }, text) : null);
     const evLink = (e, day) => e ? h("a", { className: "cc-a", href: ui.href("event", e.id) }, ui.title(e)) : day != null ? ui.t("common.day", { n: day }) : null;
     const whenOf = (e, day) => (day != null ? Cal.labelFor(m, day) : e && e.when.from != null ? Cal.labelFor(m, e.when.from) : "");
-    const people = [...c.characterIds, ...c.npcIds].map(pid => m.personById.get(pid)).filter(Boolean);
+    // Who must keep it and who imposes it are named in the facts; the chips are everybody else involved.
+    const person = pid => m.personById.get(pid), named = [...c.responsibleIds, c.setBy.personId].filter(Boolean);
+    const names = ids => ids.flatMap((pid, i) => [i ? ", " : null, h("a", { key: pid, className: "cc-a", href: ui.href("character", pid) }, person(pid).name)]);
+    const people = c.personIds.filter(pid => !named.includes(pid)).map(person);
     const anchor = st.due.day != null ? st.due.day : set && set.when.from;
     const el = h("article", { className: "cc-commit" },
       h("div", { className: "cc-kick" }, ui.icon("calendar"), h("span", null, t("kinds.commitment")), h("span", { className: "cc-dot" }),
-        h("span", null, t("calendar.due", { when: dueText(ui, st.due) }))),
+        h("span", null, dueLine(ui, st))),
       h("h1", { className: "cc-doc-h", tabIndex: -1, ref: ui.headRef }, c.title),
-      h("div", { className: "cc-cal-status" }, ui.badge(st.tone, st.label), st.computed ? h("span", { className: "cc-cal-sub" }, t("calendar.computedOverdue")) : null),
+      h("div", { className: "cc-cal-status" }, ui.badge(st.tone, st.label), st.computed ? h("span", { className: "cc-cal-sub" }, st.leftText) : null),
       anchor != null ? h("div", { className: "cc-actrow" }, ui.action(calHref(ui, anchor), "calendar", t("calendar.viewOnCalendar"))) : null,
       c.summary ? h("p", { className: "cc-lead" }, c.summary) : null,
       h("dl", { className: "cc-facts" },
-        fact("dl", t("calendar.deadline"), dueText(ui, st.due), st.due.precision === "approximate" ? sub(t("calendar.approx")) : null,
-          c.deadline.text ? sub(t("calendar.inSource", { text: c.deadline.text })) : null),
-        st.remaining || st.computed ? fact("left", t("calendar.left"), leftText(ui, st)) : null,
+        c.responsibleIds.length ? fact("resp", t("calendar.responsible", { count: c.responsibleIds.length }), ...names(c.responsibleIds)) : null,
+        c.setBy.personId ? fact("by", t("calendar.imposedBy"), ...names([c.setBy.personId])) : null,
+        fact("dl", t("calendar.deadline"), Cal.dueWhen(m, st.due) || t("calendar.dueUnknown"), st.due.day != null && st.due.from === st.due.to ? sub(Cal.labelFor(m, st.due.day, "date")) : null,
+          st.due.precision === "approximate" ? sub(t("calendar.approx")) : null, c.deadline.text ? sub(t("calendar.inSource", { text: c.deadline.text })) : null),
+        st.remaining ? fact("left", t("calendar.left"), st.leftText, sub(t("calendar.asOf", { n: st.current }))) : null,
         set || c.setBy.day != null ? fact("set", t("calendar.setBy"), evLink(set, c.setBy.day), sub(whenOf(set, c.setBy.day))) : null,
         done || c.resolution.day != null || c.resolution.note ? fact("done", t("calendar.settled"), evLink(done, c.resolution.day) || c.resolution.note,
           done || c.resolution.day != null ? sub(whenOf(done, c.resolution.day)) : null, (done || c.resolution.day != null) && c.resolution.note ? sub(c.resolution.note) : null) : null),
-      people.length ? h("section", null, h("h2", { className: "cc-h2" }, t("calendar.who")), h("div", { className: "cc-chips" }, people.map(p => ui.chip({ ...ui.personChip(p), key: p.id })))) : null,
+      people.length ? h("section", null, h("h2", { className: "cc-h2" }, t(named.length ? "calendar.whoElse" : "calendar.who")), h("div", { className: "cc-chips" }, people.map(p => ui.chip({ ...ui.personChip(p), key: p.id })))) : null,
       c.questIds.length ? h("section", null, h("h2", { className: "cc-h2" }, t("calendar.quests")),
         h("div", { className: "cc-rows" }, c.questIds.map(qid => ui.relRow({ ...ui.questRow(m.questById.get(qid)), key: qid })))) : null,
       c.linkedEventIds.length ? h("section", null, h("h2", { className: "cc-h2" }, t("calendar.events")),
@@ -288,7 +281,7 @@
     searchRow(ui, kind, c) {
       if (kind !== "commitment") return null;
       const st = Cal.commitmentState(ui.model, c);
-      return { title: c.title, sub: ui.metaLine([st.label, ui.t("calendar.due", { when: dueText(ui, st.due) })]), icon: ui.statusIcon(st.tone), icoCls: `cc-hitico tone-${st.tone}` };
+      return { title: c.title, sub: ui.metaLine([st.label, dueLine(ui, st)]), icon: ui.statusIcon(st.tone), icoCls: `cc-hitico tone-${st.tone}` };
     },
   });
 })(typeof self !== "undefined" ? self : this);

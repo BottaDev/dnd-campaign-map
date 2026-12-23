@@ -220,11 +220,12 @@
   }
 
   // Day → { eventIds (events starting that day, Chronicle order), spanIds (multi-day events going on that day),
-  // sessionNos (sessions whose narrative span covers it), dueIds (commitments due that day) }, in day order.
-  // `events` (optional) restricts the events — e.g. the Chronicle's filtered list; spans and deadlines stay.
+  // sessionNos (sessions whose narrative span covers it), dueIds (commitments not settled whose deadline is that day),
+  // doneIds (commitments settled that day: their old deadline no longer marks anything) }, in day order.
+  // `events` (optional) restricts the events — e.g. the Chronicle's filtered list; spans and commitments stay.
   function dayIndex(model, events) {
     const c = calOf(model), out = new Map(), at = day => {
-      if (!out.has(day)) out.set(day, { day, eventIds: [], spanIds: [], sessionNos: [], dueIds: [] });
+      if (!out.has(day)) out.set(day, { day, eventIds: [], spanIds: [], sessionNos: [], dueIds: [], doneIds: [] });
       return out.get(day);
     };
     (events || model.events).forEach(ev => {
@@ -235,7 +236,10 @@
     });
     if (c) {
       c.sessionSpans.forEach((sp, no) => { if (sp.from != null) for (let d = sp.from; d <= sp.to; d++) at(d).sessionNos.push(no); });
-      (model.commitments || []).forEach(x => { const st = commitmentState(model, x); if (st.due.day != null) at(st.due.day).dueIds.push(x.id); });
+      (model.commitments || []).forEach(x => {
+        const done = isSettled(x), day = done ? settledDay(model, x) : dueOf(model, x).day;
+        if (day != null) at(day)[done ? "doneIds" : "dueIds"].push(x.id);
+      });
     }
     const sorted = new Map([...out.entries()].sort((a, b) => a[0] - b[0]));
     sorted.forEach(v => { v.sessionNos.sort((a, b) => a - b); });
@@ -263,14 +267,23 @@
   }
 
   // ── Commitments (data/commitments.json) ──────────────────────────────────────
-  // [{ id, title, summary?, status, setBy?: {eventId?, day?}, deadline: {day? | after?: {amount, unit}, precision, text?},
-  //    resolution?: {eventId?, day?, note?}, characterIds?, npcIds?, questIds?, eventIds? }] — English; Spanish in
-  // data/i18n/es-AR.json → commitments[id] { title, summary, deadline: {text}, resolution: {note} }.
-  // Status as the DM recorded it; the tone reuses the quests' (cancelled → other, contracts CCR-4).
-  const STATUS = { pending: "pending", fulfilled: "done", overdue: "failed", cancelled: "other" };
-  const STATUS_EN = { pending: "Pending", fulfilled: "Fulfilled", overdue: "Overdue", cancelled: "Cancelled" };
+  // [{ id, title, summary?, status, responsibleIds?, setBy?: {eventId?, day?, personId?},
+  //    deadline: {day? | after?: {amount, unit}, precision, text?}, resolution?: {eventId?, day?, note?},
+  //    characterIds?, npcIds?, questIds?, eventIds? }] — English; Spanish in data/i18n/es-AR.json → commitments[id]
+  // { title, summary, deadline: {text}, resolution: {note} }. One thing owed = one record. responsibleIds = who must
+  // keep it, setBy.personId = who imposes it (characters or NPCs); characterIds/npcIds = who else is involved.
+  // Status as the DM recorded it ("unknown" = the sources do not say how it stands: neither open nor overdue); the tone
+  // reuses the quests' (cancelled → other, contracts CCR-4).
+  const STATUS = { pending: "pending", fulfilled: "done", overdue: "failed", cancelled: "other", unknown: "other" };
+  const STATUS_EN = { pending: "Pending", fulfilled: "Fulfilled", overdue: "Overdue", cancelled: "Cancelled", unknown: "Status unknown" };
   const UNITS = ["day", "hour"];
   const isDay = v => isInt(v) && v >= 1;
+  const isSettled = c => c.status === "fulfilled" || c.status === "cancelled";
+  // The day it was settled: the recorded one, else its event's (null when neither is known).
+  function settledDay(model, c) {
+    const ev = c.resolution.eventId && model.eventById.get(c.resolution.eventId);
+    return c.resolution.day != null ? c.resolution.day : ev && ev.when ? ev.when.from : null;
+  }
 
   // When the clock started: the recorded day, else the day of the event that set it.
   function startOf(model, setBy) {
@@ -291,33 +304,67 @@
     return { day: to, from, to, precision: worse(worse(dl.precision, start.precision), "approximate") };
   }
 
+  // The deadline's day(s) in words: "Day 41", "≈ Day 41", "≈ Days 40–41"; "" when it is not known.
+  function dueWhen(model, due) {
+    if (due.day == null) return "";
+    const L = textOf(model), about = due.precision === "exact" ? "" : "≈ ";
+    if (due.from !== due.to) return about + L("days.range", `Days ${due.from}–${due.to}`, { a: due.from, b: due.to });
+    return L(about ? "common.dayApprox" : "common.day", `${about}Day ${due.day}`, { n: due.day });
+  }
+  // The time left in words, as of the current date. No log records an hour, so a deadline in hours is never counted
+  // down: it only says which day it falls on, and that the hour is not known.
+  function leftWords(model, c, st) {
+    const L = textOf(model);
+    if (st.computed) return L("calendar.computedOverdue", "Overdue by the campaign's date (recorded as pending)");
+    if (!st.remaining) return "";
+    const { days, precision } = st.remaining, dl = c.deadline;
+    if (dl.day == null && dl.after.unit === "hour" && days <= 1) {
+      const sure = dl.precision === "exact" && startOf(model, c.setBy).precision === "exact";
+      if (!st.dueNow) return sure ? L("calendar.hourNext", "Due the next day; the hour is not recorded") : L("calendar.hourNextApprox", "Due around the next day; the hour is not recorded");
+      if (sure) return days ? L("calendar.hourSoon", "Due today or the next day; the hour is not recorded") : L("calendar.hourToday", "Due today; the hour is not recorded");
+    }
+    if (st.dueNow) return precision === "exact" ? L("calendar.dueToday", "Due today") : L("calendar.dueNow", "Due about now");
+    const n = `${days} ${days === 1 ? "day" : "days"} left`;
+    return precision === "exact" ? L("calendar.remaining", n, { count: days }) : L("calendar.remainingApprox", `about ${n}`, { count: days });
+  }
+
   // A commitment as of the campaign's current date: the recorded status, what to display (a pending one past its latest
-  // possible day shows as overdue, flagged `computed`), the deadline window and the narrative time left. Never the
-  // device clock: "today" is currentDate(model).
+  // possible day shows as overdue, flagged `computed`), the deadline window and the narrative time left — with
+  // dueText / leftText, the whole phrases every feature shows ("" when nothing can be said). Never the device clock:
+  // "today" is currentDate(model).
   function commitmentState(model, c) {
     const due = dueOf(model, c), cur = currentDate(model), known = due.to != null && cur.day != null;
     const overdue = c.status === "pending" && known && due.to < cur.day;
     const display = overdue ? "overdue" : c.status;
     const open = display === "pending" && known;
-    const L = textOf(model);
-    return {
+    const L = textOf(model), when = dueWhen(model, due);
+    const st = {
       status: c.status, display, computed: overdue, tone: STATUS[display] || "other",
       label: L(`calendar.status.${display}`, STATUS_EN[display] || c.status),
       due, current: cur.day,
       remaining: open ? { days: due.to - cur.day, precision: worse(due.precision, cur.precision) } : null,
       dueNow: open && due.from <= cur.day && cur.day <= due.to,
+      dueText: when ? L("calendar.due", `Deadline: ${when}`, { when }) : "",
     };
+    st.leftText = leftWords(model, c, st);
+    return st;
   }
   // The commitments still open (recorded pending, overdue by the narrative clock or not), soonest deadline first;
-  // optionally only a person's or a quest's.
+  // optionally only a quest's or a person's (responsible or involved; not what someone imposes on others).
   function openCommitments(model, o) {
     const opt = o || {};
     return (model.commitments || []).filter(c => c.status === "pending"
-      && (!opt.personId || c.characterIds.includes(opt.personId) || c.npcIds.includes(opt.personId))
+      && (!opt.personId || [c.responsibleIds, c.characterIds, c.npcIds].some(ids => ids.includes(opt.personId)))
       && (!opt.questId || c.questIds.includes(opt.questId)))
       .map(c => ({ c, due: commitmentState(model, c).due.day }))
       .sort((a, b) => (a.due == null) - (b.due == null) || (a.due || 0) - (b.due || 0) || a.c.titleEn.localeCompare(b.c.titleEn))
       .map(x => x.c);
+  }
+  // The commitments settled in a session (fulfilled or cancelled by one of its events), in the story's order. A bare
+  // resolution.day cannot say which session told it.
+  function settledIn(model, sessionNo) {
+    const by = c => (isSettled(c) && c.resolution.eventId ? model.eventById.get(c.resolution.eventId) : null);
+    return (model.commitments || []).filter(c => by(c) && by(c).session === Number(sessionNo)).sort((a, b) => by(a).chronoIndex - by(b).chronoIndex);
   }
 
   function buildCommitments(model, raw, ctx) {
@@ -334,17 +381,19 @@
         id: r.id, title: ctx.pickStr(tr, "title", titleEn), titleEn,
         summary: summaryEn ? ctx.pickStr(tr, "summary", summaryEn) : "", summaryEn,
         status: str(r.status),
-        setBy: { eventId: ev(sb.eventId), day: isDay(sb.day) ? sb.day : null },
+        responsibleIds: known(r.responsibleIds, model.personById),
+        setBy: { eventId: ev(sb.eventId), day: isDay(sb.day) ? sb.day : null, personId: known(sb.personId, model.personById)[0] || null },
         deadline: { day: isDay(dl.day) ? dl.day : null, after: isObj(dl.after) ? { amount: dl.after.amount, unit: dl.after.unit } : null,
           precision: PRECISION.includes(dl.precision) ? dl.precision : "unknown", text: textEn ? ctx.pickStr(trd, "text", textEn) : "", textEn },
         resolution: { eventId: ev(rs.eventId), day: isDay(rs.day) ? rs.day : null, note: noteEn ? ctx.pickStr(trr, "note", noteEn) : "", noteEn },
         characterIds: known(r.characterIds, model.personById), npcIds: known(r.npcIds, model.personById),
         questIds: known(r.questIds, model.questById), eventIds: known(r.eventIds, model.eventById),
       };
+      c.personIds = uniq([...c.responsibleIds, c.setBy.personId, ...c.characterIds, ...c.npcIds].filter(Boolean));
       c.linkedEventIds = uniq([c.setBy.eventId, c.resolution.eventId, ...c.eventIds].filter(Boolean))
         .sort((a, b) => model.eventById.get(a).chronoIndex - model.eventById.get(b).chronoIndex);
       c.sessionNos = uniq(c.linkedEventIds.map(id => model.eventById.get(id).session).filter(n => n != null)).sort((a, b) => a - b);
-      c.dayNos = uniq([startOf(model, c.setBy).day, dueOf(model, c).day, c.resolution.day].filter(d => d != null));
+      c.dayNos = uniq([startOf(model, c.setBy).day, dueOf(model, c).day, settledDay(model, c)].filter(d => d != null));
       // The universal search: names (both languages), own text, then what it is linked to.
       const nested = (field, key, base) => [base, ...ctx.overlays.map(o => { const x = o && o.commitments && o.commitments[c.id]; return x && isObj(x[field]) ? x[field][key] : null; })];
       c.name = c.title; c.nameEn = titleEn;
@@ -352,7 +401,7 @@
       c.searchText = ctx.fold([...ctx.variants("commitments", c.id, "title", titleEn), ...ctx.variants("commitments", c.id, "summary", summaryEn),
         ...nested("deadline", "text", textEn), ...nested("resolution", "note", noteEn), ...ctx.vocab(`calendar.status.${c.status}`, STATUS_EN[c.status] || c.status)]
         .filter(nonEmpty).join(" • "));
-      const names = [...[...c.characterIds, ...c.npcIds].map(id => model.personById.get(id)), ...c.questIds.map(id => model.questById.get(id)),
+      const names = [...c.personIds.map(id => model.personById.get(id)), ...c.questIds.map(id => model.questById.get(id)),
         ...c.linkedEventIds.map(id => model.eventById.get(id))].flatMap(x => x.nameKeys);
       c.contextText = ctx.fold(names.join(" • "));
       commitments.push(c); byId.set(c.id, c);
@@ -361,7 +410,7 @@
     [...model.events, ...model.people, ...model.quests].forEach(x => { x.commitmentIds = []; });
     commitments.forEach(c => {
       c.linkedEventIds.forEach(id => model.eventById.get(id).commitmentIds.push(c.id));
-      uniq([...c.characterIds, ...c.npcIds]).forEach(id => model.personById.get(id).commitmentIds.push(c.id));
+      c.personIds.forEach(id => model.personById.get(id).commitmentIds.push(c.id));
       c.questIds.forEach(id => model.questById.get(id).commitmentIds.push(c.id));
     });
     model.commitments = commitments;
@@ -380,11 +429,10 @@
       if (!nonEmpty(r.title)) report("error", "calendar.commitment.noTitle", `${at}: a commitment needs a title (not shown without one)`);
       if (!STATUS[r.status]) report("error", "calendar.commitment.badStatus", `${at}: status must be one of ${Object.keys(STATUS).join(", ")}`);
       const unknown = (what, ids, has) => arr(ids).forEach(id => { if (!has(str(id))) report("error", "calendar.commitment.unknownRef", `${at}: unknown ${what} "${id}"`); });
-      unknown("person", r.characterIds, id => model.personById.has(id));
-      unknown("person", r.npcIds, id => model.personById.has(id));
+      const sb = isObj(r.setBy) ? r.setBy : {}, rs = isObj(r.resolution) ? r.resolution : {};
+      [r.responsibleIds, sb.personId, r.characterIds, r.npcIds].forEach(ids => unknown("person", ids, id => model.personById.has(id)));
       unknown("quest", r.questIds, id => model.questById.has(id));
       unknown("event", r.eventIds, id => model.eventById.has(id));
-      const sb = isObj(r.setBy) ? r.setBy : {}, rs = isObj(r.resolution) ? r.resolution : {};
       if (sb.eventId != null) unknown("setBy event", [sb.eventId], id => model.eventById.has(id));
       if (rs.eventId != null) unknown("resolution event", [rs.eventId], id => model.eventById.has(id));
       const bad = msg => report("error", "calendar.commitment.badDeadline", `${at}: ${msg}`);
@@ -498,13 +546,13 @@
     search: { kind: "commitment", entries: m => m.commitments || [], tie: c => c.titleEn,
       byNumber: (c, no, num) => (num && num.day ? c.dayNos.includes(no) : c.sessionNos.includes(no)) },
     // What other features may call, through ChronicleModel.peer("calendar") (contract v1.3): pure, signatures fixed.
-    api: { spanOf, dateKey, dateInfo, labelFor, currentDate, sessionSpan, dayIndex, commitmentState, openCommitments } };
+    api: { spanOf, dateKey, dateInfo, labelFor, currentDate, sessionSpan, dayIndex, commitmentState, openCommitments, settledIn } };
   if (Model && typeof Model.use === "function") Model.use(extension);
 
   return {
     extension, CALENDARS, ACTIVE, PRECISION,
     dateKey, monthKey, parseDateKey, yearLength, resolveDay, dayOf, monthGrid, parseIgDay, formatDate,
     whenOf, spanOf, sessionSpan, currentDate, dayIndex, dateInfo, labelFor, dateMismatches,
-    STATUS, commitmentState, openCommitments,
+    STATUS, commitmentState, openCommitments, settledIn, dueWhen,
   };
 });

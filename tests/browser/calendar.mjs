@@ -32,10 +32,11 @@ const ev = id => { const e = events.find(x => x.id === id); if (!e) throw new Er
 const SET = ev("s15_10");
 ev("s8_01"); ev("s13_04");
 const COMMITMENTS = [
-  { id: "fx-terms", title: "Fixture: answer within a day", status: "pending", setBy: { eventId: SET.id },
-    deadline: { after: { amount: 24, unit: "hour" }, precision: "exact", text: "within 24 hours" }, characterIds: ["ereldra"] },
+  { id: "fx-terms", title: "Fixture: answer within a day", status: "pending", responsibleIds: ["ereldra"], setBy: { eventId: SET.id, personId: "ashardalon" },
+    deadline: { after: { amount: 24, unit: "hour" }, precision: "exact", text: "within 24 hours" }, npcIds: ["pike"] },
   { id: "fx-limbo", title: "Fixture: before the soul moves on", status: "fulfilled", setBy: { eventId: "s8_01" },
     deadline: { after: { amount: 10, unit: "day" }, precision: "approximate" }, resolution: { eventId: "s13_04" }, characterIds: ["mortis"] },
+  { id: "fx-lost", title: "Fixture: nobody knows how it ended", status: "unknown", deadline: { precision: "unknown" }, characterIds: ["sorfon"] },
 ];
 
 const browser = await chromium.launch({ channel: process.env.BROWSER_CHANNEL || "msedge", headless: true });
@@ -212,7 +213,10 @@ await check("desktop · commitments (fixture): page, state, favourite and histor
   assert((await page.textContent(".cc-detail .cc-badge")).includes("Pendiente"), "status badge");
   const facts = await page.textContent(".cc-detail .cc-facts");
   assert(facts.includes("Según la fuente: «within 24 hours»"), "the source's wording");
-  assert(/Queda alrededor de 1 día · al día 40/.test(facts), `narrative time left: ${facts}`);
+  assert(facts.includes("Plazo≈ Día 41") && facts.includes("Vence al día siguiente; la hora no está registrada"), `no hours counted down: ${facts}`);
+  eq(await page.$$eval(".cc-detail .cc-fact", fs => fs.slice(0, 2).map(f => [f.querySelector("dt").textContent, f.querySelector("dd a").getAttribute("href").split("/").pop()])),
+    [["Responsable", "ereldra"], ["Lo exige", "ashardalon"]], "who must keep it, who imposes it");
+  eq(await page.$$eval(".cc-detail .cc-commit .cc-chips a", as => as.map(a => a.getAttribute("href").split("/").pop())), ["pike"], "the chips are only who else is involved");
   await shot(page, "desktop-commitment");
   // Favourites and recently viewed keep commitment entries.
   await page.click(".cc-detail .cc-favbtn");
@@ -226,6 +230,13 @@ await check("desktop · commitments (fixture): page, state, favourite and histor
   await goto(page, "#/characters/character/mortis");
   await page.waitForSelector(".cc-detail .cc-xblocks");
   assert((await page.textContent(".cc-detail .cc-xblocks")).includes("Cumplido"), "the person lists theirs with state");
+  await goto(page, "#/characters/character/ereldra");
+  await page.waitForSelector(".cc-detail .cc-xblocks .cc-cal-block");
+  assert((await page.textContent(".cc-detail .cc-cal-block")).includes(COMMITMENTS[0].title), "whoever is responsible lists it too");
+  await goto(page, "#/chronicle/commitment/fx-lost");
+  await page.waitForFunction(() => /nobody knows/.test((document.querySelector(".cc-detail .cc-doc-h") || {}).textContent || ""));
+  assert((await page.textContent(".cc-detail .cc-badge")).includes("Estado desconocido"), "an unknown status says so");
+  assert((await page.textContent(".cc-detail .cc-facts")).includes("Sin plazo conocido"), "an unknown deadline too");
   await goto(page, "#/sessions/session/8");
   await page.waitForSelector(".cc-detail .cc-xblocks");
   assert((await text(page, ".cc-detail .cc-xblocks")).includes("Días 32–35 · 4 días"), "a session's time in the story");

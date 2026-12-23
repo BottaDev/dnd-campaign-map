@@ -26,8 +26,8 @@
 .cc-cal-n{font-family:var(--font-ui);font-size:13px;font-weight:600;color:var(--body2);}
 .cc-cal-n.is-zero{font-weight:400;color:var(--muted);}
 .cc-cal-curtag{padding:2px 8px;border:1px solid var(--gilt);border-radius:var(--r-sm);font-family:var(--font-ui);font-size:12px;font-weight:600;color:var(--gilt);}
-.cc-cal-due{display:inline-flex;align-items:center;color:var(--st-pending);}
-.cc-cal-due .cc-ico{width:16px;height:16px;}
+.cc-cal-mark{display:inline-flex;align-items:center;gap:5px;font-family:var(--font-ui);font-size:13px;font-weight:600;color:var(--tone);}
+.cc-cal-mark .cc-ico{width:16px;height:16px;}
 .cc-cal-gap{padding:10px 14px;font-family:var(--font-ui);font-size:13px;font-style:italic;color:var(--muted);border-bottom:1px solid var(--line-faint);}
 
 /* The selected day */
@@ -61,8 +61,8 @@
 .cc-cal-cell.is-sel::before{content:"";position:absolute;left:-1px;top:6px;bottom:6px;width:3px;background:var(--ribbon);}
 .cc-cal-date{font-size:15px;font-weight:600;line-height:1;}
 .cc-cal-cn{align-self:flex-end;padding:0 5px;border-radius:var(--r-sm);background:var(--gilt-hair);font-size:12px;font-weight:700;text-align:center;color:var(--gilt);}
-.cc-cal-cell .cc-cal-due{position:absolute;top:4px;right:4px;}
-.cc-cal-cell .cc-cal-due .cc-ico{width:14px;height:14px;}
+.cc-cal-marks{position:absolute;top:4px;right:4px;display:flex;gap:2px;}
+.cc-cal-marks .cc-ico{width:14px;height:14px;}
 .cc-cal-bars{position:absolute;left:6px;right:6px;bottom:3px;height:2px;border-radius:1px;}
 .cc-cal-cell.is-told .cc-cal-bars{background:var(--gilt-dim);}
 .cc-cal-cell.is-span .cc-cal-bars{height:3px;background:var(--ev-journey);}
