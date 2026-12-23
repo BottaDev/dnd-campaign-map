@@ -72,7 +72,7 @@ The feature files link the same way, one direction only: a commitment, an arc or
 |---|---|---|
 | `playedOn` | session | Real-world date the session was played (`YYYY-MM-DD`). Falls back to the date inside `dateLabel` (`"Recorded 25 Feb 2026 · …"`). |
 | `campaignDay` | event | In-world day number — the Chronicle is ordered and grouped by it. Falls back to the `Day N` in `igLabel`. |
-| `igDate` | event | In-world calendar date as text, e.g. `"26 Horisal 867"`. Optional. |
+| `igDate` | event | In-world calendar date as the log wrote it, e.g. `"26 Horisal 867"`. Optional; never rewritten. The page shows the calendar's date for the `campaignDay`, and this one beside it where it differs. |
 | `igLabel` | event | Narrative label, `"Day 26 · Gilmore's shop, Emon"` — the part after `·` is shown as the scene. |
 | `order` | event | Optional number that fixes the order of events on the same day and session (otherwise file order). |
 | `date` | event | **Legacy** sort date from the original app, kept for compatibility. It is *not* the real play date (use the session's `playedOn`). |
@@ -222,6 +222,10 @@ The last part of the DM's [session log template](session-log-template.md): the p
 - Found by the Sessions search (the reason line says *Global notes*).
 - Translate under `sessions["17"].global` in `data/i18n/es-AR.json`, every list **positional** (same count and order); give `name` only when the name itself changes in Spanish.
 
+### `partyAt` — where the log leaves each member (optional)
+
+`"partyAt": [{ "characterIds": ["ayante"], "locationId": "some-place" }]` — one entry = one group; two entries with the same place = there, but not together. Party members only, each at most once. Only the latest session's is read, by [Now](features.md#now); without it Now goes by the members' latest scenes and says so. Nothing to translate.
+
 ### `recap` — Previously on… (optional)
 
 The recap of a session is built from what is already recorded: `endedHere` (*where the party was left*), the session's events, its `activePlots` (*still open*), `completedPlots`, `effects`, its quests, and the `unresolved` items of its events. Nothing is ranked or summarised automatically — without a `recap` entry, **every** recorded event is listed in order under *What was recorded*. To curate it:
@@ -258,6 +262,7 @@ The recap of a session is built from what is already recorded: `endedHere` (*whe
 
 - `status` — `active` (In progress), `pending`, `completed` or `failed`. The page shows any other value as written; the Taller only offers the four.
 - `giver` is display text (`"—"` or omit to hide); `giverId` links it to a person.
+- `protagonistIds` — optional: whose own goal the quest is, a subset of `characterIds`. Needed only when the quest names several members; [Now](features.md#now) reads it to tell a member's own goals from the shared ones.
 - `sessions` — the sessions where the quest moved on. The quest's events, places and NPCs come from events whose `questIds` include it.
 
 > [!NOTE]
@@ -413,13 +418,14 @@ Read by the calendar feature. An array; **empty today** — which commitments ar
 | Field | Notes |
 |---|---|
 | `id`, `title` | Required. |
-| `status` | `pending`, `fulfilled`, `overdue` or `cancelled` (the quests' tones: pending, completed, failed, other). The recorded status is never rewritten: a `pending` one whose deadline is before the campaign's current date is *shown* as overdue (and warned about). |
-| `setBy` | When the clock started: `{ eventId }` (that event's day) or `{ day }`. Needed by a deadline given as `after`. |
+| `status` | `pending`, `fulfilled`, `overdue`, `cancelled` or `unknown` (the sources do not say how it stands: neither open nor overdue). The recorded status is never rewritten: a `pending` one whose deadline is before the campaign's current date is *shown* as overdue (and warned about). |
+| `responsibleIds` | Optional: who must keep it (characters or NPCs). |
+| `setBy` | When the clock started: `{ eventId }` (that event's day) or `{ day }`, needed by a deadline given as `after`; and optionally `personId`, who imposes it. |
 | `deadline` | Required: `{ day }` **or** `{ after: { amount, unit } }` counted from `setBy` (`unit` `day` or `hour`; hours give an approximate window of days), with `precision` `exact` / `approximate` / `unknown` (`unknown` when the source gives no day) and the source's own wording in `text`. |
 | `resolution` | Optional `{ eventId?, day?, note? }`: how it was settled. |
-| `characterIds`, `npcIds`, `questIds`, `eventIds` | Links (unknown ids are errors). |
+| `characterIds`, `npcIds`, `questIds`, `eventIds` | Links: who else is involved, its quests and events (unknown ids are errors). |
 
-Spanish: `commitments.<id>` → `title`, `summary`, `deadline.text`, `resolution.note`.
+One thing owed is one record. Spanish: `commitments.<id>` → `title`, `summary`, `deadline.text`, `resolution.note`.
 
 ## `arcs.json` — narrative arcs
 
@@ -451,7 +457,7 @@ Spanish: `arcs.<id>` → `title`, `summary`, `situation`, `resolution`, `beats[{
 
 ## `battles.json` — the battle log
 
-An array (`id` first, pretty JSON). It holds the two battles the DM approved (D8/D9, 2026-12-22): `hunt-for-elias` (one pursuit from `s13_11` to `s15_07`; the clearing begins at `s14_08`, role `turn`; Elías and Eskeliga one side, Hungar another) and `kraghammer-dragon` (only its aftermath `s8_01` is recorded, so it has no date or place). A battle stores only what its events cannot say:
+An array (`id` first, pretty JSON). It holds the two battles the DM approved (D8/D9, 2026-12-22): `hunt-for-elias` (one pursuit from `s13_11` to `s15_07`; the clearing begins at `s14_08`, role `turn`; Elías and Eskeliga one side, Hungar another) and `kraghammer-dragon` (only its aftermath `s8_01` is recorded, so it has no date: only *Day 32 at the latest*). A battle stores only what its events cannot say:
 
 ```json
 {
@@ -472,13 +478,14 @@ An array (`id` first, pretty JSON). It holds the two battles the DM approved (D8
 | Field | Values |
 |---|---|
 | `id`, `title`, `status` | Required; `status`: `ongoing`, `finished` or `unknown`. |
-| `sides[]` | `{ id, label?, note?, neutral?, participants[] }` — per battle, never relation edges; a side without a label is named by its people; a `neutral` side is a third party. |
-| participant | `{ id, involvement?, outcome?, joinedAt?, leftAt?, evidence?, note? }`; `involvement` `confirmed` (default), `indirect`, `unknown`; `outcome` `survived`, `defeated`, `dead`, `captured`, `escaped`, `unknown` (default). Changing sides = the same person on two sides, `leftAt` on the first before `joinedAt` on the next (event ids among the moments). |
+| `sides[]` | `{ id, label?, note?, neutral?, participants[] }` — per battle, never relation edges; a side without a label is named by its people; a `neutral` side took neither part. |
+| `locationIds[]` | Places it was fought at that none of its own events records. |
+| participant | `{ id, involvement?, outcome?, joinedAt?, leftAt?, evidence?, note?, later? }`; `later: { eventId, text, closed? }` = the last situation the records document after the battle (never "still"), `closed` = the DM records that the thread is over; `involvement` `confirmed` (default), `indirect`, `unknown`; `outcome` `survived`, `defeated`, `dead`, `captured`, `escaped`, `unknown` (default). Changing sides = the same person on two sides, `leftAt` on the first before `joinedAt` on the next (event ids among the moments). |
 | `moments[]` | `{ eventId, role?, note?, certainty? }`, shown in story order. `role`: `prelude`, `start`, `join`, `action`, `turn`, `revelation`, `outcome`, `aftermath`; `prelude` and `aftermath` are context — they do not date, place or session the battle. |
 | `outcomes[]` | `{ side, result, note?, evidence? }` — `side` required (every result has a perspective; the first is the main one); `result`: `victory`, `defeat`, `retreat`, `interrupted`, `inconclusive`, `ambiguous`. None while `ongoing`. |
 | `consequences[]`, `rewards[]` | `{ text, eventId? }`; a reward may name `personIds`. |
 
-A battle's sessions, places (and the places they lie in) and days come from its core moments; its dates from the calendar. Hit points, initiative and other mechanics are out of scope (`unknown-field` warning). Spanish: `battles.<id>` → `title`, `summary`, `context`, `sides[i].label/note`, `sides[i].participants[j].note`, `moments[i].note`, `outcomes[i].note`, `consequences[i].text`, `rewards[i].text` — positional, in the file's order, used only when as long as the English.
+A battle's sessions, places (and the places they lie in) and days come from its core moments; its dates from the calendar. Hit points, initiative and other mechanics are out of scope (`unknown-field` warning). Spanish: `battles.<id>` → `title`, `summary`, `context`, `sides[i].label/note`, `sides[i].participants[j].note` and `.later.text`, `moments[i].note`, `outcomes[i].note`, `consequences[i].text`, `rewards[i].text` — positional, in the file's order, used only when as long as the English.
 
 ## Translations (`data/i18n/es-AR.json`)
 
@@ -499,7 +506,7 @@ Spanish of Argentina (`es-AR`) is the interface's default language; English is t
 }
 ```
 
-The `commitments`, `arcs` and `battles` keys translate the feature files (above); none is written yet — each waits for its file's content. Relation `type` / `role` / `certainty` / `eventIds` are never translated (a translated one is a `graph.translatedField` warning).
+The `commitments`, `arcs` and `battles` keys translate the feature files (above): `battles` is translated; `commitments` and `arcs` wait for their files' content. Relation `type` / `role` / `certainty` / `eventIds` are never translated (a translated one is a `graph.translatedField` warning).
 
 - **Positional arrays.** Effects, plots, plot `npcs`, notes, objectives, consequences, unresolved, aliases and relations are matched by position: same length and order as the English source. A list of another length is ignored (English shown, validator warning).
 - **Never translated:** ids, coordinates, dates (`playedOn`, `igDate`), `questId`s and links. Session-log names keep linking by their English spelling even when a translated `name` is shown.
@@ -539,10 +546,11 @@ Each feature module adds its own rules to `validateData` and `checkTranslations`
 
 | Prefix | Errors | Warnings |
 |---|---|---|
-| `calendar.*` | `notArray`; `commitment.noId`, `.duplicateId`, `.noTitle`, `.badStatus`, `.unknownRef`, `.badDeadline`, `.deadlineBeforeStart`; `event.badDayEnd`, `event.badPrecision` | `commitment.overdueNotMarked`, `.overdueNotDue`, `.resolvedWithoutEvent`; `sessionIgUnparsed`, `sessionIgReversed` (the session's span then comes from its events); `eventOutsideSession`; `igDateMismatch` (only once the calendar definition is confirmed, D1); translations `i18n.unknown`, `i18n.noSource` |
+| `calendar.*` | `notArray`; `commitment.noId`, `.duplicateId`, `.noTitle`, `.badStatus`, `.unknownRef`, `.badDeadline`, `.deadlineBeforeStart`; `event.badDayEnd`, `event.badPrecision` | `commitment.overdueNotMarked`, `.overdueNotDue`, `.resolvedWithoutEvent`; `sessionIgUnparsed`, `sessionIgReversed` (the session's span then comes from its events); `eventOutsideSession`; `igDateMismatch` (an `igDate` that fits its `campaignDay` neither by the calendar nor by the logs' running count); translations `i18n.unknown`, `i18n.noSource` |
 | `arcs.*` | `notArray`, `noId`, `dupId`, `badId`, `noTitle`, `noSummary`, `badStatus`, `badScope`, `noBeats`, `unknownEvent`, `dupEvent`, `badRole`, `badCertainty`, `unknownPerson`, `unknownQuest`, `unknownOpenEvent`, `parentSelf`, `unknownParent`, `parentLoop`, `unknownRelated` | `protagonistAbsent` (in no beat), `sameAsQuest` (one quest holding every event), `questDisjoint`, `scopeMismatch`, `oneSession`, `resolvedNoResolution`, `resolutionNotResolved`, `relatedIsParent`, `emptyOpen`; translations `i18n.unknownArc`, `i18n.beatsLength`, `i18n.openLength`, `i18n.noSource` |
-| `battles.*` | `file-shape`, `no-id`, `duplicate-id`, `no-title`, `no-status`, `unknown-status`, `unknown-result`, `unknown-involvement`, `unknown-personal-outcome`, `unknown-role`, `unknown-certainty`, `unknown-event`, `duplicate-moment`, `unknown-person`, `duplicate-participant`, `no-side-id`, `duplicate-side-id`, `outcome-no-perspective`, `unknown-side`, `duplicate-perspective`, `participant-two-sides` (no recorded change), `change-not-moment`, `change-order`, `ongoing-with-outcome` | `no-moments`, `side-empty`, `outcome-no-evidence`, `evidence-before-battle`, `participant-not-in-events` (a confirmed fighter in none of its events), `unknown-field`; translations `i18n-unknown`, `i18n-length` |
+| `battles.*` | `file-shape`, `no-id`, `duplicate-id`, `no-title`, `no-status`, `unknown-status`, `unknown-result`, `unknown-involvement`, `unknown-personal-outcome`, `unknown-role`, `unknown-certainty`, `unknown-event`, `duplicate-moment`, `unknown-person`, `duplicate-participant`, `no-side-id`, `duplicate-side-id`, `outcome-no-perspective`, `unknown-side`, `duplicate-perspective`, `participant-two-sides` (no recorded change), `change-not-moment`, `change-order`, `ongoing-with-outcome`, `unknown-place`, `later-no-text` | `no-moments`, `side-empty`, `outcome-no-evidence`, `evidence-before-battle`, `participant-not-in-events` (a confirmed fighter in none of its events), `later-before-outcome`, `unknown-field`; translations `i18n-unknown`, `i18n-length` |
 | `graph.*` | `self`, `duplicate` (two typed records of one type between one pair agreeing in direction and certainty), `badRole`, `membershipInRelations`, `unknownEvent` | `unknownType`, `missingRole`, `roleOnSymmetric`, `contradiction` (same type, disagreeing direction or certainty), `badCertainty`, `dupEvent`, `translatedField` |
+| `now.*` | `party-at-shape`, `party-at-place`, `party-at-person` (`partyAt`); `protagonist-unknown`, `protagonist-not-named` (`protagonistIds`) | — |
 
 The validator's last lines are informational: counts, translation coverage, what is **still to be written** (unchronicled sessions, events without narrative depth, sessions without an editorial recap), session-log entries that did not match any entity, and top-level places of the Atlas without `parentId`.
 
@@ -562,5 +570,5 @@ Nothing in the chronicle is filled in automatically, and nothing is invented to 
 - **Sessions 3–7 and 9 have not been chronicled** (no log, no events): the Sessions list shows them as gaps. They should be written from the table's notes, not reconstructed.
 - **No event has `description`, `consequences` or `unresolved` yet** (0 of 97), and **no session has an editorial `recap`** (0 of 11), so *Previously on…* lists every recorded event of the latest session.
 - **No place has its own map position yet**; they are added in the map editor when known, never inferred.
-- **Two feature files are empty** (`commitments.json`, `arcs.json` are `[]`, and `es-AR.json` has no `commitments` / `arcs` key; `battles.json` holds the two battles of D8/D9, translated under `battles`), **no relation carries a `type`** (43 relations, all unclassified, plus 4 faction memberships) and **no event has `campaignDayEnd` / `datePrecision`**: each waits on the DM's decisions (D2, D4–D10), and the calendar definition on D1.
+- **Two feature files are empty** (`commitments.json`, `arcs.json` are `[]`, and `es-AR.json` has no `commitments` / `arcs` key; `battles.json` holds the two battles of D8/D9, translated under `battles`), **no relation carries a `type`** (43 relations, all unclassified, plus 4 faction memberships) and **no event has `campaignDayEnd` / `datePrecision`**: each waits on the DM's decisions (D2, D4–D10).
 - **Eight places of the Atlas have no `parentId`** (Ilión, Damali, Kraghammer, the Ozmit Sea, Whitestone, Vasselheim, the high peak of the Calamity, the mountain above Vasselheim — the table only says it overlooks the city), so they sit at the top level of the Places index beside Tal'Dorei. Some have hints outside the campaign's links — Vasselheim's lore names the continent Issylra (not a recorded place), Whitestone's the Parchwood Timberlands, and the session 1 log calls Ilión "the far continent" while `locations.json` records it as a `region` — but nothing is nested or re-kinded from hints: add `parentId` / `kind` when the table confirms it.

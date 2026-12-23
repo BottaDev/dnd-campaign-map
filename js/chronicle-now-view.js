@@ -45,7 +45,7 @@
       now.links.map(k => h("a", { key: k, className: "cc-act", href: LINK[k][1] }, ui.icon(LINK[k][0]), t(`now.link.${k}`, { n }))));
     const where = block("where", t("now.where"), {},
       h("dl", { className: "cc-facts cc-now-facts" },
-        fact("date", t("now.date"), date, d && d.recorded ? t("now.recorded", { date: d.recorded }) : ""),
+        fact("date", t("now.date"), date, d && d.recorded ? t("calendar.recordedAs", { date: d.recorded }) : ""),
         fact("group", t("now.party"), [h("span", { key: "s", className: "cc-now-state" }, stateText), groups ? h("span", { key: "g" }, `: ${groups}`) : null],
           g.places.length ? t(g.confirmed ? "now.group.srcLog" : "now.group.src", { n }) : "",
           g.places.length && g.unknown.length ? t("now.group.missing", { n, names: names(g.unknown) }) : "")),

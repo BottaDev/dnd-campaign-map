@@ -173,7 +173,7 @@ Old keys are cleaned up on load: `chronicle-theme` (there is a single theme) and
 
 **Search.** Each entry is indexed in every loaded language, folded to lower case without accents: `revelación`, `revelacion` and `revelation` find the same events whatever the interface language. Translated categories (event types, quest statuses, kinds of place) are searchable too. The universal search (`ChronicleModel.searchAll`) ranks every kind on one scale — whole name, name prefix, word prefix, all words in the name, all words in the entry's own text, all words in its linked people/places/events — with ties broken by the English names, so results come in the same order in both languages.
 
-**Dates.** Real play dates are formatted per language (`25 jun 2026` / `25 Jun 2026`); in-world dates (`29 Horisal 867`) are proper names and stay verbatim.
+**Dates.** Real play dates are formatted per language (`25 jun 2026` / `25 Jun 2026`); in-world dates (`11 Misuthar 867`) are proper names, the same in both languages, and come from the calendar (`dateInfo`).
 
 ## Campaign features (extensions)
 
@@ -185,7 +185,7 @@ Five features sit beside the base chronicle, each in its own files and none chan
 | Narrative arcs (`arcs`, 20) | `js/chronicle-arcs.js` | `arcs.json` (`arc`) | `model.arcs` / `arcById`, `arcIds` | section `arcs`, the `arc` page, blocks on character / event / quest / place / session |
 | Battle log (`battles`, 30) | `js/chronicle-battles.js` | `battles.json` (`battle`) | `model.battles` / `battleById`, `battleIds` | section `battles`, the `battle` page, blocks on character / event / session / place |
 | Relationship graph (`graph`, 40) | `js/chronicle-graph.js` | optional fields on `relations[]` | `model.graph` (edges, `edgeById`, `edgesOf`, types present, stats), `relationEdges`, `relationEdgeIds` | the Characters' `graph` mode, a character action and block |
-| Now (`now`, 50) | `js/chronicle-now.js` | — | nothing: `nowOf(model)` derives the dashboard at read time (cached per model) | section `now` |
+| Now (`now`, 50) | `js/chronicle-now.js` | — | `model.now` (`partyAt`, `protagonists`: the two optional fields only it reads); `nowOf(model)` derives the dashboard at read time (cached per model) | section `now`, the home |
 
 Each also has `js/chronicle-<f>-view.js`, `locales/<f>.{en,es-AR}.js` (one namespace `<f>`, the same keys in every language, merged by `ChronicleI18n.extend`) and `css/<f>.css`.
 
@@ -212,7 +212,7 @@ Each also has `js/chronicle-<f>-view.js`, `locales/<f>.{en,es-AR}.js` (one names
 
 **Loading.** Feature files are loaded at start, not on demand, and precached: the pure modules right after `js/chronicle-model.js`, then `js/chronicle-views.js` and the views, the stylesheets as `<link>`s in `<head>` (not in `<helmet>`), the locales after the main ones ([How the page starts](#how-the-page-starts)). In Node, `tools/feature-modules.js` (`FEATURES`, `FEATURE_MODULES`, `loadFeatures()`, `EXTENSION_PROPS`, `baseView`) loads the same five modules for `tools/validate-data.js`, `tools/apply-draft.js` and the tests.
 
-**Now reads the others only through `peer`.** `ChronicleNow` registers `use({ id: "now", order: 50 })` with no hooks and adds nothing to the model. `nowOf(model)` takes the current date and open commitments from `peer("calendar")`, active arcs from `peer("arcs")`, ongoing battles and documented fates from `peer("battles")`; an absent feature just leaves its block out (`tests/now.test.js` runs it with none loaded). Its section's `has` is true once a session is recorded.
+**Now reads the others only through `peer`.** `ChronicleNow` registers `use({ id: "now", order: 50 })` with `build` (the two optional fields, into `model.now`) and `validate` (`now.*`). `nowOf(model)` takes the current date and open commitments from `peer("calendar")`, active arcs from `peer("arcs")`, ongoing battles and the fates with a recorded situation since from `peer("battles")`; an absent feature just leaves its block out (`tests/now.test.js` runs it with none loaded). Its section's `has` is true once a session is recorded.
 
 **Styles and code rules** (checked by `tests/extensions.test.js`): `css/<f>.css` uses the Grimorio tokens only, every selector starts with `.cc-` (or `.cc-app`), media queries are allowed. **No texture tokens** in feature stylesheets: `--paper`, `--leather` and the surfaces built on them (`--page-bg`, `--panel-bg`, `--popup-bg`, `--bar-bg`, `--float-bg`) hold `url()`s relative to `index.html`, which from `css/` would resolve to `css/assets/…` (404) — and root-relative paths would break the GitHub Pages sub-path; feature sheets use the flat tokens (`--popup-top`, `--card-bg`, …) and draw inside the page's own textured surfaces. Feature code never reads the device clock and never builds HTML from strings.
 

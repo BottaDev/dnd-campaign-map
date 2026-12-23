@@ -83,6 +83,7 @@ All of it goes into the session's entry in `data/sessions.json`, keyed by the se
 | the session's name (not in the Word template: always give one) | `title` | the session's heading |
 | Starting Notes › *We started here* | `startedHere` | where the session began |
 | Starting Notes › *We ended here* | `endedHere` | where the party was left (also the recap's opening) |
+| Starting Notes › *We ended here*, when it says where each member is | `partyAt` (optional) | `[{ "characterIds": […], "locationId": "…" }]`, one entry per group: what the dashboard says of the party |
 | In Game Time › Start / End / Last Long Rest | `ig.start` / `ig.end` / `ig.rest` | the in-world dates |
 | Active Effects at Session's End | `effects[]` — one string per bullet | effects in play |
 | Active Plots › each `Plot X — Title` | `activePlots[]` — one object per plot, `name: "Plot A — Title"` | *Unresolved threads* |

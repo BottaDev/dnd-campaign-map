@@ -8,7 +8,6 @@
       empty: "Todavía no hay nada registrado: el tablero se completa con la primera sesión.",
       where: "Situación actual",
       date: "Fecha",
-      recorded: "El registro dice {date}.",
       // El grupo en conjunto. Los textos «…Log», solo cuando el propio registro dice quién estaba dónde (partyAt).
       group: {
         together: "Vistos juntos por última vez en {place}",

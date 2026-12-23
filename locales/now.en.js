@@ -8,7 +8,6 @@
       empty: "Nothing recorded yet: the dashboard fills in with the first session.",
       where: "Where things stand",
       date: "Date",
-      recorded: "The log says {date}.",
       // The party as a whole. The "…Log" texts only when the session log itself says who was where (partyAt).
       group: {
         together: "Last seen together at {place}",

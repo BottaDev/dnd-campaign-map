@@ -47,20 +47,6 @@ const BATTLES = [...json("data/battles.json"), { id: "fx-now-siege", title: "Fix
 const FULL = { arcs: ARCS, commitments: COMMITMENTS, battles: BATTLES };
 // The session log's own word on where everyone is (sessions.json partyAt).
 const withPartyAt = partyAt => ({ sessions: { ...sessions, [LAST]: { ...sessions[LAST], partyAt } } });
-// Stand-ins for what the calendar and the battle log add in contract v1.5; the real one wins where it exists, but for the
-// date, which must differ from the logs' to be tested.
-function standIns(later) {
-  let now;
-  Object.defineProperty(window, "ChronicleNow", { configurable: true, get: () => now, set(v) {
-    now = v;
-    const M = window.ChronicleModel, cal = M.peer("calendar"), battles = M.peer("battles"), state = cal.commitmentState, fates = battles.pendingFates;
-    cal.commitmentState = (m, c) => { const x = state(m, c); return { dueText: x.due.day == null ? "" : `Plazo: Día ${x.due.day}`,
-      leftText: x.remaining ? "Vence alrededor del día siguiente; la hora no está registrada" : "", ...x }; };
-    cal.dateInfo = (m, day) => ({ day, date: "FX date", recorded: "FX recorded", provisional: "" });
-    cal.settledIn = cal.settledIn || ((m, no) => m.commitments.filter(c => c.resolution && c.resolution.eventId && m.eventById.get(c.resolution.eventId).session === no));
-    battles.pendingFates = m => fates(m).map(f => ({ later: f.battleId === "fx-now-siege" && f.personId === "mortis" ? { eventId: "s16_04", session: 16, text: later } : null, mention: null, ...f }));
-  } });
-}
 
 const browser = await chromium.launch({ channel: process.env.BROWSER_CHANNEL || "msedge", headless: true });
 const results = [], errors = [];
@@ -78,7 +64,6 @@ async function open(ctxOpts, hash, { data, lang } = {}) {
   const ctx = await browser.newContext({ ...ctxOpts, serviceWorkers: "block" });
   await ctx.addInitScript(l => { try { localStorage.setItem("chronicle-tour-version", "3"); localStorage.setItem("chronicle-tour-invite", "dismissed"); if (l) localStorage.setItem("chronicle-lang", l); } catch (e) {} }, lang || null);
   for (const [name, body] of Object.entries(data || {})) await ctx.route(`**/data/${name}.json`, r => r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(body) }));
-  if (data === FULL) await ctx.addInitScript(standIns, LATER);
   const page = await ctx.newPage();
   page.on("pageerror", e => errors.push(`${hash}: ${e.message}`));
   page.on("console", m => { if (m.type() === "error" && !/Failed to load resource/.test(m.text())) errors.push(`${hash}: ${m.text()}`); });
@@ -156,7 +141,7 @@ await check("now · deadlines, arcs and battles: overdue first, each on its memb
   const { ctx, page } = await open(DESKTOP, "#/now", { data: FULL });
   await page.waitForSelector(".cc-now .is-arcs");
   eq(await blocks(page), ["where", "deadlines", "party", "quests", "arcs", "battles", "remember"], "every block with records, the most urgent first");
-  eq(await text(page, ".is-where .cc-fact:first-child dd"), "Día 40 · FX dateEl registro dice FX recorded.", "the date shown, and what the log recorded when it differs");
+  eq(await text(page, ".is-where .cc-fact:first-child dd"), "Día 40 · 11 Misuthar 867registrado como «40 Horisal 867»", "the date shown, and what the log recorded when it differs");
   const rows = (await page.$$eval(".is-deadlines .cc-relrow", els => els.map(e => e.textContent))).map(nb);
   eq(rows.map(r => r.match(/Fixture: (overdue|due today|hours|exact|no date)/)[1]), ["overdue", "due today", "hours", "exact", "no date"], "overdue, then the nearest, no date last");
   eq(rows.map(r => /Vencido/.test(r)), [true, false, false, false, false], "a badge only where the state is news");
@@ -173,7 +158,7 @@ await check("now · deadlines, arcs and battles: overdue first, each on its memb
   eq(await page.getAttribute(".is-arcs .cc-act", "aria-label"), "Ver los 4 arcos activos", "the whole list");
   eq(await page.$$eval(".is-battles .cc-relrow", as => as.map(a => a.getAttribute("href"))), ["#/now/battle/fx-now-siege", "#/now/event/s16_04"], "under way, and the event behind where the captured one stands now");
   const fights = await text(page, ".is-battles");
-  assert(fights.includes(LATER) && /Mortis · Capturado/.test(fights), `its words: ${fights}`);
+  assert(fights.includes(LATER) && /Mortis · Cayó en cautiverio/.test(fights), `its words: ${fights}`);
   assert(!/Ashardalon|Haftif/.test(fights), "an escape with nothing recorded since is history, not the present");
   const h = await height(page); assert(h <= 1950, `a short page even with everything recorded: ${h}`);
   eq(await outside(page), [], "nothing sticks out");
