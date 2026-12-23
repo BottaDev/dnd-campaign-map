@@ -8,7 +8,7 @@
   const Views = root.ChronicleViews, B = root.ChronicleBattles;
   if (!Views || !B) return;
 
-  const OWN_FIELDS = ["context", "side", "participant", "moment", "outcome", "consequence", "reward"];
+  const OWN_FIELDS = ["context", "side", "participant", "later", "moment", "outcome", "consequence", "reward"];
   const AROUND = ["prelude", "aftermath"];
   const FILTERS = ["session", "person", "place", "result"];
   const NO_FILTERS = { session: "", person: "", place: "", result: "" };

@@ -275,6 +275,9 @@ test("7 · every validation code fires on its own case, at its level, and never 
   assert.deepEqual(codesOf(change), [], "a side change with leftAt then joinedAt");
   const wrongOrder = edit(g => { g.sides[0].participants[5].leftAt = "o15"; g.sides[1].participants.push({ id: "dwarf", joinedAt: "j15b", involvement: "unknown" }); });
   assert.ok(codesOf(wrongOrder).includes("battles.change-order"), "joining the next side before leaving the first");
+  const back = edit(g => { g.sides[1].participants[2].leftAt = "o15"; g.sides[0].participants.push({ id: "witch", joinedAt: "a15" }); });
+  assert.deepEqual(codesOf(back), [], "whichever side the file lists first");
+  assert.deepEqual(B.sidesOf(build(back).battleById.get("fight-in-the-glade"), "witch").map(x => x.side.id), ["foes", "party"]);
   const m = build(change), b = m.battleById.get("fight-in-the-glade");
   assert.deepEqual(B.sidesOf(b, "dwarf").map(x => x.side.id), ["party", "foes"]);
   // Moments in any file order validate the same; an extension error never stops the validator.
@@ -382,10 +385,41 @@ test("13 · helpers for the dashboard: mainOutcome, ongoing, pendingFates (docum
   assert.equal(B.mainOutcome(b).result, "victory");
   assert.equal(B.mainOutcome(m.battleById.get("a-skirmish")), null);
   assert.deepEqual(B.ongoing(m).map(x => x.id), ["siege-below"]);
-  assert.deepEqual(B.pendingFates(m).map(f => [f.personId, f.outcome, f.evidence, f.session]),
-    [["gunslinger", "captured", "a15", 15], ["witch", "captured", "o15", 15]]);
+  assert.deepEqual(B.pendingFates(m), [
+    { battleId: "fight-in-the-glade", personId: "gunslinger", sideId: "foes", outcome: "captured", evidence: "a15", session: 15, later: null, mention: null },
+    { battleId: "fight-in-the-glade", personId: "witch", sideId: "foes", outcome: "captured", evidence: "o15", session: 15, later: null, mention: null }], "contract v1.5");
+  assert.deepEqual(B.pendingFates(build([UNDATED])).map(f => [f.personId, f.evidence, f.session]), [["dragon", "s14", 14]]);
+  const bare = clone(UNDATED); delete bare.sides[0].participants[0].evidence;
+  assert.deepEqual(B.pendingFates(build([bare])).map(f => [f.evidence, f.session]), [["s14", 14]], "without evidence: the battle's last moment, even an aftermath");
+  assert.deepEqual(B.pendingFates(build([{ ...bare, moments: [] }])).map(f => [f.evidence, f.session, f.mention]), [[null, null, null]], "nothing recorded: no session claimed");
   assert.deepEqual(B.recent(m, 1).map(x => x.id), ["fight-in-the-glade"]);
   assert.deepEqual(B.recent(m).map(x => x.id), ["fight-in-the-glade", "siege-below"], "event-less battles are never recent");
+});
+
+test("13b · the last documented situation: recorded (later), only named (mention), closed, or neither", () => {
+  const more = { events: [...clone(EVENTS), E("x17", 17, { npcIds: ["gunslinger", "witch"], campaignDay: 42 }), E("x18", 18, { npcIds: ["witch"], campaignDay: 43 })],
+    sessions: { 14: { title: "Fourteen" }, 15: { title: "Fifteen" }, 17: { title: "Seventeen" }, 18: { title: "Eighteen" } } };
+  const told = later => { const g = clone(GLADE); if (later) g.sides[1].participants[2].later = later; return g; };
+  const fateOf = (later, o) => B.pendingFates(build([told(later)], { more, ...(o || {}) })).find(f => f.personId === "witch");
+  assert.deepEqual([fateOf().later, fateOf().mention], [null, { eventId: "x18", session: 18 }], "nothing recorded: only where the records last name them");
+  const at17 = fateOf({ eventId: "x17", text: "Laid among the prisoners." });
+  assert.deepEqual(at17.later, { eventId: "x17", session: 17, text: "Laid among the prisoners." });
+  assert.deepEqual(at17.mention, { eventId: "x18", session: 18 }, "a newer event shows that the recorded situation is not the last word");
+  assert.equal(fateOf({ eventId: "x18", text: "Walks free." }).mention, null, "nothing newer than it");
+  assert.equal(fateOf({ eventId: "x18", text: "Walks free.", closed: true }), undefined, "closed by the DM: no longer an open thread");
+  assert.equal(fateOf({ eventId: "nope", text: "?" }).later, null, "an unknown event is skipped");
+  assert.equal(fateOf({ eventId: "x18", text: " " }).later, null, "so is one without words");
+  // Its text is translated by position, and the section's search finds it.
+  const es = clone(ES_CONTENT); es.battles["fight-in-the-glade"].sides[1] = { participants: [{}, {}, { later: { text: "Sale en libertad." } }] };
+  const later = { eventId: "x18", text: "Walks free." };
+  assert.equal(fateOf(later, { locale: "es-AR", es }).later.text, "Sale en libertad.");
+  assert.equal(fateOf(later, { locale: "es-AR" }).later.text, "Walks free.", "no translation: English");
+  assert.equal(B.find(build([told(later)], { more, es }), "libertad").hits.get("fight-in-the-glade").field, "later");
+  // The battle's own moments are not "later", and a fate left behind on another side is not pending.
+  const own = clone(GLADE); own.moments.push({ eventId: "x18", role: "aftermath" });
+  assert.equal(B.pendingFates(build([own], { more })).find(f => f.personId === "witch").mention, null);
+  const freed = clone(GLADE); freed.sides[1].participants[2].leftAt = "o15"; freed.sides[0].participants.push({ id: "witch", joinedAt: "a15", outcome: "survived" });
+  assert.deepEqual(B.pendingFates(build([freed], { more })).map(f => f.personId), ["gunslinger"]);
 });
 
 // ── Soft dependencies ───────────────────────────────────────────────────────
@@ -429,7 +463,7 @@ test("16 · every label the vocabularies need exists in both languages; the view
     const all = new Set(keys(dict));
     [...Object.keys(B.STATUS).map(k => `status.${k}`), ...Object.keys(B.RESULTS).map(k => `result.${k}`), ...B.INVOLVEMENT.map(k => `involvement.${k}`),
       ...B.PERSONAL_OUTCOMES.map(k => `personal.${k}`), ...B.MOMENT_ROLES.map(k => `role.${k}`),
-      ...["context", "side", "participant", "moment", "outcome", "consequence", "reward"].map(k => `field.${k}`),
+      ...["context", "side", "participant", "later", "moment", "outcome", "consequence", "reward"].map(k => `field.${k}`),
       ...["character", "event", "session", "place"].map(k => `block.${k}`)].forEach(k => assert.ok(all.has(`battles.${k}`), `battles.${k}`));
     const view = readText("js/chronicle-battles-view.js");
     // Every key the view reads is a label (a string or a plural) — never a whole vocabulary.

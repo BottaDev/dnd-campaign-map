@@ -51,7 +51,7 @@
       rewards: "Rewards",
       quests: "Quests",
       arcs: "Narrative arcs",
-      field: { context: "Context", side: "Side", participant: "Fighter", moment: "Moment", outcome: "Outcome", consequence: "Consequence", reward: "Reward" },
+      field: { context: "Context", side: "Side", participant: "Fighter", later: "Later", moment: "Moment", outcome: "Outcome", consequence: "Consequence", reward: "Reward" },
       block: { character: "Battles", event: "Part of a battle", session: "Battles this session", place: "Battles here" },
       sideIs: "side: {side}",
       inside: "at {place}",

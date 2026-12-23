@@ -51,7 +51,7 @@
       rewards: "Recompensas",
       quests: "Misiones",
       arcs: "Arcos narrativos",
-      field: { context: "Contexto", side: "Bando", participant: "Combatiente", moment: "Momento", outcome: "Resultado", consequence: "Consecuencia", reward: "Recompensa" },
+      field: { context: "Contexto", side: "Bando", participant: "Combatiente", later: "Después", moment: "Momento", outcome: "Resultado", consequence: "Consecuencia", reward: "Recompensa" },
       block: { character: "Combates", event: "Parte de un enfrentamiento", session: "Enfrentamientos de la sesión", place: "Enfrentamientos aquí" },
       sideIs: "bando: {side}",
       inside: "en {place}",
