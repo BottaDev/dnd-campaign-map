@@ -1368,7 +1368,7 @@
 
   <!-- ═══ TOP BAR ═══ -->
   <header class="cc-top">
-    <a class="cc-brand" href="#/chronicle" aria-label="{{ t.app.homeAria }}"><span class="cc-brand-k">{{ t.app.brandKicker }}</span><span class="cc-brand-t">{{ t.app.brandTitle }}</span></a>
+    <a class="cc-brand" href="{{ homeHref }}" aria-label="{{ t.app.homeAria }}"><span class="cc-brand-k">{{ t.app.brandKicker }}</span><span class="cc-brand-t">{{ t.app.brandTitle }}</span></a>
     <nav class="cc-tabs" aria-label="{{ t.app.sectionsAria }}">
       <div class="cc-tabs-in">
       <sc-for list="{{ nav }}" as="n">
@@ -1412,26 +1412,6 @@
           <p class="cc-sec-sub">{{ t.chronicle.introH }}</p>
           <div class="cc-orn" aria-hidden="true"><i></i><i></i><i></i></div>
         </div>
-
-        <!-- First visit: a welcome to the guided tour, shown on its own once the chronicle has loaded — a
-             floating card, not a modal (the page stays usable); never over a direct link to an entry. -->
-        <sc-if value="{{ wc.on }}">
-          <section class="cc-welcome" role="dialog" aria-modal="false" aria-labelledby="cc-welcome-h" aria-describedby="cc-welcome-d" tabIndex="-1" ref="{{ welcomeRef }}">
-            <div class="cc-welcome-top">
-              <span class="cc-welcome-seal" aria-hidden="true"></span>
-              <div><p class="cc-welcome-k">{{ t.tour.inviteKicker }}</p><h2 class="cc-welcome-h" id="cc-welcome-h">{{ wc.title }}</h2></div>
-            </div>
-            <div id="cc-welcome-d">
-              <p class="cc-welcome-t">{{ wc.text }}</p>
-              <p class="cc-welcome-t">{{ t.tour.inviteTour }}</p>
-            </div>
-            <p class="cc-welcome-meta">{{ icons.help }}<span>{{ wc.meta }}</span></p>
-            <div class="cc-welcome-a">
-              <button class="cc-btn cc-welcome-go" onClick="{{ wc.onStart }}">{{ t.tour.inviteGo }}{{ icons.next }}</button>
-              <button class="cc-btn ghost" onClick="{{ wc.onLater }}" aria-label="{{ t.tour.inviteNoAria }}">{{ t.tour.inviteNo }}</button>
-            </div>
-          </section>
-        </sc-if>
 
         <!-- Quick actions: catch up (the latest session's recap) and find anything; the help stays one tap away. -->
         <div class="{{ c.qaCls }}">
@@ -2283,6 +2263,26 @@
     </aside>
   </div>
 
+  <!-- First visit: a welcome to the guided tour, shown on its own once the chronicle has loaded — a
+       floating card, not a modal (the page stays usable); on the home and the Chronicle, never over a direct link to an entry. -->
+  <sc-if value="{{ wc.on }}">
+    <section class="cc-welcome" role="dialog" aria-modal="false" aria-labelledby="cc-welcome-h" aria-describedby="cc-welcome-d" tabIndex="-1" ref="{{ welcomeRef }}">
+      <div class="cc-welcome-top">
+        <span class="cc-welcome-seal" aria-hidden="true"></span>
+        <div><p class="cc-welcome-k">{{ t.tour.inviteKicker }}</p><h2 class="cc-welcome-h" id="cc-welcome-h">{{ wc.title }}</h2></div>
+      </div>
+      <div id="cc-welcome-d">
+        <p class="cc-welcome-t">{{ wc.text }}</p>
+        <p class="cc-welcome-t">{{ t.tour.inviteTour }}</p>
+      </div>
+      <p class="cc-welcome-meta">{{ icons.help }}<span>{{ wc.meta }}</span></p>
+      <div class="cc-welcome-a">
+        <button class="cc-btn cc-welcome-go" onClick="{{ wc.onStart }}">{{ t.tour.inviteGo }}{{ icons.next }}</button>
+        <button class="cc-btn ghost" onClick="{{ wc.onLater }}" aria-label="{{ t.tour.inviteNoAria }}">{{ t.tour.inviteNo }}</button>
+      </div>
+    </section>
+  </sc-if>
+
   <!-- ═══ BOTTOM NAV (phones) ═══ -->
   <nav class="cc-bottom" aria-label="{{ t.app.sectionsAria }}">
     <sc-for list="{{ bottomNav }}" as="n">
@@ -2680,10 +2680,11 @@ const GROUP_ICON = { character:"characters", event:"chronicle", quest:"quests", 
 const Views = window.ChronicleViews || { list:()=>[], sectionOf:()=>null, modesOf:()=>[], detailOf:()=>null, blocksFor:()=>[], actionsFor:()=>[], searchRowsFor:()=>[] };
 const enc = s => encodeURIComponent(s);
 const HI_RES_MAP = "assets/exandria-map.jpeg";
+const HOME = "now";                    // where the story stands: an empty or unknown address, the brand and the installed app open here
 function parseHash(hash){
   const parts=String(hash||"").replace(/^#\/?/,"").split("/").filter(Boolean).map(s=>{ try{ return decodeURIComponent(s); }catch(e){ return s; } });
   let [section,kind,id]=parts;
-  if(!SECTION_IDS.includes(section)) section="chronicle";
+  if(!SECTION_IDS.includes(section)) section=HOME;
   if(MODES[section]&&kind in MODES[section]) return { section, kind:null, id:null, mode:kind, modeId:id==null?null:id };
   if(section==="taller"?!(kind in TALLER_KINDS):!(kind in KINDS)&&!(section==="map"&&kind in MAP_KINDS)) kind=null;
   if(section==="map"&&kind==="edit"&&!id) return { section, kind, id:null };      // the map editor's list
@@ -3121,21 +3122,21 @@ class Component extends DCLogic {
   helpView(view){ const h=this.state.help; if(h&&h.view!==view) this.setState({help:{...h,view}},()=>this._focusHelpHead()); }
   // "Ahora no": the first-visit welcome does not come back by itself (until the tours change version);
   // the tour stays one tap away in the help — said aloud, and the focus (when it was in the welcome)
-  // moves to the Chronicle's own "¿Cómo funciona?".
+  // moves to a visible way back to it: the Chronicle's own "¿Cómo funciona?", the bar's "?", or the brand.
   dismissInvite(){
     const inside=!!(this._welcomeEl&&this._welcomeEl.isConnected&&this._welcomeEl.contains(document.activeElement));
     this.onboarding.dismissInvite();
-    this.setState(s=>({onboardingRev:s.onboardingRev+1}),()=>{ if(inside){ const q=this._shown(".cc-qa-help")||document.querySelector(".cc-brand"); if(q) q.focus({preventScroll:true}); } });
+    this.setState(s=>({onboardingRev:s.onboardingRev+1}),()=>{ if(inside){ const q=this._shown(".cc-qa-help")||this._shown(".cc-top [data-tour=help]")||document.querySelector(".cc-brand"); if(q) q.focus({preventScroll:true}); } });
     this._say(this.t(this.state.isMobile?"tour.inviteLaterPhone":"tour.inviteLater"));
   }
   _shown(sel){ return [...document.querySelectorAll(sel)].find(el=>el.getClientRects().length)||null; }
-  // First visit: the welcome to the guided tour, on the Chronicle's home only — never over a direct
+  // First visit: the welcome to the guided tour, on the home and the Chronicle only — never over a direct
   // link, an open entry, the filters, the More sheet, the search, the help or a running tour (it steps
   // aside while the visitor uses them) — until the visitor starts the tour, says "Ahora no" or finishes
   // it (a link to an entry first leaves it pending until home).
   _buildWelcome(){
     const st=this.state, r=st.route, t=this.t;
-    const on=!!this.model&&!!this.tour&&r.section==="chronicle"&&!r.kind&&!st.tourOn&&!st.help&&!st.search.open&&!st.moreOpen&&!st.filtersOpen&&this.onboarding.showInvite();
+    const on=!!this.model&&!!this.tour&&(r.section===HOME||r.section==="chronicle")&&!r.kind&&!st.tourOn&&!st.help&&!st.search.open&&!st.moreOpen&&!st.filtersOpen&&this.onboarding.showInvite();
     if(!on) return { on:false };
     const steps=Tour.plan("main",this._tourCtx()).length;
     return { on:true, title:t("app.docTitle"), text:t("tour.inviteT",{party:t("characters.partyName")}),
@@ -4422,7 +4423,7 @@ class Component extends DCLogic {
       onOpenMore:()=>this.setState(s=>({moreOpen:!s.moreOpen})), onCloseMore:()=>this.setState({moreOpen:false}),
       onMoreBlur:e=>{ const to=e.relatedTarget; if(to&&!e.currentTarget.contains(to)) this.setState({moreOpen:false}); },
       onOpenHelp:()=>this.openHelp("help"), onOpenGlossary:()=>this.openHelp("glossary"),
-      wc:v.chronicle?this._buildWelcome():{ on:false }, welcomeRef:this.welcomeRef,
+      homeHref:`#/${HOME}`, wc:this._buildWelcome(), welcomeRef:this.welcomeRef,
       hp:this._buildHelp(), gl:st.help&&st.help.view==="glossary"?this._buildGlossary():{},
       sr:this._buildSearch(), onOpenSearch:()=>this.openSearch(),
       searchKeys:"Control+K Meta+K", searchTitle:t("search.openTitle",{keys:IS_MAC?"⌘K":"Ctrl+K"}),

@@ -16,7 +16,7 @@ test("1 · manifest: valid JSON, relative scope and start (GitHub Pages sub-path
   const m = JSON.parse(read("manifest.webmanifest"));
   for (const k of ["name", "short_name", "start_url", "scope", "display", "background_color", "theme_color", "icons"]) assert.ok(m[k], k);
   assert.equal(m.scope, "./");
-  assert.ok(m.start_url.startsWith("./"), "relative start_url");
+  assert.equal(m.start_url, `./#/${/const HOME = "(\w+)"/.exec(html)[1]}`, "relative, and the app's own home");
   assert.equal(m.display, "standalone");
   assert.equal(m.theme_color, /<meta name="theme-color" content="(#[0-9a-f]{6})">/.exec(html)[1], "same theme colour as the page");
   assert.equal(m.background_color, "#0e0d0c", "the page's first-paint background");

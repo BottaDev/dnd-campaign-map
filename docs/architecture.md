@@ -121,8 +121,9 @@ Navigation uses hash routes — `#/<section>[/<kind>/<id>]`, or `#/<section>/<mo
 
 | Route | Opens |
 |---|---|
-| `#/chronicle` (home), `#/sessions`, `#/quests`, `#/characters`, `#/places`, `#/map` | The six sections. |
-| `#/arcs`, `#/battles`, `#/now` | The features' sections (`view: true` in `SECTIONS`): a tab only while the view's `has(model)` is true; the URL always works. |
+| `#/` or an unknown section | The home, *Now* (`HOME` in `index.html`; also the brand's link and the manifest's `start_url`). |
+| `#/chronicle`, `#/sessions`, `#/quests`, `#/characters`, `#/places`, `#/map` | The six base sections. |
+| `#/arcs`, `#/battles`, `#/now` | The features' sections (`view: true` in `SECTIONS`): offered only while the view's `has(model)` is true; the URL always works. |
 | `#/chronicle/calendar[/<key>]`, `#/characters/graph[/<id>]` | A section's other view (`MODES`): the calendar (`d0040` a day, `m0867-01` a month; anything else is replaced by the bare route) and the relationship graph (centred on a person). `parseHash` returns `{ section, mode, modeId }`; `state.modes[section]` keeps the mode while an entry is open beside it (≥ 1024 px, the mode stays on the left page); a bare section route returns to the list. |
 | `#/<section>/<kind>/<id>` with kind `event`, `session`, `quest`, `character`, `place` — or the features' `arc`, `battle`, `commitment` (`ChronicleViews.detailOf`) | An entry in the reading pane, beside the list (≥ 1024 px) or full screen. The section stays in the URL, so links inside an entry keep you in that section (e.g. `#/map/session/8` = map + session log beside it). |
 | `#/<section>/recap/<n>` | *Previously on…* for session `n`. |

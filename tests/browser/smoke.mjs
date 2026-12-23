@@ -75,7 +75,7 @@ await check("i18n · Spanish is the initial language (no saved preference)", asy
   eq(await page.getAttribute("html", "lang"), "es-AR", "html lang");
   eq(await page.title(), "Crónica de Exandria", "title");
   assert(await page.isVisible(".cc-welcome:has-text('Descubrí las aventuras de Bund Der Vier')"), "the first-visit welcome is in Spanish");
-  eq((await page.textContent(".cc-tab.is-on")).trim(), "Crónica", "active tab");
+  eq((await page.textContent(".cc-tab.is-on")).trim(), "Ahora", "the home's tab");
   eq((await page.textContent(".cc-lang .is-on")).trim(), "ES", "ES pressed");
   await ctx.close();
 });
@@ -304,6 +304,28 @@ await check("bar · phone 320: five buttons that fit, the rest in the sheet; Esc
   await ctx.close();
 });
 
+// ── The home ────────────────────────────────────────────────────────────────
+await check("home · an empty or unknown address and the brand open Ahora; every old address still opens what it named; Back works", async () => {
+  const { ctx, page } = await open(DESKTOP, "");
+  const at = () => page.evaluate(() => [document.querySelector(".cc-tab.is-on").getAttribute("href"), (document.querySelector(".cc-main .cc-sec-h") || {}).textContent]);
+  await page.waitForSelector(".cc-now");
+  eq(await at(), ["#/now", "Ahora"], "no address");
+  for (const h of ["#/", "#/nope", "#/nope/event/s1_01"]) { await page.evaluate(x => { location.hash = x; }, h); await page.waitForTimeout(80); eq((await at())[0], "#/now", h); }
+  for (const [h, tab, title] of [["#/chronicle", "#/chronicle", null], ["#/chronicle/event/s11_04", "#/chronicle", "Lo que el libro de la bruja dice de Locus"], ["#/sessions/session/8", "#/sessions", null], ["#/quests/quest/cassandra", "#/quests", null],
+    ["#/characters/character/sorfon", "#/characters", "Sorfon"], ["#/chronicle/recap/17", "#/chronicle", null], ["#/chronicle/calendar/d0040", "#/chronicle", null], ["#/characters/graph/ereldra", "#/characters", null]]) {
+    await page.evaluate(x => { location.hash = x; }, h);
+    await page.waitForTimeout(150);
+    eq([(await at())[0], await page.evaluate(() => location.hash)], [tab, h], "an old address");
+    if (/\/(event|session|quest|character|recap)\//.test(h)) assert(await page.isVisible(".cc-detail .cc-doc-h"), `${h}: its entry`);
+    if (title) eq((await page.textContent(".cc-detail .cc-doc-h")).trim(), title, h);
+  }
+  await page.click(".cc-brand");
+  await page.waitForSelector(".cc-now");
+  eq(await page.evaluate(() => location.hash), "#/now", "the brand");
+  await page.goBack();
+  await page.waitForFunction(() => location.hash === "#/characters/graph/ereldra");
+  await ctx.close();
+});
 // ── Responsive widths ───────────────────────────────────────────────────────
 for (const [w, h] of [[320, 640], [360, 740], [390, 844], [430, 932], [768, 1024], [1280, 820]]) {
   await check(`responsive · ${w}px: no horizontal scroll, header fits, language switch reachable`, async () => {
@@ -1146,6 +1168,25 @@ await check("onboarding · first visit: the welcome appears by itself once the c
   await page.waitForSelector(".cc-welcome");
   eq((await WELCOME(page)).focused, false, "back on the home it waits without taking the focus again");
   await page.screenshot({ path: path.join(OUT, "welcome-desktop.png") });
+  await ctx.close();
+});
+
+await check("home · first visit on Ahora: the welcome is there, “Ahora no” leaves the focus on the help, and the tour starts from it", async () => {
+  let { ctx, page } = await open(DESKTOP, "", { keepGuide: true });
+  await page.waitForSelector(".cc-welcome");
+  eq(await page.evaluate(() => document.activeElement.classList.contains("cc-welcome")), true, "it takes the focus");
+  await page.click(".cc-welcome button:has-text('Ahora no')");
+  await page.waitForFunction(() => !document.querySelector(".cc-welcome"));
+  eq(await page.evaluate(() => document.activeElement.dataset.tour), "help", "the bar's help");
+  await ctx.close();
+  ({ ctx, page } = await open(PHONE, "", { keepGuide: true }));
+  await page.waitForSelector(".cc-welcome");
+  await page.screenshot({ path: path.join(OUT, "welcome-now-375.png") });
+  await page.locator(".cc-welcome-go").tap();
+  await tourAt(page, "Las secciones");
+  await page.locator(".cc-tour-skip").tap();
+  await tourGone(page);
+  eq(await page.evaluate(() => !!document.querySelector(".cc-now")), true, "leaving it goes back to where it started");
   await ctx.close();
 });
 

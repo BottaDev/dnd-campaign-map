@@ -34,13 +34,13 @@ test("1 · help centre: the three tours, what each section holds, six short answ
   assert.match(html, /title:`\$\{label\(s\)\} — \$\{t\(`nav\.desc\.\$\{s\.id\}`\)\}`/);
 });
 
-test("2 · first visit: a welcome to the tour appears by itself on the Chronicle's home — a card, not a modal; never over a direct link", () => {
+test("2 · first visit: a welcome to the tour appears by itself on the home and the Chronicle — a card, not a modal; never over a direct link", () => {
   assert.ok(!/openHelp\(|startTour\(|help:\{/.test(mount), "componentDidMount opens no help and starts no tour");
   // Shown once the chronicle is loaded, on the home only (no entry open, no panel, no tour), until answered.
   const welcome = html.slice(html.indexOf("_buildWelcome(){"), html.indexOf("// ── Interactive tours"));
-  assert.match(welcome, /const on=!!this\.model&&!!this\.tour&&r\.section==="chronicle"&&!r\.kind&&!st\.tourOn&&!st\.help&&!st\.search\.open&&!st\.moreOpen&&!st\.filtersOpen&&this\.onboarding\.showInvite\(\);/);
+  assert.match(welcome, /const on=!!this\.model&&!!this\.tour&&\(r\.section===HOME\|\|r\.section==="chronicle"\)&&!r\.kind&&!st\.tourOn&&!st\.help&&!st\.search\.open&&!st\.moreOpen&&!st\.filtersOpen&&this\.onboarding\.showInvite\(\);/);
   assert.match(welcome, /Tour\.plan\("main",this\._tourCtx\(\)\)\.length/, "it says how many steps the tour has");
-  assert.match(html, /wc:v\.chronicle\?this\._buildWelcome\(\):\{ on:false \}/);
+  assert.match(html, /wc:this\._buildWelcome\(\)/);
   // Non-modal: a labelled dialog without a backdrop, focus taken once only when nothing else has it.
   assert.match(html, /<section class="cc-welcome" role="dialog" aria-modal="false" aria-labelledby="cc-welcome-h" aria-describedby="cc-welcome-d" tabIndex="-1" ref="\{\{ welcomeRef \}\}">/);
   assert.match(html, /if\(el&&!this\._welcomeFocused\)\{ this\._welcomeFocused=true; const a=document\.activeElement; if\(!a\|\|a===document\.body\) el\.focus\(\{preventScroll:true\}\); \}/);
