@@ -71,7 +71,7 @@ const SKIRMISH = { id: "a-skirmish", title: "A Skirmish", status: "unknown" };
 const BATTLES = [GLADE, SIEGE, SKIRMISH];
 // Known only from what came around it: nobody recorded the fight itself (kraghammer-dragon's shape).
 const UNDATED = { id: "fight-at-the-temple", title: "The Fight at the Temple", status: "finished", locationIds: ["temple"],
-  sides: [{ id: "dragon", participants: [{ id: "dragon", outcome: "escaped", evidence: "s14" }] }, { id: "temple", participants: [{ id: "gunslinger" }] }],
+  sides: [{ id: "spirit", participants: [{ id: "spirit", outcome: "escaped", evidence: "s14" }] }, { id: "temple", participants: [{ id: "gunslinger" }] }],
   moments: [{ eventId: "s14", role: "aftermath" }] };
 
 const ES_CONTENT = { battles: { "fight-in-the-glade": {
@@ -258,6 +258,8 @@ const CASES = {
   "outcome-no-evidence": [edit(g => { delete g.outcomes[0].evidence; }), "warn"],
   "evidence-before-battle": [edit(g => { g.outcomes[0].evidence = "e13"; }), "warn"],
   "participant-not-in-events": [edit(g => { g.sides[1].participants.push({ id: "bystander" }); }), "warn"],
+  "later-no-text": [edit(g => { g.sides[1].participants[2].later = { eventId: "x16", text: " " }; }), "error"],
+  "later-before-outcome": [edit(g => { g.sides[1].participants[2].later = { eventId: "o15", text: "Bound." }; }), "warn"],
   "unknown-field": [edit(g => { g.sides[0].participants[0].hp = 12; g.initiative = [1, 2]; }), "warn"],
 };
 
@@ -280,6 +282,18 @@ test("7 · every validation code fires on its own case, at its level, and never 
   assert.deepEqual(B.sidesOf(build(back).battleById.get("fight-in-the-glade"), "witch").map(x => x.side.id), ["foes", "party"]);
   const m = build(change), b = m.battleById.get("fight-in-the-glade");
   assert.deepEqual(B.sidesOf(b, "dwarf").map(x => x.side.id), ["party", "foes"]);
+  // A last documented situation: any later event, linked to the person or not; without evidence it follows the battle's end.
+  const later = l => edit(g => { g.sides[1].participants[2].later = l; });
+  assert.deepEqual(codesOf(later({ eventId: "x16", text: "Laid among the prisoners.", closed: true })), []);
+  assert.deepEqual(codesOf(later({ eventId: "nope", text: "?" })), ["battles.unknown-event"]);
+  assert.deepEqual(codesOf(later("free")), ["battles.unknown-event", "battles.later-no-text"]);
+  assert.deepEqual(codesOf(later({ eventId: "x16", text: "Free.", mood: "sad" })), ["battles.unknown-field"]);
+  const survivor = id => edit(g => { g.sides[0].participants[0].later = { eventId: id, text: "Rests." }; });
+  assert.deepEqual([codesOf(survivor("a15")), codesOf(survivor("j15a"))], [[], ["battles.later-before-outcome"]]);
+  // Someone none of the moments names may be placed by their own evidence (who was there is told elsewhere).
+  const placed = evidence => edit(g => { g.sides[2].participants.push({ id: "gang", evidence }); g.moments = g.moments.filter(x => x.eventId !== "j15b"); delete g.sides[1].participants[1].joinedAt; });
+  assert.deepEqual([codesOf(placed("j15b")), codesOf(placed("a15"))], [[], ["battles.participant-not-in-events"]]);
+  assert.deepEqual(codesOf([UNDATED]), [], "a battle known from its aftermath alone is complete enough");
   // Moments in any file order validate the same; an extension error never stops the validator.
   assert.deepEqual(codesOf([{ ...GLADE, moments: clone(GLADE.moments).reverse() }, SIEGE]), []);
 });
@@ -388,7 +402,7 @@ test("13 · helpers for the dashboard: mainOutcome, ongoing, pendingFates (docum
   assert.deepEqual(B.pendingFates(m), [
     { battleId: "fight-in-the-glade", personId: "gunslinger", sideId: "foes", outcome: "captured", evidence: "a15", session: 15, later: null, mention: null },
     { battleId: "fight-in-the-glade", personId: "witch", sideId: "foes", outcome: "captured", evidence: "o15", session: 15, later: null, mention: null }], "contract v1.5");
-  assert.deepEqual(B.pendingFates(build([UNDATED])).map(f => [f.personId, f.evidence, f.session]), [["dragon", "s14", 14]]);
+  assert.deepEqual(B.pendingFates(build([UNDATED])).map(f => [f.personId, f.evidence, f.session]), [["spirit", "s14", 14]]);
   const bare = clone(UNDATED); delete bare.sides[0].participants[0].evidence;
   assert.deepEqual(B.pendingFates(build([bare])).map(f => [f.evidence, f.session]), [["s14", 14]], "without evidence: the battle's last moment, even an aftermath");
   assert.deepEqual(B.pendingFates(build([{ ...bare, moments: [] }])).map(f => [f.evidence, f.session, f.mention]), [[null, null, null]], "nothing recorded: no session claimed");

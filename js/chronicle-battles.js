@@ -335,7 +335,9 @@
       });
       const coreIds = moments.filter(m => isObj(m) && ev(m.eventId) && CORE_ROLES.includes(m.role)).map(m => m.eventId);
       const firstCore = coreIds.length ? Math.min(...coreIds.map(id => ev(id).chronoIndex)) : null;
-      const inEvents = new Set(moments.filter(m => isObj(m) && ev(m.eventId)).flatMap(m => [...ev(m.eventId).characterIds, ...ev(m.eventId).npcIds]));
+      const linksIn = id => (ev(id) ? [...ev(id).characterIds, ...ev(id).npcIds] : []);
+      const inEvents = new Set([...momentIds].flatMap(linksIn));
+      const lastTold = [...(coreIds.length ? coreIds : [...momentIds])].filter(ev).sort((x, y) => ev(x).chronoIndex - ev(y).chronoIndex).pop();
       const evidence = (id, at) => {
         if (id == null) return;
         if (!ev(id)) err("unknown-event", `${at}: unknown evidence event "${id}"`);
@@ -366,8 +368,15 @@
           if (momentIds.has(p.joinedAt) && momentIds.has(p.leftAt) && ev(p.leftAt).chronoIndex < ev(p.joinedAt).chronoIndex)
             err("change-order", `${pat}: leaves ("${p.leftAt}") before joining ("${p.joinedAt}")`);
           evidence(p.evidence, pat);
-          if ((p.involvement || "confirmed") === "confirmed" && moments.length && !inEvents.has(p.id))
-            warn("participant-not-in-events", `${pat}: "${p.id}" is a confirmed participant but appears in none of the battle's events`);
+          if (p.later != null) {
+            const lat = `${pat} later`, l = isObj(p.later) ? p.later : {}, told = ev(p.evidence) || ev(p.leftAt) || ev(lastTold);
+            extra("later", l, lat);
+            if (!ev(l.eventId)) err("unknown-event", `${lat}: unknown event "${str(l.eventId)}"`);
+            else if (told && ev(l.eventId).chronoIndex <= told.chronoIndex) warn("later-before-outcome", `${lat}: "${l.eventId}" is not after "${told.id}", where this battle leaves them`);
+            if (!str(l.text).trim()) err("later-no-text", `${lat} does not say what is documented`);
+          }
+          if ((p.involvement || "confirmed") === "confirmed" && moments.length && !inEvents.has(p.id) && !linksIn(p.evidence).includes(p.id))
+            warn("participant-not-in-events", `${pat}: "${p.id}" is a confirmed participant but appears in none of the battle's events, nor in their evidence`);
           placed.set(p.id, [...(placed.get(p.id) || []), { side: str(s.id), p }]);
         });
       });
