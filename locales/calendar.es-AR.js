@@ -16,6 +16,7 @@
       narrative: "Fechas del mundo de la historia. Las noches de juego reales figuran como «jugada el…».",
       openH: "Compromisos abiertos ({count})",
       provisional: "{month} según el calendario canónico de Exandria, todavía sin confirmar para esta mesa.",
+      recordedAs: "registrado como «{date}»",
       gap: { one: "Día {a}: sin registro", other: "Días {a}–{b}: sin registro" },
       gapBetween: "entre las sesiones {a} y {b}",
       noRecord: "La crónica no registra acontecimientos este día.",

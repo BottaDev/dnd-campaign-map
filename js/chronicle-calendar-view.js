@@ -30,6 +30,8 @@
 
   // ── Texts shared by the pages ─────────────────────────────────────────────
   const dayWord = (ui, d, approx) => ui.t(approx ? "common.dayApprox" : "common.day", { n: d });
+  // What the logs wrote for those days where the date shown is another one ("" when it is the same): said once, quietly.
+  const wroteText = (ui, ...days) => { const w = [...new Set(days.map(d => Cal.dateInfo(ui.model, d).recorded).filter(Boolean))]; return w.length ? ui.t("calendar.recordedAs", { date: w.join(" – ") }) : ""; };
   // A commitment's words come from its state (dueText, leftText): the same ones wherever it is listed. Whole sentences,
   // so they are joined as they are (metaLine would keep each on one line).
   const dueLine = (ui, st) => st.dueText || ui.t("calendar.dueUnknown");
@@ -133,11 +135,12 @@
     groups.reverse();
     const openAll = groups.length <= 2;
     const card = ev => ui.eventCard(ev, { key: ev.id, meta: ui.metaLine([ev.typeLabel, ev.when.to > ev.when.from ? ui.t("days.range", { a: ev.when.from, b: ev.when.to }) : ev.when.precision !== "exact" ? dayWord(ui, day, true) : ""]) });
-    const all = (m.calendar.index.get(day) || NOTHING).eventIds, hidden = all.length - evs.length, id = `cc-cal-d${day}`;
+    const all = (m.calendar.index.get(day) || NOTHING).eventIds, hidden = all.length - evs.length, id = `cc-cal-d${day}`, wrote = wroteText(ui, day);
     const told = e.sessionNos.filter(no => !all.some(x => m.eventById.get(x).session === no));   // whatever the filters hide
     const why = evs.length ? "" : hidden > 0 ? t("calendar.filteredOut", { count: hidden }) : { future: t("calendar.notReached"), before: t("calendar.beforeFirst"), blank: t("calendar.noRecord") }[Cal.dayKind(m, day)];
     return h("section", { key: `day${day}`, className: "cc-cal-day", "aria-labelledby": id, "data-day": day },
       h("h2", { className: "cc-cal-dayh", id }, Cal.labelFor(m, day)),
+      wrote ? h("p", { className: "cc-cal-wrote" }, wrote) : null,
       why ? h("p", { className: "cc-muted" }, why) : null,
       groups.map((g, i) => {
         const s = m.sessionByNo.get(g.no);
@@ -246,7 +249,9 @@
     const fact = (k, dt, ...dd) => h("div", { key: k, className: "cc-fact" }, h("dt", null, dt), h("dd", null, ...dd));
     const sub = text => (text ? h("span", { className: "sub" }, text) : null);
     const evLink = (e, day) => e ? h("a", { className: "cc-a", href: ui.href("event", e.id) }, ui.title(e)) : day != null ? ui.t("common.day", { n: day }) : null;
-    const whenOf = (e, day) => (day != null ? Cal.labelFor(m, day) : e && e.when.from != null ? Cal.labelFor(m, e.when.from) : "");
+    const dayOf = (e, day) => (day != null ? day : e ? e.when.from : null), said = new Set();
+    // What the logs wrote for a day, the first time the page gives its date.
+    const wrote = day => { const w = day == null || said.has(day) ? "" : wroteText(ui, day); said.add(day); return sub(w); };
     // Who must keep it and who imposes it are named in the facts; the chips are everybody else involved.
     const person = pid => m.personById.get(pid), named = [...c.responsibleIds, c.setBy.personId].filter(Boolean);
     const names = ids => ids.flatMap((pid, i) => [i ? ", " : null, h("a", { key: pid, className: "cc-a", href: ui.href("character", pid) }, person(pid).name)]);
@@ -262,12 +267,12 @@
       h("dl", { className: "cc-facts" },
         c.responsibleIds.length ? fact("resp", t("calendar.responsible", { count: c.responsibleIds.length }), ...names(c.responsibleIds)) : null,
         c.setBy.personId ? fact("by", t("calendar.imposedBy"), ...names([c.setBy.personId])) : null,
-        fact("dl", t("calendar.deadline"), Cal.dueWhen(m, st.due) || t("calendar.dueUnknown"), st.due.day != null && st.due.from === st.due.to ? sub(Cal.labelFor(m, st.due.day, "date")) : null,
+        fact("dl", t("calendar.deadline"), Cal.dueWhen(m, st.due) || t("calendar.dueUnknown"), ...(st.due.day != null && st.due.from === st.due.to ? [sub(Cal.labelFor(m, st.due.day, "date")), wrote(st.due.day)] : []),
           st.due.precision === "approximate" ? sub(t("calendar.approx")) : null, c.deadline.text ? sub(t("calendar.inSource", { text: c.deadline.text })) : null),
         st.remaining ? fact("left", t("calendar.left"), st.leftText, sub(t("calendar.asOf", { n: st.current }))) : null,
-        set || c.setBy.day != null ? fact("set", t("calendar.setBy"), evLink(set, c.setBy.day), sub(whenOf(set, c.setBy.day))) : null,
+        set || c.setBy.day != null ? fact("set", t("calendar.setBy"), evLink(set, c.setBy.day), sub(Cal.labelFor(m, dayOf(set, c.setBy.day))), wrote(dayOf(set, c.setBy.day))) : null,
         done || c.resolution.day != null || c.resolution.note ? fact("done", t("calendar.settled"), evLink(done, c.resolution.day) || c.resolution.note,
-          done || c.resolution.day != null ? sub(whenOf(done, c.resolution.day)) : null, (done || c.resolution.day != null) && c.resolution.note ? sub(c.resolution.note) : null) : null),
+          sub(Cal.labelFor(m, dayOf(done, c.resolution.day))), wrote(dayOf(done, c.resolution.day)), (done || c.resolution.day != null) && c.resolution.note ? sub(c.resolution.note) : null) : null),
       people.length ? h("section", null, h("h2", { className: "cc-h2" }, t(named.length ? "calendar.whoElse" : "calendar.who")), h("div", { className: "cc-chips" }, people.map(p => ui.chip({ ...ui.personChip(p), key: p.id })))) : null,
       c.questIds.length ? h("section", null, h("h2", { className: "cc-h2" }, t("calendar.quests")),
         h("div", { className: "cc-rows" }, c.questIds.map(qid => ui.relRow({ ...ui.questRow(m.questById.get(qid)), key: qid })))) : null,
@@ -284,13 +289,15 @@
       event: (ui, ev) => commitmentsBlock(ui, ev.commitmentIds),
       character: (ui, p) => commitmentsBlock(ui, p.commitmentIds),
       quest: (ui, q) => commitmentsBlock(ui, q.commitmentIds),
-      // A session's time in the story: "Days 32–35 · 4 days", from its log (or its events).
+      // A session's time in the story: "Days 32–35 · 4 days" and its dates, from its log (or its events).
       session: (ui, s) => {
         const sp = Cal.sessionSpan(ui.model, s.no), h = ui.h;
         if (sp.from == null) return null;
+        const dates = [...new Set([sp.from, sp.to].map(d => Cal.labelFor(ui.model, d, "date")).filter(Boolean))].join(" – "), wrote = wroteText(ui, sp.from, sp.to);
         const range = sp.from === sp.to ? ui.t("common.day", { n: sp.from }) : ui.t("days.range", { a: sp.from, b: sp.to });
         return h("section", { className: "cc-cal-block" }, h("h2", { className: "cc-h2" }, ui.icon("calendar"), ui.t("calendar.span")),
           h("p", { className: "cc-cal-span" }, ui.metaLine([(sp.precision === "exact" ? "" : "≈ ") + range, ui.t("calendar.spanDays", { count: sp.to - sp.from + 1 })])),
+          dates ? h("p", { className: "cc-cal-wrote" }, dates) : null, wrote ? h("p", { className: "cc-cal-wrote" }, wrote) : null,
           h("div", { className: "cc-actrow" }, ui.action(calHref(ui, sp.from), "calendar", ui.t("calendar.viewOnCalendar"))));
       },
     },

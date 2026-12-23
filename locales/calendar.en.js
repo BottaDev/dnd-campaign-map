@@ -16,6 +16,7 @@
       narrative: "Dates in the story's world. Real game nights appear as “played …”.",
       openH: "Open commitments ({count})",
       provisional: "{month} in Exandria's canon calendar, still to be confirmed for this table.",
+      recordedAs: "recorded as “{date}”",
       gap: { one: "Day {a}: no record", other: "Days {a}–{b}: no record" },
       gapBetween: "between Sessions {a} and {b}",
       noRecord: "The chronicle records no events on this day.",

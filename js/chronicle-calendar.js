@@ -34,13 +34,13 @@
   // ── Calendar definitions ───────────────────────────────────────────────────
   // Exandria's calendar (Tal'Dorei Campaign Setting / Explorer's Guide to Wildemount): 11 months, 328 days, 7-day
   // weeks. Two complete tables found online give these same lengths; neither was checked against the books
-  // (docs/plans/CALENDAR_REFINEMENT.md §3.2). EPOCH: campaign day 1 = 1 Horisal 867 PD — a convention, which the data
-  // cannot prove: every recorded igDate repeats its campaignDay's own number, so the pairs agree by construction.
-  // `confirmed: false` until the DM answers D1 (the data records "32…40 Horisal 867", past canon Horisal's 29 days):
-  // see docs/calendar.md. Weekday of the epoch unknown → no weekday headers.
+  // (docs/plans/CALENDAR_REFINEMENT.md §3.2). EPOCH: campaign day 1 = 1 Horisal 867 PD — the DM's answer to D1, not
+  // something the data proves: the logs number the days from there as if Horisal never ended ("40 Horisal 867" is the
+  // 40th day, 11 Misuthar 867). `confirmed`: its dates are the ones shown. Weekday of the epoch unknown → no weekday
+  // headers.
   const CALENDARS = {
     exandria: {
-      id: "exandria", era: "PD", weekLength: 7, confirmed: false,
+      id: "exandria", era: "PD", weekLength: 7, confirmed: true,
       source: "Tal'Dorei Campaign Setting; Explorer's Guide to Wildemount",
       epoch: { day: 1, year: 867, month: 0, date: 1 },
       months: [
@@ -529,23 +529,31 @@
     cal.last = bounds.length ? bounds[bounds.length - 1] : null;
   }
 
-  // Days whose recorded date (model.dayLabels) the definition reads as another date: [{ day, recorded, computed }].
+  // Whether a recorded date fits its campaign day: as the definition's date for it, or in the logs' running count —
+  // the days numbered from the epoch as if its month never ended.
+  function fitsDay(def, p, day) {
+    const mine = resolveDay(def, day), month = monthIndex(def, p.monthName), e = def.epoch;
+    return (p.date === mine.date && month === mine.month && p.year === mine.year)
+      || (month === e.month && p.year === e.year && e.day + p.date - e.date === day);
+  }
+  // The recorded dates that fit their day in neither way, once each, by day: [{ day, recorded, computed }].
   function dateMismatches(model, def) {
-    return Object.keys(model.dayLabels).map(Number).sort((a, b) => a - b).map(day => {
-      const recorded = model.dayLabels[day], p = parseIgDay(recorded), mine = resolveDay(def, day);
-      if (!p || !mine || (p.date === mine.date && monthIndex(def, p.monthName) === mine.month && p.year === mine.year)) return null;
-      return { day, recorded, computed: formatDate(mine) };
-    }).filter(Boolean);
+    const out = new Map();
+    model.events.forEach(ev => {
+      const p = parseIgDay(ev.igDate), day = ev.campaignDay;
+      if (p && day != null && !ev.dayApprox && !fitsDay(def, p, day)) out.set(`${day} ${p.text}`, { day, recorded: p.text, computed: formatDate(resolveDay(def, day)) });
+    });
+    return [...out.values()].sort((a, b) => a.day - b.day);
   }
 
   function validate(raw, model, report) {
     const cal = model.calendar;
     if (!cal) return;
     validateCommitments(raw, model, report);
-    // A recorded date a confirmed definition reads differently, once per day. An unconfirmed definition (D1 pending)
-    // is not authoritative, so it never calls the recorded dates wrong (dateMismatches lists them for the docs/tests).
+    // A recorded date that fits its day neither by the calendar nor by the logs' own count: a slip in one of the two
+    // numbers. An unconfirmed definition is not authoritative, so it never calls a recorded date wrong.
     if (cal.def.confirmed) dateMismatches(model, cal.def).forEach(x =>
-      report("warning", "calendar.igDateMismatch", `campaign day ${x.day} is recorded as "${x.recorded}", which the ${cal.def.id} calendar counts as "${x.computed}" — the recorded text is shown as it is`));
+      report("warning", "calendar.igDateMismatch", `campaign day ${x.day} is recorded as "${x.recorded}", which is neither its date in the ${cal.def.id} calendar ("${x.computed}") nor the logs' count from ${formatDate(resolveDay(cal.def, cal.def.epoch.day))} — check campaignDay and igDate`));
     model.sessions.forEach(s => {
       const sp = cal.sessionSpans.get(s.no);
       if (!sp) return;
