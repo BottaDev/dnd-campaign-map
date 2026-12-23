@@ -1,104 +1,118 @@
 // ── Chronicle now — view: the campaign dashboard «Ahora» / "Now" (#/now)
 // Browser only. Compact blocks, the most actionable first, every line a link to the entry it comes from; nothing here is
 // stored or copied — ChronicleNow.nowOf(model) derives it from the model and the features present. What is not recorded
-// is said to be so ("last seen at", "no priority recorded"), never presented as fact. The recap is linked, never repeated.
+// is said to be so ("last place", "not recorded where…"), never presented as fact; a block with nothing recorded is left
+// out. The recap is linked, never repeated: the log's texts are cut to three lines and lead to the session.
 (function (root) {
   const Views = root.ChronicleViews, N = root.ChronicleNow;
   if (!Views || !N) return;
 
-  const QUESTS = 5;                                   // active quests shown before "See all N"
-
   function renderSection(ui) {
     const { h, t, model: m } = ui, now = N.nowOf(m);
-    const head = ui.sectionHead(t("now.title"), now && now.through != null ? t("now.through", { n: now.through }) : null);
-    if (!now || now.through == null) return h("div", { className: "cc-page cc-now" }, head, h("div", { className: "cc-empty" }, t("now.empty")));
+    if (!now || now.through == null) return h("div", { className: "cc-page cc-now" }, ui.sectionHead(t("now.title")), h("div", { className: "cc-empty" }, t("now.empty")));
+    const n = now.through, ROWS = ui.isMobile ? 3 : 4;     // rows of quests, arcs and objectives; the heading links to the whole list
+    const head = ui.sectionHead(t("now.title"), [t("now.through", { n }), now.sessionTitle].filter(Boolean).join(" · "));
 
-    const block = (key, title, ...body) => h("section", { key, className: `cc-now-b is-${key}`, "aria-labelledby": `cc-now-${key}` },
-      h("h2", { className: "cc-h2", id: `cc-now-${key}` }, title), ...body);
-    const evLink = id => { const e = m.eventById.get(id); return e ? h("a", { key: id, className: "cc-a", href: ui.href("event", id) }, ui.title(e)) : null; };
-    const place = id => { const pl = m.placeById.get(id); return pl ? ui.chip({ ...ui.placeChip(pl), cls: "cc-chip plain", key: id }) : null; };
-    const sessLink = n => h("a", { className: "cc-a", href: ui.href("session", n) }, ui.sessLabel(n));
+    // A block: its heading (with a note, or a link to the whole list, on the same line) and its rows.
+    const block = (key, title, o, ...body) => h("section", { key, className: `cc-now-b is-${key}`, "aria-labelledby": `cc-now-${key}` },
+      h("div", { className: "cc-now-h" }, h("h2", { className: "cc-h2", id: `cc-now-${key}` }, title, o.note ? h("span", { className: "n" }, o.note) : null),
+        o.all ? h("a", { className: "cc-act", href: ui.viewHref(o.all[0]), "aria-label": o.all[2] }, o.all[1]) : null), ...body);
+    const a = (href, label, key) => h("a", { key: key || href, className: "cc-a", href }, label);
+    const evLink = id => { const e = m.eventById.get(id); return e ? a(ui.href("event", id), ui.title(e)) : null; };
+    const questLink = id => a(ui.href("quest", id), m.questById.get(id).title);
+    const nameOf = id => (m.personById.get(id) || { name: id }).name;
+    const names = ids => new Intl.ListFormat(ui.lang, { type: "conjunction" }).format(ids.map(nameOf));
+    // Links in a row, told apart by a dot.
+    const dots = els => els.filter(Boolean).flatMap((el, i) => (i ? [h("span", { key: `s${i}`, className: "cc-sep", "aria-hidden": "true" }, "·"), el] : [el]));
+    const rows = (...els) => h("div", { className: "cc-now-list" }, ...els);
+    const parts = list => list.filter(Boolean).join(" · ");     // plain spaces: these lines hold sentences, which must wrap
 
-    // 1 · Where and when: the narrative date, the latest session, its closing line (the log's own words).
+    // 1 · The situation: the narrative date, the party as a whole, how the latest session ended (the log's own words).
     const d = now.date, Cal = root.ChronicleModel && root.ChronicleModel.peer("calendar");
     const dayText = d ? [t(d.precision === "approximate" ? "common.dayApprox" : "common.day", { n: d.day }), d.label].filter(Boolean).join(" · ") : t("common.dateUnknown");
-    const dateEl = d && Cal && typeof Cal.dateKey === "function" ? h("a", { className: "cc-a", href: ui.viewHref("chronicle", "calendar", Cal.dateKey(d.day)) }, dayText) : dayText;
-    const fact = (key, label, body) => h("div", { key, className: "cc-fact" }, h("dt", null, label), h("dd", null, body));
-    const where = block("where", t("now.where"),
-      h("dl", { className: "cc-facts cc-now-facts" },
-        fact("date", t("now.date"), dateEl),
-        fact("session", t("now.session"), [h("span", { key: "a" }, sessLink(now.through)), now.sessionTitle ? h("span", { key: "b" }, ` · ${now.sessionTitle}`) : null]),
-        fact("party", t("now.partyAt"), now.together ? place(now.together) : t(now.split ? "now.split" : "now.unknownPlace"))),
-      now.situation ? h("p", { className: "cc-now-sit" }, now.situation.text) : null,
-      h("p", { className: "cc-now-src" }, t("now.situationSrc", { n: now.through }), " ",
-        h("a", { className: "cc-a", href: ui.href("recap", now.through) }, t("now.recapLink"))));
-
-    // 2 · The party: where each was last seen (never "is at"), what they did most recently, their open threads.
-    const party = block("party", t("now.party"), h("ul", { className: "cc-now-pcs", role: "list" }, now.party.map(p => {
-      const pc = m.personById.get(p.id), seen = p.lastSeen;
-      const seenLine = seen ? h("span", { className: "cc-now-seen" }, t("now.lastSeen"), " ", place(seen.placeId),
-        !p.current ? h("span", { className: "cc-muted" }, ` · ${ui.sessLabel(seen.session)}`) : null) : h("span", { className: "cc-muted" }, t("now.notSeen"));
-      const recent = p.recentEventIds.map(evLink).filter(Boolean);
-      const arcs = p.arcIds.map(id => m.arcById && m.arcById.get(id)).filter(Boolean);
-      return h("li", { key: p.id, className: "cc-now-pc" },
-        h("div", { className: "cc-now-pc-h" }, ui.chip({ ...ui.personChip(pc, ""), key: "c" }), seenLine),
-        recent.length ? h("p", { className: "cc-now-recent" }, h("span", { className: "cc-why-k" }, t("now.recently", { n: p.lastSession }), h("span", { className: "cc-sr" }, ": ")),
-          ...recent.flatMap((el, i) => (i ? [h("span", { key: `s${i}`, className: "cc-sep" }, "·"), el] : [el]))) : null,
-        h("p", { className: "cc-now-threads" },
-          p.questIds.length ? h("a", { className: "cc-a", href: ui.href("character", p.id) }, t("now.questsOf", { count: p.questIds.length })) : null,
-          ...arcs.map(a => [h("span", { key: `s${a.id}`, className: "cc-sep" }, "·"), h("a", { key: a.id, className: "cc-a", href: ui.href("arc", a.id) }, a.title)]).flat()));
-    })));
-
-    // 3 · Pending: commitments (overdue first, the calendar's narrative arithmetic), then the active quests by latest update.
-    const commitments = now.commitments.map(({ id, state }) => {
-      const c = m.commitmentById.get(id), rem = state.remaining;
-      const sub = state.display === "overdue" ? t("now.overdue") : rem ? t(rem.precision === "exact" ? "now.daysLeft" : "now.daysLeftApprox", { count: rem.days }) : t("now.dueUnknown");
-      return ui.relRow({ key: id, href: ui.href("commitment", id), title: c.title, sub, badge: state.label, badgeCls: `cc-badge tone-${state.tone}`, badgeIcon: ui.statusIcon(state.tone) });
-    });
-    const quests = now.quests.slice(0, QUESTS).map(x => {
-      const q = m.questById.get(x.id);
-      return ui.relRow({ ...ui.questRow(q), key: x.id, sub: x.lastSession != null ? t(x.lastSession === now.through ? "now.updatedNow" : "now.updated", { n: x.lastSession }) : "" });
-    });
-    const pending = block("pending", t("now.pending"),
-      commitments.length ? h("div", { className: "cc-now-list" }, h("h3", { className: "cc-now-h3" }, t("now.commitments")), ...commitments) : null,
-      quests.length ? h("div", { className: "cc-now-list" }, h("h3", { className: "cc-now-h3" }, t("now.quests", { count: now.quests.length })), ...quests) : h("p", { className: "cc-muted" }, t("now.noQuests")),
-      h("p", { className: "cc-now-src" }, t("now.noPriority"), " ",
-        now.quests.length > QUESTS ? h("a", { className: "cc-a", href: "#/quests" }, t("now.allQuests", { count: now.quests.length })) : null));
-
-    // 4 · Open stories (arcs under way) — only when the arcs are there.
-    const arcs = now.arcs.length ? block("arcs", t("now.arcs"), ...now.arcs.map(x => {
-      const a = m.arcById.get(x.id), hl = x.highlight && m.eventById.get(x.highlight.eventId);
-      const sub = ui.metaLine([x.lastUpdate ? t("now.updated", { n: x.lastUpdate.session }) : "", hl ? `${t(`arcs.role.${x.highlight.role}`)}: ${ui.title(hl)}` : "",
-        x.open ? t("now.openItems", { count: x.open }) : ""]);
-      return ui.relRow({ key: x.id, href: ui.href("arc", x.id), title: a.title, sub, badge: a.statusLabel, badgeCls: `cc-badge tone-${a.statusTone}`, badgeIcon: ui.statusIcon(a.statusTone) });
-    })) : null;
-
-    // 5 · Battles with consequences still open: under way, and the documented captures/escapes (never the full log).
-    const fights = now.ongoing.length || now.fates.length ? block("battles", t("now.battles"),
-      ...now.ongoing.map(id => { const b = m.battleById.get(id); return ui.relRow({ key: id, href: ui.href("battle", id), title: b.title, sub: t("now.ongoing"), badge: t("now.ongoingBadge"), badgeCls: "cc-badge tone-active", badgeIcon: ui.statusIcon("active") }); }),
-      ...now.fates.map((f, i) => { const b = m.battleById.get(f.battleId), p = m.personById.get(f.personId);
-        return ui.relRow({ key: `f${i}`, href: ui.href("battle", f.battleId), title: `${p ? p.name : f.personId} — ${t(`now.fate.${f.outcome}`)}`,
-          sub: ui.metaLine([b.title, f.session != null ? t("now.documented", { n: f.session }) : ""]) }); })) : null;
-
-    // 6 · To remember: the latest log's active effects, as written.
-    const remember = now.effects.length ? block("remember", t("now.remember"),
-      h("ul", { className: "cc-now-fx" }, now.effects.map((e, i) => h("li", { key: i }, e))),
-      h("p", { className: "cc-now-src" }, t("now.effectsSrc", { n: now.through }))) : null;
-
-    // 7 · Quick links — only to what exists.
-    const LINK = {
-      recap: l => [ui.href("recap", l.session), "recap", t("now.link.recap")],
-      session: l => [ui.href("session", l.session), "sessions", t("now.link.session", { n: l.session })],
-      quests: () => ["#/quests", "quests", t("now.link.quests")],
-      party: () => ["#/characters", "characters", t("now.link.party")],
-      calendar: () => [ui.viewHref("chronicle", "calendar"), "calendar", t("now.link.calendar")],
-      arcs: () => ["#/arcs", "arcs", t("now.link.arcs")],
-      battles: () => ["#/battles", "battles", t("now.link.battles")],
-    };
+    const date = d && Cal && typeof Cal.dateKey === "function" ? a(ui.viewHref("chronicle", "calendar", Cal.dateKey(d.day)), dayText) : dayText;
+    const g = now.group, first = g.places[0], log = g.confirmed ? "Log" : "";
+    const stateText = !g.places.length ? t("now.group.nowhere")
+      : g.state === "together" || g.state === "samePlace" ? t(`now.group.${g.state}${log}`, { place: m.placeById.get(first.placeId).name })
+      : t(`now.group.${g.state}`, { n: g.places.length });
+    // Who is with whom; when somebody is missing, the line below says who, and the cards say where the others were.
+    const groups = g.state === "together" || g.state === "unknown" ? "" : g.places.flatMap(p => p.groups).map(x => names(x.characterIds)).join(" · ");
+    const fact = (key, label, body, ...subs) => h("div", { key, className: "cc-fact" }, h("dt", null, label),
+      h("dd", null, body, ...subs.filter(Boolean).map((x, i) => h("span", { key: i, className: "sub" }, x))));
+    // Where to read on, right under the closing line; the other sections are tabs or under «Más».
+    const LINK = { session: ["sessions", ui.href("session", n)], recap: ["recap", ui.href("recap", n)], calendar: ["calendar", ui.viewHref("chronicle", "calendar")] };
     const links = h("nav", { className: "cc-now-links", "aria-label": t("now.links") },
-      now.links.map(l => { const [href, icon, label] = LINK[l.key](l); return h("a", { key: l.key, className: "cc-act", href }, ui.icon(icon), label); }));
+      now.links.map(k => h("a", { key: k, className: "cc-act", href: LINK[k][1] }, ui.icon(LINK[k][0]), t(`now.link.${k}`, { n }))));
+    const where = block("where", t("now.where"), {},
+      h("dl", { className: "cc-facts cc-now-facts" },
+        fact("date", t("now.date"), date, d && d.recorded ? t("now.recorded", { date: d.recorded }) : ""),
+        fact("group", t("now.party"), [h("span", { key: "s", className: "cc-now-state" }, stateText), groups ? h("span", { key: "g" }, `: ${groups}`) : null],
+          g.places.length ? t(g.confirmed ? "now.group.srcLog" : "now.group.src", { n }) : "",
+          g.places.length && g.unknown.length ? t("now.group.missing", { n, names: names(g.unknown) }) : "")),
+      now.situation ? h("p", { className: "cc-now-sit" }, h("span", { className: "cc-now-k" }, t("now.closing", { n }), h("span", { className: "cc-sr" }, ": ")), now.situation.text) : null,
+      links);
 
-    return h("div", { className: "cc-page cc-now" }, head, where, party, pending, arcs, fights, remember, links);
+    // 2 · Deadlines: the open commitments (overdue first) in the calendar's words, "no known deadline" included; what the
+    // latest session settled, in a line.
+    const dueRow = ({ id, state, ownerIds }) => ui.relRow({ key: id, href: ui.href("commitment", id), title: m.commitmentById.get(id).title,
+      sub: parts([ownerIds.length ? names(ownerIds) : "", state.dueText || t("calendar.dueUnknown"), state.leftText]),
+      ...(state.display === "pending" ? {} : { badge: state.label, badgeCls: `cc-badge tone-${state.tone}`, badgeIcon: ui.statusIcon(state.tone) }) });
+    const deadlines = now.commitments.length || now.settled.length ? block("deadlines", t("now.deadlines"), {},
+      now.commitments.length ? rows(...now.commitments.map(dueRow)) : null,
+      now.settled.length ? h("p", { className: "cc-now-src" }, t("now.settled", { n }), " ",
+        ...dots(now.settled.map(x => h("span", { key: x.id }, a(ui.href("commitment", x.id), m.commitmentById.get(x.id).title), ` (${x.state.label})`)))) : null) : null;
+
+    // 3 · The party: where each was left, their situation in the log's words, and only the goals, arcs and deadlines that are theirs.
+    const line = (key, label, ...body) => h("div", { key, className: `is-${key}` }, h("dt", null, label), " ", h("dd", null, ...body));
+    const card = p => {
+      const pl = p.place, old = no => (no != null && no !== n ? ` (${ui.sessLabel(no)})` : ""), many = p.effects.length, lines = [];
+      lines.push(line("scene", t("now.scene"), p.eventId ? evLink(p.eventId) : t("now.notSeen"), old(p.session)));
+      if (many) lines.push(line("state", t(many > 1 ? "now.stateOf" : "now.state", { count: many }), h("a", { href: ui.href("session", n) }, p.effects[0])));
+      if (p.goalIds.length) lines.push(line("goal", t("now.goal", { count: p.goalIds.length }), ...dots(p.goalIds.map(questLink))));
+      p.shared.forEach((x, i) => lines.push(line(`shared${i}`, t("now.with", { names: names(x.withIds) }), ...dots(x.questIds.map(questLink)))));
+      if (p.arcIds.length) lines.push(line("arc", t("now.arc", { count: p.arcIds.length }), ...dots(p.arcIds.map(id => a(ui.href("arc", id), m.arcById.get(id).title)))));
+      const c = p.commitmentIds.length ? now.commitments.find(x => x.id === p.commitmentIds[0]) : null;
+      // Which one, and whether it is late: when it is due stands above, in the block of deadlines.
+      if (c) lines.push(line("due", t("now.due"), a(ui.href("commitment", c.id), m.commitmentById.get(c.id).title), c.state.display === "pending" ? "" : ` · ${c.state.label}`));
+      return h("li", { key: p.id, className: "cc-now-pc" },
+        h("div", { className: "cc-now-pc-h" }, h("h3", null, ui.chip({ ...ui.personChip(m.personById.get(p.id)), sub: "" })),
+          pl ? h("a", { className: "cc-now-seen", href: ui.href("place", pl.placeId) }, h("span", { className: "cc-now-k" }, t(pl.confirmed ? "now.atClose" : "now.lastPlace"), old(pl.session), h("span", { className: "cc-sr" }, ": ")),
+            h("span", { className: "cc-now-seen-p" }, m.placeById.get(pl.placeId).name)) : h("span", { className: "cc-now-seen" }, h("span", { className: "cc-now-k" }, t("now.noPlace")))),
+        h("dl", { className: "cc-now-lines" }, lines));
+    };
+    const party = block("party", t("now.party"), {}, h("ul", { className: "cc-now-pcs", role: "list" }, now.party.map(card)));
+
+    // 4 · What the active quests' records ask for, when they say it (never a next step of our own).
+    const objectives = now.objectives.length ? block("objectives", t("now.objectives"), {},
+      h("ul", { className: "cc-now-fx" }, now.objectives.slice(0, ROWS).map((o, i) => h("li", { key: i }, o.text, " · ", questLink(o.questId))))) : null;
+
+    // 5 · The party's quests (nobody's own), the latest updated first: no priority is recorded, so none is shown.
+    const shared = now.quests.filter(x => !x.onCard), count = now.quests.length;
+    const quests = block("quests", t("now.quests"), count ? { all: ["quests", t("now.allQuestsShort", { count }), t("now.allQuests", { count })] } : {},
+      shared.length ? rows(...shared.slice(0, ROWS).map(x => ui.relRow({ key: x.id, href: ui.href("quest", x.id), title: m.questById.get(x.id).title,
+        sub: x.lastSession != null ? t(x.lastSession === n ? "now.updatedNow" : "now.updated", { n: x.lastSession }) : "" })))
+        : h("p", { className: "cc-now-src" }, t(count ? "now.onCards" : "now.noQuests")));
+
+    // 6 · Open stories: the arcs under way that are no member's own (theirs are on their cards).
+    const wide = now.arcs.filter(x => !x.onCard), arcCount = now.arcs.length;
+    const arcs = wide.length ? block("arcs", t("now.arcs"), { all: ["arcs", t("now.allArcsShort", { count: arcCount }), t("now.allArcs", { count: arcCount })] }, rows(...wide.slice(0, ROWS).map(x => {
+      const mark = x.highlight && m.eventById.get(x.highlight.eventId);
+      return ui.relRow({ key: x.id, href: ui.href("arc", x.id), title: m.arcById.get(x.id).title,
+        sub: parts([x.lastUpdate ? t("now.updated", { n: x.lastUpdate.session }) : "", mark ? `${t(`arcs.role.${x.highlight.role}`)}: ${ui.title(mark)}` : "",
+          x.open ? t("now.openItems", { count: x.open }) : ""]) });
+    }))) : null;
+
+    // 7 · What battles left open: those under way, and where someone captured or escaped stands since, with the event that says it.
+    const fights = now.ongoing.length || now.fates.length ? block("battles", t("now.battles"), {}, rows(
+      ...now.ongoing.map(id => ui.relRow({ key: id, href: ui.href("battle", id), title: m.battleById.get(id).title, sub: t("now.ongoing") })),
+      ...now.fates.map(f => ui.relRow({ key: `${f.battleId}:${f.personId}`, href: ui.href("event", f.later.eventId), title: `${nameOf(f.personId)} · ${t(`battles.personal.${f.outcome}`)}`,
+        sub: parts([f.later.text, ui.sessLabel(f.later.session), f.mention && f.mention.session > f.later.session ? t("now.mentioned", { n: f.mention.session }) : ""]) })))) : null;
+
+    // 8 · To remember: the latest log's active effects that are nobody's alone, as written.
+    const remember = now.effects.length ? block("remember", t("now.remember"), { note: t("now.effectsSrc", { n }) },
+      h("ul", { className: "cc-now-fx" }, now.effects.map((e, i) => h("li", { key: i }, e)))) : null;
+
+    return h("div", { className: "cc-page cc-now" }, head, where, deadlines, party, objectives, quests, arcs, fights, remember);
   }
 
   Views.register({ id: "now", order: 50, section: { id: "now", has: N.has, render: renderSection } });

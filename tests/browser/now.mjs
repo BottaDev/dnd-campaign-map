@@ -1,7 +1,8 @@
 // Browser tests of the dashboard «Now» (run by tests/browser/features.mjs, or on their own from PowerShell/cmd:
-// node tests/browser/now.mjs). The real campaign's latest state; arcs and battles from fixtures served with page.route
-// (data/ is never written): the tab, every block, links keeping the section, Back, the language switch, a phone, the
-// blocks of features without records left out. Screenshots → test-results/now-*.png.
+// node tests/browser/now.mjs). The real campaign's latest state; arcs, commitments, battles and a log's partyAt from
+// fixtures served with page.route (data/ is never written): the blocks and their order, the party's state, the cards, the
+// size of the page, links keeping the section, Back, the keyboard, the language switch, a phone, beside an open entry.
+// Screenshots → test-results/now-*.png.
 import http from "node:http";
 import fs from "node:fs";
 import path from "node:path";
@@ -27,11 +28,39 @@ const LAST = Math.max(...Object.keys(sessions).map(Number));
 const closing = { en: sessions[LAST].endedHere, "es-AR": (es.sessions && es.sessions[LAST] && es.sessions[LAST].endedHere) || sessions[LAST].endedHere };
 
 // Test-only records over real events (their titles say they are fixtures; nothing here is campaign content).
-const ARCS = [{ id: "fx-now-arc", title: "Fixture open story", summary: "Fixture summary.", status: "active", scope: "individual",
-  protagonistIds: ["sorfon"], beats: [{ eventId: "s1_02" }, { eventId: "s16_07", role: "turning" }] }];
-const BATTLES = [{ id: "fx-now-siege", title: "Fixture: a siege under way", status: "ongoing",
-  sides: [{ id: "party", participants: [{ id: "mortis", outcome: "captured" }] }, { id: "dragon", participants: [{ id: "ashardalon" }] }],
+const arc = (id, title, protagonistIds, beats, more) => ({ id, title, summary: "Fixture summary.", status: "active", scope: "individual", protagonistIds, beats, ...more });
+const ARCS = [arc("fx-now-arc", "Fixture open story", ["sorfon"], [{ eventId: "s1_02" }, { eventId: "s16_07", role: "turning" }]),
+  arc("fx-now-mortis", "Fixture story of Mortis", ["mortis"], [{ eventId: "s2_04" }, { eventId: "s16_04" }]),
+  arc("fx-now-ereldra", "Fixture story of Ereldra", ["ereldra"], [{ eventId: "s15_10" }, { eventId: "s17_13", role: "turning" }]),
+  arc("fx-now-world", "Fixture world story", [], [{ eventId: "s16_04" }, { eventId: "s17_13", role: "turning" }], { scope: "world" })];
+const due = (id, title, deadline, who, more) => ({ id, title, status: "pending", deadline, characterIds: who, ...more });
+const COMMITMENTS = [due("fx-exact", "Fixture: exact", { day: 42, precision: "exact" }, ["sorfon"]),
+  due("fx-hours", "Fixture: hours", { after: { amount: 24, unit: "hour" }, precision: "approximate" }, ["ereldra"], { setBy: { eventId: "s15_10" } }),
+  due("fx-today", "Fixture: due today", { day: 40, precision: "exact" }, ["ayante"]), due("fx-late", "Fixture: overdue", { day: 38, precision: "exact" }, ["mortis"]),
+  due("fx-undated", "Fixture: no date", { precision: "unknown", text: "soon" }, []),
+  due("fx-done", "Fixture: settled", { day: 41, precision: "exact" }, [], { status: "fulfilled", resolution: { eventId: "s17_13" } }),
+  due("fx-old", "Fixture: settled long ago", { day: 30, precision: "exact" }, [], { status: "fulfilled", resolution: { eventId: "s15_10" } })];
+const LATER = "Fixture: still held in the tower, as the raven told them.";
+const BATTLES = [...json("data/battles.json"), { id: "fx-now-siege", title: "Fixture: a siege under way", status: "ongoing",
+  sides: [{ id: "party", participants: [{ id: "mortis", outcome: "captured", later: { eventId: "s16_04", text: LATER } }] }, { id: "dragon", participants: [{ id: "ashardalon", outcome: "escaped" }] }],
   moments: [{ eventId: "s13_07", role: "start" }] }];
+const FULL = { arcs: ARCS, commitments: COMMITMENTS, battles: BATTLES };
+// The session log's own word on where everyone is (sessions.json partyAt).
+const withPartyAt = partyAt => ({ sessions: { ...sessions, [LAST]: { ...sessions[LAST], partyAt } } });
+// Stand-ins for what the calendar and the battle log add in contract v1.5; the real one wins where it exists, but for the
+// date, which must differ from the logs' to be tested.
+function standIns(later) {
+  let now;
+  Object.defineProperty(window, "ChronicleNow", { configurable: true, get: () => now, set(v) {
+    now = v;
+    const M = window.ChronicleModel, cal = M.peer("calendar"), battles = M.peer("battles"), state = cal.commitmentState, fates = battles.pendingFates;
+    cal.commitmentState = (m, c) => { const x = state(m, c); return { dueText: x.due.day == null ? "" : `Plazo: Día ${x.due.day}`,
+      leftText: x.remaining ? "Vence alrededor del día siguiente; la hora no está registrada" : "", ...x }; };
+    cal.dateInfo = (m, day) => ({ day, date: "FX date", recorded: "FX recorded", provisional: "" });
+    cal.settledIn = cal.settledIn || ((m, no) => m.commitments.filter(c => c.resolution && c.resolution.eventId && m.eventById.get(c.resolution.eventId).session === no));
+    battles.pendingFates = m => fates(m).map(f => ({ later: f.battleId === "fx-now-siege" && f.personId === "mortis" ? { eventId: "s16_04", session: 16, text: later } : null, mention: null, ...f }));
+  } });
+}
 
 const browser = await chromium.launch({ channel: process.env.BROWSER_CHANNEL || "msedge", headless: true });
 const results = [], errors = [];
@@ -45,13 +74,11 @@ const nb = s => (s || "").replace(/\u00a0/g, " ").replace(/\s+/g, " ").trim();
 const DESKTOP = { viewport: { width: 1280, height: 820 } };
 const PHONE = { viewport: { width: 375, height: 812 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 };
 
-async function open(ctxOpts, hash, { fixtures = false, lang } = {}) {
+async function open(ctxOpts, hash, { data, lang } = {}) {
   const ctx = await browser.newContext({ ...ctxOpts, serviceWorkers: "block" });
   await ctx.addInitScript(l => { try { localStorage.setItem("chronicle-tour-version", "3"); localStorage.setItem("chronicle-tour-invite", "dismissed"); if (l) localStorage.setItem("chronicle-lang", l); } catch (e) {} }, lang || null);
-  if (fixtures) {
-    await ctx.route("**/data/arcs.json", r => r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(ARCS) }));
-    await ctx.route("**/data/battles.json", r => r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(BATTLES) }));
-  }
+  for (const [name, body] of Object.entries(data || {})) await ctx.route(`**/data/${name}.json`, r => r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(body) }));
+  if (data === FULL) await ctx.addInitScript(standIns, LATER);
   const page = await ctx.newPage();
   page.on("pageerror", e => errors.push(`${hash}: ${e.message}`));
   page.on("console", m => { if (m.type() === "error" && !/Failed to load resource/.test(m.text())) errors.push(`${hash}: ${m.text()}`); });
@@ -63,52 +90,123 @@ async function open(ctxOpts, hash, { fixtures = false, lang } = {}) {
 const hashOf = page => new URL(page.url()).hash;
 const fits = page => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1);
 const blocks = page => page.$$eval(".cc-now-b", els => els.map(e => e.className.match(/is-(\w+)/)[1]));
+const text = async (page, sel) => nb(await page.textContent(sel));
+const height = page => page.evaluate(() => document.querySelector(".cc-main").scrollHeight);
+const cards = page => page.$$eval(".cc-now-pc", els => els.map(e => e.innerText.replace(/[\u00a0\s]+/g, " ").trim()));
+// Everything drawn inside the dashboard stays inside its page.
+const outside = page => page.evaluate(() => { const box = document.querySelector(".cc-now").getBoundingClientRect();
+  return [...document.querySelectorAll(".cc-now *")].filter(e => { const r = e.getBoundingClientRect(); return r.width && !e.closest(".cc-sr") && (r.left < box.left - 0.5 || r.right > box.right + 0.5); }).map(e => e.className || e.tagName); });
 
-await check("now · desktop: the tab, the latest session's own words, the party as last seen, pending quests, quick links", async () => {
+await check("now · desktop: where things stand on the first screen, one card per member, the party's quests, a short page", async () => {
   const { ctx, page } = await open(DESKTOP, "#/now");
-  await page.waitForSelector(".cc-now .cc-sec-h");
-  eq(nb(await page.textContent(".cc-now .cc-sec-h")), "Ahora", "title");
+  await page.waitForSelector(".cc-now .cc-now-pc");
+  eq(await text(page, ".cc-now .cc-sec-h"), "Ahora", "title");
   assert(await page.isVisible(".cc-tab[href='#/now']"), "a tab");
-  eq(nb(await page.textContent(".cc-now .cc-sec-sub")), `Al día hasta la sesión ${LAST}`, "up to date through the latest session");
-  eq(await blocks(page), ["where", "party", "pending", "battles", "remember"], "the blocks with something to show, in order (battles recorded, no arcs)");
-  assert(nb(await page.textContent(".cc-now-sit")).startsWith(nb(closing["es-AR"]).slice(0, 40)), "the log's closing line, as written");
-  eq(await page.$$eval(".cc-now-pc", els => els.length), 4, "four party members");
-  eq(await page.$$eval(".cc-now-seen", els => els.filter(e => /Visto por última vez en/.test(e.textContent)).length), 4, "'last seen', never 'is at'");
-  assert(/no están registrados/.test(await page.textContent(".is-pending .cc-now-src")), "no priority invented");
-  const links = await page.$$eval(".cc-now-links a", as => as.map(a => a.getAttribute("href")));
-  eq(links, [`#/now/recap/${LAST}`, `#/now/session/${LAST}`, "#/quests", "#/characters", "#/chronicle/calendar", "#/battles"], "links only to what exists (battles recorded, no arcs)");
+  assert((await text(page, ".cc-now .cc-sec-sub")).startsWith(`Al día hasta la sesión ${LAST} · `), "up to date through the latest session, by its title");
+  eq(await blocks(page), ["where", "party", "quests", "remember"], "only the blocks with something recorded, in order");
+  assert(/^Día 40\b/.test(await text(page, ".is-where .cc-fact:first-child dd")), "the day number first");
+  const group = await text(page, ".is-where .cc-fact:nth-child(2) dd");
+  assert(/^Separados, en 3 lugares: Ereldra y Mortis · Ayante · Sorfon/.test(group), `Ereldra and Mortis in one scene, not 'each in a different place': ${group}`);
+  assert(/últimas escenas, sesión 17/.test(group), "as last seen, not as a fact");
+  eq(await text(page, ".cc-now-sit"), `Cierre de la sesión ${LAST}: ${nb(closing["es-AR"])}`, "the log's closing line, as written");
+  assert(await page.$eval(".cc-now-sit", e => e.getBoundingClientRect().height < 90), "cut to three lines: not a second recap");
+  const list = await cards(page);
+  eq(list.length, 4, "four party members");
+  list.forEach(c => { assert(/Último lugar/.test(c) && /Última escena/.test(c), `'last', never 'is at': ${c}`); eq((c.match(/Objetivo/g) || []).length, 1, "one line of goals of their own"); });
+  assert(/Situación \(1 de 3\)/.test(list[1]), "three lines of the log are Ereldra's: the first shown, the count said");
+  eq(await page.$$eval(".cc-now-pc a[href*='/quest/']", as => as.length), 10, "4 own goals and 3 shared ones, each on its two cards — not a dozen each");
+  eq(await page.$$eval(".is-quests .cc-relrow", as => as.length), 4, "the party's quests, four of them");
+  eq(await page.getAttribute(".is-quests .cc-act", "href"), "#/quests", "the rest one click away");
+  assert(/^Ver las 14/.test(await page.getAttribute(".is-quests .cc-act", "aria-label")), "named in full");
+  eq(await page.$$eval(".cc-now-links a", as => as.map(a => a.getAttribute("href"))), [`#/now/session/${LAST}`, `#/now/recap/${LAST}`, "#/chronicle/calendar"], "and where to read on, one click away");
+  const first = await page.$eval(".cc-now-pc", e => e.getBoundingClientRect().top);
+  assert(first < 620, `the first card starts on the first screen: ${first}`);
+  const h = await height(page); assert(h <= 1850, `at most 1850 px: ${h}`);
+  eq(await outside(page), [], "nothing sticks out");
   await page.screenshot({ path: path.join(OUT, "now-desktop.png"), fullPage: true });
   await ctx.close();
 });
 
-await check("now · links open their entry beside the dashboard; Back returns; the recap is linked, not repeated", async () => {
-  const { ctx, page } = await open(DESKTOP, "#/now");
-  await page.waitForSelector(".cc-now-recent a");
-  const href = await page.getAttribute(".cc-now-recent a", "href");
+await check("now · links open their entry beside the dashboard, which still fits; Back returns; the keyboard does it too", async () => {
+  const { ctx, page } = await open({ viewport: { width: 1024, height: 800 } }, "#/now");
+  await page.waitForSelector(".cc-now-lines .is-scene a");
+  const href = await page.getAttribute(".cc-now-lines .is-scene a", "href");
   assert(/^#\/now\/event\//.test(href), `an event link keeps the section: ${href}`);
-  await page.click(".cc-now-recent a");
+  await page.click(".cc-now-lines .is-scene a");
   await page.waitForSelector(".cc-detail .cc-doc-h");
   assert(await page.isVisible(".cc-now .cc-sec-h"), "the dashboard stays beside the entry");
+  eq(await outside(page), [], "and fits in half the screen");
   await page.goBack();
   await page.waitForFunction(() => location.hash === "#/now");
-  await page.click(".is-where .cc-now-src a");
-  await page.waitForFunction(n => location.hash === `#/now/recap/${n}`, LAST);
+  // A card by keyboard: the member, the place, the scene, the situation, the goal — in reading order, each with a visible focus.
+  await page.focus(".cc-now-pc .cc-chip");
+  const seen = [];
+  for (let i = 0; i < 4; i++) {
+    await page.keyboard.press("Tab");
+    seen.push(await page.evaluate(() => { const e = document.activeElement, s = getComputedStyle(e); return [e.getAttribute("href").split("/")[2], s.outlineStyle !== "none" && parseFloat(s.outlineWidth) > 0]; }));
+  }
+  eq(seen, [["place", true], ["event", true], ["session", true], ["quest", true]], "reading order, focus shown");
+  await page.keyboard.press("Enter");
+  await page.waitForFunction(() => /^#\/now\/quest\//.test(location.hash));
   await page.waitForSelector(".cc-detail .cc-doc-h");
   await ctx.close();
 });
 
-await check("now · arcs and battles appear when they have records, with links to them", async () => {
-  const { ctx, page } = await open(DESKTOP, "#/now", { fixtures: true });
+await check("now · deadlines, arcs and battles: overdue first, each on its member's card, only what is still open, nothing twice", async () => {
+  const { ctx, page } = await open(DESKTOP, "#/now", { data: FULL });
   await page.waitForSelector(".cc-now .is-arcs");
-  eq(await blocks(page), ["where", "party", "pending", "arcs", "battles", "remember"], "every block");
-  assert(await page.isVisible(".is-arcs a[href='#/now/arc/fx-now-arc']"), "the arc");
-  assert(/Punto de inflexión: /.test(nb(await page.textContent(".is-arcs"))), `its latest turning point: ${nb(await page.textContent(".is-arcs"))}`);
-  assert(await page.isVisible(".is-battles a[href='#/now/battle/fx-now-siege']"), "the battle under way");
-  assert(/capturado/.test(await page.textContent(".is-battles")), "the documented capture");
-  assert(await page.isVisible(".cc-now-pc a[href='#/now/arc/fx-now-arc']"), "the arc on its protagonist's row");
-  const links = await page.$$eval(".cc-now-links a", as => as.map(a => a.getAttribute("href")));
-  assert(links.includes("#/arcs") && links.includes("#/battles"), `links to the arcs and battle log: ${links}`);
+  eq(await blocks(page), ["where", "deadlines", "party", "quests", "arcs", "battles", "remember"], "every block with records, the most urgent first");
+  eq(await text(page, ".is-where .cc-fact:first-child dd"), "Día 40 · FX dateEl registro dice FX recorded.", "the date shown, and what the log recorded when it differs");
+  const rows = (await page.$$eval(".is-deadlines .cc-relrow", els => els.map(e => e.textContent))).map(nb);
+  eq(rows.map(r => r.match(/Fixture: (overdue|due today|hours|exact|no date)/)[1]), ["overdue", "due today", "hours", "exact", "no date"], "overdue, then the nearest, no date last");
+  eq(rows.map(r => /Vencido/.test(r)), [true, false, false, false, false], "a badge only where the state is news");
+  assert(/^Fixture: hours\s*Ereldra · Plazo: .*Día.* · \S/.test(rows[2]), `whose it is, and the calendar's words: ${rows[2]}`);
+  assert(!/undefined|null/.test(rows.join()) && rows[4].length > "Fixture: no date".length, `a deadline nobody recorded is said to be unknown: ${rows[4]}`);
+  const settled = await text(page, ".is-deadlines .cc-now-src");
+  assert(/^Resuelto en la sesión 17: Fixture: settled/.test(settled) && !/long ago/.test(settled), `settled in the latest session only: ${settled}`);
+  const list = await cards(page);
+  eq(list.map(c => /Arco/.test(c)), [false, true, true, true], "an arc only on its protagonist's card");
+  eq(list.map(c => (c.match(/Plazo (Fixture: [a-z ]+?)(?: ·|$)/) || [])[1]), ["Fixture: due today", "Fixture: hours", "Fixture: overdue", "Fixture: exact"], "each one's own deadline");
+  eq(list.map(c => /Fixture: [a-z ]+ · Vencido/.test(c)), [false, false, true, false], "an overdue one says so on the card too");
+  eq(await page.$$eval(".is-arcs .cc-relrow", as => as.map(a => a.getAttribute("href"))), ["#/now/arc/fx-now-world"], "below, the arc that is nobody's own");
+  assert(/Punto de inflexión: /.test(await text(page, ".is-arcs")), "its latest turning point");
+  eq(await page.getAttribute(".is-arcs .cc-act", "aria-label"), "Ver los 4 arcos activos", "the whole list");
+  eq(await page.$$eval(".is-battles .cc-relrow", as => as.map(a => a.getAttribute("href"))), ["#/now/battle/fx-now-siege", "#/now/event/s16_04"], "under way, and the event behind where the captured one stands now");
+  const fights = await text(page, ".is-battles");
+  assert(fights.includes(LATER) && /Mortis · Capturado/.test(fights), `its words: ${fights}`);
+  assert(!/Ashardalon|Haftif/.test(fights), "an escape with nothing recorded since is history, not the present");
+  const h = await height(page); assert(h <= 1950, `a short page even with everything recorded: ${h}`);
+  eq(await outside(page), [], "nothing sticks out");
+  await page.screenshot({ path: path.join(OUT, "now-full.png"), fullPage: true });
   await ctx.close();
+});
+
+await check("now · the log's own word on where everyone is: confirmed, and still not 'together' for two groups in one place", async () => {
+  const all = ["ayante", "ereldra", "mortis", "sorfon"], fact = page => text(page, ".is-where .cc-fact:nth-child(2) dd");
+  let { ctx, page } = await open(DESKTOP, "#/now", { data: withPartyAt([{ characterIds: all, locationId: "temple-of-sarenrae" }]) });
+  await page.waitForSelector(".cc-now .cc-now-pc");
+  eq(await fact(page), "Reunidos en Templo de Sarenrae" + "Como los deja el registro de la sesión 17.", "together, by the log");
+  (await cards(page)).forEach(c => assert(/Al cierre/.test(c) && !/Último lugar/.test(c), "confirmed, not 'last'"));
+  await ctx.close();
+  ({ ctx, page } = await open(DESKTOP, "#/now", { lang: "en", data: withPartyAt([{ characterIds: ["ereldra"], locationId: "temple-of-sarenrae" }, { characterIds: ["mortis", "ayante", "sorfon"], locationId: "temple-of-sarenrae" }]) }));
+  await page.waitForSelector(".cc-now .cc-now-pc");
+  assert(/^Same place \(.+\), separate groups: Ayante, Mortis,? and Sorfon · Ereldra/.test(await fact(page)), `one place, two groups: ${await fact(page)}`);
+  await ctx.close();
+});
+
+await check("now · a session logged before its events, then with one member: unknown said as unknown, the cards as of their own session", async () => {
+  const next = LAST + 1, log = { title: "Fixture session", playedOn: "2027-01-02", endedHere: "Fixture: dawn.", effects: [] };
+  const lone = { id: `s${next}_01`, session: next, campaignDay: 41, title: "Fixture scene", summary: "Fixture.", type: "decision", locationId: "emon", characterIds: ["ayante"] };
+  for (const events of [[], [lone]]) {
+    const { ctx, page } = await open(DESKTOP, "#/now", { data: { sessions: { ...sessions, [next]: log }, events: [...json("data/events.json"), ...events] } });
+    await page.waitForSelector(".cc-now .cc-now-pc");
+    const fact = await text(page, ".is-where .cc-fact:nth-child(2) dd"), list = await cards(page);
+    if (!events.length) eq(fact, "No consta dónde está el grupo", "nobody placed in the new session");
+    else assert(/^No consta dónde están todos.*Sin lugar registrado en la sesión 18: Ereldra, Mortis y Sorfon\.$/.test(fact), `one member at Emon is not the party at Emon: ${fact}`);
+    eq(list.map(c => /Último lugar \(Sesión 17\)/.test(c)), [!events.length, true, true, true], "the others as of their own latest session");
+    assert(!/Situación/.test(list[1]), "no situation carried over from an older log");
+    await ctx.close();
+  }
 });
 
 await check("now · the language switch keeps the route and translates the dashboard", async () => {
@@ -117,27 +215,36 @@ await check("now · the language switch keeps the route and translates the dashb
   await page.click(".cc-lang button:has-text('EN')");
   await page.waitForFunction(() => document.querySelector(".cc-now .cc-sec-h").textContent.trim() === "Now");
   eq(hashOf(page), "#/now", "route kept");
-  assert(nb(await page.textContent(".cc-now-sit")).startsWith(nb(closing.en).slice(0, 40)), "the English log");
-  eq(await page.$$eval(".cc-now-seen", els => els.filter(e => /Last seen at/.test(e.textContent)).length), 4, "English labels");
+  eq(await text(page, ".cc-now-sit"), `End of session ${LAST}: ${nb(closing.en)}`, "the English log");
+  assert(/^Split up, in 3 places: Ereldra and Mortis · Ayante · Sorfon/.test(await text(page, ".is-where .cc-fact:nth-child(2) dd")), "the party in English");
+  (await cards(page)).forEach(c => assert(/Last place/.test(c) && /Latest scene/.test(c) && /Goal/.test(c), `English labels: ${c}`));
   await ctx.close();
 });
 
-await check("now · phone 375: Ahora in the bottom bar, everything fits, 44 px links, an entry full screen, Back", async () => {
-  const { ctx, page } = await open(PHONE, "#/chronicle");
+await check("now · phone 375: Ahora in the bottom bar, everything fits, 44 px targets, a short page, an entry full screen, Back", async () => {
+  let { ctx, page } = await open(PHONE, "#/chronicle");
   await page.locator(".cc-bn", { hasText: "Ahora" }).tap();
   await page.waitForSelector(".cc-now .cc-now-pc");
   eq(hashOf(page), "#/now", "route");
   eq(await fits(page), true, "no sideways scroll");
-  const out = await page.$$eval(".cc-now-b, .cc-now-b *", els => els.filter(e => { const r = e.getBoundingClientRect(); return r.width && (r.left < -0.5 || r.right > 375.5); }).map(e => e.className || e.tagName));
-  eq(out, [], "every block inside the screen");
-  const small = await page.$$eval(".cc-now-links a", els => els.filter(e => e.getBoundingClientRect().height < 44).length);
-  eq(small, 0, "44 px quick links");
+  eq(await outside(page), [], "every block inside the screen");
+  // Links inside a line of text are as tall as the line; everything that stands alone is a full target.
+  const small = await page.$$eval(".cc-now-links a, .cc-now-h .cc-act, .cc-now .cc-relrow, .cc-now-pc .cc-chip, .cc-now-seen", els => els.filter(e => e.getBoundingClientRect().height < 44).map(e => e.className));
+  eq(small, [], "44 px targets");
+  const h = await height(page), first = await page.$eval(".cc-now-pc", e => e.getBoundingClientRect().top);
+  assert(h <= 2350, `at most 2350 px: ${h}`); assert(first < 600, `the first card on the first screen: ${first}`);
   await page.screenshot({ path: path.join(OUT, "now-phone.png"), fullPage: true });
-  await page.locator(".cc-now-recent a").first().tap();
+  await page.locator(".cc-now-lines .is-scene a").first().tap();
   await page.waitForSelector(".cc-doc-h");
   eq(await fits(page), true, "the entry fits");
   await page.locator(".cc-docbar .cc-back").first().tap();
   await page.waitForFunction(() => location.hash === "#/now");
+  await ctx.close();
+  ({ ctx, page } = await open(PHONE, "#/now", { data: FULL }));
+  await page.waitForSelector(".cc-now .is-arcs");
+  eq(await outside(page), [], "with every block too");
+  const full = await height(page); assert(full <= 2500, `a short page even with everything recorded: ${full}`);
+  await page.screenshot({ path: path.join(OUT, "now-phone-full.png"), fullPage: true });
   await ctx.close();
 });
 
