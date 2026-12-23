@@ -1,5 +1,9 @@
-// Shared fixtures for the unit tests (node --test). Small synthetic campaigns keep each
-// rule visible; tests that need the real campaign read data/*.json through loadRealData().
+// Shared fixtures for the unit tests (node --test). Small synthetic campaigns keep each rule visible. Two whole ones:
+//   • the published campaign (data/*.json): loadRealData / loadContent / buildReal — only for rules that hold whatever
+//     is logged next (references, order, coverage), never for what it says today;
+//   • the frozen campaign (tests/fixtures/campaign-17: data/ as it was after session 17, never updated):
+//     loadFrozenData / loadFrozenContent / buildFrozen — for anything that names an entry, a count, a day or a state.
+// tests/new-session.test.js runs the suite with one more session in the published campaign (CHRONICLE_DATA = its folder).
 "use strict";
 const fs = require("fs");
 const path = require("path");
@@ -10,10 +14,14 @@ I18N.register("en", require("../locales/en.js"));
 I18N.register("es-AR", require("../locales/es-AR.js"));
 
 const ROOT = path.resolve(__dirname, "..");
-const readJson = rel => JSON.parse(fs.readFileSync(path.join(ROOT, rel), "utf8"));
+const DATA = path.resolve(process.env.CHRONICLE_DATA || path.join(ROOT, "data"));
+const FROZEN = path.join(__dirname, "fixtures", "campaign-17");
+// "data/…" is the published campaign's folder, wherever it is.
+const fileOf = rel => (rel.startsWith("data/") ? path.join(DATA, rel.slice(5)) : path.join(ROOT, rel));
+const readJson = rel => JSON.parse(fs.readFileSync(fileOf(rel), "utf8"));
 // Source text with LF line ends: on Windows checkouts (core.autocrlf) the files are CRLF on disk,
 // and the tests read index.html by its lines.
-const readText = rel => fs.readFileSync(path.join(ROOT, rel), "utf8").replace(/\r\n/g, "\n");
+const readText = rel => fs.readFileSync(fileOf(rel), "utf8").replace(/\r\n/g, "\n");
 
 const PCS = [
   { id: "ayante", name: "Ayante", color: "#3D3830" },
@@ -34,23 +42,16 @@ function campaign(events, more) {
   });
 }
 
-function loadRealData() {
-  return {
-    characters: readJson("data/characters.json"), routes: readJson("data/routes.json"), events: readJson("data/events.json"),
-    sessions: readJson("data/sessions.json"), quests: readJson("data/quests.json"), npcs: readJson("data/npcs.json"),
-    locations: readJson("data/locations.json"), lore: readJson("data/lore.json"),
-    // The features' optional files, as the page fetches them (Model.extensionFiles(): commitments, arcs, battles).
-    ...Object.fromEntries(Model.extensionFiles().map(n => [n, readJson(`data/${n}.json`)])),
-  };
-}
-const loadContent = code => readJson(`data/i18n/${code}.json`);
-
-function buildReal(locale) {
-  const raw = loadRealData(), translations = { "es-AR": loadContent("es-AR") };
-  return Model.build(raw, { locale, t: I18N.createTranslator(locale), translations,
-    searchTs: I18N.LOCALES.map(l => I18N.createTranslator(l.code)) });
-}
+// Every file the page fetches: the base ones and the features' optional ones (Model.extensionFiles(): commitments, arcs, battles).
+const loadFrom = dir => Object.fromEntries(["characters", "routes", "events", "sessions", "quests", "npcs", "locations", "lore", ...Model.extensionFiles()]
+  .map(n => [n, JSON.parse(fs.readFileSync(path.join(dir, `${n}.json`), "utf8"))]));
+const contentFrom = (dir, code) => JSON.parse(fs.readFileSync(path.join(dir, "i18n", `${code}.json`), "utf8"));
+const loadRealData = () => loadFrom(DATA), loadContent = code => contentFrom(DATA, code);
+const loadFrozenData = () => loadFrom(FROZEN), loadFrozenContent = code => contentFrom(FROZEN, code);
+const buildFrom = (dir, locale) => Model.build(loadFrom(dir), { locale, t: I18N.createTranslator(locale), translations: { "es-AR": contentFrom(dir, "es-AR") },
+  searchTs: I18N.LOCALES.map(l => I18N.createTranslator(l.code)) });
+const buildReal = locale => buildFrom(DATA, locale), buildFrozen = locale => buildFrom(FROZEN, locale);
 
 const ids = list => list.map(e => e.id);
 
-module.exports = { Model, MapL, I18N, ROOT, PCS, ev, campaign, loadRealData, loadContent, buildReal, readJson, readText, ids };
+module.exports = { Model, MapL, I18N, ROOT, DATA, FROZEN, PCS, ev, campaign, loadRealData, loadContent, buildReal, loadFrozenData, loadFrozenContent, buildFrozen, readJson, readText, ids };

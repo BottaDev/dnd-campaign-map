@@ -1,0 +1,281 @@
+[
+  {
+    "id": "sorfon-origin",
+    "title": "Sorfon's Origin",
+    "summary": "Sorfon came to Exandria looking for an ancient temple, at his mother's request, as a paladin of Pelor. What he has found is an answer about himself: Sarenrae says she announced him in his mother's womb, that no father by blood exists, and that Dargan raised him as his own.",
+    "status": "active",
+    "scope": "individual",
+    "protagonistIds": [
+      "sorfon"
+    ],
+    "questIds": [
+      "temple-sarenrae"
+    ],
+    "beats": [
+      {
+        "eventId": "s1_02"
+      },
+      {
+        "eventId": "s2_03",
+        "role": "conflict"
+      },
+      {
+        "eventId": "s12_02",
+        "role": "revelation"
+      },
+      {
+        "eventId": "s12_06",
+        "role": "revelation",
+        "certainty": "suspected"
+      },
+      {
+        "eventId": "s13_02"
+      },
+      {
+        "eventId": "s16_06",
+        "role": "revelation"
+      },
+      {
+        "eventId": "s16_07",
+        "role": "turning"
+      },
+      {
+        "eventId": "s16_08"
+      },
+      {
+        "eventId": "s16_16",
+        "role": "decision"
+      }
+    ],
+    "situation": "He tore off his talisman and stormed out; drunk, he told Ayante that his father is not his father.",
+    "open": [
+      {
+        "text": "He means to go back to his mother: he thinks she knows.",
+        "eventIds": [
+          "s16_16"
+        ]
+      },
+      {
+        "text": "Gerard Cousland, who once owned his plate, is likely his kin.",
+        "eventIds": [
+          "s12_06"
+        ],
+        "certainty": "suspected"
+      }
+    ]
+  },
+  {
+    "id": "mortis-past",
+    "title": "Mortis's Past",
+    "summary": "Mortis was once Morgas, loved by the Raven Queen when she was mortal, and betrayed by Caval. He died by his own hand to stand before her again; since then, a god pinned by lances of sunlight has offered to free him of his curse.",
+    "status": "active",
+    "scope": "individual",
+    "protagonistIds": [
+      "mortis"
+    ],
+    "questIds": [
+      "raven-queen"
+    ],
+    "beats": [
+      {
+        "eventId": "s2_04"
+      },
+      {
+        "eventId": "s10_02",
+        "role": "revelation"
+      },
+      {
+        "eventId": "s12_03",
+        "role": "revelation"
+      },
+      {
+        "eventId": "s13_06"
+      },
+      {
+        "eventId": "s16_12",
+        "role": "revelation"
+      },
+      {
+        "eventId": "s16_14"
+      },
+      {
+        "eventId": "s17_02"
+      },
+      {
+        "eventId": "s17_03",
+        "role": "decision"
+      }
+    ],
+    "situation": "He refused the god's deal: his place in the balance matters more to him than his freedom.",
+    "open": [
+      {
+        "text": "He would sooner try killing Caval than free the god.",
+        "eventIds": [
+          "s17_02"
+        ]
+      },
+      {
+        "text": "He and Ereldra agreed to keep what he told her about Caval between them.",
+        "eventIds": [
+          "s10_02"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ereldra-ashardalon",
+    "title": "Ereldra and Ashardalon",
+    "summary": "Ereldra serves an ancient red dragon whose plan, she admits, is genocide. What began as a patron demanding explanations has become a struggle: he pits his fourteen warlocks against each other, she has wrung concessions out of him, and she is now looking for a way out of the pact.",
+    "status": "active",
+    "scope": "individual",
+    "protagonistIds": [
+      "ereldra"
+    ],
+    "questIds": [
+      "ashardalon",
+      "the-fourteen",
+      "hells-audience",
+      "soul-forge"
+    ],
+    "relatedArcIds": [
+      "torog"
+    ],
+    "beats": [
+      {
+        "eventId": "s8_04"
+      },
+      {
+        "eventId": "s12_05",
+        "role": "revelation"
+      },
+      {
+        "eventId": "s13_08"
+      },
+      {
+        "eventId": "s13_09",
+        "role": "revelation"
+      },
+      {
+        "eventId": "s13_11",
+        "role": "conflict"
+      },
+      {
+        "eventId": "s15_08",
+        "role": "decision"
+      },
+      {
+        "eventId": "s15_09",
+        "role": "turning"
+      },
+      {
+        "eventId": "s15_10"
+      },
+      {
+        "eventId": "s16_02"
+      },
+      {
+        "eventId": "s17_05"
+      },
+      {
+        "eventId": "s17_13",
+        "role": "turning"
+      }
+    ],
+    "situation": "She has struck a deal with Torog: she gets him into the Soul Forge, he frees her of her patron.",
+    "open": [
+      {
+        "text": "Ashardalon gave her twenty-four hours to meet his terms.",
+        "eventIds": [
+          "s15_10"
+        ]
+      },
+      {
+        "text": "It was left unclear whose heart he will accept: he asked for Fungrim's, she offered Elías's.",
+        "eventIds": [
+          "s15_10"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "torog",
+    "title": "The Conflict with Torog",
+    "summary": "The last Betrayer God that Pelor cast down, pierced with lances of sunlight, reaches out of his prison. He corrupted Haftifaflmorhen, tempted Mortis to get to the Raven Queen, and says his goal is to free everyone from the prison of life.",
+    "status": "active",
+    "scope": "world",
+    "questIds": [
+      "corrupted-dragon",
+      "voice-beneath-temple",
+      "soul-forge"
+    ],
+    "relatedArcIds": [
+      "ereldra-ashardalon",
+      "mortis-past"
+    ],
+    "beats": [
+      {
+        "eventId": "s11_06",
+        "role": "revelation",
+        "certainty": "suspected"
+      },
+      {
+        "eventId": "s12_04",
+        "role": "revelation"
+      },
+      {
+        "eventId": "s12_05",
+        "role": "decision"
+      },
+      {
+        "eventId": "s16_11",
+        "certainty": "suspected"
+      },
+      {
+        "eventId": "s16_12",
+        "role": "revelation",
+        "certainty": "suspected"
+      },
+      {
+        "eventId": "s16_13",
+        "role": "decision",
+        "certainty": "suspected"
+      },
+      {
+        "eventId": "s16_14",
+        "certainty": "suspected"
+      },
+      {
+        "eventId": "s17_03",
+        "role": "decision",
+        "certainty": "suspected"
+      },
+      {
+        "eventId": "s17_11",
+        "role": "revelation"
+      },
+      {
+        "eventId": "s17_12",
+        "role": "revelation"
+      },
+      {
+        "eventId": "s17_13",
+        "role": "turning"
+      }
+    ],
+    "situation": "Mortis turned him down; Ereldra accepted a deal to get him into Ashardalon's Soul Forge.",
+    "open": [
+      {
+        "text": "To call him: three knocks on the floor.",
+        "eventIds": [
+          "s17_13"
+        ]
+      },
+      {
+        "text": "Haftifaflmorhen will answer Ereldra's call only when she needs the distraction to enter the forge.",
+        "eventIds": [
+          "s17_13"
+        ]
+      }
+    ]
+  }
+]

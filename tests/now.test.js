@@ -3,19 +3,19 @@
 "use strict";
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { Model, I18N, campaign, ev, loadRealData, loadContent, readText } = require("./helpers");
+const { Model, I18N, campaign, ev, loadFrozenData, loadFrozenContent, readText } = require("./helpers");
 const { loadFeatures } = require("../tools/feature-modules.js");
 
 // The features' strings, as the page has them (their modules are loaded later, by the tests that need them).
 ["now", "calendar", "arcs", "battles", "graph"].forEach(f => ["en", "es-AR"].forEach(code => I18N.extend(code, require(`../locales/${f}.${code}.js`))));
 const N = require("../js/chronicle-now.js");
 const clone = x => JSON.parse(JSON.stringify(x));
-const build = (raw, locale = "en") => Model.build(raw, { locale, t: I18N.createTranslator(locale), translations: { "es-AR": loadContent("es-AR") } });
+const build = (raw, locale = "en") => Model.build(raw, { locale, t: I18N.createTranslator(locale), translations: { "es-AR": loadFrozenContent("es-AR") } });
 const latestOf = raw => Math.max(...Object.keys(raw.sessions).map(Number));
 
 test("1 · with no other feature loaded: the base model alone, every feature block empty, no error", () => {
   assert.equal(Model.peer("calendar"), null, "nothing else loaded yet");
-  const raw = loadRealData(), m = build(raw), n = N.nowOf(m), last = latestOf(raw);
+  const raw = loadFrozenData(), m = build(raw), n = N.nowOf(m), last = latestOf(raw);
   assert.equal(n.through, last);
   assert.deepEqual([n.commitments, n.settled, n.arcs, n.ongoing, n.fates], [[], [], [], [], []]);
   assert.deepEqual(n.links, ["session", "recap"], "only links to what exists");
@@ -37,7 +37,7 @@ function withPeers(apis, fn) {
 }
 
 test("2 · other features are read only through ChronicleModel.peer: their blocks follow their api, in their words", () => {
-  const raw = loadRealData(), base = build(raw), at = i => base.events[i].id;
+  const raw = loadFrozenData(), base = build(raw), at = i => base.events[i].id;
   const beats = [{ eventId: at(0), role: "revelation" }, { eventId: at(1), role: "step" }], arc = { id: "a1", lastUpdate: { session: 16, eventId: at(0) }, open: [{}], eventOpen: [], beats };
   const world = { id: "a2", lastUpdate: null, open: [], eventOpen: [], beats: [] }, roles = { a1: { sorfon: "protagonist", mortis: "participant" }, a2: { mortis: "participant" } };
   withPeers({
@@ -67,7 +67,7 @@ test("2 · other features are read only through ChronicleModel.peer: their block
 
 test("3 · the real campaign: the latest session's own words, each member's own card, the party's quests below", () => {
   loadFeatures();
-  const raw = loadRealData(), m = build(raw), n = N.nowOf(m), s = m.sessionByNo.get(latestOf(raw));
+  const raw = loadFrozenData(), m = build(raw), n = N.nowOf(m), s = m.sessionByNo.get(latestOf(raw));
   assert.equal(n.through, s.no);
   assert.equal(n.sessionTitle, s.title);
   assert.equal(n.situation.text, s.endedHere, "the log's closing line, as written");
@@ -94,7 +94,7 @@ test("3 · the real campaign: the latest session's own words, each member's own 
 });
 
 test("4 · a new session moves everything by itself: nothing copied, nothing stale", () => {
-  const raw = clone(loadRealData()), no = latestOf(raw) + 1, place = "emon";
+  const raw = clone(loadFrozenData()), no = latestOf(raw) + 1, place = "emon";
   raw.sessions[String(no)] = { title: "A new session", playedOn: "2027-01-02", endedHere: "They part ways at dawn.", effects: ["A fresh curse", "Ayante is alone."] };
   const day = Math.max(...raw.events.map(e => e.campaignDay || 0)) + 1;
   // Logged before its events: everyone as of the previous session, the party unknown.
@@ -115,9 +115,9 @@ test("4 · a new session moves everything by itself: nothing copied, nothing sta
 });
 
 test("5 · no session recorded: nothing to show, and no error", () => {
-  const raw = clone(loadRealData()); raw.sessions = {}; raw.events = []; raw.quests = [];
+  const raw = clone(loadFrozenData()); raw.sessions = {}; raw.events = []; raw.quests = [];
   assert.equal(N.has(build(raw)), false);
-  assert.equal(N.has(build(loadRealData())), true);
+  assert.equal(N.has(build(loadFrozenData())), true);
 });
 
 test("6 · unknown is never fact, and the strings: every one used, in both languages; no words of other features", () => {
@@ -141,7 +141,7 @@ test("6 · unknown is never fact, and the strings: every one used, in both langu
 });
 
 test("7 · fast enough to derive on every render (and cached per model)", () => {
-  const m = build(loadRealData());
+  const m = build(loadFrozenData());
   const t0 = process.hrtime.bigint(); const a = N.nowOf(m); const ms = Number(process.hrtime.bigint() - t0) / 1e6;
   assert.ok(ms < 20, `nowOf took ${ms.toFixed(2)} ms`);
   assert.equal(N.nowOf(m), a, "one derivation per model");
@@ -158,7 +158,7 @@ const after = (events, log) => campaign([ev("s1", ["ayante", "ereldra", "mortis"
 { locations: LOCATIONS, sessions: { 1: { title: "One" }, 2: { title: "Two", ...(log ? { partyAt: log } : {}) } } });
 
 test("8 · the group after every recorded session: from shared scenes, never from equal places alone", () => {
-  const raw = clone(loadRealData()), got = {}, last = latestOf(raw), real = stateOf(build(raw));
+  const raw = clone(loadFrozenData()), got = {}, last = latestOf(raw), real = stateOf(build(raw));
   assert.deepEqual([real.state, real.confirmed, shape(real)], ["several", true, ["temple-of-sarenrae: ereldra | mortis", "vasselheim-mountain: ayante", "tyrs-forge: sorfon"]], "as the DM recorded it: under one roof, not together");
   // Without that record, what the scenes alone say.
   Object.keys(raw.sessions).forEach(no => { delete raw.sessions[no].partyAt; });
@@ -220,7 +220,7 @@ test("11 · partyAt: the log's own word wins over the scenes and confirms the pl
 
 // ── Whose quest ─────────────────────────────────────────────────────────────
 test("12 · the real quests: personal, shared and party goals; taking part is not having the quest", () => {
-  const pcs = ["ayante", "ereldra", "mortis", "sorfon"], group = "group group group group", raw = clone(loadRealData());
+  const pcs = ["ayante", "ereldra", "mortis", "sorfon"], group = "group group group group", raw = clone(loadFrozenData());
   const rolesOf = m => Object.fromEntries(m.quests.filter(q => q.status === "active").map(q => [q.id, pcs.map(id => N.questRole(m, q, id) || "-").join(" ")]));
   const real = rolesOf(build(raw));
   assert.deepEqual([real["pelor-charge"], real["soul-forge"]], ["direct incidental incidental personal", "- personal direct -"], "the two quests whose owner the DM recorded");
@@ -234,21 +234,21 @@ test("12 · the real quests: personal, shared and party goals; taking part is no
 });
 
 test("13 · protagonistIds says whose goal it is where the names cannot; nobody else changes", () => {
-  const raw = clone(loadRealData()), soul = raw.quests.find(q => q.id === "soul-forge");
+  const raw = clone(loadFrozenData()), soul = raw.quests.find(q => q.id === "soul-forge");
   delete soul.protagonistIds;
   const before = build(raw), was = before.questById.get("soul-forge");
   assert.deepEqual([N.questRole(before, was, "ereldra"), N.questRole(before, was, "mortis")], ["direct", "direct"]);
   soul.protagonistIds = ["ereldra"];
   const m = build(raw), q = m.questById.get("soul-forge");
   assert.deepEqual([N.questRole(m, q, "ereldra"), N.questRole(m, q, "mortis")], ["personal", "direct"]);
-  assert.equal(m.issues.length, build(loadRealData()).issues.length);
+  assert.equal(m.issues.length, build(loadFrozenData()).issues.length);
   // One name, but another protagonist recorded: the record wins.
   const c = campaign([ev("e1", ["ayante"], { questIds: ["q"] })], { quests: [{ id: "q", title: "Q", status: "active", characterIds: ["ayante", "sorfon"], protagonistIds: ["sorfon"] }] });
   assert.deepEqual(["ayante", "sorfon", "mortis"].map(id => N.questRole(c, c.questById.get("q"), id)), ["direct", "personal", null]);
 });
 
 test("14 · a line of the log belongs to the one member it names, the same in both languages", () => {
-  const raw = loadRealData(), en = build(raw, "en"), es = build(raw, "es-AR");
+  const raw = loadFrozenData(), en = build(raw, "en"), es = build(raw, "es-AR");
   let alone = 0, total = 0;
   en.sessions.filter(s => !s.isStub).forEach(s => s.effects.forEach((text, i) => {
     const a = N.namedAlone(en, text), b = N.namedAlone(es, es.sessionByNo.get(s.no).effects[i]);
@@ -263,11 +263,11 @@ test("14 · a line of the log belongs to the one member it names, the same in bo
 });
 
 // ── The two optional fields ─────────────────────────────────────────────────
-const issuesOf = change => { const raw = clone(loadRealData()); change(raw); return Model.validateData(raw, { translations: { "es-AR": loadContent("es-AR") } }).issues.filter(i => /^now\./.test(i.code || "")); };
+const issuesOf = change => { const raw = clone(loadFrozenData()); change(raw); return Model.validateData(raw, { translations: { "es-AR": loadFrozenContent("es-AR") } }).issues.filter(i => /^now\./.test(i.code || "")); };
 const codes = change => issuesOf(change).map(i => i.code);
 
 test("15 · validation: every now.* code, and silence when the fields are right or absent", () => {
-  const no = latestOf(loadRealData()), at = v => raw => { raw.sessions[no].partyAt = v; }, own = v => raw => { raw.quests.find(q => q.id === "soul-forge").protagonistIds = v; };
+  const no = latestOf(loadFrozenData()), at = v => raw => { raw.sessions[no].partyAt = v; }, own = v => raw => { raw.quests.find(q => q.id === "soul-forge").protagonistIds = v; };
   const bare = raw => { Object.values(raw.sessions).forEach(s => { delete s.partyAt; }); raw.quests.forEach(q => { delete q.protagonistIds; }); };
   assert.deepEqual(codes(() => {}), [], "as recorded");
   assert.deepEqual(codes(bare), [], "absent");
@@ -284,14 +284,14 @@ test("15 · validation: every now.* code, and silence when the fields are right 
   assert.deepEqual(codes(own(["sorfon"])), ["now.protagonist-not-named"]);
   assert.ok(issuesOf(own(["sorfon"])).every(i => i.level === "error"));
   // What validation reports is skipped by the page, never shown.
-  const raw = clone(loadRealData()); bare(raw); at([{ characterIds: ["pike", "ereldra"], locationId: "emon" }, { characterIds: ["mortis"], locationId: "nowhere" }])(raw); own(["sorfon"])(raw);
+  const raw = clone(loadFrozenData()); bare(raw); at([{ characterIds: ["pike", "ereldra"], locationId: "emon" }, { characterIds: ["mortis"], locationId: "nowhere" }])(raw); own(["sorfon"])(raw);
   const m = build(raw);
   assert.deepEqual(m.now.partyAt.get(no), [{ placeId: "emon", characterIds: ["ereldra"] }]);
   assert.equal(m.now.protagonists.size, 0);
 });
 
 test("16 · the Taller keeps both fields through an edit, and catches the edit that breaks one", () => {
-  const E = require("../js/chronicle-editor.js"), raw = clone(loadRealData()), content = loadContent("es-AR"), no = String(latestOf(raw));
+  const E = require("../js/chronicle-editor.js"), raw = clone(loadFrozenData()), content = loadFrozenContent("es-AR"), no = String(latestOf(raw));
   const partyAt = [{ characterIds: ["ereldra"], locationId: "temple-of-sarenrae" }];
   raw.sessions[no].partyAt = partyAt; raw.quests.find(q => q.id === "soul-forge").protagonistIds = ["ereldra"];
   const base = { raw, content };

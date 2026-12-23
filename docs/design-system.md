@@ -90,7 +90,7 @@ Nothing scrolls sideways at 320, 360, 390, 430, 768 or 1280 px (checked by `test
 ## Navigation
 
 - **The bars hold a fixed number of tabs**: a section that appears with its first record goes under *More* and never pushes a control off screen.
-- **Desktop and tablet:** **Now**, **Chronicle**, **Sessions**, **Quests**, **Characters**, **Map** and **More ▾** in the top bar; the current tab is underlined with a double gilt fillet. *More* opens a small menu under its tab with the other sections (Places, and Arcs and the Battle Log once they have records); while one of them is open it takes that section's name and icon. The search (magnifier), **ES / EN**, the favourites star and **?** sit on the right. Up to 1160 px only the current tab shows its label; up to 840 px none does.
+- **Desktop and tablet:** **Now**, **Chronicle**, **Sessions**, **Quests**, **Characters**, **Map** and **More ▾** in the top bar; the current tab is underlined with a double gilt fillet. *More* opens a small menu under its tab with the other sections (Places, and Arcs and the Battle Log once they have records); while one of them is open it takes that section's name and icon. The search (magnifier), **ES / EN**, the favourites star and **?** sit on the right. Up to 1160 px each tab's name goes under its icon instead of beside it — never away: a touch screen has no hover to tell what an icon means.
 - **Phones (< 720 px):** a bottom bar with **Now**, **Chronicle**, **Sessions**, **Quests** and **More**; *More* opens a sheet with the other sections, Saved, Help and the glossary. The current section carries the ribbon; when it is one of *More*'s, it takes the last slot.
 - Each tab's tooltip says in one line what the section holds.
 
@@ -159,7 +159,7 @@ Details of the geometry in [Map system](map-system.md#markers-and-groups).
 
 - **Colour is never the only cue**: every event type, status and kind of place has an icon and a written label; the ribbon always sits next to a label or an icon.
 - **Contrast** of every text token ≥ 4.5:1 (see [Colour](#colour)).
-- **Focus**: visible on every control; dialogs (search, help, the Taller's confirmations) keep the keyboard focus inside and give it back when they close; opening an entry from an overlay focuses its heading.
+- **Focus**: visible on every control; dialogs (search, help, the Taller's confirmations) keep the keyboard focus inside and give it back when they close; opening an entry from an overlay or with the keyboard focuses its heading (always, below 1024 px), and closing it with the keyboard returns the focus to its row. A control reached with `Tab` stops clear of the sticky bar over the list or the entry (`scroll-margin-top`, never on the bar's own controls).
 - **Screen readers**: icons are `aria-hidden` next to text; counts of section searches are announced once typing pauses; the illuminated initial keeps the paragraph whole; the Places tree uses disclosure buttons (`aria-expanded`, `aria-controls`) and links with `aria-current`, not ARIA tree roles without a tree's keyboard model.
 - **Motion**: `prefers-reduced-motion` turns animations and transitions off.
 - **Touch**: comfortable tap targets on phones (search rows are 44 px tall; the browser suite checks targets at 320–430 px).

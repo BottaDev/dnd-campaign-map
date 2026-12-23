@@ -78,7 +78,8 @@ characterIds?[], npcIds?[], questIds?[], eventIds?[]}`
   nothing can be said: every feature shows these.
 - **Hours are never counted down**: no log records one. A deadline in hours falls on a window of days
   (`[start+⌊h/24⌋, start+⌈h/24⌉]`, approximate) and its words say that the hour is not recorded.
-- `openCommitments(model, {personId, questId})` = pending, soonest deadline first, unknown ones last; `personId` counts
+- `openCommitments(model, {personId, questId})` = pending or overdue (recorded or computed: a missed deadline settles
+  nothing), soonest deadline first, unknown ones last; `personId` counts
   who is responsible or involved, not who imposes it. `settledIn(model, sessionNo)` = those fulfilled or cancelled by one of
   that session's events.
 - Spanish under `commitments.<id>` in `data/i18n/es-AR.json` (`title`, `summary`, `deadline.text`, `resolution.note`).

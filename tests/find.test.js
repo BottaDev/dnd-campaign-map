@@ -5,9 +5,9 @@
 "use strict";
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { Model, I18N, PCS, buildReal, readText } = require("./helpers");
+const { Model, I18N, PCS, buildFrozen, readText } = require("./helpers");
 
-const es = buildReal("es-AR"), en = buildReal("en");
+const es = buildFrozen("es-AR"), en = buildFrozen("en");
 const sessionsOf = (m, q) => [...Model.findSessions(m, q).hits.keys()].sort((a, b) => a - b);
 const questsOf = (m, q) => [...Model.findQuests(m, q).hits.keys()].sort();
 

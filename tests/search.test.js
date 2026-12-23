@@ -3,9 +3,9 @@
 "use strict";
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { Model, buildReal, ids } = require("./helpers");
+const { Model, buildFrozen, ids } = require("./helpers");
 
-const es = buildReal("es-AR"), en = buildReal("en");
+const es = buildFrozen("es-AR"), en = buildFrozen("en");
 const group = (r, kind) => (r.groups.find(g => g.kind === kind) || { items: [] }).items;
 const idsOf = (r, kind) => group(r, kind).map(i => String(i.id));
 

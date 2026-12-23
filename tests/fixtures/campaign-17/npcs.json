@@ -1,0 +1,811 @@
+[
+  {
+    "id": "diomedes",
+    "name": "Diomedes",
+    "category": "person",
+    "race": "human",
+    "relations": [
+      {
+        "id": "ayante",
+        "label": "His student",
+        "reverseLabel": "His master",
+        "type": "mentorship",
+        "role": "student",
+        "certainty": "confirmed",
+        "eventIds": ["s1_01", "s1_03"]
+      }
+    ]
+  },
+  {
+    "id": "gilmore",
+    "name": "Gilmore",
+    "category": "person",
+    "race": "human"
+  },
+  {
+    "id": "sorfons-mother",
+    "name": "Elira",
+    "aliases": ["Sorfon's mother"],
+    "category": "person",
+    "race": "human",
+    "factionIds": ["sarenraes-faithful"],
+    "relations": [
+      {
+        "id": "sorfon",
+        "label": "Her son",
+        "reverseLabel": "His mother",
+        "type": "family",
+        "role": "child",
+        "certainty": "confirmed",
+        "eventIds": ["s16_07"]
+      }
+    ]
+  },
+  {
+    "id": "pike",
+    "name": "Pike Trickfoot",
+    "aliases": ["Pike"],
+    "category": "person",
+    "race": "gnome"
+  },
+  {
+    "id": "allura",
+    "name": "Allura Vysoren",
+    "aliases": ["Allura"],
+    "category": "person",
+    "race": "human",
+    "relations": [
+      {
+        "id": "mortis",
+        "label": "Bound by her spell",
+        "reverseLabel": "Bound him and named the party his wardens",
+        "type": "binding",
+        "role": "bound",
+        "certainty": "confirmed",
+        "eventIds": ["s2_04", "s2_05"],
+        "changes": [
+          { "eventId": "s2_04", "kind": "start" }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "vox-machina-emissary",
+    "name": "Unknown Vox Machina member",
+    "category": "person",
+    "relations": [
+      { "id": "raven-queen", "label": "Whose emissary they are", "reverseLabel": "Her emissary", "type": "service", "role": "master", "certainty": "confirmed" }
+    ]
+  },
+  {
+    "id": "cassandra",
+    "name": "Cassandra de Rolo",
+    "aliases": ["Cassandra"],
+    "category": "person",
+    "race": "human",
+    "relations": [
+      {
+        "id": "percy",
+        "label": "Her brother",
+        "reverseLabel": "His sister",
+        "type": "family",
+        "certainty": "confirmed",
+        "eventIds": ["s13_05"]
+      }
+    ]
+  },
+  {
+    "id": "percy",
+    "name": "Percival 'Percy' de Rolo",
+    "aliases": ["Percy", "Percival de Rolo"],
+    "category": "person",
+    "race": "human"
+  },
+  {
+    "id": "high-priestess-pelor",
+    "name": "High Priestess of Pelor",
+    "category": "person"
+  },
+  {
+    "id": "warlock-founder",
+    "name": "An ancient warlock founder",
+    "category": "person"
+  },
+  {
+    "id": "iron-fist",
+    "name": "The Iron Fist of Kraghammer",
+    "category": "person",
+    "race": "dwarf"
+  },
+  {
+    "id": "dwarf-engineer",
+    "name": "A mechanical dwarf engineer",
+    "category": "person",
+    "race": "dwarf"
+  },
+  {
+    "id": "gnome-trader",
+    "name": "The gnome trader",
+    "category": "person",
+    "race": "deep gnome"
+  },
+  {
+    "id": "marco",
+    "name": "Marco",
+    "aliases": ["The custodian of Pelor's chapel"],
+    "category": "person",
+    "race": "human"
+  },
+  {
+    "id": "ubu",
+    "name": "Ubu",
+    "category": "person",
+    "race": "human",
+    "relations": [
+      {
+        "id": "bahamut",
+        "label": "Whose guard he is",
+        "reverseLabel": "One of his guards",
+        "type": "service",
+        "role": "master",
+        "certainty": "confirmed",
+        "eventIds": ["s10_04"]
+      }
+    ]
+  },
+  {
+    "id": "caval",
+    "name": "Caval",
+    "category": "person",
+    "relations": [
+      {
+        "id": "mortis",
+        "label": "The one he betrayed",
+        "reverseLabel": "His betrayer",
+        "type": "enemy",
+        "role": "target",
+        "certainty": "confirmed",
+        "eventIds": ["s10_02"]
+      }
+    ]
+  },
+  {
+    "id": "tyr",
+    "name": "Tyr the smith",
+    "aliases": ["Tyr, the master smith", "Tyr"],
+    "category": "person",
+    "race": "human"
+  },
+  {
+    "id": "locus",
+    "name": "Locus",
+    "category": "person",
+    "race": "dampir",
+    "relations": [
+      {
+        "id": "sorfon",
+        "label": "Paid his bounty to redeem him",
+        "reverseLabel": "Claimed from La Toma's bounty",
+        "type": "protection",
+        "role": "protector",
+        "certainty": "confirmed",
+        "eventIds": ["s11_02", "s12_02"],
+        "changes": [
+          { "eventId": "s11_02", "kind": "start" }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "hungar",
+    "name": "Hungar (?)",
+    "aliases": ["Hungar"],
+    "category": "person",
+    "race": "orc",
+    "factionIds": ["la-toma"]
+  },
+  {
+    "id": "ocisa",
+    "name": "Ocisa (?)",
+    "aliases": ["Ocisa"],
+    "category": "person",
+    "factionIds": ["la-toma"]
+  },
+  {
+    "id": "gerard-cousland",
+    "name": "Gerard Cousland (?)",
+    "aliases": ["Gerard Cousland"],
+    "category": "person",
+    "relations": [
+      {
+        "id": "sorfon",
+        "label": "Likely kin",
+        "reverseLabel": "Likely kin",
+        "type": "family",
+        "certainty": "suspected",
+        "eventIds": ["s12_06"]
+      }
+    ]
+  },
+  {
+    "id": "vaxildan",
+    "name": "Vax'ildan",
+    "category": "person",
+    "relations": [
+      {
+        "id": "raven-queen",
+        "label": "The goddess he serves as champion",
+        "reverseLabel": "Her champion",
+        "type": "service",
+        "role": "master",
+        "certainty": "confirmed",
+        "eventIds": ["s12_03"]
+      }
+    ]
+  },
+  {
+    "id": "palace-postmaster",
+    "name": "The palace postmaster",
+    "category": "person",
+    "race": "gnome"
+  },
+  {
+    "id": "tessa",
+    "name": "Tessa (?)",
+    "aliases": ["Tessa", "The high priestess of Sarenrae"],
+    "category": "person",
+    "factionIds": ["sarenraes-faithful"]
+  },
+  {
+    "id": "fungrim",
+    "name": "Fungrim (?)",
+    "aliases": ["Fungrim"],
+    "category": "person",
+    "race": "dwarf",
+    "relations": [
+      {
+        "id": "ereldra",
+        "label": "His friend, given a pendant to call him",
+        "reverseLabel": "Her friend, called by breaking his pendant",
+        "type": "friend",
+        "certainty": "confirmed",
+        "eventIds": ["s13_03", "s13_11"]
+      },
+      {
+        "id": "ashardalon",
+        "label": "Likely his patron",
+        "reverseLabel": "Likely one of his fourteen warlocks",
+        "type": "patronage",
+        "role": "patron",
+        "certainty": "suspected",
+        "eventIds": ["s13_11"]
+      },
+      {
+        "id": "elias",
+        "label": "Someone close to him, saved from the axe's light",
+        "reverseLabel": "Someone close to him, who shoved him out of the axe's light",
+        "type": "friend",
+        "certainty": "confirmed",
+        "eventIds": ["s14_01", "s16_02"]
+      }
+    ]
+  },
+  {
+    "id": "elias",
+    "name": "Elías",
+    "category": "person",
+    "relations": [
+      {
+        "id": "ereldra",
+        "label": "The warlock he hunted, who took his pistol as her pact weapon",
+        "reverseLabel": "Hunted her; she took his pistol as her pact weapon",
+        "type": "enemy",
+        "role": "target",
+        "certainty": "confirmed",
+        "eventIds": ["s13_11", "s15_01", "s15_11"]
+      },
+      {
+        "id": "ashardalon",
+        "label": "Likely his patron",
+        "reverseLabel": "Likely one of his fourteen warlocks",
+        "type": "patronage",
+        "role": "patron",
+        "certainty": "suspected",
+        "eventIds": ["s15_08", "s15_09"]
+      },
+      {
+        "id": "ayante",
+        "label": "The fighter he remembers from a bar in Emon",
+        "reverseLabel": "Remembers him from a bar in Emon",
+        "type": "acquaintance",
+        "certainty": "confirmed",
+        "eventIds": ["s14_04"]
+      }
+    ]
+  },
+  {
+    "id": "eskliga",
+    "name": "Eskeliga",
+    "category": "person",
+    "relations": [
+      {
+        "id": "ashardalon",
+        "label": "Likely her patron",
+        "reverseLabel": "Likely one of his fourteen warlocks",
+        "type": "patronage",
+        "role": "patron",
+        "certainty": "suspected",
+        "eventIds": ["s16_01"]
+      },
+      {
+        "id": "ereldra",
+        "label": "The warlock she charmed into calling the axe",
+        "reverseLabel": "Charmed her into calling the Barûk-Kazad",
+        "type": "binding",
+        "role": "bound",
+        "certainty": "confirmed",
+        "eventIds": ["s15_03", "s15_06"],
+        "changes": [
+          { "eventId": "s15_03", "kind": "start" },
+          { "eventId": "s15_06", "kind": "end" }
+        ]
+      },
+      {
+        "id": "ereldra",
+        "label": "The warlock she was hunting",
+        "reverseLabel": "One of the warlocks hunting her",
+        "type": "enemy",
+        "role": "target",
+        "certainty": "confirmed",
+        "eventIds": ["s15_03"]
+      }
+    ]
+  },
+  {
+    "id": "melissa",
+    "name": "Melissa",
+    "category": "person",
+    "race": "wood elf",
+    "relations": [
+      {
+        "id": "ayante",
+        "label": "Gave her his helmet for a lock of her hair; kissed her under the stars",
+        "reverseLabel": "Gave him a lock of her hair for his helmet; kissed under the stars",
+        "type": "romance",
+        "certainty": "confirmed",
+        "eventIds": ["s16_17", "s17_09"],
+        "changes": [
+          { "eventId": "s17_09", "kind": "start" }
+        ]
+      },
+      {
+        "id": "sorfon",
+        "label": "Shared her wine, then slept on her carpet",
+        "reverseLabel": "Shared her wine with him on the mountain",
+        "type": "acquaintance",
+        "certainty": "confirmed",
+        "eventIds": ["s16_15", "s16_16"]
+      }
+    ]
+  },
+  {
+    "id": "forge-satyr",
+    "name": "The satyr behind the closet",
+    "category": "person",
+    "race": "satyr"
+  },
+  {
+    "id": "dargan",
+    "name": "Dargan",
+    "category": "person",
+    "relations": [
+      {
+        "id": "sorfon",
+        "label": "The son he raised as his own",
+        "reverseLabel": "His adoptive father, the miner who raised him",
+        "type": "family",
+        "role": "child",
+        "certainty": "confirmed",
+        "eventIds": ["s16_07"]
+      },
+      {
+        "id": "sorfons-mother",
+        "label": "The woman he took in, her son about to be born",
+        "reverseLabel": "Took her in before her son was born",
+        "type": "protection",
+        "role": "protected",
+        "certainty": "confirmed",
+        "eventIds": ["s16_07"]
+      }
+    ]
+  },
+  {
+    "id": "ripley",
+    "name": "Ripley",
+    "category": "person",
+    "relations": [
+      {
+        "id": "percy",
+        "label": "The de Rolo she tortured, whose hair turned white",
+        "reverseLabel": "His old 'associate', never by choice; killed his siblings and tortured him",
+        "type": "enemy",
+        "role": "target",
+        "certainty": "confirmed",
+        "eventIds": ["s16_05"]
+      },
+      {
+        "id": "cassandra",
+        "label": "The one de Rolo sibling she did not kill",
+        "reverseLabel": "Killed her brothers and sisters, and tortured her",
+        "type": "enemy",
+        "role": "target",
+        "certainty": "confirmed",
+        "eventIds": ["s16_05"]
+      }
+    ]
+  },
+  {
+    "id": "zerxus",
+    "name": "Zerxus Ilerez",
+    "aliases": ["Zerxus", "The lord of Dis"],
+    "category": "person",
+    "relations": [
+      {
+        "id": "pike",
+        "label": "Knew him when he was still a paladin",
+        "reverseLabel": "A paladin she once knew, a paladin no longer",
+        "type": "acquaintance",
+        "certainty": "confirmed",
+        "eventIds": ["s15_10", "s16_08"]
+      },
+      {
+        "id": "ashardalon",
+        "label": "Besieges Dis, his plane, with infernal machines",
+        "reverseLabel": "The lord of Dis, whose plane he besieges",
+        "type": "enemy",
+        "role": "aggressor",
+        "certainty": "confirmed",
+        "eventIds": ["s16_08"]
+      }
+    ]
+  },
+  {
+    "id": "strahd",
+    "name": "Strahd von Zarovich",
+    "aliases": ["Strahd"],
+    "category": "creature",
+    "race": "vampire",
+    "relations": [
+      {
+        "id": "locus",
+        "label": "Bred to be his hound",
+        "reverseLabel": "Wants him as his hound",
+        "type": "binding",
+        "role": "bound",
+        "certainty": "confirmed",
+        "eventIds": ["s11_04", "s12_03"]
+      },
+      {
+        "id": "raven-queen",
+        "label": "Robbed of Ravenloft and Barovia",
+        "reverseLabel": "Tore Ravenloft and Barovia from her realm",
+        "type": "enemy",
+        "role": "target",
+        "certainty": "confirmed",
+        "eventIds": ["s12_03"]
+      }
+    ]
+  },
+  {
+    "id": "sylas-briarwood",
+    "name": "Sylas Briarwood",
+    "category": "creature",
+    "race": "vampire",
+    "relations": [
+      {
+        "id": "cassandra",
+        "label": "Enthralled by him",
+        "reverseLabel": "The vampire who enthralled her",
+        "type": "binding",
+        "role": "bound",
+        "certainty": "confirmed",
+        "eventIds": ["s13_06"]
+      }
+    ]
+  },
+  {
+    "id": "agro",
+    "name": "Agro (?)",
+    "aliases": ["Agro"],
+    "category": "creature",
+    "race": "horse",
+    "relations": [
+      {
+        "id": "elias",
+        "label": "His rider, who treats him like a racehorse",
+        "reverseLabel": "His jet-black horse, his most prized companion",
+        "type": "service",
+        "role": "master",
+        "certainty": "confirmed",
+        "eventIds": ["s14_06", "s16_03"]
+      },
+      {
+        "id": "ereldra",
+        "label": "A rider he remembers from an old camp",
+        "reverseLabel": "Elías's horse; remembers her from an old camp",
+        "type": "acquaintance",
+        "certainty": "confirmed",
+        "eventIds": ["s14_06"]
+      }
+    ]
+  },
+  {
+    "id": "aldis",
+    "name": "Aldis (?)",
+    "aliases": ["Aldis"],
+    "category": "creature",
+    "race": "spirit",
+    "relations": [
+      {
+        "id": "sorfon",
+        "label": "Bound in the plate he wears",
+        "reverseLabel": "Spirit caught in his plate",
+        "type": "binding",
+        "certainty": "confirmed",
+        "eventIds": ["s12_06", "s14_08", "s17_17"]
+      }
+    ]
+  },
+  {
+    "id": "melissas-blink-dog",
+    "name": "Melissa's blink dog",
+    "category": "creature",
+    "race": "blink dog",
+    "relations": [
+      {
+        "id": "melissa",
+        "label": "His mistress; he comes to her whistle",
+        "reverseLabel": "Her blink dog",
+        "type": "service",
+        "role": "master",
+        "certainty": "confirmed",
+        "eventIds": ["s17_06"]
+      }
+    ]
+  },
+  {
+    "id": "ashardalon",
+    "name": "Ashardalon",
+    "category": "creature",
+    "race": "red dragon",
+    "relations": [
+      {
+        "id": "ereldra",
+        "label": "His warlock",
+        "reverseLabel": "Her patron",
+        "type": "patronage",
+        "role": "client",
+        "certainty": "confirmed",
+        "eventIds": ["s8_04", "s13_08", "s15_09", "s17_13"]
+      }
+    ]
+  },
+  {
+    "id": "haftifaflmorhen",
+    "name": "Haftifaflmorhen",
+    "category": "creature",
+    "race": "ancient black dragon"
+  },
+  {
+    "id": "pelor",
+    "name": "Pelor",
+    "aliases": ["Pelor, the Dawnfather"],
+    "category": "deity",
+    "race": "god",
+    "relations": [
+      {
+        "id": "sorfon",
+        "label": "His devotee",
+        "reverseLabel": "His god",
+        "type": "devotion",
+        "role": "devotee",
+        "certainty": "confirmed",
+        "eventIds": ["s1_02", "s8_05", "s12_04"]
+      },
+      {
+        "id": "ayante",
+        "label": "His devotee",
+        "reverseLabel": "His god",
+        "type": "devotion",
+        "role": "devotee",
+        "certainty": "confirmed",
+        "eventIds": ["s1_03"]
+      },
+      {
+        "id": "torog",
+        "label": "The Betrayer God he cast down",
+        "reverseLabel": "Cast him down",
+        "type": "enemy",
+        "role": "target",
+        "certainty": "confirmed",
+        "eventIds": ["s12_04"]
+      }
+    ]
+  },
+  {
+    "id": "sarenrae",
+    "name": "Sarenrae",
+    "aliases": ["Sarenrae, the Everlight"],
+    "category": "deity",
+    "race": "goddess",
+    "relations": [
+      {
+        "id": "sorfon",
+        "label": "Her paladin, chosen for his good heart",
+        "reverseLabel": "The goddess who chose him as her paladin",
+        "type": "patronage",
+        "role": "client",
+        "certainty": "confirmed",
+        "eventIds": ["s2_03", "s12_02", "s16_06", "s16_07"],
+        "changes": [
+          { "eventId": "s16_07", "kind": "strain" }
+        ]
+      },
+      {
+        "id": "sorfons-mother",
+        "label": "Her devotee, a priestess of her temple",
+        "reverseLabel": "Her goddess",
+        "type": "devotion",
+        "role": "devotee",
+        "certainty": "confirmed",
+        "eventIds": ["s16_06"]
+      },
+      { "id": "raven-queen", "label": "Her ally", "reverseLabel": "Her ally", "type": "ally", "certainty": "confirmed" }
+    ]
+  },
+  {
+    "id": "raven-queen",
+    "name": "The Raven Queen",
+    "category": "deity",
+    "race": "goddess",
+    "relations": [
+      {
+        "id": "mortis",
+        "label": "Her devotee",
+        "reverseLabel": "His matron",
+        "type": "patronage",
+        "role": "client",
+        "certainty": "confirmed",
+        "eventIds": ["s2_01", "s12_03", "s17_03"]
+      },
+      {
+        "id": "mortis",
+        "label": "Her lover when she was mortal",
+        "reverseLabel": "His lover when she was mortal",
+        "type": "romance",
+        "certainty": "confirmed",
+        "eventIds": ["s12_03", "s16_14", "s17_03"]
+      }
+    ]
+  },
+  {
+    "id": "bahamut",
+    "name": "Bahamut, the Platinum Dragon",
+    "aliases": ["Bahamut", "The Archon of Bahamut"],
+    "category": "deity",
+    "race": "dragon god",
+    "relations": [
+      { "id": "cromulus", "label": "His old dragon companion", "reverseLabel": "His old companion", "type": "friend", "certainty": "confirmed" }
+    ]
+  },
+  {
+    "id": "cromulus",
+    "name": "Cromulus (?)",
+    "aliases": ["Cromulus"],
+    "category": "creature",
+    "race": "dragon"
+  },
+  {
+    "id": "torog",
+    "name": "Torog, the Crawling King",
+    "aliases": ["Torog (?)", "Torog"],
+    "category": "deity",
+    "race": "Betrayer God",
+    "relations": [
+      {
+        "id": "haftifaflmorhen",
+        "label": "The dragon he corrupted",
+        "reverseLabel": "His corrupter",
+        "type": "binding",
+        "role": "bound",
+        "certainty": "confirmed",
+        "eventIds": ["s12_04", "s17_13"]
+      },
+      {
+        "id": "ereldra",
+        "label": "The warlock who made a pact with him: the Soul Forge for her freedom",
+        "reverseLabel": "The lord of secrets she made a pact with",
+        "type": "pact",
+        "certainty": "confirmed",
+        "eventIds": ["s17_13"],
+        "changes": [
+          { "eventId": "s17_13", "kind": "start" }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "baba-yaga",
+    "name": "Baba Yaga",
+    "category": "person"
+  },
+  {
+    "id": "sarenraes-faithful",
+    "name": "Sarenrae's faithful",
+    "category": "faction",
+    "relations": [
+      {
+        "id": "sarenrae",
+        "label": "The goddess they follow",
+        "reverseLabel": "Her faithful",
+        "type": "devotion",
+        "role": "deity",
+        "certainty": "confirmed",
+        "eventIds": ["s16_04"]
+      }
+    ]
+  },
+  {
+    "id": "metrodidacts",
+    "name": "The metrodidacts",
+    "aliases": ["The metrodidacts of Ilión"],
+    "category": "faction"
+  },
+  {
+    "id": "la-toma",
+    "name": "La Toma (the Slayer's Take)",
+    "aliases": ["La Toma", "The Slayer's Take"],
+    "category": "faction",
+    "relations": [
+      {
+        "id": "locus",
+        "label": "The dampir they hunt",
+        "reverseLabel": "The guild that hunts him",
+        "type": "enemy",
+        "role": "target",
+        "certainty": "confirmed",
+        "eventIds": ["s11_02", "s12_02"]
+      },
+      {
+        "id": "mortis",
+        "label": "Said to be their prey",
+        "reverseLabel": "Said to be hunting him",
+        "type": "enemy",
+        "role": "target",
+        "certainty": "suspected",
+        "eventIds": ["s10_04", "s13_10"]
+      }
+    ]
+  },
+  {
+    "id": "shadar-kai",
+    "name": "The shadar-kai of the Raven Queen",
+    "category": "faction",
+    "relations": [
+      {
+        "id": "raven-queen",
+        "label": "The goddess they serve",
+        "reverseLabel": "Her hooded faithful",
+        "type": "devotion",
+        "role": "deity",
+        "certainty": "confirmed",
+        "eventIds": ["s11_05"]
+      }
+    ]
+  },
+  {
+    "id": "monster-jagers",
+    "name": "The Monster Jägers of the Dwendalian Empire",
+    "category": "faction"
+  }
+]

@@ -5,7 +5,7 @@
 "use strict";
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { Model, I18N, PCS, buildReal, readText } = require("./helpers");
+const { Model, I18N, PCS, buildFrozen, readText } = require("./helpers");
 
 // A small world: Continent › City › District › Site, a city with no parent, a plane holding a plane,
 // a place recorded without a kind and one with a kind the model does not know.
@@ -50,7 +50,7 @@ test("1 · the Atlas and the other planes come from the recorded kind only; ever
 });
 
 test("2 · order: a reading-language comparison only breaks ties; by default English names, the same in every language", () => {
-  const es = buildReal("es-AR"), en = buildReal("en");
+  const es = buildFrozen("es-AR"), en = buildFrozen("en");
   assert.deepEqual(Model.placeOrder(es, Model.placeIndex(es)), Model.placeOrder(en, Model.placeIndex(en)));
   const byEs = Model.placeIndex(es, { cmp: (a, b) => a.name.localeCompare(b.name, "es") });
   const unvisited = byEs.groups[0].rootIds.filter(id => !es.placeById.get(id).allEventIds.length);
@@ -116,7 +116,7 @@ test("6 · search: a nested place keeps its ancestors as context; case, accents,
   assert.deepEqual(shown(Model.placeTreeView(m, idx, { query: "gílmore's" })), shown(v), "accents and apostrophes ignored");
   assert.deepEqual(shown(Model.placeTreeView(m, idx, { query: "the quarter" })), ["cont", "city", "dist"], "aliases");
   // Kinds, in either language (the model's search texts hold both).
-  const es = buildReal("es-AR"), ies = Model.placeIndex(es);
+  const es = buildFrozen("es-AR"), ies = Model.placeIndex(es);
   const cities = Model.placeTreeView(es, ies, { query: "ciudad" }), citiesEn = Model.placeTreeView(es, ies, { query: "city" });
   const matched = view => shown(view).filter(id => find(view, id).match).sort();
   assert.deepEqual(matched(cities), es.places.filter(p => p.kind === "city").map(p => p.id).sort());
@@ -181,7 +181,7 @@ test("10 · kinds and coordinates are never assumed: no kind, unknown kind, no m
 });
 
 test("11 · the real campaign: every place once, the planes apart, the path to Gilmore's shop", () => {
-  const m = buildReal("es-AR"), idx = Model.placeIndex(m);
+  const m = buildFrozen("es-AR"), idx = Model.placeIndex(m);
   assert.equal(Model.placeOrder(m, idx).length, m.places.length);
   assert.deepEqual(idx.groups.map(g => g.key), ["atlas", "planes"]);
   assert.deepEqual(idx.groups[1].rootIds.slice().sort(), ["far-realm", "nine-hells", "shadowfell"]);

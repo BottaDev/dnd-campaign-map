@@ -4,7 +4,21 @@
     {
       "name": "chronicle",
       "runtimeExecutable": "npx",
-      "runtimeArgs": ["serve", "-p", "5500", "."],
+      "runtimeArgs": [
+        "serve",
+        "-p",
+        "5500",
+        "."
+      ],
+      "port": 5500
+    },
+    {
+      "name": "chronicle-local",
+      "runtimeExecutable": "cmd",
+      "runtimeArgs": [
+        "/c",
+        "C:\\Users\\fedeb\\AppData\\Local\\Temp\\claude\\s\\184399000340\\scratchpad\\server\\run.cmd"
+      ],
       "port": 5500
     }
   ]

@@ -7,17 +7,16 @@
 import http from "node:http";
 import fs from "node:fs";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
 import { chromium } from "playwright-core";
+import { ROOT, siteFile, dataJson } from "./site.mjs";
 
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const OUT = path.join(ROOT, "test-results");
 fs.mkdirSync(OUT, { recursive: true });
 const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".json": "application/json; charset=utf-8", ".jpeg": "image/jpeg", ".png": "image/png", ".webp": "image/webp", ".css": "text/css", ".svg": "image/svg+xml", ".webmanifest": "application/manifest+json" };
 const server = http.createServer((req, res) => {
   const rel = decodeURIComponent(new URL(req.url, "http://x").pathname).replace(/^\/+/, "") || "index.html";
-  const file = path.join(ROOT, rel);
-  if (!file.startsWith(ROOT) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) { res.writeHead(404); return res.end("not found"); }
+  const file = siteFile(rel);
+  if (!file) { res.writeHead(404); return res.end("not found"); }
   res.writeHead(200, { "content-type": TYPES[path.extname(file)] || "application/octet-stream", "cache-control": "no-cache" });
   fs.createReadStream(file).pipe(res);
 });
@@ -56,7 +55,7 @@ const MORE = [
 ];
 const ARCS = [{ id: "fx-arc", title: "Fixture: an arc", summary: "Fixture arc.", status: "active", scope: "group", beats: [{ eventId: "s15_04" }] }];
 const ES_FIXTURE = { "fx-clearing": { title: "Fixture: el claro", summary: "Resumen de prueba de una pelea en dos sesiones.", sides: [{ label: "Grupo de prueba" }, {}, {}] } };
-const esContent = JSON.parse(fs.readFileSync(path.join(ROOT, "data/i18n/es-AR.json"), "utf8"));
+const esContent = dataJson("i18n/es-AR.json");
 
 const browser = await chromium.launch({ channel: process.env.BROWSER_CHANNEL || "msedge", headless: true });
 const results = [];
@@ -124,6 +123,25 @@ await check("empty · 404 and [] → no tab, #/battles says nothing is recorded,
     noErrors(page);
     await ctx.close();
   }
+});
+
+// ── The page's width ────────────────────────────────────────────────────────
+await check("page · at every width each part takes the whole column: its heading above, the sides beside each other when they fit", async () => {
+  const { ctx, page } = await open(DESKTOP, "#/battles/battle/hunt-for-elias", { data: "real" });
+  for (const [width, height, sideBySide] of [[375, 812, false], [768, 1024, true], [1366, 768, false], [1920, 1080, true]]) {
+    await page.setViewportSize({ width, height });
+    await page.waitForTimeout(150);
+    const parts = await page.$$eval(".cc-bt-part", ps => ps.map(p => {
+      const box = p.getBoundingClientRect(), h = p.querySelector(".cc-h2").getBoundingClientRect(), rest = [...p.children].slice(1).map(e => e.getBoundingClientRect()).filter(r => r.height);
+      return { name: p.className, ok: Math.abs(h.left - box.left) < 2 && rest.every(r => r.top >= h.bottom - 1 && Math.abs(r.left - box.left) < 8), widest: Math.round(box.width - Math.max(...rest.map(r => r.width))) };
+    }));
+    assert(parts.length >= 3, "the parts were found");
+    eq(parts.filter(p => !p.ok || p.widest > 8), [], `${width}px: parts that leave part of the column empty`);
+    const tops = await page.$$eval(".cc-bt-side", ss => ss.map(s => Math.round(s.getBoundingClientRect().top)));
+    eq(tops[0] === tops[1], sideBySide, `${width}px: the first two sides side by side`);
+  }
+  noErrors(page);
+  await ctx.close();
 });
 
 // ── The section ─────────────────────────────────────────────────────────────
@@ -366,7 +384,7 @@ await check("sides · a change of side is told as one, counted once; a fold open
 });
 
 // ── The real hunt: the longest page there is ────────────────────────────────
-const HUNT = JSON.parse(fs.readFileSync(path.join(ROOT, "data/battles.json"), "utf8")).find(b => b.id === "hunt-for-elias");
+const HUNT = dataJson("battles.json").find(b => b.id === "hunt-for-elias");
 await check("length · the hunt at 375 and 1280 px, both languages: the summary on the first screen, sessions folded, every moment there", async () => {
   for (const [view, lang] of [[PHONE, "es-AR"], [PHONE, "en"], [DESKTOP, "es-AR"]]) {
     const { ctx, page } = await open(view, "#/battles/battle/hunt-for-elias", { data: "real", lang });

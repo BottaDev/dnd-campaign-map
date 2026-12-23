@@ -5,7 +5,7 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("fs");
 const path = require("path");
-const { Model, I18N, ROOT, PCS, buildReal, loadRealData, loadContent, readJson } = require("./helpers");
+const { Model, I18N, ROOT, PCS, buildFrozen, loadFrozenData, loadFrozenContent, readJson, loadContent, buildReal } = require("./helpers");
 
 const WIKI = "https://criticalrole.fandom.com/wiki/";
 const SOURCES = {
@@ -149,8 +149,8 @@ test("lore · no unverified content: summaries/facts need a reference; unknown e
 
 // ── Separation: lore never touches campaign data ────────────────────────────
 test("integration · campaign data, relations, links and search are identical with and without lore", () => {
-  const raw = loadRealData();
-  const opts = locale => ({ locale, t: I18N.createTranslator(locale), translations: { "es-AR": loadContent("es-AR") } });
+  const raw = loadFrozenData();
+  const opts = locale => ({ locale, t: I18N.createTranslator(locale), translations: { "es-AR": loadFrozenContent("es-AR") } });
   for (const locale of ["en", "es-AR"]) {
     const withLore = Model.build(raw, opts(locale)), without = Model.build({ ...raw, lore: undefined }, opts(locale));
     for (const k of ["events", "sessions", "quests", "people", "places"]) assert.deepEqual(strip(withLore[k]), strip(without[k]), `${locale} ${k}`);
@@ -159,10 +159,10 @@ test("integration · campaign data, relations, links and search are identical wi
     assert.deepEqual(withLore.issues.filter(i => /\blore\b/.test(i.msg)), [], "the real lore is clean");
     assert.deepEqual(Model.search(withLore, "Letherna"), { people: [], quests: [], places: [], sessions: [] }, "lore text is not searchable campaign data");
   }
-  const m = buildReal("en");
+  const m = buildFrozen("en");
   assert.equal(m.personById.get("pelor").name, "Pelor", "our name is kept (wiki title is 'The Dawnfather')");
   assert.deepEqual(m.personById.get("pelor").relations.map(r => r.id).sort(), ["ayante", "sorfon", "torog"], "no relations derived from lore");
-  assert.deepEqual(m.personById.get("cassandra").eventIds, buildReal("en").personById.get("cassandra").eventIds);
+  assert.deepEqual(m.personById.get("cassandra").eventIds, buildFrozen("en").personById.get("cassandra").eventIds);
 });
 
 // ── The real lore file ──────────────────────────────────────────────────────

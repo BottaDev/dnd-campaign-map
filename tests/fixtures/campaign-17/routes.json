@@ -1,0 +1,138 @@
+{
+  "sorfon": [
+    {
+      "xp": 45.91,
+      "yp": 32.16,
+      "leg": "s8-airship",
+      "session": 8,
+      "locationId": "kraghammer"
+    },
+    {
+      "xp": 42.6,
+      "yp": 32.1,
+      "leg": "s8-airship",
+      "session": 8
+    },
+    {
+      "xp": 37.6,
+      "yp": 30.1,
+      "leg": "s8-airship",
+      "session": 8
+    },
+    {
+      "xp": 33.6,
+      "yp": 28.3,
+      "leg": "s8-airship",
+      "session": 8
+    },
+    {
+      "xp": 30.5,
+      "yp": 27,
+      "leg": "s8-airship",
+      "session": 8,
+      "locationId": "vasselheim"
+    }
+  ],
+  "ayante": [
+    {
+      "xp": 46.21,
+      "yp": 31.76,
+      "leg": "s8-airship",
+      "session": 8,
+      "locationId": "kraghammer"
+    },
+    {
+      "xp": 42.8,
+      "yp": 31.7,
+      "leg": "s8-airship",
+      "session": 8
+    },
+    {
+      "xp": 37.8,
+      "yp": 29.7,
+      "leg": "s8-airship",
+      "session": 8
+    },
+    {
+      "xp": 33.8,
+      "yp": 27.9,
+      "leg": "s8-airship",
+      "session": 8
+    },
+    {
+      "xp": 30.7,
+      "yp": 26.6,
+      "leg": "s8-airship",
+      "session": 8,
+      "locationId": "vasselheim"
+    }
+  ],
+  "mortis": [
+    {
+      "xp": 45.61,
+      "yp": 32.36,
+      "leg": "s8-airship",
+      "session": 8,
+      "locationId": "kraghammer"
+    },
+    {
+      "xp": 42.3,
+      "yp": 32.3,
+      "leg": "s8-airship",
+      "session": 8
+    },
+    {
+      "xp": 37.3,
+      "yp": 30.3,
+      "leg": "s8-airship",
+      "session": 8
+    },
+    {
+      "xp": 33.3,
+      "yp": 28.5,
+      "leg": "s8-airship",
+      "session": 8
+    },
+    {
+      "xp": 30.2,
+      "yp": 27.2,
+      "leg": "s8-airship",
+      "session": 8,
+      "locationId": "vasselheim"
+    }
+  ],
+  "ereldra": [
+    {
+      "xp": 45.41,
+      "yp": 31.86,
+      "leg": "s8-airship",
+      "session": 8,
+      "locationId": "kraghammer"
+    },
+    {
+      "xp": 42.1,
+      "yp": 31.9,
+      "leg": "s8-airship",
+      "session": 8
+    },
+    {
+      "xp": 37.2,
+      "yp": 29.9,
+      "leg": "s8-airship",
+      "session": 8
+    },
+    {
+      "xp": 33.1,
+      "yp": 28.1,
+      "leg": "s8-airship",
+      "session": 8
+    },
+    {
+      "xp": 30,
+      "yp": 26.8,
+      "leg": "s8-airship",
+      "session": 8,
+      "locationId": "vasselheim"
+    }
+  ]
+}

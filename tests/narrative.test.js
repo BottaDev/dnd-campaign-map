@@ -3,7 +3,7 @@
 "use strict";
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { Model, I18N, PCS, campaign, ev, loadRealData, buildReal, ids } = require("./helpers");
+const { Model, I18N, PCS, campaign, ev, loadFrozenData, buildFrozen, ids } = require("./helpers");
 
 const big = ev("big", ["mortis"], {
   type: "revelation", questIds: ["q1"],
@@ -28,7 +28,7 @@ test("2 · an event without the new fields keeps working (empty, never undefined
   assert.deepEqual(e.consequences, []);
   assert.deepEqual(e.unresolved, []);
   // Every real event has no extra fields yet — and they all build exactly as before.
-  const m = buildReal("es-AR");
+  const m = buildFrozen("es-AR");
   m.events.forEach(x => { assert.deepEqual(x.unresolved, []); assert.equal(typeof x.description, "string"); });
 });
 
@@ -79,7 +79,7 @@ test("6 · malformed values are reported, never shown as garbage", () => {
 });
 
 test("7 · the real events.json keeps its ids and needs no change", () => {
-  const raw = loadRealData();
+  const raw = loadFrozenData();
   assert.ok(raw.events.every(e => e.unresolved === undefined), "nothing was filled in automatically");
-  assert.deepEqual(ids(buildReal("en").events).sort(), raw.events.map(e => e.id).sort());
+  assert.deepEqual(ids(buildFrozen("en").events).sort(), raw.events.map(e => e.id).sort());
 });

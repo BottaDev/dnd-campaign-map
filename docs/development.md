@@ -69,6 +69,7 @@ npm run test:features # tests/browser/features.mjs only (FEATURES_ONLY=<regex> f
 - **On Windows, run the browser suite from PowerShell or cmd.** Under Git Bash, Playwright's `--remote-debugging-pipe` fails and Edge exits immediately.
 - The browser suite writes screenshots to `test-results/` (git-ignored). Its offline check starts its own server and stops it to simulate no connection. `tests/browser/taller.mjs` works on test data in a throw-away browser profile — it never writes to `data/`. `tests/browser/features.mjs` runs `tests/browser/<feature>.mjs` for every feature listed in `tools/feature-modules.js`, each in its own process (a feature without a suite is listed and skipped; any failing suite fails the run); those suites serve their fixtures (commitments, arcs, battles, classified relations) through `page.route`, never writing `data/`. The full suite takes several minutes.
 - The features' unit tests load the modules through `tools/feature-modules.js` (`loadFeatures()`) and compare the model with and without them through `baseView` ([architecture › Campaign features](architecture.md#campaign-features-extensions)).
+- **Two campaigns.** Checks that name an entry, a count, a day or a state run on the *frozen* campaign, `tests/fixtures/campaign-17/` — `data/` as it was after session 17, **never updated** — (`loadFrozenData` / `buildFrozen` in `tests/helpers.js`; `tests/browser/site.mjs` serves it to every browser suite). Checks on the *published* `data/` (`loadRealData` / `buildReal`) only state rules that hold whatever is logged next: references, coverage, layouts, pages that open and fit. So **logging a session changes no test**; `tests/new-session.test.js` proves it by adding a whole session to a copy of `data/` and running the validator and every unit test that reads the published campaign on it. `CHRONICLE_DATA=<folder>` makes the published checks read another folder.
 - Tests read sources with `readText` (`tests/helpers.js`), which turns CRLF into LF: a checkout with `core.autocrlf=true` (files CRLF on disk) passes the same tests.
 
 | Suite | Covers |
@@ -98,6 +99,8 @@ npm run test:features # tests/browser/features.mjs only (FEATURES_ONLY=<regex> f
 | `tests/battles.test.js` | The battle log: model, validation, translations, searches, helpers. |
 | `tests/graph.test.js` | The relationship graph: edges, validation, ego view, layout, the Taller keeping the relation fields. |
 | `tests/now.test.js` | The dashboard Now. |
+| `tests/published.test.js` | Rules every published campaign must keep, with all the features loaded. |
+| `tests/new-session.test.js` | One more session in `data/` breaks neither the validator nor a test. |
 | `tests/browser/smoke.mjs` | The real page in Edge: languages, map, onboarding, searches, recap, Places, favourites, offline, responsive widths. |
 | `tests/browser/taller.mjs` | The Taller and the map editor in Edge, end to end. |
 | `tests/browser/features.mjs` | Runs `tests/browser/{calendar,arcs,battles,graph,now}.mjs`: each feature in Edge at 1280 and 375 px. |
@@ -199,7 +202,7 @@ The Taller del Cronista does steps 1–7 through forms and exports a package (th
 7. **Translation:** add the Spanish text for the new events, session or quest to `data/i18n/es-AR.json`.
 8. **Lore (optional):** if a new NPC or place is a verified canon entity (Exandria's, from the Critical Role Wiki, or another D&D setting's, from the Forgotten Realms Wiki), add a reference and a spoiler-free summary to `lore.json` ([checklist](data-model.md#adding-lore-for-an-entity--checklist)).
 9. **Offline copy:** only if you added a *new file* the page loads at start (a new `data/*.json`, script or portrait), list it in `PRECACHE` in `sw.js` and bump `VERSION`. New content in existing files needs nothing.
-10. **Validate and test:** `npm test` (or at least `node tools/validate-data.js`).
+10. **Validate and test:** `npm test` (or at least `node tools/validate-data.js`). No test needs new numbers for a new session ([two campaigns](#tests)): if one fails, look at the data first.
 
 > [!IMPORTANT]
 > Keep each file's own JSON layout ([data model › Files](data-model.md#files)): `npm test` fails when a data file is not exactly what the Taller would write. Copy the shape of a neighbouring record.

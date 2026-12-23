@@ -134,6 +134,7 @@ Navigation uses hash routes — `#/<section>[/<kind>/<id>]`, or `#/<section>/<mo
 - `navigate(hash, { replace })` changes the route; `_routeChanged` keeps a stack to know whether the in-app **Back** can use `history.back()`; `_afterRoute` restores per-section list scroll and per-route detail scroll, keeps the open card visible and syncs the map.
 - `isEntryRoute(r)` — a public entry route, never a Taller route — decides the reading pane, focus, recently viewed and the favourite star. Taller routes never open the public pane, history or favourites.
 - **The language is never in the URL**: a shared link works for everyone, in their own language.
+- **Focus follows the reader's hand.** `_onModality` records whether the last input was the keyboard (or a click without a pointer, as screen readers send) in `_byKey`; `_afterRoute` then focuses an opened entry's heading on every screen, and `_focusRow` gives the focus back to the entry's row when it closes. A mouse on a wide screen moves nothing; tours keep their own focus.
 - **Overlays are dialogs, not routes.** The help centre and the universal search each own one same-URL history entry, so Back (or Android's back gesture) closes them; following a link from inside replaces that entry with the destination; any route change closes them. Focus is kept on open, trapped inside and restored on close.
 
 ## State and rendering
@@ -159,7 +160,7 @@ Nothing personal leaves the browser. What is kept, and where:
 | IndexedDB | `chronicle-taller` (`draft`, `backups`) | Taller drafts and up to 30 backups. |
 | Component state only | — | Section searches (Sessions, Quests, Characters, Places, Arcs, Battle Log), the quest status filter, the Places folding, each section's mode (`state.modes`) and each feature's visit state (`state.local[<feature>]`: the calendar's view and month, the graph's centre, expansion, zoom and filters, the arcs' and battles' filters): kept while navigating and switching language, gone on the next visit. |
 
-Old keys are cleaned up on load: `chronicle-theme` (there is a single theme) and `chronicle-tutorial-seen` (the previous guide). The service worker never touches any of this, so updates and cache clean-ups never lose it. `storage` events keep favourites in sync across tabs. References to entries that no longer exist are pruned from favourites and history (`prune`), but never against an offline copy, which may be older than the entry.
+Old keys are cleaned up on load: `chronicle-theme` (there is a single theme) and `chronicle-tutorial-seen` (the previous guide). The service worker never touches any of this, so updates and cache clean-ups never lose it. `storage` events keep favourites in sync across tabs. References to entries that no longer exist are pruned from favourites and history (`prune`), but never against an offline copy, which may be older than the entry, nor on a load where an optional file failed (anything but a 404, which means the file does not exist).
 
 ## Internationalisation
 
@@ -270,7 +271,7 @@ After one visit with a connection, the chronicle opens without one: every sectio
 
 | Request | Strategy |
 |---|---|
-| Navigations, scripts, `data/*.json`, translations (same origin) | **Network first**, revalidated past the HTTP cache (`cache: "no-cache"`); each good response refreshes the offline copy. If the network fails or does not answer within **6 s**, the saved copy is served with the header `x-chronicle-offline: 1`, and the page shows *Offline — you are reading the last copy saved on this device.* |
+| Navigations, scripts, `data/*.json`, translations (same origin) | **Network first**, revalidated past the HTTP cache (`cache: "no-cache"`); each good response refreshes the offline copy. If the network fails, the server answers with an error (5xx) or nothing comes within **6 s**, the saved copy is served with the header `x-chronicle-offline: 1`, and the page shows *Offline — you are reading the last copy saved on this device.* |
 | `assets/` (portraits, icons, textures, the map preview) | Stale-while-revalidate. |
 | unpkg (React) and Google Fonts | Cache first (versioned / immutable URLs); React's same bytes pass its integrity check. |
 | `assets/exandria-map.jpeg` | **Never intercepted or stored** (15 MB): offline, the map shows the preview. |

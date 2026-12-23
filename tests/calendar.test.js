@@ -4,11 +4,11 @@
 "use strict";
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { Model, I18N, PCS, ev, loadRealData, loadContent, readText } = require("./helpers");
+const { Model, I18N, PCS, ev, loadFrozenData, loadFrozenContent, readText } = require("./helpers");
 
 const { baseView, EXTENSION_PROPS } = require("../tools/feature-modules.js");
-const realBuild = (locale = "es-AR") => Model.build(loadRealData(), { locale, t: I18N.createTranslator(locale),
-  translations: { "es-AR": loadContent("es-AR") }, searchTs: I18N.LOCALES.map(l => I18N.createTranslator(l.code)) });
+const realBuild = (locale = "es-AR") => Model.build(loadFrozenData(), { locale, t: I18N.createTranslator(locale),
+  translations: { "es-AR": loadFrozenContent("es-AR") }, searchTs: I18N.LOCALES.map(l => I18N.createTranslator(l.code)) });
 // Before the module loads: the base model to compare with.
 const baseline = realBuild();
 const Cal = require("../js/chronicle-calendar.js");
@@ -385,6 +385,20 @@ test("12b · the words every feature shows: dueText and leftText, in both langua
     [["Deadline: ≈ Day 41", "Due the next day; the hour is not recorded"], ["Deadline: Day 43", "3 days left"]]);
 });
 
+test("12d · an overdue commitment stays open, whether it was recorded so or computed: the validator's own advice never hides it", () => {
+  const list = status => [
+    { id: "late", title: "Hand over the vestige", status, responsibleIds: ["ereldra"], questIds: ["q1"], deadline: { day: 35, precision: "exact" } },
+    { id: "lateNoDay", title: "An old debt", status, deadline: { precision: "unknown" } },
+    { id: "soon", title: "Return by dawn", status: "pending", deadline: { day: 43, precision: "exact" } },
+    { id: "kept", title: "Kept", status: "fulfilled", deadline: { precision: "unknown" }, resolution: { eventId: "done1" } }];
+  const ids = (status, o) => { const m = cModel("es-AR", { commitments: list(status) }); return Cal.openCommitments(m, o).map(c => c.id); };
+  assert.deepEqual(ids("overdue"), ["late", "soon", "lateNoDay"], "soonest deadline first, unknown ones last");
+  assert.deepEqual(ids("overdue"), ids("pending"), "recorded or computed: the same list");
+  assert.deepEqual([ids("overdue", { personId: "ereldra" }), ids("overdue", { questId: "q1" })], [["late"], ["late"]]);
+  const m = cModel("es-AR", { commitments: list("overdue") }), st = Cal.commitmentState(m, m.commitmentById.get("late"));
+  assert.deepEqual([st.display, st.computed, st.label], ["overdue", false, "Vencido"]);
+});
+
 test("12c · status unknown is neither open nor overdue; who is responsible counts as theirs; settledIn = one session's", () => {
   const list = [
     { id: "lost", title: "Lost track", status: "unknown", deadline: { day: 35, precision: "exact" }, characterIds: ["ereldra"] },
@@ -477,8 +491,5 @@ test("16 · a missing or broken commitments file: no commitments, the chronicle 
     assert.ok(m.events.every(e => Array.isArray(e.commitmentIds) && !e.commitmentIds.length));
     assert.equal(m.issues.filter(i => i.level === "error").length, 0, "the build itself raises nothing (the validator does)");
   });
-  const real = require("../data/commitments.json"), es = loadContent("es-AR").commitments;
-  assert.deepEqual(Object.keys(es).sort(), real.map(c => c.id).sort(), "every real commitment has its Spanish text");
-  real.forEach(c => assert.ok(es[c.id].title && es[c.id].title !== c.title, c.id));
   assert.deepEqual(Cal.extension.files, ["commitments"]); assert.equal(Cal.extension.order, 10);
 });

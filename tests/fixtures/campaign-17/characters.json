@@ -1,0 +1,81 @@
+[
+  {
+    "id": "ayante",
+    "name": "Ayante",
+    "role": "Fighter · Battle Master",
+    "color": "#3D3830",
+    "sealImg": "assets/icon-ayante.jpeg",
+    "relations": [
+      {
+        "id": "sorfon",
+        "label": "Pact sworn beneath the noon sun",
+        "reverseLabel": "Pact sworn beneath the noon sun",
+        "type": "pact",
+        "certainty": "confirmed",
+        "eventIds": [
+          "s1_03"
+        ],
+        "changes": [
+          {
+            "eventId": "s1_03",
+            "kind": "start"
+          }
+        ]
+      },
+      {
+        "id": "sorfon",
+        "label": "His friend",
+        "reverseLabel": "His friend",
+        "type": "friend",
+        "certainty": "confirmed",
+        "eventIds": [
+          "s17_08"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ereldra",
+    "name": "Ereldra",
+    "role": "Warlock · The Hexblade",
+    "color": "#474B68",
+    "sealImg": "assets/icon-ereldra.jpeg"
+  },
+  {
+    "id": "mortis",
+    "name": "Mortis",
+    "role": "Wizard · School of Necromancy / Cleric · Death Domain",
+    "color": "#858590",
+    "sealImg": "assets/icon-mortis.jpeg",
+    "aliases": [
+      "Morgas"
+    ],
+    "relations": [
+      {
+        "id": "ereldra",
+        "label": "The bond they were forging has cracked",
+        "reverseLabel": "The bond they were forging has cracked",
+        "type": "ally",
+        "certainty": "confirmed",
+        "eventIds": [
+          "s10_02",
+          "s17_14",
+          "s17_15"
+        ],
+        "changes": [
+          {
+            "eventId": "s17_15",
+            "kind": "strain"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "sorfon",
+    "name": "Sorfon",
+    "role": "Paladin · Oath of Vengeance",
+    "color": "#C49B6A",
+    "sealImg": "assets/icon-sorfon.jpeg"
+  }
+]

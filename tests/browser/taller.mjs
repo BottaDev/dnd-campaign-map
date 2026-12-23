@@ -9,10 +9,9 @@ import os from "node:os";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
 import { createRequire } from "node:module";
-import { fileURLToPath } from "node:url";
 import { chromium } from "playwright-core";
+import { ROOT, siteFile, dataJson, FROZEN } from "./site.mjs";
 
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const require = createRequire(import.meta.url);
 const Editor = require(path.join(ROOT, "js", "chronicle-editor.js"));
 const OUT = path.join(ROOT, "test-results");
@@ -24,8 +23,8 @@ const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; ch
 const rewrite = { json: null };
 const server = http.createServer((req, res) => {
   const rel = decodeURIComponent(new URL(req.url, "http://x").pathname).replace(/^\/+/, "") || "index.html";
-  const file = path.join(ROOT, rel);
-  if (!file.startsWith(ROOT) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) { res.writeHead(404); return res.end("not found"); }
+  const file = siteFile(rel);
+  if (!file) { res.writeHead(404); return res.end("not found"); }
   res.writeHead(200, { "content-type": TYPES[path.extname(file)] || "application/octet-stream", "cache-control": "no-cache" });
   if (rewrite.json && /\.json$/.test(file)) { const v = rewrite.json(rel.replace(/\\/g, "/"), JSON.parse(fs.readFileSync(file, "utf8"))); return res.end(JSON.stringify(v)); }
   fs.createReadStream(file).pipe(res);
@@ -47,7 +46,7 @@ const DESKTOP = { viewport: { width: 1360, height: 860 } };
 const LAPTOP = { viewport: { width: 1180, height: 760 } };
 const PHONE = { viewport: { width: 375, height: 812 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 };
 const AR = 5400 / 8100;
-const published = name => JSON.parse(fs.readFileSync(path.join(ROOT, "data", name), "utf8"));
+const published = name => dataJson(name);
 
 async function open(ctxOpts, hash, { ctx: given } = {}) {
   const ctx = given || await browser.newContext({ ...ctxOpts, acceptDownloads: true });
@@ -358,11 +357,11 @@ await check("taller · the whole path: a test session, two events, a party membe
   eq(Object.keys(sess), [...Object.keys(published("sessions.json")), "99"], "sessions kept, 99 added");
   eq(sess["99"].title, "Sesión de prueba del taller", "a Spanish-only title is also the English one");
   assert(/^Recorded 25 Oct 2026 · /.test(sess["99"].dateLabel), "the files' dateLabel convention");
-  const out = execFileSync(process.execPath, [path.join(ROOT, "tools", "validate-data.js"), "--data", path.join(pkg, "data")], { encoding: "utf8" });
-  assert(/OK — /.test(out), `the validator accepts the package:\n${out.slice(-400)}`);
-  const copy = path.join(TMP, "repo-data"); fs.cpSync(path.join(ROOT, "data"), copy, { recursive: true });
+  const copy = path.join(TMP, "repo-data"); fs.cpSync(FROZEN, copy, { recursive: true });
   execFileSync(process.execPath, [path.join(ROOT, "tools", "apply-draft.js"), zipPath, "--data", copy], { encoding: "utf8" });
   ["events.json", "sessions.json", "quests.json", "i18n/es-AR.json"].forEach(f => eq(fs.readFileSync(path.join(copy, f), "utf8"), fs.readFileSync(path.join(pkg, "data", f), "utf8"), `apply-draft writes the same ${f}`));
+  const out = execFileSync(process.execPath, [path.join(ROOT, "tools", "validate-data.js"), "--data", copy], { encoding: "utf8" });
+  assert(/OK — /.test(out), `the validator accepts the package:\n${out.slice(-400)}`);
   assert(/TODAVÍA NO ESTÁN PUBLICADOS/.test(fs.readFileSync(path.join(pkg, "LEEME.txt"), "utf8")), "the read-me says nothing is published");
   // 10. Discard, then import the package back: the work returns.
   await page.click("button:has-text('Descartar todo el borrador')");

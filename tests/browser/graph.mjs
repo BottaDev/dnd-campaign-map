@@ -9,17 +9,16 @@
 import http from "node:http";
 import fs from "node:fs";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
 import { chromium } from "playwright-core";
+import { ROOT, siteFile, dataJson } from "./site.mjs";
 
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const OUT = path.join(ROOT, "test-results");
 fs.mkdirSync(OUT, { recursive: true });
 const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".json": "application/json; charset=utf-8", ".jpeg": "image/jpeg", ".png": "image/png", ".webp": "image/webp", ".css": "text/css", ".svg": "image/svg+xml", ".webmanifest": "application/manifest+json" };
 const server = http.createServer((req, res) => {
   const rel = decodeURIComponent(new URL(req.url, "http://x").pathname).replace(/^\/+/, "") || "index.html";
-  const file = path.join(ROOT, rel);
-  if (!file.startsWith(ROOT) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) { res.writeHead(404); return res.end("not found"); }
+  const file = siteFile(rel);
+  if (!file) { res.writeHead(404); return res.end("not found"); }
   res.writeHead(200, { "content-type": TYPES[path.extname(file)] || "application/octet-stream", "cache-control": "no-cache" });
   fs.createReadStream(file).pipe(res);
 });
@@ -29,7 +28,7 @@ const BASE = `http://127.0.0.1:${server.address().port}/`;
 // The real people with their ties as bare as they can be recorded: no kind, no events, one tie per pair. What each check
 // needs is classified here, so the campaign's own classification can change without breaking them; the checks named
 // «as recorded» read the real files.
-const bare = file => JSON.parse(fs.readFileSync(path.join(ROOT, file), "utf8")).map(p => (p.relations ? { ...p,
+const bare = file => dataJson(file).map(p => (p.relations ? { ...p,
   relations: p.relations.filter((r, i, all) => all.findIndex(x => x.id === r.id) === i).map(({ id, label, reverseLabel }) => ({ id, label, reverseLabel })) } : p));
 const npcs = bare("data/npcs.json"), PCS = JSON.stringify(bare("data/characters.json"));
 const relOf = (owner, target) => npcs.find(p => p.id === owner).relations.find(r => r.id === target);
@@ -252,6 +251,24 @@ await check("keyboard · one tab stop, arrows between people, + / − expand and
   await page.keyboard.press("Home");
   await settle(page);
   eq(await active(), "ereldra", "Home: the centre");
+  await ctx.close();
+});
+
+await check("keyboard · 1366: the graph's controls are never hidden behind the sticky search when Tab reaches them", async () => {
+  const { ctx, page } = await open({ viewport: { width: 1366, height: 768 } }, "#/characters/graph/ereldra");
+  for (const [i, key] of [[0, "Tab"], [1, "Shift+Tab"], [2, "Shift+Tab"]]) {
+    // Scrolled so the control sits exactly under the bar, the focus just before (or after) it.
+    const name = await page.evaluate(([i, back]) => {
+      const main = document.querySelector(".cc-main"), ctl = main.querySelectorAll(".cc-graph-bar select, .cc-graph-bar button, .cc-graph-bar input")[i];
+      main.scrollTop = 0; main.scrollTop = ctl.getBoundingClientRect().top - main.getBoundingClientRect().top - 10;
+      const all = [...main.querySelectorAll("a[href],button,input,select,summary,[tabindex='0']")].filter(e => e.getClientRects().length && !e.disabled);
+      all[all.indexOf(ctl) + (back ? 1 : -1)].focus({ preventScroll: true });
+      return ctl.textContent.trim().slice(0, 30) || ctl.getAttribute("aria-label") || ctl.tagName;
+    }, [i, key !== "Tab"]);
+    await page.keyboard.press(key);
+    const at = await page.evaluate(() => { const a = document.activeElement, r = a.getBoundingClientRect(), b = document.querySelector(".cc-main .cc-toolbar").getBoundingClientRect(); return { inBar: !!a.closest(".cc-graph-bar"), clear: r.top >= b.bottom - 0.5 }; });
+    eq(at, { inBar: true, clear: true }, `control ${i} (${name})`);
+  }
   await ctx.close();
 });
 

@@ -5,9 +5,8 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("fs");
 const path = require("path");
-const { ROOT, loadRealData } = require("./helpers");
+const { ROOT, loadRealData, readText: read } = require("./helpers");
 
-const read = rel => fs.readFileSync(path.join(ROOT, rel), "utf8");
 const sw = read("sw.js"), html = read("index.html");
 const listOf = name => { const m = new RegExp(`const ${name} = \\[([\\s\\S]*?)\\];`).exec(sw); assert.ok(m, `${name} in sw.js`); return [...m[1].matchAll(/"([^"]+)"/g)].map(x => x[1]); };
 const pngSize = rel => { const b = fs.readFileSync(path.join(ROOT, rel)); assert.equal(b.toString("ascii", 1, 4), "PNG", rel); return [b.readUInt32BE(16), b.readUInt32BE(20)]; };
@@ -78,7 +77,21 @@ test("6 · updates: versioned caches, old ones deleted on activate, network firs
   assert.match(html, /x-chronicle-offline/, "and the page reads the mark");
 });
 
-test("7 · user data is separate: the worker never touches localStorage, the page never prunes against an offline copy", () => {
+test("7 · user data is separate: the worker never touches localStorage, the page never prunes against an offline copy or a file that failed", () => {
   assert.ok(!/localStorage|indexedDB/.test(sw.replace(/^\s*\/\/.*$/gm, "")), "sw.js code has no storage access");
-  assert.match(html, /if\(!this\._servedOffline\) this\.lib\.prune\(/);
+  assert.match(html, /if\(!this\._servedOffline&&!this\._loadFailed\) this\.lib\.prune\(/);
+});
+
+test("8 · a server error (5xx) is answered with the saved copy, marked; a 404 is passed on as it is", async () => {
+  // The worker's own networkFirst, run against stand-ins for the network and the cache.
+  const body = /async function networkFirst[\s\S]*?\n}\n/.exec(sw)[0], mark = /function marked[\s\S]*?\n}\n/.exec(sw)[0];
+  const run = async (status, hasCopy) => {
+    const stored = [], cache = { match: async () => (hasCopy ? new Response("saved") : undefined), put: async k => { stored.push(k); } };
+    const fn = new Function("caches", "fetch", "SHELL", "NETWORK_TIMEOUT", `${mark}\n${body}\nreturn networkFirst;`)({ open: async () => cache }, async () => new Response("network", { status }), "shell", 6000);
+    const res = await fn({ url: "https://x/data/arcs.json", mode: "cors" });
+    return [res.status, await res.text(), res.headers.get("x-chronicle-offline"), stored.length];
+  };
+  assert.deepEqual(await run(503, true), [200, "saved", "1", 0], "the saved copy, and the page is told");
+  assert.deepEqual(await run(503, false), [503, "network", null, 0], "without a copy, the error as it came");
+  assert.deepEqual(await run(404, true), [404, "network", null, 0], "a missing file is an answer");
 });

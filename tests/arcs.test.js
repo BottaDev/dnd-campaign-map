@@ -5,7 +5,7 @@
 "use strict";
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { Model, I18N, PCS, readText, loadRealData, loadContent } = require("./helpers");
+const { Model, I18N, PCS, readText, loadFrozenData, loadFrozenContent } = require("./helpers");
 const { baseView } = require("../tools/feature-modules.js");
 const Views = require("../js/chronicle-views.js");
 
@@ -425,7 +425,7 @@ test("19 · view: blocks on other pages (null when nothing to show) and the sear
 });
 
 test("20 · the real arcs: the four the DM approved, led by whom they belong to, told in both languages", () => {
-  const raw = loadRealData(), content = loadContent("es-AR"), of = locale => Model.build(raw, { locale, t: I18N.createTranslator(locale), translations: { "es-AR": content } }), m = of("en"), es = of("es-AR");
+  const raw = loadFrozenData(), content = loadFrozenContent("es-AR"), of = locale => Model.build(raw, { locale, t: I18N.createTranslator(locale), translations: { "es-AR": content } }), m = of("en"), es = of("es-AR");
   assert.deepEqual(m.arcs.map(a => [a.id, a.status, a.protagonistIds]), [["sorfon-origin", "active", ["sorfon"]], ["mortis-past", "active", ["mortis"]], ["ereldra-ashardalon", "active", ["ereldra"]], ["torog", "active", []]]);
   m.arcs.forEach(a => {
     const x = es.arcById.get(a.id);

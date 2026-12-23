@@ -4,7 +4,7 @@
 "use strict";
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { Model, campaign, ev, buildReal, ids } = require("./helpers");
+const { Model, campaign, ev, buildFrozen, ids } = require("./helpers");
 
 const flat = groups => groups.flatMap(g => g.events.map(e => e.id));
 const keys = groups => groups.map(g => g.key);
@@ -33,7 +33,7 @@ test("3 · legacy prefs: only a choice the user must have made survives", () => 
 });
 
 test("4 · Chronicle latest first: newest day on top, each day still in narrative order", () => {
-  const m = buildReal("es-AR");
+  const m = buildFrozen("es-AR");
   const desc = Model.chronicleGroups(m.events, { groupBy: "day", order: "desc" });
   const asc = Model.chronicleGroups(m.events, { groupBy: "day", order: "asc" });
   assert.equal(desc[0].key, `d${Math.max(...m.days)}`, "latest day first");
@@ -49,7 +49,7 @@ test("4 · Chronicle latest first: newest day on top, each day still in narrativ
 });
 
 test("5 · grouped by session: latest session first, numeric (10 after 8, 12 first)", () => {
-  const m = buildReal("en");
+  const m = buildFrozen("en");
   const desc = Model.chronicleGroups(m.events, { groupBy: "session", order: "desc" });
   const nos = desc.map(g => Number(g.key.slice(1)));
   assert.deepEqual(nos, nos.slice().sort((a, b) => b - a));
@@ -79,7 +79,7 @@ test("7 · undated events stay last in both orders", () => {
 });
 
 test("8 · the interface language never changes the order", () => {
-  const es = buildReal("es-AR"), en = buildReal("en");
+  const es = buildFrozen("es-AR"), en = buildFrozen("en");
   for (const groupBy of ["day", "session"]) for (const order of ["asc", "desc"])
     assert.deepEqual(flat(Model.chronicleGroups(es.events, { groupBy, order })), flat(Model.chronicleGroups(en.events, { groupBy, order })), `${groupBy}/${order}`);
   assert.deepEqual(Model.sessionListItems(es, { order: "desc" }).map(i => i.gap ? `gap${i.from}` : i.session.no),
@@ -87,7 +87,7 @@ test("8 · the interface language never changes the order", () => {
 });
 
 test("9 · filters and order are independent: same entries either way", () => {
-  const m = buildReal("es-AR");
+  const m = buildFrozen("es-AR");
   for (const f of [{ pcs: ["mortis"] }, { type: "vision" }, { text: "pelor" }, { quest: "cassandra" }]) {
     const evs = Model.filterEvents(m, f);
     const asc = flat(Model.chronicleGroups(evs, { order: "asc" })), desc = flat(Model.chronicleGroups(evs, { order: "desc" }));

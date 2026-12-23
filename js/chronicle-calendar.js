@@ -380,11 +380,12 @@
     st.leftText = leftWords(model, c, st);
     return st;
   }
-  // The commitments still open (recorded pending, overdue by the narrative clock or not), soonest deadline first;
+  // The commitments still open — recorded pending (overdue by the narrative clock or not) or recorded overdue: a missed
+  // deadline settles nothing, only a fulfilled or cancelled one is closed —, soonest deadline first;
   // optionally only a quest's or a person's (responsible or involved; not what someone imposes on others).
   function openCommitments(model, o) {
     const opt = o || {};
-    return (model.commitments || []).filter(c => c.status === "pending"
+    return (model.commitments || []).filter(c => (c.status === "pending" || c.status === "overdue")
       && (!opt.personId || [c.responsibleIds, c.characterIds, c.npcIds].some(ids => ids.includes(opt.personId)))
       && (!opt.questId || c.questIds.includes(opt.questId)))
       .map(c => ({ c, due: commitmentState(model, c).due.day }))

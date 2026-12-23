@@ -251,7 +251,7 @@
       h("p", { className: "cc-byline" }, byline),
       summary,
       b.summary ? h("p", { className: "cc-lead" }, b.summary) : null,
-      part("sides", sides.length, h2("h", tb(ui, "sides")), h("div", { className: "cc-bt-sides" }, sides)),
+      part("sides", sides.length, h2("h", tb(ui, "sides")), h("div", { className: "cc-bt-sidegrid" }, sides)),
       part("development", true, h2("h", tb(ui, "development")), around("prelude", "before"), fight, around("aftermath", "after")),
       part("consequences", b.consequences.length || fromEvents.length, h2("h", tb(ui, "consequences")),
         b.consequences.length ? h("ul", { className: "cc-bullets" }, notes(b.consequences)) : null,

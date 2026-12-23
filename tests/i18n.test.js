@@ -5,7 +5,7 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("fs");
 const path = require("path");
-const { Model, I18N, ROOT, buildReal, loadRealData, loadContent, ids } = require("./helpers");
+const { Model, I18N, ROOT, buildFrozen, loadFrozenData, loadFrozenContent, ids, loadRealData, loadContent } = require("./helpers");
 const { FEATURES } = require("../tools/feature-modules.js");
 
 const memStorage = () => { const s = {}; return { getItem: k => (k in s ? s[k] : null), setItem: (k, v) => { s[k] = String(v); }, _s: s }; };
@@ -75,14 +75,14 @@ test("6c · buttons and filters are translated", () => {
 });
 
 test("7 · narrative content is shown in Spanish, the English original is kept", () => {
-  const es = buildReal("es-AR"), en = buildReal("en"), raw = loadRealData();
+  const es = buildFrozen("es-AR"), en = buildFrozen("en"), raw = loadFrozenData();
   const s104 = id => [es.eventById.get(id), en.eventById.get(id)];
   const [e1, e2] = s104("s11_04");
   assert.equal(e2.title, raw.events.find(e => e.id === "s11_04").title);
   assert.notEqual(e1.title, e2.title);
   assert.equal(e1.titleEn, e2.title);
-  assert.equal(es.sessionByNo.get(8).title, loadContent("es-AR").sessions["8"].title);
-  assert.equal(es.questById.get("cassandra").title, loadContent("es-AR").quests.cassandra.title);
+  assert.equal(es.sessionByNo.get(8).title, loadFrozenContent("es-AR").sessions["8"].title);
+  assert.equal(es.questById.get("cassandra").title, loadFrozenContent("es-AR").quests.cassandra.title);
   assert.equal(es.eventById.get("s1_01").typeLabel, "Viaje");
   assert.equal(en.eventById.get("s1_01").typeLabel, "Journey");
   // The source files themselves are untouched English — proper names keep their own spelling (Elías, Ilión).
@@ -92,7 +92,7 @@ test("7 · narrative content is shown in Spanish, the English original is kept",
 });
 
 test("8 · missing translations fall back to English (never empty, never a key)", () => {
-  const raw = loadRealData();
+  const raw = loadFrozenData();
   const partial = { events: { s1_01: { title: "Llegada a Emon", summary: "" } }, sessions: { "8": { effects: ["solo uno"] } } };
   const m = Model.build(raw, { locale: "es-AR", t: I18N.createTranslator("es-AR"), translations: { "es-AR": partial } });
   const e = m.eventById.get("s1_01"), orig = raw.events.find(x => x.id === "s1_01");
@@ -108,7 +108,7 @@ test("8 · missing translations fall back to English (never empty, never a key)"
 
 test("9 · search finds entries in either language", () => {
   for (const lang of ["es-AR", "en"]) {
-    const m = buildReal(lang);
+    const m = buildFrozen(lang);
     const find = q => ids(Model.filterEvents(m, { text: q }));
     const rev = find("revelation");
     assert.ok(rev.length > 0, lang);
@@ -122,7 +122,7 @@ test("9 · search finds entries in either language", () => {
 });
 
 test("10 · search ignores accents and case", () => {
-  const m = buildReal("es-AR");
+  const m = buildFrozen("es-AR");
   const find = q => ids(Model.filterEvents(m, { text: q }));
   assert.deepEqual(find("revelacion"), find("Revelación"));
   assert.deepEqual(find("REVELACION"), find("revelación"));
@@ -131,7 +131,7 @@ test("10 · search ignores accents and case", () => {
 });
 
 test("11 · dates are localized; chronological order does not depend on the language", () => {
-  const es = buildReal("es-AR"), en = buildReal("en");
+  const es = buildFrozen("es-AR"), en = buildFrozen("en");
   assert.equal(es.sessionByNo.get(8).playedLabel, "25 jun 2026");
   assert.equal(en.sessionByNo.get(8).playedLabel, "25 Jun 2026");
   assert.equal(es.sessionByNo.get(8).playedOn, "2026-06-25");
@@ -142,7 +142,7 @@ test("11 · dates are localized; chronological order does not depend on the lang
 });
 
 test("12 · ids and relations are identical in both languages", () => {
-  const es = buildReal("es-AR"), en = buildReal("en");
+  const es = buildFrozen("es-AR"), en = buildFrozen("en");
   const shape = m => ({
     events: m.events.map(e => [e.id, e.session, e.campaignDay, e.xp, e.yp, e.locationId, e.characterIds, e.npcIds, e.questIds, e.relatedIds]),
     quests: m.quests.map(q => [q.id, q.status, q.eventIds, q.npcIds, q.placeIds, q.sessionNos]),

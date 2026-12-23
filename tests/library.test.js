@@ -4,7 +4,7 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const L = require("../js/chronicle-library.js");
-const { Model, buildReal } = require("./helpers");
+const { Model, buildFrozen } = require("./helpers");
 
 const memStorage = (seed) => { const s = { ...(seed || {}) }; return { getItem: k => (k in s ? s[k] : null), setItem: (k, v) => { s[k] = String(v); }, removeItem: k => { delete s[k]; }, _s: s }; };
 let clock = 1000;
@@ -53,7 +53,7 @@ test("3 · recently viewed: newest first, no duplicates, five shown, twenty kept
 });
 
 test("4 · invalid references are dropped safely (prune against the real campaign)", () => {
-  const m = buildReal("es-AR");
+  const m = buildFrozen("es-AR");
   const lib = L.createLibrary(memStorage(), { now });
   lib.addFavorite({ kind: "event", id: "s12_03" });
   lib.addFavorite({ kind: "character", id: "baxcazhak" });                 // an old, renamed id

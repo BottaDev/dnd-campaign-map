@@ -8,7 +8,7 @@ const fs = require("fs");
 const os = require("os");
 const path = require("path");
 const { execFileSync } = require("child_process");
-const { Model, ROOT, PCS, loadRealData, loadContent, readText } = require("./helpers");
+const { Model, ROOT, PCS, loadRealData, loadContent, readText, FROZEN, loadFrozenData, loadFrozenContent } = require("./helpers");
 const E = require("../js/chronicle-editor.js");
 
 // A small published campaign: two sessions, a place tree (with a plane), a quest, an NPC, events with and without positions.
@@ -111,10 +111,9 @@ test("places · an optional own position, exact or approximate, never for other 
 });
 
 test("validation · ChronicleModel.validateData holds the validator's rules (the real data passes clean)", () => {
-  const raw = loadRealData();
-  const v = Model.validateData(raw, { translations: { "es-AR": loadContent("es-AR") } });
+  const v = Model.validateData(loadFrozenData(), { translations: { "es-AR": loadFrozenContent("es-AR") } });
   assert.deepEqual(v.issues, []);
-  const broken = loadRealData();
+  const broken = loadFrozenData();
   broken.events[0].xp = 120; broken.routes.sorfon[1].leg = 7;
   const w = Model.validateData(broken).issues.map(i => i.msg);
   assert.ok(w.some(m => /Event "s1_01": xp\/yp must be 0–100/.test(m)));
@@ -496,7 +495,7 @@ test("storage · revisions keep two tabs from overwriting each other; backups ne
 
 // ── The whole path, in Node: a test session drafted, validated, exported, checked by the real validator ──
 test("integration · a test session with two events, a party member, a quest and a position exports files the validator accepts", () => {
-  const base = { raw: loadRealData(), content: loadContent("es-AR") };
+  const base = { raw: loadFrozenData(), content: loadFrozenContent("es-AR") };
   let d = E.emptyDraft(base);
   const no = E.nextSessionNo(base, d);
   assert.equal(no, Math.max(...Object.keys(base.raw.sessions).map(Number)) + 1, "the number after the latest logged session");
@@ -522,13 +521,14 @@ test("integration · a test session with two events, a party member, a quest and
   assert.deepEqual(files.map(f => f.path).sort(), ["data/events.json", "data/i18n/es-AR.json", "data/quests.json", "data/sessions.json"]);
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "chronicle-export-"));
   try {
-    files.forEach(f => { const out = path.join(dir, f.path.replace(/^data\//, "")); fs.mkdirSync(path.dirname(out), { recursive: true }); fs.writeFileSync(out, f.text); });
+    fs.cpSync(FROZEN, dir, { recursive: true });                            // the frozen campaign's other files, not today's
+    files.forEach(f => fs.writeFileSync(path.join(dir, f.path.replace(/^data\//, "")), f.text));
     const outText = execFileSync(process.execPath, [path.join(ROOT, "tools", "validate-data.js"), "--data", dir], { encoding: "utf8" });
     assert.match(outText, /OK — 0 warning\(s\)/);
     assert.match(outText, new RegExp(`\\b${base.raw.events.length + 2} events`), "the published events plus the draft's two");
     // tools/apply-draft.js applies the same draft to a copy of the data, and refuses a conflicting one.
     const data = path.join(dir, "repo-data");
-    fs.cpSync(path.join(ROOT, "data"), data, { recursive: true });
+    fs.cpSync(FROZEN, data, { recursive: true });
     fs.writeFileSync(path.join(dir, "cambios.json"), E.draftToText(d));
     fs.writeFileSync(path.join(dir, "paquete.zip"), E.zip([{ name: "cambios.json", data: E.draftToText(d) }]));
     execFileSync(process.execPath, [path.join(ROOT, "tools", "apply-draft.js"), path.join(dir, "paquete.zip"), "--data", data], { encoding: "utf8" });
@@ -554,7 +554,7 @@ test("published files · what the Taller reads again holds the features' records
   const names = E.publishedFiles().map(f => f.name);
   assert.deepEqual(names, ["characters", "routes", "events", "sessions", "quests", "npcs", "locations", "lore", ...Model.extensionFiles()]);
   assert.deepEqual(E.publishedFiles().filter(f => f.optional).map(f => f.name), ["lore", ...Model.extensionFiles()], "a missing one never blocks the Taller");
-  const real = loadRealData(), content = loadContent("es-AR"), used = real.battles[0].moments[0].eventId;
+  const real = loadFrozenData(), content = loadFrozenContent("es-AR"), used = real.battles[0].moments[0].eventId;
   const reread = { raw: Object.fromEntries(names.map(n => [n, real[n]])), content };
   const flagged = E.validate(reread, E.deleteRecord(E.emptyDraft(reread), reread, "event", used)).errors.filter(e => /battle/i.test(JSON.stringify(e)));
   assert.ok(flagged.length > 0, "the battle's moment is reported");

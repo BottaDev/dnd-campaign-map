@@ -1,7 +1,7 @@
 // ── Service worker: an offline copy of Campaign Chronicle ───────────────────
 // Online, everything comes from the network first — a newly published session shows up on the
 // next load, exactly as without this file — and every good response refreshes the offline copy.
-// Offline (or on a connection that does not answer in time), the last copy is served instead and
+// Offline (or when the server fails or does not answer in time), the last copy is served instead and
 // marked with the "x-chronicle-offline: 1" header, so the page can say it is showing a saved copy.
 //
 //   • App shell, data/*.json and translations: precached on install, then network first. The Taller del
@@ -98,7 +98,9 @@ async function networkFirst(req, cacheKey) {
   const slow = new Promise(resolve => { timer = setTimeout(() => saved().then(hit => resolve(hit ? marked(hit) : null)), NETWORK_TIMEOUT); });
   try {
     const res = await Promise.race([network, slow.then(hit => hit || network)]);
-    return res;
+    // A server error is no answer either: the saved copy, when there is one, is better than a page without that file.
+    const hit = res.status >= 500 ? await saved() : null;
+    return hit ? marked(hit) : res;
   } catch (err) {
     const hit = await saved();
     if (hit) return marked(hit);

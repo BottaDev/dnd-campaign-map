@@ -8,22 +8,24 @@
 import http from "node:http";
 import fs from "node:fs";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
 import { chromium } from "playwright-core";
+import { ROOT, siteFile, dataJson, PUBLISHED } from "./site.mjs";
 
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const OUT = path.join(ROOT, "test-results");
 fs.mkdirSync(OUT, { recursive: true });
 const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".mjs": "text/javascript", ".json": "application/json; charset=utf-8", ".jpeg": "image/jpeg", ".jpg": "image/jpeg", ".png": "image/png", ".webp": "image/webp", ".css": "text/css", ".svg": "image/svg+xml", ".webmanifest": "application/manifest+json" };
 
 // A static server like `npx serve`. `rewrite(rel, text)` may change a text file on the fly (used to
-// publish "new content" in the offline/update test); `close()` drops every connection (= offline).
-function startServer({ port = 0, rewrite } = {}) {
+// publish "new content" in the offline/update test); `status(rel)` other than 200 answers with that error;
+// `data` = another campaign folder than the frozen one; `close()` drops every connection (= offline).
+function startServer({ port = 0, rewrite, status, data } = {}) {
   const sockets = new Set();
   const server = http.createServer((req, res) => {
     const rel = decodeURIComponent(new URL(req.url, "http://x").pathname).replace(/^\/+/, "") || "index.html";
-    const file = path.join(ROOT, rel);
-    if (!file.startsWith(ROOT) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) { res.writeHead(404); return res.end("not found"); }
+    const file = siteFile(rel, data);
+    if (!file) { res.writeHead(404); return res.end("not found"); }
+    const code = status ? status(rel) : 200;
+    if (code !== 200) { res.writeHead(code); return res.end("error"); }
     res.writeHead(200, { "content-type": TYPES[path.extname(file)] || "application/octet-stream", "cache-control": "no-cache" });
     if (rewrite && /\.(json|js|html)$/.test(file)) return res.end(rewrite(rel, fs.readFileSync(file, "utf8")));
     fs.createReadStream(file).pipe(res);
@@ -50,9 +52,10 @@ async function check(name, fn, { always } = {}) {
   catch (e) { results.push(["FAIL", name, e.message]); console.log(`FAIL ${name}\n     ${e.message}`); }
 }
 const assert = (cond, msg) => { if (!cond) throw new Error(msg); };
+const json = name => dataJson(name + ".json");
 const eq = (a, b, msg) => assert(JSON.stringify(a) === JSON.stringify(b), `${msg}: expected ${JSON.stringify(b)}, got ${JSON.stringify(a)}`);
 
-async function open(ctxOpts, hash, { keepGuide = false } = {}) {
+async function open(ctxOpts, hash, { keepGuide = false, base = BASE } = {}) {
   const ctx = await browser.newContext(ctxOpts);
   if (!keepGuide) await ctx.addInitScript(() => { try { localStorage.setItem("chronicle-tour-version", "3"); localStorage.setItem("chronicle-tour-invite", "dismissed"); } catch (e) {} });
   const page = await ctx.newPage();
@@ -60,7 +63,7 @@ async function open(ctxOpts, hash, { keepGuide = false } = {}) {
   page.on("console", m => { if (m.type() === "error" && !/Failed to load resource/.test(m.text())) errors.push(`${hash}: ${m.text()}`); });
   // Every failed request is reported by URL (the site has no favicon, which browsers always ask for).
   page.on("response", r => { if (r.status() >= 400 && !/favicon.ico$/.test(r.url())) errors.push(`${hash}: ${r.status()} ${r.url()}`); });
-  await page.goto(BASE + (hash || ""));
+  await page.goto(base + (hash || ""));
   await page.waitForSelector(".cc-page, .cc-mapwrap, .cc-doc", { timeout: 15000 });
   return { ctx, page };
 }
@@ -234,11 +237,11 @@ const ARC = [{ id: "fx-arc", title: "Fixture arc", summary: "Test.", status: "ac
 const withArcs = page => page.route("**/data/arcs.json", r => r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(ARC) })).then(() => page.reload()).then(() => page.waitForSelector(".cc-page, .cc-mapwrap"));
 const ALL_SECTIONS = ["now", "chronicle", "sessions", "quests", "characters", "map", "places", "arcs", "battles"];
 for (const lang of ["ES", "EN"]) {
-  await check(`bar · ${lang}: every control on screen at seven widths, whichever of the nine sections is open`, async () => {
+  await check(`bar · ${lang}: every control on screen and named at nine widths, whichever of the nine sections is open`, async () => {
     const { ctx, page } = await open({ viewport: { width: 1440, height: 760 }, serviceWorkers: "block" }, "#/chronicle");
     await withArcs(page);
     await page.click(`.cc-lang button:has-text('${lang}')`);
-    for (const w of [720, 768, 1024, 1180, 1280, 1366, 1440]) {
+    for (const w of [720, 768, 900, 1024, 1160, 1180, 1280, 1366, 1440]) {
       await page.setViewportSize({ width: w, height: 760 });
       for (const s of ALL_SECTIONS) {
         await page.evaluate(h => { location.hash = h; }, `#/${s}`);
@@ -247,7 +250,10 @@ for (const lang of ["ES", "EN"]) {
           const seen = e => e.getClientRects().length > 0, box = document.querySelector(".cc-tabs-in").getBoundingClientRect();
           const all = [...document.querySelectorAll(".cc-top a, .cc-top button")].filter(seen).map(e => ({ n: e.textContent.trim() || e.title, tab: !!e.closest(".cc-tabs-in"), r: e.getBoundingClientRect() })).sort((a, b) => a.r.left - b.r.left);
           const out = all.filter((x, i) => x.r.left < -0.5 || x.r.right > innerWidth + 0.5 || (x.tab && (x.r.left < box.left - 0.5 || x.r.right > box.right + 0.5)) || (i && x.r.left < all[i - 1].r.right - 0.5)).map(x => x.n);
-          return [...out, ...(document.querySelectorAll(".cc-top .cc-tab.is-on").length === 1 ? [] : ["no single current tab"]), ...(all.length === 13 ? [] : [`${all.length} controls`]), ...(document.documentElement.scrollWidth > innerWidth ? ["sideways scroll"] : [])];
+          // The name is always written, whole and at a readable size: a touch screen has no hover to tell an icon's name.
+          const names = [...document.querySelectorAll(".cc-top .cc-tab")].map(e => { const l = e.querySelector(".cc-tab-label"), r = l.getBoundingClientRect(), b = e.getBoundingClientRect();
+            return r.width && r.left >= b.left - 0.5 && r.right <= b.right + 0.5 && r.bottom <= b.bottom && parseFloat(getComputedStyle(l).fontSize) >= 11 ? null : `${l.textContent}: no readable name`; }).filter(Boolean);
+          return [...out, ...names, ...(document.querySelectorAll(".cc-top .cc-tab.is-on").length === 1 ? [] : ["no single current tab"]), ...(all.length === 13 ? [] : [`${all.length} controls`]), ...(document.documentElement.scrollWidth > innerWidth ? ["sideways scroll"] : [])];
         });
         eq(bad, [], `${w}px, #/${s}`);
       }
@@ -603,11 +609,30 @@ await check("places · the map: a row's map action, the page's preview (never fo
   await ctx.close();
 });
 
-await check("entries · phone 375: every page of the chronicle fits its width, whatever its texts", async () => {
-  const list = f => JSON.parse(fs.readFileSync(path.join(ROOT, "data", f + ".json"), "utf8")), of = (f, to) => list(f).map(x => `#/${to}/${x.id}`);
+// ── Today's campaign (data/): nothing here names an entry, so logging a session never breaks it ──
+await check("published · every section of today's campaign opens in both languages, with its latest session, and nothing fails", async () => {
+  const srv = await startServer({ data: PUBLISHED }), last = Math.max(...Object.keys(dataJson("sessions.json", PUBLISHED)).map(Number)), before = errors.length;
+  const { ctx, page } = await open(DESKTOP, "#/now", { base: srv.base });
+  for (const lang of ["ES", "EN"]) {
+    await page.click(`.cc-lang button:has-text('${lang}')`);
+    for (const hash of ["#/now", "#/chronicle", "#/chronicle/calendar", "#/sessions", "#/quests", "#/characters", "#/characters/graph", "#/places", "#/arcs", "#/battles", "#/map", `#/chronicle/recap/${last}`, `#/sessions/session/${last}`]) {
+      await page.evaluate(h => { location.hash = h; }, hash);
+      await page.waitForTimeout(120);
+      const seen = await page.evaluate(() => ({ hash: location.hash, text: document.querySelector(".cc-body").innerText, banner: document.querySelectorAll(".cc-banner").length }));
+      assert(seen.hash === hash && seen.text.trim().length > 40 && !seen.banner && !/undefined|\[object|NaN/.test(seen.text), `${lang} ${hash}: ${seen.text.slice(0, 80)}`);
+    }
+    assert((await page.textContent(".cc-detail")).includes(String(last)), "the latest session's page");
+  }
+  eq(errors.slice(before), [], "errors");
+  await ctx.close(); await srv.close();
+});
+
+await check("published · phone 375: every page of today's campaign fits its width, whatever its texts", async () => {
+  const srv = await startServer({ data: PUBLISHED });
+  const list = f => dataJson(f + ".json", PUBLISHED), of = (f, to) => list(f).map(x => `#/${to}/${x.id}`);
   const hashes = [...of("characters", "characters/character"), ...of("npcs", "characters/character"), ...of("locations", "places/place"), ...of("quests", "quests/quest"),
     ...of("events", "chronicle/event"), ...of("battles", "battles/battle"), ...of("arcs", "arcs/arc"), ...of("commitments", "chronicle/commitment"), ...Object.keys(list("sessions")).map(n => `#/sessions/session/${n}`)];
-  const { ctx, page } = await open(PHONE, "#/characters");
+  const { ctx, page } = await open(PHONE, "#/characters", { base: srv.base });
   const wide = await page.evaluate(async all => {
     const out = [];
     for (const hash of all) {
@@ -618,7 +643,7 @@ await check("entries · phone 375: every page of the chronicle fits its width, w
     return out;
   }, hashes);
   eq(wide, [], "wider than the screen");
-  await ctx.close();
+  await ctx.close(); await srv.close();
 });
 
 for (const [w, h] of [[320, 640], [375, 812]]) {
@@ -1635,6 +1660,67 @@ await check("help · centre: three tours with “Hecho”, answers that fold, ev
   await ctx.close();
 });
 
+// ── Keyboard: where the focus goes ──────────────────────────────────────────
+const focused = page => page.evaluate(() => { const a = document.activeElement; return a === document.body ? "body" : a.classList.contains("cc-doc-h") ? `heading: ${a.textContent.trim()}` : a.getAttribute("href") || a.className; });
+await check("keyboard · 1366: Enter on an entry of a list goes to its heading beside it; Esc, ✕ and Back give the focus back to its row; the mouse moves nothing", async () => {
+  const { ctx, page } = await open({ viewport: { width: 1366, height: 768 } }, "#/chronicle");
+  for (const [section, row] of [["chronicle", ".cc-main a[href*='/event/']"], ["sessions", ".cc-main a[href*='/session/']"], ["quests", "a.cc-qcard"], ["characters", ".cc-main a[href*='/character/']"], ["places", ".cc-node-a"], ["battles", ".cc-main a[href*='/battle/']"], ["now", ".cc-main a[href*='/character/']"]]) {
+    for (const close of ["Escape", "✕", "Back"]) {
+      await page.evaluate(h => { location.hash = h; }, `#/${section}`);
+      await page.waitForFunction(() => !document.querySelector(".cc-body.has-detail"));
+      const link = page.locator(row).nth(1), href = await link.getAttribute("href");
+      await link.focus();
+      await page.keyboard.press("Enter");
+      await page.waitForSelector(".cc-detail .cc-doc-h");
+      eq(await focused(page), `heading: ${(await page.textContent(".cc-detail .cc-doc-h")).trim()}`, `${section}: the focus goes to the entry`);
+      if (close === "Escape") await page.keyboard.press("Escape");
+      else if (close === "Back") { await page.keyboard.press("Alt"); await page.goBack(); }          // Alt+← : the page sees the keys, headless Edge does not go back by itself
+      else { await page.focus(".cc-docbar button[aria-label*='errar']"); await page.keyboard.press("Enter"); }
+      await page.waitForFunction(() => !document.querySelector(".cc-body.has-detail"), null, { timeout: 4000 }).catch(() => { throw new Error(`${section}, ${close}: the entry stays open`); });
+      eq(await focused(page), href, `${section}, ${close}: back on its row`);
+      assert(await page.evaluate(() => { const r = document.activeElement.getBoundingClientRect(), m = document.querySelector(".cc-main").getBoundingClientRect(); return r.bottom > m.top && r.top < m.bottom; }), `${section}, ${close}: the row is in view`);
+    }
+  }
+  // The mouse: the focus stays on what was clicked, and closing with ✕ moves nothing.
+  await page.evaluate(() => { location.hash = "#/quests"; });
+  await page.waitForSelector("a.cc-qcard");
+  const card = page.locator("a.cc-qcard").first(), href = await card.getAttribute("href");
+  await card.click();
+  await page.waitForSelector(".cc-detail .cc-doc-h");
+  eq(await focused(page), href, "a click keeps the focus on the card");
+  await page.click(".cc-docbar button[aria-label*='errar']");
+  await page.waitForFunction(() => !document.querySelector(".cc-body.has-detail"));
+  eq(await focused(page), "body", "closing with the mouse sends the focus nowhere");
+  await ctx.close();
+});
+await check("keyboard · a focused control is never hidden behind the sticky bar, in the lists and in an entry; focusing the bar's own field moves nothing", async () => {
+  for (const [opts, hashes] of [[DESKTOP, ["#/quests", "#/characters", "#/quests/quest/ashardalon"]], [{ viewport: { width: 375, height: 700 } }, ["#/characters", "#/quests/quest/ashardalon"]]]) for (const hash of hashes) {
+    const { ctx, page } = await open(opts, hash.split("/quest/")[0]);
+    const box = /\/quest\//.test(hash) ? ".cc-detail" : ".cc-main", hidden = [];
+    await page.evaluate(h => { location.hash = h; }, hash);
+    await page.waitForSelector(`${box}:visible ${box === ".cc-detail" ? ".cc-doc-h" : ".cc-toolbar"}`);
+    for (const top of [110, 230, 350]) {            // the scroll decides which controls start under the bar
+      await page.evaluate(([box, top]) => { const el = document.querySelector(box); el.scrollTop = top; }, [box, top]);
+      const start = await page.evaluateHandle(box => { const el = document.querySelector(box), y = el.getBoundingClientRect().top + 140;
+        const f = [...el.querySelectorAll("a[href],button,summary")].filter(e => !e.closest(".cc-toolbar,.cc-docbar") && e.getBoundingClientRect().top > y); f[0].focus({ preventScroll: true }); return f[0]; }, box);
+      for (let i = 0; i < 6; i++) {
+        await page.keyboard.press("Shift+Tab");
+        hidden.push(...await page.evaluate(box => { const a = document.activeElement, bar = document.querySelector(box + " .cc-toolbar, " + box + " .cc-docbar"); if (!a.closest(box) || bar.contains(a)) return [];
+          const r = a.getBoundingClientRect(), b = bar.getBoundingClientRect(); return r.top < b.bottom - 0.5 && r.bottom > b.top ? [`${a.textContent.trim().slice(0, 30)}: ${Math.round(r.top)} < ${Math.round(b.bottom)}`] : []; }, box));
+      }
+      await start.dispose();
+    }
+    eq(hidden, [], `${opts.viewport.width}px ${hash}: behind the bar`);
+    if (box === ".cc-main") {
+      await page.evaluate(() => { document.activeElement.blur(); document.querySelector(".cc-main").scrollTop = 300; });
+      await page.focus(".cc-toolbar input");
+      await page.keyboard.press("Shift");
+      eq(await page.evaluate(() => Math.round(document.querySelector(".cc-main").scrollTop)), 300, `${hash}: the field takes the focus where it is`);
+    }
+    await ctx.close();
+  }
+});
+
 // ── Universal search ────────────────────────────────────────────────────────
 await check("search · Ctrl+K from anywhere; grouped results (name first); keyboard to a result; Back has no dead step", async () => {
   const { ctx, page } = await open(DESKTOP, "#/chronicle");
@@ -1821,7 +1907,61 @@ await check("saved · stale references are dropped; storage blocked → still wo
   await blocked.close();
 });
 
+await check("saved · a file that fails to load never costs the reader what they kept (error 500, broken JSON, no connection); only a real 404 or a loaded file does", async () => {
+  const ctx = await browser.newContext({ ...DESKTOP, serviceWorkers: "block" });
+  const refs = [{ kind: "arc", id: "torog" }, { kind: "battle", id: "hunt-for-elias" }, { kind: "commitment", id: json("commitments")[0].id }, { kind: "character", id: "pike" }, { kind: "place", id: "vasselheim" }, { kind: "event", id: "s1_01" }].map((r, i) => ({ ...r, at: 9 - i }));
+  await ctx.addInitScript(items => { try { if (!sessionStorage.getItem("seeded")) { sessionStorage.setItem("seeded", "1"); localStorage.setItem("chronicle-tour-version", "3"); localStorage.setItem("chronicle-tour-invite", "dismissed");
+    for (const key of ["chronicle-favorites", "chronicle-recent"]) localStorage.setItem(key, JSON.stringify({ v: 1, items })); } } catch (e) {} }, refs);
+  const page = await ctx.newPage();
+  const kept = () => page.evaluate(() => ["chronicle-favorites", "chronicle-recent"].map(k => JSON.parse(localStorage.getItem(k)).items.map(r => r.kind)));
+  const all = refs.map(r => r.kind);
+  // Loads the page with some files failing; `shown` = the page opened (a broken required file says so instead).
+  const load = async (files, answer) => {
+    const url = u => files.some(f => u.pathname.endsWith(`/data/${f}.json`));
+    await page.route(url, answer);
+    await page.goto(BASE + "#/saved"); await page.reload();
+    await page.waitForSelector(".cc-savedrow, .cc-banner", { timeout: 15000 });
+    await page.unroute(url);
+  };
+  const optional = ["arcs", "battles", "commitments", "npcs", "locations"];
+  for (const f of optional) { await load([f], r => r.fulfill({ status: 500, body: "error" })); eq(await kept(), [all, all], `${f}: a 500 touches nothing`); }
+  for (const f of ["arcs", "battles", "commitments"]) {
+    await load([f], r => r.fulfill({ status: 200, contentType: "application/json", body: "[{" })); eq(await kept(), [all, all], `${f}: broken JSON touches nothing`);
+    await load([f], r => r.abort()); eq(await kept(), [all, all], `${f}: no answer touches nothing`);
+  }
+  await load([], r => r.continue());
+  eq([await page.locator(".cc-page .cc-savedrow .cc-favbtn").count(), await kept()], [refs.length, [all, all]], "the next good load shows them all again");
+  // A file that is really not there = that feature has no records: its references go.
+  await load(["arcs"], r => r.fulfill({ status: 404, body: "not found" }));
+  eq(await kept(), [all.filter(k => k !== "arc"), all.filter(k => k !== "arc")], "a 404 is an answer");
+  await ctx.close();
+});
+
 // ── Installable + offline ───────────────────────────────────────────────────
+await check("pwa · a server error is answered with the saved copy, and says so; the next good load is fresh again", async () => {
+  let broken = false;
+  const srv = await startServer({ status: rel => (broken && /^data\/(arcs|events)\.json$/.test(rel) ? 503 : 200) });
+  const ctx = await browser.newContext(DESKTOP);
+  await ctx.addInitScript(() => { try { localStorage.setItem("chronicle-tour-version", "3"); localStorage.setItem("chronicle-tour-invite", "dismissed"); } catch (e) {} });
+  const page = await ctx.newPage();
+  page.on("pageerror", e => errors.push(`pwa 503: ${e.message}`));
+  await page.goto(srv.base + "#/arcs/arc/torog");
+  await page.waitForSelector(".cc-favbtn");
+  await page.waitForFunction(() => !!navigator.serviceWorker.controller, null, { timeout: 15000 });
+  await page.click(".cc-favbtn");
+  const title = await page.textContent(".cc-doc-h");
+  broken = true;
+  await page.reload();
+  await page.waitForSelector(".cc-doc-h", { timeout: 15000 });
+  eq([await page.textContent(".cc-doc-h"), await page.getAttribute(".cc-favbtn", "aria-pressed"), await page.locator(".cc-offline").count()], [title, "true", 1], "the entry, its star and the saved-copy note");
+  broken = false;
+  await page.reload();
+  await page.waitForSelector(".cc-doc-h");
+  eq([await page.locator(".cc-offline").count(), await page.getAttribute(".cc-favbtn", "aria-pressed")], [0, "true"], "back to normal");
+  await srv.close();
+  await ctx.close();
+});
+
 await check("pwa · installable; after one visit it opens offline (favourites kept); new content shows when back online", async () => {
   const srv = await startServer();
   const ctx = await browser.newContext(DESKTOP);

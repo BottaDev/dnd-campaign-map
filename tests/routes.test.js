@@ -2,7 +2,7 @@
 "use strict";
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { Model, MapL, campaign, ev, loadRealData, readJson } = require("./helpers");
+const { Model, MapL, campaign, ev, loadRealData, loadFrozenData } = require("./helpers");
 
 const A = { xp: 10, yp: 10 }, B = { xp: 20, yp: 20 }, C = { xp: 30, yp: 30 }, D = { xp: 40, yp: 40 };
 const coords = pts => pts.map(p => [p.xp, p.yp]);
@@ -100,11 +100,11 @@ test("9 · narrative filters never create connections", () => {
 });
 
 test("10 · coordinates and order are preserved exactly (real routes.json)", () => {
-  const raw = loadRealData(), m = Model.build(raw);
-  for (const [id, pts] of Object.entries(readJson("data/routes.json"))) {
-    const seg = m.routeById.get(id).segments.flat();
-    assert.deepEqual(coords(seg), coords(pts), id);
+  for (const raw of [loadRealData(), loadFrozenData()]) {
+    const built = Model.build(raw);
+    for (const [id, pts] of Object.entries(raw.routes)) assert.deepEqual(coords(built.routeById.get(id).segments.flat()), coords(pts), id);
   }
+  const m = Model.build(loadFrozenData());
   // The recorded crossing is one shared leg for the four of them, drawn once.
   const l = MapL.routeLayers(m, m.pcs.map(p => p.id));
   assert.equal(l.shared.length, 1);

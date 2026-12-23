@@ -6,23 +6,22 @@
 import http from "node:http";
 import fs from "node:fs";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
 import { chromium } from "playwright-core";
+import { ROOT, siteFile, dataJson } from "./site.mjs";
 
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const OUT = path.join(ROOT, "test-results");
 fs.mkdirSync(OUT, { recursive: true });
 const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".json": "application/json; charset=utf-8", ".jpeg": "image/jpeg", ".png": "image/png", ".webp": "image/webp", ".css": "text/css", ".svg": "image/svg+xml", ".webmanifest": "application/manifest+json" };
 const server = http.createServer((req, res) => {
-  const rel = decodeURIComponent(new URL(req.url, "http://x").pathname).replace(/^\/+/, "") || "index.html", file = path.join(ROOT, rel);
-  if (!file.startsWith(ROOT) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) { res.writeHead(404); return res.end("not found"); }
+  const rel = decodeURIComponent(new URL(req.url, "http://x").pathname).replace(/^\/+/, "") || "index.html", file = siteFile(rel);
+  if (!file) { res.writeHead(404); return res.end("not found"); }
   res.writeHead(200, { "content-type": TYPES[path.extname(file)] || "application/octet-stream", "cache-control": "no-cache" });
   fs.createReadStream(file).pipe(res);
 });
 await new Promise(r => server.listen(0, "127.0.0.1", r));
 const BASE = `http://127.0.0.1:${server.address().port}/`;
 
-const json = f => JSON.parse(fs.readFileSync(path.join(ROOT, f), "utf8"));
+const json = dataJson;
 const es = json("data/i18n/es-AR.json"), drop = (x, key) => { const { [key]: _, ...rest } = x; return rest; };
 // The real campaign without what only the DM can add (arcs, commitments, whose quest it is, where the log leaves each
 // one, what became of a fighter): what the dashboard says from the chronicle alone. `data: "real"` = as recorded.
@@ -219,6 +218,21 @@ await check("now · a session logged before its events, then with one member: un
     assert(!/Situación/.test(list[1]), "no situation carried over from an older log");
     await ctx.close();
   }
+});
+
+await check("now · a commitment past its deadline stays in view, on Ahora and in the calendar, recorded as overdue or only computed", async () => {
+  const seen = [];
+  for (const status of ["pending", "overdue"]) {
+    const { ctx, page } = await open(DESKTOP, "#/now", { data: { commitments: COMMITMENTS.map(c => (c.id === "fx-late" ? { ...c, status } : c)) } });
+    await page.waitForSelector(".cc-now .cc-now-pc");
+    const late = await page.$$eval(".cc-now a[href$='/commitment/fx-late']", as => as.length);
+    await page.evaluate(() => { location.hash = "#/chronicle/calendar"; });
+    await page.waitForSelector(".cc-cal-open");
+    seen.push([late, nb(await page.textContent(".cc-cal-open>summary")), await page.locator(".cc-cal-open a[href$='/commitment/fx-late']").count()]);
+    await ctx.close();
+  }
+  assert(seen[0][0] > 0 && seen[0][2] > 0, `shown while pending: ${JSON.stringify(seen)}`);
+  eq(seen[1], seen[0], "the same once recorded as overdue");
 });
 
 await check("now · the language switch keeps the route and translates the dashboard", async () => {

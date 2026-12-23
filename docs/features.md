@@ -142,7 +142,7 @@ Each section's own search (Sessions, Quests, Characters, Places, Arcs, Battle Lo
 | `Home` | relationship graph | Back to the centre. |
 | `Enter` / `Space`, `+` / `−`, `Esc` | relationship graph | Select a person; expand / collapse them; close the card. |
 
-Dialogs keep the keyboard focus inside and give it back when they close; Back (including Android's gesture) closes an open search or help — or ends a running tour where it started — instead of leaving the page. Keys of the map editor are in [Map system › The map editor](map-system.md#the-map-editor).
+An entry opened with the keyboard takes the focus to its heading, also when it opens beside the list; closing it with the keyboard gives the focus back to its row. With the mouse, on wide screens, the focus stays where you clicked. Dialogs keep the keyboard focus inside and give it back when they close; Back (including Android's gesture) closes an open search or help — or ends a running tour where it started — instead of leaving the page. Keys of the map editor are in [Map system › The map editor](map-system.md#the-map-editor).
 
 ## The party-member filter
 

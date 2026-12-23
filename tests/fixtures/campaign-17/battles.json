@@ -1,0 +1,292 @@
+[
+  {
+    "id": "hunt-for-elias",
+    "title": "The Hunt for Elías",
+    "status": "finished",
+    "summary": "One day, one pursuit: from Elías's shots at the Temple of Sarenrae, through Ayante's duel by the stream, to the battle in the clearing on the mountain above Vasselheim, where Hungar (?) of La Toma and the warlock Eskeliga joined in. Hungar was burned to ash; Eskeliga and Elías were taken.",
+    "context": "Ashardalon told his other warlocks that Ereldra must die, and Fungrim (?) refused. Elías's imp lied for its master while it found him a clean shot at her.",
+    "sides": [
+      {
+        "id": "party",
+        "label": "The party",
+        "participants": [
+          {
+            "id": "sorfon",
+            "outcome": "survived"
+          },
+          {
+            "id": "ayante",
+            "outcome": "survived",
+            "note": "Alone against Elías by the stream, he broke away bleeding."
+          },
+          {
+            "id": "mortis",
+            "outcome": "survived",
+            "note": "Left at 3 hit points by Eskeliga's lightning."
+          },
+          {
+            "id": "ereldra",
+            "outcome": "survived",
+            "note": "Charmed by Eskeliga until Sorfon broke her concentration; she still struck Hungar and refused to give up the axe."
+          },
+          {
+            "id": "fungrim",
+            "outcome": "survived",
+            "note": "Beat Sorfon for real, to sell the staged fight at the temple door; in the clearing he shoved Elías out of the light and fell into it himself — whether that was betrayal, the party cannot tell."
+          },
+          {
+            "id": "locus",
+            "joinedAt": "s14_07",
+            "outcome": "survived"
+          },
+          {
+            "id": "aldis",
+            "joinedAt": "s14_08",
+            "leftAt": "s14_08",
+            "outcome": "unknown",
+            "note": "Called up by Sorfon; took a last shot for him and faded, burning.",
+            "later": {
+              "eventId": "s17_17",
+              "text": "Steps out of Sorfon's plate in Tyr's forge."
+            }
+          }
+        ]
+      },
+      {
+        "id": "warlocks",
+        "label": "Elías and Eskeliga",
+        "participants": [
+          {
+            "id": "elias",
+            "outcome": "captured",
+            "evidence": "s15_11",
+            "note": "Pinned by Mortis's Hold Person, then tied up; there is a 5,000 gp bounty on him in Emon.",
+            "later": {
+              "eventId": "s16_04",
+              "text": "Laid, with Eskeliga, in the middle of the hall at the Temple of Sarenrae."
+            }
+          },
+          {
+            "id": "eskliga",
+            "joinedAt": "s15_03",
+            "outcome": "captured",
+            "evidence": "s15_07",
+            "note": "Rung senseless, not dead, at Sorfon's call, and chained by Fungrim (?).",
+            "later": {
+              "eventId": "s16_04",
+              "text": "Laid, with Elías, in the middle of the hall at the Temple of Sarenrae."
+            }
+          }
+        ]
+      },
+      {
+        "id": "hungar",
+        "note": "Of La Toma; why he joined the fight is not recorded.",
+        "participants": [
+          {
+            "id": "hungar",
+            "joinedAt": "s15_02",
+            "outcome": "dead",
+            "evidence": "s15_07",
+            "note": "Burned to ash by the light of the Barûk-Kazad."
+          }
+        ]
+      }
+    ],
+    "moments": [
+      {
+        "eventId": "s13_10",
+        "role": "prelude",
+        "note": "An imp names Fungrim (?); the burr pendant calls him."
+      },
+      {
+        "eventId": "s13_11",
+        "role": "start",
+        "note": "Shots from the mountain: the shooter is Elías."
+      },
+      {
+        "eventId": "s14_01",
+        "role": "action",
+        "note": "A plan behind barred doors."
+      },
+      {
+        "eventId": "s14_02",
+        "role": "action",
+        "note": "The staged fight at the temple door."
+      },
+      {
+        "eventId": "s14_04",
+        "role": "action",
+        "note": "Elías finds Ayante by the stream."
+      },
+      {
+        "eventId": "s14_05",
+        "role": "action",
+        "note": "Ayante's duel with Elías."
+      },
+      {
+        "eventId": "s14_06",
+        "role": "action",
+        "note": "The party climbs after them."
+      },
+      {
+        "eventId": "s14_07",
+        "role": "action",
+        "note": "Locus follows the blood."
+      },
+      {
+        "eventId": "s14_08",
+        "role": "turn",
+        "note": "The battle in the clearing begins."
+      },
+      {
+        "eventId": "s15_01",
+        "role": "join",
+        "note": "Locus arrives."
+      },
+      {
+        "eventId": "s15_02",
+        "role": "join",
+        "note": "Hungar (?) joins the fight."
+      },
+      {
+        "eventId": "s15_03",
+        "role": "join",
+        "note": "Eskeliga arrives and charms Ereldra."
+      },
+      {
+        "eventId": "s15_04",
+        "role": "action",
+        "note": "Ereldra, charmed, strikes Hungar (?) in a column of light."
+      },
+      {
+        "eventId": "s15_05",
+        "role": "action",
+        "note": "Ayante bounces the light at Elías; Mortis pins him."
+      },
+      {
+        "eventId": "s15_06",
+        "role": "turn",
+        "note": "The charm breaks."
+      },
+      {
+        "eventId": "s15_07",
+        "role": "outcome",
+        "note": "Hungar (?) burns to ash; Eskeliga falls senseless."
+      },
+      {
+        "eventId": "s15_08",
+        "role": "aftermath",
+        "note": "Ereldra claims the revolver."
+      },
+      {
+        "eventId": "s15_09",
+        "role": "aftermath",
+        "note": "Ashardalon admits he sent the others."
+      },
+      {
+        "eventId": "s15_11",
+        "role": "aftermath",
+        "note": "Elías lies tied up; Sorfon wants him to go before the law."
+      }
+    ],
+    "outcomes": [
+      {
+        "side": "party",
+        "result": "victory",
+        "evidence": "s15_07",
+        "note": "Hungar reduced to ash, Eskeliga senseless, Elías held."
+      }
+    ],
+    "consequences": [
+      {
+        "text": "Elías is a prisoner; Sorfon wants him taken before the law, but his fate is not settled.",
+        "eventId": "s15_11"
+      },
+      {
+        "text": "Ashardalon admits the warlocks were sent to hurry Ereldra, and that he cannot call them off without losing face.",
+        "eventId": "s15_09"
+      },
+      {
+        "text": "The Barûk-Kazad is now physically in Ereldra's hand.",
+        "eventId": "s15_08"
+      }
+    ],
+    "rewards": [
+      {
+        "text": "The golden revolver, won from Ashardalon in a contest of wills.",
+        "eventId": "s15_08",
+        "personIds": [
+          "ereldra"
+        ]
+      },
+      {
+        "text": "Elías's burgundy hat.",
+        "eventId": "s15_11",
+        "personIds": [
+          "ereldra"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "kraghammer-dragon",
+    "title": "The Dragon at Kraghammer",
+    "status": "finished",
+    "summary": "Fought in sessions this chronicle does not record. The ancient black dragon Haftifaflmorhen was driven off from Kraghammer, and Cassandra de Rolo died in the ruined palace; session 8 begins moments later.",
+    "sides": [
+      {
+        "id": "dragon",
+        "participants": [
+          {
+            "id": "haftifaflmorhen",
+            "outcome": "escaped",
+            "note": "Driven off.",
+            "later": {
+              "eventId": "s17_13",
+              "text": "Torog says he will answer Ereldra's call only when she needs the distraction."
+            },
+            "evidence": "s8_01"
+          }
+        ]
+      },
+      {
+        "id": "kraghammer",
+        "label": "At Kraghammer",
+        "participants": [
+          {
+            "id": "cassandra",
+            "outcome": "dead",
+            "later": {
+              "eventId": "s13_04",
+              "text": "Pike brings her back: she draws breath again."
+            },
+            "evidence": "s8_01"
+          },
+          {
+            "id": "fungrim",
+            "evidence": "s13_03"
+          }
+        ]
+      }
+    ],
+    "moments": [
+      {
+        "eventId": "s8_01",
+        "role": "aftermath",
+        "note": "The vigil for Cassandra."
+      }
+    ],
+    "outcomes": [
+      {
+        "side": "dragon",
+        "result": "retreat",
+        "evidence": "s8_01",
+        "note": "Driven off."
+      }
+    ],
+    "locationIds": [
+      "kraghammer"
+    ]
+  }
+]

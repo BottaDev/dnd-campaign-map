@@ -6,7 +6,7 @@
 "use strict";
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { Model, I18N, PCS, loadRealData, loadContent, readText, readJson } = require("./helpers");
+const { Model, I18N, PCS, loadFrozenData, loadFrozenContent, readText } = require("./helpers");
 const { baseView } = require("../tools/feature-modules.js");
 
 const EN = require("../locales/battles.en.js"), ES = require("../locales/battles.es-AR.js");
@@ -196,7 +196,7 @@ test("3 · reverse indexes: events (context too), people, the core sessions, pla
 });
 
 test("4 · the base model is the same with or without the module — real data and a fixture with battles", () => {
-  const real = () => Model.build(loadRealData(), { locale: "es-AR", t: I18N.createTranslator("es-AR"), translations: { "es-AR": loadContent("es-AR") }, searchTs: ts() });
+  const real = () => Model.build(loadFrozenData(), { locale: "es-AR", t: I18N.createTranslator("es-AR"), translations: { "es-AR": loadFrozenContent("es-AR") }, searchTs: ts() });
   const realWithout = without(real), realWith = real(), keys = Object.keys(realWithout);
   assert.deepStrictEqual(baseView(realWith, keys), baseView(realWithout, keys));
   assert.deepEqual(realWith.battles.map(b => b.id), ["kraghammer-dragon", "hunt-for-elias"], "the shipped battles (D8/D9), in the story's order");
@@ -510,7 +510,7 @@ test("16 · every label the vocabularies need exists in both languages; the view
 });
 
 test("17 · the shipped data (D8/D9): one hunt for Elías, the dragon at Kraghammer; both languages; no battles.* issue", () => {
-  const raw = loadRealData(), content = loadContent("es-AR");
+  const raw = loadFrozenData(), content = loadFrozenContent("es-AR");
   assert.deepEqual(raw.battles.map(b => b.id), ["hunt-for-elias", "kraghammer-dragon"]);
   assert.deepEqual(Object.keys(content.battles).sort(), ["hunt-for-elias", "kraghammer-dragon"]);
   const { issues } = Model.validateData(raw, { translations: { "es-AR": content } });

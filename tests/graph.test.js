@@ -7,14 +7,14 @@
 "use strict";
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { Model, I18N, PCS, readText, loadRealData, loadContent } = require("./helpers");
+const { Model, I18N, PCS, readText, loadFrozenData, loadFrozenContent } = require("./helpers");
 const { baseView } = require("../tools/feature-modules.js");
 
 // The base model before this module is loaded, to compare with the one built with it.
-const realBuild = locale => Model.build(loadRealData(), { locale, t: I18N.createTranslator(locale),
-  translations: { "es-AR": loadContent("es-AR") }, searchTs: I18N.LOCALES.map(l => I18N.createTranslator(l.code)) });
+const realBuild = locale => Model.build(loadFrozenData(), { locale, t: I18N.createTranslator(locale),
+  translations: { "es-AR": loadFrozenContent("es-AR") }, searchTs: I18N.LOCALES.map(l => I18N.createTranslator(l.code)) });
 const baseline = realBuild("es-AR");
-const baselineIssues = Model.validateData(loadRealData(), { translations: { "es-AR": loadContent("es-AR") } }).issues;
+const baselineIssues = Model.validateData(loadFrozenData(), { translations: { "es-AR": loadFrozenContent("es-AR") } }).issues;
 const G = require("../js/chronicle-graph.js");
 I18N.extend("en", require("../locales/graph.en.js"));
 I18N.extend("es-AR", require("../locales/graph.es-AR.js"));
@@ -56,7 +56,7 @@ const issuesOf = raw => Model.validateData(raw, {}).issues.filter(i => /^graph\.
 const codes = raw => issuesOf(raw).map(i => `${i.level}:${i.code}`);
 // The real campaign with every relation given a type in turn (not a reading of it: only to fill lines, words and filters).
 const typedReal = () => {
-  const raw = loadRealData(), types = G.TYPES.filter(t => !G.RELATION_TYPES[t].derived && t !== "unknown"); let k = 0;
+  const raw = loadFrozenData(), types = G.TYPES.filter(t => !G.RELATION_TYPES[t].derived && t !== "unknown"); let k = 0;
   [...raw.characters, ...raw.npcs].forEach(p => (p.relations || []).forEach(r => {
     const type = types[k++ % types.length], spec = G.RELATION_TYPES[type];
     Object.assign(r, { type, ...(spec.roles.length ? { role: spec.roles[1] } : {}), ...(k % 5 ? {} : { certainty: "suspected" }) });
@@ -75,7 +75,7 @@ test("1 · the base model is the same with the graph loaded; the real data gains
   assert.deepStrictEqual(baseView(withGraph, keys), baseView(baseline, keys));
   assert.ok(withGraph.graph && !baseline.graph, "only the graph's namespace is new");
   assert.equal(withGraph.issues.length, baseline.issues.length);
-  const now = Model.validateData(loadRealData(), { translations: { "es-AR": loadContent("es-AR") } }).issues;
+  const now = Model.validateData(loadFrozenData(), { translations: { "es-AR": loadFrozenContent("es-AR") } }).issues;
   assert.deepEqual(now.filter(i => /^graph\./.test(i.code || "")), [], "the real relations pass every graph rule");
   assert.equal(now.length, baselineIssues.length);
 });

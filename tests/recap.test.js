@@ -3,16 +3,16 @@
 "use strict";
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { Model, I18N, PCS, buildReal, loadRealData, loadContent } = require("./helpers");
+const { Model, I18N, PCS, buildFrozen, loadFrozenData, loadFrozenContent } = require("./helpers");
 
-const raw = loadRealData();
+const raw = loadFrozenData();
 // The real data's latest log, by number (as text, "8" would sort after "13").
 const LATEST = Math.max(...Object.keys(raw.sessions).map(Number));
 const mini = (sessions, events, more) => Model.build({ characters: PCS, npcs: [], locations: [], routes: {}, quests: [], sessions, events, ...(more || {}) }, more && more.opts);
 const ev = (id, session, extra) => ({ id, session, campaignDay: session, title: `Event ${id}`, summary: `Summary ${id}`, characterIds: [], ...(extra || {}) });
 
 test("1 · the latest session is the highest NUMBER with a log — not the label order, not the list order", () => {
-  const m = buildReal("es-AR");
+  const m = buildFrozen("es-AR");
   assert.equal(Model.latestSession(m).no, LATEST);
   // Keys out of order and numerically tricky (10 > 9 > 2), with a later session that has events but no log.
   const x = mini({ 2: { title: "Two" }, 10: { title: "Ten" }, 9: { title: "Nine" } }, [ev("a", 2), ev("b", 10), ev("c", 11)]);
@@ -28,7 +28,7 @@ test("1 · the latest session is the highest NUMBER with a log — not the label
 });
 
 test("2 · session without a curated recap: every recorded event, in recorded order, nothing ranked", () => {
-  const m = buildReal("es-AR"), rc = Model.recapOf(m, LATEST), s = m.sessionByNo.get(LATEST);
+  const m = buildFrozen("es-AR"), rc = Model.recapOf(m, LATEST), s = m.sessionByNo.get(LATEST);
   assert.equal(rc.curated, false);
   assert.deepEqual(rc.events.map(e => e.id), s.eventIds, "all events, recorded order");
   assert.deepEqual(rc.highlights, []);
@@ -70,7 +70,7 @@ test("5 · highlights are checked: unknown events and other sessions' events are
 });
 
 test("6 · pending: the threads recorded as open at the session's end, plus events' own open questions", () => {
-  const m = buildReal("en"), rc = Model.recapOf(m, 12), src = raw.sessions["12"];
+  const m = buildFrozen("en"), rc = Model.recapOf(m, 12), src = raw.sessions["12"];
   assert.deepEqual(rc.pending.map(p => p.name), src.activePlots.map(p => p.name));
   assert.deepEqual(rc.closed.map(p => p.name), src.completedPlots.map(p => p.name));
   assert.deepEqual(rc.effects, src.effects);
@@ -79,7 +79,7 @@ test("6 · pending: the threads recorded as open at the session's end, plus even
 });
 
 test("7 · nothing invented: every text in the recap is a field of the data", () => {
-  const m = buildReal("en"), s = raw.sessions["12"];
+  const m = buildFrozen("en"), s = raw.sessions["12"];
   const rc = Model.recapOf(m, 12);
   const known = new Set([s.endedHere, s.startedHere, ...s.effects, ...s.activePlots.flatMap(p => [p.name, p.qt]), ...s.completedPlots.flatMap(p => [p.name, p.qt]),
     ...raw.events.flatMap(e => [e.title, e.summary])]);
@@ -107,8 +107,8 @@ test("8 · translations: the recap summary is translated, English shown (and fla
 });
 
 test("9 · the real data still validates and the content translation file needs no recap", () => {
-  const m = buildReal("es-AR");
+  const m = buildFrozen("es-AR");
   assert.equal(m.issues.filter(i => i.level === "error").length, 0);
-  assert.deepEqual(Model.checkTranslations(raw, loadContent("es-AR"), "es-AR"), []);
+  assert.deepEqual(Model.checkTranslations(raw, loadFrozenContent("es-AR"), "es-AR"), []);
   m.sessions.forEach(s => assert.ok(Array.isArray(s.recap.highlightIds)));
 });
