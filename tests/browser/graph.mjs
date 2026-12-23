@@ -2,7 +2,9 @@
 // or alone: node tests/browser/graph.mjs (from PowerShell/cmd on Windows). Desktop 1280 px and phone 375 px: the List |
 // Graph switch, deep links, the centre's real relations, expand / collapse, filters and clearing them, arrowheads and
 // dashed suspected lines, the card and the edge panel, the keyboard path, wheel / drag / touch, Back restoring the
-// expansion, zoom, selection and filters, the language switch, the character page's link and block, the list unchanged.
+// expansion, zoom, selection and filters, the language switch, the character page's link and block, the list unchanged;
+// nobody and no words on top of anybody at the busiest centres, nothing resized or left under the card, two ties between
+// one pair and an ended one, where the focus goes, the list and the drawing the same.
 // The classified relations are fixtures served through page.route (data/ is never written). Screenshots → test-results/.
 import http from "node:http";
 import fs from "node:fs";
@@ -29,10 +31,20 @@ const npcs = JSON.parse(fs.readFileSync(path.join(ROOT, "data/npcs.json"), "utf8
 const relOf = (owner, target) => npcs.find(p => p.id === owner).relations.find(r => r.id === target);
 Object.assign(relOf("diomedes", "ayante"), { type: "mentorship", role: "student", eventIds: ["s1_03"] });
 Object.assign(relOf("fungrim", "ashardalon"), { type: "patronage", role: "patron", certainty: "suspected", eventIds: ["s13_03"] });
-Object.assign(relOf("ashardalon", "ereldra"), { type: "patronage", role: "warlock", eventIds: ["s8_04", "s12_05"] });
+Object.assign(relOf("ashardalon", "ereldra"), { type: "patronage", role: "client", eventIds: ["s8_04", "s12_05"] });
 Object.assign(relOf("fungrim", "ereldra"), { type: "friend" });
 Object.assign(relOf("elias", "ereldra"), { type: "enemy", role: "target" });
+// Two ties between one pair, one of them over.
+Object.assign(relOf("eskliga", "ereldra"), { type: "enemy", role: "target" });
+npcs.find(p => p.id === "eskliga").relations.push({ id: "ereldra", label: "Fixture bond", reverseLabel: "Fixture bond", type: "binding", role: "bound", changes: [{ eventId: "s16_02", kind: "start" }, { eventId: "s16_04", kind: "end" }] });
 const NPCS = JSON.stringify(npcs);
+// Every other relation given a kind in turn, so that every line carries words (not a reading of the campaign).
+const WORDED = (() => {
+  const people = { npcs: JSON.parse(NPCS), characters: JSON.parse(fs.readFileSync(path.join(ROOT, "data/characters.json"), "utf8")) }, kinds = [["binding"], ["acquaintance"], ["patronage", "client"], ["protection", "protected"], ["friend"], ["rival"]];
+  let k = 0;
+  Object.values(people).flat().forEach(p => (p.relations || []).filter(r => !r.type).forEach(r => { const [type, role] = kinds[k++ % kinds.length]; Object.assign(r, { type }, role ? { role } : {}, k % 4 ? {} : { certainty: "suspected" }); }));
+  return Object.fromEntries(Object.entries(people).map(([n, v]) => [`data/${n}.json`, JSON.stringify(v)]));
+})();
 
 const browser = await chromium.launch({ channel: process.env.BROWSER_CHANNEL || "msedge", headless: true });
 const results = [], errors = [];
@@ -48,7 +60,8 @@ const PHONE = { viewport: { width: 375, height: 812 }, hasTouch: true, isMobile:
 async function open(opts, hash, { lang = "es-AR", fixtures = true } = {}) {
   const ctx = await browser.newContext({ ...opts, serviceWorkers: "block" });
   await ctx.addInitScript(l => { try { localStorage.setItem("chronicle-tour-version", "3"); localStorage.setItem("chronicle-tour-invite", "dismissed"); localStorage.setItem("chronicle-lang", l); } catch (e) {} }, lang);
-  if (fixtures) await ctx.route("**/data/npcs.json", r => r.fulfill({ status: 200, contentType: "application/json", body: NPCS }));
+  const files = fixtures === true ? { "data/npcs.json": NPCS } : fixtures || {};
+  for (const [name, body] of Object.entries(files)) await ctx.route(`**/${name}`, r => r.fulfill({ status: 200, contentType: "application/json", body }));
   const page = await ctx.newPage();
   page.on("pageerror", e => errors.push(`${hash}: ${e.message}`));
   page.on("console", m => { if (m.type() === "error" && !/Failed to load resource/.test(m.text())) errors.push(`${hash}: ${m.text()}`); });
@@ -62,6 +75,24 @@ const hashOf = page => page.evaluate(() => location.hash);
 const nodeIds = page => page.$$eval(".cc-graph [data-node]", ns => ns.map(n => n.getAttribute("data-node")));
 const transform = page => page.$eval(".cc-graph-world", el => el.style.transform);
 const settle = page => page.waitForTimeout(250);
+const activeNode = page => page.evaluate(() => document.activeElement && document.activeElement.getAttribute("data-node"));
+// The width on screen of a person's shape, and whether they and their name are clear of the card, the buttons and the edges.
+const widthOf = (page, id) => page.$eval(`[data-node='${id}'] .cc-gn-shape`, n => Math.round(n.getBoundingClientRect().width * 10) / 10);
+const covered = (page, id) => page.evaluate(id => {
+  const R = e => e.getBoundingClientRect(), n = document.querySelector(`[data-node="${id}"]`), a = R(n.querySelector(".cc-gn-shape")), l = R(n.querySelector(".cc-gn-l")), v = R(document.querySelector(".cc-graph-vp"));
+  const b = { l: Math.min(a.left, l.left), r: Math.max(a.right, l.right), t: a.top, b: l.bottom }, out = [];
+  [".cc-graph-panel", ".cc-graph-ctl"].forEach(q => { const e = document.querySelector(q), r = e && R(e); if (r && Math.min(b.r, r.right) - Math.max(b.l, r.left) > 1 && Math.min(b.b, r.bottom) - Math.max(b.t, r.top) > 1) out.push(q); });
+  if (b.l < v.left - 1 || b.r > v.right + 1 || b.t < v.top - 1 || b.b > v.bottom + 1) out.push("off the plate");
+  return out;
+}, id);
+// Shapes, names and words on the lines that overlap on screen by more than 2 px.
+const clashes = page => page.evaluate(() => {
+  const boxes = [...document.querySelectorAll(".cc-graph [data-node]")].flatMap(n => [[n.dataset.node, n.querySelector(".cc-gn-shape")], [n.dataset.node, n.querySelector(".cc-gn-l")]])
+    .concat([...document.querySelectorAll(".cc-graph [data-edge] .cc-ge-t")].map(t => [t.closest("[data-edge]").dataset.edge, t])).map(([id, e]) => ({ id, what: `${id} ${e.getAttribute("class")}`, r: e.getBoundingClientRect() }));
+  const out = [];
+  boxes.forEach((a, i) => boxes.slice(i + 1).forEach(b => { if (a.id !== b.id && Math.min(a.r.right, b.r.right) - Math.max(a.r.left, b.r.left) > 2 && Math.min(a.r.bottom, b.r.bottom) - Math.max(a.r.top, b.r.top) > 2) out.push(`${a.what} × ${b.what}`); }));
+  return out;
+});
 
 await check("switch · List | Graph in the Characters toolbar; the URL follows; the search field stays; the list comes back unchanged", async () => {
   const { ctx, page } = await open(DESKTOP, "#/characters");
@@ -92,10 +123,17 @@ await check("deep link · a centre by id: arrows on directed relations, dashed s
   assert(await page.$("[data-edge='fungrim:1'].is-suspected"), "the suspected patronage is marked");
   const dash = await page.$eval("[data-edge='fungrim:1'] .cc-ge-l", p => getComputedStyle(p).strokeDasharray);
   assert(dash && dash !== "none", `dashed (${dash})`);
-  eq(await page.$eval("[data-edge='fungrim:1'] .cc-ge-t", t => t.textContent), "Patronazgo ?", "and labelled with a question mark");
+  eq(await page.$eval("[data-edge='fungrim:1'] .cc-ge-t", t => t.textContent), "?", "between two others: marked with a question mark");
+  eq(await page.$eval("[data-edge='ashardalon:0'] .cc-ge-t", t => t.textContent), "Patronazgo", "her own ties in words");
   eq(await page.$eval("[data-node='ereldra']", n => n.getAttribute("tabindex")), "0", "one tab stop: the centre");
   eq(await page.$eval(".cc-graph-svg", s => s.getAttribute("aria-describedby")), "cc-graph-list", "the list is its description");
   assert(await page.$("#cc-graph-list a[href='#/characters/character/ashardalon']"), "the text alternative links each person");
+  await page.focus("[data-node='fungrim']");
+  await page.keyboard.press("Enter");
+  await settle(page);
+  eq(await page.$eval("[data-edge='fungrim:1'] .cc-ge-t", t => t.textContent), "Patronazgo ?", "once one of the two is chosen, in words too");
+  eq(await page.$("[data-edge='ashardalon:0'] .cc-ge-t"), null, "and the ties of others go quiet");
+  assert(await page.$("[data-edge='ashardalon:0'].is-dim") && await page.$("[data-node='agro'].is-dim") && !(await page.$("[data-node='ashardalon'].is-dim")), "what is not theirs recedes");
   const unknown = await open(DESKTOP, "#/characters/graph/nobody");
   assert(/No hay nadie llamado «nobody»/.test(await unknown.page.textContent(".cc-graph")), "an unknown person says so, with a picker");
   assert(await unknown.page.$(".cc-graph select"), "picker");
@@ -126,7 +164,7 @@ await check("card · select, expand and collapse; an edge's panel with its event
   await page.click(".cc-graph-bar button:has-text('Filtros')");
   await page.click(".cc-graph-filters .cc-gchip:has-text('Enemistad')");
   await settle(page);
-  eq((await nodeIds(page)).sort(), ["elias", "ereldra"], "only the enmity");
+  eq((await nodeIds(page)).sort(), ["elias", "ereldra", "eskliga"], "only the enmities");
   assert(/ocultas? por los filtros/.test(await page.textContent(".cc-graph-filters")), "how many are hidden");
   assert(/Filtros \(1\)/.test(await page.textContent(".cc-graph-bar")), "the count of filters");
   await page.click(".cc-graph-filters button:has-text('Borrar filtros')");
@@ -134,7 +172,11 @@ await check("card · select, expand and collapse; an edge's panel with its event
   eq((await nodeIds(page)).length, n0, "cleared");
   await page.click(".cc-graph-filters .cc-seg button:has-text('Sospechadas')");
   await settle(page);
-  eq(await nodeIds(page), ["ereldra"], "nothing suspected around Ereldra herself");
+  eq((await nodeIds(page)).sort(), ["ashardalon", "ereldra", "fungrim"], "the suspected tie on this graph, between two others");
+  eq(await page.$$eval("[data-edge]", es => es.map(e => e.getAttribute("data-edge"))), ["fungrim:1"], "and only it");
+  await page.click(".cc-graph-filters .cc-gchip:has-text('Enemistad')");
+  await settle(page);
+  eq(await nodeIds(page), ["ereldra"], "no suspected enmity");
   assert(await page.isVisible(".cc-graph-note"), "says the filters hide everything");
   await page.click(".cc-graph-note button");
   await settle(page);
@@ -272,8 +314,13 @@ await check("character page · “See in the graph” when there are relations; 
   const link = await page.$(".cc-detail .cc-actrow a[href='#/characters/graph/ereldra']");
   assert(link, "the action links to the graph centred on her");
   eq((await link.textContent()).trim(), "Ver en el grafo de relaciones", "label");
-  assert(/Relaciones en detalle/.test(await page.textContent(".cc-detail")), "the block lists her classified relations");
-  assert(await page.$(".cc-gblock a[href='#/characters/event/s8_04']"), "with their events");
+  assert(/Relaciones en detalle/.test(await page.textContent(".cc-gblock > summary")), "the block lists the relations recorded in events");
+  eq(await page.isVisible(".cc-gblock a[href='#/characters/event/s8_04']"), false, "folded");
+  await page.click(".cc-gblock > summary");
+  assert(await page.isVisible(".cc-gblock a[href='#/characters/event/s8_04']"), "with their events");
+  const ties = await page.$$eval(".cc-gblock [data-tie]", ns => ns.map(n => n.getAttribute("data-tie")));
+  eq(ties.length, new Set(ties).size, "each relation once");
+  eq(await page.$$eval(".cc-gblock [data-tie='eskliga:2'] [data-change]", ns => ns.map(n => n.getAttribute("data-change"))), ["start", "end"], "what happened to it, in story order");
   await page.click(".cc-detail .cc-actrow a[href='#/characters/graph/ereldra']");
   await page.waitForSelector(".cc-graph-svg");
   eq((await nodeIds(page))[0], "ereldra", "centred on her");
@@ -301,6 +348,9 @@ await check("phone 375 · the plate fits, a tap opens the card as a bottom sheet
   await page.waitForSelector(".cc-graph-panel");
   const sheet = await page.$eval(".cc-graph-panel", el => { const r = el.getBoundingClientRect(), p = el.parentElement.getBoundingClientRect(); return { bottom: Math.round(p.bottom - r.bottom), w: r.width }; });
   assert(sheet.bottom < 20 && sheet.w > 300, `a bottom sheet (${JSON.stringify(sheet)})`);
+  await settle(page);
+  const under = await page.evaluate(() => { const r = document.querySelector(".cc-graph-panel").getBoundingClientRect(), at = y => { const e = document.elementFromPoint(r.left + r.width / 2, y); return !!(e && e.closest(".cc-graph-panel")); }; return [at(r.top + 6), at(r.bottom - 6)]; });
+  eq(under, [true, true], "all of it on screen, clear of the bottom bar");
   await page.screenshot({ path: path.join(OUT, "graph-phone.png") });
   const t0 = await transform(page);
   // An empty spot of the plate (no person, no control, outside the card).
@@ -328,6 +378,103 @@ await check("phone 375 · the plate fits, a tap opens the card as a bottom sheet
   await page.waitForFunction(() => location.hash === "#/characters/graph/ereldra");
   await page.waitForSelector(".cc-graph-panel");
   eq(await transform(page), tf, "the same view");
+  await ctx.close();
+});
+
+for (const [name, view] of [["desktop 1280", DESKTOP], ["phone 375", PHONE]]) await check(`legible · ${name}: at the busiest centres nobody, no name and no words on top of another; the chosen person never under the card`, async () => {
+  const { ctx, page } = await open(view, "#/characters/graph/sorfon", { fixtures: WORDED });
+  for (const c of ["sorfon", "ereldra", "mortis"]) {
+    await page.evaluate(id => { location.hash = `#/characters/graph/${id}`; }, c);
+    await page.waitForSelector(`[data-graph='${c}'] [data-node='${c}'].is-centre`);
+    await settle(page);
+    const words = await page.$$eval("[data-edge] .cc-ge-t", ts => ts.length);
+    assert(words >= 3, `${c}: the ties in words (${words})`);
+    eq(await clashes(page), [], `${c}, at rest`);
+    await page.locator(".cc-graph-plate").screenshot({ path: path.join(OUT, `graph-${view === PHONE ? "phone" : "desktop"}-${c}.png`) });
+    for (const id of await nodeIds(page)) {
+      await page.focus(`[data-node='${id}']`);
+      await page.keyboard.press("Enter");
+      await page.waitForFunction(id => document.querySelector(`[data-node="${id}"].is-sel`), id);
+      await page.waitForTimeout(30);
+      eq(await covered(page, id), [], `${c}: ${id} chosen`);
+    }
+    eq(await clashes(page), [], `${c}, someone chosen`);
+  }
+  await ctx.close();
+});
+
+await check("expand · nobody on screen changes size or place for it; those who appear are brought into view", async () => {
+  const { ctx, page } = await open(DESKTOP, "#/characters/graph/sorfon");
+  const w0 = await widthOf(page, "pelor");
+  await page.focus("[data-node='ayante']");
+  await page.keyboard.press("+");
+  await settle(page);
+  eq(await widthOf(page, "pelor"), w0, "the same size with Ayante's people");
+  for (const id of ["ayante", "diomedes", "elias"]) eq(await covered(page, id), [], `${id} in view`);
+  await page.keyboard.press("-");
+  await settle(page);
+  eq(await widthOf(page, "pelor"), w0, "and without them");
+  await ctx.close();
+});
+
+await check("one pair, two ties · drawn apart, the ended one thin and in words; what happened, dated by the calendar; the focus goes to the tie and comes back", async () => {
+  const { ctx, page } = await open(DESKTOP, "#/characters/graph/ereldra");
+  const d = id => page.$eval(`[data-edge='${id}'] .cc-ge-l`, p => p.getAttribute("d"));
+  assert(await d("eskliga:1") !== await d("eskliga:2"), "side by side");
+  const thick = id => page.$eval(`[data-edge='${id}'] .cc-ge-l`, p => parseFloat(getComputedStyle(p).strokeWidth));
+  assert(await thick("eskliga:2") < await thick("eskliga:1"), "over: a thinner line");
+  eq(await page.$eval("[data-edge='eskliga:2'] .cc-ge-l", p => getComputedStyle(p).strokeDasharray), "none", "never dashed: that is suspected");
+  eq(await page.$$eval("[data-edge='eskliga:2'] .cc-ge-t tspan", ts => ts.map(t => t.textContent)), ["Vínculo mágico", "terminó"], "in words");
+  // The dates are the calendar feature's: a stand-in shows they come from it.
+  await page.evaluate(() => Object.assign(window.ChronicleModel.peer("calendar"), { labelFor: (m, day, f) => (f === "date" ? `fecha ${day}` : ""), dateInfo: () => ({ recorded: "otra cosa" }) }));
+  await page.focus("[data-node='eskliga']");
+  await page.keyboard.press("Enter");
+  await page.focus(".cc-gedge-btn:has-text('Vínculo mágico')");
+  await page.keyboard.press("Enter");
+  await page.waitForSelector(".cc-gchanges");
+  eq(await page.evaluate(() => document.activeElement.className), "cc-gpanel-t", "the focus goes to the tie's title");
+  eq(await page.$$eval(".cc-gchanges b", bs => bs.map(b => b.textContent)), ["Empezó", "Terminó"], "what happened");
+  eq(await page.$$eval(".cc-gchange-t", ps => ps.map(p => p.textContent)), ["Empezó · fecha 40 · el registro dice otra cosa", "Terminó · fecha 40 · el registro dice otra cosa"], "dated by the calendar, with what the log says");
+  assert(/Vínculo mágico de Eskeliga sobre Ereldra/.test(await page.textContent(".cc-graph-panel")), "the direction in a sentence");
+  await page.click(".cc-gchanges .cc-evrow");
+  await page.waitForSelector(".cc-detail .cc-doc-h");
+  await page.goBack();
+  await page.waitForFunction(() => location.hash === "#/characters/graph/ereldra");
+  await settle(page);
+  assert(await page.$(".cc-gchanges"), "Back from an event: the same tie open");
+  await page.focus(".cc-gpanel-t");
+  await page.keyboard.press("Escape");
+  await settle(page);
+  eq(await page.$(".cc-graph-panel"), null, "Esc closes it");
+  eq(await activeNode(page), "eskliga", "back on the person");
+  // A click without a press (a screen reader's) after pressing somewhere else is still a click.
+  await page.mouse.click(...await page.$eval(".cc-graph-vp", el => { const r = el.getBoundingClientRect(); return [r.right - 12, r.bottom - 12]; }));
+  await page.evaluate(() => document.querySelector("[data-node='elias']").dispatchEvent(new MouseEvent("click", { bubbles: true })));
+  await settle(page);
+  eq(await page.textContent(".cc-graph-panel h3"), "Elías", "chosen");
+  await ctx.close();
+});
+
+await check("list · the same people and the same ties as drawn, with and without filters; each filter offered leaves something", async () => {
+  const { ctx, page } = await open(DESKTOP, "#/characters/graph/ereldra", { fixtures: WORDED });
+  await page.click(".cc-graph-alt summary");
+  const both = () => page.evaluate(() => {
+    const all = (q, k) => [...document.querySelectorAll(q)].map(n => n.dataset[k]).sort(), c = document.querySelector("[data-graph]").dataset.graph;
+    return { people: [all("#cc-graph-list [data-person]", "person").concat(c).sort(), all(".cc-graph [data-node]", "node")], ties: [all("#cc-graph-list [data-tie]", "tie"), all(".cc-graph [data-edge]", "edge")] };
+  });
+  const same = async what => { const b = await both(); eq(b.people[0], b.people[1], `${what}: people`); eq(b.ties[0], b.ties[1], `${what}: ties`); return b.ties[1].length; };
+  assert(await same("no filters") > 5, "some ties");
+  await page.click(".cc-graph-bar button:has-text('Filtros')");
+  const chips = await page.$$(".cc-graph-filters .cc-gchip");
+  assert(chips.length > 6, `filters offered (${chips.length})`);
+  for (let i = 0; i < chips.length; i++) {
+    const chip = page.locator(".cc-graph-filters .cc-gchip").nth(i), name = await chip.textContent();
+    await chip.click();
+    await page.waitForTimeout(60);
+    assert(await same(name) > 0, `${name} leaves something`);
+    await page.click(".cc-graph-filters button:has-text('Borrar filtros')");
+    await page.waitForTimeout(60);
+  }
   await ctx.close();
 });
 

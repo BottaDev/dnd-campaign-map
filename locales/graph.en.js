@@ -19,18 +19,31 @@
       type: {
         family: "Family", romance: "Romance", friend: "Friendship", ally: "Alliance", acquaintance: "Acquaintance", pact: "Pact",
         patronage: "Patronage", devotion: "Devotion", service: "Service", mentorship: "Mentorship", protection: "Protection",
-        binding: "Binding", enemy: "Enmity", membership: "Membership", unknown: "Unclassified",
+        binding: "Magical bond", rival: "Rivalry", enemy: "Enmity", membership: "Membership", unknown: "Unclassified",
       },
-      role: {
-        parent: "parent", child: "child", patron: "patron", warlock: "warlock", deity: "deity", devotee: "devotee",
-        master: "master", servant: "servant", mentor: "mentor", student: "student", protector: "protector", protected: "protected",
-        binder: "binder", bound: "bound", aggressor: "aggressor", target: "target", faction: "faction", member: "member",
+      // A directed relation in words ({from} = who acts or ranks higher): no tense, so it also holds once it is over.
+      sentence: {
+        family: "{to}, child of {from}",
+        patronage: "{from}'s patronage of {to}",
+        devotion: "{to}'s devotion to {from}",
+        service: "{to}'s service to {from}",
+        mentorship: "{from}'s mentorship of {to}",
+        protection: "{from}'s protection of {to}",
+        binding: "{from}'s magical hold on {to}",
+        enemy: "{from}'s enmity towards {to}",
       },
+      // What happened to a relation, and what became of it.
+      change: {
+        start: "It began", strain: "It was strained", break: "It broke", betrayal: "There was a betrayal",
+        reconciliation: "They reconciled", end: "It ended",
+      },
+      state: { past: "ended", strained: "strained", suspected: "unconfirmed" },
       certainty: { all: "All", confirmed: "Confirmed", suspected: "Suspected" },
       filter: {
         categories: "Kind of entity",
         types: "Kind of relation",
         certainty: "Certainty",
+        whose: "Whose",
         party: "Only relations of the party",
         factions: "Factions",
         clear: "Clear filters",
@@ -56,9 +69,10 @@
         title: "Relation",
         onPage: "On {name}'s page",
         memberOf: "{member} is a member of {faction}",
+        changes: "What happened",
         events: "Recorded in",
         noEvents: "No events recorded for this relation.",
-        since: "Since {when}",
+        recorded: "the log says {date}",
         directed: "{from} → {to}",
         undirected: "{a} ↔ {b}",
       },
@@ -70,11 +84,13 @@
         confirmed: "Confirmed",
         suspected: "Suspected (dashed, “?”)",
         directed: "Directed: from the acting or senior party",
+        past: "Ended (thin)",
         centre: "Centre",
       },
       list: {
         title: "Relations as a list ({count})",
         lead: "{name} and the people around them, ring by ring.",
+        between: "Between them",
         events: { one: "{count} event", other: "{count} events" },
         centre: "Centre",
       },
@@ -91,7 +107,6 @@
       },
       block: {
         title: "Relations in detail",
-        open: "See in the graph",
       },
     },
   };
