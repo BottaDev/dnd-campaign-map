@@ -89,8 +89,9 @@ Nothing scrolls sideways at 320, 360, 390, 430, 768 or 1280 px (checked by `test
 
 ## Navigation
 
-- **Desktop and tablet:** the six sections are tabs in the top bar (Chronicle, Sessions, Quests, Characters, Places, Map); the current tab is underlined with a double gilt fillet. The search (magnifier), **ES / EN**, the favourites star and **?** sit on the right.
-- **Phones (< 720 px):** a bottom bar with **Chronicle**, **Sessions**, **Quests** and **More**; *More* opens a sheet with Characters, Places, Map, Saved, Help and the glossary. The current section carries the ribbon; when it is one of *More*'s, it takes the fourth slot.
+- **The bars hold a fixed number of tabs**: a section that appears with its first record goes under *More* and never pushes a control off screen.
+- **Desktop and tablet:** **Now**, **Chronicle**, **Sessions**, **Quests**, **Characters**, **Map** and **More ▾** in the top bar; the current tab is underlined with a double gilt fillet. *More* opens a small menu under its tab with the other sections (Places, and Arcs and the Battle Log once they have records); while one of them is open it takes that section's name and icon. The search (magnifier), **ES / EN**, the favourites star and **?** sit on the right. Up to 1160 px only the current tab shows its label; up to 840 px none does.
+- **Phones (< 720 px):** a bottom bar with **Now**, **Chronicle**, **Sessions**, **Quests** and **More**; *More* opens a sheet with the other sections, Saved, Help and the glossary. The current section carries the ribbon; when it is one of *More*'s, it takes the last slot.
 - Each tab's tooltip says in one line what the section holds.
 
 ## Cards, rows and chips

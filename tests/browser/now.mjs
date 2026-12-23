@@ -122,10 +122,9 @@ await check("now · the language switch keeps the route and translates the dashb
   await ctx.close();
 });
 
-await check("now · phone 375: More → Ahora, everything fits, 44 px links, an entry full screen, Back", async () => {
+await check("now · phone 375: Ahora in the bottom bar, everything fits, 44 px links, an entry full screen, Back", async () => {
   const { ctx, page } = await open(PHONE, "#/chronicle");
-  await page.locator("button.cc-bn").tap();
-  await page.locator(".cc-sheet-item", { hasText: "Ahora" }).tap();
+  await page.locator(".cc-bn", { hasText: "Ahora" }).tap();
   await page.waitForSelector(".cc-now .cc-now-pc");
   eq(hashOf(page), "#/now", "route");
   eq(await fits(page), true, "no sideways scroll");

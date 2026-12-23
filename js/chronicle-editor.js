@@ -178,8 +178,8 @@
   const FIELDS = {
     event: ["id", "date", "session", "campaignDay", "igDate", "igLabel", "order", "type", "title", "summary", "description", "consequences", "unresolved",
       "locationId", "xp", "yp", "characterIds", "npcIds", "questIds", "relatedEventIds"],
-    session: ["dateLabel", "title", "playedOn", "startedHere", "endedHere", "ig", "effects", "activePlots", "completedPlots", "global", "recap"],
-    quest: ["id", "title", "status", "giver", "giverId", "summary", "objectives", "sessions", "characterIds"],
+    session: ["dateLabel", "title", "playedOn", "startedHere", "endedHere", "partyAt", "ig", "effects", "activePlots", "completedPlots", "global", "recap"],
+    quest: ["id", "title", "status", "giver", "giverId", "summary", "objectives", "sessions", "characterIds", "protagonistIds"],
     place: ["id", "name", "aliases", "kind", "parentId", "xp", "yp", "mapPrecision"],
     character: ["id", "name", "role", "color", "sealImg", "aliases", "relations"],
     npc: ["id", "name", "aliases", "category", "race", "role", "sealImg", "factionIds", "relations"],
@@ -311,6 +311,16 @@
   }
   // A plain (not translated) field: ids, numbers, dates, links, coordinates.
   const withField = (pair, path, value) => ({ ...pair, en: setIn(pair.en || {}, path, value) });
+  // Another person in a relation: what classified it (its kind, roles, certainty, events and changes — written by hand
+  // for the relationship graph) described the previous pair, so it goes; the wording stays for the DM to rewrite.
+  const RELATION_CLASS = ["type", "role", "certainty", "eventIds", "changes"];
+  function withRelationPerson(pair, index, id) {
+    const cur = getIn(pair.en, ["relations", index]) || {}, next = id || undefined;
+    if (cur.id === next) return pair;
+    const r = { ...cur, id: next };
+    if (cur.id) RELATION_CLASS.forEach(k => delete r[k]);
+    return withField(pair, ["relations", index], r);
+  }
 
   // ── Drafts ────────────────────────────────────────────────────────────────
   // { format, version, id, createdAt, updatedAt, rev, base: { files: { <file>: hash }, at },
@@ -321,6 +331,10 @@
   const DRAFT_VERSION = 1;
   const nowIso = () => new Date().toISOString();
   const randomId = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+  // The files the Taller reads again before checking and exporting: the base ones and the campaign features' own
+  // (commitments, arcs, battles), whose records use events, people, places and quests — so deleting one is still caught.
+  const publishedFiles = () => [...["characters", "routes", "events", "sessions", "quests", "npcs", "locations"].map(name => ({ name })), { name: "lore", optional: true },
+    ...Model.extensionFiles().map(name => ({ name, optional: true, feature: true }))];
   // The published data the Taller works on: { raw: { characters, events, …, routes, lore }, content: es-AR overlay }.
   function fingerprint(base) {
     const raw = (base && base.raw) || {}, files = {};
@@ -1145,8 +1159,8 @@
     // records, pairs, drafts
     LOCALE, CONTENT_PATH, KINDS, KIND_LIST, EDITABLE_FILES, FIELDS, ES_FIELDS, SUB_FIELDS, TEXTS, ID_RE, DRAFT_FORMAT, DRAFT_VERSION,
     canonical, same, hash, hashOf, getIn, setIn, deleteIn, orderKeys, tidyEn, tidyEs,
-    textAt, esList, withText, withList, withField,
-    fingerprint, emptyDraft, publishedPair, currentPair, statusOf, putRecord, deleteRecord, revertRecord, renameNew, renameSession,
+    textAt, esList, withText, withList, withField, withRelationPerson,
+    publishedFiles, fingerprint, emptyDraft, publishedPair, currentPair, statusOf, putRecord, deleteRecord, revertRecord, renameNew, renameSession,
     idsInUse, slugify, uniqueId, newRecordId, nextEventId, sessionNumbers, nextSessionNo,
     applyDraft, finishPair, publishedChanges, dropPublished, conflicts, resolveConflict, changedFiles, rebase, summarize, referencesTo, validDate,
     // validation, export, files

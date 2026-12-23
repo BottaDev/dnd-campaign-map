@@ -326,3 +326,49 @@ the surfaces built on them (`--page-bg`, `--panel-bg`, `--popup-bg`, `--bar-bg`,
 to `index.html`; used from `css/<feature>.css` they resolve against `css/` (404). Root-relative paths would break the
 GitHub Pages sub-path, so feature sheets use the flat tokens (`--popup-top`, `--card-bg`, …) and draw inside the page's
 own textured surfaces. `tests/extensions.test.js` #10 enforces it.
+
+**v1.5 — refinement round (`MASTER_REFINEMENT_PLAN.md` §5–§6, approved by the DM).** Additions only: every name of
+v1–v1.4 stays, every new field is optional, and a consumer works without it, so the branches can land in any order.
+
+*Navigation.* `SECTIONS` holds a fixed bar: `tab` (desktop/tablet: now, chronicle, sessions, quests, characters, map)
+and `primary` (phones: now, chronicle, sessions, quests). Every other visible section lies under **Más** — a disclosure
+menu (`.cc-menu`, `[data-more=tab]`) from 720 px, the bottom sheet (`.cc-sheet`, `[data-more=sheet]`) below. A new
+section never adds a tab.
+
+*Page.*
+- A view marks the chosen thing of a mode with `data-reveal` (one element); the page brings it into view, clear of the
+  sticky bar, when the mode's argument changes (`#/chronicle/calendar/d0032`). Same argument again (Back from an entry)
+  = the scroll the reader left. `ui.reveal()` does it on demand (a choice kept in `ui.local`); call it after the render
+  (`ui.setLocal(patch, () => ui.reveal())`).
+- Each `.cc-beat` of `ui.beats` carries `data-role` (the reference's role), so a stylesheet can treat a prelude or an
+  outcome differently.
+- The Relationships rows of a person's page show the relation's kind from `model.graph` (`graph.type.*`, "(?)" when
+  suspected), nothing while it is `unknown`.
+
+*Between features (all through `peer`).*
+
+| Provider | Interface | Read by |
+|---|---|---|
+| battles | `pendingFates(model)` → `[{battleId, personId, sideId, outcome, evidence, session, later: {eventId, session, text}\|null, mention: {eventId, session}\|null}]` — only `captured`/`escaped`, never `later.closed`; `text` in the model's language | now |
+| calendar | `commitmentState(model, c)` also gives `dueText` and `leftText` (whole phrases in the model's language, `""` when nothing can be said) | now, battles |
+| calendar | `settledIn(model, sessionNo)` → commitments whose recorded resolution belongs to that session | now |
+| calendar | `dateInfo(model, day)` → `{day, date, recorded, provisional}`: `date` = the date to show (computed once the calendar is confirmed, the logs' wording until then), `recorded` = the logs' wording, filled only when it differs from `date`, `provisional` = the canon reading while unconfirmed | arcs, graph, battles, the page |
+| calendar | `openCommitments(model, {personId})` counts `responsibleIds` as well as `characterIds`/`npcIds` | now |
+
+Deadline and fate wording has one source each (`calendar.*`, `battles.personal.*`): consumers never re-word it. Dates are
+written through `peer("calendar").labelFor`, never from `event.when.label` directly.
+
+*Optional data fields.* `battles.json`: `locationIds[]`, participant `later: {eventId, text, closed?}`. `commitments.json`:
+`responsibleIds[]`, `setBy.personId`, status `unknown`. `sessions.json`: `partyAt: [{characterIds[], locationId}]` (where the
+log leaves each member; read by now). `quests.json`: `protagonistIds[]` (subset of `characterIds`, as in arcs; read by now).
+`relations[]`: `changes: [{eventId, kind}]` with `kind` = `start`·`strain`·`break`·`betrayal`·`reconciliation`·`end`; type
+`rival`; role `client` instead of `warlock`; `binding` may go without a role. Each is validated by the feature that reads it
+(its `validate`/`build` hook, its own codes), translated by position where it holds text, and kept intact by the Taller.
+The base model does not carry `partyAt`/`protagonistIds`: the dashboard's `build` hook reads them from `raw` into its own
+namespace `model.now`; base entities get no new property.
+
+*Taller.* `E.publishedFiles()` = the files read again before checking and exporting, features included. Changing a
+relation's person drops `type`, `role`, `certainty`, `eventIds` and `changes` (`E.withRelationPerson`).
+
+*Tests.* `SMOKE_PART=<i>/<n>` runs one of n parts of `smoke.mjs` side by side with the others; `SMOKE_ONLY=<regex>` a subset. The
+known failure of §12 (*find · 320px*) is fixed: the phones' hints are shorter.

@@ -143,7 +143,7 @@
   .tone-active{--tone:var(--st-active);} .tone-pending{--tone:var(--st-pending);} .tone-done{--tone:var(--st-done);} .tone-failed{--tone:var(--st-failed);} .tone-other{--tone:var(--muted);}
 
   /* ── Shell ── */
-  .cc-app{position:fixed;inset:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto;font-family:var(--font-read);color:var(--text);background:var(--app-bg);overflow:hidden;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%;}
+  .cc-app{position:fixed;inset:0;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;font-family:var(--font-read);color:var(--text);background:var(--app-bg);overflow:hidden;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%;}
   :where(.cc-app) a{color:inherit;text-decoration:none;}
   :where(.cc-app) button{font:inherit;color:inherit;}
   .cc-app :focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
@@ -161,20 +161,36 @@
   .cc-brand-k{font-family:var(--font-head);font-weight:700;font-size:10px;letter-spacing:.34em;color:var(--gilt);}
   .cc-brand-t{font-family:var(--font-display);font-weight:700;font-size:25px;color:var(--h1);margin-top:2px;}
   @media (min-width:1360px){ .cc-brand{width:190px;} }
-  .cc-tabs{flex:1;display:flex;justify-content:center;justify-content:safe center;gap:2px;min-width:0;overflow:hidden;}
+  /* The bar holds a fixed number of tabs (SECTIONS.tab): any other section lies in «Más», so new records never push a button off screen. */
+  .cc-tabs{flex:1;display:flex;justify-content:center;gap:2px;min-width:0;}
+  .cc-tabs-in{display:flex;gap:2px;min-width:0;overflow:hidden;}
   .cc-tab{position:relative;display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 14px;border-radius:var(--r-sm);font-family:var(--font-ui);font-size:14.5px;font-weight:500;color:var(--muted);white-space:nowrap;transition:background .15s ease,color .15s ease;}
   .cc-tab:hover{color:var(--title);background:rgba(241,233,218,.06);}
   .cc-tab.is-on{color:var(--title);font-weight:600;}
   .cc-tab.is-on .cc-ico{color:var(--gilt);}
   .cc-tab.is-on::after{content:"";position:absolute;left:14px;right:14px;bottom:2px;height:3px;border-top:1px solid var(--gilt);border-bottom:1px solid rgba(207,166,80,.5);}
   .cc-tab .cc-ico{width:18px;height:18px;}
+  .cc-tab-more{border:0;background:none;cursor:pointer;}
+  .cc-tab-more.is-open{color:var(--title);background:rgba(241,233,218,.06);}
+  .cc-tab-caret{margin-left:-2px;font-size:11px;line-height:1;transition:transform .15s ease;}
+  .cc-tab-more.is-open .cc-tab-caret{transform:rotate(180deg);}
+  .cc-moretab{position:relative;flex:none;}
+  .cc-menu-back{position:fixed;inset:0;z-index:-1;}            /* over the page, under the bar: another tab still takes one click */
+  .cc-menu{position:absolute;top:calc(100% + 12px);right:0;min-width:232px;padding:8px;background:var(--popup-bg);border-radius:var(--r-sm);box-shadow:var(--frame),0 18px 40px rgba(0,0,0,.5);animation:chr-pop .15s ease both;}
+  .cc-menu-i{display:flex;align-items:center;gap:12px;min-height:46px;padding:4px 14px;border-radius:var(--r-sm);font-family:var(--font-ui);font-size:15px;font-weight:500;color:var(--title);transition:background .15s ease;}
+  .cc-menu-i:hover{background:var(--card-bg-hover);}
+  .cc-menu-i .cc-ico{color:var(--gilt);}
+  .cc-menu-i.is-on{background:var(--elev);font-weight:600;}
   .cc-actions{display:flex;gap:8px;flex:none;}
   .cc-iconbtn{width:44px;height:44px;flex:none;display:inline-flex;align-items:center;justify-content:center;border-radius:var(--r-sm);border:1px solid var(--control-border);background:transparent;color:var(--body);cursor:pointer;font-family:var(--font-ui);font-size:17px;font-weight:600;line-height:1;transition:border-color .15s ease,color .15s ease,background .15s ease;}
   .cc-iconbtn:hover{border-color:var(--gilt-dim);color:var(--title);}
   .cc-top .cc-iconbtn{border-radius:5px;background:rgba(14,13,12,.4);}
   .cc-iconbtn.sm{width:40px;height:40px;font-size:16px;}
   .cc-iconbtn .cc-ico{width:19px;height:19px;}
-  @media (max-width:1100px){ .cc-tab{padding:0 10px;} .cc-tab.is-on::after{left:10px;right:10px;} .cc-tab:not(.is-on) .cc-tab-label{display:none;} }
+  @media (max-width:1240px){ .cc-tab{padding:0 11px;} .cc-tab.is-on::after{left:11px;right:11px;} }
+  @media (max-width:1160px){ .cc-tab{padding:0 10px;} .cc-tab.is-on::after{left:10px;right:10px;} .cc-tab:not(.is-on) .cc-tab-label{display:none;} }
+  @media (max-width:840px){ .cc-tab .cc-tab-label{display:none;} }        /* the page's own heading names the section */
+  @media (max-width:767px){ .cc-tabs,.cc-tabs-in{gap:0;} }
 
   /* ── Pages ──
      Phones: one full-bleed page (the list, or the open entry). From 720px the list is a single page centred
@@ -218,7 +234,7 @@
     .cc-brand-k{font-size:9px;}
     .cc-brand-t{font-size:22px;}
     .cc-top .cc-actions{display:none;}                 /* help and Saved live in the More sheet on phones */
-    .cc-bottom{display:grid;grid-template-columns:repeat(4,1fr);position:relative;z-index:20;background:var(--bar-bg);box-shadow:inset 0 4px 0 -3px rgba(207,166,80,.5),0 -8px 18px rgba(0,0,0,.4);padding:0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);}
+    .cc-bottom{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);position:relative;z-index:20;background:var(--bar-bg);box-shadow:inset 0 4px 0 -3px rgba(207,166,80,.5),0 -8px 18px rgba(0,0,0,.4);padding:0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);}
   }
   .cc-bn{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:60px;padding:10px 2px 6px;border:0;background:none;color:var(--muted);font-family:var(--font-ui);font-size:12px;font-weight:500;cursor:pointer;}
   .cc-bn .cc-ico{width:23px;height:23px;margin-top:6px;}
@@ -681,6 +697,7 @@
   .cc-evrow-t{font-family:var(--font-read);font-size:17.5px;font-weight:600;color:var(--title);line-height:1.25;overflow-wrap:break-word;}
   .cc-evrow-s{font-size:16px;line-height:1.45;color:var(--body);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
   .cc-relrow-b{display:flex;flex-direction:column;min-width:0;}
+  .cc-relkind{flex:none;font-family:var(--font-ui);font-size:13px;color:var(--muted);}
   .cc-note{padding:2px 0 2px 14px;border-left:2px solid var(--gilt-dim);}
   .cc-rows>.cc-note{border-top:0;margin-top:14px;}
   .cc-rows>.cc-note:first-child{margin-top:0;}
@@ -1353,9 +1370,22 @@
   <header class="cc-top">
     <a class="cc-brand" href="#/chronicle" aria-label="{{ t.app.homeAria }}"><span class="cc-brand-k">{{ t.app.brandKicker }}</span><span class="cc-brand-t">{{ t.app.brandTitle }}</span></a>
     <nav class="cc-tabs" aria-label="{{ t.app.sectionsAria }}">
+      <div class="cc-tabs-in">
       <sc-for list="{{ nav }}" as="n">
         <a class="{{ n.cls }}" href="{{ n.href }}" aria-current="{{ n.current }}" title="{{ n.title }}">{{ n.icon }}<span class="cc-tab-label">{{ n.label }}</span></a>
       </sc-for>
+      </div>
+      <sc-if value="{{ moreTab.show }}">
+      <div class="cc-moretab" onBlur="{{ onMoreBlur }}">
+        <button class="{{ moreTab.cls }}" onClick="{{ onOpenMore }}" title="{{ moreTab.title }}" aria-label="{{ moreTab.title }}" aria-expanded="{{ moreMenu }}" aria-controls="cc-more-menu" data-more="tab">{{ moreTab.icon }}<span class="cc-tab-label">{{ moreTab.label }}</span><span class="cc-tab-caret" aria-hidden="true">▾</span></button>
+        <sc-if value="{{ moreMenu }}">
+          <div class="cc-menu-back" onClick="{{ onCloseMore }}"></div>
+          <div class="cc-menu" id="cc-more-menu">
+            <sc-for list="{{ moreTab.items }}" as="n"><a class="{{ n.cls }}" href="{{ n.href }}" onClick="{{ onCloseMore }}" aria-current="{{ n.current }}">{{ n.icon }}<span>{{ n.label }}</span></a></sc-for>
+          </div>
+        </sc-if>
+      </div>
+      </sc-if>
     </nav>
     <button class="cc-iconbtn cc-searchbtn" onClick="{{ onOpenSearch }}" title="{{ searchTitle }}" aria-label="{{ t.search.dialogAria }}" aria-haspopup="dialog" aria-keyshortcuts="{{ searchKeys }}">{{ icons.search }}</button>
     <div class="cc-lang" role="group" aria-label="{{ t.lang.label }}">
@@ -2106,7 +2136,7 @@
           </sc-if>
           <sc-if value="{{ p.hasRelations }}">
             <h2 class="cc-h2">{{ t.person.relationships }}</h2>
-            <div class="cc-rows"><sc-for list="{{ p.relations }}" as="r"><a class="cc-relrow" href="{{ r.href }}"><span class="{{ r.sealCls }}" style="{{ r.seal }}">{{ r.mono }}</span><span class="cc-relrow-b"><span class="cc-evrow-t">{{ r.label }}</span><span class="cc-row-sub">{{ r.sub }}</span></span></a></sc-for></div>
+            <div class="cc-rows"><sc-for list="{{ p.relations }}" as="r"><a class="cc-relrow" href="{{ r.href }}"><span class="{{ r.sealCls }}" style="{{ r.seal }}">{{ r.mono }}</span><span class="cc-relrow-b"><span class="cc-evrow-t">{{ r.label }}</span><span class="cc-row-sub">{{ r.sub }}</span></span><sc-if value="{{ r.kind }}"><span class="cc-flex"></span><span class="cc-relkind">{{ r.kind }}</span></sc-if></a></sc-for></div>
           </sc-if>
           <sc-if value="{{ p.hasQuests }}">
             <h2 class="cc-h2">{{ t.person.quests }}</h2>
@@ -2257,19 +2287,19 @@
   <nav class="cc-bottom" aria-label="{{ t.app.sectionsAria }}">
     <sc-for list="{{ bottomNav }}" as="n">
       <sc-if value="{{ n.isLink }}"><a class="{{ n.cls }}" href="{{ n.href }}" aria-current="{{ n.current }}">{{ n.icon }}<span>{{ n.label }}</span></a></sc-if>
-      <sc-if value="{{ n.isMore }}"><button class="{{ n.cls }}" onClick="{{ onOpenMore }}" aria-haspopup="true" aria-expanded="{{ moreOpen }}">{{ n.icon }}<span>{{ n.label }}</span></button></sc-if>
+      <sc-if value="{{ n.isMore }}"><button class="{{ n.cls }}" onClick="{{ onOpenMore }}" aria-haspopup="true" aria-expanded="{{ moreSheet }}" data-more="sheet">{{ n.icon }}<span>{{ n.label }}</span></button></sc-if>
     </sc-for>
   </nav>
 
-  <sc-if value="{{ moreOpen }}">
+  <sc-if value="{{ moreSheet }}">
     <div class="cc-sheet-back" onClick="{{ onCloseMore }}"></div>
     <div class="cc-sheet" role="dialog" aria-label="{{ t.nav.moreAria }}">
       <div class="cc-sheet-grip"></div>
       <div class="cc-sheet-grid">
-        <sc-for list="{{ moreItems }}" as="n"><a class="{{ n.cls }}" href="{{ n.href }}">{{ n.icon }}<span>{{ n.label }}</span></a></sc-for>
+        <sc-for list="{{ moreItems }}" as="n"><a class="{{ n.cls }}" href="{{ n.href }}" onClick="{{ onCloseMore }}" aria-current="{{ n.current }}">{{ n.icon }}<span>{{ n.label }}</span></a></sc-for>
       </div>
       <div class="cc-sheet-grid" style="margin-top:10px;">
-        <a class="{{ savedSheetCls }}" href="#/saved">{{ icons.star }}<span>{{ t.nav.saved }}</span></a>
+        <a class="{{ savedSheetCls }}" href="#/saved" onClick="{{ onCloseMore }}">{{ icons.star }}<span>{{ t.nav.saved }}</span></a>
         <button class="cc-sheet-item" onClick="{{ onOpenHelp }}" aria-haspopup="dialog" data-tour="help">{{ icons.help }}<span>{{ t.guide.short }}</span></button>
         <button class="cc-sheet-item" onClick="{{ onOpenGlossary }}" aria-haspopup="dialog">{{ icons.legend }}<span>{{ t.guide.tabGlossary }}</span></button>
       </div>
@@ -2604,19 +2634,20 @@ function swatch(style,shared){
 
 // ── Routing — #/<section>[/<kind>/<id>] (hash routes work on GitHub Pages) ──
 // The language is a preference, never part of the URL, so shared links work in both.
+// `tab` = in the top bar, `primary` = in the phones' bottom bar; every other section is one tap away in «Más». The
+// bars hold a fixed number of tabs, so a section that appears with its first record never pushes a button off screen.
+// `view` = a campaign feature's own section (ChronicleViews): offered only while it has records (section.has); its URL
+// always works and shows its empty state.
 const SECTIONS = [
-  { id:"chronicle",  icon:"chronicle",  primary:true },
-  { id:"sessions",   icon:"sessions",   primary:true },
-  { id:"quests",     icon:"quests",     primary:true },
-  { id:"characters", icon:"characters" },
+  { id:"now",        icon:"now",        view:true, tab:true, primary:true },
+  { id:"chronicle",  icon:"chronicle",  tab:true, primary:true },
+  { id:"sessions",   icon:"sessions",   tab:true, primary:true },
+  { id:"quests",     icon:"quests",     tab:true, primary:true },
+  { id:"characters", icon:"characters", tab:true },
   { id:"places",     icon:"places" },
-  // The campaign features' own sections (ChronicleViews): a tab only while the section has records (section.has);
-  // the URL always works and shows the section's empty state. «Now» is a tab once a session is recorded; making it the
-  // home and the first tab waits on the DM's decision (docs/plans/MASTER_IMPLEMENTATION_PLAN.md D11).
-  { id:"arcs",       icon:"arcs",    view:true },
-  { id:"battles",    icon:"battles", view:true },
-  { id:"now",        icon:"now",     view:true },
-  { id:"map",        icon:"map" },
+  { id:"arcs",       icon:"arcs",       view:true },
+  { id:"battles",    icon:"battles",    view:true },
+  { id:"map",        icon:"map",        tab:true },
   { id:"saved",      icon:"star", hidden:true },     // favourites + history: the star in the top bar / More, never a tab
   { id:"taller",     icon:"quill", hidden:true },    // the Taller del Cronista (the DM's editor): reached by its link, never a tab
 ];
@@ -2970,6 +3001,11 @@ class Component extends DCLogic {
     if(main&&listVisible&&r.section!=="map"&&(!prev||prev.section!==r.section||(prev.kind&&!this.state.isWide))) main.scrollTop=this._scroll[r.section]||0;
     if(det&&r.kind&&(!prev||routeHash(prev)!==routeHash(r))) det.scrollTop=this._dscroll[routeHash(r)]||0;
     requestAnimationFrame(()=>{ this._restoring=false; });
+    // A mode opened at another argument (the calendar at a day): what its view marks as chosen comes into view. The same
+    // argument again (Back from an entry opened there) keeps the scroll as the reader left it.
+    const at=r.mode?`${r.section}/${r.mode}/${r.modeId||""}`:null;
+    if(at&&at!==this._revealedAt) this._reveal();
+    if(at) this._revealedAt=at; else if(!r.kind&&String(this._revealedAt||"").startsWith(r.section+"/")) this._revealedAt=null;
     // Keep the open entry visible in the list beside the reading pane: an event in the timeline, a place in the index.
     const keep=r.section==="chronicle"&&r.kind==="event"?"data-ev":r.section==="places"&&r.kind==="place"?"data-place":null;
     if(this.state.isWide&&keep&&main){
@@ -2991,6 +3027,16 @@ class Component extends DCLogic {
       this._recentTimer=setTimeout(()=>{ if(routeHash(this.state.route)===hash&&this.lib.addRecent({kind:r.kind,id:String(r.id)})) this.setState(s=>({libRev:s.libRev+1})); },RECENT_DWELL);
     }
   }
+  // Brings the element the section's view marked with [data-reveal] into view, clear of the sticky bar; when it already
+  // is, nothing moves.
+  _reveal(){
+    requestAnimationFrame(()=>{
+      const main=this._mainEl, el=main&&main.querySelector("[data-reveal]"); if(!el||!el.getClientRects().length) return;
+      const bar=main.querySelector(".cc-toolbar"), a=el.getBoundingClientRect(), b=main.getBoundingClientRect();
+      const top=b.top+(bar&&getComputedStyle(bar).position==="sticky"?bar.offsetHeight:0)+8;
+      if(a.top<top||a.bottom>b.bottom) main.scrollTop+=a.top-top;
+    });
+  }
   _handleKey(e){
     const typing=/^(INPUT|SELECT|TEXTAREA)$/.test((e.target&&e.target.tagName)||"");
     // A running tour owns Esc (leave it) and ← → (previous / next step, unless typing); Tab is
@@ -3010,12 +3056,17 @@ class Component extends DCLogic {
     if(e.key==="Escape"){
       if(this.state.search.open) return this.closeSearch();
       if(this.state.help) return this.closeHelp();
-      if(this.state.moreOpen) return this.setState({moreOpen:false});
+      if(this.state.moreOpen) return this.closeMore();
       if(this.state.filtersOpen) return this.setState({filtersOpen:false});
       if(this.state.mapList) return this.setState({mapList:null});
       if(!typing&&this.state.route.kind) return this.closeDetail();
     }
     if(e.key==="/"&&!typing&&!e.ctrlKey&&!e.metaKey&&!this.state.search.open&&!this.state.help){ e.preventDefault(); this.focusSearch(); }
+  }
+  // Esc on «Más» (the bar's menu or the phones' sheet): the focus goes back to the button that opened it.
+  closeMore(){
+    const box=this._shown(".cc-menu,.cc-sheet"), inside=!!box&&box.contains(document.activeElement);
+    this.setState({moreOpen:false},()=>{ const b=inside&&this._shown("[data-more]"); if(b) b.focus({preventScroll:true}); });
   }
   // Keyboard focus stays inside an open dialog (help, search) until it is closed.
   _trapFocus(e){
@@ -3354,7 +3405,7 @@ class Component extends DCLogic {
       sectionHead:(title,sub)=>h("div",{className:"cc-sechead"},h("p",{className:"cc-kicker"},app.t("characters.partyName")),
         h("h1",{className:"cc-sec-h"},title),sub?h("p",{className:"cc-sec-sub"},sub):null,h("div",{className:"cc-orn","aria-hidden":"true"},h("i"),h("i"),h("i"))),
       findVm:key=>app._findVm(key), setFind:(key,q,focus)=>app.setFind(key,q,focus), findMsg:(key,msg)=>{ app._findMsg[key]=msg; },
-      openSearch:q=>app.openSearch(q),
+      openSearch:q=>app.openSearch(q), reveal:()=>app._reveal(),
       filteredEvents:()=>app._filteredEvents(), get activeFilterCount(){ return M.activeFilterCount(app.state.filters); },
       Viewport:o=>new MapViewport(o),
     };
@@ -3404,7 +3455,7 @@ class Component extends DCLogic {
     const opts=o||{}, m=this.model, t=this.t, roles=opts.roles||{}, items=[];
     (Array.isArray(refs)?refs:[]).forEach((ref,i)=>{ const ev=ref&&m.eventById.get(ref.eventId); if(ev) items.push({ref,ev,i}); });
     if(!items.length) return null;
-    const beat=({ref,ev,i})=>h("li",{key:`${ev.id}:${i}`,className:`cc-beat ${this.evFamily(ev)}`+(ref.certainty==="suspected"?" is-suspected":"")},
+    const beat=({ref,ev,i})=>h("li",{key:`${ev.id}:${i}`,className:`cc-beat ${this.evFamily(ev)}`+(ref.certainty==="suspected"?" is-suspected":""),"data-role":ref.role||undefined},
       h("a",{className:"cc-beat-a"+(this.isOpen("event",ev.id)?" is-sel":""),href:this.href("event",ev.id),"aria-current":this.curOf("event",ev.id)},
         h("span",{className:"cc-beat-k"},this.evIcon(ev),h("span",null,this.metaLine([roles[ref.role]||"",this.dayText(ev),ref.certainty==="suspected"?t("common.suspected"):""]))),
         h("span",{className:"cc-beat-t"},this.title(ev)),
@@ -4049,7 +4100,11 @@ class Component extends DCLogic {
     const events=p.eventIds.map(id=>this.evRow(m.eventById.get(id)));
     const notes=p.notes.map(n=>({ session:n.session, sessionLabel:this.sessLabel(n.session), href:this.href("session",n.session), plot:n.plot, text:n.text||(n.race?cap(n.race):t("person.mentioned")),
       recordedAs:n.recordedAs&&!same(n.recordedAs,p.nameEn)&&!same(n.recordedAs,p.name)?t("person.recordedAs",{name:n.recordedAs}):"" }));
-    const relations=p.relations.map(rl=>{ const o=m.personById.get(rl.id); return { href:this.href("character",o.id), label:o.name, sub:rl.label, sealCls:this.sealCls(o,"sm"), seal:this.seal(o), mono:this.mono(o) }; });
+    // The kind of each relation, once it is classified (the relationship graph's edges; none without that feature).
+    const ties=(p.relationEdges||[]).map(e=>m.graph&&m.graph.edgeById.get(e.edgeId)).filter(e=>e&&e.origin==="relation");
+    const kindOf=rl=>{ const i=ties.findIndex(e=>(e.from===rl.id||e.to===rl.id)&&e.labels[p.id]===rl.label), e=i<0?null:ties.splice(i,1)[0];
+      return !e||(e.type==="unknown"&&e.certainty!=="suspected")?"":t(`graph.type.${e.type}`)+(e.certainty==="suspected"?" (?)":""); };
+    const relations=p.relations.map(rl=>{ const o=m.personById.get(rl.id); return { kind:kindOf(rl), href:this.href("character",o.id), label:o.name, sub:rl.label, sealCls:this.sealCls(o,"sm"), seal:this.seal(o), mono:this.mono(o) }; });
     const chip=o=>({ href:this.href("character",o.id), label:o.name, cls:"cc-chip", sealCls:this.sealCls(o,"sm"), seal:this.seal(o), mono:this.mono(o) });
     const factions=p.factionIds.map(id=>chip(m.personById.get(id))), members=p.memberIds.map(id=>chip(m.personById.get(id)));
     const quests=p.questIds.map(id=>m.questById.get(id)).sort((a,b)=>a.statusOrder-b.statusOrder||(b.lastSession||0)-(a.lastSession||0)).map(q=>this.questRow(q));
@@ -4336,9 +4391,14 @@ class Component extends DCLogic {
     const latest=ready?M.latestSession(m):null, lastSess=latest?latest.no:0;
     const label=s=>t(`nav.${s.id}`);
     const shown=SECTIONS.filter(s=>!s.hidden&&this._sectionShown(s));
-    const nav=shown.map(s=>({ href:`#/${s.id}`, label:label(s), title:`${label(s)} — ${t(`nav.desc.${s.id}`)}`, icon:ICONS[s.icon], current:s.id===sec?"page":undefined, cls:"cc-tab"+(s.id===sec?" is-on":"") }));
+    const item=(s,cls)=>({ href:`#/${s.id}`, label:label(s), icon:ICONS[s.icon], current:s.id===sec?"page":undefined, cls:cls+(s.id===sec?" is-on":"") });
+    const nav=shown.filter(s=>s.tab).map(s=>({ ...item(s,"cc-tab"), title:`${label(s)} — ${t(`nav.desc.${s.id}`)}` }));
+    // «Más»: the sections without a tab of their own; it takes the open one's name and icon, as the phones' button does.
+    const inMore=shown.filter(s=>!s.tab), onMore=inMore.find(s=>s.id===sec);
+    const moreTab={ show:inMore.length>0, label:onMore?label(onMore):t("nav.more"), title:onMore?`${label(onMore)} — ${t("nav.moreAria")}`:t("nav.moreAria"), icon:onMore?ICONS[onMore.icon]:ICONS.more,
+      cls:"cc-tab cc-tab-more"+(onMore?" is-on":"")+(st.moreOpen?" is-open":""), items:inMore.map(s=>item(s,"cc-menu-i")) };
     const secondary=SECTIONS.filter(s=>!s.primary&&this._sectionShown(s)), onSecondary=secondary.find(s=>s.id===sec);
-    const bottomNav=[...SECTIONS.filter(s=>s.primary).map(s=>({ isLink:true, href:`#/${s.id}`, label:label(s), icon:ICONS[s.icon], current:s.id===sec?"page":undefined, cls:"cc-bn"+(s.id===sec?" is-on":"") })),
+    const bottomNav=[...shown.filter(s=>s.primary).map(s=>({ isLink:true, href:`#/${s.id}`, label:label(s), icon:ICONS[s.icon], current:s.id===sec?"page":undefined, cls:"cc-bn"+(s.id===sec?" is-on":"") })),
       { isMore:true, label:onSecondary?label(onSecondary):t("nav.more"), icon:onSecondary?ICONS[onSecondary.icon]:ICONS.more, cls:"cc-bn"+(onSecondary||st.moreOpen?" is-on":"") }];
     const langs=I18N.LOCALES.map(l=>({ code:l.code, short:l.short, lang:l.htmlLang, on:l.code===st.lang, cls:l.code===st.lang?"is-on":"",
       title:this._translator(l.code)("lang.switchTo",{name:l.name}), onClick:()=>this.setLang(l.code) }));
@@ -4356,9 +4416,11 @@ class Component extends DCLogic {
       appCls:"cc-app",
       bodyCls:"cc-body"+(hasDetail?" has-detail":"")+(sec==="map"?" is-map":""),   // is-map: the map plate stays full size beside an entry (no open book)
       mainCls:"cc-main cc-scroll"+(sec==="map"?" is-map":""),
-      icons:ICONS, nav, bottomNav,
-      moreItems:secondary.filter(s=>!s.hidden).map(s=>({ href:`#/${s.id}`, label:label(s), icon:ICONS[s.icon], cls:"cc-sheet-item"+(s.id===sec?" is-on":"") })),
-      moreOpen:st.moreOpen, onOpenMore:()=>this.setState(s=>({moreOpen:!s.moreOpen})), onCloseMore:()=>this.setState({moreOpen:false}),
+      icons:ICONS, nav, moreTab, bottomNav,
+      moreItems:secondary.filter(s=>!s.hidden).map(s=>item(s,"cc-sheet-item")),
+      moreMenu:st.moreOpen&&!st.isMobile, moreSheet:st.moreOpen&&st.isMobile,
+      onOpenMore:()=>this.setState(s=>({moreOpen:!s.moreOpen})), onCloseMore:()=>this.setState({moreOpen:false}),
+      onMoreBlur:e=>{ const to=e.relatedTarget; if(to&&!e.currentTarget.contains(to)) this.setState({moreOpen:false}); },
       onOpenHelp:()=>this.openHelp("help"), onOpenGlossary:()=>this.openHelp("glossary"),
       wc:v.chronicle?this._buildWelcome():{ on:false }, welcomeRef:this.welcomeRef,
       hp:this._buildHelp(), gl:st.help&&st.help.view==="glossary"?this._buildGlossary():{},

@@ -67,7 +67,9 @@ const fits = page => page.evaluate(() => document.documentElement.scrollWidth <=
 await check("arcs · no file (404) or an empty one: no tab, the empty state, the rest of the chronicle intact", async () => {
   for (const arcs of [404, []]) {
     const { ctx, page } = await open(DESKTOP, "#/chronicle", { arcs });
-    eq(await page.locator(".cc-tab", { hasText: "Arcos" }).count(), 0, `${JSON.stringify(arcs)}: no tab`);
+    await page.click("[data-more=tab]");
+    eq(await page.locator(".cc-menu-i", { hasText: "Arcos" }).count(), 0, `${JSON.stringify(arcs)}: not offered under «Más»`);
+    await page.keyboard.press("Escape");
     assert(await page.locator(".cc-card").count() > 50, "the Chronicle still lists its events");
     await page.evaluate(() => { location.hash = "#/arcs"; });
     await page.waitForSelector(".cc-arcs .cc-empty");
@@ -81,7 +83,8 @@ await check("arcs · no file (404) or an empty one: no tab, the empty state, the
 
 await check("arcs · desktop: the tab, the list, status/kind/character filters, both orders", async () => {
   const { ctx, page } = await open(DESKTOP, "#/chronicle");
-  await page.click(".cc-tab:has-text('Arcos')");
+  await page.click("[data-more=tab]");
+  await page.click(".cc-menu-i:has-text('Arcos')");
   await page.waitForSelector(".cc-arccard");
   eq(hashOf(page), "#/arcs", "route");
   eq(await cards(page), ["Arco de prueba de Sorfon", "Fixture arc of Mortis", "Fixture world arc"], "latest update first (ties by English title)");
@@ -235,7 +238,7 @@ await check("arcs · the language switch keeps the route and translates the arc,
   eq((await page.textContent(".cc-doc-h")).trim(), "Fixture arc of Sorfon", "English original");
   eq((await page.textContent(".cc-dockind")).trim(), "Narrative arc", "kind");
   assert(/How it unfolded/.test(await page.textContent(".cc-detail")) && /Turning\spoint/.test(await page.textContent(".cc-arc-tl")), "labels");
-  eq((await page.textContent(".cc-tab.is-on")).trim(), "Arcs", "tab");
+  eq((await page.textContent(".cc-tab.is-on .cc-tab-label")).trim(), "Arcs", "tab");
   assert(/Active/.test(await page.textContent(".cc-arccard")), "the list too");
   await page.click(".cc-lang button:has-text('ES')");
   await page.waitForFunction(() => document.documentElement.lang === "es-AR");

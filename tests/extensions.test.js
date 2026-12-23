@@ -172,6 +172,18 @@ test("8 · routes, kinds, modes, favourites, section searches and search icons k
   assert.match(html, data, "the page fetches the features' files");
 });
 
+test("8b · contracts v1.5: a fixed bar with the rest under «Más», the chosen thing of a mode in view, a beat's role, a relation's kind", () => {
+  const html = readText("index.html"), at = html.indexOf("const SECTIONS = ["), block = html.slice(at, html.indexOf("\n];", at));
+  const ids = flag => [...block.matchAll(/\{ id:"(\w+)",[^}]*\}/g)].filter(m => !flag || m[0].includes(`${flag}:true`)).map(m => m[1]);
+  assert.deepEqual(ids("tab"), ["now", "chronicle", "sessions", "quests", "characters", "map"], "the bar");
+  assert.deepEqual(ids("primary"), ["now", "chronicle", "sessions", "quests"], "the phones' bar");
+  assert.deepEqual(ids().filter(s => !ids("tab").includes(s) && !ids("hidden").includes(s)), ["places", "arcs", "battles"], "under «Más»");
+  assert.match(html, /"data-role":ref\.role\|\|undefined/, "beats carry their role");
+  assert.match(html, /reveal:\(\)=>app\._reveal\(\)/, "ui.reveal()");
+  assert.match(html, /querySelector\("\[data-reveal\]"\)/);
+  assert.match(html, /<sc-if value="\{\{ r\.kind \}\}">/, "a relation's kind on the person's page");
+});
+
 test("9 · the shared locale keys exist in every language, and each feature's strings have the same keys everywhere", () => {
   for (const code of codes) {
     const t = I18N.createTranslator(code), missing = [];

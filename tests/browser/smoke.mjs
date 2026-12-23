@@ -3,6 +3,8 @@
 // playwright-core (no browser download) and checks language, routing, filters, routes,
 // clustered markers, touch gestures and the responsive widths. Screenshots → test-results/.
 //   BROWSER_CHANNEL=chrome npm run test:browser   (default: msedge)
+//   SMOKE_ONLY=map node tests/browser/smoke.mjs     (a subset, as a regular expression over the checks' names)
+//   SMOKE_PART=2/4 node tests/browser/smoke.mjs     (one of four parts to run side by side: together they are every check)
 import http from "node:http";
 import fs from "node:fs";
 import path from "node:path";
@@ -39,7 +41,11 @@ const BASE = main.base;
 const browser = await chromium.launch({ channel: process.env.BROWSER_CHANNEL || "msedge", headless: true });
 const results = [];
 const errors = [];
-async function check(name, fn) {
+const only = process.env.SMOKE_ONLY ? new RegExp(process.env.SMOKE_ONLY, "i") : null;
+const [part, parts] = (process.env.SMOKE_PART || "1/1").split("/").map(Number);
+let turn = 0;
+async function check(name, fn, { always } = {}) {
+  if (!always && ((only && !only.test(name)) || turn++ % parts !== part - 1)) return;
   try { await fn(); results.push(["ok", name]); console.log(`ok   ${name}`); }
   catch (e) { results.push(["FAIL", name, e.message]); console.log(`FAIL ${name}\n     ${e.message}`); }
 }
@@ -218,6 +224,83 @@ await check("map · back to the Chronicle from the bottom nav keeps filters", as
   await page.locator(".cc-bn", { hasText: "Crónica" }).tap();
   await page.waitForSelector(".cc-results-t");
   eq(new URL(page.url()).hash, "#/chronicle", "route");
+  await ctx.close();
+});
+
+// ── The top bar and «Más» ───────────────────────────────────────────────────
+// Every section offered at once: the Arcs need a record, so one is served here (never written to data/; no service worker,
+// which would answer first).
+const ARC = [{ id: "fx-arc", title: "Fixture arc", summary: "Test.", status: "active", scope: "world", beats: [{ eventId: "s1_01" }] }];
+const withArcs = page => page.route("**/data/arcs.json", r => r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(ARC) })).then(() => page.reload()).then(() => page.waitForSelector(".cc-page, .cc-mapwrap"));
+const ALL_SECTIONS = ["now", "chronicle", "sessions", "quests", "characters", "map", "places", "arcs", "battles"];
+for (const lang of ["ES", "EN"]) {
+  await check(`bar · ${lang}: every control on screen at seven widths, whichever of the nine sections is open`, async () => {
+    const { ctx, page } = await open({ viewport: { width: 1440, height: 760 }, serviceWorkers: "block" }, "#/chronicle");
+    await withArcs(page);
+    await page.click(`.cc-lang button:has-text('${lang}')`);
+    for (const w of [720, 768, 1024, 1180, 1280, 1366, 1440]) {
+      await page.setViewportSize({ width: w, height: 760 });
+      for (const s of ALL_SECTIONS) {
+        await page.evaluate(h => { location.hash = h; }, `#/${s}`);
+        await page.waitForTimeout(40);
+        const bad = await page.evaluate(() => {
+          const seen = e => e.getClientRects().length > 0, box = document.querySelector(".cc-tabs-in").getBoundingClientRect();
+          const all = [...document.querySelectorAll(".cc-top a, .cc-top button")].filter(seen).map(e => ({ n: e.textContent.trim() || e.title, tab: !!e.closest(".cc-tabs-in"), r: e.getBoundingClientRect() })).sort((a, b) => a.r.left - b.r.left);
+          const out = all.filter((x, i) => x.r.left < -0.5 || x.r.right > innerWidth + 0.5 || (x.tab && (x.r.left < box.left - 0.5 || x.r.right > box.right + 0.5)) || (i && x.r.left < all[i - 1].r.right - 0.5)).map(x => x.n);
+          return [...out, ...(document.querySelectorAll(".cc-top .cc-tab.is-on").length === 1 ? [] : ["no single current tab"]), ...(all.length === 13 ? [] : [`${all.length} controls`]), ...(document.documentElement.scrollWidth > innerWidth ? ["sideways scroll"] : [])];
+        });
+        eq(bad, [], `${w}px, #/${s}`);
+      }
+    }
+    await ctx.close();
+  });
+}
+await check("bar · «Más»: by mouse and by keyboard; it takes the open section's name; another tab still takes one click", async () => {
+  const { ctx, page } = await open({ ...DESKTOP, serviceWorkers: "block" }, "#/chronicle");
+  await withArcs(page);
+  const menu = () => page.locator(".cc-menu").count(), more = page.locator("[data-more=tab]");
+  eq(await page.$$eval(".cc-tabs-in .cc-tab", as => as.map(a => a.textContent.trim())), ["Ahora", "Crónica", "Sesiones", "Misiones", "Personajes", "Mapa"], "the tabs");
+  eq([await more.getAttribute("aria-expanded"), await menu()], ["false", 0], "closed");
+  await more.click();
+  eq([await more.getAttribute("aria-expanded"), await page.$$eval(".cc-menu a", as => as.map(a => a.textContent.trim()))], ["true", ["Lugares", "Arcos", "Combates"]], "the other sections");
+  assert(await page.$$eval(".cc-menu a", as => as.every(a => a.getBoundingClientRect().height >= 44)), "44 px rows");
+  await page.screenshot({ path: path.join(OUT, "more-1280.png") });
+  await page.keyboard.press("Tab");
+  eq(await page.evaluate(() => document.activeElement.textContent.trim()), "Lugares", "Tab enters the menu");
+  await page.keyboard.press("Escape");
+  eq([await menu(), await page.evaluate(() => document.activeElement.dataset.more)], [0, "tab"], "Esc closes it and gives the focus back");
+  await page.keyboard.press("Enter");
+  for (let i = 0; i < 4; i++) await page.keyboard.press("Tab");
+  eq(await menu(), 0, "leaving it with Tab closes it");
+  await more.click();
+  await page.click(".cc-menu a[href='#/battles']");
+  await page.waitForSelector(".cc-bt-page");
+  eq([await menu(), (await more.locator(".cc-tab-label").textContent()).trim(), /is-on/.test(await more.getAttribute("class"))], [0, "Combates", true], "the open section names the tab");
+  await more.click();
+  eq(await page.getAttribute(".cc-menu a[href='#/battles']", "aria-current"), "page", "marked in the menu");
+  await page.click(".cc-tab[href='#/sessions']");
+  await page.waitForSelector(".cc-scard");
+  eq([await menu(), (await more.locator(".cc-tab-label").textContent()).trim()], [0, "Más"], "one click to another tab");
+  await more.click();
+  await page.mouse.click(40, 500);
+  eq([await menu(), await page.evaluate(() => location.hash)], [0, "#/sessions"], "a click outside only closes it");
+  await ctx.close();
+});
+await check("bar · phone 320: five buttons that fit, the rest in the sheet; Esc gives the focus back", async () => {
+  const { ctx, page } = await open({ ...PHONE, viewport: { width: 320, height: 640 }, serviceWorkers: "block" }, "#/now");
+  await withArcs(page);
+  const buttons = await page.$$eval(".cc-bn", bs => bs.map(b => { const l = b.querySelector("span:last-child"); return [b.textContent.trim(), l.scrollWidth <= l.clientWidth + 1 && b.getBoundingClientRect().height >= 44]; }));
+  eq(buttons, [["Ahora", true], ["Crónica", true], ["Sesiones", true], ["Misiones", true], ["Más", true]], "whole labels");
+  await page.locator("button.cc-bn").tap();
+  eq(await page.$$eval(".cc-sheet-item", es => es.map(e => e.textContent.trim())), ["Personajes", "Lugares", "Arcos", "Combates", "Mapa", "Guardados", "Ayuda", "Íconos y colores"], "the sheet");
+  await page.screenshot({ path: path.join(OUT, "more-320.png") });
+  await page.focus(".cc-sheet-item");
+  await page.keyboard.press("Escape");
+  eq([await page.locator(".cc-sheet").count(), await page.evaluate(() => document.activeElement.dataset.more)], [0, "sheet"], "closed");
+  await page.locator("button.cc-bn").tap();
+  await page.locator(".cc-sheet-item", { hasText: "Arcos" }).tap();
+  await page.waitForSelector(".cc-arccard");
+  eq((await page.textContent("button.cc-bn")).trim(), "Arcos", "the button names the open section");
   await ctx.close();
 });
 
@@ -746,8 +829,8 @@ for (const [w, h] of [[320, 640], [360, 740], [390, 844], [720, 1000], [768, 102
   await check(`find · ${w}px: the Sessions, Quests and Characters fields fit with their hint, ✕ comfortable, no sideways scroll`, async () => {
     const phone = w < 720;
     const { ctx, page } = await open({ viewport: { width: w, height: h }, hasTouch: phone, isMobile: phone }, "#/sessions");
-    const hints = { sessions: ["Número, título o contenido…", "Buscar sesiones por número, título o contenido…"], quests: ["Nombre o contenido…", "Buscar misiones por nombre o contenido…"],
-      characters: ["Nombre, alias, especie o rol…", "Buscar un personaje, deidad o facción…"] };
+    const hints = { sessions: ["Número, título o texto…", "Buscar sesiones por número, título o contenido…"], quests: ["Nombre o contenido…", "Buscar misiones por nombre o contenido…"],
+      characters: ["Nombre, alias o rol…", "Buscar un personaje, deidad o facción…"] };
     for (const [hash, sel, q, name] of [["#/sessions", sessionFind, "Cassandra", "sessions"], ["#/quests", questFind, "Vasselheim", "quests"], ["#/characters", charFind, "dragón", "characters"]]) {
       await page.evaluate(x => { location.hash = x; }, hash);
       await page.waitForSelector(sel);
@@ -821,7 +904,7 @@ await check("theme · always dark: no toggle, an old light preference is ignored
   await page.waitForSelector(".cc-sheet");
   const sheet = (await page.textContent(".cc-sheet")).toLowerCase();
   assert(!/modo|claro|oscuro|tema/.test(sheet), `sheet: ${sheet}`);
-  eq(await page.locator(".cc-sheet-item").count(), 8, "Characters, Places, Combates, Now, Map + Saved, Guide, Icons & colours (Arcs only with records)");
+  eq(await page.locator(".cc-sheet-item").count(), 7, "Characters, Places, Combates, Map + Saved, Guide, Icons & colours (Arcs only with records)");
   await page.keyboard.press("Escape");
   // Secondary surfaces use the dark tokens: lore text, popup panels, map controls.
   await page.evaluate(() => { location.hash = "#/places/place/vasselheim"; });
@@ -1729,7 +1812,7 @@ await check("find · the main tour shows the real Sessions list and gives the Se
   await ctx.close();
 });
 
-await check("no console errors or page errors", async () => { eq(errors, [], "errors"); });
+await check("no console errors or page errors", async () => { eq(errors, [], "errors"); }, { always: true });
 
 await browser.close();
 server.close();

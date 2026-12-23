@@ -369,6 +369,16 @@ test("validation · form checks tied to record and field; only problems the draf
 });
 
 // ── Ids ─────────────────────────────────────────────────────────────────────
+test("relations · another person drops what classified the relation; the wording and the other relations stay", () => {
+  const rel = { id: "gilmore", label: "Client of", reverseLabel: "Sells to", type: "service", role: "servant", certainty: "suspected", eventIds: ["s1_01"], changes: [{ eventId: "s1_01", kind: "strain" }] };
+  const pair = { en: { name: "X", relations: [{ id: "guild", label: "Member" }, rel] }, es: null };
+  assert.deepEqual(E.withRelationPerson(pair, 1, "guild").en.relations, [{ id: "guild", label: "Member" }, { id: "guild", label: "Client of", reverseLabel: "Sells to" }]);
+  assert.equal(E.withRelationPerson(pair, 1, "gilmore"), pair, "the same person changes nothing");
+  assert.deepEqual(E.withRelationPerson({ en: { relations: [{}] } }, 0, "guild").en.relations, [{ id: "guild" }], "a new relation gets its person");
+  assert.equal(E.withRelationPerson(pair, 1, "").en.relations[1].id, undefined, "nobody chosen");
+  assert.equal(pair.en.relations[1].type, "service", "the given pair is not touched");
+});
+
 test("ids · the repository's conventions, never colliding; a new record's links follow when it is renamed", () => {
   assert.equal(E.slugify("Gilmore's shop"), "gilmores-shop");
   assert.equal(E.slugify("  La Torre de Ilión — norte "), "la-torre-de-ilion-norte");
@@ -537,4 +547,17 @@ test("integration · a test session with two events, a party member, a quest and
     try { execFileSync(process.execPath, [path.join(ROOT, "tools", "apply-draft.js"), path.join(dir, "cambios.json"), "--data", data, "--check"], { stdio: "pipe" }); } catch (e) { code = e.status; }
     assert.equal(code, 2, "a conflict stops it (nothing written)");
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});
+
+test("published files · what the Taller reads again holds the features' records: deleting an event a battle uses is always caught", () => {
+  require("../tools/feature-modules.js").loadFeatures();                 // last in this file: the other tests run on the base model alone
+  const names = E.publishedFiles().map(f => f.name);
+  assert.deepEqual(names, ["characters", "routes", "events", "sessions", "quests", "npcs", "locations", "lore", ...Model.extensionFiles()]);
+  assert.deepEqual(E.publishedFiles().filter(f => f.optional).map(f => f.name), ["lore", ...Model.extensionFiles()], "a missing one never blocks the Taller");
+  const real = loadRealData(), content = loadContent("es-AR"), used = real.battles[0].moments[0].eventId;
+  const reread = { raw: Object.fromEntries(names.map(n => [n, real[n]])), content };
+  const flagged = E.validate(reread, E.deleteRecord(E.emptyDraft(reread), reread, "event", used)).errors.filter(e => /battle/i.test(JSON.stringify(e)));
+  assert.ok(flagged.length > 0, "the battle's moment is reported");
+  const src = readText("js/chronicle-taller.js"), fn = src.slice(src.indexOf("async function fetchPublished"), src.indexOf("function refreshPublished"));
+  assert.match(fn, /E\.publishedFiles\(\)/, "the re-read uses this list");
 });

@@ -8,7 +8,7 @@ Everything the public chronicle does, section by section: what each screen shows
 
 ## Sections
 
-The app has six base sections and three more that appear only when they have something to show: **Arcs** and **Battle Log** once their data files hold a record (today only the Battle Log has some, so the Arcs tab does not show), **Now** once a session is recorded. On desktop and tablet they are tabs in the top bar; on a phone, **Chronicle**, **Sessions** and **Quests** sit in the bottom bar and the others (Characters, Places, Arcs, Battle Log, Now, Map) are under **More**. A feature section's address (`#/arcs`, `#/battles`, `#/now`) always works, and says so when there is nothing recorded yet.
+The app has six base sections and three more that appear only when they have something to show: **Arcs** and **Battle Log** once their data files hold a record (today only the Battle Log has some, so Arcs is not offered), **Now** once a session is recorded. On desktop and tablet **Now**, **Chronicle**, **Sessions**, **Quests**, **Characters** and **Map** are tabs in the top bar and the others are under **More ▾**; on a phone, **Now**, **Chronicle**, **Sessions** and **Quests** sit in the bottom bar and the others are under **More**. The bars never grow: new records only change what *More* offers. A feature section's address (`#/arcs`, `#/battles`, `#/now`) always works, and says so when there is nothing recorded yet.
 
 | Section | What it shows |
 |---|---|

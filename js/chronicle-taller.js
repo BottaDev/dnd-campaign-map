@@ -1139,7 +1139,8 @@
         h("div", { className: "cc-tl-items", key: "rels" },
           rels.map((r, i) => h("div", { key: i, className: "cc-tl-item" },
             h("div", { className: "cc-tl-grid" },
-              selectField(ctx, ["relations", i, "id"], { label: t("taller.f.relPerson"), options: peopleOpts.slice(1), empty: peopleOpts[0].label, field: `relations.${i}` }),
+              selectField(ctx, ["relations", i, "id"], { label: t("taller.f.relPerson"), options: peopleOpts.slice(1), empty: peopleOpts[0].label, field: `relations.${i}`,
+                onChange: e => put(k, ctx.id, E.withRelationPerson(rec(k, ctx.id), i, e.target.value)) }),
               textField(ctx, ["relations", i, "label"], { label: t("taller.f.relLabel"), key: "l", noteMissing: false }),
               textField(ctx, ["relations", i, "reverseLabel"], { label: t("taller.f.relReverse"), key: "r", noteMissing: false })),
             itemButtons(ctx, ["relations"], i, rels.length, t("taller.f.relation")))),
@@ -1231,9 +1232,10 @@
         if (!res.ok) { if (optional && res.status === 404) return null; throw new Error(`${path}: HTTP ${res.status}`); }
         return res.json();
       };
-      const names = ["characters", "routes", "events", "sessions", "quests", "npcs", "locations", "lore"];
-      const vals = await Promise.all(names.map(n => get(`data/${n}.json`, n === "lore")));
-      const raw = {}; names.forEach((n, i) => { raw[n] = vals[i]; });
+      const files = E.publishedFiles(), before = (pub() || {}).raw || {};
+      // A feature's file that cannot be read never blocks the Taller: what was already loaded keeps protecting its records.
+      const vals = await Promise.all(files.map(f => f.feature ? get(`data/${f.name}.json`, true).catch(() => before[f.name] || null) : get(`data/${f.name}.json`, f.optional)));
+      const raw = {}; files.forEach((f, i) => { if (vals[i] != null || !f.feature) raw[f.name] = vals[i]; });
       const content = await get(E.CONTENT_PATH, false);
       return { base: { raw, content }, offline };
     }
@@ -1245,7 +1247,8 @@
     async function readPublished() {
       try {
         const { base: fresh, offline } = await fetchPublished();
-        const same = E.canonical(E.fingerprint(fresh)) === E.canonical(E.fingerprint(pub()));
+        const now = pub(), same = E.canonical(E.fingerprint(fresh)) === E.canonical(E.fingerprint(now))
+          && E.publishedFiles().every(f => !f.feature || E.same(fresh.raw[f.name], now.raw[f.name]));
         if (!same) { S.fresh = fresh; S.memo = {}; settlePublished(); }
         S.freshNote = offline ? t("taller.freshOffline") : !same ? t("taller.freshChanged") : "";
         render();

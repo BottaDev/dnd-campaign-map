@@ -80,7 +80,13 @@ async function open(ctxOpts, hash, { data = "fixture", lang, calendar = true } =
 const nb = s => String(s).replace(/\u00a0/g, " ");   // metaLine joins with no-break spaces
 const hashOf = page => new URL(page.url()).hash;
 const go = async (page, hash) => { await page.evaluate(h => { location.hash = h; }, hash); await page.waitForTimeout(200); };
-const tabs = page => page.$$eval(".cc-tabs .cc-tab-label", ls => ls.map(l => l.textContent.trim()));
+// The sections offered: the bar's tabs, then those under «Más».
+const tabs = async page => {
+  await page.click("[data-more=tab]");
+  const all = await page.$$eval(".cc-tabs-in .cc-tab-label, .cc-menu-i", ls => ls.map(l => l.textContent.trim()));
+  await page.keyboard.press("Escape");
+  return all;
+};
 const cards = page => page.$$eval(".cc-bt-card .cc-ctitle", ts => ts.map(t => t.textContent.trim()));
 const noErrors = page => eq(page.errors, [], "console errors / failed requests");
 const noOverflow = async page => { const w = await page.evaluate(() => [document.documentElement.scrollWidth, window.innerWidth]); assert(w[0] <= w[1], `page wider than the screen: ${w[0]} > ${w[1]}`); };
@@ -108,7 +114,8 @@ await check("empty · 404 and [] → no tab, #/battles says nothing is recorded,
 await check("section · desktop: the tab, the cards in story order with their verdicts, order both ways", async () => {
   const { ctx, page } = await open(DESKTOP, "#/chronicle");
   assert((await tabs(page)).includes("Combates"), "the tab shows with battles");
-  await page.click(".cc-tabs a[href='#/battles']");
+  await page.click("[data-more=tab]");
+  await page.click(".cc-menu a[href='#/battles']");
   await page.waitForSelector(".cc-bt-card");
   eq(await cards(page), ["Fixture: the siege", "Fixture: el claro", "Fixture: an incomplete battle"], "story order, event-less last");
   const badges = await page.$$eval(".cc-bt-card .cc-badge", bs => bs.map(b => b.textContent.trim()));
