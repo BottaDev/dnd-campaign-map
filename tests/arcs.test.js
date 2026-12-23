@@ -403,7 +403,7 @@ test("18 · view: the calendar's span and day labels when it is loaded", () => {
     const page = V.details.arc.render(stubUi(m, "es-AR"), "sorfon-origin")[1], s = text(page);
     assert.match(s, /En el mundo≈ D1 – D6/);
     assert.ok(all(page, n => n.props.href === "#/chronicle/calendar/d0001").length, "linked to the calendar's day");
-    assert.match(s, /Sarenrae speaks1 de Horisal · Sesión 1/, "an event's own calendar label");
+    assert.match(s, /Sarenrae speaksD1 · Sesión 1/, "an event's date as the calendar writes it, never its own label");
   } finally { Model.use({ id: "calendar", order: 10 }); delete m.eventById.get("e1").when; }
 });
 
@@ -411,7 +411,7 @@ test("19 · view: blocks on other pages (null when nothing to show) and the sear
   const m = build(fixture(ARCS()), "es-AR", { "es-AR": ES }), ui = stubUi(m, "es-AR");
   const rows = n => (n ? all(n, x => x.props.className === "cc-relrow").map(x => text(x)) : null);
   assert.deepEqual(rows(V.blocks.character(ui, m.personById.get("sorfon"))),
-    ["A World Thread Participa · Mundo Resuelto", "El origen de Sorfon Protagonista · Individual Activo", "The Past of Mortis Participa · Individual Suspendido"]);
+    ["El origen de Sorfon Protagonista · Individual Activo", "A World Thread Participa · Mundo Resuelto", "The Past of Mortis Participa · Individual Suspendido"], "the arc he leads first");
   assert.deepEqual(rows(V.blocks.event(ui, m.eventById.get("e5"))), ["A World Thread Paso Resuelto", "El origen de Sorfon Paso · sospechado Activo"]);
   assert.deepEqual(rows(V.blocks.event(ui, m.eventById.get("e3"))), ["El origen de Sorfon Punto de inflexión — Elige volver. Activo"]);
   assert.equal(rows(V.blocks.quest(ui, m.questById.get("temple"))).length, 1);

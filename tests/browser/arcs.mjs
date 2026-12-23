@@ -107,6 +107,23 @@ await check("arcs · desktop: the tab, the list, status/kind/character filters, 
   await ctx.close();
 });
 
+await check("arcs · one status for all: no status filter; a person's page: the arcs they lead first, beyond three folded", async () => {
+  const beat = eventId => ({ eventId }), arc = (id, title, protagonistIds, beats) => ({ id, title, summary: "Fixture.", status: "active", scope: "individual", protagonistIds, beats: beats.map(beat) });
+  const arcs = [arc("fx-own", "Led by Sorfon", ["sorfon"], ["s1_02"]), arc("fx-a", "Of Ayante", ["ayante"], ["s1_02", "s1_03"]), arc("fx-b", "Of Ayante too", ["ayante"], ["s1_03", "s2_01"]), arc("fx-c", "Of Mortis", ["mortis"], ["s2_01", "s2_04"])];
+  const { ctx, page } = await open(DESKTOP, "#/arcs", { arcs });
+  await page.waitForSelector(".cc-arccard");
+  eq([await page.locator(".cc-statusbar").count(), await page.locator(".cc-arcs-tools").count()], [0, 1], "nothing to choose by status");
+  await page.evaluate(() => { location.hash = "#/characters/character/sorfon"; });
+  await page.waitForSelector(".cc-arc-block");
+  const titles = () => page.$$eval(".cc-arc-block .cc-relrow", els => els.filter(e => !e.closest("details:not([open])")).map(e => e.querySelector(".cc-evrow-t").textContent.trim()));
+  const first = await titles();
+  eq([first.length, first[0]], [3, "Led by Sorfon"], "his own first, three shown");
+  assert(/^4$/.test((await page.textContent(".cc-arc-block .cc-h2 .n")).trim()), "the heading counts them all");
+  await page.click(".cc-arc-block summary:has-text('Ver 1 más')");
+  eq((await titles()).length, 4, "the rest, one tap away");
+  await ctx.close();
+});
+
 await check("arcs · the section's search: accents, reasons, a session number, Esc clears; combined with a filter", async () => {
   const { ctx, page } = await open(DESKTOP, "#/arcs");
   await page.fill(".cc-arcs .cc-search input", "revelacion");

@@ -86,11 +86,11 @@ Translation checks (`checkTranslations`): `arcs.i18n.unknownArc`, `beatsLength`,
 |------|--------------|
 | Section `arcs` | Present only when `has(model)` (at least one arc), so the tab appears only then. It shows the field (`ui.findVm("arcs")`), status tabs with counts, the scope selector (only when more than one scope exists), the character select and the order. Filters live in `ui.local`, for this visit only. The count is announced through `findMsg` / `say`. |
 | Detail `arc` | Pure of `(model, id)`, as the memoized pane requires; it never reads `ui.local`. The timeline is `ui.beats(arc.beats, {roles})`. Suspected items are marked and hypotheses carry a badge. When no situation is recorded, the page shows "the last recorded moment" and says that is what it is; it is never invented. It also shows who else takes part (the first 8, the rest in a fold), quests, places, first and last appearance, the in-world span, the parent, children and related arcs. |
-| Blocks | On character, event, quest, place and session pages. A block returns `null` when there is nothing to show. |
+| Blocks | On character, event, quest, place and session pages. A block returns `null` when there is nothing to show; beyond three arcs the rest fold. On a character's page the arcs they lead go first. |
 | `searchRow` | Gives the `arc` rows in the universal search and in Saved: status · scope · sessions. |
 
 ## Contract change requests
 
 1. *(Done in 9b40f93 / 7524fb4: the scoping check now accepts media queries.)* **`tests/extensions.test.js` CSS scoping rejects `@media`.** The rule splits on `}` and then on `{`, so the selector of a rule nested in `@media` reads as the `@media` line, and the check fails. `css/arcs.css` uses a wrap layout instead, which works at 375 px. If features may use media queries, the check should skip the at-rule line. Suggested change: strip `@media…{` before splitting.
 2. *(Done in b46a921.)* `ChronicleLibrary.KINDS` lacked the feature kinds.
-3. **The Taller does not load arcs.** A deleted event that a beat references is caught only by the validator (`arcs.unknownEvent`), not by the Taller's form checks. Editing arcs in the Taller is out of this feature's scope.
+3. *(Done in the refinement round.)* The Taller reads the features' files with the rest (`E.publishedFiles()`), so deleting an event a beat references is reported there too (`arcs.unknownEvent`). Editing arcs in the Taller stays out of this feature's scope.

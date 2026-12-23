@@ -11,6 +11,7 @@
   // The section's filters, this visit only (never stored): status, kind of arc, character, order.
   const FILTERS = { status: "all", scope: "all", person: "", sort: "updated" };
   const MORE_PEOPLE = 8;                                    // participant chips shown before "Show N more"
+  const MORE_ARCS = 3;                                      // the same for the arcs listed on another entry's page
 
   const arcsOf = m => (m && Array.isArray(m.arcs) ? m.arcs : []);
   const sessionsText = (ui, nos) => (!nos.length ? "" : nos.length === 1 ? ui.sessLabel(nos[0])
@@ -57,11 +58,11 @@
         "aria-describedby": r.searching ? "cc-arcs-status" : undefined, enterKeyHint: "search", autoComplete: "off", spellCheck: false }),
       query ? h("button", { className: "cc-search-x", type: "button", onClick: find.onClear, "aria-label": t("find.clear") }, "✕") : null));
 
-    // Status tabs, counting every arc (like Quests); only the statuses recorded.
+    // Status tabs, counting every arc (like Quests); only the statuses recorded, and none while they are all the same.
     const statuses = [...new Set(all.slice().sort((a, b) => a.statusOrder - b.statusOrder).map(a => a.status))];
     const tab = (key, label, tone, count) => h("button", { key, type: "button", onClick: () => set({ status: key }), "aria-pressed": loc.status === key ? "true" : "false",
       className: "cc-btn ghost" + (tone ? ` tone-${tone}` : "") + (loc.status === key ? " is-on" : "") }, tone ? ui.statusIcon(tone) : null, label, " ", h("span", { className: "cc-count" }, String(count)));
-    const tabs = h("div", { className: "cc-statusbar", role: "group", "aria-label": t("arcs.statusAria") },
+    const tabs = statuses.length < 2 ? null : h("div", { className: "cc-statusbar", role: "group", "aria-label": t("arcs.statusAria") },
       tab("all", t("arcs.all"), "", all.length),
       ...statuses.map(st => { const x = all.find(a => a.status === st); return tab(st, x.statusLabel, x.statusTone, all.filter(a => a.status === st).length); }));
 
@@ -108,14 +109,19 @@
   // ── An arc's page: #/<section>/arc/<id> ────────────────────────────────────
   // Where it stands; what stays open; how it unfolded (the shared event timeline); who else, which quests, where; first
   // and latest appearance; its place among the other arcs.
-  function whenText(ui, ev) { return ev.when && ev.when.label ? ev.when.label : ui.dayText(ev); }
-  // The in-world span: the campaign calendar's (ChronicleCalendar.spanOf / labelFor, linked to its day) when it is
-  // loaded, else the events' own campaign days. Dates are never computed here.
+  // A span of days as the campaign calendar writes it (ChronicleCalendar.labelFor); "" when it cannot say. Dates are never
+  // computed here.
+  function dateText(ui, span) {
+    const Cal = A.calendar();
+    if (!span || span.from == null || span.precision === "unknown" || !Cal || typeof Cal.labelFor !== "function") return "";
+    const a = Cal.labelFor(ui.model, span.from), b = span.to != null && span.to !== span.from ? Cal.labelFor(ui.model, span.to) : "";
+    return (span.precision === "approximate" ? "≈ " : "") + (b ? `${a} – ${b}` : a);
+  }
+  const whenText = (ui, ev) => dateText(ui, ev.when) || ui.dayText(ev);
+  // The in-world span, linked to its day in the campaign calendar when it is loaded; else the events' own campaign days.
   function spanOf(ui, arc, span) {
-    const t = ui.t, Cal = A.calendar();
-    if (span && span.from != null && span.precision !== "unknown" && Cal && typeof Cal.labelFor === "function") {
-      const a = Cal.labelFor(ui.model, span.from), b = span.to != null && span.to !== span.from ? Cal.labelFor(ui.model, span.to) : "";
-      const text = (span.precision === "approximate" ? "≈ " : "") + (b ? `${a} – ${b}` : a);
+    const t = ui.t, Cal = A.calendar(), text = dateText(ui, span);
+    if (text) {
       const key = typeof Cal.dateKey === "function" ? Cal.dateKey(span.from) : null;
       return key ? ui.h("a", { className: "cc-a", href: ui.viewHref("chronicle", "calendar", key) }, text) : text;
     }
@@ -187,18 +193,23 @@
       rel("is-parent", "arcs.parent", arc.parentId ? [arc.parentId] : []), rel("is-children", "arcs.children", arc.childIds), rel("is-related", "arcs.related", arc.relatedIds))];
   }
 
-  // ── Blocks at the end of other pages: the arcs an entry belongs to (none → nothing) ──
-  function block(ui, kind, ids, subOf) {
-    const set = new Set(ids || []);
+  // ── Blocks at the end of other pages: the arcs an entry belongs to (none → nothing), latest update first; beyond
+  // MORE_ARCS they fold. `first(arc)` = the ones that go before the others.
+  function block(ui, kind, ids, subOf, first) {
+    const { h, t } = ui, set = new Set(ids || []);
     if (!set.size) return null;
-    const list = A.listArcs(ui.model, {}).filter(a => set.has(a.id));
-    if (!list.length) return null;
-    return ui.h("div", { className: `cc-arc-block is-${kind}` }, heading(ui, ui.t(`arcs.block.${kind}`), list.length),
-      ui.h("div", { className: "cc-rows" }, list.map(a => arcRow(ui, a, subOf(a)))));
+    const all = A.listArcs(ui.model, {}).filter(a => set.has(a.id));
+    if (!all.length) return null;
+    const list = first ? [...all.filter(first), ...all.filter(a => !first(a))] : all, rest = list.slice(MORE_ARCS);
+    const rows = arcs => h("div", { className: "cc-rows" }, arcs.map(a => arcRow(ui, a, subOf(a))));
+    return h("div", { className: `cc-arc-block is-${kind}` }, heading(ui, t(`arcs.block.${kind}`), list.length), rows(list.slice(0, MORE_ARCS)),
+      rest.length ? h("details", { key: `more:${list.map(a => a.id).join()}`, className: "cc-disc cc-arc-more" },
+        h("summary", null, t("arcs.more", { count: rest.length })), h("div", { className: "cc-disc-b" }, rows(rest))) : null);
   }
   const blocks = {
-    // Protagonist or participant — never confused.
-    character: (ui, p) => block(ui, "character", p.arcIds, a => ui.metaLine([ui.t(`arcs.${A.roleOf(a, p.id)}`), a.scopeLabel])),
+    // Protagonist or participant — never confused: the arcs this person leads go first.
+    character: (ui, p) => { const role = a => A.roleOf(a, p.id);
+      return block(ui, "character", p.arcIds, a => ui.metaLine([ui.t(`arcs.${role(a)}`), a.scopeLabel]), a => role(a) === "protagonist"); },
     // The event's part in each arc: its role, a hypothesis said as such, and the arc's note.
     event: (ui, ev) => block(ui, "event", ev.arcIds, a => { const b = a.beats.find(x => x.eventId === ev.id);
       return [ui.metaLine([ui.t(`arcs.role.${b.role}`), b.certainty === "suspected" ? ui.t("common.suspected") : ""]), b.note].filter(Boolean).join(" — "); }),
