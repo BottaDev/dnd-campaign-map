@@ -2,79 +2,121 @@
 
 > Folded into the shared documentation at integration ([features](features.md#the-campaign-calendar), [data model](data-model.md#commitmentsjson--promises-and-deadlines), [architecture](architecture.md#campaign-features-extensions), [development](development.md#tests)); kept for the engineer-level detail. Where they differ, the shared docs and the code win.
 
-Notes from the calendar engineer for the Technical Lead to fold into `architecture.md`, `data-model.md`,
-`features.md` and `development.md`. Feature id `calendar`, order 10, file `commitments`, kind `commitment`.
+Feature id `calendar`, order 10, file `commitments`, kind `commitment`. Why it is as it is: the original
+[plan](plans/CAMPAIGN_CALENDAR_PLAN.md) and its [refinement](plans/CALENDAR_REFINEMENT.md).
 
 ## Files
 
 | File | What it is |
 |------|------------|
-| `js/chronicle-calendar.js` | `window.ChronicleCalendar` (+ `module.exports`): pure, no DOM, no clock. The calendar definition, keys, `event.when`, spans, the current date, the day index, commitments (normalise, state, validate, translations, search). Registers `ChronicleModel.use(extension)`. |
+| `js/chronicle-calendar.js` | `window.ChronicleCalendar` (+ `module.exports`): pure, no DOM, no clock. The calendar definition, keys, `event.when`, spans, the current date, the day index, the agenda's rows, the date of a day, commitments (normalise, state and its words, validate, translations, search). Registers `ChronicleModel.use(extension)`. |
 | `js/chronicle-calendar-view.js` | `ChronicleViews.register({id:"calendar"})`: the Chronicle's `calendar` mode, the `commitment` detail page, blocks on `event`/`character`/`quest`/`session`, the event action, the search row. `ui.*` only. |
 | `locales/calendar.{en,es-AR}.js` | Namespace `calendar`, identical keys. |
-| `css/calendar.css` | `.cc-cal*`, `.cc-commit`; Grimorio tokens only; sizes adapt with `clamp()`; one `@media` (<720 px) hides the keyboard hint. |
-| `tests/calendar.test.js` | 17 unit tests (fixtures + real data). |
-| `tests/browser/calendar.mjs` | 10 browser checks (run by `tests/browser/features.mjs`). |
+| `css/calendar.css` | `.cc-cal*`, `.cc-commit`; Grimorio tokens only. |
+| `tests/calendar.test.js` | 19 unit tests (fixtures + real data). |
+| `tests/browser/calendar.mjs` | 18 browser checks at 1280 and 375 px (run by `tests/browser/features.mjs`). |
+
+## Which date a day shows
+
+- **The definition** — `CALENDARS.exandria`: 11 months, 328 days, 7-day weeks. Two complete tables found online give the
+  same lengths; neither was checked against the books. `epoch` = campaign day 1 = 1 Horisal 867 and `confirmed: true` are
+  the DM's answer to D1 ("40 Horisal may be a mistake; the real dates must be used"), not something the data proves. So
+  day 29 = 29 Horisal, day 30 = 1 Misuthar, **day 40 = 11 Misuthar 867**.
+- **What the logs wrote is never rewritten.** They number the days as if Horisal never ended ("40 Horisal 867").
+- **`dateInfo(model, day)`** → `{day, date, recorded, provisional}` is the only place that chooses. `date` = the one to
+  show; `recorded` = the logs' wording, filled only when it says something else; `provisional` = an unconfirmed
+  definition's reading, never shown as a fact. `labelFor(model, day, fmt)` builds on it: "Day 40 · 11 Misuthar 867", or
+  the date alone with `fmt: "date"`.
+- The day panel, the commitment page and the session block say *recorded as "40 Horisal 867"* once, quietly
+  (`calendar.recordedAs`), and nothing where the two agree.
+- **Reading a log's date** (`igReader`, for `ig.start` / `ig.end`): the DM's own `igDate → campaignDay` pairs, else the
+  count those pairs share for that month ("41 Horisal 867" is day 41 before any event says so), else the definition
+  ("12 Misuthar 867" is day 41 too). Pairs of one month that disagree leave its other dates unread, never guessed.
+- **`calendar.igDateMismatch`** fires only for a date that fits its day in neither way: the calendar's date or the logs'
+  running count. Both `40 Horisal 867` and `11 Misuthar 867` are right on day 40; `41 Horisal 867` is not.
+- **An unconfirmed definition** (`confirmed: false`) still works: dates are the logs' wording, the month view names and
+  numbers campaign days, one note says which canon month they would fall in, the agenda is the default, and
+  `igDateMismatch` stays silent. Tested with a fixture (`withDef`).
 
 ## The model
 
 - **`event.when`** = `{from, to, precision, source, label, key}` on every event (an ordinary property, contract v1.2).
   `from` = `campaignDay`; `to` = `campaignDayEnd` (optional, ≥ `campaignDay`) else `from`; `precision` = the
   optional `datePrecision` (`exact` | `approximate` | `unknown`) else `exact` when recorded; `source` =
-  `campaignDay` | `inferred` (a day the base model filled in from the event's neighbours in its session, `dayApprox`; `approximate`) | `null` (`precision: "unknown"`).
-  `label` = the recorded `igLabel`/`igDate`, verbatim; `key` = `dateKey(from)`.
+  `campaignDay` | `igLabel` | `inferred` (a day the base model filled in from the event's neighbours in its session,
+  `dayApprox`; `approximate`) | `null` (`precision: "unknown"`). `label` = the recorded `igDate`, verbatim — **to show a
+  date use `labelFor`, never `label`**; `key` = `dateKey(from)`.
 - **`model.calendar`** = `{def, labelDays, sessionSpans, current, index, first, last, L}`.
-  `labelDays` = the DM's own `igDate → campaignDay` pairs (independent of the definition), used to read a session
-  log's `ig.start`/`ig.end`.
-- **Signatures consumed by other features** (keep) — registered as the extension's `api` and reached with
-  `ChronicleModel.peer("calendar")` (contract v1.3; null when the calendar is not loaded): `spanOf(model, eventIds) → {from, to, precision}`
-  (an undated or approximate event makes the span `approximate`; none dated → `{from:null,to:null,precision:"unknown"}`),
-  `sessionSpan(model, no)`, `currentDate(model) → {day, precision, source:{session}}`, `dayIndex(model, events?)` →
-  `Map(day → {day, eventIds, spanIds, sessionNos, dueIds})`, `labelFor(model, day, fmt)`, `dateKey(day)` → `"d0040"`,
-  `monthKey(year, month0)` → `"m0867-02"`, `parseDateKey(key, def)`.
-- **Commitments** (`data/commitments.json`, an array, optional — 404 = none):
-  `{id, title, summary?, status: pending|fulfilled|overdue|cancelled, setBy: {eventId}|{day},
-  deadline: {day | after:{amount, unit: day|hour}, precision: exact|approximate|unknown, text?}, resolution?: {eventId?, day?, note?},
-  characterIds[], npcIds[], questIds[], eventIds[]}`. Reverse `commitmentIds` on events, people and quests.
-  `commitmentState(model, c)` → the recorded status, plus a computed `overdue` *note* when a pending deadline is
-  before the current date (never rewrites the record), the due window (hours → `[start+⌊h/24⌋, start+⌈h/24⌉]`,
-  approximate), narrative time left. `openCommitments(model, {personId, questId})` = pending, by due day.
-  Spanish under `commitments.<id>` in `data/i18n/es-AR.json` (`title`, `summary`, `deadline.text`, `resolution.note`).
-- **Search**: kind `commitment`; a number = the sessions it touches, or the days it touches when no such session exists
-  (the base model's `num.day`).
-- **Validation codes** (all tested both ways): errors `calendar.notArray`, `calendar.commitment.{noId,duplicateId,noTitle,
-  badStatus,unknownRef,badDeadline,deadlineBeforeStart}`, `calendar.event.{badDayEnd,badPrecision}`; warnings
-  `calendar.commitment.{overdueNotMarked,overdueNotDue,resolvedWithoutEvent}`, `calendar.sessionIgUnparsed`,
-  `calendar.sessionIgReversed`, `calendar.eventOutsideSession`, `calendar.igDateMismatch` (only when the definition is
-  `confirmed`); translations `calendar.i18n.{unknown,noSource}`. Real data: 0 warnings.
+- **The `api`** other features reach with `ChronicleModel.peer("calendar")` (null when the calendar is not loaded):
+  - `spanOf(model, eventIds)` → `{from, to, precision}` (an undated or approximate event makes the span `approximate`;
+    none dated → `{from:null,to:null,precision:"unknown"}`); `sessionSpan(model, no)`;
+  - `currentDate(model)` → `{day, precision, source:{session}}`, the end of the latest logged session;
+  - `dateInfo`, `labelFor` (above), `dateKey(day)` → `"d0040"`;
+  - `dayIndex(model, events?)` → `Map(day → {day, eventIds, spanIds, sessionNos, dueIds, doneIds})`: a settled commitment
+    marks the day it was settled (`doneIds`), no longer its deadline (`dueIds`);
+  - `commitmentState`, `openCommitments`, `settledIn` (below).
+- **Module only**: `dayKind(model, day)` → `recorded` | `future` (the story has not reached it) | `before` the first
+  record | `blank` (passed, nothing recorded — not the same as nothing happening); `agendaRows(model, asked)` → days and
+  gaps, newest first; `monthGrid`, `parseDateKey`, `monthKey`, `dateMismatches`, `dueWhen`. Days 1–9999 have a key;
+  months outside that reach have none.
+
+## Commitments
+
+`data/commitments.json`, an array, optional (404 = none). One thing owed = one record:
+
+`{id, title, summary?, status: pending|fulfilled|overdue|cancelled|unknown, responsibleIds?[], setBy?: {eventId?, day?, personId?},
+deadline: {day | after:{amount, unit: day|hour}, precision: exact|approximate|unknown, text?}, resolution?: {eventId?, day?, note?},
+characterIds?[], npcIds?[], questIds?[], eventIds?[]}`
+
+- `responsibleIds` = who must keep it; `setBy.personId` = who imposes it; `characterIds` / `npcIds` = who else is
+  involved. All may be characters or NPCs. `c.personIds` is their union: the reverse index `commitmentIds` (events, people,
+  quests), the search and the people's pages follow it.
+- `status: "unknown"` = the sources do not say how it stands: neither open nor overdue.
+- **`commitmentState(model, c)`** → `{status, display, computed, tone, label, due, current, remaining, dueNow, dueText,
+  leftText}`. A pending one past its latest possible day *shows* as overdue (`computed`); the record is never rewritten.
+  `dueText` ("Deadline: ≈ Day 41") and `leftText` ("about 1 day left") are whole phrases in the model's language, `""` when
+  nothing can be said: every feature shows these.
+- **Hours are never counted down**: no log records one. A deadline in hours falls on a window of days
+  (`[start+⌊h/24⌋, start+⌈h/24⌉]`, approximate) and its words say that the hour is not recorded.
+- `openCommitments(model, {personId, questId})` = pending, soonest deadline first, unknown ones last; `personId` counts
+  who is responsible or involved, not who imposes it. `settledIn(model, sessionNo)` = those fulfilled or cancelled by one of
+  that session's events.
+- Spanish under `commitments.<id>` in `data/i18n/es-AR.json` (`title`, `summary`, `deadline.text`, `resolution.note`).
+- **Search**: kind `commitment`; a number = the sessions it touches, or the days (set, due, settled) when no such session
+  exists.
+
+**Validation codes** (all tested both ways): errors `calendar.notArray`, `calendar.commitment.{noId,duplicateId,noTitle,
+badStatus,unknownRef,badDeadline,deadlineBeforeStart}`, `calendar.event.{badDayEnd,badPrecision}`; warnings
+`calendar.commitment.{overdueNotMarked,overdueNotDue,resolvedWithoutEvent}`, `calendar.sessionIgUnparsed`,
+`calendar.sessionIgReversed`, `calendar.eventOutsideSession`, `calendar.igDateMismatch`; translations
+`calendar.i18n.{unknown,noSource}`. Real data: 0 warnings.
 
 ## The page
 
-- Route `#/chronicle/calendar[/<key>]`: `d0040` selects a day, `m0867-01` opens a month, anything else is replaced
-  by the bare route. Selecting a day *replaces* the URL; opening an event pushes it, so Back returns to the day.
-  ≥1024 px the mode stays on the left page beside an entry.
-- **Agenda** (the default): recorded days only, gaps before the current date as one quiet line each; the selected day
-  opens inline — events grouped by the session that told them (`<details>`, the latest open), sessions under way that
-  day, commitments due. The Chronicle's filters apply; a day they empty says so.
-- **Month**: `role=grid`, one tab stop (roving `tabindex`), ←→↑↓ ±1/±week, Home/End, PgUp/PgDn ±month,
-  Shift+PgUp/PgDn ±year, Enter/Space select. While the definition is unconfirmed it carries a provisional note and is
-  never the default.
-- Blocks: event/character/quest → their commitments with state; session → "Days a–b · N days" + *View on the calendar*.
-  Event action → *View on the calendar* on its day. Commitment page: status badge (+ computed note), deadline with
-  precision and the source's own wording, time left, set by, settled, people, quests, events. Favourites/history keep
-  commitments (b46a921).
+- Route `#/chronicle/calendar[/<key>]`: `d0040` selects a day, `m0867-02` opens a month, anything else is replaced
+  by the bare route, which opens on the current date. Selecting a day *replaces* the URL; opening an event pushes it, so
+  Back returns to the day. ≥1024 px the mode stays on the left page beside an entry.
+- The bar: the campaign's current date and the session it comes from, *Agenda · Month*, *Current date*. Under it, **Open
+  commitments (n)**, folded, whatever the filters; absent when there are none.
+- **Month** — the default from 720 px up. `role=grid`, one tab stop (roving `tabindex`), ←→↑↓ ±1/±week, Home/End,
+  PgUp/PgDn ±month, Shift+PgUp/PgDn ±year, Enter/Space select; nothing leads out of the calendar's reach. Cells mark
+  events, sessions, deadlines, settled commitments, the current day and the days not reached (dashed). No weekday names:
+  the epoch's weekday is unknown.
+- **Agenda** — the default on phones, **newest day first**. Every day with something on it, and each run of days without a
+  record as one quiet line that says what the session numbers around it already tell (sessions without a chronicle, or
+  between two sessions). The selected day opens in place: its events by the session that told them, the latest first and
+  open.
+- A day without events says why: hidden by the filters, not reached yet, before the first record, or no record.
+- What a link or a button asks for is marked `data-reveal` and brought into view by `ui.reveal()`: the day in the agenda,
+  the whole month for a link; a cell chosen in the grid moves nothing.
+- Blocks: event/character/quest → their commitments with state; session → "Days a–b · N days", its dates and *View on the
+  calendar*. Event action → *View on the calendar* on its day. Commitment page: status (+ computed note), who is
+  responsible, who imposes it, deadline with its precision and the source's own wording, time left, set by, settled, who
+  else, quests, events.
 
 ## What waits on the content decisions
 
-- **D1 (the calendar definition)** — `CALENDARS.exandria` is the canon Exandrian calendar (11 months, 328 days,
-  7-day week; only Horisal's 29 days is marked `verified`) with `confirmed: false`, and the real `igDate`s say
-  "32–40 Horisal 867", which canon Horisal cannot hold. Until the DM answers, a day's place comes only from
-  `campaignDay`, recorded dates are shown verbatim, `labelFor` shows no computed date, the month view is provisional
-  and opt-in, and `calendar.igDateMismatch` stays silent (`dateMismatches(model)` lists days 32–40).
-  **Once D1 is answered**: either set `confirmed: true` (canon is right, the logs will be corrected) or change the
-  month lengths / `epoch` to the table's own reckoning (e.g. Horisal with ≥40 days) and set `confirmed: true`. Then the
-  month view becomes the default at ≥720 px, the provisional note goes, `labelFor` shows computed dates, and
-  `igDateMismatch` reports any log that disagrees. No other code changes.
+- **D1 (the calendar definition)** — answered; see *Which date a day shows*. Should the DM ever change it, edit `epoch`
+  or the month lengths in `CALENDARS`; no other code changes.
 - **D2 (which commitments are real)** — `data/commitments.json` stays `[]`; everything is tested on fixtures.
 - **D4 (the optional `campaignDayEnd` / `datePrecision` event fields)** — read by `event.when` and validated, carried by no event yet.
-- **Spanish wording of commitments** — no `commitments` key in `es-AR.json` yet (it follows D2); English falls back.
