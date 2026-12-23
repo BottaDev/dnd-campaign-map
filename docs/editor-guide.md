@@ -50,7 +50,7 @@ Cada sección tiene un buscador y un botón para crear registros nuevos. Al abri
 | Sección del formulario | Qué va ahí |
 |---|---|
 | **La sesión** | Número (se puede cambiar mientras la sesión sea nueva), fecha en que se jugó y título. Título y fecha son obligatorios. |
-| **Dónde empezó y dónde terminó** | Dónde empezó, dónde terminó, el reloj del mundo al empezar y al terminar (por ejemplo *39 Horisal 867 — al amanecer*) y el último descanso. |
+| **Dónde empezó y dónde terminó** | Dónde empezó, dónde terminó, el reloj del mundo al empezar y al terminar (por ejemplo *12 Misuthar 867 — al amanecer*) y el último descanso. |
 | **Acontecimientos de la sesión** | La lista de sus acontecimientos. Las flechas ↑ ↓ los reordenan dentro de un mismo día; **Agregar un acontecimiento a esta sesión** crea uno nuevo ya vinculado. |
 | **Hilos abiertos** | Las tramas que siguen abiertas al terminar: nombre del hilo, misión del hilo, cómo quedó, quién es quién y notas. **Pasar a cerrados** lo mueve a los cerrados. |
 | **Hilos cerrados en esta sesión** | Las tramas que se cerraron, con su nota de cierre. **Reabrir** las devuelve a abiertas. |

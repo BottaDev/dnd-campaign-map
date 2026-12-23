@@ -208,7 +208,7 @@
       },
       renumberHint: "While the session is new you can change its number.",
       playedHint: "The real date it was played.",
-      igClockPh: "39 Horisal 867 — at dawn",
+      igClockPh: "12 Misuthar 867 — at dawn",
       addEventHere: "Add an event to this session",
       otherDay: "They are on different days: change the day to reorder them.",
       addPlot: "Add an open thread",

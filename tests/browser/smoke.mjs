@@ -304,6 +304,26 @@ await check("bar · phone 320: five buttons that fit, the rest in the sheet; Esc
   await ctx.close();
 });
 
+// ── In-world dates ─────────────────────────────────────────────────────────
+await check("dates · day 40 is 11 Misuthar 867 on every page, in both languages; what the log wrote stays beside it, untouched", async () => {
+  const { ctx, page } = await open(DESKTOP, "#/chronicle/event/s17_17");
+  const text = async sel => (await page.textContent(sel)).replace(/\s+/g, " ");
+  const go = async (h, sel) => { await page.evaluate(x => { location.hash = x; }, h); await page.waitForSelector(sel, { state: "attached" }); await page.waitForTimeout(80); };
+  for (const [lang, day, wrote] of [["ES", "Día 40", "registrado como «40 Horisal 867»"], ["EN", "Day 40", "recorded as “40 Horisal 867”"]]) {
+    await page.click(`.cc-lang button:has-text("${lang}")`);
+    await go("#/chronicle/event/s17_17", ".cc-detail .cc-facts");
+    const facts = await text(".cc-detail .cc-facts");
+    assert(facts.includes(`${day} · 11 Misuthar 867`) && facts.includes(wrote), `${lang} event: ${facts}`);
+    assert(/11 Misuthar 867/.test(await text(".cc-main .cc-group")), `${lang}: the Chronicle's day`);
+    await go("#/sessions/session/10", ".cc-detail .cc-byline");
+    assert(/9 Misuthar 867/.test(await text(".cc-detail .cc-byline")), `${lang}: the session's line`);
+    assert(/38 Horisal 867/.test(await text(".cc-detail")), `${lang}: the log's own clock, quoted as written`);
+    await go("#/now", ".cc-now");
+    assert((await text(".cc-now")).includes("11 Misuthar 867"), `${lang}: Now`);
+  }
+  await ctx.close();
+});
+
 // ── The home ────────────────────────────────────────────────────────────────
 await check("home · an empty or unknown address and the brand open Ahora; every old address still opens what it named; Back works", async () => {
   const { ctx, page } = await open(DESKTOP, "");

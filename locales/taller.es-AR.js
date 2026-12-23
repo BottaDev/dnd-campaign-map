@@ -208,7 +208,7 @@
       },
       renumberHint: "Mientras la sesión sea nueva podés cambiarle el número.",
       playedHint: "La fecha real en que se jugó.",
-      igClockPh: "39 Horisal 867 — al amanecer",
+      igClockPh: "12 Misuthar 867 — al amanecer",
       addEventHere: "Agregar un acontecimiento a esta sesión",
       otherDay: "Están en días distintos: cambiá el día para reordenarlos.",
       addPlot: "Agregar un hilo abierto",

@@ -21,9 +21,9 @@ Copy this outline for a new session. Logs are written in **English** (the source
 ## Session Log
 
 ### In Game Time (867 PD)
-- Start: <day> Horisal 867 — <what was happening>
-- End: <day> Horisal 867 — <what was happening>
-- Last Long Rest: <day> Horisal 867 — <where>
+- Start: <day> <Month> 867 — <what was happening>
+- End: <day> <Month> 867 — <what was happening>
+- Last Long Rest: <day> <Month> 867 — <where>
 
 ### Active Effects at Session's End
 - <A ongoing condition, spell, item, wound or promise still in effect>
@@ -109,7 +109,7 @@ All of it goes into the session's entry in `data/sessions.json`, keyed by the se
 
 - **Names link only on an exact match.** A plot's `npcs[].name` attaches to a person or place when it equals (ignoring case) a `name` or an `aliases` entry in `npcs.json`, `characters.json` or `locations.json` — never by fuzzy matching. Use the recorded spelling, or add the new spelling as an alias. New people and places go into `npcs.json` / `locations.json` first.
 - **Uncertain spellings** carry `(?)`, as heard at the table: `Fungrim (?)`, `Torog (?)`.
-- **In-game dates** use the campaign's Exandrian calendar, `<day> Horisal 867 — <short description>` (the Word template's *Marpenoth / DR* is a Forgotten Realms placeholder).
+- **In-game dates** use Exandria's own calendar, `<day> <Month> 867 — <short description>`: Horisal has 29 days, then comes Misuthar, so the day after *11 Misuthar 867* is *12 Misuthar 867* (campaign day 41). The logs up to session 17 kept counting inside Horisal (*40 Horisal 867*); they stay as written, the page shows their real date, and a new log that still counts that way is read correctly. (The Word template's *Marpenoth / DR* is a Forgotten Realms placeholder.)
 - **Plot names:** active plots `Plot A — Title`, `Plot B — Title`… with an em dash; completed plots just their title.
 - **Sub-notes:** the data's notes are one level. Fold a sub-note into its note (`"Main note — sub-note"`) or make it a note of its own.
 - **One bullet, one string.** Keep each effect and note a complete sentence; don't split one idea across bullets.

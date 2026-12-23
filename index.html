@@ -3333,6 +3333,9 @@ class Component extends DCLogic {
   title(ev)       { return this.store.titleOf(this.state.docs,ev); }
   sessLabel(n)    { return this.t("common.session",{n}); }
   sessRange(nos)  { const n=[...new Set(nos)].sort((a,b)=>a-b); return n.length>1?this.t("common.sessionRange",{a:n[0],b:n[n.length-1]}):this.sessLabel(n[0]); }
+  // A campaign day's in-world date as the calendar gives it (the only place dates are computed); without the calendar, the
+  // one its events recorded. "" when none is known.
+  dateOf(day)     { const C=M.peer("calendar"); return day==null?"":C&&C.dateInfo?C.dateInfo(this.model,day).date:this.model.dayLabels[day]||""; }
   dayText(ev)     { return ev.campaignDay!=null?this.t(ev.dayApprox?"common.dayApprox":"common.day",{n:ev.campaignDay}):(ev.whenLabel||this.t("common.dateUnknown")); }
   cmp(a,b)        { return String(a).localeCompare(String(b),this.state.lang); }
   seal(p)         { return p&&p.sealImg?`background-image:url("${p.sealImg}");`:""; }
@@ -3512,7 +3515,7 @@ class Component extends DCLogic {
       } else {
         const sess=[...new Set(g.evs.map(e=>e.session))].sort((a,b)=>a-b);
         label=first.campaignDay!=null?t("common.day",{n:first.campaignDay}):t("common.undated");
-        sub=[m.dayLabels[first.campaignDay]||"", sess.length>1?t("common.sessionsList",{list:sess.join(", ")}):this.sessLabel(sess[0])].filter(Boolean).join(" · ");
+        sub=[this.dateOf(first.campaignDay), sess.length>1?t("common.sessionsList",{list:sess.join(", ")}):this.sessLabel(sess[0])].filter(Boolean).join(" · ");
       }
       // Cards only carry what the group header doesn't already say: the day when grouped by session,
       // the session only when one day spans several. People, place, quests and map live in the entry.
@@ -3533,7 +3536,7 @@ class Component extends DCLogic {
 
     // Filter options — only values that actually occur, so no option leads to an empty page.
     const withEvents=x=>x.eventIds.length>0, byName=(a,b)=>this.cmp(a.name,b.name);
-    const dayOpt=key=>m.days.map(d=>({value:String(d),label:`${t(key,{n:d})}${m.dayLabels[d]?` · ${m.dayLabels[d]}`:""}`}));
+    const dayOpt=key=>m.days.map(d=>({value:String(d),label:[t(key,{n:d}),this.dateOf(d)].filter(Boolean).join(" · ")}));
     const opt={
       npc:this.options(m.npcs.filter(withEvents).sort(byName).map(p=>({value:p.id,label:p.name})),t("chronicle.anyone")),
       quest:this.options(m.quests.filter(withEvents).slice().sort((a,b)=>a.statusOrder-b.statusOrder||this.cmp(a.title,b.title)).map(q=>({value:q.id,label:`${q.title}${q.status==="completed"?" ✓":""}`})),t("chronicle.anyQuest")),
@@ -4007,9 +4010,9 @@ class Component extends DCLogic {
       mini={ at:`--x:${ev.xp};--y:${ev.yp};`,
              caption:pl&&pl.isPlanar?t("event.planarCaption",{name:pl.name}):(ev.placeLabel||(pl&&pl.name)||t("event.mapPosition")) };
     }
-    const worldParts=[];
-    if(ev.campaignDay!=null) worldParts.push(t(ev.dayApprox?"common.aboutDay":"common.day",{n:ev.campaignDay}));
-    if(ev.igDate) worldParts.push(ev.igDate);
+    // Its day and date (an inferred day gets no exact date); what the log wrote stays beside a date that says something else.
+    const date=ev.dayApprox?"":this.dateOf(ev.campaignDay), wrote=date&&ev.igDate&&ev.igDate!==date?t("calendar.recordedAs",{date:ev.igDate}):"";
+    const worldParts=[ev.campaignDay!=null?t(ev.dayApprox?"common.aboutDay":"common.day",{n:ev.campaignDay}):"", date||ev.igDate].filter(Boolean);
     // The illuminated initial repeats the summary's first letter (drawn by CSS, hidden from screen readers);
     // only when the text starts with a letter, so opening punctuation (¿ ¡ « …) never ends up in the box.
     const first=(ev.summary||"").charAt(0), initial=/\p{L}/u.test(first)?first:"";
@@ -4020,7 +4023,7 @@ class Component extends DCLogic {
       session:ev.session, sessionLabel:this.sessLabel(ev.session), sessionHref:this.href("session",ev.session), sessionTitle:s&&s.title?` — ${s.title}`:"",
       playedText:s&&s.playedLabel?t("common.played",{date:s.playedLabel}):"",
       worldWhen:worldParts.join(" · ")||ev.igLabel||t("common.notRecorded"),
-      worldSub:[ev.placeLabel, ev.dayApprox?t("event.dayInferred"):""].filter(Boolean).join(" — "),
+      worldSub:[ev.placeLabel, wrote, ev.dayApprox?t("event.dayInferred"):""].filter(Boolean).join(" — "),
       place:pl?{href:this.href("place",pl.id),name:pl.name,trail:pl.ancestorIds.slice().reverse().map(id=>m.placeById.get(id).name).join(" › ")}:null,
       mapHref:this.mapHref(ev), hasCoords:ev.hasCoords, mini:mini||{},
       consequences:ev.consequences, hasConsequences:ev.consequences.length>0,
@@ -4035,11 +4038,11 @@ class Component extends DCLogic {
     const m=this.model, t=this.t, evs=s.eventIds.map(id=>m.eventById.get(id));
     const last=M.latestSession(m);
     const people=[...s.characterIds,...s.npcIds], hasStart=!!(s.startedHere||s.igStart), hasEnd=!!(s.endedHere||s.igEnd);
-    const dl=d=>m.dayLabels[d]||"";
+    const dates=[...new Set([s.days[0],s.days[s.days.length-1]].map(d=>this.dateOf(d)).filter(Boolean))].join(" – ");
     return {
       no:s.no, kick:this.sessLabel(s.no), title:s.title||this.sessLabel(s.no), isStub:s.isStub, isLatest:last&&last.no===s.no,
       playedText:s.playedLabel?t("common.played",{date:s.playedLabel}):t("session.dateNotRecorded"),
-      worldText:s.dayText?(s.days.length>1?`${s.dayText} · ${dl(s.days[0])}${dl(s.days[s.days.length-1])?` – ${dl(s.days[s.days.length-1])}`:""}`:`${s.dayText}${dl(s.days[0])?` · ${dl(s.days[0])}`:""}`):t("session.worldNotRecorded"),
+      worldText:s.dayText?[s.dayText,dates].filter(Boolean).join(" · "):t("session.worldNotRecorded"),
       onFilter:()=>this.filterBy("session",String(s.no)),
       // Where the session began and ended, with the in-game clock beside each — one block instead of two.
       startedHere:s.startedHere||t("common.notRecorded"), endedHere:s.endedHere||t("common.notRecorded"), igStart:s.igStart||"", igEnd:s.igEnd||"", igRest:s.igRest||"",

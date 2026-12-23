@@ -6,6 +6,7 @@ const assert = require("node:assert/strict");
 const fs = require("fs");
 const path = require("path");
 const { Model, I18N, ROOT, buildReal, loadRealData, loadContent, ids } = require("./helpers");
+const { FEATURES } = require("../tools/feature-modules.js");
 
 const memStorage = () => { const s = {}; return { getItem: k => (k in s ? s[k] : null), setItem: (k, v) => { s[k] = String(v); }, _s: s }; };
 
@@ -55,7 +56,9 @@ test("6b · every key used by index.html exists (no raw keys on screen)", () => 
   for (const m of html.matchAll(/\bthis\.t\("([\w.]+)"/g)) used.add(m[1]);
   const dyn = { "eventType.": Object.keys(Model.EVENT_TYPES), "personCategory.": Object.keys(Model.PERSON_CATEGORIES), "personCategoryOne.": Object.keys(Model.PERSON_CATEGORIES), "nav.": ["chronicle", "sessions", "quests", "characters", "places", "map"], "kinds.": ["event", "session", "quest", "character", "place"] };
   Object.entries(dyn).forEach(([p, ks]) => ks.forEach(k => used.add(p + k)));
-  const missing = [...used].filter(k => I18N.get(I18N.dicts.en, k) === undefined || I18N.get(I18N.dicts["es-AR"], k) === undefined);
+  // The page may also say a feature's words (locales/<feature>.<code>.js, loaded at start with the main ones).
+  const words = code => Object.assign({}, I18N.dicts[code], ...FEATURES.map(f => require(path.join(ROOT, "locales", `${f}.${code}.js`))));
+  const en = words("en"), es = words("es-AR"), missing = [...used].filter(k => I18N.get(en, k) === undefined || I18N.get(es, k) === undefined);
   assert.deepEqual(missing, []);
   assert.ok(used.size > 150, `found ${used.size} keys`);
 });
