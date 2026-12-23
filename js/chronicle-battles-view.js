@@ -1,6 +1,7 @@
 // ── Chronicle battles — view
 // Browser only: the «Combates» / "Battle Log" section (#/battles), a battle's page in the reading pane
-// (#/<section>/battle/<id>), the blocks on character, event, session and place pages, and the universal search's row.
+// (#/<section>/battle/<id>), the blocks on character, event, session, place, quest and arc pages, and the universal
+// search's row.
 // Everything goes through the ui facade (docs/plans/SHARED_ARCHITECTURE.md §7, §12); the data comes from ChronicleBattles.
 // The battle page and the blocks are pure functions of the model and the entity (the reading pane is memoized); only the
 // section reads the visit state (ui.local: filters, order; ui.findVm("battles"): the words).
@@ -9,7 +10,8 @@
   if (!Views || !B) return;
 
   const OWN_FIELDS = ["context", "side", "participant", "later", "moment", "outcome", "consequence", "reward"];
-  const AROUND = ["prelude", "aftermath"];
+  const AROUND = ["prelude", "aftermath"], KEY_ROLES = ["turn", "outcome"];
+  const FOLD_OVER = 8;   // a fight over several sessions with more moments than this folds each session
   const FILTERS = ["session", "person", "place", "result"];
   const NO_FILTERS = { session: "", person: "", place: "", result: "" };
   const tb = (ui, key, params) => ui.t(`battles.${key}`, params);
@@ -32,16 +34,33 @@
     if (w) return { from: w.from, to: w.to != null ? w.to : w.from, approx: w.precision === "approximate" };
     return b.days.length ? { from: b.days[0], to: b.days[b.days.length - 1], approx: false } : null;
   }
+  // Without a date, what bounds it: its aftermath's day at the latest (it may have been fought that same day), its prelude's at the earliest.
+  function boundText(ui, b) {
+    const dayOf = id => { const e = evOf(ui, id); return e && e.campaignDay != null ? e.campaignDay : null; };
+    const to = b.bound && dayOf(b.bound.before), from = b.bound && dayOf(b.bound.after), day = n => ui.t("days.one", { n });
+    return to != null && from != null && from < to ? tb(ui, "between", { a: day(from), b: day(to) })
+      : to != null ? tb(ui, "atLatest", { day: day(to) }) : from != null ? tb(ui, "notBefore", { day: day(from) }) : "";
+  }
   function whenText(ui, b) {
-    const s = span(b);
-    if (!s) return ui.t("common.dateUnknown");
+    const s = span(b), bound = s ? "" : boundText(ui, b);
+    if (!s) return bound ? tb(ui, "undated", { bound }) : ui.t("common.dateUnknown");
     const text = s.from === s.to ? ui.t("days.one", { n: s.from }) : ui.t("days.range", { a: s.from, b: s.to });
     return s.approx ? tb(ui, "approx", { text }) : text;
   }
-  const sessionsText = (ui, b) => (b.sessionNos.length === 1 ? ui.sessLabel(b.sessionNos[0])
-    : b.sessionNos.length ? ui.t("common.sessionsList", { list: b.sessionNos.join(", ") }) : "");
+  // The sessions it was fought in, or the one that tells of it (B.sessionsOf): said apart, never as one it was fought in.
+  const sessionName = (ui, b, no) => (b.sessionNos.length ? ui.sessLabel(no) : tb(ui, "knownFrom", { n: no }));
+  const sessionsText = (ui, b) => (b.sessionNos.length > 1 ? ui.t("common.sessionsList", { list: b.sessionNos.join(", ") })
+    : B.sessionsOf(b).map(no => sessionName(ui, b, no)).join(", "));
+  // Facts on a line that may wrap: a battle's names are long, and ui.metaLine keeps each one unbroken.
+  const facts = parts => parts.filter(Boolean).join(" · ");
   const placesText = (ui, b) => b.placeIds.map(id => ui.model.placeById.get(id).name).join(", ");
-  const metaOf = (ui, b) => ui.metaLine([whenText(ui, b), sessionsText(ui, b), placesText(ui, b)]);
+  const metaOf = (ui, b) => facts([whenText(ui, b), sessionsText(ui, b), placesText(ui, b)]);
+  // What the records say of a person after the battle: the situation the DM recorded, else (or if newer) where they are last
+  // named — for whoever did not simply survive it; the party's own story is told everywhere.
+  function afterOf(ui, b, p) {
+    const quiet = !p.later && (p.outcome === "survived" || person(ui, p.personId).kind === "pc");
+    return { later: p.later, mention: quiet ? null : B.mentionOf(ui.model, b, p) };
+  }
   // A battle as a row of a block: the page's relRow markup, its verdict as the badge.
   const row = (ui, b, sub) => { const v = verdict(ui, b);
     return ui.relRow({ key: b.id, href: ui.href("battle", b.id), title: b.title, sub, badge: v.label, badgeCls: `cc-badge tone-${v.tone}`, badgeIcon: ui.statusIcon(v.tone) }); };
@@ -136,89 +155,142 @@
     const dotted = (els, key) => els.flatMap((el, i) => (i ? [h("span", { key: `${key}${i}`, className: "cc-sep" }, "·"), el] : [el]));
     const h2 = (key, label) => h("h2", { key, className: "cc-h2" }, label);
     const part = (key, cond, ...kids) => (cond ? h("div", { key, className: `cc-bt-part cc-bt-${key}` }, ...kids) : null);
+    const said = key => e => tb(ui, key, { event: ui.title(e) });
 
-    const sessions = b.sessionNos.map(no => h("a", { key: `s${no}`, className: "cc-a", href: ui.href("session", no) }, ui.sessLabel(no)));
+    const sessions = B.sessionsOf(b).map(no => h("a", { key: `s${no}`, className: "cc-a", href: ui.href("session", no) }, sessionName(ui, b, no)));
     const places = b.placeIds.map(pid => h("a", { key: pid, className: "cc-a", href: ui.href("place", pid) }, m.placeById.get(pid).name));
     const Cal = calendar(), s = span(b), calHref = Cal && b.when && b.when.from != null ? ui.viewHref("chronicle", "calendar", Cal.dateKey(b.when.from)) : null;
     // The byline says when (the calendar's date and a link to its day when the calendar is loaded), at which sessions and where.
-    const dateLabel = Cal && s && typeof Cal.labelFor === "function" ? Cal.labelFor(m, s.from, "date") : "";
-    const when = whenText(ui, b) + (dateLabel ? ` (${dateLabel})` : "");
-    const byline = dotted([calHref ? h("a", { key: "w", className: "cc-a", href: calHref, title: tb(ui, "calendar") }, when) : h("span", { key: "w" }, when),
+    const dateLabel = Cal && s && typeof Cal.labelFor === "function" ? [...new Set([s.from, s.to])].map(d => Cal.labelFor(m, d, "date")).filter(Boolean).join(" – ") : "";
+    const when = whenText(ui, b) + (dateLabel ? ` (${dateLabel})` : ""), boundId = !s && b.bound ? b.bound.before || b.bound.after : null;
+    const byline = dotted([calHref ? h("a", { key: "w", className: "cc-a", href: calHref, title: tb(ui, "calendar") }, when)
+      : boundId ? h("a", { key: "w", className: "cc-a", href: ui.href("event", boundId), title: said("evidence")(evOf(ui, boundId)) }, when) : h("span", { key: "w" }, when),
       ...sessions, ...(places.length ? places : [h("span", { key: "np" }, tb(ui, "noPlace"))])], "by");
 
-    // A participant: their chip, its second line = involvement (when not confirmed) · their own fate · when they joined / left.
-    const participant = p => {
-      const joined = evOf(ui, p.joinedAt), left = evOf(ui, p.leftAt);
-      const sub = [p.involvement !== "confirmed" ? tb(ui, `involvement.${p.involvement}`) : "", tb(ui, `personal.${p.outcome}`),
-        joined ? tb(ui, "joined", { event: ui.title(joined) }) : "", left ? tb(ui, "left", { event: ui.title(left) }) : ""].filter(Boolean).join(" · ");
-      return h("li", { key: p.personId, className: "cc-bt-p" + (p.involvement !== "confirmed" ? " is-uncertain" : "") },
-        ui.chip({ ...ui.personChip(person(ui, p.personId), sub), key: p.personId }),
-        p.note || p.evidence ? h("p", { className: "cc-bt-pnote" }, p.note, evidence(p.evidence)) : null);
+    // How someone ended the battle: the tone's icon and the words (never colour alone).
+    const fateEl = (fate, label, key) => h("span", { key, className: `cc-bt-fate tone-${B.FATE_TONES[fate] || "other"}` }, ui.statusIcon(B.FATE_TONES[fate] || "other"), h("span", null, label));
+    // The summary: every recorded outcome with its evidence, how many are known, and how each side ended it.
+    const tally = B.tally(b), names = ids => ids.map(pid => person(ui, pid).name).join(", ");
+    // Survivors are counted, everyone else named; a side that is one person needs no count.
+    const fateText = (f, side) => { const who = names(f.personIds);
+      return who === side.label && f.fate !== "moved" ? tb(ui, `personal.${f.fate}`) : tb(ui, `fate.${f.fate}`, { count: f.personIds.length }) + (f.fate === "survived" ? "" : `: ${who}`); };
+    const outcomes = b.outcomes.length ? b.outcomes.map(o => h("li", { key: o.side, className: "cc-bt-out" }, ui.badge(o.tone, resultText(ui, b, o)),
+      o.note ? h("span", { className: "cc-bt-out-n" }, o.note) : null, evidence(o.evidence))) : [h("li", { key: "v", className: "cc-bt-out" }, ui.badge(v.tone, v.label))];
+    const ended = tally.sides.filter(x => x.count || x.moved.length).map(x => {
+      const line = [...x.fates, ...(x.moved.length ? [{ fate: "moved", personIds: x.moved }] : [])];
+      return h("li", { key: x.side.id }, h("b", null, x.side.label), line.map(f => fateEl(f.fate, fateText(f, x.side), f.fate)));
+    });
+    // An ongoing battle has ended for nobody yet: only what is recorded so far, if anything.
+    const known = b.status !== "ongoing" || tally.sides.some(x => x.moved.length || x.fates.some(f => f.fate !== "unknown"));
+    const fact = (key, label, body) => h("div", { key, className: `cc-fact cc-bt-${key}` }, h("dt", null, label), h("dd", null, body));
+    const summary = h("section", { className: "cc-bt-sum", "aria-label": tb(ui, "summary") }, h("dl", { className: "cc-facts" },
+      fact("result", tb(ui, "outcome"), h("ul", { className: "cc-bt-outs", role: "list" }, outcomes)),
+      tally.count ? fact("known", tb(ui, "known"), tb(ui, "inSides", { known: tally.count, count: b.sides.length })) : null,
+      tally.count && known ? fact("ended", tb(ui, b.status === "ongoing" ? "soFar" : "atEnd"), h("ul", { className: "cc-bt-ends", role: "list" }, ended)) : null));
+
+    // The linked facts under a participant: a part that is not a confirmed one, when they joined, withdrew or changed sides
+    // (`next` = the side they went to), and what proves how the battle ended for them, else that they were there.
+    const factsOf = (p, next) => {
+      const once = p.leftAt && p.leftAt === p.joinedAt && !next;
+      return [p.involvement !== "confirmed" ? tb(ui, `involvement.${p.involvement}`) : null,
+        once ? evLink(p.leftAt, said("inAndOut")) : evLink(p.joinedAt, said("joined")),
+        once ? null : next ? evLink(p.leftAt, e => tb(ui, "changed", { side: next.side.label, event: ui.title(e) })) : evLink(p.leftAt, said("left")), evLink(p.evidence, said(p.outcome === "unknown" ? "tookPart" : "evidence"))];
     };
+    const factsEl = (cls, list) => { const els = list.filter(Boolean); return els.length ? h("p", { className: `cc-bt-pnote ${cls}` }, dotted(els.map((x, i) => h("span", { key: i }, x)), "f")) : null; };
+    // A participant: their chip with how the battle ended for them, the note, the facts, and what later events document
+    // (the situation the DM recorded on a line of its own; a mere mention is one more fact).
+    const participant = p => {
+      const at = B.sidesOf(b, p.personId), next = at[at.findIndex(x => x.participant === p) + 1] || null;
+      const fate = p.outcome !== "unknown" ? p.outcome : p.leftAt ? "left" : "unknown";
+      const how = next && fate === "left" ? fateEl("moved", tb(ui, "fate.moved", { count: 1 })) : fateEl(fate, tb(ui, `personal.${fate}`));
+      const { later, mention } = next ? { later: p.later } : afterOf(ui, b, p), named = mention && evLink(mention.eventId, () => tb(ui, "mention", { n: mention.session }));
+      const linked = factsEl("cc-bt-pfacts", [...factsOf(p, next), later ? null : named]);
+      const after = later ? factsEl("cc-bt-later", [h("span", null, h("b", null, tb(ui, "then")), ` ${later.text} (`, evLink(later.eventId, () => ui.sessLabel(later.session)), ")"), named]) : null;
+      const told = p.note || linked || after;
+      return h("li", { key: p.personId, className: "cc-bt-p" + (p.involvement !== "confirmed" ? " is-uncertain" : "") + (told ? " is-told" : "") },
+        ui.chip({ ...ui.personChip(person(ui, p.personId), how), key: p.personId }),
+        p.note ? h("p", { className: "cc-bt-pnote" }, p.note) : null, linked, after);
+    };
+    const people = (key, list) => (list.length ? h("ul", { key, className: "cc-bt-ppl", role: "list" }, list.map(participant)) : null);
     const sides = b.sides.map(sd => {
-      const hid = `cc-bt-${b.id}-${sd.id}`;
+      const hid = `cc-bt-${b.id}-${sd.id}`, isPc = p => person(ui, p.personId).kind === "pc", party = sd.participants.filter(isPc);
       return h("section", { key: sd.id, className: "cc-bt-side" + (sd.neutral ? " is-neutral" : ""), "aria-labelledby": hid },
         h("h3", { className: "cc-bt-side-h", id: hid }, h("span", null, sd.label), sd.neutral ? h("span", { className: "cc-badge tone-other" }, tb(ui, "neutral")) : null),
         sd.note ? h("p", { className: "cc-bt-note" }, sd.note) : null,
-        sd.participants.length ? h("ul", { className: "cc-bt-ppl", role: "list" }, sd.participants.map(participant)) : null);
+        // The party's own first; whoever fought beside them did so in this battle, which makes nobody a member.
+        party.length && party.length < sd.participants.length
+          ? [people("pc", party), h("p", { key: "with", className: "cc-plot-k" }, tb(ui, "withParty")), people("with", sd.participants.filter(p => !isPc(p)))] : people("all", sd.participants));
     });
 
     const roles = Object.fromEntries(B.MOMENT_ROLES.map(r => [r, tb(ui, `role.${r}`)]));
-    const core = b.moments.filter(x => !AROUND.includes(x.role)), around = b.moments.filter(x => AROUND.includes(x.role));
-    const outcomes = b.outcomes.map(o => h("li", { key: o.side, className: "cc-bt-out" }, ui.badge(o.tone, resultText(ui, b, o)),
-      o.note ? h("span", { className: "cc-bt-out-n" }, o.note) : null, evidence(o.evidence)));
-    const notes = (list, withPeople) => list.map((x, i) => h("li", { key: i }, x.text,
+    const core = b.moments.filter(x => !AROUND.includes(x.role)), bySession = [];
+    core.forEach(x => { const no = evOf(ui, x.eventId).session, g = bySession[bySession.length - 1]; if (g && g.no === no) g.list.push(x); else bySession.push({ no, list: [x] }); });
+    // A fold: its name and count, and for a session what turned it, so the story reads with every fold closed.
+    const fold = (key, label, list, body, open) => h("details", { key, className: "cc-disc cc-bt-fold", open: open || undefined },
+      h("summary", null, h("span", { className: "cc-bt-fold-h" }, h("span", null, label, " ", h("span", { className: "n" }, tb(ui, "moments", { count: list.length }))),
+        KEY_ROLES.map(r => ({ r, of: list.filter(x => x.role === r) })).filter(x => x.of.length).map(({ r, of }) =>
+          h("span", { key: r, className: "cc-bt-key" }, `${roles[r]}: ${of.map(x => tb(ui, "quote", { text: ui.title(evOf(ui, x.eventId)) })).join(", ")}`)))),
+      h("div", { className: "cc-disc-b" }, body));
+    const around = (role, key) => { const list = b.moments.filter(x => x.role === role); return list.length ? fold(key, tb(ui, key), list, ui.beats(list, { roles }), !core.length) : null; };
+    const fight = !core.length ? h("p", { className: "cc-muted" }, tb(ui, b.moments.length ? "onlyAround" : "noMoments"))
+      : bySession.length > 1 && core.length > FOLD_OVER ? bySession.map((g, i) => fold(`${g.no}:${i}`, ui.sessLabel(g.no), g.list, ui.beats(g.list, { roles, groupBySession: false })))
+        : ui.beats(core, { roles });
+    // One span per entry: the page's .cc-bullets lays an entry's children side by side.
+    const notes = (list, withPeople) => list.map((x, i) => h("li", { key: i }, h("span", null, x.text,
       withPeople && x.personIds.length ? h("span", { className: "cc-bt-to" }, ` (${tb(ui, "to")} `,
         dotted(x.personIds.map(pid => h("a", { key: pid, className: "cc-a", href: ui.href("character", pid) }, person(ui, pid).name)), `r${i}-`), ")") : null,
-      evidence(x.eventId)));
-    const fromEvents = b.eventConsequences.map((x, i) => h("li", { key: `e${i}` }, x.text, " — ", evLink(x.eventId)));
+      evOf(ui, x.eventId) ? " — " : null, evLink(x.eventId))));
+    const fromEvents = b.eventConsequences.map((x, i) => h("li", { key: `e${i}` }, h("span", null, x.text, " — ", evLink(x.eventId))));
     const quests = b.questIds.map(q => ui.relRow({ ...ui.questRow(m.questById.get(q)), key: q }));
     const arcs = m.arcById ? b.arcIds.map(a => m.arcById.get(a)).filter(Boolean).map(a => { const r = ui.entityRow("arc", a, ""); return ui.relRow({ key: a.id, href: r.href, title: r.title, sub: r.sub }); }) : [];
 
-    const el = h("article", { className: "cc-bt" },
+    // Keyed by battle: another battle's page starts with its folds closed.
+    const el = h("article", { key: b.id, className: "cc-bt" },
       h("div", { className: "cc-kick" }, ui.icon("battles"), h("span", null, t("kinds.battle")), h("span", { className: "cc-dot" }), h("span", null, tb(ui, `status.${b.status}`))),
       h("h1", { className: "cc-doc-h", tabIndex: -1, ref: ui.headRef }, b.title),
       h("p", { className: "cc-byline" }, byline),
-      h("div", { className: "cc-bt-verdict" }, ui.badge(v.tone, v.label)),
+      summary,
       b.summary ? h("p", { className: "cc-lead" }, b.summary) : null,
-      part("context", b.context, h2("h", tb(ui, "context")), h("p", { className: "cc-prose" }, b.context)),
       part("sides", sides.length, h2("h", tb(ui, "sides")), h("div", { className: "cc-bt-sides" }, sides)),
-      part("development", true, h2("h", tb(ui, "development")),
-        core.length ? ui.beats(core, { roles }) : h("p", { className: "cc-muted" }, tb(ui, "noMoments")),
-        around.length ? h("details", { className: "cc-disc" }, h("summary", null, ui.icon("chronicle"), tb(ui, "around", { count: around.length })),
-          h("div", { className: "cc-disc-b" }, ui.beats(around, { roles }))) : null),
-      part("outcome", true, h2("h", tb(ui, "outcome")),
-        outcomes.length ? h("ul", { className: "cc-bt-outs", role: "list" }, outcomes) : h("p", { className: "cc-muted" }, v.label)),
+      part("development", true, h2("h", tb(ui, "development")), around("prelude", "before"), fight, around("aftermath", "after")),
       part("consequences", b.consequences.length || fromEvents.length, h2("h", tb(ui, "consequences")),
         b.consequences.length ? h("ul", { className: "cc-bullets" }, notes(b.consequences)) : null,
         fromEvents.length ? h("p", { className: "cc-plot-k" }, tb(ui, "fromEvents")) : null,
         fromEvents.length ? h("ul", { className: "cc-bullets" }, fromEvents) : null),
       part("rewards", b.rewards.length, h2("h", tb(ui, "rewards")), h("ul", { className: "cc-bullets" }, notes(b.rewards, true))),
+      part("context", b.context, h2("h", tb(ui, "context")), h("p", { className: "cc-prose" }, b.context)),
       part("quests", quests.length, h2("h", tb(ui, "quests")), h("div", { className: "cc-rows" }, quests)),
       part("arcs", arcs.length, h2("h", tb(ui, "arcs")), h("div", { className: "cc-rows" }, arcs)));
     return [{ kindLabel: t("kinds.battle") }, el];
   }
 
   // ── Blocks on other pages ──────────────────────────────────────────────────
+  const line = (ui, key, text) => ui.h("span", { key, className: "cc-bt-line" }, text);   // a line of a row
   const blocks = {
-    // Each battle the person fought in: the side they were on (both, after a change), their own fate and the result.
+    // Each battle the person fought in: the side they were on (both, after a change) and how it ended for them there — in
+    // the battle, not today —, then what later events document.
     character: (ui, p) => block(ui, "character", B.forPerson(ui.model, p).map(b => {
-      const at = B.sidesOf(b, p.id), fate = at.map(x => x.participant.outcome).filter(o => o !== "unknown").pop();
-      return row(ui, b, ui.metaLine([tb(ui, "sideIs", { side: at.map(x => x.side.label).join(" → ") }), fate ? tb(ui, `personal.${fate}`) : "", whenText(ui, b)]));
+      const at = B.sidesOf(b, p.id), { fate, participant } = B.fateOf(b, p.id), told = tb(ui, `personal.${fate}`);
+      const { later, mention } = afterOf(ui, b, at.map(x => x.participant).filter(x => x.later).pop() || participant);
+      return row(ui, b, [line(ui, "s", facts([tb(ui, "sideIs", { side: at.map(x => x.side.label).join(" → ") }), fate === "unknown" ? "" : tb(ui, "inBattle", { fate: told.charAt(0).toLowerCase() + told.slice(1) }), whenText(ui, b)])),
+        later ? line(ui, "l", `${tb(ui, "then")} ${later.text} (${ui.sessLabel(later.session)})`) : null,
+        mention ? line(ui, "m", tb(ui, "mention", { n: mention.session })) : null]);
     })),
-    event: (ui, ev) => block(ui, "event", B.forEvent(ui.model, ev).map(b => row(ui, b, ui.metaLine([tb(ui, `role.${B.roleIn(b, ev.id)}`), sessionsText(ui, b)])))),
+    event: (ui, ev) => block(ui, "event", B.forEvent(ui.model, ev).map(b => row(ui, b, facts([tb(ui, `role.${B.roleIn(b, ev.id)}`), sessionsText(ui, b)])))),
     session: (ui, s) => block(ui, "session", B.forSession(ui.model, s).map(b => row(ui, b, metaOf(ui, b)))),
+    quest: (ui, q) => block(ui, "quest", B.forQuest(ui.model, q).map(b => row(ui, b, metaOf(ui, b)))),
+    arc: (ui, a) => block(ui, "arc", B.forArc(ui.model, a).map(b => row(ui, b, metaOf(ui, b)))),
     // The battles fought anywhere inside the place too: those say where.
     place: (ui, pl) => block(ui, "place", B.forPlace(ui.model, pl).map(b => {
       const inside = b.placeIds.includes(pl.id) ? "" : b.placeIds.map(id => ui.model.placeById.get(id)).filter(x => x.ancestorIds.includes(pl.id)).map(x => x.name).join(", ");
-      return row(ui, b, ui.metaLine([inside ? tb(ui, "inside", { place: inside }) : "", whenText(ui, b), sessionsText(ui, b)]));
+      return row(ui, b, facts([inside ? tb(ui, "inside", { place: inside }) : "", whenText(ui, b), sessionsText(ui, b)]));
     })),
   };
 
   function searchRow(ui, kind, b) {
     if (kind !== "battle" || !b) return null;
     const v = verdict(ui, b);
-    return { title: b.title, sub: ui.metaLine([v.label, whenText(ui, b), sessionsText(ui, b)]), icon: ui.statusIcon(v.tone), icoCls: `cc-hitico tone-${v.tone}` };
+    return { title: b.title, sub: facts([v.label, whenText(ui, b), sessionsText(ui, b)]), icon: ui.statusIcon(v.tone), icoCls: `cc-hitico tone-${v.tone}` };
   }
 
   Views.register({

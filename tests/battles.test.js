@@ -1,8 +1,8 @@
 // The battle log (js/chronicle-battles.js): normalisation, derived fields, reverse indexes, every validation code (both ways),
 // the translation overlay, the universal and section searches, filters and order, the dashboard helpers, the soft
 // dependencies on the calendar and the arcs (present and absent), a missing file, and the base model left unchanged.
-// Fixtures only — the real battles wait for the DM's approval (D8/D9); their shape mirrors the reference case
-// (sessions 14–15, a fight that starts at one session's end and finishes in the next).
+// Fixtures, except for the shipped data's own checks; their shape mirrors the reference case (sessions 14–15, a fight that
+// starts at one session's end and finishes in the next).
 "use strict";
 const test = require("node:test");
 const assert = require("node:assert/strict");
@@ -478,7 +478,10 @@ test("16 · every label the vocabularies need exists in both languages; the view
     [...Object.keys(B.STATUS).map(k => `status.${k}`), ...Object.keys(B.RESULTS).map(k => `result.${k}`), ...B.INVOLVEMENT.map(k => `involvement.${k}`),
       ...B.PERSONAL_OUTCOMES.map(k => `personal.${k}`), ...B.MOMENT_ROLES.map(k => `role.${k}`),
       ...["context", "side", "participant", "later", "moment", "outcome", "consequence", "reward"].map(k => `field.${k}`),
-      ...["character", "event", "session", "place"].map(k => `block.${k}`)].forEach(k => assert.ok(all.has(`battles.${k}`), `battles.${k}`));
+      // How each person ended it, one by one and counted; the labels the view builds or picks by name.
+      ...Object.keys(B.FATE_TONES).flatMap(k => [`personal.${k}`, `fate.${k}`]), "fate.moved",
+      ...["joined", "left", "inAndOut", "evidence", "tookPart", "before", "after", "atEnd", "soFar", "onlyAround", "noMoments"],
+      ...["character", "event", "session", "place", "quest", "arc"].map(k => `block.${k}`)].forEach(k => assert.ok(all.has(`battles.${k}`), `battles.${k}`));
     const view = readText("js/chronicle-battles-view.js");
     // Every key the view reads is a label (a string or a plural) — never a whole vocabulary.
     const tr = I18N.createTranslator(dict === EN ? "en" : "es-AR");
@@ -493,6 +496,13 @@ test("16 · every label the vocabularies need exists in both languages; the view
   }
   assert.equal(EN.battles.status.ongoing, "Ongoing");
   assert.equal(ES.battles.block.character, "Combates");
+  // One wording for whoever it is — verbs, no gendered state —, singular and plural; other features reuse it (contract v1.5).
+  const es = I18N.createTranslator("es-AR"), en = I18N.createTranslator("en");
+  Object.entries(ES.battles.personal).filter(([k]) => k !== "unknown").forEach(([k, label]) => assert.doesNotMatch(label, /\b(\w+[ai]d[oa]|muert[oa])$/i, k));
+  assert.deepEqual([1, 2].map(count => es("battles.fate.captured", { count })), ["1 cayó en cautiverio", "2 cayeron en cautiverio"]);
+  // An undated battle, in the words the DM approved.
+  assert.equal(es("battles.undated", { bound: es("battles.atLatest", { day: es("days.one", { n: 32 }) }) }), "Fecha desconocida · a más tardar el Día 32");
+  assert.equal(en("battles.undated", { bound: en("battles.atLatest", { day: en("days.one", { n: 32 }) }) }), "Date unknown · Day 32 at the latest");
 });
 
 test("17 · the shipped data (D8/D9): one hunt for Elías, the dragon at Kraghammer; both languages; no battles.* issue", () => {
