@@ -4,11 +4,12 @@
 // writes only this feature's namespace and the reverse indexes event.when / event|person|quest.commitmentIds).
 //
 // The one place where narrative dates are computed. Rules:
-//   - A day's position comes ONLY from the event's campaignDay (never parsed out of igDate); recorded igDate texts are
-//     shown verbatim. Day keys ("d0040") are calendar-independent, so they survive any decision about month lengths.
-//   - The calendar definition (months, lengths, epoch) is data: CALENDARS[ACTIVE]. Only the month grid's names and the
-//     computed "N Month YYYY" depend on it. While a definition is not `confirmed`, computed dates are never shown as
-//     facts (labelFor falls back to the recorded label) and the view keeps the agenda as its default.
+//   - A day's position comes ONLY from the event's campaignDay (never parsed out of igDate). What the logs wrote (igDate,
+//     a session's ig) is never rewritten. Day keys ("d0040") are calendar-independent, so they survive any decision
+//     about month lengths.
+//   - The calendar definition (months, lengths, epoch) is data: CALENDARS[ACTIVE]. dateInfo is the one place that chooses
+//     which date a day shows: the computed one when the definition is `confirmed` (with the logs' wording beside it where
+//     it differs), else the logs' wording — an unconfirmed reading is never shown as a fact.
 //   - No device clock: "now" is the campaign's current date (currentDate), derived from the session logs.
 //   - It adds to base entities only the reverse-index properties the contract allows (event.when, event/person/
 //     quest.commitmentIds — tools/feature-modules.js EXTENSION_PROPS); everything else in the base model is unchanged.
@@ -32,17 +33,18 @@
 
   // ── Calendar definitions ───────────────────────────────────────────────────
   // Exandria's calendar (Tal'Dorei Campaign Setting / Explorer's Guide to Wildemount): 11 months, 328 days, 7-day
-  // weeks. Horisal = 29 days and the 328-day year are well attested; the other month lengths are from secondary
-  // sources and wait for a check against the book (`verified`). EPOCH: campaign day 1 = 1 Horisal 867 PD, supported by
-  // the recorded pairs of days 26 and 29. `confirmed: false` until the DM answers D1 (the data records "32…40 Horisal
-  // 867", past canon Horisal's 29 days): see docs/calendar.md. Weekday of the epoch unknown → no weekday headers.
+  // weeks. Two complete tables found online give these same lengths; neither was checked against the books
+  // (docs/plans/CALENDAR_REFINEMENT.md §3.2). EPOCH: campaign day 1 = 1 Horisal 867 PD — a convention, which the data
+  // cannot prove: every recorded igDate repeats its campaignDay's own number, so the pairs agree by construction.
+  // `confirmed: false` until the DM answers D1 (the data records "32…40 Horisal 867", past canon Horisal's 29 days):
+  // see docs/calendar.md. Weekday of the epoch unknown → no weekday headers.
   const CALENDARS = {
     exandria: {
       id: "exandria", era: "PD", weekLength: 7, confirmed: false,
       source: "Tal'Dorei Campaign Setting; Explorer's Guide to Wildemount",
       epoch: { day: 1, year: 867, month: 0, date: 1 },
       months: [
-        { key: "horisal", name: "Horisal", days: 29, verified: true },
+        { key: "horisal", name: "Horisal", days: 29 },
         { key: "misuthar", name: "Misuthar", days: 30 },
         { key: "dualahei", name: "Dualahei", days: 30 },
         { key: "thunsheer", name: "Thunsheer", days: 31 },
@@ -137,14 +139,28 @@
   }
 
   // ── Sessions: the narrative span of each logged session ──────────────────────
-  // From its English ig.start / ig.end, read through the DM's own pairs (an event recorded on "32 Horisal 867" is on
-  // campaign day 32), else through the definition; a side that cannot be read falls back to the session's event days.
-  // → { from, to, precision, source: "ig"|"events"|null, unparsed: [side], reversed }
-  function sessionSpanOf(def, s, rawIg, labelDays, eventById) {
+  // How a log's date is read → its campaign day, or null: by the DM's own pairs (an event recorded on "32 Horisal 867"
+  // is on campaign day 32), else by the count those pairs share for that month ("40 Horisal 867" is day 40, so "41
+  // Horisal 867" is day 41 even if no event says so), else by the definition. Pairs of one month that disagree leave its
+  // other dates unread (reported by validate), never guessed.
+  function igReader(def, labelDays) {
+    const monthOf = p => `${p.monthName.toLowerCase()} ${p.year}`, shift = new Map();
+    labelDays.forEach((day, text) => { const p = parseIgDay(text), k = monthOf(p), by = day - p.date; shift.set(k, !shift.has(k) || shift.get(k) === by ? by : null); });
+    return text => {
+      const p = parseIgDay(text);
+      if (!p) return null;
+      if (labelDays.has(p.text)) return labelDays.get(p.text);
+      const k = monthOf(p), by = shift.get(k);
+      const day = !shift.has(k) ? dayOfParsed(def, p) : by != null ? p.date + by : null;
+      return dateKey(day) ? day : null;
+    };
+  }
+  // From its English ig.start / ig.end, read by `read` (igReader); a side that cannot be read falls back to the
+  // session's event days. → { from, to, precision, source: "ig"|"events"|null, unparsed: [side], reversed }
+  function sessionSpanOf(s, rawIg, read, eventById) {
     const evs = s.eventIds.map(id => eventById.get(id)), inferred = evs.some(e => e.dayApprox);
     const ends = evs.map(e => e.when).filter(w => w.from != null);
     const days = ends.length ? [Math.min(...ends.map(w => w.from)), Math.max(...ends.map(w => w.to))] : [];
-    const read = text => { const p = parseIgDay(text); if (!p) return null; return labelDays.has(p.text) ? labelDays.get(p.text) : dayOfParsed(def, p); };
     const igStart = nonEmpty(rawIg.start) ? read(rawIg.start) : null, igEnd = nonEmpty(rawIg.end) ? read(rawIg.end) : null;
     const unparsed = [["start", rawIg.start, igStart], ["end", rawIg.end, igEnd]].filter(([, txt, d]) => nonEmpty(txt) && d == null).map(([k]) => k);
     let from = igStart != null ? igStart : days.length ? days[0] : null;
@@ -161,6 +177,8 @@
   // ── Queries over a built model ───────────────────────────────────────────────
   const calOf = model => (model && model.calendar) || null;
   const defOf = model => (calOf(model) && calOf(model).def) || CALENDARS[ACTIVE];
+  // The model's own words (its language), with the English fallback the base model's builder uses.
+  const textOf = model => (calOf(model) && calOf(model).L) || ((k, fb) => fb);
   const NO_SPAN = Object.freeze({ from: null, to: null, precision: "unknown" });
 
   // The span of a set of events: earliest start → latest end. Exact only when every event is dated exactly; an
@@ -224,16 +242,23 @@
     return sorted;
   }
 
-  // A day as text: "Day 40 · 40 Horisal 867" — the recorded label verbatim; without one, the definition's date only when
-  // the definition is confirmed. fmt "date" = only the narrative date ("" when none is known).
+  // The narrative date of a day: { day, date, recorded, provisional }. `date` = the one to show: computed once the
+  // definition is confirmed, the logs' own wording until then ("" when they give none). `recorded` = the logs' wording,
+  // filled only when it says something else than `date`. `provisional` = an unconfirmed definition's reading, filled
+  // only when it differs from the logs' (never to be shown as a fact).
+  function dateInfo(model, day) {
+    if (!isInt(day)) return { day: null, date: "", recorded: "", provisional: "" };
+    const def = defOf(model), computed = formatDate(resolveDay(def, day));
+    const wrote = (model && model.dayLabels && model.dayLabels[day]) || "", p = parseIgDay(wrote);
+    const same = (p ? p.text : wrote).toLowerCase() === computed.toLowerCase();
+    return { day, date: def.confirmed ? computed : wrote, recorded: def.confirmed && !same ? wrote : "", provisional: def.confirmed || same ? "" : computed };
+  }
+  // A day as text: "Day 40 · <its date>" (dateInfo's); fmt "date" = only the date ("" when none is known).
   function labelFor(model, day, fmt) {
     if (!isInt(day)) return "";
-    const c = calOf(model), def = defOf(model);
-    const recorded = (model && model.dayLabels && model.dayLabels[day]) || "";
-    const date = recorded || (def.confirmed ? formatDate(resolveDay(def, day)) : "");
+    const date = dateInfo(model, day).date;
     if (fmt === "date") return date;
-    const L = c && c.L ? c.L : (k, fb) => fb;
-    const head = L("common.day", `Day ${day}`, { n: day });
+    const head = textOf(model)("common.day", `Day ${day}`, { n: day });
     return date ? `${head} · ${date}` : head;
   }
 
@@ -274,7 +299,7 @@
     const overdue = c.status === "pending" && known && due.to < cur.day;
     const display = overdue ? "overdue" : c.status;
     const open = display === "pending" && known;
-    const L = (calOf(model) && calOf(model).L) || ((k, fb) => fb);
+    const L = textOf(model);
     return {
       status: c.status, display, computed: overdue, tone: STATUS[display] || "other",
       label: L(`calendar.status.${display}`, STATUS_EN[display] || c.status),
@@ -408,11 +433,11 @@
     const labelDays = new Map();
     model.events.forEach(ev => { const p = parseIgDay(ev.igDate); if (p && ev.campaignDay != null && !ev.dayApprox && !labelDays.has(p.text)) labelDays.set(p.text, ev.campaignDay); });
     const rawSessions = isObj(raw.sessions) ? raw.sessions : {};
-    const sessionSpans = new Map();
+    const sessionSpans = new Map(), read = igReader(def, labelDays);
     model.sessions.forEach(s => {
       const src = rawSessions[String(s.no)];
       const ig = src && isObj(src.ig) ? src.ig : {};
-      sessionSpans.set(s.no, sessionSpanOf(def, s, ig, labelDays, model.eventById));
+      sessionSpans.set(s.no, sessionSpanOf(s, ig, read, model.eventById));
     });
     const cal = { def, labelDays, sessionSpans, L: ctx.L };
     model.calendar = cal;
@@ -473,13 +498,13 @@
     search: { kind: "commitment", entries: m => m.commitments || [], tie: c => c.titleEn,
       byNumber: (c, no, num) => (num && num.day ? c.dayNos.includes(no) : c.sessionNos.includes(no)) },
     // What other features may call, through ChronicleModel.peer("calendar") (contract v1.3): pure, signatures fixed.
-    api: { spanOf, dateKey, labelFor, currentDate, sessionSpan, dayIndex, commitmentState, openCommitments } };
+    api: { spanOf, dateKey, dateInfo, labelFor, currentDate, sessionSpan, dayIndex, commitmentState, openCommitments } };
   if (Model && typeof Model.use === "function") Model.use(extension);
 
   return {
     extension, CALENDARS, ACTIVE, PRECISION,
     dateKey, monthKey, parseDateKey, yearLength, resolveDay, dayOf, monthGrid, parseIgDay, formatDate,
-    whenOf, spanOf, sessionSpan, currentDate, dayIndex, labelFor, dateMismatches,
+    whenOf, spanOf, sessionSpan, currentDate, dayIndex, dateInfo, labelFor, dateMismatches,
     STATUS, commitmentState, openCommitments,
   };
 });
