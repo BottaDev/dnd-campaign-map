@@ -113,7 +113,8 @@ Errors: `file-shape`, `no-id`, `duplicate-id`, `no-title`, `no-status`, `unknown
 `later`, consequence/reward event), `duplicate-moment`, `unknown-person` (participant, reward recipient), `duplicate-participant`,
 `no-side-id`, `duplicate-side-id`, `outcome-no-perspective`, `unknown-side`, `duplicate-perspective`,
 `unknown-place` (`locationIds`), `later-no-text`, `participant-two-sides` (no recorded change), `change-not-moment`, `change-order`, `ongoing-with-outcome`.
-Warnings: `no-moments` (an incomplete battle is allowed), `side-empty`, `outcome-no-evidence`, `evidence-before-battle`,
+Warnings: `no-moments` (an incomplete battle is allowed), `side-empty`, `outcome-no-evidence`, `fate-no-evidence` (someone
+defeated, dead, captured or escaped without the event that says so), `evidence-before-battle`,
 `later-before-outcome` (`later` is not after the event that ends the battle for them),
 `participant-not-in-events` (a confirmed participant in none of its events, nor in their own `evidence` — the guard against
 invented participants),

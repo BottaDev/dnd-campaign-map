@@ -258,6 +258,7 @@ const CASES = {
   "outcome-no-evidence": [edit(g => { delete g.outcomes[0].evidence; }), "warn"],
   "evidence-before-battle": [edit(g => { g.outcomes[0].evidence = "e13"; }), "warn"],
   "participant-not-in-events": [edit(g => { g.sides[1].participants.push({ id: "bystander" }); }), "warn"],
+  "fate-no-evidence": [edit(g => { delete g.sides[1].participants[1].evidence; }), "warn"],
   "later-no-text": [edit(g => { g.sides[1].participants[2].later = { eventId: "x16", text: " " }; }), "error"],
   "later-before-outcome": [edit(g => { g.sides[1].participants[2].later = { eventId: "o15", text: "Bound." }; }), "warn"],
   "unknown-field": [edit(g => { g.sides[0].participants[0].hp = 12; g.initiative = [1, 2]; }), "warn"],
@@ -282,6 +283,9 @@ test("7 · every validation code fires on its own case, at its level, and never 
   assert.deepEqual(B.sidesOf(build(back).battleById.get("fight-in-the-glade"), "witch").map(x => x.side.id), ["foes", "party"]);
   const m = build(change), b = m.battleById.get("fight-in-the-glade");
   assert.deepEqual(B.sidesOf(b, "dwarf").map(x => x.side.id), ["party", "foes"]);
+  // Every outcome but surviving asks for its event; an unknown one has nothing to prove.
+  const only = outcome => codesOf(edit(g => { g.sides[0].participants[2].outcome = outcome; }));
+  assert.deepEqual(["survived", "unknown", "defeated", "dead", "captured", "escaped"].map(o => only(o).join()), ["", "", ...Array(4).fill("battles.fate-no-evidence")]);
   // A last documented situation: any later event, linked to the person or not; without evidence it follows the battle's end.
   const later = l => edit(g => { g.sides[1].participants[2].later = l; });
   assert.deepEqual(codesOf(later({ eventId: "x16", text: "Laid among the prisoners.", closed: true })), []);
