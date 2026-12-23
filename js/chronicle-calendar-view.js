@@ -7,7 +7,7 @@
 // newest first, gaps folded, the selected day opened in place — the default on phones, and everywhere while the calendar
 // definition is not confirmed) and the month grid (built from the definition, keyboard-navigable; numbered by campaign
 // day until it is confirmed). The selected day is in the URL (replace navigation, so Back leaves the calendar instead of
-// walking through days) and marked with data-reveal, so the page brings it into view; the view, the month on screen and
+// walking through days); what it asks for is marked with data-reveal, so the page brings it into view; the view, the month on screen and
 // the grid's focus are this visit's state (ui.local).
 (function (root) {
   const Views = root.ChronicleViews, Cal = root.ChronicleCalendar;
@@ -62,7 +62,7 @@
 
     const setView = v => {
       if (v === view) return;
-      ui.setLocal({ view: v, month: null });
+      ui.setLocal({ view: v, month: null }, () => { if (v === "agenda") ui.reveal(); });
       if (parsed && parsed.type === "month") goDay(ui, null);           // a month link: leave it for the agenda
     };
     const seg = h("div", { className: "cc-seg cc-cal-views", role: "group", "aria-label": t("calendar.viewsAria") },
@@ -171,6 +171,8 @@
     const first = days[0].day, last = days[days.length - 1].day, inMonth = d => d != null && d >= first && d <= last;
     const titleOf = grid => (sure ? `${grid.name} ${grid.year}` : t("days.range", { a: keyed(grid)[0].day, b: keyed(grid).pop().day }));
     const focusDay = inMonth(local.focus) ? local.focus : inMonth(sel) ? sel : inMonth(cur) ? cur : first;
+    // What comes into view: the whole month asked for by a link; a day chosen in the grid itself is already there.
+    const chosenHere = inMonth(sel) && local.focus === sel;
     const show = (to, focus) => ui.setLocal({ month: { year: to.year, month: to.month }, monthFor: arg || null, focus: focus == null ? null : focus });
     const move = to => {
       if (!Cal.dateKey(to)) return;
@@ -200,7 +202,7 @@
         countText(ui, x) || (kind === "future" ? t("calendar.future") : kind === "recorded" ? t("calendar.dayEvents", { count: 0 }) : t("calendar.blank")),
         ...marks.map(k => k.text), isCur ? t("calendar.isToday") : ""].filter(Boolean).join(", ");
       return h("div", { key: d.day, role: "gridcell", "aria-selected": isSel ? "true" : "false", className: "cc-cal-gc" },
-        h("button", { type: "button", ref: cellRef(d.day), tabIndex: d.day === focusDay ? 0 : -1, "data-day": d.day, "aria-label": aria, disabled: !d.key, "data-reveal": isSel || undefined,
+        h("button", { type: "button", ref: cellRef(d.day), tabIndex: d.day === focusDay ? 0 : -1, "data-day": d.day, "aria-label": aria, disabled: !d.key, "data-reveal": (isSel && chosenHere) || undefined,
           "aria-current": isCur ? "date" : undefined,
           className: "cc-cal-cell" + (n ? " is-has" : "") + (isSel ? " is-sel" : "") + (isCur ? " is-cur" : "") + (x.sessionNos.length ? " is-told" : "") + (x.spanIds.length ? " is-span" : "") + (kind === "future" ? " is-future" : ""),
           onClick: () => { ui.setLocal({ view: "month", focus: d.day, month: null }); goDay(ui, d.day); }, onKeyDown: onKey(d.day),
@@ -222,12 +224,13 @@
       return Cal.monthGrid(def, best.year, best.month);
     })();
     return h("div", { className: "cc-cal-month" },
-      h("div", { className: "cc-cal-mhead" },
-        nav("py", g.prevYear, t("calendar.prevYear"), "«"), nav("pm", g.prev, t("calendar.prevMonth"), ui.icon("back")),
-        h("h2", { className: "cc-cal-mh", id: hid, "aria-live": "polite" }, titleOf(g)),
-        nav("nm", g.next, t("calendar.nextMonth"), ui.icon("next")), nav("ny", g.nextYear, t("calendar.nextYear"), "»")),
-      sure ? null : h("p", { className: "cc-cal-note is-provisional", role: "note" }, ui.icon("warn"), h("span", null, t("calendar.provisional", { month: `${g.name} ${g.year}` }))),
-      h("div", { role: "grid", className: "cc-cal-grid", "aria-labelledby": hid, "aria-describedby": `${hid}-k` }, rows),
+      h("div", { "data-reveal": (arg != null && !chosenHere) || undefined },
+        h("div", { className: "cc-cal-mhead" },
+          nav("py", g.prevYear, t("calendar.prevYear"), "«"), nav("pm", g.prev, t("calendar.prevMonth"), ui.icon("back")),
+          h("h2", { className: "cc-cal-mh", id: hid, "aria-live": "polite" }, titleOf(g)),
+          nav("nm", g.next, t("calendar.nextMonth"), ui.icon("next")), nav("ny", g.nextYear, t("calendar.nextYear"), "»")),
+        sure ? null : h("p", { className: "cc-cal-note is-provisional", role: "note" }, ui.icon("warn"), h("span", null, t("calendar.provisional", { month: `${g.name} ${g.year}` }))),
+        h("div", { role: "grid", className: "cc-cal-grid", "aria-labelledby": hid, "aria-describedby": `${hid}-k` }, rows)),
       h("p", { id: `${hid}-k`, className: "cc-cal-keys" }, t("calendar.gridKeys")),
       near ? h("div", { className: "cc-empty" }, t("calendar.emptyMonth", { month: titleOf(g) }), " ",
         h("button", { type: "button", className: "cc-linkbtn", onClick: () => show(near, null) }, t("calendar.goMonth", { month: titleOf(near) }))) : null,
