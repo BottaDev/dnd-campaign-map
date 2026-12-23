@@ -67,7 +67,7 @@ party) · `direct` (named with some others) · `secondary` (not named, in one of
 One rule keeps it short: **a card carries what is a member's own; the blocks below list the rest, once.**
 
 1. **Situación actual** — the calendar's current date (day number first; what the log recorded, when it differs), the
-   party's state, the closing line of the latest log cut to three lines, with a link to the whole.
+   party's state, the closing line of the latest log cut to three lines, and where to read on: session, recap, calendar.
 2. **Plazos** — open commitments, overdue first, then in the calendar's order: whose, when, how long (its words); a badge
    only when the state is not simply *pending*. What the latest session settled, in one line. No commitments = no block:
    it never says that there are no deadlines.
@@ -79,7 +79,6 @@ One rule keeps it short: **a card carries what is a member's own; the blocks bel
 7. **Secuelas de combates** — battles under way, and captured or escaped people with a recorded situation since
    (`later`), linked to the event that tells it. A past result alone is history and stays in the battle log.
 8. **Para recordar** — the active effects that name nobody, or several members.
-9. **Accesos rápidos** — recap, session, calendar.
 
 Lists show four rows (three on phones); the heading links to the whole list. Deadlines are never cut.
 

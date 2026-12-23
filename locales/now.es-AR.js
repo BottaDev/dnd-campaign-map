@@ -23,8 +23,7 @@
         srcLog: "Como los deja el registro de la sesión {n}.",
         missing: "Sin lugar registrado en la sesión {n}: {names}.",
       },
-      situationSrc: "Así terminó la sesión {n}.",
-      readAll: "Leerlo completo",
+      closing: "Cierre de la sesión {n}",
       deadlines: "Plazos",
       settled: "Resuelto en la sesión {n}:",
       party: "El grupo",
@@ -57,7 +56,7 @@
       remember: "Para recordar",
       effectsSrc: "Registro de la sesión {n}",
       links: "Accesos rápidos",
-      link: { recap: "Último resumen", session: "Sesión {n}", calendar: "Calendario" },
+      link: { session: "Sesión {n}", recap: "Resumen", calendar: "Calendario" },
     },
   };
   register("es-AR", dict);

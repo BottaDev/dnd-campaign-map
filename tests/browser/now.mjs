@@ -47,7 +47,8 @@ const BATTLES = [...json("data/battles.json"), { id: "fx-now-siege", title: "Fix
 const FULL = { arcs: ARCS, commitments: COMMITMENTS, battles: BATTLES };
 // The session log's own word on where everyone is (sessions.json partyAt).
 const withPartyAt = partyAt => ({ sessions: { ...sessions, [LAST]: { ...sessions[LAST], partyAt } } });
-// Stand-ins for what the calendar and the battle log add in contract v1.5; wherever the real one exists, it wins.
+// Stand-ins for what the calendar and the battle log add in contract v1.5; the real one wins where it exists, but for the
+// date, which must differ from the logs' to be tested.
 function standIns(later) {
   let now;
   Object.defineProperty(window, "ChronicleNow", { configurable: true, get: () => now, set(v) {
@@ -55,7 +56,7 @@ function standIns(later) {
     const M = window.ChronicleModel, cal = M.peer("calendar"), battles = M.peer("battles"), state = cal.commitmentState, fates = battles.pendingFates;
     cal.commitmentState = (m, c) => { const x = state(m, c); return { dueText: x.due.day == null ? "" : `Plazo: Día ${x.due.day}`,
       leftText: x.remaining ? "Vence alrededor del día siguiente; la hora no está registrada" : "", ...x }; };
-    cal.dateInfo = cal.dateInfo || ((m, day) => ({ day, date: "FX date", recorded: "FX recorded", provisional: "" }));
+    cal.dateInfo = (m, day) => ({ day, date: "FX date", recorded: "FX recorded", provisional: "" });
     cal.settledIn = cal.settledIn || ((m, no) => m.commitments.filter(c => c.resolution && c.resolution.eventId && m.eventById.get(c.resolution.eventId).session === no));
     battles.pendingFates = m => fates(m).map(f => ({ later: f.battleId === "fx-now-siege" && f.personId === "mortis" ? { eventId: "s16_04", session: 16, text: later } : null, mention: null, ...f }));
   } });
@@ -107,9 +108,8 @@ await check("now · desktop: where things stand on the first screen, one card pe
   const group = await text(page, ".is-where .cc-fact:nth-child(2) dd");
   assert(/^Separados, en 3 lugares: Ereldra y Mortis · Ayante · Sorfon/.test(group), `Ereldra and Mortis in one scene, not 'each in a different place': ${group}`);
   assert(/últimas escenas, sesión 17/.test(group), "as last seen, not as a fact");
-  assert((await text(page, ".cc-now-sit")).startsWith(nb(closing["es-AR"]).slice(0, 40)), "the log's closing line, as written");
+  eq(await text(page, ".cc-now-sit"), `Cierre de la sesión ${LAST}: ${nb(closing["es-AR"])}`, "the log's closing line, as written");
   assert(await page.$eval(".cc-now-sit", e => e.getBoundingClientRect().height < 90), "cut to three lines: not a second recap");
-  eq(await page.getAttribute(".is-where .cc-now-src a", "href"), `#/now/session/${LAST}`, "and the whole of it one click away");
   const list = await cards(page);
   eq(list.length, 4, "four party members");
   list.forEach(c => { assert(/Último lugar/.test(c) && /Última escena/.test(c), `'last', never 'is at': ${c}`); eq((c.match(/Objetivo/g) || []).length, 1, "one line of goals of their own"); });
@@ -118,7 +118,7 @@ await check("now · desktop: where things stand on the first screen, one card pe
   eq(await page.$$eval(".is-quests .cc-relrow", as => as.length), 4, "the party's quests, four of them");
   eq(await page.getAttribute(".is-quests .cc-act", "href"), "#/quests", "the rest one click away");
   assert(/^Ver las 14/.test(await page.getAttribute(".is-quests .cc-act", "aria-label")), "named in full");
-  eq(await page.$$eval(".cc-now-links a", as => as.map(a => a.getAttribute("href"))), [`#/now/recap/${LAST}`, `#/now/session/${LAST}`, "#/chronicle/calendar"], "quick links");
+  eq(await page.$$eval(".cc-now-links a", as => as.map(a => a.getAttribute("href"))), [`#/now/session/${LAST}`, `#/now/recap/${LAST}`, "#/chronicle/calendar"], "and where to read on, one click away");
   const first = await page.$eval(".cc-now-pc", e => e.getBoundingClientRect().top);
   assert(first < 620, `the first card starts on the first screen: ${first}`);
   const h = await height(page); assert(h <= 1850, `at most 1850 px: ${h}`);
@@ -156,7 +156,7 @@ await check("now · deadlines, arcs and battles: overdue first, each on its memb
   const { ctx, page } = await open(DESKTOP, "#/now", { data: FULL });
   await page.waitForSelector(".cc-now .is-arcs");
   eq(await blocks(page), ["where", "deadlines", "party", "quests", "arcs", "battles", "remember"], "every block with records, the most urgent first");
-  assert(/El registro dice .+\./.test(await text(page, ".is-where .cc-fact:first-child dd")), "the date shown, and what the log recorded when it differs");
+  eq(await text(page, ".is-where .cc-fact:first-child dd"), "Día 40 · FX dateEl registro dice FX recorded.", "the date shown, and what the log recorded when it differs");
   const rows = (await page.$$eval(".is-deadlines .cc-relrow", els => els.map(e => e.textContent))).map(nb);
   eq(rows.map(r => r.match(/Fixture: (overdue|due today|hours|exact|no date)/)[1]), ["overdue", "due today", "hours", "exact", "no date"], "overdue, then the nearest, no date last");
   eq(rows.map(r => /Vencido/.test(r)), [true, false, false, false, false], "a badge only where the state is news");
@@ -215,7 +215,7 @@ await check("now · the language switch keeps the route and translates the dashb
   await page.click(".cc-lang button:has-text('EN')");
   await page.waitForFunction(() => document.querySelector(".cc-now .cc-sec-h").textContent.trim() === "Now");
   eq(hashOf(page), "#/now", "route kept");
-  assert((await text(page, ".cc-now-sit")).startsWith(nb(closing.en).slice(0, 40)), "the English log");
+  eq(await text(page, ".cc-now-sit"), `End of session ${LAST}: ${nb(closing.en)}`, "the English log");
   assert(/^Split up, in 3 places: Ereldra and Mortis · Ayante · Sorfon/.test(await text(page, ".is-where .cc-fact:nth-child(2) dd")), "the party in English");
   (await cards(page)).forEach(c => assert(/Last place/.test(c) && /Latest scene/.test(c) && /Goal/.test(c), `English labels: ${c}`));
   await ctx.close();

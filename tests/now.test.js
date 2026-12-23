@@ -18,7 +18,7 @@ test("1 · with no other feature loaded: the base model alone, every feature blo
   const raw = loadRealData(), m = build(raw), n = N.nowOf(m), last = latestOf(raw);
   assert.equal(n.through, last);
   assert.deepEqual([n.commitments, n.settled, n.arcs, n.ongoing, n.fates], [[], [], [], [], []]);
-  assert.deepEqual(n.links, ["recap", "session"], "only links to what exists");
+  assert.deepEqual(n.links, ["session", "recap"], "only links to what exists");
   const dated = m.events.filter(e => typeof e.campaignDay === "number").pop();
   assert.equal(n.date.day, dated.campaignDay, "the latest dated event's day without the calendar");
   n.party.forEach(p => assert.deepEqual([p.arcIds, p.commitmentIds], [[], []]));
@@ -56,7 +56,7 @@ test("2 · other features are read only through ChronicleModel.peer: their block
     assert.deepEqual([of("sorfon").arcIds, of("mortis").arcIds], [["a1"], []], "protagonists only: taking part is not one's own arc");
     assert.deepEqual(n.ongoing, ["b1"]);
     assert.deepEqual(n.fates.map(f => f.personId), ["sorfon"], "only a recorded situation since: a past result or a mere mention is history");
-    assert.deepEqual(n.links, ["recap", "session", "calendar"]);
+    assert.deepEqual(n.links, ["session", "recap", "calendar"]);
   });
   // An older provider, without the v1.5 additions: the block degrades, nothing breaks.
   withPeers({ calendar: { currentDate: () => ({ day: 41 }), labelFor: (m, d, f) => (f === "date" ? `D${d}` : ""), openCommitments: () => COMMITMENTS, commitmentState: (m, c) => STATES[c.id] }, battles: { ongoing: () => [], pendingFates: () => FATES.map(({ later, mention, ...f }) => f) } }, () => {
@@ -129,7 +129,7 @@ test("6 · unknown is never fact, and the strings: every one used, in both langu
   // The keys built at run time: the group's states and the quick links.
   ["together", "samePlace"].forEach(k => ["", "Log"].forEach(x => assert.ok(en.group[k + x] && es.group[k + x])));
   ["partial", "several", "unknown"].forEach(k => assert.ok(en.group[k] && es.group[k]));
-  assert.deepEqual(Object.keys(en.link), ["recap", "session", "calendar"]);
+  assert.deepEqual(Object.keys(en.link), ["session", "recap", "calendar"]);
   const dynamic = /^(link|group\.(together|samePlace|partial|several|unknown))/, leaves = (o, p = "") => Object.entries(o).flatMap(([k, v]) => (typeof v === "object" && !("other" in v) ? leaves(v, `${p}${k}.`) : [`${p}${k}`]));
   assert.deepEqual(leaves(en).filter(k => !used.includes(k) && !dynamic.test(k)), [], "no unused string");
   // A deadline's and a fate's words are the calendar's and the battle log's.

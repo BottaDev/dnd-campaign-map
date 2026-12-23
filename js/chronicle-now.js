@@ -231,7 +231,7 @@
       group: groupState(model, members), party,
       commitments, settled, objectives, quests, arcs: arcList, ongoing, fates,
       effects: effects.filter(e => !e.owner).map(e => e.text),
-      links: through == null ? [] : ["recap", "session", ...(cal ? ["calendar"] : [])],
+      links: through == null ? [] : ["session", "recap", ...(cal ? ["calendar"] : [])],
     };
     cache.set(model, out);
     return out;

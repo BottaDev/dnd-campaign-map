@@ -1,11 +1,12 @@
 /* Chronicle now — the dashboard «Ahora». Only the Grimorio tokens of index.html (.cc-app custom properties), no texture
    tokens (contract v1.4); selectors start with .cc-. Compact blocks, readable on a phone during play: one column, two for
    the cards and the rows where they fit (also beside an open entry, whose page is narrower than the screen). */
-.cc-now-b{margin:0 0 20px;}
+.cc-now-b{margin:0 0 18px;}
 .cc-now-h{display:flex;align-items:center;gap:12px;margin:0 0 8px;}
 .cc-now-h>.cc-h2{flex:1;min-width:0;margin:0;}
 .cc-now-h>.cc-act{flex:none;margin:-12px 0;}                  /* a 44 px target that does not push its heading apart */
 .cc-now-facts{margin-bottom:10px;}
+.cc-now-facts .cc-fact{padding:6px 0;}
 .cc-now-facts .cc-fact dt{width:72px;}
 .cc-now-state{font-weight:600;color:var(--title);}
 .cc-now-sit{margin:0;font-size:17px;line-height:1.5;color:var(--body2);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;}
@@ -15,6 +16,7 @@
 .cc-now-pc-h{display:flex;align-items:center;gap:12px;}
 .cc-now-pc-h h3{flex:none;margin:0;font-size:inherit;}
 .cc-now-k{font-family:var(--font-ui);font-size:12.5px;font-weight:600;line-height:1.25;color:var(--section);}
+.cc-now-sit .cc-now-k::after{content:"\00B7";content:"\00B7" / "";margin:0 .5em;font-weight:400;color:var(--muted);}
 .cc-now-seen{display:flex;flex-direction:column;justify-content:center;min-width:0;min-height:44px;font-size:15.5px;line-height:1.25;color:var(--link);}
 .cc-now-seen-p{text-decoration:underline;text-decoration-color:var(--gilt-dim);text-underline-offset:3px;}
 .cc-now-seen:hover .cc-now-seen-p{text-decoration-color:var(--gilt);}
@@ -26,16 +28,19 @@
 /* The situation: the log's words, three lines of them, leading to the log. */
 .cc-now-lines>.is-state{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;}
 .cc-now-lines>.is-state a:hover{text-decoration:underline;text-decoration-color:var(--gilt-dim);text-underline-offset:3px;}
-.cc-now-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:2px 14px;}
+.cc-now-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));align-items:start;gap:2px 14px;}
 .cc-now-list .cc-relrow{min-width:0;min-height:44px;padding:5px 4px;}
 .cc-now-list .cc-row-sub{white-space:normal;}
 .cc-now-fx{margin:0;padding:0 0 0 20px;display:grid;gap:6px;font-size:16px;line-height:1.45;color:var(--body2);}
-.cc-now-links{display:flex;flex-wrap:wrap;gap:4px 18px;}
+.cc-now-links{display:flex;flex-wrap:wrap;gap:0 18px;margin-bottom:-8px;}
+@media (min-width:720px){ .cc-now-facts .cc-fact .sub{display:inline;margin-left:10px;} }
 @media (max-width:719px){
-  .cc-now-b{margin-bottom:12px;}
-  .cc-now-h{margin-bottom:6px;}
+  .cc-now-b{margin-bottom:10px;}
+  .cc-now-h{margin-bottom:5px;}
   .cc-now-facts{margin-bottom:8px;}
+  .cc-now-sit{line-height:1.45;}
   .cc-now-facts .cc-fact{flex-direction:row;gap:10px;padding:5px 0;}
+  .cc-now-links{gap:0 16px;}
   .cc-now-facts .cc-fact dt{width:58px;}
   .cc-now-pcs{gap:6px;}
   .cc-now-pc{padding:6px 10px 8px;}

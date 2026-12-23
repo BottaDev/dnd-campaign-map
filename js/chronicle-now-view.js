@@ -39,14 +39,18 @@
     const groups = g.state === "together" || g.state === "unknown" ? "" : g.places.flatMap(p => p.groups).map(x => names(x.characterIds)).join(" · ");
     const fact = (key, label, body, ...subs) => h("div", { key, className: "cc-fact" }, h("dt", null, label),
       h("dd", null, body, ...subs.filter(Boolean).map((x, i) => h("span", { key: i, className: "sub" }, x))));
+    // Where to read on, right under the closing line; the other sections are tabs or under «Más».
+    const LINK = { session: ["sessions", ui.href("session", n)], recap: ["recap", ui.href("recap", n)], calendar: ["calendar", ui.viewHref("chronicle", "calendar")] };
+    const links = h("nav", { className: "cc-now-links", "aria-label": t("now.links") },
+      now.links.map(k => h("a", { key: k, className: "cc-act", href: LINK[k][1] }, ui.icon(LINK[k][0]), t(`now.link.${k}`, { n }))));
     const where = block("where", t("now.where"), {},
       h("dl", { className: "cc-facts cc-now-facts" },
         fact("date", t("now.date"), date, d && d.recorded ? t("now.recorded", { date: d.recorded }) : ""),
         fact("group", t("now.party"), [h("span", { key: "s", className: "cc-now-state" }, stateText), groups ? h("span", { key: "g" }, `: ${groups}`) : null],
           g.places.length ? t(g.confirmed ? "now.group.srcLog" : "now.group.src", { n }) : "",
           g.places.length && g.unknown.length ? t("now.group.missing", { n, names: names(g.unknown) }) : "")),
-      now.situation ? h("p", { className: "cc-now-sit" }, now.situation.text) : null,
-      now.situation ? h("p", { className: "cc-now-src" }, t("now.situationSrc", { n }), " ", a(ui.href("session", n), t("now.readAll"))) : null);
+      now.situation ? h("p", { className: "cc-now-sit" }, h("span", { className: "cc-now-k" }, t("now.closing", { n }), h("span", { className: "cc-sr" }, ": ")), now.situation.text) : null,
+      links);
 
     // 2 · Deadlines: the open commitments (overdue first) in the calendar's words, "no known deadline" included; what the
     // latest session settled, in a line.
@@ -108,12 +112,7 @@
     const remember = now.effects.length ? block("remember", t("now.remember"), { note: t("now.effectsSrc", { n }) },
       h("ul", { className: "cc-now-fx" }, now.effects.map((e, i) => h("li", { key: i }, e)))) : null;
 
-    // 9 · Quick links. The other sections are tabs or under «Más».
-    const LINK = { recap: ["recap", ui.href("recap", n)], session: ["sessions", ui.href("session", n)], calendar: ["calendar", ui.viewHref("chronicle", "calendar")] };
-    const links = h("nav", { className: "cc-now-links", "aria-label": t("now.links") },
-      now.links.map(k => h("a", { key: k, className: "cc-act", href: LINK[k][1] }, ui.icon(LINK[k][0]), t(`now.link.${k}`, { n }))));
-
-    return h("div", { className: "cc-page cc-now" }, head, where, deadlines, party, objectives, quests, arcs, fights, remember, links);
+    return h("div", { className: "cc-page cc-now" }, head, where, deadlines, party, objectives, quests, arcs, fights, remember);
   }
 
   Views.register({ id: "now", order: 50, section: { id: "now", has: N.has, render: renderSection } });

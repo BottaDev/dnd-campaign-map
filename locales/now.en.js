@@ -23,8 +23,7 @@
         srcLog: "As the session {n} log leaves them.",
         missing: "No place recorded in session {n}: {names}.",
       },
-      situationSrc: "How session {n} ended.",
-      readAll: "Read it in full",
+      closing: "End of session {n}",
       deadlines: "Deadlines",
       settled: "Settled in session {n}:",
       party: "The party",
@@ -56,8 +55,8 @@
       mentioned: "appears again in session {n}",
       remember: "To remember",
       effectsSrc: "Session {n} log",
-      links: "Quick links",
-      link: { recap: "Latest recap", session: "Session {n}", calendar: "Calendar" },
+      links: "Read on",
+      link: { session: "Session {n}", recap: "Recap", calendar: "Calendar" },
     },
   };
   register("en", dict);
