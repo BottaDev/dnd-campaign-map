@@ -1,10 +1,10 @@
 # Relationship graph — technical notes
 
-> Folded into the shared documentation at integration ([features](features.md#the-relationship-graph), [data model](data-model.md#relation-types-optional-for-the-relationship-graph), [architecture](architecture.md#campaign-features-extensions), [development](development.md#tests)); kept for the engineer-level detail and the D10 candidate table. Where they differ, the shared docs and the code win.
+> Folded into the shared documentation at integration ([features](features.md#the-relationship-graph), [data model](data-model.md#relation-types-optional-for-the-relationship-graph), [architecture](architecture.md#campaign-features-extensions), [development](development.md#tests)); kept for the engineer-level detail. Where they differ, the shared docs and the code win.
 
-The Characters section's second mode: who is tied to whom, drawn from what the chronicle records. Plan:
-`docs/plans/RELATIONSHIP_GRAPH_PLAN.md` (approved; contract `docs/plans/SHARED_ARCHITECTURE.md` §12). These notes say what
-was built, how, and what still waits on the DM.
+The Characters section's second mode: who is tied to whom, drawn from what the chronicle records. Plans:
+`docs/plans/RELATIONSHIP_GRAPH_PLAN.md` and `docs/plans/RELATIONSHIP_GRAPH_REFINEMENT.md` (approved; contract
+`docs/plans/SHARED_ARCHITECTURE.md` §12). These notes say what was built, how, and what still waits on the DM.
 
 ## Files
 
@@ -14,7 +14,7 @@ was built, how, and what still waits on the DM.
 | `js/chronicle-graph-view.js` | `ChronicleViews.register({id:"graph", order:40, modes, actions, blocks})`: the graph mode, the character page's action and block. `ui.*` only. |
 | `locales/graph.{en,es-AR}.js` | The `graph` namespace (identical keys; a test checks every key the view uses). |
 | `css/graph.css` | `.cc-graph*`, `.cc-g*` rules, tokens only. The phone layout hangs on `.cc-graph.is-phone` (set from `ui.isMobile`, the same breakpoint the page uses). |
-| `tests/graph.test.js`, `tests/browser/graph.mjs` | Unit and browser tests (below). |
+| `tests/graph.test.js`, `tests/browser/graph.mjs` | Unit tests (every rule both ways, the list = the drawing, nobody overlapping at any centre) and browser tests at 1280 and 375 px on classified fixtures served through `page.route`. |
 
 ## Data (optional fields on `relations[]`)
 
@@ -25,10 +25,20 @@ was built, how, and what still waits on the DM.
   record. `role === roles[0]` → the arrow starts at the target; `roles[1]` → it ends there.
 - `certainty` — `confirmed` (default) | `suspected` (dashed, “?”).
 - `eventIds` — events that show the tie; kept unique, sorted in story order (`firstEventId` = the earliest).
+- `changes` — what happened to the tie, `[{ eventId, kind }]`, each in one event: `start` · `strain` · `break` ·
+  `betrayal` · `reconciliation` · `end`. Only what an event records as *happening there*: something merely learned in an
+  event (an old kinship revealed) goes in `eventIds`. The events of the changes count as evidence, no need to repeat them.
+
+What became of a tie follows from its **last** change (story order) and is never stored: `start`, `reconciliation` →
+current; `strain` → strained («se resintió»); `break`, `betrayal`, `end` → past («terminó»). Without `changes` nothing is
+said about it. A tie that turned into another kind of tie is two records (the first one ended), which the graph draws side
+by side.
 
 They are never translated (`graph.translatedField`); `label` / `reverseLabel` keep their meaning (the owner's side / the
-target's side, as the character pages show them). Faction membership is **not** a relation: it comes from `factionIds`
-(edge `<member>@<faction>`, faction → member).
+target's side, as the character pages show them). The Spanish overlay pairs relations **by position**: one entry each, in
+the same order (an empty `{}` = English); a list of another length is ignored with the base model's warning, and people
+left without a list are named by `graph.untranslated`. Faction membership is **not** a relation: it comes from
+`factionIds` (edge `<member>@<faction>`, faction → member).
 
 **None of the real records carries these fields yet** (D10, below). Everything works on untyped data: 43 relations, all
 `unknown`, plus 4 memberships.
@@ -41,22 +51,26 @@ target's side, as the character pages show them). Faction membership is **not** 
 | romance, friend, ally | none | — | social |
 | acquaintance | none | — | neutral |
 | pact | none | — | arcane |
-| patronage | required | patron, warlock | arcane |
+| patronage | required | patron, client | arcane |
 | devotion | required | deity, devotee | vision |
 | service | required | master, servant | vision |
 | mentorship | required | mentor, student | discovery |
 | protection | required | protector, protected | journey |
-| binding | required | binder, bound | arcane |
+| binding (*vínculo mágico*) | optional | binder, bound | arcane |
+| rival | none | — | conflict |
 | enemy | optional | aggressor, target | conflict |
-| membership (derived only) | required | faction, member | family |
+| membership (derived only) | required | faction, member | member (its own colour, thin line) |
 | unknown | none | — | neutral |
+
+A new type = one entry in `RELATION_TYPES`, its name (`graph.type.<key>`) and, when it can be directed, its sentence
+(`graph.sentence.<key>`, with `{from}` and `{to}`) in both locales.
 
 ## Model (`model.graph`)
 
 `build(model, raw, ctx)` adds, after the base build:
 
 - `model.graph = { edges, edgeById, edgesOf (Map personId → edge[]), typesPresent, stats }`.
-- Edge: `{ id, owner, target, from, to, directed, type, role, certainty, labels: {personId: text}, eventIds, firstEventId, origin: "relation"|"faction" }`.
+- Edge: `{ id, owner, target, from, to, directed, type, role, certainty, labels: {personId: text}, eventIds, firstEventId, changes, state: "current"|"strained"|"past"|null, origin: "relation"|"faction" }`.
   Ids are derived, never stored: `<owner>:<index in its relations[]>`, `<member>@<faction>`.
 - `person.relationEdges` — `[{edgeId, otherId, type, label, dir: "out"|"in"|"none"}]`, by type then name; ordinary
   enumerable property (contract v1.2, `EXTENSION_PROPS`).
@@ -73,14 +87,16 @@ unchanged (`baseView` deep-equal test).
 | `graph.duplicate` | error | two typed records of one type between one pair agreeing in direction and certainty (either side) |
 | `graph.badRole` | error | a role that is not one of its type's |
 | `graph.membershipInRelations` | error | `type: "membership"` written by hand (it comes from `factionIds`) |
-| `graph.unknownEvent` | error | an `eventIds` entry that is no event |
+| `graph.unknownEvent` | error | an `eventIds` entry, or a change's event, that is no event |
+| `graph.badChange` | error | `changes` is not a list, or an entry lacks its `eventId` or a known `kind` |
 | `graph.unknownType` | warning | an unknown `type` (shown as `unknown`) |
 | `graph.missingRole` | warning | a required-direction type without a role (drawn without arrow) |
 | `graph.roleOnSymmetric` | warning | a role on a symmetric type |
 | `graph.contradiction` | warning | two typed records of one type between one pair disagreeing in direction or certainty |
 | `graph.badCertainty` | warning | `certainty` not `confirmed` / `suspected` |
 | `graph.dupEvent` | warning | an event listed twice |
-| `graph.translatedField` | warning | `id` / `type` / `role` / `certainty` / `eventIds` in `data/i18n/*.json` |
+| `graph.translatedField` | warning | `id` / `type` / `role` / `certainty` / `eventIds` / `changes` in `data/i18n/*.json` |
+| `graph.untranslated` | warning | people whose relations have no list in a language that translates other people's (one message, naming them) |
 
 Untyped records are never duplicates of each other (they may say different things).
 
@@ -91,14 +107,33 @@ Untyped records are never duplicates of each other (they may say different thing
 
 View helpers (pure, tested in Node): `ego(model, centre, expanded, filters)` → `{center, expanded, nodes:[{id, ring,
 parentId, expanded, hiddenCount}], edges}` (BFS; ring 1 = the centre's relations; an expanded node adds its own relations
-once; every edge between visible people is drawn); `applyFilters(view, filters, model)` (adds `hidden:{nodes, edges}`;
-people only reachable through hidden ones are pruned; the centre always stays); `expand` / `collapse` (collapsing forgets
-what hung from the node); `normalizeFilters`, `isDefault`, `activeFilterCount`; `layout(view, model)` → `{size, nodes:
-Map(id → {x, y, r, ring, angle})}` (hand-written radial: ring 1 evenly from the top, children in their parent's sector,
-ring radius grown from the labels' widths; deterministic; ring 1 does not move when a node expands); `edgeGeometry`
-(parallel edges as side-by-side curves, ends trimmed at the rims); `nearestInDirection` (arrow keys).
+once; every edge between visible people is drawn; ring 1 puts people tied to each other next to each other);
+`expand` / `collapse` (collapsing forgets what hung from the node); `normalizeFilters`, `isDefault`, `activeFilterCount`;
+`nearestInDirection` (arrow keys); and:
 
-Performance (Node, test 14): 300 people / 600 relations, build + ego + filters + layout + geometry: median well under 10 ms.
+- `applyFilters(view, filters, model)` — **the ties on the view that pass, the people they join, and the centre**, + `hidden:
+  {nodes, edges}`. A tie between two others stays although the way from the centre to them is hidden: they hang from
+  someone they are still tied to, or, when nothing joins their group to the centre, from the centre without a line.
+- `filterOptions(view, model)` — the values worth offering: `types` with their counts, `categories` and `factions`, each of
+  which leaves some tie; `certainty` and `party` (booleans) only when they tell the ties apart.
+- `listOf(view)` — the view in words: `tree` (`[{id, ties, kids}]`, everyone under the one they hang from) and `between`
+  (the other ties). Exactly the people and ties drawn, once each (test 7c, at every centre, with and without filters).
+- `layout(view, model)` → `{size, nodes: Map(id → {x, y, r, ring, angle, w})}` — deterministic, radial. Ring 1 evenly from
+  the top; it does not move when a node expands. Each outer ring is packed on the whole circle (`spread`: everyone as near
+  as possible to the angle of the one they hang from, side by side the width of the names apart, one above the other the
+  height of a person) and is only as large as what it holds and what lies inside it need. Nobody's shape or name touches
+  another's; with everybody expanded the side stays ≤ 2,000 around every person of the campaign (test 8b).
+- `edgeGeometry(view, layout)` → `[{id, d, mx, my, curve}]` — several ties of one pair side by side; a tie between two others
+  bends just enough to pass clear of everyone else, never through the centre; ends stop at the rim or, from below, under
+  the name while the line has room for it.
+- `labelPlaces(layout, geometry, [[edgeId, [line, …]]])` → where the words on the lines go: along (or just beside) their
+  line, clear of people, names and the words already placed.
+- `bounds(place)` (a person with their name), `extent(layout, geometry)` (all of it, lines included).
+
+Known limit: with several people expanded, far ties cross other names, and now and then a person, however they bend (2 of
+2,384 lines over the 170 ways of expanding one or two people around the nine busiest centres).
+
+Performance (Node, test 14): 300 people / 600 relations, build + ego + filters + layout + geometry: median under 10 ms.
 
 ## View
 
@@ -109,36 +144,43 @@ Performance (Node, test 14): 300 people / 600 relations, build + ego + filters +
   connected, party first on a tie — Sorfon on the real data; D10).
 - Visit state in `ui.local`: `center`, `filters`, `byCenter[centre] = {expanded, view, selected, focus}`. Back to a centre
   finds its expansion, zoom/pan, selection and focus again; the language switch keeps them.
-- `ui.Viewport({min: .25, max: 4, aspectRatio: 1})`: wheel, drag, pinch; transforms applied straight to the world div
-  during gestures, saved on gesture end (wheel: 300 ms later) only when changed. Phones start at a readable zoom centred
-  on the centre; *Ajustar* fits the graph.
+- **The pose** `{k, cx, cy}` = screen pixels per world unit and the world point (from the centre) in the middle of the
+  plate. In those units neither a bigger layout nor a smaller plate resizes or moves what is on screen: expanding keeps
+  everyone where they were and only pans if the people who appear need it. `ui.Viewport` wires wheel, drag and pinch; the
+  arithmetic is here (`bound`, `zoomAt`, `reveal`), because the page's own pins a small world to the middle, under the
+  card. Written straight to the world div during gestures, saved when they end (wheel: 300 ms later) only when changed.
+- `freeArea()` = the plate without the open card (beside or below) and, on a phone, without the buttons' row. Fitting,
+  zooming and `reveal(ids)` use it: whoever is chosen, focused or just expanded is never left under the card. The first
+  view fits everybody (up to 1.35 px per unit); where that would be too small to read (a phone) it starts readable (0.85)
+  around the centre. Filters lay the graph out anew, so they drop the saved poses. The plate is the page's `data-reveal`:
+  another centre, or a card opened on a phone, brings it into view.
+- **Words on the lines**: one person's ties at a time — the centre's at rest, the chosen person's, or only the chosen tie —
+  with, under the kind, what became of it. A suspected tie between two others keeps its “?”. Once something is chosen,
+  everything it does not touch recedes. Line = certainty (dashed only when suspected) and weight (thin when over, or a
+  membership); colour = the kind's family; none of them is the only cue: the words, the list and the panel say it all.
 - SVG: nodes are `role="button"` with one roving tab stop; arrows move to the nearest person in that direction, `Home`
-  the centre, `Enter`/`Space` select, `+`/`−` expand/collapse, `Esc` closes the card. Touch targets ≥ 44 px on screen.
+  the centre, `Enter`/`Space` select, `+`/`−` expand/collapse, `Esc` closes the card. Touch targets are 44 px on screen
+  from the starting zoom up (they shrink with the graph when it is zoomed out, never into each other).
+- Focus: opening a tie, from the card or its line, moves it to the panel's title; ✕ and `Esc` give it back to the person.
+  A press counts once and a click without a press (assistive technology's) is never taken for the end of a drag.
 - Panels (a bottom sheet on phones, beside the plate otherwise): a person's card (kind, ties to the centre, *Abrir ficha*,
-  *Centrar aquí*, expand/collapse, their visible ties), an edge's panel (direction in words, type and role, each side's
-  own label, the events with their date — `ev.when.label` when the calendar has put it on the event, else the campaign day; the calendar module
-  itself is never read), filters
-  (kind, type with counts, certainty, party only, factions, how many are hidden, clear), a legend.
-- Text alternative: `#cc-graph-list` (`aria-describedby` of the SVG), a nested list of everyone shown and their ties.
+  *Centrar aquí*, expand/collapse, their visible ties); a tie's panel (the pair, its kind and state, the direction in a
+  sentence — `graph.sentence.*` —, each side's own label, **Qué pasó**: its changes with their date, **Registrada en**: its
+  other events); filters (only what `filterOptions` offers, or is on; how many are hidden, clear); a legend.
+- Dates: only `ChronicleModel.peer("calendar")` — `labelFor(model, day, "date")` and, where the log's wording differs,
+  `dateInfo(model, day).recorded` («el registro dice …»). Without the calendar, the event's own row (day and session).
+- Text alternative: `#cc-graph-list` (`aria-describedby` of the SVG), `listOf` as a nested list plus *Entre ellos*.
 - At ≥ 1024 px with an entry open the graph stays on the left page (the plate is narrower, not docked).
-- Character page: *Ver en el grafo de relaciones* (`actions.character`, only with relations) and, for classified,
-  suspected or evidenced relations only, the block *Relaciones en detalle* (none on the real data today: the page's own
-  list already says everything an unclassified relation records).
+- Character page: *Ver en el grafo de relaciones* (`actions.character`, only with relations) and, for the relations with
+  events or changes, the folded block *Relaciones en detalle*: where each is recorded and what happened to it (nothing on
+  the real data today). The kind of each relation is on the page's own Relationships list, so it is not repeated.
 
 ## D10 — still with the DM
 
-The plan's §1 table proposes a `type` / `role` / `certainty` for every record; nothing has been written onto the data.
-Re-checked against the data after session 17 (43 records now, file order; the plan numbered 41):
-
-| record | change since the plan | candidate (not written) |
-|---|---|---|
-| melissa → ayante | now “…kissed her under the stars” | **romance** (plan: friend, R) — or keep friend |
-| melissas-blink-dog → melissa (new) | “His mistress; he comes to her whistle” / “Her blink dog” | **service**, role `master` (melissa → dog), or friend |
-| torog → ereldra (new) | “The warlock who made a pact with him: the Soul Forge for her freedom” / “The lord of secrets she made a pact with” | **pact** (↔), or **patronage** role `warlock` (torog → ereldra) |
-| raven-queen → mortis | reverseLabel now “His matron; once his mortal lover” | unchanged (devotion, role devotee); the #38 split question stands |
-| forge-satyr (new NPC) | no relations | — |
-
-Also pending in D10: the default centre (most connected = Sorfon), the arrow convention (role of the target).
+Nothing has been written onto the data: which kind each of the 43 recorded relations is, and which documented ones are
+missing, is proposed row by row with its evidence in `docs/plans/RELATIONSHIP_GRAPH_REFINEMENT.md` §6 and waits on the
+DM (its decisions in §10), as does the default centre (today the most connected person: Sorfon). When it lands, the
+relation and its Spanish pair change together, and unit test 11 (43 relations, all unclassified) with them.
 
 ## Contract change requests
 
