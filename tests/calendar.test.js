@@ -16,6 +16,9 @@ I18N.LOCALES.forEach(l => I18N.extend(l.code, require(`../locales/calendar.${l.c
 const CANON = Cal.CALENDARS.exandria;
 // A table's own variant (decision D1, option B): a longer Horisal. Only the definition changes.
 const LONG = { ...CANON, id: "long", months: [{ key: "horisal", name: "Horisal", days: 45 }, ...CANON.months.slice(1)] };
+// The same calendar before and after the DM confirms it; `withDef` runs fn with a definition as the active one.
+const OPEN = { ...CANON, confirmed: false }, SURE = { ...CANON, confirmed: true };
+const withDef = (def, fn) => { Cal.CALENDARS.exandria = def; try { return fn(); } finally { Cal.CALENDARS.exandria = CANON; } };
 
 // A fixture campaign with sessions whose logs carry in-world dates.
 const fixture = (events, sessions, more) => Model.build({
@@ -45,11 +48,12 @@ test("1b · other features reach the calendar through Model.peer(\"calendar\"): 
   const api = Model.peer("calendar");
   assert.ok(api, "registered");
   assert.equal(api.spanOf, Cal.spanOf);
-  assert.deepEqual(Object.keys(api).sort(), ["commitmentState", "currentDate", "dateKey", "dayIndex", "labelFor", "openCommitments", "sessionSpan", "spanOf"]);
+  assert.deepEqual(Object.keys(api).sort(), ["commitmentState", "currentDate", "dateInfo", "dateKey", "dayIndex", "labelFor", "openCommitments", "sessionSpan", "settledIn", "spanOf"]);
   Object.keys(api).forEach(k => assert.equal(api[k], Cal[k], k));
   const m = realBuild("en");
   assert.equal(api.dateKey(40), "d0040");
-  assert.equal(api.labelFor(m, 40, "date"), "40 Horisal 867", "the recorded date (the definition is not confirmed)");
+  assert.equal(api.labelFor(m, 40, "date"), "11 Misuthar 867", "the date in Exandria's calendar (the DM's answer to D1)");
+  assert.equal(api.dateInfo(m, 40).recorded, "40 Horisal 867", "and what the logs wrote, beside it");
 });
 
 test("2 · definition arithmetic: day ↔ date round trip across months and years; month grids; any definition", () => {
@@ -66,9 +70,14 @@ test("2 · definition arithmetic: day ↔ date round trip across months and year
   assert.equal(Cal.dayOf(LONG, { year: 867, month: 0, date: 32 }), 32);
   const g = Cal.monthGrid(CANON, 867, 1);
   assert.equal(g.name, "Misuthar"); assert.equal(g.days.length, 30); assert.equal(g.days[0].day, 30); assert.equal(g.days[10].key, "d0040");
-  assert.equal(g.prev.key, "m0867-01"); assert.equal(g.next.key, "m0867-03"); assert.equal(g.prevYear.key, "m0866-02"); assert.equal(g.nextYear.key, "m0868-02");
-  assert.equal(Cal.monthGrid(CANON, 867, 0).prev.key, "m0866-11", "January's previous month is last year's last");
+  assert.equal(g.prev.key, "m0867-01"); assert.equal(g.next.key, "m0867-03"); assert.equal(g.prevYear, null, "a year before day 1: nothing to go to"); assert.equal(g.nextYear.key, "m0868-02");
+  assert.equal(Cal.monthGrid(CANON, 868, 0).prev.key, "m0867-11", "January's previous month is last year's last");
   assert.equal(Cal.monthGrid(CANON, 867, 10).next.key, "m0868-01");
+  // The calendar's reach is days 1–9999, the ones with a key: no month before or after them.
+  assert.equal(Cal.monthGrid(CANON, 867, 0).prev, null, "nothing before day 1");
+  const end = Cal.resolveDay(CANON, 9999), lastGrid = Cal.monthGrid(CANON, end.year, end.month);
+  assert.equal(lastGrid.next, null); assert.equal(lastGrid.nextYear, null); assert.ok(lastGrid.prev);
+  assert.ok(lastGrid.days.some(d => d.key === "d9999") && lastGrid.days.every(d => (d.day <= 9999) === (d.key != null)));
   assert.equal(Cal.monthGrid(CANON, 867, 11), null);
 });
 
@@ -79,7 +88,7 @@ test("3 · keys are ASCII, sortable, language-free; garbage keys parse to null",
   assert.equal(Cal.monthKey(867, 1), "m0867-02");
   assert.deepEqual(Cal.parseDateKey("d0040"), { type: "day", day: 40 });
   assert.deepEqual(Cal.parseDateKey("m0867-02", CANON), { type: "month", year: 867, month: 1 });
-  ["d0000", "d40", "dxxxx", "m0867-12", "m0867-00", "m867-01", "", null, "D0040", "d0040x"].forEach(k => assert.equal(Cal.parseDateKey(k, CANON), null, String(k)));
+  ["d0000", "d40", "dxxxx", "m0866-11", "m0866-01", "m0999-01", "m0867-12", "m0867-00", "m867-01", "", null, "D0040", "d0040x"].forEach(k => assert.equal(Cal.parseDateKey(k, CANON), null, String(k)));
   assert.deepEqual(Cal.parseIgDay("40 Horisal 867 — morning, the forge"), { date: 40, monthName: "Horisal", year: 867, text: "40 Horisal 867" });
   assert.equal(Cal.parseIgDay("Aboard the skyship from Damali"), null);
 });
@@ -101,6 +110,15 @@ test("4 · the real campaign: every dated event in exactly one day, counts per d
   assert.ok(d40.sessionNos.length >= 5, "day 40 is told across several sessions");
   [30, 31, 36, 37].forEach(d => assert.equal(idx.has(d), false, `no record on day ${d}`));
   assert.deepEqual(idx.get(26).eventIds, m.events.filter(e => e.campaignDay === 26).map(e => e.id));
+  // How each day stands, and the agenda's rows: newest first, with what the session numbers around a gap already tell.
+  assert.deepEqual([25, 26, 27, 34, 36, 40, 41].map(d => Cal.dayKind(m, d)), ["before", "recorded", "blank", "recorded", "blank", "recorded", "future"]);
+  const rows = Cal.agendaRows(m, 40), gaps = rows.filter(r => r.day == null);
+  assert.deepEqual(rows.map(r => r.day || r.from), [...rows.map(r => r.day || r.from)].sort((a, b) => b - a), "newest first");
+  assert.deepEqual(rows.filter(r => r.day != null).map(r => r.day).reverse(), [...idx.keys()], "every indexed day once");
+  assert.deepEqual(gaps, [{ from: 36, to: 37, missing: [9, 9], between: null }, { from: 30, to: 31, missing: [3, 7], between: null }, { from: 27, to: 28, missing: null, between: [1, 2] }]);
+  assert.deepEqual(Cal.agendaRows(m, 36), rows, "a day inside a gap is held by it");
+  assert.deepEqual(Cal.agendaRows(m, 45)[0], { day: 45 }); assert.deepEqual(Cal.agendaRows(m, 3).slice(-1), [{ day: 3 }]);
+  assert.deepEqual(Cal.agendaRows(m, null), rows);
   // Real (played) dates never enter the index.
   const playedDays = new Set(m.sessions.map(s => s.playedOn).filter(Boolean));
   assert.ok([...idx.keys()].every(k => typeof k === "number" && !playedDays.has(String(k))));
@@ -161,28 +179,37 @@ test("7 · session spans: unreadable and reversed logs fall back to the events; 
   assert.ok(codes.includes("calendar.sessionIgUnparsed")); assert.ok(codes.includes("calendar.sessionIgReversed"));
   const ok = Model.validateData({ ...raw, sessions: { 1: { title: "One", ig: { start: "3 Horisal 867", end: "3 Horisal 867" } }, 2: { title: "Two", ig: { start: "10 Horisal 867", end: "12 Horisal 867" } } } });
   assert.deepEqual(ok.issues.filter(i => i.code), [], "clean logs: no calendar issue");
+  // A date no event records is counted as the DM's pairs of that month count, past canon Horisal's 29 days: the next
+  // session's "41 Horisal 867" moves the current date even before any event is written on it.
+  const next = (ig, igDate) => fixture([ev("a", ["ayante"], { campaignDay: 40, igDate: "40 Horisal 867" }), ev("b", ["ayante"], { campaignDay: 39, igDate: igDate || "39 Horisal 867" })],
+    { 1: { title: "One", ig: { start: "39 Horisal 867", end: "40 Horisal 867" } }, 2: { title: "Two", ig } });
+  const on = (ig, igDate) => { const m2 = next(ig, igDate); return [Cal.currentDate(m2).day, m2.calendar.sessionSpans.get(2).unparsed]; };
+  assert.deepEqual(on({ start: "40 Horisal 867 — night", end: "41 Horisal 867 — dawn" }), [41, []]);
+  assert.deepEqual(on({ start: "40 Horisal 867", end: "12 Misuthar 867" }), [41, []], "a month without pairs: through the definition");
+  assert.deepEqual(on({ start: "40 Horisal 867", end: "3 Horisal 868" }), [331, []], "the same month of another year is not that count");
+  // Pairs that disagree on how the month is counted: its other dates stay unread (reported), never guessed.
+  assert.deepEqual(on({ start: "40 Horisal 867", end: "41 Horisal 867" }, "30 Horisal 867"), [40, ["end"]]);
+  const mixed = { characters: PCS, routes: {}, quests: [], events: [ev("a", ["ayante"], { campaignDay: 40, igDate: "40 Horisal 867" }), ev("b", ["ayante"], { campaignDay: 39, igDate: "30 Horisal 867" })],
+    sessions: { 1: { title: "One" }, 2: { title: "Two", ig: { start: "40 Horisal 867", end: "41 Horisal 867" } } } };
+  assert.ok(Model.validateData(mixed).issues.some(i => i.code === "calendar.sessionIgUnparsed" && /Session 2: ig\.end/.test(i.msg)));
   // Nothing dated at all: no current date, no bounds.
   const none = fixture([ev("x", ["ayante"], { campaignDay: undefined })], { 1: { title: "One" } });
   assert.deepEqual(Cal.currentDate(none), { day: null, precision: "unknown", source: { session: null } });
   assert.equal(none.calendar.first, null);
+  assert.deepEqual(Cal.agendaRows(none, null), []); assert.equal(Cal.dayKind(none, 4), "blank");
 });
 
 test("8 · validation of the calendar's own rules (each code positive and negative)", () => {
   const codes = raw => Model.validateData({ characters: PCS, routes: {}, quests: [], sessions: { 1: { title: "One" } }, ...raw }).issues.map(i => i.code).filter(Boolean);
-  // igDateMismatch: a recorded date a CONFIRMED definition reads differently. While D1 is open the definition is not
-  // confirmed, so the real data's "32…40 Horisal 867" raise nothing (the validator stays at 0 warnings) — the
-  // mismatches are still listed by dateMismatches for the docs.
-  const d32 = { events: [ev("a", ["ayante"], { campaignDay: 32, igDate: "32 Horisal 867" })] };
-  assert.deepEqual(codes(d32), [], "unconfirmed: no warning");
-  const real = realBuild("en");
-  assert.deepEqual(Cal.dateMismatches(real, CANON).map(x => x.day), Object.keys(real.dayLabels).map(Number).filter(d => d > 29));
-  assert.deepEqual(Cal.dateMismatches(real, CANON).find(x => x.day === 40), { day: 40, recorded: "40 Horisal 867", computed: "11 Misuthar 867" });
-  assert.deepEqual(Cal.dateMismatches(real, LONG), [], "a table's variant with a long Horisal agrees with the records");
-  CANON.confirmed = true;
-  try {
-    assert.ok(codes(d32).includes("calendar.igDateMismatch"));
-    assert.deepEqual(codes({ events: [ev("a", ["ayante"], { campaignDay: 29, igDate: "29 Horisal 867" })] }), []);
-  } finally { CANON.confirmed = false; }
+  // igDateMismatch: a recorded date that fits its campaign day neither as the calendar's date nor in the logs' running
+  // count from 1 Horisal 867 (how the DM's logs write it: "32…40 Horisal 867" raise nothing).
+  const dated = (...pairs) => codes({ events: pairs.map(([campaignDay, igDate], i) => ev(`e${i}`, ["ayante"], { campaignDay, igDate })) });
+  assert.deepEqual(dated([32, "32 Horisal 867"], [29, "29 Horisal 867"], [40, "11 Misuthar 867"], [41, "41 Horisal 867, at dawn"], [330, "2 Horisal 868"]), []);
+  [[40, "39 Horisal 867"], [40, "40 Misuthar 867"], [40, "12 Misuthar 867"], [40, "40 Horisal 868"], [40, "11 Midsummer 867"]].forEach(x => assert.deepEqual(dated(x), ["calendar.igDateMismatch"], x.join(" ← ")));
+  assert.deepEqual(dated([40, "40 Horisal 867"], [40, "39 Horisal 867"], [40, "39 Horisal 867"]), ["calendar.igDateMismatch"], "not only the day's first record; each slip once");
+  assert.deepEqual(dated([40, "a cold night"], [40, undefined]), [], "a text without a date says nothing about the day");
+  withDef(OPEN, () => assert.deepEqual(dated([40, "39 Horisal 867"]), [], "an unconfirmed definition calls no record wrong"));
+  assert.deepEqual(Cal.dateMismatches(realBuild("en"), CANON), [], "the real campaign: every record fits");
   // eventOutsideSession
   const span = { 1: { title: "One", ig: { start: "3 Horisal 867", end: "4 Horisal 867" } } };
   assert.ok(codes({ sessions: span, events: [ev("a", ["ayante"], { campaignDay: 3 }), ev("b", ["ayante"], { campaignDay: 9 })] }).includes("calendar.eventOutsideSession"));
@@ -196,15 +223,36 @@ test("8 · validation of the calendar's own rules (each code positive and negati
   assert.deepEqual(codes({ events: [ev("a", ["ayante"], { campaignDay: 5, datePrecision: "approximate" }), ev("b", ["ayante"], { campaignDay: undefined, datePrecision: "unknown" })] }), []);
 });
 
-test("9 · labels: the recorded date verbatim; a computed one only from a confirmed definition", () => {
+test("9 · dates: one place chooses them — the logs' wording until the definition is confirmed, then the computed date", () => {
+  const info = (def, day) => withDef(def, () => Cal.dateInfo(realBuild("en"), day));
+  assert.deepEqual(info(OPEN, 40), { day: 40, date: "40 Horisal 867", recorded: "", provisional: "11 Misuthar 867" }, "unconfirmed: the canon reading apart, never as the date");
+  assert.deepEqual(info(OPEN, 41), { day: 41, date: "", recorded: "", provisional: "12 Misuthar 867" }, "no record: no date is made up");
+  assert.deepEqual(info(OPEN, 29), { day: 29, date: "29 Horisal 867", recorded: "", provisional: "" }, "both agree: nothing to add");
+  assert.deepEqual(info(SURE, 40), { day: 40, date: "11 Misuthar 867", recorded: "40 Horisal 867", provisional: "" }, "confirmed: the real date, and what the logs wrote");
+  assert.deepEqual(info(SURE, 41), { day: 41, date: "12 Misuthar 867", recorded: "", provisional: "" }, "the next day follows on, recorded or not");
+  assert.deepEqual(info(SURE, 29), { day: 29, date: "29 Horisal 867", recorded: "", provisional: "" });
+  assert.deepEqual(info({ ...LONG, confirmed: true }, 40), { day: 40, date: "40 Horisal 867", recorded: "", provisional: "" }, "a table's own long Horisal: the logs' date is the date");
+  assert.deepEqual(Cal.dateInfo(realBuild("en"), null), { day: null, date: "", recorded: "", provisional: "" });
+  withDef(SURE, () => { const m = realBuild("es-AR"); assert.equal(Cal.labelFor(m, 40), "Día 40 · 11 Misuthar 867"); assert.equal(Cal.labelFor(m, 41, "date"), "12 Misuthar 867"); });
+  // A label that only adds words around the same date is the same date.
+  withDef(SURE, () => assert.equal(Cal.dateInfo(fixture([ev("a", ["ayante"], { campaignDay: 3, igDate: "3 Horisal 867, at dawn" })]), 3).recorded, ""));
+  // As shipped: the DM's answer to D1 — the real Exandrian dates, day N = the Nth from 1 Horisal 867.
+  assert.equal(CANON.confirmed, true);
   const en = realBuild("en"), es = realBuild("es-AR");
-  assert.equal(Cal.labelFor(en, 40), "Day 40 · 40 Horisal 867");
-  assert.equal(Cal.labelFor(es, 40), "Día 40 · 40 Horisal 867", "month names are proper names, verbatim in both languages");
-  assert.equal(Cal.labelFor(en, 40, "date"), "40 Horisal 867");
-  assert.equal(CANON.confirmed, false, "D1 pending: the definition is not confirmed");
-  assert.equal(Cal.labelFor(en, 30), "Day 30", "no recorded date and an unconfirmed definition: no date is made up");
-  assert.equal(Cal.labelFor(en, 30, "date"), "");
+  assert.equal(Cal.labelFor(en, 40), "Day 40 · 11 Misuthar 867");
+  assert.equal(Cal.labelFor(es, 40), "Día 40 · 11 Misuthar 867", "month names are proper names, the same in both languages");
+  assert.equal(Cal.labelFor(en, 30), "Day 30 · 1 Misuthar 867", "a day without a record has its date too");
   assert.equal(Cal.labelFor(en, null), "");
+  // Every recorded day: its date is the calendar's, the logs' wording is kept beside it exactly where it differs.
+  Object.keys(en.dayLabels).map(Number).forEach(d => {
+    const x = Cal.dateInfo(en, d);
+    assert.equal(x.date, Cal.formatDate(Cal.resolveDay(CANON, d)), `day ${d}`); assert.equal(x.recorded, d > 29 ? en.dayLabels[d] : "", `day ${d}`);
+  });
+  assert.equal(en.eventById.get("s15_10").when.label, "40 Horisal 867", "the record itself is never rewritten");
+  withDef(OPEN, () => {
+    const m = realBuild("en");
+    assert.equal(Cal.labelFor(m, 40), "Day 40 · 40 Horisal 867"); assert.equal(Cal.labelFor(m, 30), "Day 30", "unconfirmed: no date is made up");
+  });
 });
 
 test("10 · no device clock and no DOM in the calendar's modules", () => {
@@ -257,6 +305,15 @@ test("11 · commitments: normalised, linked both ways, translated with English f
   assert.equal(t.deadline.text, "unos diez días");
   assert.equal(t.summary, "Her soul waits in limbo.", "no Spanish summary: the English one");
   assert.equal(t.resolution.note, "Raised at the chapel.");
+  // Who must keep it and who imposes it, beside who else is involved: one union for the pages, the search and the links.
+  const mine = { id: "m", title: "Bring the stone", status: "pending", responsibleIds: ["ereldra"], setBy: { eventId: "set2", personId: "percy" }, deadline: { precision: "unknown" }, characterIds: ["ereldra", "mortis"] };
+  const w = cModel("en", { commitments: [mine] }), k = w.commitmentById.get("m");
+  assert.deepEqual([k.responsibleIds, k.setBy.personId, k.personIds], [["ereldra"], "percy", ["ereldra", "percy", "mortis"]]);
+  ["ereldra", "percy", "mortis"].forEach(id => assert.deepEqual(w.personById.get(id).commitmentIds, ["m"], `${id}: once`));
+  assert.deepEqual(Model.searchAll(w, "percy").groups.find(g => g.kind === "commitment").items.map(x => x.id), ["m"], "found by who imposes it");
+  assert.deepEqual([c.responsibleIds, c.setBy.personId, c.personIds], [[], null, ["mortis", "percy"]], "a record without them: as before");
+  const ghosts = cModel("en", { commitments: [{ ...mine, responsibleIds: ["ghost"], setBy: { personId: "ghost" } }] }).commitmentById.get("m");
+  assert.deepEqual([ghosts.responsibleIds, ghosts.setBy.personId], [[], null]);
   // Unknown links never reach the model (the validator reports them).
   const bad = cModel("en", { commitments: [{ id: "x", title: "X", status: "pending", deadline: { precision: "unknown" }, characterIds: ["ghost"], eventIds: ["nope"] }] });
   assert.deepEqual(bad.commitmentById.get("x").characterIds, []); assert.deepEqual(bad.commitmentById.get("x").linkedEventIds, []);
@@ -288,6 +345,59 @@ test("12 · commitmentState: narrative time only — overdue computed, approxima
   assert.deepEqual(Cal.openCommitments(m).map(c => c.id), ["late", "terms", "soon", "someday"]);
   assert.deepEqual(Cal.openCommitments(m, { personId: "ayante" }).map(c => c.id), ["late", "someday"]);
   assert.deepEqual(Cal.openCommitments(m, { questId: "q1" }).map(c => c.id), ["someday"]);
+  // A settled commitment marks the day it was settled, never its old deadline (day 42) nor its cancelled one (no day known).
+  assert.deepEqual(m.calendar.index.get(40).doneIds, ["limbo"]);
+  assert.equal(m.calendar.index.has(42), false); assert.equal(m.calendar.index.has(38), false);
+  assert.deepEqual(cModel("en", { commitments: [{ ...COMMITMENTS[4], resolution: { day: 39 } }] }).calendar.index.get(39).doneIds, ["dropped"]);
+});
+
+test("12b · the words every feature shows: dueText and leftText, in both languages; hours are never counted down", () => {
+  const at = (locale, c, cur) => {
+    const m = cModel(locale, { commitments: [{ id: "x", title: "X", status: "pending", ...c }],
+      sessions: { ...C_SESSIONS, ...(cur ? { 16: { title: "Later", ig: { start: "40 Horisal 867", end: `${cur} Horisal 867` } } } : {}) } });
+    const st = Cal.commitmentState(m, m.commitments[0]); return [st.dueText, st.leftText];
+  };
+  const both = (c, cur) => [at("es-AR", c, cur), at("en", c, cur)];
+  const day = (n, precision = "exact") => ({ deadline: { day: n, precision } });
+  const hours = (n, precision = "exact") => ({ setBy: { eventId: "set2" }, deadline: { after: { amount: n, unit: "hour" }, precision } });
+  assert.deepEqual(both(day(43)), [["Plazo: Día 43", "Quedan 3 días"], ["Deadline: Day 43", "3 days left"]]);
+  assert.deepEqual(both(day(41, "approximate")), [["Plazo: ≈ Día 41", "Queda alrededor de 1 día"], ["Deadline: ≈ Day 41", "about 1 day left"]]);
+  assert.deepEqual(both(day(40)), [["Plazo: Día 40", "Vence hoy"], ["Deadline: Day 40", "Due today"]]);
+  assert.deepEqual(both(day(40, "approximate")), [["Plazo: ≈ Día 40", "Vence por estos días"], ["Deadline: ≈ Day 40", "Due about now"]]);
+  // Twenty-four hours from day 40, whose hour no log gives.
+  assert.deepEqual(both(hours(24)), [["Plazo: ≈ Día 41", "Vence al día siguiente; la hora no está registrada"], ["Deadline: ≈ Day 41", "Due the next day; the hour is not recorded"]]);
+  assert.deepEqual(both(hours(24, "approximate")), [["Plazo: ≈ Día 41", "Vence alrededor del día siguiente; la hora no está registrada"], ["Deadline: ≈ Day 41", "Due around the next day; the hour is not recorded"]]);
+  assert.deepEqual(both(hours(24), 41), [["Plazo: ≈ Día 41", "Vence hoy; la hora no está registrada"], ["Deadline: ≈ Day 41", "Due today; the hour is not recorded"]]);
+  assert.deepEqual(both(hours(2)), [["Plazo: ≈ Días 40–41", "Vence hoy o al día siguiente; la hora no está registrada"], ["Deadline: ≈ Days 40–41", "Due today or the next day; the hour is not recorded"]]);
+  assert.deepEqual(both(hours(24, "approximate"), 41)[0][1], "Vence por estos días");
+  assert.deepEqual(both(hours(72))[0][1], "Quedan alrededor de 3 días");
+  assert.deepEqual(both(hours(24), 42), [["Plazo: ≈ Día 41", "Vencido según la fecha de la campaña (registrado como pendiente)"], ["Deadline: ≈ Day 41", "Overdue by the campaign's date (recorded as pending)"]]);
+  // Nothing to say: no known deadline; and no time left once it is settled or its status is unknown.
+  assert.deepEqual(both({ deadline: { precision: "unknown" } }), [["", ""], ["", ""]]);
+  assert.deepEqual(both({ ...day(43), status: "fulfilled", resolution: { eventId: "done1" } }), [["Plazo: Día 43", ""], ["Deadline: Day 43", ""]]);
+  assert.deepEqual(both({ ...day(35), status: "unknown" }), [["Plazo: Día 35", ""], ["Deadline: Day 35", ""]]);
+  // Without a translator (Node tools): the same English.
+  const bare = Model.build(cRaw({ commitments: [{ id: "x", title: "X", status: "pending", ...hours(24) }, { id: "y", title: "Y", status: "pending", ...day(43) }] }));
+  assert.deepEqual(bare.commitments.map(c => { const s = Cal.commitmentState(bare, c); return [s.dueText, s.leftText]; }),
+    [["Deadline: ≈ Day 41", "Due the next day; the hour is not recorded"], ["Deadline: Day 43", "3 days left"]]);
+});
+
+test("12c · status unknown is neither open nor overdue; who is responsible counts as theirs; settledIn = one session's", () => {
+  const list = [
+    { id: "lost", title: "Lost track", status: "unknown", deadline: { day: 35, precision: "exact" }, characterIds: ["ereldra"] },
+    { id: "mine", title: "Bring the stone", status: "pending", responsibleIds: ["ereldra"], setBy: { eventId: "set2", personId: "percy" }, deadline: { precision: "unknown" } },
+    { id: "kept", title: "Kept", status: "fulfilled", deadline: { precision: "unknown" }, resolution: { eventId: "done1" } },
+    { id: "off", title: "Called off", status: "cancelled", deadline: { precision: "unknown" }, resolution: { eventId: "set2" } },
+    { id: "dayOnly", title: "Some day", status: "fulfilled", deadline: { precision: "unknown" }, resolution: { day: 40 } },
+    { id: "odd", title: "Still pending", status: "pending", deadline: { precision: "unknown" }, resolution: { eventId: "done1" } },
+  ];
+  const m = cModel("es-AR", { commitments: list }), st = Cal.commitmentState(m, m.commitmentById.get("lost"));
+  assert.deepEqual([st.display, st.computed, st.tone, st.label, st.remaining], ["unknown", false, "other", "Estado desconocido", null]);
+  assert.deepEqual(Cal.openCommitments(m).map(c => c.id), ["mine", "odd"]);
+  assert.deepEqual(Cal.openCommitments(m, { personId: "ereldra" }).map(c => c.id), ["mine"]);
+  assert.deepEqual(Cal.openCommitments(m, { personId: "percy" }), [], "what someone imposes is not theirs to keep");
+  assert.deepEqual([13, "13", 15, 16, null].map(no => Cal.settledIn(m, no).map(c => c.id)), [["kept"], ["kept"], ["off"], [], []]);
+  assert.deepEqual(m.calendar.index.get(40).doneIds, ["kept", "off", "dayOnly"]);
 });
 
 test("13 · commitments validation: every code, positive and negative", () => {
@@ -303,10 +413,11 @@ test("13 · commitments validation: every code, positive and negative", () => {
   has([ok, { ...ok }], "calendar.commitment.duplicateId"); not([ok], "calendar.commitment.duplicateId");
   has([{ ...ok, title: " " }], "calendar.commitment.noTitle");
   has([{ ...ok, status: "done" }], "calendar.commitment.badStatus");
-  ["fulfilled", "cancelled", "overdue"].forEach(s => not([{ ...ok, status: s }], "calendar.commitment.badStatus"));
-  [{ characterIds: ["ghost"] }, { npcIds: ["ghost"] }, { questIds: ["nope"] }, { eventIds: ["nope"] }, { setBy: { eventId: "nope" } }, { resolution: { eventId: "nope" } }]
+  ["fulfilled", "cancelled", "overdue", "unknown"].forEach(s => not([{ ...ok, status: s }], "calendar.commitment.badStatus"));
+  [{ characterIds: ["ghost"] }, { npcIds: ["ghost"] }, { questIds: ["nope"] }, { eventIds: ["nope"] }, { setBy: { eventId: "nope" } }, { resolution: { eventId: "nope" } },
+    { responsibleIds: ["ghost"] }, { setBy: { personId: "ghost" } }]
     .forEach(x => has([{ ...ok, ...x }], "calendar.commitment.unknownRef"));
-  not([{ ...ok, characterIds: ["mortis"], npcIds: ["percy"], questIds: ["q1"], eventIds: ["set1"] }], "calendar.commitment.unknownRef");
+  not([{ ...ok, responsibleIds: ["percy"], setBy: { personId: "ereldra" }, characterIds: ["mortis"], npcIds: ["percy"], questIds: ["q1"], eventIds: ["set1"] }], "calendar.commitment.unknownRef");
   [{ deadline: null }, { deadline: { day: 41 } }, { deadline: { day: 0, precision: "exact" } }, { deadline: { precision: "exact" } },
     { deadline: { after: { amount: 0, unit: "day" }, precision: "exact" }, setBy: { day: 40 } }, { deadline: { after: { amount: 2, unit: "week" }, precision: "exact" }, setBy: { day: 40 } },
     { deadline: { after: { amount: 2, unit: "day" }, precision: "exact" } }, { deadline: { day: 41, after: { amount: 2, unit: "day" }, precision: "exact" }, setBy: { day: 40 } },
@@ -318,6 +429,7 @@ test("13 · commitments validation: every code, positive and negative", () => {
   not([{ ...ok, setBy: { day: 38 }, deadline: { day: 40, precision: "exact" } }], "calendar.commitment.deadlineBeforeStart");
   has([{ ...ok, deadline: { day: 35, precision: "exact" } }], "calendar.commitment.overdueNotMarked");
   not([{ ...ok, deadline: { day: 40, precision: "exact" } }], "calendar.commitment.overdueNotMarked");
+  not([{ ...ok, status: "unknown", deadline: { day: 35, precision: "exact" } }], "calendar.commitment.overdueNotMarked");
   has([{ ...ok, status: "overdue" }], "calendar.commitment.overdueNotDue");
   has([{ ...ok, status: "overdue", deadline: { precision: "unknown" } }], "calendar.commitment.overdueNotDue");
   not([{ ...ok, status: "overdue", deadline: { day: 35, precision: "exact" } }], "calendar.commitment.overdueNotDue");

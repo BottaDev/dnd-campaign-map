@@ -4,11 +4,12 @@
 // writes only this feature's namespace and the reverse indexes event.when / event|person|quest.commitmentIds).
 //
 // The one place where narrative dates are computed. Rules:
-//   - A day's position comes ONLY from the event's campaignDay (never parsed out of igDate); recorded igDate texts are
-//     shown verbatim. Day keys ("d0040") are calendar-independent, so they survive any decision about month lengths.
-//   - The calendar definition (months, lengths, epoch) is data: CALENDARS[ACTIVE]. Only the month grid's names and the
-//     computed "N Month YYYY" depend on it. While a definition is not `confirmed`, computed dates are never shown as
-//     facts (labelFor falls back to the recorded label) and the view keeps the agenda as its default.
+//   - A day's position comes ONLY from the event's campaignDay (never parsed out of igDate). What the logs wrote (igDate,
+//     a session's ig) is never rewritten. Day keys ("d0040") are calendar-independent, so they survive any decision
+//     about month lengths.
+//   - The calendar definition (months, lengths, epoch) is data: CALENDARS[ACTIVE]. dateInfo is the one place that chooses
+//     which date a day shows: the computed one when the definition is `confirmed` (with the logs' wording beside it where
+//     it differs), else the logs' wording — an unconfirmed reading is never shown as a fact.
 //   - No device clock: "now" is the campaign's current date (currentDate), derived from the session logs.
 //   - It adds to base entities only the reverse-index properties the contract allows (event.when, event/person/
 //     quest.commitmentIds — tools/feature-modules.js EXTENSION_PROPS); everything else in the base model is unchanged.
@@ -32,17 +33,18 @@
 
   // ── Calendar definitions ───────────────────────────────────────────────────
   // Exandria's calendar (Tal'Dorei Campaign Setting / Explorer's Guide to Wildemount): 11 months, 328 days, 7-day
-  // weeks. Horisal = 29 days and the 328-day year are well attested; the other month lengths are from secondary
-  // sources and wait for a check against the book (`verified`). EPOCH: campaign day 1 = 1 Horisal 867 PD, supported by
-  // the recorded pairs of days 26 and 29. `confirmed: false` until the DM answers D1 (the data records "32…40 Horisal
-  // 867", past canon Horisal's 29 days): see docs/calendar.md. Weekday of the epoch unknown → no weekday headers.
+  // weeks. Two complete tables found online give these same lengths; neither was checked against the books
+  // (docs/plans/CALENDAR_REFINEMENT.md §3.2). EPOCH: campaign day 1 = 1 Horisal 867 PD — the DM's answer to D1, not
+  // something the data proves: the logs number the days from there as if Horisal never ended ("40 Horisal 867" is the
+  // 40th day, 11 Misuthar 867). `confirmed`: its dates are the ones shown. Weekday of the epoch unknown → no weekday
+  // headers.
   const CALENDARS = {
     exandria: {
-      id: "exandria", era: "PD", weekLength: 7, confirmed: false,
+      id: "exandria", era: "PD", weekLength: 7, confirmed: true,
       source: "Tal'Dorei Campaign Setting; Explorer's Guide to Wildemount",
       epoch: { day: 1, year: 867, month: 0, date: 1 },
       months: [
-        { key: "horisal", name: "Horisal", days: 29, verified: true },
+        { key: "horisal", name: "Horisal", days: 29 },
         { key: "misuthar", name: "Misuthar", days: 30 },
         { key: "dualahei", name: "Dualahei", days: 30 },
         { key: "thunsheer", name: "Thunsheer", days: 31 },
@@ -62,8 +64,8 @@
   const pad = (n, w) => String(n).padStart(w, "0");
 
   // ── Keys: ASCII, sortable, language-free ─────────────────────────────────────
-  // Day "d0040" (campaign day, 4 digits). Month "m0867-02" (year, 1-based month of the definition; `month` is 0-based
-  // everywhere else in this module).
+  // Day "d0040" (campaign day, 4 digits: the calendar's reach, days 1–9999). Month "m0867-02" (year, 1-based month of
+  // the definition; `month` is 0-based everywhere else in this module), only one holding a day within that reach.
   const dateKey = day => (isInt(day) && day >= 1 && day <= 9999 ? `d${pad(day, 4)}` : null);
   const monthKey = (year, month) => (isInt(year) && year >= 0 && year <= 9999 && isInt(month) && month >= 0 && month <= 98 ? `m${pad(year, 4)}-${pad(month + 1, 2)}` : null);
   function parseDateKey(key, def) {
@@ -72,8 +74,8 @@
     if (m) { const day = +m[1]; return day >= 1 ? { type: "day", day } : null; }
     m = /^m(\d{4})-(\d{2})$/.exec(s);
     if (m) {
-      const month = +m[2] - 1, months = def ? def.months.length : 99;
-      return month >= 0 && month < months ? { type: "month", year: +m[1], month } : null;
+      const year = +m[1], month = +m[2] - 1;
+      return month >= 0 && (!def || (month < def.months.length && monthInReach(def, year, month))) ? { type: "month", year, month } : null;
     }
     return null;
   }
@@ -98,16 +100,22 @@
     const e = def.epoch;
     return e.day + (d.year - e.year) * yearLength(def) + ordinal(def, d.month, d.date) - ordinal(def, e.month, e.date);
   }
-  // A month's days (campaign day of each date), with its neighbours for navigation. Dates are laid out from the 1st:
-  // the weekday of any date is unknown, so the grid has no weekday columns to align to.
+  // Whether a month holds at least one day with a key (there is nothing to show before day 1 or after day 9999).
+  function monthInReach(def, year, month) {
+    const first = dayOf(def, { year, month, date: 1 }), last = first + def.months[month].days - 1;
+    return last >= 1 && dateKey(Math.max(1, first)) != null;
+  }
+  // A month's days (campaign day of each date; key null out of reach), with its neighbours for navigation (null when
+  // they are out of reach). Dates are laid out from the 1st: the weekday of any date is unknown, so the grid has no
+  // weekday columns to align to.
   function monthGrid(def, year, month) {
     const mo = def && def.months[month];
     if (!mo || !isInt(year)) return null;
-    const step = (y, m, by) => { let mm = m + by, yy = y; while (mm < 0) { mm += def.months.length; yy--; } while (mm >= def.months.length) { mm -= def.months.length; yy++; } return { year: yy, month: mm, key: monthKey(yy, mm), name: def.months[mm].name }; };
+    const step = (y, m, by) => { let mm = m + by, yy = y; while (mm < 0) { mm += def.months.length; yy--; } while (mm >= def.months.length) { mm -= def.months.length; yy++; } return monthInReach(def, yy, mm) ? { year: yy, month: mm, key: monthKey(yy, mm), name: def.months[mm].name } : null; };
     const first = dayOf(def, { year, month, date: 1 });
     const days = Array.from({ length: mo.days }, (x, i) => ({ date: i + 1, day: first + i, key: dateKey(first + i) }));
     return { year, month, name: mo.name, key: monthKey(year, month), weekLength: def.weekLength || 7, days,
-      prev: step(year, month, -1), next: step(year, month, 1), prevYear: { ...step(year - 1, month, 0) }, nextYear: { ...step(year + 1, month, 0) } };
+      prev: step(year, month, -1), next: step(year, month, 1), prevYear: step(year - 1, month, 0), nextYear: step(year + 1, month, 0) };
   }
   // The leading "<n> <Month> <yyyy>" of a recorded text (a session's ig.start, an event's igDate) — structural only:
   // "40 Horisal 867 — morning, the forge" → { date: 40, monthName: "Horisal", year: 867, text: "40 Horisal 867" }.
@@ -137,14 +145,28 @@
   }
 
   // ── Sessions: the narrative span of each logged session ──────────────────────
-  // From its English ig.start / ig.end, read through the DM's own pairs (an event recorded on "32 Horisal 867" is on
-  // campaign day 32), else through the definition; a side that cannot be read falls back to the session's event days.
-  // → { from, to, precision, source: "ig"|"events"|null, unparsed: [side], reversed }
-  function sessionSpanOf(def, s, rawIg, labelDays, eventById) {
+  // How a log's date is read → its campaign day, or null: by the DM's own pairs (an event recorded on "32 Horisal 867"
+  // is on campaign day 32), else by the count those pairs share for that month ("40 Horisal 867" is day 40, so "41
+  // Horisal 867" is day 41 even if no event says so), else by the definition. Pairs of one month that disagree leave its
+  // other dates unread (reported by validate), never guessed.
+  function igReader(def, labelDays) {
+    const monthOf = p => `${p.monthName.toLowerCase()} ${p.year}`, shift = new Map();
+    labelDays.forEach((day, text) => { const p = parseIgDay(text), k = monthOf(p), by = day - p.date; shift.set(k, !shift.has(k) || shift.get(k) === by ? by : null); });
+    return text => {
+      const p = parseIgDay(text);
+      if (!p) return null;
+      if (labelDays.has(p.text)) return labelDays.get(p.text);
+      const k = monthOf(p), by = shift.get(k);
+      const day = !shift.has(k) ? dayOfParsed(def, p) : by != null ? p.date + by : null;
+      return dateKey(day) ? day : null;
+    };
+  }
+  // From its English ig.start / ig.end, read by `read` (igReader); a side that cannot be read falls back to the
+  // session's event days. → { from, to, precision, source: "ig"|"events"|null, unparsed: [side], reversed }
+  function sessionSpanOf(s, rawIg, read, eventById) {
     const evs = s.eventIds.map(id => eventById.get(id)), inferred = evs.some(e => e.dayApprox);
     const ends = evs.map(e => e.when).filter(w => w.from != null);
     const days = ends.length ? [Math.min(...ends.map(w => w.from)), Math.max(...ends.map(w => w.to))] : [];
-    const read = text => { const p = parseIgDay(text); if (!p) return null; return labelDays.has(p.text) ? labelDays.get(p.text) : dayOfParsed(def, p); };
     const igStart = nonEmpty(rawIg.start) ? read(rawIg.start) : null, igEnd = nonEmpty(rawIg.end) ? read(rawIg.end) : null;
     const unparsed = [["start", rawIg.start, igStart], ["end", rawIg.end, igEnd]].filter(([, txt, d]) => nonEmpty(txt) && d == null).map(([k]) => k);
     let from = igStart != null ? igStart : days.length ? days[0] : null;
@@ -161,6 +183,8 @@
   // ── Queries over a built model ───────────────────────────────────────────────
   const calOf = model => (model && model.calendar) || null;
   const defOf = model => (calOf(model) && calOf(model).def) || CALENDARS[ACTIVE];
+  // The model's own words (its language), with the English fallback the base model's builder uses.
+  const textOf = model => (calOf(model) && calOf(model).L) || ((k, fb) => fb);
   const NO_SPAN = Object.freeze({ from: null, to: null, precision: "unknown" });
 
   // The span of a set of events: earliest start → latest end. Exact only when every event is dated exactly; an
@@ -202,11 +226,12 @@
   }
 
   // Day → { eventIds (events starting that day, Chronicle order), spanIds (multi-day events going on that day),
-  // sessionNos (sessions whose narrative span covers it), dueIds (commitments due that day) }, in day order.
-  // `events` (optional) restricts the events — e.g. the Chronicle's filtered list; spans and deadlines stay.
+  // sessionNos (sessions whose narrative span covers it), dueIds (commitments not settled whose deadline is that day),
+  // doneIds (commitments settled that day: their old deadline no longer marks anything) }, in day order.
+  // `events` (optional) restricts the events — e.g. the Chronicle's filtered list; spans and commitments stay.
   function dayIndex(model, events) {
     const c = calOf(model), out = new Map(), at = day => {
-      if (!out.has(day)) out.set(day, { day, eventIds: [], spanIds: [], sessionNos: [], dueIds: [] });
+      if (!out.has(day)) out.set(day, { day, eventIds: [], spanIds: [], sessionNos: [], dueIds: [], doneIds: [] });
       return out.get(day);
     };
     (events || model.events).forEach(ev => {
@@ -217,35 +242,79 @@
     });
     if (c) {
       c.sessionSpans.forEach((sp, no) => { if (sp.from != null) for (let d = sp.from; d <= sp.to; d++) at(d).sessionNos.push(no); });
-      (model.commitments || []).forEach(x => { const st = commitmentState(model, x); if (st.due.day != null) at(st.due.day).dueIds.push(x.id); });
+      (model.commitments || []).forEach(x => {
+        const done = isSettled(x), day = done ? settledDay(model, x) : dueOf(model, x).day;
+        if (day != null) at(day)[done ? "doneIds" : "dueIds"].push(x.id);
+      });
     }
     const sorted = new Map([...out.entries()].sort((a, b) => a[0] - b[0]));
     sorted.forEach(v => { v.sessionNos.sort((a, b) => a - b); });
     return sorted;
   }
 
-  // A day as text: "Day 40 · 40 Horisal 867" — the recorded label verbatim; without one, the definition's date only when
-  // the definition is confirmed. fmt "date" = only the narrative date ("" when none is known).
+  // How a day stands in the story: "recorded"; "future", which the story has not reached; "before" the first record; or
+  // "blank", passed with nothing recorded — which is not the same as nothing happening.
+  function dayKind(model, day) {
+    const c = calOf(model), x = c && c.index.get(day);
+    if (x && (x.eventIds.length || x.spanIds.length || x.sessionNos.length)) return "recorded";
+    if (c && c.current.day != null && day > c.current.day) return "future";
+    return c && c.first != null && day < c.first ? "before" : "blank";
+  }
+  // The agenda's rows, newest first: { day } for every day with something on it, { from, to, missing, between } for the
+  // days passed between two of them without a record. A gap also says what the session numbers around it already tell:
+  // missing = [a, b], sessions without a chronicle between its two sides; between = [a, b], two consecutive sessions.
+  // `asked` (the selected day) gets a row of its own when no other row holds it.
+  function agendaRows(model, asked) {
+    const c = calOf(model), days = [...c.index.keys()], rows = days.map(day => ({ day }));
+    days.forEach((day, i) => {
+      const from = days[i - 1] + 1, to = day - 1;
+      if (!i || to < from || day > c.current.day) return;
+      const a = Math.max(...c.index.get(from - 1).sessionNos), b = Math.min(...c.index.get(day).sessionNos);
+      const unlogged = Array.from({ length: Math.max(0, isInt(b - a) ? b - a - 1 : 0) }, (x, k) => a + 1 + k).filter(n => { const s = model.sessionByNo.get(n); return !s || s.isStub; });
+      rows.push({ from, to, missing: unlogged.length && unlogged.length === b - a - 1 ? [a + 1, b - 1] : null, between: b - a === 1 ? [a, b] : null });
+    });
+    if (dateKey(asked) && !c.index.has(asked) && !rows.some(r => r.from <= asked && asked <= r.to)) rows.push({ day: asked });
+    return rows.sort((x, y) => (y.day || y.from) - (x.day || x.from));
+  }
+
+  // The narrative date of a day: { day, date, recorded, provisional }. `date` = the one to show: computed once the
+  // definition is confirmed, the logs' own wording until then ("" when they give none). `recorded` = the logs' wording,
+  // filled only when it says something else than `date`. `provisional` = an unconfirmed definition's reading, filled
+  // only when it differs from the logs' (never to be shown as a fact).
+  function dateInfo(model, day) {
+    if (!isInt(day)) return { day: null, date: "", recorded: "", provisional: "" };
+    const def = defOf(model), computed = formatDate(resolveDay(def, day));
+    const wrote = (model && model.dayLabels && model.dayLabels[day]) || "", p = parseIgDay(wrote);
+    const same = (p ? p.text : wrote).toLowerCase() === computed.toLowerCase();
+    return { day, date: def.confirmed ? computed : wrote, recorded: def.confirmed && !same ? wrote : "", provisional: def.confirmed || same ? "" : computed };
+  }
+  // A day as text: "Day 40 · <its date>" (dateInfo's); fmt "date" = only the date ("" when none is known).
   function labelFor(model, day, fmt) {
     if (!isInt(day)) return "";
-    const c = calOf(model), def = defOf(model);
-    const recorded = (model && model.dayLabels && model.dayLabels[day]) || "";
-    const date = recorded || (def.confirmed ? formatDate(resolveDay(def, day)) : "");
+    const date = dateInfo(model, day).date;
     if (fmt === "date") return date;
-    const L = c && c.L ? c.L : (k, fb) => fb;
-    const head = L("common.day", `Day ${day}`, { n: day });
+    const head = textOf(model)("common.day", `Day ${day}`, { n: day });
     return date ? `${head} · ${date}` : head;
   }
 
   // ── Commitments (data/commitments.json) ──────────────────────────────────────
-  // [{ id, title, summary?, status, setBy?: {eventId?, day?}, deadline: {day? | after?: {amount, unit}, precision, text?},
-  //    resolution?: {eventId?, day?, note?}, characterIds?, npcIds?, questIds?, eventIds? }] — English; Spanish in
-  // data/i18n/es-AR.json → commitments[id] { title, summary, deadline: {text}, resolution: {note} }.
-  // Status as the DM recorded it; the tone reuses the quests' (cancelled → other, contracts CCR-4).
-  const STATUS = { pending: "pending", fulfilled: "done", overdue: "failed", cancelled: "other" };
-  const STATUS_EN = { pending: "Pending", fulfilled: "Fulfilled", overdue: "Overdue", cancelled: "Cancelled" };
+  // [{ id, title, summary?, status, responsibleIds?, setBy?: {eventId?, day?, personId?},
+  //    deadline: {day? | after?: {amount, unit}, precision, text?}, resolution?: {eventId?, day?, note?},
+  //    characterIds?, npcIds?, questIds?, eventIds? }] — English; Spanish in data/i18n/es-AR.json → commitments[id]
+  // { title, summary, deadline: {text}, resolution: {note} }. One thing owed = one record. responsibleIds = who must
+  // keep it, setBy.personId = who imposes it (characters or NPCs); characterIds/npcIds = who else is involved.
+  // Status as the DM recorded it ("unknown" = the sources do not say how it stands: neither open nor overdue); the tone
+  // reuses the quests' (cancelled → other, contracts CCR-4).
+  const STATUS = { pending: "pending", fulfilled: "done", overdue: "failed", cancelled: "other", unknown: "other" };
+  const STATUS_EN = { pending: "Pending", fulfilled: "Fulfilled", overdue: "Overdue", cancelled: "Cancelled", unknown: "Status unknown" };
   const UNITS = ["day", "hour"];
   const isDay = v => isInt(v) && v >= 1;
+  const isSettled = c => c.status === "fulfilled" || c.status === "cancelled";
+  // The day it was settled: the recorded one, else its event's (null when neither is known).
+  function settledDay(model, c) {
+    const ev = c.resolution.eventId && model.eventById.get(c.resolution.eventId);
+    return c.resolution.day != null ? c.resolution.day : ev && ev.when ? ev.when.from : null;
+  }
 
   // When the clock started: the recorded day, else the day of the event that set it.
   function startOf(model, setBy) {
@@ -266,33 +335,67 @@
     return { day: to, from, to, precision: worse(worse(dl.precision, start.precision), "approximate") };
   }
 
+  // The deadline's day(s) in words: "Day 41", "≈ Day 41", "≈ Days 40–41"; "" when it is not known.
+  function dueWhen(model, due) {
+    if (due.day == null) return "";
+    const L = textOf(model), about = due.precision === "exact" ? "" : "≈ ";
+    if (due.from !== due.to) return about + L("days.range", `Days ${due.from}–${due.to}`, { a: due.from, b: due.to });
+    return L(about ? "common.dayApprox" : "common.day", `${about}Day ${due.day}`, { n: due.day });
+  }
+  // The time left in words, as of the current date. No log records an hour, so a deadline in hours is never counted
+  // down: it only says which day it falls on, and that the hour is not known.
+  function leftWords(model, c, st) {
+    const L = textOf(model);
+    if (st.computed) return L("calendar.computedOverdue", "Overdue by the campaign's date (recorded as pending)");
+    if (!st.remaining) return "";
+    const { days, precision } = st.remaining, dl = c.deadline;
+    if (dl.day == null && dl.after.unit === "hour" && days <= 1) {
+      const sure = dl.precision === "exact" && startOf(model, c.setBy).precision === "exact";
+      if (!st.dueNow) return sure ? L("calendar.hourNext", "Due the next day; the hour is not recorded") : L("calendar.hourNextApprox", "Due around the next day; the hour is not recorded");
+      if (sure) return days ? L("calendar.hourSoon", "Due today or the next day; the hour is not recorded") : L("calendar.hourToday", "Due today; the hour is not recorded");
+    }
+    if (st.dueNow) return precision === "exact" ? L("calendar.dueToday", "Due today") : L("calendar.dueNow", "Due about now");
+    const n = `${days} ${days === 1 ? "day" : "days"} left`;
+    return precision === "exact" ? L("calendar.remaining", n, { count: days }) : L("calendar.remainingApprox", `about ${n}`, { count: days });
+  }
+
   // A commitment as of the campaign's current date: the recorded status, what to display (a pending one past its latest
-  // possible day shows as overdue, flagged `computed`), the deadline window and the narrative time left. Never the
-  // device clock: "today" is currentDate(model).
+  // possible day shows as overdue, flagged `computed`), the deadline window and the narrative time left — with
+  // dueText / leftText, the whole phrases every feature shows ("" when nothing can be said). Never the device clock:
+  // "today" is currentDate(model).
   function commitmentState(model, c) {
     const due = dueOf(model, c), cur = currentDate(model), known = due.to != null && cur.day != null;
     const overdue = c.status === "pending" && known && due.to < cur.day;
     const display = overdue ? "overdue" : c.status;
     const open = display === "pending" && known;
-    const L = (calOf(model) && calOf(model).L) || ((k, fb) => fb);
-    return {
+    const L = textOf(model), when = dueWhen(model, due);
+    const st = {
       status: c.status, display, computed: overdue, tone: STATUS[display] || "other",
       label: L(`calendar.status.${display}`, STATUS_EN[display] || c.status),
       due, current: cur.day,
       remaining: open ? { days: due.to - cur.day, precision: worse(due.precision, cur.precision) } : null,
       dueNow: open && due.from <= cur.day && cur.day <= due.to,
+      dueText: when ? L("calendar.due", `Deadline: ${when}`, { when }) : "",
     };
+    st.leftText = leftWords(model, c, st);
+    return st;
   }
   // The commitments still open (recorded pending, overdue by the narrative clock or not), soonest deadline first;
-  // optionally only a person's or a quest's.
+  // optionally only a quest's or a person's (responsible or involved; not what someone imposes on others).
   function openCommitments(model, o) {
     const opt = o || {};
     return (model.commitments || []).filter(c => c.status === "pending"
-      && (!opt.personId || c.characterIds.includes(opt.personId) || c.npcIds.includes(opt.personId))
+      && (!opt.personId || [c.responsibleIds, c.characterIds, c.npcIds].some(ids => ids.includes(opt.personId)))
       && (!opt.questId || c.questIds.includes(opt.questId)))
       .map(c => ({ c, due: commitmentState(model, c).due.day }))
       .sort((a, b) => (a.due == null) - (b.due == null) || (a.due || 0) - (b.due || 0) || a.c.titleEn.localeCompare(b.c.titleEn))
       .map(x => x.c);
+  }
+  // The commitments settled in a session (fulfilled or cancelled by one of its events), in the story's order. A bare
+  // resolution.day cannot say which session told it.
+  function settledIn(model, sessionNo) {
+    const by = c => (isSettled(c) && c.resolution.eventId ? model.eventById.get(c.resolution.eventId) : null);
+    return (model.commitments || []).filter(c => by(c) && by(c).session === Number(sessionNo)).sort((a, b) => by(a).chronoIndex - by(b).chronoIndex);
   }
 
   function buildCommitments(model, raw, ctx) {
@@ -309,17 +412,19 @@
         id: r.id, title: ctx.pickStr(tr, "title", titleEn), titleEn,
         summary: summaryEn ? ctx.pickStr(tr, "summary", summaryEn) : "", summaryEn,
         status: str(r.status),
-        setBy: { eventId: ev(sb.eventId), day: isDay(sb.day) ? sb.day : null },
+        responsibleIds: known(r.responsibleIds, model.personById),
+        setBy: { eventId: ev(sb.eventId), day: isDay(sb.day) ? sb.day : null, personId: known(sb.personId, model.personById)[0] || null },
         deadline: { day: isDay(dl.day) ? dl.day : null, after: isObj(dl.after) ? { amount: dl.after.amount, unit: dl.after.unit } : null,
           precision: PRECISION.includes(dl.precision) ? dl.precision : "unknown", text: textEn ? ctx.pickStr(trd, "text", textEn) : "", textEn },
         resolution: { eventId: ev(rs.eventId), day: isDay(rs.day) ? rs.day : null, note: noteEn ? ctx.pickStr(trr, "note", noteEn) : "", noteEn },
         characterIds: known(r.characterIds, model.personById), npcIds: known(r.npcIds, model.personById),
         questIds: known(r.questIds, model.questById), eventIds: known(r.eventIds, model.eventById),
       };
+      c.personIds = uniq([...c.responsibleIds, c.setBy.personId, ...c.characterIds, ...c.npcIds].filter(Boolean));
       c.linkedEventIds = uniq([c.setBy.eventId, c.resolution.eventId, ...c.eventIds].filter(Boolean))
         .sort((a, b) => model.eventById.get(a).chronoIndex - model.eventById.get(b).chronoIndex);
       c.sessionNos = uniq(c.linkedEventIds.map(id => model.eventById.get(id).session).filter(n => n != null)).sort((a, b) => a - b);
-      c.dayNos = uniq([startOf(model, c.setBy).day, dueOf(model, c).day, c.resolution.day].filter(d => d != null));
+      c.dayNos = uniq([startOf(model, c.setBy).day, dueOf(model, c).day, settledDay(model, c)].filter(d => d != null));
       // The universal search: names (both languages), own text, then what it is linked to.
       const nested = (field, key, base) => [base, ...ctx.overlays.map(o => { const x = o && o.commitments && o.commitments[c.id]; return x && isObj(x[field]) ? x[field][key] : null; })];
       c.name = c.title; c.nameEn = titleEn;
@@ -327,7 +432,7 @@
       c.searchText = ctx.fold([...ctx.variants("commitments", c.id, "title", titleEn), ...ctx.variants("commitments", c.id, "summary", summaryEn),
         ...nested("deadline", "text", textEn), ...nested("resolution", "note", noteEn), ...ctx.vocab(`calendar.status.${c.status}`, STATUS_EN[c.status] || c.status)]
         .filter(nonEmpty).join(" • "));
-      const names = [...[...c.characterIds, ...c.npcIds].map(id => model.personById.get(id)), ...c.questIds.map(id => model.questById.get(id)),
+      const names = [...c.personIds.map(id => model.personById.get(id)), ...c.questIds.map(id => model.questById.get(id)),
         ...c.linkedEventIds.map(id => model.eventById.get(id))].flatMap(x => x.nameKeys);
       c.contextText = ctx.fold(names.join(" • "));
       commitments.push(c); byId.set(c.id, c);
@@ -336,7 +441,7 @@
     [...model.events, ...model.people, ...model.quests].forEach(x => { x.commitmentIds = []; });
     commitments.forEach(c => {
       c.linkedEventIds.forEach(id => model.eventById.get(id).commitmentIds.push(c.id));
-      uniq([...c.characterIds, ...c.npcIds]).forEach(id => model.personById.get(id).commitmentIds.push(c.id));
+      c.personIds.forEach(id => model.personById.get(id).commitmentIds.push(c.id));
       c.questIds.forEach(id => model.questById.get(id).commitmentIds.push(c.id));
     });
     model.commitments = commitments;
@@ -355,11 +460,10 @@
       if (!nonEmpty(r.title)) report("error", "calendar.commitment.noTitle", `${at}: a commitment needs a title (not shown without one)`);
       if (!STATUS[r.status]) report("error", "calendar.commitment.badStatus", `${at}: status must be one of ${Object.keys(STATUS).join(", ")}`);
       const unknown = (what, ids, has) => arr(ids).forEach(id => { if (!has(str(id))) report("error", "calendar.commitment.unknownRef", `${at}: unknown ${what} "${id}"`); });
-      unknown("person", r.characterIds, id => model.personById.has(id));
-      unknown("person", r.npcIds, id => model.personById.has(id));
+      const sb = isObj(r.setBy) ? r.setBy : {}, rs = isObj(r.resolution) ? r.resolution : {};
+      [r.responsibleIds, sb.personId, r.characterIds, r.npcIds].forEach(ids => unknown("person", ids, id => model.personById.has(id)));
       unknown("quest", r.questIds, id => model.questById.has(id));
       unknown("event", r.eventIds, id => model.eventById.has(id));
-      const sb = isObj(r.setBy) ? r.setBy : {}, rs = isObj(r.resolution) ? r.resolution : {};
       if (sb.eventId != null) unknown("setBy event", [sb.eventId], id => model.eventById.has(id));
       if (rs.eventId != null) unknown("resolution event", [rs.eventId], id => model.eventById.has(id));
       const bad = msg => report("error", "calendar.commitment.badDeadline", `${at}: ${msg}`);
@@ -408,11 +512,11 @@
     const labelDays = new Map();
     model.events.forEach(ev => { const p = parseIgDay(ev.igDate); if (p && ev.campaignDay != null && !ev.dayApprox && !labelDays.has(p.text)) labelDays.set(p.text, ev.campaignDay); });
     const rawSessions = isObj(raw.sessions) ? raw.sessions : {};
-    const sessionSpans = new Map();
+    const sessionSpans = new Map(), read = igReader(def, labelDays);
     model.sessions.forEach(s => {
       const src = rawSessions[String(s.no)];
       const ig = src && isObj(src.ig) ? src.ig : {};
-      sessionSpans.set(s.no, sessionSpanOf(def, s, ig, labelDays, model.eventById));
+      sessionSpans.set(s.no, sessionSpanOf(s, ig, read, model.eventById));
     });
     const cal = { def, labelDays, sessionSpans, L: ctx.L };
     model.calendar = cal;
@@ -425,23 +529,31 @@
     cal.last = bounds.length ? bounds[bounds.length - 1] : null;
   }
 
-  // Days whose recorded date (model.dayLabels) the definition reads as another date: [{ day, recorded, computed }].
+  // Whether a recorded date fits its campaign day: as the definition's date for it, or in the logs' running count —
+  // the days numbered from the epoch as if its month never ended.
+  function fitsDay(def, p, day) {
+    const mine = resolveDay(def, day), month = monthIndex(def, p.monthName), e = def.epoch;
+    return (p.date === mine.date && month === mine.month && p.year === mine.year)
+      || (month === e.month && p.year === e.year && e.day + p.date - e.date === day);
+  }
+  // The recorded dates that fit their day in neither way, once each, by day: [{ day, recorded, computed }].
   function dateMismatches(model, def) {
-    return Object.keys(model.dayLabels).map(Number).sort((a, b) => a - b).map(day => {
-      const recorded = model.dayLabels[day], p = parseIgDay(recorded), mine = resolveDay(def, day);
-      if (!p || !mine || (p.date === mine.date && monthIndex(def, p.monthName) === mine.month && p.year === mine.year)) return null;
-      return { day, recorded, computed: formatDate(mine) };
-    }).filter(Boolean);
+    const out = new Map();
+    model.events.forEach(ev => {
+      const p = parseIgDay(ev.igDate), day = ev.campaignDay;
+      if (p && day != null && !ev.dayApprox && !fitsDay(def, p, day)) out.set(`${day} ${p.text}`, { day, recorded: p.text, computed: formatDate(resolveDay(def, day)) });
+    });
+    return [...out.values()].sort((a, b) => a.day - b.day);
   }
 
   function validate(raw, model, report) {
     const cal = model.calendar;
     if (!cal) return;
     validateCommitments(raw, model, report);
-    // A recorded date a confirmed definition reads differently, once per day. An unconfirmed definition (D1 pending)
-    // is not authoritative, so it never calls the recorded dates wrong (dateMismatches lists them for the docs/tests).
+    // A recorded date that fits its day neither by the calendar nor by the logs' own count: a slip in one of the two
+    // numbers. An unconfirmed definition is not authoritative, so it never calls a recorded date wrong.
     if (cal.def.confirmed) dateMismatches(model, cal.def).forEach(x =>
-      report("warning", "calendar.igDateMismatch", `campaign day ${x.day} is recorded as "${x.recorded}", which the ${cal.def.id} calendar counts as "${x.computed}" — the recorded text is shown as it is`));
+      report("warning", "calendar.igDateMismatch", `campaign day ${x.day} is recorded as "${x.recorded}", which is neither its date in the ${cal.def.id} calendar ("${x.computed}") nor the logs' count from ${formatDate(resolveDay(cal.def, cal.def.epoch.day))} — check campaignDay and igDate`));
     model.sessions.forEach(s => {
       const sp = cal.sessionSpans.get(s.no);
       if (!sp) return;
@@ -473,13 +585,13 @@
     search: { kind: "commitment", entries: m => m.commitments || [], tie: c => c.titleEn,
       byNumber: (c, no, num) => (num && num.day ? c.dayNos.includes(no) : c.sessionNos.includes(no)) },
     // What other features may call, through ChronicleModel.peer("calendar") (contract v1.3): pure, signatures fixed.
-    api: { spanOf, dateKey, labelFor, currentDate, sessionSpan, dayIndex, commitmentState, openCommitments } };
+    api: { spanOf, dateKey, dateInfo, labelFor, currentDate, sessionSpan, dayIndex, commitmentState, openCommitments, settledIn } };
   if (Model && typeof Model.use === "function") Model.use(extension);
 
   return {
     extension, CALENDARS, ACTIVE, PRECISION,
     dateKey, monthKey, parseDateKey, yearLength, resolveDay, dayOf, monthGrid, parseIgDay, formatDate,
-    whenOf, spanOf, sessionSpan, currentDate, dayIndex, labelFor, dateMismatches,
-    STATUS, commitmentState, openCommitments,
+    whenOf, spanOf, sessionSpan, currentDate, dayIndex, dayKind, agendaRows, dateInfo, labelFor, dateMismatches,
+    STATUS, commitmentState, openCommitments, settledIn, dueWhen,
   };
 });
