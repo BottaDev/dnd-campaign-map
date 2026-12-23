@@ -4,16 +4,17 @@
 //
 // The graph is read from what the campaign already records, never inferred:
 //   • relations[] on characters.json / npcs.json — stored once, on one of the two people. The optional fields
-//     type (RELATION_TYPES), role (the target's role in that type), certainty (ChronicleModel.CERTAINTY) and
-//     eventIds (events the DM names) classify it; a record without them is an undirected, confirmed `unknown` edge.
+//     type (RELATION_TYPES), role (the target's role in that type), certainty (ChronicleModel.CERTAINTY),
+//     eventIds (events the DM names) and changes (what happened to the tie, each in an event) classify it; a record
+//     without them is an undirected, confirmed `unknown` edge.
 //   • factionIds — a membership edge (faction → member), derived, never written into relations[].
 // Edge ids are derived (`<owner>:<index in its relations[]>`, `<member>@<faction>`), never stored.
 //
 // build() adds model.graph = { edges, edgeById, edgesOf, typesPresent, stats } and two reverse indexes,
 // person.relationEdges and event.relationEdgeIds (ordinary properties, listed in tools/feature-modules.js EXTENSION_PROPS:
 // the base model is otherwise deep-equal with and without this module).
-// Everything else here is pure helpers for the view: the ego network around a centre (expand / collapse, filters),
-// a deterministic radial layout, edge geometry and arrow-key navigation.
+// Everything else here is pure helpers for the view: the ego network around a centre (expand / collapse, filters) and
+// the same network in words, a deterministic radial layout, edge geometry, label places and arrow-key navigation.
 (function (root, factory) {
   const Model = root.ChronicleModel || (typeof require === "function" ? require("./chronicle-model.js") : null);
   const api = factory(Model);
@@ -27,7 +28,8 @@
   // the role of its target (`id`), so the target is the `from` end when its role is the first one. `direction`:
   // "none" (symmetric: a role is not allowed), "optional" (directed only when a role is given), "required" (a role is
   // expected; without one the edge is drawn undirected). `family` = the --ev-<family> colour the view uses; `order` =
-  // how lists and rings are sorted. Extending the vocabulary = one entry here, its labels in locales/graph.*.js.
+  // how lists and rings are sorted. Extending the vocabulary = one entry here, its name (graph.type) and, when it can be
+  // directed, its sentence (graph.sentence) in locales/graph.*.js.
   const RELATION_TYPES = {
     family:       { direction: "optional", roles: ["parent", "child"],     family: "turning",   order: 1 },
     romance:      { direction: "none",     roles: [],                      family: "social",    order: 2 },
@@ -35,20 +37,25 @@
     ally:         { direction: "none",     roles: [],                      family: "social",    order: 4 },
     acquaintance: { direction: "none",     roles: [],                      family: "neutral",   order: 5 },
     pact:         { direction: "none",     roles: [],                      family: "arcane",    order: 6 },
-    patronage:    { direction: "required", roles: ["patron", "warlock"],   family: "arcane",    order: 7 },
+    patronage:    { direction: "required", roles: ["patron", "client"],    family: "arcane",    order: 7 },
     devotion:     { direction: "required", roles: ["deity", "devotee"],    family: "vision",    order: 8 },
     service:      { direction: "required", roles: ["master", "servant"],   family: "vision",    order: 9 },
     mentorship:   { direction: "required", roles: ["mentor", "student"],   family: "discovery", order: 10 },
     protection:   { direction: "required", roles: ["protector", "protected"], family: "journey", order: 11 },
-    binding:      { direction: "required", roles: ["binder", "bound"],     family: "arcane",    order: 12 },
-    enemy:        { direction: "optional", roles: ["aggressor", "target"], family: "conflict",  order: 13 },
-    membership:   { direction: "required", roles: ["faction", "member"],   family: "member",    order: 14, derived: true },
-    unknown:      { direction: "none",     roles: [],                      family: "neutral",   order: 15 },
+    binding:      { direction: "optional", roles: ["binder", "bound"],     family: "arcane",    order: 12 },
+    rival:        { direction: "none",     roles: [],                      family: "conflict",  order: 13 },
+    enemy:        { direction: "optional", roles: ["aggressor", "target"], family: "conflict",  order: 14 },
+    membership:   { direction: "required", roles: ["faction", "member"],   family: "member",    order: 15, derived: true },
+    unknown:      { direction: "none",     roles: [],                      family: "neutral",   order: 16 },
   };
   const TYPES = Object.keys(RELATION_TYPES);
   const CERTAINTY = (Model && Model.CERTAINTY) || ["confirmed", "suspected"];
+  // changes[{eventId, kind}]: what happened to a tie, each in one event (what is only learned there goes in eventIds).
+  // The state of the tie follows from the last one and is never stored; without changes nothing is said about it.
+  const CHANGE_STATES = { start: "current", strain: "strained", break: "past", betrayal: "past", reconciliation: "current", end: "past" };
+  const CHANGE_KINDS = Object.keys(CHANGE_STATES);
   // Fields of a relation record that are never translated (the overlay holds only label / reverseLabel).
-  const UNTRANSLATED = ["id", "type", "role", "certainty", "eventIds"];
+  const UNTRANSLATED = ["id", "type", "role", "certainty", "eventIds", "changes"];
   // Visit filters: empty lists = everything. Categories are ChronicleModel.PERSON_CATEGORIES keys (party, person, …).
   const FILTER_DEFAULTS = Object.freeze({ categories: [], types: [], certainty: "all", party: false, factions: [] });
   const CERTAINTY_FILTERS = ["all", "confirmed", "suspected"];
@@ -70,12 +77,13 @@
     return role === s.roles[0] ? { from: target, to: owner, directed: true } : { from: owner, to: target, directed: true };
   }
   const otherEnd = (e, id) => (e.from === id ? e.to : e.from);
+  const isChange = x => isObj(x) && !!x.eventId && has(CHANGE_STATES, x.kind);
 
   // ── build: edges from relations[] and factionIds ──────────────────────────
   function build(model, raw, ctx) {
     const pickStr = (ctx && ctx.pickStr) || pickStrDefault;
     const edges = [], edgeById = new Map(), edgesOf = new Map();
-    const chrono = id => model.eventById.get(id).chronoIndex;
+    const known = id => model.eventById.has(id), byStory = (a, b) => model.eventById.get(a).chronoIndex - model.eventById.get(b).chronoIndex;
     const add = e => {
       edges.push(e); edgeById.set(e.id, e);
       [e.from, e.to].forEach(id => { if (!edgesOf.has(id)) edgesOf.set(id, []); edgesOf.get(id).push(e.id); });
@@ -89,16 +97,19 @@
         const tr = p.ownRelationsTr && p.ownRelationsTr[i];
         const label = pickStr(tr, "label", str(r.label));
         const reverse = pickStr(tr, "reverseLabel", r.reverseLabel ? str(r.reverseLabel) : label);
-        const eventIds = uniq(arr(r.eventIds).map(String).filter(id => model.eventById.has(id))).sort((a, b) => chrono(a) - chrono(b));
+        // Both in story order; the event of a change is evidence of the tie too.
+        const changes = arr(r.changes).filter(isChange).map(x => ({ eventId: String(x.eventId), kind: x.kind })).filter(x => known(x.eventId))
+          .sort((a, b) => byStory(a.eventId, b.eventId));
+        const eventIds = uniq([...arr(r.eventIds).map(String), ...changes.map(x => x.eventId)].filter(known)).sort(byStory);
         add({ id: `${p.id}:${i}`, owner: p.id, target: o.id, ...dir, type, role: dir.directed ? r.role : null,
           certainty: r.certainty === "suspected" ? "suspected" : "confirmed", labels: { [p.id]: label, [o.id]: reverse },
-          eventIds, firstEventId: eventIds[0] || null, origin: "relation" });
+          eventIds, firstEventId: eventIds[0] || null, changes, state: changes.length ? CHANGE_STATES[changes[changes.length - 1].kind] : null, origin: "relation" });
       });
     });
     model.people.forEach(p => arr(p.factionIds).forEach(fid => {
       if (fid === p.id || !model.personById.has(fid)) return;
       add({ id: `${p.id}@${fid}`, owner: p.id, target: fid, from: fid, to: p.id, directed: true, type: "membership", role: "member",
-        certainty: "confirmed", labels: {}, eventIds: [], firstEventId: null, origin: "faction" });
+        certainty: "confirmed", labels: {}, eventIds: [], firstEventId: null, changes: [], state: null, origin: "faction" });
     }));
     // Reverse indexes: each person's edges from their side, sorted by type then the other's name; each event's edges.
     const nameOf = id => model.personById.get(id).name;
@@ -154,6 +165,11 @@
         const evs = arr(r.eventIds).map(String);
         evs.forEach(id => { if (!model || !model.eventById || !model.eventById.has(id)) report("error", "graph.unknownEvent", `${where}: unknown event "${id}"`); });
         uniq(evs.filter((id, k) => evs.indexOf(id) !== k)).forEach(id => report("warning", "graph.dupEvent", `${where}: event "${id}" listed twice`));
+        if (r.changes != null && !Array.isArray(r.changes)) report("error", "graph.badChange", `${where}: "changes" is not a list`);
+        arr(r.changes).forEach((x, k) => {
+          if (!isChange(x)) report("error", "graph.badChange", `${where}: change #${k + 1} needs an eventId and a kind (${CHANGE_KINDS.join(", ")})`);
+          else if (!model || !model.eventById || !model.eventById.has(String(x.eventId))) report("error", "graph.unknownEvent", `${where}: change #${k + 1}: unknown event "${x.eventId}"`);
+        });
         // Pairs of classified records, for duplicates and contradictions (untyped records may describe different things).
         if (!given || type === "unknown" || r.id === p.id || !r.id) return;
         const key = [p.id, String(r.id)].sort().join("|") + "|" + type, d = orient(type, role, p.id, String(r.id));
@@ -170,13 +186,19 @@
       else report("error", "graph.duplicate", `"${a}" ↔ "${b}": the "${type}" relation is recorded ${list.length} times — ${list.map(x => x.where).join("; ")}`);
     });
   }
-  // The overlay translates label / reverseLabel only: ids, types, roles, certainty and events never are.
+  // The overlay translates label / reverseLabel only: ids, types, roles, certainty, events and changes never are. It pairs
+  // relations by position: for a list of another length the base model warns and shows English; where relations are
+  // translated, people without any list would fall back to English without a word, so that is said here.
   function checkTranslations(raw, content, report) {
-    const people = isObj(content && content.people) ? content.people : {};
-    Object.entries(people).forEach(([id, tr]) => arr(tr && tr.relations).forEach((r, i) => {
+    const people = isObj(content && content.people) ? content.people : {}, pairsOf = id => people[id] && people[id].relations;
+    Object.keys(people).forEach(id => arr(pairsOf(id)).forEach((r, i) => {
       if (!isObj(r)) return;
       UNTRANSLATED.filter(k => k in r).forEach(k => report("warning", "graph.translatedField", `people "${id}" relation #${i + 1}: "${k}" is never translated (only label / reverseLabel)`));
     }));
+    const recorded = [...arr(raw && raw.characters), ...arr(raw && raw.npcs)].filter(p => isObj(p) && arr(p.relations).length);
+    const missing = recorded.filter(p => pairsOf(p.id) == null);
+    if (missing.length && missing.length < recorded.length)
+      report("warning", "graph.untranslated", `people ${missing.map(p => `"${p.id}"`).join(", ")}: relations without their pairs here (one entry each, in the same order) — English is shown`);
   }
 
   const extension = { id: "graph", order: 40, build, validate, checkTranslations };
@@ -208,43 +230,107 @@
   // ── The ego network: a centre, its direct relations, and the relations of the people expanded ─────
   // → { center, expanded, nodes: [{ id, ring, parentId, hiddenCount, expanded }], edges: [edge] } or null (unknown
   // centre). Rings come from the order of discovery (centre 0, its neighbours 1, the neighbours of an expanded node
-  // one ring further out, never twice); every edge between two visible people is shown. The centre is always kept;
-  // under filters, people no longer connected to the centre through visible edges are left out.
+  // one ring further out, never twice); every edge between two visible people is shown.
   function ego(model, centerId, expanded, filters) {
     const G = model && model.graph, id0 = str(centerId);
     if (!G || !model.personById.has(id0)) return null;
-    const f = normalizeFilters(filters), cmpName = (a, b) => model.personById.get(a).name.localeCompare(model.personById.get(b).name, model.locale);
-    const edgeOk = e => edgePasses(model, f, e), nodeOk = id => id === id0 || personPasses(model, f, id);
-    // Neighbours of a person through visible edges: by the type of their closest tie, then by name.
+    const cmpName = (a, b) => model.personById.get(a).name.localeCompare(model.personById.get(b).name, model.locale);
+    // Neighbours of a person: by the type of their closest tie, then by name.
     const neighbours = id => {
       const best = new Map();
       (G.edgesOf.get(id) || []).forEach(eid => {
-        const e = G.edgeById.get(eid), o = otherEnd(e, id);
-        if (!edgeOk(e) || !nodeOk(o)) return;
-        const k = typeOrder(e.type);
+        const e = G.edgeById.get(eid), o = otherEnd(e, id), k = typeOrder(e.type);
         if (!best.has(o) || k < best.get(o)) best.set(o, k);
       });
       return [...best.keys()].sort((a, b) => best.get(a) - best.get(b) || cmpName(a, b) || (a < b ? -1 : a > b ? 1 : 0));
     };
     const nodes = new Map([[id0, { id: id0, ring: 0, parentId: null }]]), open = [id0];
-    const visit = pid => { const p = nodes.get(pid); neighbours(pid).forEach(o => { if (!nodes.has(o)) nodes.set(o, { id: o, ring: p.ring + 1, parentId: pid }); }); };
-    visit(id0);
+    const visit = (pid, ids) => { const p = nodes.get(pid); ids.forEach(o => { if (!nodes.has(o)) nodes.set(o, { id: o, ring: p.ring + 1, parentId: pid }); }); };
+    visit(id0, sideBySide(neighbours(id0), G.edges));
     const wanted = uniq(arr(expanded).map(String)).filter(x => x !== id0);
     for (let changed = true; changed;) {
       changed = false;
-      wanted.forEach(x => { if (!open.includes(x) && nodes.has(x)) { open.push(x); visit(x); changed = true; } });
+      wanted.forEach(x => { if (!open.includes(x) && nodes.has(x)) { open.push(x); visit(x, neighbours(x)); changed = true; } });
     }
     const list = [...nodes.values()];
     list.forEach(n => { n.expanded = open.includes(n.id); n.hiddenCount = n.expanded ? 0 : neighbours(n.id).filter(o => !nodes.has(o)).length; });
-    const edges = G.edges.filter(e => nodes.has(e.from) && nodes.has(e.to) && edgeOk(e));
-    return { center: id0, expanded: open.slice(1), nodes: list, edges, filters: f };
+    const view = { center: id0, expanded: open.slice(1), nodes: list, edges: G.edges.filter(e => nodes.has(e.from) && nodes.has(e.to)), filters: normalizeFilters() };
+    return isDefault(filters) ? view : applyFilters(view, filters, model);
   }
-  // The same ego network under filters (the view is never changed): what stays, and how much the filters hide.
+  // Who is tied to whom through some edges: id → Set of ids.
+  function tiesOf(edges) {
+    const out = new Map(), add = (a, b) => { if (!out.has(a)) out.set(a, new Set()); out.get(a).add(b); };
+    edges.forEach(e => { add(e.from, e.to); add(e.to, e.from); });
+    return out;
+  }
+  // The same people in the same order, except that whoever is tied to the last one comes next: around the centre, ties
+  // between neighbours are short and stay off it.
+  function sideBySide(ids, edges) {
+    const of = new Set(ids), ties = tiesOf(edges.filter(e => of.has(e.from) && of.has(e.to))), left = [...ids], out = [];
+    while (left.length) {
+      const near = out.length && ties.get(out[out.length - 1]);
+      out.push(left.splice(near ? Math.max(0, left.findIndex(id => near.has(id))) : 0, 1)[0]);
+    }
+    return out;
+  }
+  // The edges of a view that pass the filters (the centre always counts as shown).
+  function passing(view, f, model) {
+    const ok = id => id === view.center || personPasses(model, f, id);
+    return view.edges.filter(e => edgePasses(model, f, e) && ok(e.from) && ok(e.to));
+  }
+  // A view under filters (it is never changed): the ties on it that pass, the people they join, and the centre — nothing
+  // that was not already shown, and every tie that was. People keep the one they hung from while the tie to them is
+  // left; else they hang from someone they are still tied to; a group no tie joins to the centre hangs from it without
+  // one, by whoever holds it together. + `hidden`: how much the filters leave out.
   function applyFilters(view, filters, model) {
     if (!view) return null;
-    const out = ego(model, view.center, view.expanded, filters);
-    out.hidden = { nodes: view.nodes.length - out.nodes.length, edges: view.edges.length - out.edges.length };
-    return out;
+    const f = normalizeFilters(filters);
+    if (isDefault(f)) return { ...view, filters: f, hidden: { nodes: 0, edges: 0 } };
+    const c = view.center, edges = passing(view, f, model), ties = tiesOf(edges), nodes = new Map();
+    const put = (n, parentId) => nodes.set(n.id, { ...n, parentId, ring: parentId == null ? 0 : nodes.get(parentId).ring + 1 });
+    put(view.nodes.find(n => n.id === c), null);
+    let left = view.nodes.filter(n => n.id !== c && ties.has(n.id));
+    while (left.length) {
+      const shown = [...nodes.keys()], rest = left.filter(n => {
+        const tied = ties.get(n.id), at = nodes.has(n.parentId) && tied.has(n.parentId) ? n.parentId : shown.find(id => tied.has(id));
+        if (at != null) put(n, at);
+        return at == null;
+      });
+      const hub = rest.length === left.length ? rest.reduce((a, b) => (ties.get(b.id).size > ties.get(a.id).size ? b : a)) : null;
+      if (hub) put(hub, c);
+      left = rest.filter(n => n !== hub);
+    }
+    // What expanding a person would add under the same filters.
+    const more = id => uniq((model.graph.edgesOf.get(id) || []).map(eid => model.graph.edgeById.get(eid)).filter(e => edgePasses(model, f, e)).map(e => otherEnd(e, id)))
+      .filter(o => !nodes.has(o) && personPasses(model, f, o)).length;
+    nodes.forEach(n => { n.hiddenCount = n.expanded ? 0 : more(n.id); });
+    return { center: c, expanded: view.expanded, nodes: [...nodes.values()], edges, filters: f, hidden: { nodes: view.nodes.length - nodes.size, edges: view.edges.length - edges.length } };
+  }
+  // The filter values worth offering on an unfiltered view: each leaves some tie of it, so none empties the graph on its
+  // own; certainty and "only the party's" only when they would tell its ties apart.
+  function filterOptions(view, model) {
+    const left = p => passing(view, normalizeFilters(p), model).length, splits = n => n > 0 && n < view.edges.length;
+    const kinds = uniq(view.nodes.map(n => model.personById.get(n.id).category)), types = {};
+    view.edges.forEach(e => { types[e.type] = (types[e.type] || 0) + 1; });
+    return { categories: kinds.filter(k => left({ categories: [k] })), types, certainty: splits(left({ certainty: "suspected" })), party: splits(left({ party: true })),
+      factions: model.people.filter(p => p.category === "faction" && left({ factions: [p.id] })).map(p => p.id) };
+  }
+  // A view in words, with exactly its people and its ties: `tree` = everyone under the one they hang from, with the ties
+  // between the two ([{ id, ties, kids }]); `between` = the ties left, between people already named.
+  function listOf(view) {
+    const kids = childrenOf(view), used = new Set();
+    const branch = pid => (kids.get(pid) || []).map(id => {
+      const ties = view.edges.filter(e => (e.from === id && e.to === pid) || (e.to === id && e.from === pid));
+      ties.forEach(e => used.add(e.id));
+      return { id, ties, kids: branch(id) };
+    });
+    const tree = branch(view.center);
+    return { tree, between: view.edges.filter(e => !used.has(e.id)) };
+  }
+  function childrenOf(view) {
+    const kids = new Map();
+    view.nodes.forEach(n => { if (n.parentId != null) { if (!kids.has(n.parentId)) kids.set(n.parentId, []); kids.get(n.parentId).push(n.id); } });
+    return kids;
   }
   const expand = (expanded, id) => (arr(expanded).includes(id) ? arr(expanded) : [...arr(expanded), id]);
   // Collapsing a node also forgets the expansions that hung from it (nodes reachable only through it).
@@ -260,66 +346,156 @@
   }
 
   // ── Layout: deterministic, radial, never moving what is already on screen when a node expands ───────
-  // Ring 1 evenly around the centre (in the ego's order, the first straight up); a node's children inside its own
-  // angular sector, one ring further out. A ring's radius grows with what it must hold (a minimum arc per node from its
-  // label's width), never with outer rings, so expanding a node never moves ring 1. → { size, nodes: Map(id → {x, y,
-  // r, ring, angle}) } in world units (a square of `size`, the centre in the middle).
-  const L = { nodeR: 22, centreR: 30, gap: 18, ringGap: 118, r1: 150, labelH: 34, charW: 7.2, labelChars: 18, maxSpread: Math.PI * 0.8 };
+  // Ring 1 evenly around the centre (in the ego's order, the first straight up); every ring further out packed on the
+  // whole circle, each person as close as their neighbours allow to the one they hang from. A ring is as small as what it
+  // holds and the rings inside it leave it, never sized by outer ones, so expanding a node never moves ring 1.
+  // → { size, nodes: Map(id → {x, y, r, ring, angle, w}) } in world units (a square of `size`, the centre in the middle;
+  // `w` = the width of the name).
+  const L = { nodeR: 22, centreR: 30, gap: 18, r1: 172, ringMin: 74, ringMax: 164, bodyH: 72, labelH: 34, charW: 7.2, labelChars: 18, tieCharW: 6.6, tieLineH: 14, lineMin: 34 };
   const labelWidth = name => Math.min(L.labelChars, str(name).length) * L.charW + 10;
+  const round1 = n => Math.round(n * 10) / 10;
   function layout(view, model) {
     const out = new Map();
     if (!view) return { size: 0, nodes: out };
-    const nameOf = id => (model.personById.get(id) || {}).name || id;
-    const width = id => Math.max(labelWidth(nameOf(id)), 2 * L.nodeR) + L.gap;
-    const kids = new Map();
-    view.nodes.forEach(n => { if (n.parentId != null) { if (!kids.has(n.parentId)) kids.set(n.parentId, []); kids.get(n.parentId).push(n.id); } });
-    const sector = new Map([[view.center, { a: -Math.PI / 2, span: 2 * Math.PI }]]);
-    out.set(view.center, { x: 0, y: 0, r: L.centreR, ring: 0, angle: 0 });
-    let radius = 0, ring = [view.center], depth = 0;
-    while (ring.length) {
+    const nameW = id => labelWidth((model.personById.get(id) || {}).name || id), width = id => Math.max(nameW(id), 2 * L.nodeR) + L.gap;
+    const kids = childrenOf(view), turn = 2 * Math.PI;
+    out.set(view.center, { x: 0, y: 0, r: L.centreR, ring: 0, angle: 0, w: nameW(view.center) * 1.12 });   // its name is written larger
+    let radius = 0, ring = [view.center];
+    for (let depth = 1; ; depth++) {
       const groups = ring.map(pid => ({ pid, ids: kids.get(pid) || [] })).filter(g => g.ids.length);
       if (!groups.length) break;
-      depth++;
-      // Each group spreads over its parent's sector (ring 1: the whole circle; further out: at most maxSpread).
-      groups.forEach(g => { const s = sector.get(g.pid); g.span = depth === 1 ? 2 * Math.PI : Math.min(s.span, L.maxSpread); g.a = s.a; });
-      const need = Math.max(...groups.map(g => g.ids.reduce((n, id) => n + width(id), 0) / g.span));
-      radius = depth === 1 ? Math.max(L.r1, need) : Math.max(radius + L.ringGap, need);
-      const next = [];
-      groups.forEach(g => {
-        const step = g.span / g.ids.length;
-        g.ids.forEach((id, j) => {
-          const angle = depth === 1 ? g.a + j * step : g.a + (j + 0.5 - g.ids.length / 2) * step;
-          out.set(id, { x: radius * Math.cos(angle), y: radius * Math.sin(angle), r: L.nodeR, ring: depth, angle });
-          sector.set(id, { a: angle, span: step });
-          next.push(id);
-        });
-      });
-      ring = next;
+      const need = groups.reduce((n, g) => n + g.ids.reduce((k, id) => k + width(id), 0), 0) / turn;
+      let put, fits = true;
+      const place = R => {
+        const items = groups.flatMap(g => g.ids.map((id, j) => {
+          const a = depth === 1 ? j * turn / g.ids.length - Math.PI / 2 : out.get(g.pid).angle;
+          return { id, w: width(id), a: (a + 2 * turn) % turn };
+        }));
+        if (depth > 1) fits = spread(items, R, turn);
+        put = items.map(p => [p.id, { x: R * Math.cos(p.a), y: R * Math.sin(p.a), r: L.nodeR, ring: depth, angle: p.a, w: nameW(p.id) }]);
+      };
+      if (depth === 1) place(radius = Math.max(L.r1, need));
+      else {
+        const inner = [...out.values()].flatMap(bodyOf), clear = () => put.every(([, p]) => bodyOf(p).every(a => !inner.some(b => overlap(a, b, 1)))), from = radius;
+        for (radius = Math.max(from + L.ringMin, need * 0.8), place(radius); !fits || (radius < from + L.ringMax && !clear()); place(radius)) radius += 6;
+      }
+      put.forEach(([id, p]) => out.set(id, p));
+      ring = put.map(([id]) => id);
     }
     const margin = Math.max(L.nodeR + L.labelH, labelWidth("x".repeat(L.labelChars)) / 2) + 16;
     const size = Math.round(2 * (radius + margin));
-    out.forEach(p => { p.x = Math.round((p.x + size / 2) * 10) / 10; p.y = Math.round((p.y + size / 2) * 10) / 10; });
+    out.forEach(p => { p.x = round1(p.x + size / 2); p.y = round1(p.y + size / 2); });
     return { size, nodes: out };
   }
-  // Edge geometry in the layout: a chord between two people, several edges between one pair as curves side by side,
-  // the ends stopping at the nodes' rims (room for the arrowhead) → [{ id, d, mx, my }] (mx/my: the label's point).
+  // How far apart two neighbours of a circle must be (an angle), around the angle `a` of a circle of radius R: side by
+  // side the width of their names, one above the other the height of a person, in between whichever is enough.
+  function arcFor(w, a, R) {
+    const chord = Math.min(w / Math.abs(Math.sin(a)), L.bodyH / Math.abs(Math.cos(a)));
+    return 2 * Math.asin(Math.min(1, chord / (2 * R)));
+  }
+  // People on a circle, each as near as possible to the angle they come with, in that order and never closer than
+  // arcFor → whether they fit. The circle is opened where there is most room; along it, whoever would collide forms a
+  // block that settles around the middle of what its people want (their mean, pooled until no two blocks collide). How
+  // much two need depends on where they end up, so it is worked out again a few times.
+  function spread(items, R, turn) {
+    const n = items.length, apart = (p, q, gap) => arcFor((p.w + q.w) / 2, p.a + gap / 2, R);
+    if (n < 2) return true;
+    items.sort((p, q) => p.a - q.a);
+    let cut = 0, most = -Infinity;
+    items.forEach((p, i) => { const gap = items[(i + 1) % n].a + (i + 1 === n ? turn : 0) - p.a, room = gap - apart(p, items[(i + 1) % n], gap); if (room > most) { most = room; cut = i + 1; } });
+    items.push(...items.splice(0, cut).map(p => { p.a += turn; return p; }));
+    const want = items.map(p => p.a), need = items.map(() => 0);
+    for (let pass = 0; pass < 8; pass++) {
+      const at = [0], blocks = [];
+      for (let i = 1; i < n; i++) { const x = apart(items[i - 1], items[i], items[i].a - items[i - 1].a); need[i] = pass < 4 ? x : Math.max(need[i], x); at[i] = at[i - 1] + need[i]; }
+      items.forEach((p, i) => {
+        let b = { sum: want[i] - at[i], n: 1 };
+        while (blocks.length && blocks[blocks.length - 1].sum / blocks[blocks.length - 1].n > b.sum / b.n) { const a = blocks.pop(); b = { sum: a.sum + b.sum, n: a.n + b.n }; }
+        blocks.push(b);
+      });
+      let i = 0;
+      blocks.forEach(b => { for (let k = 0; k < b.n; k++, i++) items[i].a = b.sum / b.n + at[i]; });
+    }
+    return items.every((p, i) => { const gap = items[(i + 1) % n].a + (i + 1 === n ? turn : 0) - p.a; return (apart(p, items[(i + 1) % n], gap) - gap) * R < 1; });
+  }
+  // What a person takes on the plate: the shape, and the name under it; and the box around both.
+  const bodyOf = p => [{ x0: p.x - p.r, y0: p.y - p.r, x1: p.x + p.r, y1: p.y + p.r }, { x0: p.x - p.w / 2, y0: p.y + p.r + 4, x1: p.x + p.w / 2, y1: p.y + p.r + 23 }];
+  const bounds = p => ({ x0: p.x - Math.max(p.r, p.w / 2), y0: p.y - p.r, x1: p.x + Math.max(p.r, p.w / 2), y1: p.y + p.r + 23 });
+  // The area two boxes share, the first one widened by `m` on every side (0 = apart).
+  const overlap = (a, b, m) => Math.max(0, Math.min(a.x1 + m, b.x1) - Math.max(a.x0 - m, b.x0)) * Math.max(0, Math.min(a.y1 + m, b.y1) - Math.max(a.y0 - m, b.y0));
+
+  // Edge geometry in the layout: a chord between two people, several edges between one pair as curves side by side, a tie
+  // between two others bent just enough to pass clear of everybody else (through the centre it would read as two of
+  // theirs), the ends stopping at the nodes' rims (room for the arrowhead) or, coming from below, under their names while
+  // enough of the line is left → [{ id, d, mx, my, curve }] (mx/my: the middle of the line; curve: its two ends and the
+  // point it bends towards).
+  const BENDS = [0, 45, -45, 90, -90, 135, -135, 180, -180, 225, -225, 270, -270], CLEAR = 6;
+  // Where along a curve, walking its half from `t` (0 or 1), it is out of a person for good: `rim` past the shape and
+  // (`named`) of the name.
+  function leave(curve, t, step, p, rim, named) {
+    const name = bodyOf(p)[1];
+    const inside = at => Math.hypot(at.x - p.x, at.y - p.y) < p.r + rim || (named && at.x > name.x0 - 2 && at.x < name.x1 + 2 && at.y > name.y0 - 2 && at.y < name.y1 + rim);
+    let out = t;
+    for (let u = t; Math.abs(u - t) < 0.5; u += step) if (inside(onCurve(curve, u))) out = u + step;
+    return out;
+  }
+  const onCurve = ([a, c, b], t) => ({ x: (1 - t) * (1 - t) * a.x + 2 * t * (1 - t) * c.x + t * t * b.x, y: (1 - t) * (1 - t) * a.y + 2 * t * (1 - t) * c.y + t * t * b.y });
   function edgeGeometry(view, lay) {
-    const pairs = new Map();
+    const pairs = new Map(), bodies = [...lay.nodes].map(([id, p]) => ({ id, boxes: bodyOf(p) }));
     view.edges.forEach(e => { const k = [e.from, e.to].sort().join("|"); if (!pairs.has(k)) pairs.set(k, []); pairs.get(k).push(e); });
     const out = [];
-    pairs.forEach(list => list.forEach((e, i) => {
-      const a = lay.nodes.get(e.from), b = lay.nodes.get(e.to);
-      if (!a || !b) return;
-      const [p, q] = e.from < e.to ? [a, b] : [b, a];        // the bend is measured on the pair's own order, so it never flips
-      const dx = q.x - p.x, dy = q.y - p.y, len = Math.hypot(dx, dy) || 1;
-      const bend = (i - (list.length - 1) / 2) * 34;
-      const cx = (a.x + b.x) / 2 + (-dy / len) * bend, cy = (a.y + b.y) / 2 + (dx / len) * bend;
-      const trim = (from, to, r) => { const ux = to.x - from.x, uy = to.y - from.y, l = Math.hypot(ux, uy) || 1; return { x: from.x + ux / l * r, y: from.y + uy / l * r }; };
-      const c = { x: cx, y: cy }, s = trim(a, c, a.r + 3), t = trim(b, c, b.r + (e.directed ? 7 : 3));
-      const f = n => Math.round(n * 10) / 10;
-      out.push({ id: e.id, d: bend ? `M${f(s.x)} ${f(s.y)}Q${f(cx)} ${f(cy)} ${f(t.x)} ${f(t.y)}` : `M${f(s.x)} ${f(s.y)}L${f(t.x)} ${f(t.y)}`,
-        mx: f(0.25 * a.x + 0.5 * cx + 0.25 * b.x), my: f(0.25 * a.y + 0.5 * cy + 0.25 * b.y) });
-    }));
+    pairs.forEach(list => {
+      // The bend is measured on the pair's own order, so it never flips.
+      const [ida, idb] = [list[0].from, list[0].to].sort(), p = lay.nodes.get(ida), q = lay.nodes.get(idb);
+      if (!p || !q) return;
+      const dx = q.x - p.x, dy = q.y - p.y, len = Math.hypot(dx, dy) || 1, via = bend => ({ x: (p.x + q.x) / 2 - dy / len * bend, y: (p.y + q.y) / 2 + dx / len * bend });
+      const others = bodies.filter(b => b.id !== ida && b.id !== idb);
+      const crossed = bend => {
+        const curve = [p, via(bend), q], steps = Math.ceil(len / 12), at = [];
+        for (let i = 1; i < steps; i++) at.push(onCurve(curve, i / steps));
+        // Behind a person is worse than across a name.
+        return others.reduce((n, o) => n + o.boxes.reduce((k, b, i) => k + (at.some(s => s.x > b.x0 - CLEAR && s.x < b.x1 + CLEAR && s.y > b.y0 - CLEAR && s.y < b.y1 + CLEAR) ? 3 - 2 * i : 0), 0), 0);
+      };
+      let base = 0;
+      if (ida !== view.center && idb !== view.center)
+        for (let i = 0, least = Infinity; i < BENDS.length && least; i++) { const n = crossed(BENDS[i]); if (n < least) { least = n; base = BENDS[i]; } }
+      list.forEach((e, i) => {
+        const a = lay.nodes.get(e.from), b = lay.nodes.get(e.to), bend = base + (i - (list.length - 1) / 2) * 34, c = via(bend), curve = [a, c, b].map(v => ({ x: v.x, y: v.y }));
+        const ends = named => [leave(curve, 0, 1 / len, a, 3, named), leave(curve, 1, -1 / len, b, e.directed ? 7 : 3, named)];
+        let [t0, t1] = ends(true);
+        if ((t1 - t0) * len < L.lineMin) [t0, t1] = ends(false);
+        const s = onCurve(curve, t0), t = onCurve(curve, t1), mid = onCurve(curve, 0.5), f = round1, w = [(1 - t0) * (1 - t1), t0 + t1 - 2 * t0 * t1, t0 * t1];
+        const q = { x: w[0] * a.x + w[1] * c.x + w[2] * b.x, y: w[0] * a.y + w[1] * c.y + w[2] * b.y };   // the same curve between t0 and t1
+        out.push({ id: e.id, d: bend ? `M${f(s.x)} ${f(s.y)}Q${f(q.x)} ${f(q.y)} ${f(t.x)} ${f(t.y)}` : `M${f(s.x)} ${f(s.y)}L${f(t.x)} ${f(t.y)}`, mx: f(mid.x), my: f(mid.y), curve });
+      });
+    });
+    return out;
+  }
+  // What the graph really takes of its square, people, names and lines: { x0, y0, x1, y1 }.
+  function extent(lay, geo) {
+    const at = [...lay.nodes.values()].map(bounds).concat(geo.flatMap(g => [0.25, 0.5, 0.75].map(t => onCurve(g.curve, t)).map(p => ({ x0: p.x, y0: p.y, x1: p.x, y1: p.y }))));
+    return at.reduce((a, b) => ({ x0: Math.min(a.x0, b.x0), y0: Math.min(a.y0, b.y0), x1: Math.max(a.x1, b.x1), y1: Math.max(a.y1, b.y1) }));
+  }
+  // Where the words on the lines go: for each edge with some ([[edge id, [line, …]]]), the point of its line nearest the
+  // middle — or, failing that, just beside it — that is clear of every person, name and label already placed (else the
+  // least covered) → Map(id → {x, y}), the middle of the words.
+  const PLACES = [0, 12, -12].flatMap(off => [0.5, 0.55, 0.45, 0.6, 0.4, 0.65, 0.35, 0.7, 0.3, 0.75, 0.25].map(t => [t, off]));
+  function labelPlaces(lay, geo, texts) {
+    const taken = [...lay.nodes.values()].flatMap(bodyOf), byId = new Map(geo.map(g => [g.id, g])), out = new Map();
+    texts.forEach(([id, lines]) => {
+      const g = byId.get(id), w = Math.max(...lines.map(x => str(x).length)) * L.tieCharW + 6, h = lines.length * L.tieLineH + 4;
+      if (!g) return;
+      const [a, , b] = g.curve, len = Math.hypot(b.x - a.x, b.y - a.y) || 1;
+      let best = null;
+      for (const [t, off] of PLACES) {
+        const p = onCurve(g.curve, t), at = { x: p.x - (b.y - a.y) / len * off, y: p.y + (b.x - a.x) / len * off };
+        const box = { x0: at.x - w / 2, y0: at.y - h / 2, x1: at.x + w / 2, y1: at.y + h / 2 }, cost = taken.reduce((n, x) => n + overlap(box, x, 0), 0);
+        if (!best || cost < best.cost) best = { at, box, cost };
+        if (!cost) break;
+      }
+      taken.push(best.box);
+      out.set(id, { x: round1(best.at.x), y: round1(best.at.y) });
+    });
     return out;
   }
   // Arrow keys: the nearest node in that direction (distance along it, plus twice the sideways distance; only nodes
@@ -366,7 +542,7 @@
   // The other person's side, a person's own words about the other, the direction as seen from `id`.
   const labelFrom = (edge, id) => (edge && edge.labels[id]) || "";
 
-  return { extension, RELATION_TYPES, TYPES, FILTER_DEFAULTS, CERTAINTY_FILTERS, LAYOUT: L,
-    build, validate, checkTranslations, normalizeFilters, isDefault, activeFilterCount, ego, applyFilters, expand, collapse,
-    layout, edgeGeometry, nearestInDirection, relationsOf, edgesAmong, stats, graphHref, defaultCenter, labelFrom, otherEnd };
+  return { extension, RELATION_TYPES, TYPES, CHANGE_KINDS, CHANGE_STATES, FILTER_DEFAULTS, CERTAINTY_FILTERS, LAYOUT: L,
+    build, validate, checkTranslations, normalizeFilters, isDefault, activeFilterCount, ego, applyFilters, filterOptions, listOf, expand, collapse,
+    layout, bounds, edgeGeometry, extent, labelPlaces, nearestInDirection, relationsOf, edgesAmong, stats, graphHref, defaultCenter, labelFrom, otherEnd };
 });

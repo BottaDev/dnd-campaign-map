@@ -19,18 +19,31 @@
       type: {
         family: "Familia", romance: "Romance", friend: "Amistad", ally: "Alianza", acquaintance: "Conocidos", pact: "Pacto",
         patronage: "Patronazgo", devotion: "Devoción", service: "Servicio", mentorship: "Mentoría", protection: "Protección",
-        binding: "Vínculo forzado", enemy: "Enemistad", membership: "Pertenencia", unknown: "Sin clasificar",
+        binding: "Vínculo mágico", rival: "Rivalidad", enemy: "Enemistad", membership: "Pertenencia", unknown: "Sin clasificar",
       },
-      role: {
-        parent: "progenitor", child: "hijo o hija", patron: "patrón", warlock: "brujo", deity: "deidad", devotee: "devoto",
-        master: "amo", servant: "servidor", mentor: "mentor", student: "discípulo", protector: "protector", protected: "protegido",
-        binder: "quien ata", bound: "atado", aggressor: "agresor", target: "blanco", faction: "facción", member: "miembro",
+      // A directed relation in words ({from} = who acts or ranks higher): no tense, so it also holds once it is over.
+      sentence: {
+        family: "{to}, hijo o hija de {from}",
+        patronage: "Patronazgo de {from} sobre {to}",
+        devotion: "Devoción de {to} por {from}",
+        service: "Servicio de {to} a {from}",
+        mentorship: "Mentoría de {from} a {to}",
+        protection: "Protección de {from} a {to}",
+        binding: "Vínculo mágico de {from} sobre {to}",
+        enemy: "Enemistad de {from} hacia {to}",
       },
+      // What happened to a relation, and what became of it.
+      change: {
+        start: "Empezó", strain: "Se resintió", break: "Se rompió", betrayal: "Hubo una traición",
+        reconciliation: "Hubo una reconciliación", end: "Terminó",
+      },
+      state: { past: "terminó", strained: "se resintió", suspected: "sin confirmar" },
       certainty: { all: "Todas", confirmed: "Confirmadas", suspected: "Sospechadas" },
       filter: {
         categories: "Tipo de entidad",
         types: "Tipo de relación",
         certainty: "Certeza",
+        whose: "De quién",
         party: "Solo relaciones del grupo",
         factions: "Facciones",
         clear: "Borrar filtros",
@@ -56,9 +69,10 @@
         title: "Relación",
         onPage: "En la ficha de {name}",
         memberOf: "{member} pertenece a {faction}",
+        changes: "Qué pasó",
         events: "Registrada en",
         noEvents: "Sin acontecimientos registrados para esta relación.",
-        since: "Desde {when}",
+        recorded: "el registro dice {date}",
         directed: "{from} → {to}",
         undirected: "{a} ↔ {b}",
       },
@@ -70,11 +84,13 @@
         confirmed: "Confirmada",
         suspected: "Sospechada (punteada, «?»)",
         directed: "Con dirección: desde quien actúa o tiene más rango",
+        past: "Terminó (línea fina)",
         centre: "Centro",
       },
       list: {
         title: "Las relaciones en una lista ({count})",
-        lead: "{name} y quienes lo rodean, anillo por anillo.",
+        lead: "{name} y su entorno, anillo por anillo.",
+        between: "Entre ellos",
         events: { one: "{count} acontecimiento", other: "{count} acontecimientos" },
         centre: "Centrar",
       },
@@ -91,7 +107,6 @@
       },
       block: {
         title: "Relaciones en detalle",
-        open: "Ver en el grafo",
       },
     },
   };

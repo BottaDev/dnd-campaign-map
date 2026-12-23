@@ -1,7 +1,9 @@
-// The relationship graph (js/chronicle-graph.js, docs/plans/RELATIONSHIP_GRAPH_PLAN.md): edges read from relations[]
-// and factionIds only (never inferred), direction from the target's role, certainty, events; every validation code both
-// ways; the ego network (expand / collapse), filters that never touch the data, a deterministic radial layout, arrow-key
-// navigation, the read helpers for other features, both languages, the Taller keeping the new fields, performance.
+// The relationship graph (js/chronicle-graph.js, docs/graph.md): edges read from relations[] and factionIds only (never
+// inferred), direction from the target's role, certainty, events, what happened to a tie (changes → its state); every
+// validation code both ways; the ego network (expand / collapse), filters that never touch the data and only offer what
+// leaves something, the same people and ties in words as drawn, a deterministic radial layout nobody overlaps in, lines
+// and their words clear of other people, arrow-key navigation, the read helpers for other features, both languages, the
+// Taller keeping the new fields, performance.
 "use strict";
 const test = require("node:test");
 const assert = require("node:assert/strict");
@@ -32,7 +34,7 @@ const fixture = () => ({
       rel("ereldra", "His friend", "Her friend", { type: "friend" }),
       rel("ashardalon", "Likely his patron", "Likely one of his warlocks", { type: "patronage", role: "patron", certainty: "suspected", eventIds: ["e2", "e1"] }),
     ] },
-    { id: "ashardalon", name: "Ashardalon", category: "creature", relations: [rel("ereldra", "His warlock", "Her patron", { type: "patronage", role: "warlock" })] },
+    { id: "ashardalon", name: "Ashardalon", category: "creature", relations: [rel("ereldra", "His warlock", "Her patron", { type: "patronage", role: "client" })] },
     { id: "pelor", name: "Pelor", category: "deity", relations: [
       rel("sorfon", "His devotee", "His god", { type: "devotion", role: "devotee" }),
       rel("ayante", "His devotee", "His god", { type: "devotion", role: "devotee" }),
@@ -46,10 +48,27 @@ const fixture = () => ({
     { id: "loner", name: "Loner", category: "person" },
   ],
 });
-const content = () => ({ people: { fungrim: { relations: [{ label: "Su amigo", reverseLabel: "Su amiga" }, {}] } } });
+// Every person with relations has their pairs (an empty one = English): graph.untranslated is tested on its own.
+const content = () => ({ people: { ...Object.fromEntries(fixture().npcs.filter(p => p.relations).map(p => [p.id, { relations: p.relations.map(() => ({})) }])),
+  fungrim: { relations: [{ label: "Su amigo", reverseLabel: "Su amiga" }, {}] } } });
 const build = (raw, locale) => Model.build(raw || fixture(), { locale: locale || "en", translations: { "es-AR": content() } });
 const issuesOf = raw => Model.validateData(raw, {}).issues.filter(i => /^graph\./.test(i.code || ""));
 const codes = raw => issuesOf(raw).map(i => `${i.level}:${i.code}`);
+// The real campaign with every relation given a type in turn (not a reading of it: only to fill lines, words and filters).
+const typedReal = () => {
+  const raw = loadRealData(), types = G.TYPES.filter(t => !G.RELATION_TYPES[t].derived && t !== "unknown"); let k = 0;
+  [...raw.characters, ...raw.npcs].forEach(p => (p.relations || []).forEach(r => {
+    const type = types[k++ % types.length], spec = G.RELATION_TYPES[type];
+    Object.assign(r, { type, ...(spec.roles.length ? { role: spec.roles[1] } : {}), ...(k % 5 ? {} : { certainty: "suspected" }) });
+  }));
+  return Model.build(raw, { locale: "en" });
+};
+const listed = view => {                                       // the list of a view → its people and its ties
+  const people = [view.center], ties = [], walk = xs => xs.forEach(x => { people.push(x.id); ties.push(...x.ties.map(e => e.id)); walk(x.kids); }), l = G.listOf(view);
+  walk(l.tree); ties.push(...l.between.map(e => e.id));
+  return { people: people.sort(), ties: ties.sort() };
+};
+const centres = m => m.people.filter(p => p.relationEdges.length).map(p => p.id);
 
 test("1 · the base model is the same with the graph loaded; the real data gains no issue", () => {
   const withGraph = realBuild("es-AR"), keys = Object.keys(baseline);
@@ -66,7 +85,7 @@ test("2 · one edge per record, one per faction membership; derived ids; each si
   assert.deepEqual(m.graph.edges.map(e => e.id), ["diomedes:0", "fungrim:0", "fungrim:1", "ashardalon:0", "pelor:0", "pelor:1", "elias:0", "elias:1", "tessa:0", "tessa@guild"]);
   assert.deepEqual(E("diomedes:0").labels, { diomedes: "His student", ayante: "His master" }, "label = the owner's side, reverseLabel = the target's");
   assert.deepEqual(E("tessa@guild"), { id: "tessa@guild", owner: "tessa", target: "guild", from: "guild", to: "tessa", directed: true, type: "membership", role: "member",
-    certainty: "confirmed", labels: {}, eventIds: [], firstEventId: null, origin: "faction" });
+    certainty: "confirmed", labels: {}, eventIds: [], firstEventId: null, changes: [], state: null, origin: "faction" });
   assert.equal(E("tessa:0").type, "unknown", "a record without a type is unclassified");
   assert.equal(E("tessa:0").directed, false);
   assert.deepEqual(m.graph.typesPresent, ["friend", "acquaintance", "patronage", "devotion", "mentorship", "enemy", "membership", "unknown"]);
@@ -115,30 +134,67 @@ test("5 · validation: every code reported when it applies, and only then", () =
   const npc = (raw, id) => raw.npcs.find(p => p.id === id);
   // Errors
   assert.deepEqual(mutate(r => { npc(r, "loner").relations = [rel("loner", "Myself", "")]; }), ["error:graph.self"]);
-  assert.deepEqual(mutate(r => npc(r, "ashardalon").relations.push(rel("ereldra", "Again", "Again", { type: "patronage", role: "warlock" }))), ["error:graph.duplicate"]);
+  assert.deepEqual(mutate(r => npc(r, "ashardalon").relations.push(rel("ereldra", "Again", "Again", { type: "patronage", role: "client" }))), ["error:graph.duplicate"]);
   assert.deepEqual(mutate(r => { r.characters[1].relations = [rel("ashardalon", "My patron", "His warlock", { type: "patronage", role: "patron" })]; }), ["error:graph.duplicate"], "either side");
   assert.deepEqual(mutate(r => { npc(r, "diomedes").relations[0].role = "teacher"; }), ["error:graph.badRole"]);
   assert.deepEqual(mutate(r => npc(r, "tessa").relations.push(rel("guild", "Member", "", { type: "membership", role: "member" }))), ["error:graph.membershipInRelations"]);
   assert.deepEqual(mutate(r => { npc(r, "fungrim").relations[1].eventIds = ["e1", "nope"]; }), ["error:graph.unknownEvent"]);
+  const changed = changes => mutate(r => { npc(r, "fungrim").relations[0].changes = changes; });
+  assert.deepEqual(changed([{ eventId: "e1", kind: "start" }, { eventId: "e2", kind: "end" }]), []);
+  assert.deepEqual(changed([]), []);
+  assert.deepEqual(changed([{ eventId: "nope", kind: "start" }]), ["error:graph.unknownEvent"]);
+  assert.deepEqual(changed([{ kind: "start" }]), ["error:graph.badChange"], "every change is in an event");
+  assert.deepEqual(changed([{ eventId: "e1", kind: "divorce" }]), ["error:graph.badChange"]);
+  assert.deepEqual(changed([{ eventId: "e1" }]), ["error:graph.badChange"]);
+  assert.deepEqual(changed({ eventId: "e1", kind: "start" }), ["error:graph.badChange"], "not a list");
   // Warnings
   assert.deepEqual(mutate(r => { npc(r, "diomedes").relations[0].type = "rivalry"; }), ["warn:graph.unknownType"]);
   assert.deepEqual(mutate(r => { delete npc(r, "diomedes").relations[0].role; }), ["warn:graph.missingRole"]);
   assert.deepEqual(mutate(r => { npc(r, "fungrim").relations[0].role = "student"; }), ["warn:graph.roleOnSymmetric"]);
   assert.deepEqual(mutate(r => npc(r, "ashardalon").relations.push(rel("ereldra", "x", "y", { type: "patronage", role: "patron" }))), ["warn:graph.contradiction"], "opposite directions");
-  assert.deepEqual(mutate(r => npc(r, "ashardalon").relations.push(rel("ereldra", "x", "y", { type: "patronage", role: "warlock", certainty: "suspected" }))), ["warn:graph.contradiction"], "confirmed and suspected");
+  assert.deepEqual(mutate(r => npc(r, "ashardalon").relations.push(rel("ereldra", "x", "y", { type: "patronage", role: "client", certainty: "suspected" }))), ["warn:graph.contradiction"], "confirmed and suspected");
   assert.deepEqual(mutate(r => { npc(r, "pelor").relations[0].certainty = "maybe"; }), ["warn:graph.badCertainty"]);
   assert.deepEqual(mutate(r => { npc(r, "fungrim").relations[1].eventIds = ["e1", "e1"]; }), ["warn:graph.dupEvent"]);
   // Not duplicates: two different types between one pair, or untyped records (they may say different things).
   assert.deepEqual(mutate(r => npc(r, "fungrim").relations.push(rel("ereldra", "Once loved", "Once loved", { type: "romance" }))), []);
   assert.deepEqual(mutate(r => npc(r, "tessa").relations.push(rel("sorfon", "Another thing", "Another thing"))), []);
+  // The approved vocabulary: a rivalry has no direction; a magical bond may go without one.
+  assert.deepEqual(mutate(r => { r.npcs.push({ id: "x", name: "X", category: "person", relations: [rel("sorfon", "a", "b", { type: "rival" }), rel("ayante", "a", "b", { type: "binding" }), rel("ereldra", "a", "b", { type: "binding", role: "bound" })] }); }), []);
+  assert.deepEqual(mutate(r => { npc(r, "ashardalon").relations[0].role = "warlock"; }), ["error:graph.badRole"], "the role's name is client");
   // Messages name the file, the person, the record and the other end.
   const raw = fixture(); npc(raw, "diomedes").relations[0].role = "teacher";
   assert.match(issuesOf(raw)[0].msg, /^npcs\.json: "diomedes" relation #1 \(→ "ayante"\): "teacher" is not a role of "mentorship"/);
   // Translations: only label / reverseLabel are translated.
-  const tr = Model.validateData(fixture(), { translations: { "es-AR": { people: { fungrim: { relations: [{ label: "x", type: "amistad" }, {}] } } } } }).issues;
-  assert.deepEqual(tr.filter(i => /^graph\./.test(i.code || "")).map(i => i.code), ["graph.translatedField"]);
-  assert.match(tr.find(i => i.code === "graph.translatedField").msg, /^i18n\/es-AR: people "fungrim" relation #1: "type" is never translated/);
-  assert.deepEqual(Model.validateData(fixture(), { translations: { "es-AR": content() } }).issues.filter(i => /^graph\./.test(i.code || "")), []);
+  const translated = fn => { const c = content(); fn(c.people); return Model.validateData(fixture(), { translations: { "es-AR": c } }).issues; };
+  const graphOnly = issues => issues.filter(i => /^graph\./.test(i.code || "")), tr = graphOnly(translated(c => Object.assign(c.fungrim.relations[0], { type: "amistad", changes: [] })));
+  assert.deepEqual(tr.map(i => i.code), ["graph.translatedField", "graph.translatedField"]);
+  assert.match(tr[0].msg, /^i18n\/es-AR: people "fungrim" relation #1: "type" is never translated/);
+  assert.deepEqual(graphOnly(translated(() => {})), []);
+  // A list of another length: the base model already says so; no list at all where others have theirs: graph.untranslated.
+  const short = translated(c => c.fungrim.relations.pop());
+  assert.ok(short.some(i => /fungrim.*relations.*has 1 entries.*has 2/.test(i.msg)), "a different length is reported");
+  assert.deepEqual(graphOnly(short), []);
+  const none = graphOnly(translated(c => { delete c.fungrim; delete c.tessa; }));
+  assert.deepEqual(none.map(i => [i.level, i.code]), [["warn", "graph.untranslated"]], "once, naming them");
+  assert.match(none[0].msg, /"fungrim", "tessa": relations without their pairs/);
+  assert.deepEqual(graphOnly(Model.validateData(fixture(), { translations: { "es-AR": { people: {} } } }).issues), [], "relations not translated at all: nothing to compare");
+});
+
+test("5b · changes: in story order, each event evidence of the tie; the last one says what became of it", () => {
+  const state = changes => { const raw = fixture(); raw.npcs[1].relations[0].changes = changes; return build(raw).graph.edgeById.get("fungrim:0"); };
+  const e = state([{ eventId: "e2", kind: "betrayal" }, { eventId: "e1", kind: "start" }]);
+  assert.deepEqual(e.changes, [{ eventId: "e1", kind: "start" }, { eventId: "e2", kind: "betrayal" }]);
+  assert.equal(e.state, "past");
+  assert.deepEqual(e.eventIds, ["e1", "e2"], "an event named only in a change is evidence too");
+  assert.equal(e.firstEventId, "e1");
+  const last = { start: "current", strain: "strained", break: "past", betrayal: "past", reconciliation: "current", end: "past" };
+  assert.deepEqual(G.CHANGE_KINDS, Object.keys(last));
+  Object.entries(last).forEach(([kind, want]) => assert.equal(state([{ eventId: "e2", kind }]).state, want, kind));
+  assert.equal(state([{ eventId: "e1", kind: "break" }, { eventId: "e2", kind: "reconciliation" }]).state, "current", "mended");
+  assert.equal(state(undefined).state, null, "nothing recorded, nothing said");
+  assert.deepEqual(state([{ eventId: "nope", kind: "end" }, { eventId: "e1", kind: "?" }, null]).changes, [], "invalid ones are left out");
+  const m = build((() => { const raw = fixture(); raw.npcs[1].relations[0].changes = [{ eventId: "e1", kind: "start" }]; return raw; })());
+  assert.ok(m.eventById.get("e1").relationEdgeIds.includes("fungrim:0"), "and the event knows the relation");
 });
 
 test("6 · ego network: the centre's real relations, expanding adds the next ring once, collapsing removes only what hung from it", () => {
@@ -161,12 +217,18 @@ test("6 · ego network: the centre's real relations, expanding adds the next rin
   assert.deepEqual(G.ego(m, "ereldra", ["loner", "ereldra"]).expanded, [], "expansions of people not shown are ignored");
 });
 
-test("7 · filters change what is shown, never the data; the centre stays; cut-off people go; clearing returns to the start", () => {
+test("7 · filters change what is shown, never the data: the ties that pass, the people they join, the centre; clearing returns to the start", () => {
   const m = build(), before = JSON.stringify(m.graph.edges), base = G.ego(m, "ereldra", ["elias", "ayante"]);
   const only = f => G.applyFilters(base, f, m).nodes.map(n => n.id).sort();
   assert.deepEqual(only({ types: ["enemy"] }), ["elias", "ereldra"]);
-  assert.deepEqual(only({ certainty: "suspected" }), ["ereldra"], "the centre is always kept");
-  assert.deepEqual(only({ categories: ["deity", "party"] }), ["ereldra"], "people only reachable through hidden ones are pruned");
+  assert.deepEqual(only({ types: ["romance"] }), ["ereldra"], "the centre is always kept");
+  assert.deepEqual(only({ certainty: "suspected" }), ["ashardalon", "ereldra", "fungrim"], "a tie between two others on the view is still a tie on it");
+  assert.deepEqual(only({ categories: ["deity", "party"] }), ["ayante", "ereldra", "pelor"], "people whose way to the centre is hidden stay, with the tie that passes");
+  // Everyone still hangs from someone, ring by ring; a cut-off group from the centre, without a tie.
+  const cut = G.applyFilters(base, { types: ["devotion", "mentorship"] }, m);
+  assert.deepEqual(cut.nodes.map(n => [n.id, n.ring, n.parentId]), [["ereldra", 0, null], ["ayante", 1, "ereldra"], ["pelor", 2, "ayante"], ["diomedes", 2, "ayante"]]);
+  assert.deepEqual(cut.edges.map(e => e.id), ["diomedes:0", "pelor:1"]);
+  assert.equal(cut.nodes.find(n => n.id === "pelor").hiddenCount, 1, "+1 = what expanding adds under these filters (Sorfon)");
   assert.deepEqual(only({ categories: ["person"] }), ["elias", "ereldra", "fungrim"]);
   const party = G.applyFilters(base, { party: true }, m);
   assert.equal(party.edges.some(e => e.id === "fungrim:1"), false, "Fungrim ↔ Ashardalon touches no party member");
@@ -181,6 +243,41 @@ test("7 · filters change what is shown, never the data; the centre stays; cut-o
   assert.deepEqual(G.normalizeFilters({ certainty: "nope", types: "x", party: 1 }), { ...G.FILTER_DEFAULTS });
   assert.equal(G.activeFilterCount({ types: ["a", "b"], certainty: "suspected", party: true }), 4);
   assert.deepEqual(G.applyFilters(base, { ...G.FILTER_DEFAULTS }, m).nodes, base.nodes, "cleared = the unfiltered view");
+});
+
+test("7b · what is offered as a filter always leaves something, exactly as many ties as it says", () => {
+  const m = build(), v = G.ego(m, "ereldra", []), o = G.filterOptions(v, m);
+  assert.deepEqual(o, { categories: ["person", "creature"], types: { friend: 1, patronage: 2, enemy: 1 }, certainty: true, party: true, factions: [] }, "no other party member there: that chip would leave nothing");
+  assert.equal(G.filterOptions(G.ego(m, "diomedes", []), m).certainty, false, "all confirmed: nothing to choose");
+  assert.equal(G.filterOptions(G.ego(m, "diomedes", []), m).party, false);
+  assert.deepEqual(G.filterOptions(G.ego(m, "tessa", []), m).factions, ["guild"]);
+  [typedReal(), realBuild("en")].forEach(real => centres(real).forEach(c => {
+    const view = G.ego(real, c, []), offered = G.filterOptions(view, real), left = f => G.applyFilters(view, f, real).edges.length;
+    Object.entries(offered.types).forEach(([type, n]) => assert.equal(left({ types: [type] }), n, `${c}: ${type}`));
+    offered.categories.forEach(k => assert.ok(left({ categories: [k] }), `${c}: ${k}`));
+    offered.factions.forEach(k => assert.ok(left({ factions: [k] }), `${c}: ${k}`));
+    if (offered.certainty) ["confirmed", "suspected"].forEach(k => assert.ok(left({ certainty: k }), `${c}: ${k}`));
+    if (offered.party) assert.ok(left({ party: true }), `${c}: party`);
+  }));
+});
+
+test("7c · the list and the drawing: the same people and the same ties, once each, at every centre, with and without filters", () => {
+  const same = (m, view, what) => {
+    const l = listed(view), lay = G.layout(view, m);
+    assert.deepEqual(l.people, view.nodes.map(n => n.id).sort(), `${what}: people`);
+    assert.deepEqual(l.people, [...lay.nodes.keys()].sort(), `${what}: drawn people`);
+    assert.deepEqual(l.ties, G.edgeGeometry(view, lay).map(e => e.id).sort(), `${what}: ties`);
+  };
+  const m = build();
+  const l = G.listOf(G.ego(m, "ereldra", []));
+  assert.deepEqual(l.tree.map(x => [x.id, x.ties.map(e => e.id)]), [["fungrim", ["fungrim:0"]], ["ashardalon", ["ashardalon:0"]], ["elias", ["elias:0"]]]);
+  assert.deepEqual(l.between.map(e => e.id), ["fungrim:1"], "a tie between two others is said apart");
+  [typedReal(), realBuild("en")].forEach(real => centres(real).forEach(c => {
+    const near = G.ego(real, c, []).nodes.slice(1).map(n => n.id), view = G.ego(real, c, near), o = G.filterOptions(view, real);
+    same(real, G.ego(real, c, []), c); same(real, view, `${c}, expanded`);
+    [...Object.keys(o.types).map(k => ({ types: [k] })), ...o.categories.map(k => ({ categories: [k] })), { certainty: "suspected" }, { party: true }, ...o.factions.map(k => ({ factions: [k] }))]
+      .forEach(f => same(real, G.applyFilters(view, f, real), `${c} ${JSON.stringify(f)}`));
+  }));
 });
 
 test("8 · layout: deterministic, inside its square, nodes never overlapping, ring 1 still when a node expands", () => {
@@ -205,6 +302,61 @@ test("8 · layout: deterministic, inside its square, nodes never overlapping, ri
   assert.equal(pair.length, 2);
   assert.notEqual(pair[0].d, pair[1].d, "parallel edges are curves side by side");
   assert.ok(pair.every(x => /Q/.test(x.d)));
+});
+
+test("8b · the real campaign laid out: nobody on anybody, no line behind a third person at rest, a bounded size", () => {
+  const m = typedReal(), box = p => ({ x0: p.x - p.r, y0: p.y - p.r, x1: p.x + p.r, y1: p.y + p.r }), name = p => ({ x0: p.x - p.w / 2, y0: p.y + p.r + 5, x1: p.x + p.w / 2, y1: p.y + p.r + 22 });
+  const hit = (a, b) => Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0) > 0.5 && Math.min(a.y1, b.y1) - Math.max(a.y0, b.y0) > 0.5;
+  const apart = (lay, what) => { const l = [...lay.nodes]; l.forEach(([a, p], i) => l.slice(i + 1).forEach(([b, q]) =>
+    assert.ok(![box(p), name(p)].some(x => [box(q), name(q)].some(y => hit(x, y))), `${what}: ${a} and ${b}`))); };
+  const at = ([a, c, b], t) => ({ x: (1 - t) ** 2 * a.x + 2 * t * (1 - t) * c.x + t * t * b.x, y: (1 - t) ** 2 * a.y + 2 * t * (1 - t) * c.y + t * t * b.y });
+  centres(m).forEach(c => {
+    const rest = G.ego(m, c, []), lay = G.layout(rest, m);
+    apart(lay, c);
+    G.edgeGeometry(rest, lay).forEach(g => { const e = m.graph.edgeById.get(g.id); lay.nodes.forEach((p, id) => { if (id !== e.from && id !== e.to) for (let t = 0.05; t < 1; t += 0.05) { const s = at(g.curve, t); assert.ok(Math.hypot(s.x - p.x, s.y - p.y) > p.r, `${c}: ${g.id} passes behind ${id}`); } }); });
+    const near = rest.nodes.slice(1).map(n => n.id);
+    near.forEach((a, i) => near.slice(i).forEach(b => apart(G.layout(G.ego(m, c, [a, b]), m), `${c}, ${a} and ${b} expanded`)));
+  });
+  // Everybody expanded, ring by ring (the campaign as recorded: the kinds of tie order the rings, and so their size).
+  const real = realBuild("en");
+  centres(real).forEach(c => {
+    let v = G.ego(real, c, []);
+    for (;;) { const next = G.ego(real, c, v.nodes.map(n => n.id)); if (next.nodes.length === v.nodes.length) break; v = next; }
+    const lay = G.layout(v, real);
+    assert.ok(lay.size <= 2000, `${c}: a side of ${lay.size}`);
+    apart(lay, `${c}, all expanded`);
+  });
+});
+
+test("8c · the words on the lines: on their line, clear of people, names and each other", () => {
+  const m = typedReal();
+  centres(m).forEach(c => {
+    const v = G.ego(m, c, []), lay = G.layout(v, m), texts = v.edges.filter(e => e.from === c || e.to === c).map(e => [e.id, ["Magical bond", "ended"]]);
+    const places = G.labelPlaces(lay, G.edgeGeometry(v, lay), texts), boxes = [...places].map(([id, p]) => [id, { x0: p.x - 36, y0: p.y - 14, x1: p.x + 36, y1: p.y + 14 }]);
+    assert.equal(places.size, texts.length);
+    const hit = (a, b) => Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0) > 1 && Math.min(a.y1, b.y1) - Math.max(a.y0, b.y0) > 1;
+    boxes.forEach(([id, b], i) => {
+      lay.nodes.forEach((p, who) => assert.ok(!hit(b, { x0: p.x - p.r, y0: p.y - p.r, x1: p.x + p.r, y1: p.y + p.r }), `${c}: the words of ${id} on ${who}`));
+      boxes.slice(i + 1).forEach(([id2, b2]) => assert.ok(!hit(b, b2), `${c}: ${id} on ${id2}`));
+    });
+  });
+  const v = G.ego(m, "sorfon", []), lay = G.layout(v, m);
+  assert.deepEqual([...G.labelPlaces(lay, G.edgeGeometry(v, lay), [["nope", ["x"]]])], []);
+});
+
+test("8d · an arrow is never under its person's name while the line has room; the extent holds people, names and lines", () => {
+  const m = typedReal(), numbers = d => d.match(/[\d.]+/g).map(Number);
+  let checked = 0;
+  centres(m).forEach(c => {
+    const v = G.ego(m, c, []), lay = G.layout(v, m), geo = G.edgeGeometry(v, lay), box = G.extent(lay, geo);
+    geo.forEach(g => {
+      const e = m.graph.edgeById.get(g.id), p = lay.nodes.get(e.to), n = numbers(g.d), [x, y] = n.slice(-2), a = lay.nodes.get(e.from);
+      if (e.directed && Math.hypot(p.x - a.x, p.y - a.y) > 150) { checked++; assert.ok(!(Math.abs(x - p.x) < p.w / 2 && y > p.y + p.r + 5 && y < p.y + p.r + 22), `${c}: ${g.id} ends under a name`); }
+      assert.ok(g.mx >= box.x0 && g.mx <= box.x1 && g.my >= box.y0 && g.my <= box.y1, `${c}: ${g.id} inside the extent`);
+    });
+    lay.nodes.forEach((p, id) => { const b = G.bounds(p); assert.ok(b.x0 >= box.x0 && b.x1 <= box.x1 && b.y0 >= box.y0 && b.y1 <= box.y1, `${c}: ${id}`); });
+  });
+  assert.ok(checked > 30, `arrows checked (${checked})`);
 });
 
 test("9 · arrow keys: the nearest person in that direction", () => {
@@ -248,26 +400,31 @@ test("12 · both languages: identical keys, a label for every type and role, eve
   const en = require("../locales/graph.en.js"), es = require("../locales/graph.es-AR.js");
   const keys = (o, p = "") => Object.entries(o).flatMap(([k, v]) => v && typeof v === "object" && !("other" in v) ? keys(v, `${p}${k}.`) : [`${p}${k}`]).sort();
   assert.deepEqual(keys(es), keys(en));
-  const roles = [...new Set(G.TYPES.flatMap(t => G.RELATION_TYPES[t].roles))];
+  const directed = G.TYPES.filter(k => G.RELATION_TYPES[k].direction !== "none" && !G.RELATION_TYPES[k].derived);
   const used = [...readText("js/chronicle-graph-view.js").matchAll(/\bt\("([\w.]+)"/g)].map(x => x[1]);
   assert.ok(used.length > 40, "the view's keys were found");
   for (const code of ["en", "es-AR"]) {
     const t = I18N.createTranslator(code), missing = [];
     const need = k => { if (t(k) === k) missing.push(k); };
     G.TYPES.forEach(k => need(`graph.type.${k}`));
-    roles.forEach(k => need(`graph.role.${k}`));
+    directed.forEach(k => { need(`graph.sentence.${k}`); const s = t(`graph.sentence.${k}`, { from: "AAA", to: "BBB" }); assert.ok(/AAA/.test(s) && /BBB/.test(s), `${code} ${k}: names both`); });
+    G.CHANGE_KINDS.forEach(k => need(`graph.change.${k}`));
+    ["past", "strained", "suspected"].forEach(k => need(`graph.state.${k}`));
     G.CERTAINTY_FILTERS.forEach(k => need(`graph.certainty.${k}`));
     Object.keys(Model.PERSON_CATEGORIES).forEach(k => { need(`personCategory.${k}`); need(`personCategoryOne.${k}`); });
     used.forEach(need);
     assert.deepEqual(missing, [], code);
   }
   assert.equal(I18N.createTranslator("es-AR")("graph.type.patronage"), "Patronazgo");
+  assert.equal(I18N.createTranslator("es-AR")("graph.state.strained"), "se resintió");
+  assert.equal(I18N.createTranslator("es-AR")("graph.sentence.devotion", { from: "Pelor", to: "Sorfon" }), "Devoción de Sorfon por Pelor");
   assert.equal(I18N.createTranslator("en")("graph.find.count", { shown: 1, count: 3 }), "1 of 3 matches are in the graph");
 });
 
 test("13 · the Taller keeps the new relation fields (edit, translate, reorder, rename, export in the file's own layout)", () => {
   const Ed = require("../js/chronicle-editor.js");
   const raw = fixture(), base = { raw, content: { locale: "es-AR", people: {} } };
+  raw.npcs[1].relations[1].changes = [{ eventId: "e1", kind: "start" }, { eventId: "e2", kind: "end" }];
   const want = raw.npcs[1].relations.map(r => ({ ...r }));
   let p = Ed.publishedPair(base, "npc", "fungrim");
   p = Ed.withText(p, ["relations", 0, "label"], "es", "Su amigo");
@@ -276,7 +433,7 @@ test("13 · the Taller keeps the new relation fields (edit, translate, reorder, 
   p = Ed.withList(p, ["relations"], "add", null, { id: "sorfon", label: "New", reverseLabel: "New" });
   const d = Ed.putRecord(Ed.emptyDraft(base), base, "npc", "fungrim", p);
   const applied = Ed.applyDraft(base, d), out = applied.raw.npcs.find(x => x.id === "fungrim").relations;
-  assert.deepEqual(out[0], { ...want[1], label: "Likely his patron, the dragon" }, "type, role, certainty, eventIds kept");
+  assert.deepEqual(out[0], { ...want[1], label: "Likely his patron, the dragon" }, "type, role, certainty, eventIds, changes kept");
   assert.deepEqual(Object.keys(out[0]), Object.keys(want[1]), "in their order");
   assert.deepEqual(out[1], want[0]);
   assert.deepEqual(out[2], { id: "sorfon", label: "New", reverseLabel: "New" }, "added in the Taller: unclassified");
