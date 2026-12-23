@@ -64,8 +64,8 @@
   const pad = (n, w) => String(n).padStart(w, "0");
 
   // ── Keys: ASCII, sortable, language-free ─────────────────────────────────────
-  // Day "d0040" (campaign day, 4 digits). Month "m0867-02" (year, 1-based month of the definition; `month` is 0-based
-  // everywhere else in this module).
+  // Day "d0040" (campaign day, 4 digits: the calendar's reach, days 1–9999). Month "m0867-02" (year, 1-based month of
+  // the definition; `month` is 0-based everywhere else in this module), only one holding a day within that reach.
   const dateKey = day => (isInt(day) && day >= 1 && day <= 9999 ? `d${pad(day, 4)}` : null);
   const monthKey = (year, month) => (isInt(year) && year >= 0 && year <= 9999 && isInt(month) && month >= 0 && month <= 98 ? `m${pad(year, 4)}-${pad(month + 1, 2)}` : null);
   function parseDateKey(key, def) {
@@ -74,8 +74,8 @@
     if (m) { const day = +m[1]; return day >= 1 ? { type: "day", day } : null; }
     m = /^m(\d{4})-(\d{2})$/.exec(s);
     if (m) {
-      const month = +m[2] - 1, months = def ? def.months.length : 99;
-      return month >= 0 && month < months ? { type: "month", year: +m[1], month } : null;
+      const year = +m[1], month = +m[2] - 1;
+      return month >= 0 && (!def || (month < def.months.length && monthInReach(def, year, month))) ? { type: "month", year, month } : null;
     }
     return null;
   }
@@ -100,16 +100,22 @@
     const e = def.epoch;
     return e.day + (d.year - e.year) * yearLength(def) + ordinal(def, d.month, d.date) - ordinal(def, e.month, e.date);
   }
-  // A month's days (campaign day of each date), with its neighbours for navigation. Dates are laid out from the 1st:
-  // the weekday of any date is unknown, so the grid has no weekday columns to align to.
+  // Whether a month holds at least one day with a key (there is nothing to show before day 1 or after day 9999).
+  function monthInReach(def, year, month) {
+    const first = dayOf(def, { year, month, date: 1 }), last = first + def.months[month].days - 1;
+    return last >= 1 && dateKey(Math.max(1, first)) != null;
+  }
+  // A month's days (campaign day of each date; key null out of reach), with its neighbours for navigation (null when
+  // they are out of reach). Dates are laid out from the 1st: the weekday of any date is unknown, so the grid has no
+  // weekday columns to align to.
   function monthGrid(def, year, month) {
     const mo = def && def.months[month];
     if (!mo || !isInt(year)) return null;
-    const step = (y, m, by) => { let mm = m + by, yy = y; while (mm < 0) { mm += def.months.length; yy--; } while (mm >= def.months.length) { mm -= def.months.length; yy++; } return { year: yy, month: mm, key: monthKey(yy, mm), name: def.months[mm].name }; };
+    const step = (y, m, by) => { let mm = m + by, yy = y; while (mm < 0) { mm += def.months.length; yy--; } while (mm >= def.months.length) { mm -= def.months.length; yy++; } return monthInReach(def, yy, mm) ? { year: yy, month: mm, key: monthKey(yy, mm), name: def.months[mm].name } : null; };
     const first = dayOf(def, { year, month, date: 1 });
     const days = Array.from({ length: mo.days }, (x, i) => ({ date: i + 1, day: first + i, key: dateKey(first + i) }));
     return { year, month, name: mo.name, key: monthKey(year, month), weekLength: def.weekLength || 7, days,
-      prev: step(year, month, -1), next: step(year, month, 1), prevYear: { ...step(year - 1, month, 0) }, nextYear: { ...step(year + 1, month, 0) } };
+      prev: step(year, month, -1), next: step(year, month, 1), prevYear: step(year - 1, month, 0), nextYear: step(year + 1, month, 0) };
   }
   // The leading "<n> <Month> <yyyy>" of a recorded text (a session's ig.start, an event's igDate) — structural only:
   // "40 Horisal 867 — morning, the forge" → { date: 40, monthName: "Horisal", year: 867, text: "40 Horisal 867" }.
@@ -244,6 +250,31 @@
     const sorted = new Map([...out.entries()].sort((a, b) => a[0] - b[0]));
     sorted.forEach(v => { v.sessionNos.sort((a, b) => a - b); });
     return sorted;
+  }
+
+  // How a day stands in the story: "recorded"; "future", which the story has not reached; "before" the first record; or
+  // "blank", passed with nothing recorded — which is not the same as nothing happening.
+  function dayKind(model, day) {
+    const c = calOf(model), x = c && c.index.get(day);
+    if (x && (x.eventIds.length || x.spanIds.length || x.sessionNos.length)) return "recorded";
+    if (c && c.current.day != null && day > c.current.day) return "future";
+    return c && c.first != null && day < c.first ? "before" : "blank";
+  }
+  // The agenda's rows, newest first: { day } for every day with something on it, { from, to, missing, between } for the
+  // days passed between two of them without a record. A gap also says what the session numbers around it already tell:
+  // missing = [a, b], sessions without a chronicle between its two sides; between = [a, b], two consecutive sessions.
+  // `asked` (the selected day) gets a row of its own when no other row holds it.
+  function agendaRows(model, asked) {
+    const c = calOf(model), days = [...c.index.keys()], rows = days.map(day => ({ day }));
+    days.forEach((day, i) => {
+      const from = days[i - 1] + 1, to = day - 1;
+      if (!i || to < from || day > c.current.day) return;
+      const a = Math.max(...c.index.get(from - 1).sessionNos), b = Math.min(...c.index.get(day).sessionNos);
+      const unlogged = Array.from({ length: Math.max(0, isInt(b - a) ? b - a - 1 : 0) }, (x, k) => a + 1 + k).filter(n => { const s = model.sessionByNo.get(n); return !s || s.isStub; });
+      rows.push({ from, to, missing: unlogged.length && unlogged.length === b - a - 1 ? [a + 1, b - 1] : null, between: b - a === 1 ? [a, b] : null });
+    });
+    if (dateKey(asked) && !c.index.has(asked) && !rows.some(r => r.from <= asked && asked <= r.to)) rows.push({ day: asked });
+    return rows.sort((x, y) => (y.day || y.from) - (x.day || x.from));
   }
 
   // The narrative date of a day: { day, date, recorded, provisional }. `date` = the one to show: computed once the
@@ -552,7 +583,7 @@
   return {
     extension, CALENDARS, ACTIVE, PRECISION,
     dateKey, monthKey, parseDateKey, yearLength, resolveDay, dayOf, monthGrid, parseIgDay, formatDate,
-    whenOf, spanOf, sessionSpan, currentDate, dayIndex, dateInfo, labelFor, dateMismatches,
+    whenOf, spanOf, sessionSpan, currentDate, dayIndex, dayKind, agendaRows, dateInfo, labelFor, dateMismatches,
     STATUS, commitmentState, openCommitments, settledIn, dueWhen,
   };
 });

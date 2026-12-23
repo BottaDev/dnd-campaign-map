@@ -1,7 +1,8 @@
 // Browser tests of the campaign calendar (the Chronicle's calendar mode and the commitment pages) — run by
 // tests/browser/features.mjs (npm run test:browser / test:features). Real page, real campaign data; commitments come
 // from fixtures served through page.route (data/ is never written). Desktop 1280 px and phone 375 px, keyboard path,
-// deep links, Back, language switch, a missing/empty commitments file. Screenshots → test-results/calendar-*.png.
+// deep links, Back, language switch, a missing/empty commitments file. The calendar definition is the shipped one unless
+// a check asks for the other state (`confirmed`). Screenshots → test-results/calendar-*.png.
 import http from "node:http";
 import fs from "node:fs";
 import path from "node:path";
@@ -48,8 +49,9 @@ async function check(name, fn) {
 const assert = (cond, msg) => { if (!cond) throw new Error(msg); };
 const eq = (a, b, msg) => assert(JSON.stringify(a) === JSON.stringify(b), `${msg}: expected ${JSON.stringify(b)}, got ${JSON.stringify(a)}`);
 
-// commitments: an array (the fixture), "404", or "empty".
-async function open(viewport, hash, { commitments = COMMITMENTS, lang = "es-AR", filters = null } = {}) {
+// commitments: an array (the fixture), "404", or "empty". events: a changed copy of the campaign's. confirmed: the
+// calendar definition's state, when the check needs the one that is not shipped.
+async function open(viewport, hash, { commitments = COMMITMENTS, lang = "es-AR", filters = null, events: evs = null, confirmed = null } = {}) {
   const ctx = await browser.newContext({ viewport, serviceWorkers: "block", ...(viewport.width < 720 ? { hasTouch: true, isMobile: true } : {}) });
   await ctx.addInitScript(([lg, f]) => {
     try { localStorage.setItem("chronicle-tour-version", "3"); localStorage.setItem("chronicle-tour-invite", "dismissed");
@@ -58,6 +60,12 @@ async function open(viewport, hash, { commitments = COMMITMENTS, lang = "es-AR",
   }, [lang, filters]);
   await ctx.route("**/data/commitments.json", route => commitments === "404" ? route.fulfill({ status: 404, body: "not found" })
     : route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(commitments === "empty" ? [] : commitments) }));
+  if (evs) await ctx.route("**/data/events.json", route => route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(evs) }));
+  if (confirmed != null) await ctx.route("**/js/chronicle-calendar.js", route => {
+    const src = fs.readFileSync(path.join(ROOT, "js/chronicle-calendar.js"), "utf8"), out = src.replace(/confirmed: (true|false),/, `confirmed: ${confirmed},`);
+    if (!/confirmed: (true|false),/.test(src)) throw new Error("the definition's confirmed flag is gone");
+    return route.fulfill({ status: 200, contentType: TYPES[".js"], body: out });
+  });
   const page = await ctx.newPage();
   page.on("pageerror", e => errors.push(`${hash}: ${e.message}`));
   page.on("console", m => { if (m.type() === "error" && !/Failed to load resource/.test(m.text())) errors.push(`${hash}: ${m.text()}`); });
@@ -72,6 +80,13 @@ const histLen = page => page.evaluate(() => history.length);
 const text = async (page, sel) => (await page.textContent(sel)).replace(/\u00a0/g, " ");
 const cards = (page, scope) => page.locator(`${scope || ".cc-cal-day"} .cc-card`).count();
 const shot = (page, name) => page.screenshot({ path: path.join(OUT, `calendar-${name}.png`), fullPage: false });
+// Whether the chosen day (the page's one [data-reveal]) is on screen, clear of the sticky bar.
+const chosenInView = page => page.waitForFunction(() => {
+  const all = document.querySelectorAll(".cc-cal [data-reveal]"); if (all.length !== 1) return false;
+  const r = all[0].getBoundingClientRect(), hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+  return r.top >= 0 && r.bottom <= innerHeight && !!hit && (all[0].contains(hit) || hit.contains(all[0]));
+}, null, { timeout: 3000 }).then(() => true, () => false);
+const scroller = page => page.evaluateHandle(() => { let e = document.querySelector(".cc-cal"); while (e && !(e.scrollHeight > e.clientHeight + 4 && /auto|scroll/.test(getComputedStyle(e).overflowY))) e = e.parentElement; return e || document.scrollingElement; });
 const goto = async (page, h) => { await page.evaluate(x => { location.hash = x; }, h); await page.waitForFunction(x => location.hash === x, h); };
 
 const DESK = { width: 1280, height: 900 }, PHONE = { width: 375, height: 812 };
@@ -87,11 +102,15 @@ await check("desktop · the mode switch opens the calendar: agenda by default, t
   eq(await page.locator(".cc-cal-row.is-sel .cc-cal-dn").textContent(), `Día ${CUR}`, "current day selected");
   eq(await cards(page), onDay(CUR).length, "the day's events, every one");
   eq(await page.locator(".cc-cal-day details.cc-cal-sess").count(), sessionsOn40.length, "one group per session told that day");
-  const folds = await page.$$eval(".cc-cal-day details.cc-cal-sess", ds => ds.map(d => d.open));
-  eq(folds[folds.length - 1], true, "the latest session's group is open");
+  const folds = await page.$$eval(".cc-cal-day details.cc-cal-sess", ds => ds.map(d => [d.open, (d.querySelector(".cc-cal-sl").textContent.match(/\d+/) || [])[0]]));
+  eq(folds.map(f => +f[1]), [...sessionsOn40].sort((a, b) => b - a), "the latest session first");
+  eq(folds.map(f => f[0]), folds.map((f, i) => i === 0), "only the latest one is open");
+  eq(await page.$$eval(".cc-cal-day details.cc-cal-sess[open] .cc-card", cs => cs.map(c => c.dataset.ev)), onDay(CUR).filter(e => e.session === Math.max(...sessionsOn40)).map(e => e.id), "its events in the order recorded");
+  const days = await page.$$eval(".cc-cal-row .cc-cal-dn", ds => ds.map(d => +d.textContent.match(/\d+/)[0]));
+  eq(days, [...days].sort((a, b) => b - a), "newest day first");
   assert((await text(page, ".cc-cal-day details.cc-cal-sess summary")).includes("jugada el"), "real date said as played");
-  const gaps = await page.$$eval(".cc-cal-gap", g => g.map(x => x.textContent));
-  assert(gaps.includes("Días 30–31: sin registro") && gaps.includes("Días 36–37: sin registro"), `gaps: ${gaps}`);
+  eq(await page.$$eval(".cc-cal-gap", g => g.map(x => x.textContent.replace(/\u00a0/g, " "))),
+    ["Días 36–37: sin registro · Sesión 9 sin crónica", "Días 30–31: sin registro · Sesiones 3–7 sin crónica", "Días 27–28: sin registro · entre las sesiones 1 y 2"], "gaps, with what the session numbers tell");
   eq(await page.locator(".cc-results-t").count() > 0, true, "the Chronicle's toolbar stays");
   await shot(page, "desktop-agenda");
   await ctx.close();
@@ -119,11 +138,90 @@ await check("desktop · selecting a day replaces the URL; an event opens beside 
   await ctx.close();
 });
 
-await check("desktop · month grid: provisional note, keyboard path (arrows, Home/End, PgUp/PgDn, Enter), current date", async () => {
-  const { ctx, page } = await open(DESK, "#/chronicle/calendar/d0026");
+await check("desktop · agenda: a day inside a gap opens there; a day not reached and one before the record say so", async () => {
+  const at = async (key, says, row) => {
+    const { ctx, page } = await open(DESK, `#/chronicle/calendar/${key}`);
+    if (await page.getAttribute(".cc-cal", "data-cal-view") !== "agenda") { await page.click(".cc-cal-views button:has-text('Agenda')"); await page.waitForSelector(".cc-cal-agenda"); }
+    eq(await page.locator(".cc-cal-row.is-sel").count(), 1, `${key}: one row chosen`);
+    eq(await page.textContent(".cc-cal-row.is-sel .cc-cal-day > .cc-muted"), says, key);
+    assert((await text(page, ".cc-cal-row.is-sel")).startsWith(row), `${key}: opened in its place`);
+    assert(await chosenInView(page), `${key}: in view`);
+    await ctx.close();
+  };
+  await at("d0036", "La crónica no registra acontecimientos este día.", "Días 36–37: sin registro");
+  await at("d0041", "La historia todavía no llegó a este día.", "Día 41");
+  await at("d0099", "La historia todavía no llegó a este día.", "Día 99");
+  await at("d0003", "Antes del primer registro de la crónica.", "Día 3");
+});
+
+await check("desktop · an event over several days and one without a date (fixture)", async () => {
+  const long = onDay(29).slice(-1)[0], evs = events.map(e => e.id === long.id ? { ...e, campaignDayEnd: 30 } : e).concat({ id: "fx-undated", session: 5, title: "Fixture: when was it?", summary: "No day known." });
+  const { ctx, page } = await open(DESK, "#/chronicle/calendar/d0030", { events: evs });
+  if (await page.getAttribute(".cc-cal", "data-cal-view") !== "agenda") await page.click(".cc-cal-views button:has-text('Agenda')");
+  await page.waitForSelector(".cc-cal-row.is-sel");
+  eq(await page.textContent(".cc-cal-row.is-sel .cc-cal-n"), "1 acontecimiento en curso", "never “0 events” while one goes on");
+  eq(await page.$$eval(".cc-cal-day .cc-cal-under .cc-card", cs => cs.map(c => c.dataset.ev)), [long.id], "listed as under way");
+  eq(await page.locator(".cc-cal-day > .cc-muted").count(), 0, "a day with something under way is not “no record”");
+  assert((await text(page, ".cc-cal-under .cc-card")).includes("Días 29–30"), "with its days");
+  assert((await page.textContent(".cc-cal-undated summary")).includes("1 acontecimiento sin fecha conocida"), "the undated ones apart");
+  await page.click(".cc-cal-undated summary");
+  assert(await page.isVisible('.cc-cal-undated .cc-card[data-ev="fx-undated"]'), "and within reach");
+  await ctx.close();
+});
+
+await check("desktop · the agenda and the month grid agree on every day: events, deadlines, settled commitments", async () => {
+  const { ctx, page } = await open(DESK, "#/chronicle/calendar");
+  if (await page.getAttribute(".cc-cal", "data-cal-view") !== "agenda") await page.click(".cc-cal-views button:has-text('Agenda')");
+  await page.waitForSelector(".cc-cal-agenda");
+  const agenda = await page.$$eval(".cc-cal-dayl", rows => rows.map(r => ({ day: +r.querySelector(".cc-cal-dn").textContent.match(/\d+/)[0],
+    n: +((r.querySelector(".cc-cal-n:not(.is-zero)") || {}).textContent || "0").match(/\d+/)[0], marks: [...r.querySelectorAll(".cc-cal-mark")].map(k => k.textContent) })));
+  eq(agenda.filter(x => x.n).map(x => [x.day, x.n]).reverse(), [...new Set(events.map(e => e.campaignDay))].sort((a, b) => a - b).map(d => [d, onDay(d).length]), "the agenda counts the campaign's events");
+  eq(agenda.filter(x => x.marks.length).map(x => [x.day, x.marks]), [[41, ["1 plazo"]], [40, ["1 compromiso cerrado"]]], "the open deadline on its day; the settled one on the day it was settled, not on day 42");
+  const cells = [];
+  for (const key of ["m0867-01", "m0867-02"]) {
+    await goto(page, `#/chronicle/calendar/${key}`); await page.waitForSelector(`#cc-cal-m${key}`);
+    cells.push(...await page.$$eval(".cc-cal-cell", cs => cs.map(c => ({ day: +c.dataset.day, n: +((c.querySelector(".cc-cal-cn") || {}).textContent || 0),
+      marks: (c.getAttribute("aria-label").match(/\d+ (plazos?|compromisos? cerrados?)/g) || []), icons: c.querySelectorAll(".cc-cal-marks .cc-cal-mark").length }))));
+  }
+  agenda.forEach(a => { const c = cells.find(x => x.day === a.day); assert(c, `day ${a.day} is in the grid`); eq([c.n, c.marks, c.icons], [a.n, a.marks, a.marks.length], `day ${a.day}`); });
+  eq(cells.filter(c => (c.n || c.marks.length) && !agenda.some(a => a.day === c.day)), [], "nothing in the grid that the agenda lacks");
+  await ctx.close();
+});
+
+await check("desktop · open commitments above the calendar, with or without a known day; nothing when there are none", async () => {
+  const { ctx, page } = await open(DESK, "#/chronicle/calendar", { commitments: [...COMMITMENTS, { id: "fx-some", title: "Fixture: some day", status: "pending", deadline: { precision: "unknown" }, characterIds: ["ayante"] }] });
+  eq(await page.textContent(".cc-cal-open summary"), "Compromisos abiertos (2)", "pending ones only: not the settled nor the unknown");
+  await page.focus(".cc-cal-open summary"); await page.keyboard.press("Enter");
+  await page.waitForSelector(".cc-cal-open[open] .cc-relrow");
+  eq(await page.$$eval(".cc-cal-open .cc-relrow", as => as.map(a => a.getAttribute("href").split("/").pop())), ["fx-terms", "fx-some"], "the nearest deadline first");
+  assert((await text(page, ".cc-cal-open")).includes("Plazo: ≈ Día 41 · Vence al día siguiente; la hora no está registrada") && (await text(page, ".cc-cal-open")).includes("Sin plazo conocido"), "their words");
+  await shot(page, "desktop-open");
+  await ctx.close();
+  const none = await open(DESK, "#/chronicle/calendar", { commitments: "empty" });
+  eq(await none.page.locator(".cc-cal-open").count(), 0, "no commitments: no empty box");
+  await none.ctx.close();
+});
+
+await check("desktop · month grid while the definition is not confirmed: campaign days, never canon dates as facts", async () => {
+  const { ctx, page } = await open(DESK, "#/chronicle/calendar/d0040", { confirmed: false });
+  eq(await page.getAttribute(".cc-cal", "data-cal-view"), "agenda", "the agenda stays the default");
   await page.click(".cc-cal-views button:has-text('Mes')");
   await page.waitForSelector(".cc-cal-grid[role=grid]");
-  assert(await page.isVisible(".cc-cal-note.is-provisional"), "the definition is not confirmed: said so");
+  eq(await page.textContent(".cc-cal-mh"), "Días 30–59", "the heading names campaign days");
+  eq(await page.textContent(".cc-cal-note.is-provisional"), "Misuthar 867 según el calendario canónico de Exandria, todavía sin confirmar para esta mesa.", "the canon reading, once, as unconfirmed");
+  eq(await page.$$eval(".cc-cal-cell .cc-cal-date", ds => ds.map(d => +d.textContent)), Array.from({ length: 30 }, (x, i) => 30 + i), "cells numbered by campaign day");
+  eq(await page.$$eval(".cc-cal-cell", cs => cs.filter(c => /Misuthar/.test(c.getAttribute("aria-label"))).length), 0, "no cell is called by a canon date");
+  assert((await page.textContent(".cc-cal-day .cc-cal-dayh")).includes("40 Horisal 867"), "the day shows what the logs wrote");
+  await ctx.close();
+});
+
+await check("desktop · month grid: keyboard path (arrows, Home/End, PgUp/PgDn, Enter), its limits, current date", async () => {
+  const { ctx, page } = await open(DESK, "#/chronicle/calendar/d0026", { confirmed: true });
+  await page.click(".cc-cal-views button:has-text('Mes')");
+  await page.waitForSelector(".cc-cal-grid[role=grid]");
+  eq(await page.locator(".cc-cal-note.is-provisional").count(), 0, "a confirmed calendar has no provisional note");
+  eq(await page.getAttribute('.cc-cal-cell[data-day="26"]', "aria-label"), `26 Horisal 867, Día 26, ${onDay(26).length} acontecimientos`, "a cell's name: its date, its day, what it holds");
+  eq(await page.getAttribute('.cc-cal-cell[data-day="28"]', "aria-label"), "28 Horisal 867, Día 28, sin registro", "a day without a record says so");
   eq(await page.textContent(".cc-cal-mh"), "Horisal 867", "day 26's month");
   eq(await page.getAttribute('.cc-cal-cell[data-day="26"]', "tabindex"), "0", "roving tabindex on the selected day");
   eq(await page.locator('.cc-cal-cell[tabindex="0"]').count(), 1, "one tab stop");
@@ -135,6 +233,9 @@ await check("desktop · month grid: provisional note, keyboard path (arrows, Hom
   await page.keyboard.press("ArrowLeft"); await page.keyboard.press("ArrowUp"); eq(await active(), "19", "↑ a week");
   await page.keyboard.press("End"); eq(await active(), "29", "End");
   await page.keyboard.press("Home"); eq(await active(), "1", "Home");
+  await page.keyboard.press("ArrowLeft"); await page.keyboard.press("ArrowUp"); await page.keyboard.press("PageUp"); await page.keyboard.press("Shift+PageUp");
+  eq(await active(), "1", "nothing before day 1");
+  for (const label of ["Mes anterior", "Año anterior"]) assert(await page.isDisabled(`.cc-cal-mhead button[aria-label='${label}']`), `${label}: disabled`);
   await page.keyboard.press("End"); await page.keyboard.press("ArrowRight");
   await page.waitForFunction(() => document.querySelector(".cc-cal-mh").textContent === "Misuthar 867");
   eq(await active(), "30", "→ past the month's end goes to the next month");
@@ -150,9 +251,15 @@ await check("desktop · month grid: provisional note, keyboard path (arrows, Hom
   eq(await histLen(page), before, "Enter selects (replace)");
   eq(await page.getAttribute(`.cc-cal-cell[data-day="${CUR}"]`, "aria-current"), "date", "current date marked");
   eq(await cards(page, ".cc-cal-month .cc-cal-day"), onDay(CUR).length, "its panel under the grid");
+  const future = page.locator('.cc-cal-cell[data-day="42"]');
+  assert(/is-future/.test(await future.getAttribute("class")) && (await future.getAttribute("aria-label")).includes("la historia todavía no llegó"), "a day not reached yet is told apart, in words too");
+  eq(await future.evaluate(e => getComputedStyle(e).borderTopStyle), "dashed", "and not by colour alone");
+  eq(await page.locator(".cc-cal-cell.is-future").count(), 59 - CUR, "only the days after the current date");
   await shot(page, "desktop-month");
   await page.click(".cc-cal-mhead button[aria-label='Mes anterior']");
   eq(await page.textContent(".cc-cal-mh"), "Horisal 867", "‹");
+  eq(await page.locator(".cc-cal-month .cc-cal-day").count(), 0, "day 40 is not in this month: its panel is not under it");
+  assert(await page.isVisible(".cc-cal-pick"), "…the hint is");
   await page.click(".cc-cal-today");
   eq(await page.textContent(".cc-cal-mh"), "Misuthar 867", "Current date brings the month back");
   await page.click(".cc-cal-mhead button[aria-label='Año siguiente']");
@@ -164,15 +271,20 @@ await check("desktop · month grid: provisional note, keyboard path (arrows, Hom
 
 await check("desktop · deep links: a day, a month, an invalid key; back to the timeline keeps Day/Session", async () => {
   let { ctx, page } = await open(DESK, "#/chronicle/calendar/d0039");
+  if (await page.getAttribute(".cc-cal", "data-cal-view") !== "agenda") { await page.click(".cc-cal-views button:has-text('Agenda')"); await page.waitForSelector(".cc-cal-row.is-sel"); }
   eq(await page.locator(".cc-cal-row.is-sel .cc-cal-dn").textContent(), "Día 39", "d0039");
   eq(await cards(page), onDay(39).length, "day 39");
   await ctx.close();
   ({ ctx, page } = await open(DESK, "#/chronicle/calendar/m0867-01"));
   eq(await page.getAttribute(".cc-cal", "data-cal-view"), "month", "a month link opens the month");
-  eq(await page.textContent(".cc-cal-mh"), "Horisal 867", "m0867-01");
+  eq(await page.getAttribute(".cc-cal-mh", "id"), "cc-cal-mm0867-01", "m0867-01");
   assert(await page.isVisible(".cc-cal-pick"), "no day selected yet");
   await page.click(".cc-cal-views button:has-text('Agenda')");
   await page.waitForFunction(() => location.hash === "#/chronicle/calendar");
+  await ctx.close();
+  ({ ctx, page } = await open(DESK, "#/chronicle/calendar/m0866-01"));
+  await page.waitForFunction(() => location.hash === "#/chronicle/calendar");
+  assert(!/Día -/.test(await page.textContent(".cc-cal")), "a month before day 1 has nothing to show: the calendar");
   await ctx.close();
   ({ ctx, page } = await open(DESK, "#/chronicle/calendar/zzz"));
   await page.waitForFunction(() => location.hash === "#/chronicle/calendar");
@@ -189,6 +301,7 @@ await check("desktop · deep links: a day, a month, an invalid key; back to the 
 await check("desktop · filters apply to the calendar; a day they empty says so", async () => {
   const { ctx, page } = await open(DESK, "#/chronicle/calendar", { filters: { session: "8" } });
   assert((await page.textContent(".cc-cal-day")).includes("Los filtros ocultan"), "day 40 hidden by the session filter");
+  assert(!/ninguno de sus acontecimientos/.test(await page.textContent(".cc-cal-day")), "a session whose events are only filtered out is not said to have none here");
   await page.click(".cc-cal-row a:has-text('Día 32')");
   await page.waitForFunction(() => location.hash === "#/chronicle/calendar/d0032");
   eq(await cards(page), onDay(32).filter(e => e.session === 8).length, "only session 8's events");
@@ -290,6 +403,54 @@ await check("phone 375 · agenda, 44 px targets, no sideways scroll; an event fu
   assert(sw2 <= 375, `month: no sideways scroll (${sw2}px)`);
   assert(!(await page.isVisible(".cc-cal-keys")), "no keyboard hint on a phone");
   await shot(page, "phone-month");
+  await ctx.close();
+});
+
+await check("phone 375 · the chosen day is in view: on opening, from its button, from an event; Back keeps the scroll", async () => {
+  const { ctx, page } = await open(PHONE, "#/chronicle/calendar");
+  await page.waitForSelector(".cc-cal-row.is-sel");
+  assert(await chosenInView(page), "the current day, on opening");
+  const sc = await scroller(page), top = () => sc.evaluate(e => Math.round(e.scrollTop));
+  // Scroll away, then the button: the same argument, asked for on purpose.
+  await page.tap(".cc-cal-today"); await page.waitForFunction(() => location.hash === "#/chronicle/calendar/d0040");
+  await sc.evaluate(e => { e.scrollTop = e.scrollHeight; });
+  await page.evaluate(() => document.querySelector(".cc-cal-today").click());
+  assert(await chosenInView(page), "after “Fecha actual”");
+  // A day at the end of the list, by link.
+  await goto(page, "#/chronicle/calendar/d0026");
+  assert(await chosenInView(page), "a deep link to the oldest day");
+  // Into an entry far down and Back: where the reader was.
+  await goto(page, "#/chronicle/calendar/d0040"); assert(await chosenInView(page), "day 40 again");
+  const id = onDay(CUR).filter(e => e.session === Math.max(...sessionsOn40))[8].id;
+  await page.locator(`.cc-cal-day .cc-card[data-ev="${id}"]`).scrollIntoViewIfNeeded();
+  const was = await top(); assert(was > 200, `scrolled (${was})`);
+  await page.tap(`.cc-cal-day .cc-card[data-ev="${id}"]`);
+  await page.waitForFunction(x => location.hash === `#/chronicle/event/${x}`, id); await page.waitForSelector(".cc-doc-h");
+  await page.goBack(); await page.waitForSelector(".cc-cal-row.is-sel"); await page.waitForTimeout(250);
+  const sc2 = await scroller(page); eq(await sc2.evaluate(e => Math.round(e.scrollTop)), was, "Back keeps the scroll");
+  // From another day's event: its day.
+  await goto(page, `#/chronicle/event/${onDay(26)[0].id}`); await page.waitForSelector(".cc-actrow a.cc-act:has-text('Ver en el calendario')");
+  await page.tap(".cc-actrow a.cc-act:has-text('Ver en el calendario')");
+  await page.waitForFunction(() => location.hash === "#/chronicle/calendar/d0026");
+  assert(await chosenInView(page), "from an event to its day");
+  await ctx.close();
+});
+
+await check("phone 375 · a month link keeps the month when a day is chosen; open commitments fit", async () => {
+  const { ctx, page } = await open(PHONE, "#/chronicle/calendar/m0867-01");
+  await page.waitForSelector(".cc-cal-grid");
+  const wide = await page.evaluate(() => { const g = document.querySelector(".cc-cal-grid").getBoundingClientRect(); return [...document.querySelectorAll(".cc-cal-mhead > *")].filter(e => { const r = e.getBoundingClientRect(); return r.left < g.left - 1 || r.right > g.right + 1; }).length; });
+  eq(wide, 0, "the month's heading is no wider than its grid");
+  assert((await page.locator(".cc-cal-open summary").evaluate(e => e.getBoundingClientRect().height)) >= 44, "the open commitments' line is a full target");
+  await page.tap('.cc-cal-cell[data-day="29"]');
+  await page.waitForFunction(() => location.hash === "#/chronicle/calendar/d0029");
+  eq(await page.getAttribute(".cc-cal", "data-cal-view"), "month", "still the month");
+  assert(await chosenInView(page), "with the day in view");
+  await page.tap(".cc-cal-open summary"); await page.waitForSelector(".cc-cal-open[open]");
+  const sw = await page.evaluate(() => document.documentElement.scrollWidth); assert(sw <= 375, `no sideways scroll (${sw}px)`);
+  const cut = await page.$$eval(".cc-cal-open .cc-row-sub, .cc-cal-open .cc-badge", els => els.filter(e => e.scrollWidth > e.clientWidth + 1 || e.getBoundingClientRect().right > 375 - 8).map(e => e.textContent));
+  eq(cut, [], "every word and badge of a commitment's row is on screen");
+  await shot(page, "phone-open");
   await ctx.close();
 });
 

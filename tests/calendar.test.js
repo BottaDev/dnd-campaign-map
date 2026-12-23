@@ -69,9 +69,14 @@ test("2 · definition arithmetic: day ↔ date round trip across months and year
   assert.equal(Cal.dayOf(LONG, { year: 867, month: 0, date: 32 }), 32);
   const g = Cal.monthGrid(CANON, 867, 1);
   assert.equal(g.name, "Misuthar"); assert.equal(g.days.length, 30); assert.equal(g.days[0].day, 30); assert.equal(g.days[10].key, "d0040");
-  assert.equal(g.prev.key, "m0867-01"); assert.equal(g.next.key, "m0867-03"); assert.equal(g.prevYear.key, "m0866-02"); assert.equal(g.nextYear.key, "m0868-02");
-  assert.equal(Cal.monthGrid(CANON, 867, 0).prev.key, "m0866-11", "January's previous month is last year's last");
+  assert.equal(g.prev.key, "m0867-01"); assert.equal(g.next.key, "m0867-03"); assert.equal(g.prevYear, null, "a year before day 1: nothing to go to"); assert.equal(g.nextYear.key, "m0868-02");
+  assert.equal(Cal.monthGrid(CANON, 868, 0).prev.key, "m0867-11", "January's previous month is last year's last");
   assert.equal(Cal.monthGrid(CANON, 867, 10).next.key, "m0868-01");
+  // The calendar's reach is days 1–9999, the ones with a key: no month before or after them.
+  assert.equal(Cal.monthGrid(CANON, 867, 0).prev, null, "nothing before day 1");
+  const end = Cal.resolveDay(CANON, 9999), lastGrid = Cal.monthGrid(CANON, end.year, end.month);
+  assert.equal(lastGrid.next, null); assert.equal(lastGrid.nextYear, null); assert.ok(lastGrid.prev);
+  assert.ok(lastGrid.days.some(d => d.key === "d9999") && lastGrid.days.every(d => (d.day <= 9999) === (d.key != null)));
   assert.equal(Cal.monthGrid(CANON, 867, 11), null);
 });
 
@@ -82,7 +87,7 @@ test("3 · keys are ASCII, sortable, language-free; garbage keys parse to null",
   assert.equal(Cal.monthKey(867, 1), "m0867-02");
   assert.deepEqual(Cal.parseDateKey("d0040"), { type: "day", day: 40 });
   assert.deepEqual(Cal.parseDateKey("m0867-02", CANON), { type: "month", year: 867, month: 1 });
-  ["d0000", "d40", "dxxxx", "m0867-12", "m0867-00", "m867-01", "", null, "D0040", "d0040x"].forEach(k => assert.equal(Cal.parseDateKey(k, CANON), null, String(k)));
+  ["d0000", "d40", "dxxxx", "m0866-11", "m0866-01", "m0999-01", "m0867-12", "m0867-00", "m867-01", "", null, "D0040", "d0040x"].forEach(k => assert.equal(Cal.parseDateKey(k, CANON), null, String(k)));
   assert.deepEqual(Cal.parseIgDay("40 Horisal 867 — morning, the forge"), { date: 40, monthName: "Horisal", year: 867, text: "40 Horisal 867" });
   assert.equal(Cal.parseIgDay("Aboard the skyship from Damali"), null);
 });
@@ -104,6 +109,15 @@ test("4 · the real campaign: every dated event in exactly one day, counts per d
   assert.ok(d40.sessionNos.length >= 5, "day 40 is told across several sessions");
   [30, 31, 36, 37].forEach(d => assert.equal(idx.has(d), false, `no record on day ${d}`));
   assert.deepEqual(idx.get(26).eventIds, m.events.filter(e => e.campaignDay === 26).map(e => e.id));
+  // How each day stands, and the agenda's rows: newest first, with what the session numbers around a gap already tell.
+  assert.deepEqual([25, 26, 27, 34, 36, 40, 41].map(d => Cal.dayKind(m, d)), ["before", "recorded", "blank", "recorded", "blank", "recorded", "future"]);
+  const rows = Cal.agendaRows(m, 40), gaps = rows.filter(r => r.day == null);
+  assert.deepEqual(rows.map(r => r.day || r.from), [...rows.map(r => r.day || r.from)].sort((a, b) => b - a), "newest first");
+  assert.deepEqual(rows.filter(r => r.day != null).map(r => r.day).reverse(), [...idx.keys()], "every indexed day once");
+  assert.deepEqual(gaps, [{ from: 36, to: 37, missing: [9, 9], between: null }, { from: 30, to: 31, missing: [3, 7], between: null }, { from: 27, to: 28, missing: null, between: [1, 2] }]);
+  assert.deepEqual(Cal.agendaRows(m, 36), rows, "a day inside a gap is held by it");
+  assert.deepEqual(Cal.agendaRows(m, 45)[0], { day: 45 }); assert.deepEqual(Cal.agendaRows(m, 3).slice(-1), [{ day: 3 }]);
+  assert.deepEqual(Cal.agendaRows(m, null), rows);
   // Real (played) dates never enter the index.
   const playedDays = new Set(m.sessions.map(s => s.playedOn).filter(Boolean));
   assert.ok([...idx.keys()].every(k => typeof k === "number" && !playedDays.has(String(k))));
@@ -181,6 +195,7 @@ test("7 · session spans: unreadable and reversed logs fall back to the events; 
   const none = fixture([ev("x", ["ayante"], { campaignDay: undefined })], { 1: { title: "One" } });
   assert.deepEqual(Cal.currentDate(none), { day: null, precision: "unknown", source: { session: null } });
   assert.equal(none.calendar.first, null);
+  assert.deepEqual(Cal.agendaRows(none, null), []); assert.equal(Cal.dayKind(none, 4), "blank");
 });
 
 test("8 · validation of the calendar's own rules (each code positive and negative)", () => {
