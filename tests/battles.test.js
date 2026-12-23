@@ -1,8 +1,8 @@
 // The battle log (js/chronicle-battles.js): normalisation, derived fields, reverse indexes, every validation code (both ways),
 // the translation overlay, the universal and section searches, filters and order, the dashboard helpers, the soft
 // dependencies on the calendar and the arcs (present and absent), a missing file, and the base model left unchanged.
-// Fixtures only — the real battles wait for the DM's approval (D8/D9); their shape mirrors the reference case
-// (sessions 14–15, a fight that starts at one session's end and finishes in the next).
+// Fixtures, except for the shipped data's own checks; their shape mirrors the reference case (sessions 14–15, a fight that
+// starts at one session's end and finishes in the next).
 "use strict";
 const test = require("node:test");
 const assert = require("node:assert/strict");
@@ -69,6 +69,10 @@ const SIEGE = { id: "siege-below", title: "The Siege Below", status: "ongoing", 
   moments: [{ eventId: "e13", role: "start" }] };
 const SKIRMISH = { id: "a-skirmish", title: "A Skirmish", status: "unknown" };
 const BATTLES = [GLADE, SIEGE, SKIRMISH];
+// Known only from what came around it: nobody recorded the fight itself (kraghammer-dragon's shape).
+const UNDATED = { id: "fight-at-the-temple", title: "The Fight at the Temple", status: "finished", locationIds: ["temple"],
+  sides: [{ id: "spirit", participants: [{ id: "spirit", outcome: "escaped", evidence: "s14" }] }, { id: "temple", participants: [{ id: "gunslinger" }] }],
+  moments: [{ eventId: "s14", role: "aftermath" }] };
 
 const ES_CONTENT = { battles: { "fight-in-the-glade": {
   title: "La pelea del claro", summary: "El grupo contra un pistolero y los dos que vinieron a ayudarlo.",
@@ -139,6 +143,38 @@ test("2 · incomplete and ongoing battles stay consistent; bad references are sk
   assert.equal(build([{ id: "x" }, { title: "no id" }, GLADE, { ...GLADE, title: "Again" }]).battles.length, 1, "no title / no id / duplicate id skipped");
 });
 
+test("2b · a battle known only from its surroundings: bounded and told by their sessions, never dated; its place as recorded", () => {
+  const m = build([...BATTLES, UNDATED]), b = m.battleById.get("fight-at-the-temple"), s14 = m.eventById.get("s14").chronoIndex;
+  assert.deepEqual([b.coreEventIds, b.days, b.when, b.first, b.last, b.sessionNos], [[], [], null, null, null, []], "no date and no session of its own");
+  assert.deepEqual(b.bound, { before: "s14", after: null }, "it ended before its aftermath");
+  assert.deepEqual([b.knownFrom, b.order], [[14], s14 - 0.5]);
+  assert.deepEqual([b.placeIds, b.allPlaceIds], [["temple"], ["temple", "city"]], "locationIds, and never the aftermath's own place");
+  assert.deepEqual(b.questIds, ["q1"], "without moments of its own, the quests of what surrounds it");
+  assert.deepEqual(m.placeById.get("temple").battleIds, ["fight-at-the-temple"]);
+  assert.deepEqual(B.forSession(m, m.sessionByNo.get(14)).map(x => x.id), ["fight-at-the-temple", "fight-in-the-glade"]);
+  const after = build([{ ...UNDATED, moments: [{ eventId: "p14", role: "prelude" }, { eventId: "s14", role: "prelude" }] }]).battles[0];
+  assert.deepEqual([after.bound, after.order], [{ before: null, after: "s14" }, s14 + 0.5], "only a prelude: some time after its last event");
+  // A battle with moments of its own is dated by them; a recorded place adds to its events' and an unknown one is skipped.
+  const glade = build([{ ...GLADE, locationIds: ["temple", "nowhere", "glade"] }]).battles[0];
+  assert.deepEqual([glade.bound, glade.knownFrom, glade.placeIds], [null, [], ["glade", "temple"]]);
+  assert.deepEqual([m.battleById.get("a-skirmish").bound, m.battleById.get("a-skirmish").order], [null, null], "nothing recorded: no bound");
+});
+
+test("2c · tally: each known person once, by how they ended; a withdrawal and a change of side are not unknown fates", () => {
+  const read = b => { const t = B.tally(b); return [t.count, t.sides.map(s => [s.side.id, s.count, s.moved, Object.fromEntries(s.fates.map(f => [f.fate, f.personIds]))])]; };
+  assert.deepEqual(read(build(BATTLES).battleById.get("fight-in-the-glade")), [11, [
+    ["party", 7, [], { survived: ["ayante", "ereldra"], left: ["spirit"], unknown: ["mortis", "sorfon", "sprite", "dwarf"] }],
+    ["foes", 3, [], { dead: ["brute"], captured: ["gunslinger", "witch"] }],
+    ["watcher", 1, [], { unknown: ["dragon"] }]]], "survivors are never inferred");
+  const g = clone(GLADE);
+  g.sides[0].participants[5].leftAt = "j15b"; g.sides[1].participants.push({ id: "dwarf", joinedAt: "o15", outcome: "defeated" });
+  const b = build([g]).battles[0], [count, sides] = read(b);
+  assert.equal(count, 11, "a change of side adds nobody");
+  assert.deepEqual([sides[0][1], sides[0][2], sides[1][1], sides[1][3].defeated], [6, ["dwarf"], 4, ["dwarf"]], "counted on the side they ended on");
+  assert.deepEqual([B.fateOf(b, "dwarf").fate, B.fateOf(b, "dwarf").side.id, B.fateOf(b, "nobody")], ["defeated", "foes", null]);
+  assert.deepEqual(read(build([SKIRMISH]).battles[0]), [0, []]);
+});
+
 test("3 · reverse indexes: events (context too), people, the core sessions, places and every place they lie in", () => {
   const m = build(BATTLES);
   assert.deepEqual(m.eventById.get("p14").battleIds, ["fight-in-the-glade"], "a prelude event knows its battle");
@@ -153,6 +189,8 @@ test("3 · reverse indexes: events (context too), people, the core sessions, pla
   assert.deepEqual(B.forPerson(m, m.personById.get("dragon")).map(b => b.id), ["siege-below", "fight-in-the-glade"]);
   assert.deepEqual(B.forPlace(m, m.placeById.get("mountain")).map(b => b.id), ["fight-in-the-glade"]);
   assert.deepEqual(B.forEvent(m, m.eventById.get("x16")), []);
+  assert.deepEqual(B.forQuest(m, m.questById.get("q1")).map(b => b.id), ["fight-in-the-glade"], "a quest finds its battles");
+  assert.deepEqual([B.forQuest(m, null), B.forQuest(m, { id: "nope" })], [[], []]);
   assert.equal(B.roleIn(m.battleById.get("fight-in-the-glade"), "j15b"), "join");
   assert.ok(Object.keys(m.eventById.get("p14")).includes("battleIds"), "an ordinary, enumerable property (contract v1.2)");
 });
@@ -161,7 +199,7 @@ test("4 · the base model is the same with or without the module — real data a
   const real = () => Model.build(loadRealData(), { locale: "es-AR", t: I18N.createTranslator("es-AR"), translations: { "es-AR": loadContent("es-AR") }, searchTs: ts() });
   const realWithout = without(real), realWith = real(), keys = Object.keys(realWithout);
   assert.deepStrictEqual(baseView(realWith, keys), baseView(realWithout, keys));
-  assert.deepEqual(realWith.battles.map(b => b.id), ["hunt-for-elias", "kraghammer-dragon"], "the shipped battles (D8/D9)");
+  assert.deepEqual(realWith.battles.map(b => b.id), ["kraghammer-dragon", "hunt-for-elias"], "the shipped battles (D8/D9), in the story's order");
   assert.equal(realWith.issues.length, realWithout.issues.length);
   const fx = () => build(BATTLES), fxWithout = without(fx), fxWith = fx(), k2 = Object.keys(fxWithout);
   assert.deepStrictEqual(baseView(fxWith, k2), baseView(fxWithout, k2), "only battleIds (EXTENSION_PROPS) added to entities");
@@ -208,6 +246,7 @@ const CASES = {
   "no-side-id": [edit(g => { delete g.sides[2].id; }), "error"],
   "duplicate-side-id": [edit(g => { g.sides[2].id = "foes"; }), "error"],
   "outcome-no-perspective": [edit(g => { delete g.outcomes[0].side; }), "error"],
+  "unknown-place": [edit(g => { g.locationIds = ["glade", "nowhere"]; }), "error"],
   "unknown-side": [edit(g => { g.outcomes[0].side = "ghosts"; }), "error"],
   "duplicate-perspective": [edit(g => { g.outcomes.push({ side: "party", result: "defeat", evidence: "o15" }); }), "error"],
   "participant-two-sides": [edit(g => { g.sides[1].participants.push({ id: "dwarf" }); }), "error"],
@@ -219,6 +258,8 @@ const CASES = {
   "outcome-no-evidence": [edit(g => { delete g.outcomes[0].evidence; }), "warn"],
   "evidence-before-battle": [edit(g => { g.outcomes[0].evidence = "e13"; }), "warn"],
   "participant-not-in-events": [edit(g => { g.sides[1].participants.push({ id: "bystander" }); }), "warn"],
+  "later-no-text": [edit(g => { g.sides[1].participants[2].later = { eventId: "x16", text: " " }; }), "error"],
+  "later-before-outcome": [edit(g => { g.sides[1].participants[2].later = { eventId: "o15", text: "Bound." }; }), "warn"],
   "unknown-field": [edit(g => { g.sides[0].participants[0].hp = 12; g.initiative = [1, 2]; }), "warn"],
 };
 
@@ -236,8 +277,23 @@ test("7 · every validation code fires on its own case, at its level, and never 
   assert.deepEqual(codesOf(change), [], "a side change with leftAt then joinedAt");
   const wrongOrder = edit(g => { g.sides[0].participants[5].leftAt = "o15"; g.sides[1].participants.push({ id: "dwarf", joinedAt: "j15b", involvement: "unknown" }); });
   assert.ok(codesOf(wrongOrder).includes("battles.change-order"), "joining the next side before leaving the first");
+  const back = edit(g => { g.sides[1].participants[2].leftAt = "o15"; g.sides[0].participants.push({ id: "witch", joinedAt: "a15" }); });
+  assert.deepEqual(codesOf(back), [], "whichever side the file lists first");
+  assert.deepEqual(B.sidesOf(build(back).battleById.get("fight-in-the-glade"), "witch").map(x => x.side.id), ["foes", "party"]);
   const m = build(change), b = m.battleById.get("fight-in-the-glade");
   assert.deepEqual(B.sidesOf(b, "dwarf").map(x => x.side.id), ["party", "foes"]);
+  // A last documented situation: any later event, linked to the person or not; without evidence it follows the battle's end.
+  const later = l => edit(g => { g.sides[1].participants[2].later = l; });
+  assert.deepEqual(codesOf(later({ eventId: "x16", text: "Laid among the prisoners.", closed: true })), []);
+  assert.deepEqual(codesOf(later({ eventId: "nope", text: "?" })), ["battles.unknown-event"]);
+  assert.deepEqual(codesOf(later("free")), ["battles.unknown-event", "battles.later-no-text"]);
+  assert.deepEqual(codesOf(later({ eventId: "x16", text: "Free.", mood: "sad" })), ["battles.unknown-field"]);
+  const survivor = id => edit(g => { g.sides[0].participants[0].later = { eventId: id, text: "Rests." }; });
+  assert.deepEqual([codesOf(survivor("a15")), codesOf(survivor("j15a"))], [[], ["battles.later-before-outcome"]]);
+  // Someone none of the moments names may be placed by their own evidence (who was there is told elsewhere).
+  const placed = evidence => edit(g => { g.sides[2].participants.push({ id: "gang", evidence }); g.moments = g.moments.filter(x => x.eventId !== "j15b"); delete g.sides[1].participants[1].joinedAt; });
+  assert.deepEqual([codesOf(placed("j15b")), codesOf(placed("a15"))], [[], ["battles.participant-not-in-events"]]);
+  assert.deepEqual(codesOf([UNDATED]), [], "a battle known from its aftermath alone is complete enough");
   // Moments in any file order validate the same; an extension error never stops the validator.
   assert.deepEqual(codesOf([{ ...GLADE, moments: clone(GLADE.moments).reverse() }, SIEGE]), []);
 });
@@ -325,6 +381,17 @@ test("12 · list: search AND filters, both orders, event-less battles last; filt
   assert.deepEqual(opts.results, ["victory", "ongoing", "none"]);
   assert.ok(opts.placeIds.includes("city") && opts.placeIds.includes("hell") && !opts.placeIds.includes("temple"));
   assert.ok(opts.personIds.includes("brute") && !opts.personIds.includes("bystander"));
+  // A battle without a date goes where what bounds it puts it, both ways, and is found by its place and by the session that tells of it.
+  const mu = build([...BATTLES, UNDATED]), idsU = o => B.list(mu, o).map(b => b.id);
+  assert.deepEqual(idsU({}), ["siege-below", "fight-at-the-temple", "fight-in-the-glade", "a-skirmish"]);
+  assert.deepEqual(idsU({ order: "desc" }), ["fight-in-the-glade", "fight-at-the-temple", "siege-below", "a-skirmish"]);
+  assert.deepEqual(idsU({ place: "temple" }), ["fight-at-the-temple"]);
+  assert.deepEqual(idsU({ session: "14" }), ["fight-at-the-temple", "fight-in-the-glade"]);
+  assert.deepEqual([...B.find(mu, "14").hits.keys()].sort(), ["fight-at-the-temple", "fight-in-the-glade"]);
+  assert.ok(B.filterOptions(build([UNDATED])).sessions.join() === "14" && B.filterOptions(mu).placeIds.includes("temple"));
+  const byNo = q => (Model.searchAll(mu, q).groups.find(g => g.kind === "battle") || { items: [] }).items.map(i => i.id);
+  assert.ok(byNo("s14").includes("fight-at-the-temple"));
+  assert.ok(!byNo("40").includes("fight-at-the-temple"), "its aftermath's day is not its own");
 });
 
 test("13 · helpers for the dashboard: mainOutcome, ongoing, pendingFates (documented, never 'still'), recent", () => {
@@ -332,10 +399,41 @@ test("13 · helpers for the dashboard: mainOutcome, ongoing, pendingFates (docum
   assert.equal(B.mainOutcome(b).result, "victory");
   assert.equal(B.mainOutcome(m.battleById.get("a-skirmish")), null);
   assert.deepEqual(B.ongoing(m).map(x => x.id), ["siege-below"]);
-  assert.deepEqual(B.pendingFates(m).map(f => [f.personId, f.outcome, f.evidence, f.session]),
-    [["gunslinger", "captured", "a15", 15], ["witch", "captured", "o15", 15]]);
+  assert.deepEqual(B.pendingFates(m), [
+    { battleId: "fight-in-the-glade", personId: "gunslinger", sideId: "foes", outcome: "captured", evidence: "a15", session: 15, later: null, mention: null },
+    { battleId: "fight-in-the-glade", personId: "witch", sideId: "foes", outcome: "captured", evidence: "o15", session: 15, later: null, mention: null }], "contract v1.5");
+  assert.deepEqual(B.pendingFates(build([UNDATED])).map(f => [f.personId, f.evidence, f.session]), [["spirit", "s14", 14]]);
+  const bare = clone(UNDATED); delete bare.sides[0].participants[0].evidence;
+  assert.deepEqual(B.pendingFates(build([bare])).map(f => [f.evidence, f.session]), [["s14", 14]], "without evidence: the battle's last moment, even an aftermath");
+  assert.deepEqual(B.pendingFates(build([{ ...bare, moments: [] }])).map(f => [f.evidence, f.session, f.mention]), [[null, null, null]], "nothing recorded: no session claimed");
   assert.deepEqual(B.recent(m, 1).map(x => x.id), ["fight-in-the-glade"]);
   assert.deepEqual(B.recent(m).map(x => x.id), ["fight-in-the-glade", "siege-below"], "event-less battles are never recent");
+});
+
+test("13b · the last documented situation: recorded (later), only named (mention), closed, or neither", () => {
+  const more = { events: [...clone(EVENTS), E("x17", 17, { npcIds: ["gunslinger", "witch"], campaignDay: 42 }), E("x18", 18, { npcIds: ["witch"], campaignDay: 43 })],
+    sessions: { 14: { title: "Fourteen" }, 15: { title: "Fifteen" }, 17: { title: "Seventeen" }, 18: { title: "Eighteen" } } };
+  const told = later => { const g = clone(GLADE); if (later) g.sides[1].participants[2].later = later; return g; };
+  const fateOf = (later, o) => B.pendingFates(build([told(later)], { more, ...(o || {}) })).find(f => f.personId === "witch");
+  assert.deepEqual([fateOf().later, fateOf().mention], [null, { eventId: "x18", session: 18 }], "nothing recorded: only where the records last name them");
+  const at17 = fateOf({ eventId: "x17", text: "Laid among the prisoners." });
+  assert.deepEqual(at17.later, { eventId: "x17", session: 17, text: "Laid among the prisoners." });
+  assert.deepEqual(at17.mention, { eventId: "x18", session: 18 }, "a newer event shows that the recorded situation is not the last word");
+  assert.equal(fateOf({ eventId: "x18", text: "Walks free." }).mention, null, "nothing newer than it");
+  assert.equal(fateOf({ eventId: "x18", text: "Walks free.", closed: true }), undefined, "closed by the DM: no longer an open thread");
+  assert.equal(fateOf({ eventId: "nope", text: "?" }).later, null, "an unknown event is skipped");
+  assert.equal(fateOf({ eventId: "x18", text: " " }).later, null, "so is one without words");
+  // Its text is translated by position, and the section's search finds it.
+  const es = clone(ES_CONTENT); es.battles["fight-in-the-glade"].sides[1] = { participants: [{}, {}, { later: { text: "Sale en libertad." } }] };
+  const later = { eventId: "x18", text: "Walks free." };
+  assert.equal(fateOf(later, { locale: "es-AR", es }).later.text, "Sale en libertad.");
+  assert.equal(fateOf(later, { locale: "es-AR" }).later.text, "Walks free.", "no translation: English");
+  assert.equal(B.find(build([told(later)], { more, es }), "libertad").hits.get("fight-in-the-glade").field, "later");
+  // The battle's own moments are not "later", and a fate left behind on another side is not pending.
+  const own = clone(GLADE); own.moments.push({ eventId: "x18", role: "aftermath" });
+  assert.equal(B.pendingFates(build([own], { more })).find(f => f.personId === "witch").mention, null);
+  const freed = clone(GLADE); freed.sides[1].participants[2].leftAt = "o15"; freed.sides[0].participants.push({ id: "witch", joinedAt: "a15", outcome: "survived" });
+  assert.deepEqual(B.pendingFates(build([freed], { more })).map(f => f.personId), ["gunslinger"]);
 });
 
 // ── Soft dependencies ───────────────────────────────────────────────────────
@@ -364,7 +462,10 @@ test("15 · with the arcs loaded a battle's arcs come from its core events (even
     model.eventById.get("o15").arcIds = ["the-hunt", "ghost"];  // an arc that does not exist is ignored
   } });
   try {
-    assert.deepEqual(build(BATTLES).battleById.get("fight-in-the-glade").arcIds, ["the-hunt"]);
+    const m = build(BATTLES);
+    assert.deepEqual(m.battleById.get("fight-in-the-glade").arcIds, ["the-hunt"]);
+    assert.deepEqual(B.forArc(m, m.arcById.get("the-hunt")).map(b => b.id), ["fight-in-the-glade"], "an arc finds its battles");
+    assert.deepEqual([B.forArc(m, m.arcById.get("elsewhere")), B.forArc(m, null)], [[], []]);
   } finally { Model.use({ id: "zz-arcs", order: 20 }); }
   assert.deepEqual(build(BATTLES).battleById.get("fight-in-the-glade").arcIds, []);
 });
@@ -376,8 +477,11 @@ test("16 · every label the vocabularies need exists in both languages; the view
     const all = new Set(keys(dict));
     [...Object.keys(B.STATUS).map(k => `status.${k}`), ...Object.keys(B.RESULTS).map(k => `result.${k}`), ...B.INVOLVEMENT.map(k => `involvement.${k}`),
       ...B.PERSONAL_OUTCOMES.map(k => `personal.${k}`), ...B.MOMENT_ROLES.map(k => `role.${k}`),
-      ...["context", "side", "participant", "moment", "outcome", "consequence", "reward"].map(k => `field.${k}`),
-      ...["character", "event", "session", "place"].map(k => `block.${k}`)].forEach(k => assert.ok(all.has(`battles.${k}`), `battles.${k}`));
+      ...["context", "side", "participant", "later", "moment", "outcome", "consequence", "reward"].map(k => `field.${k}`),
+      // How each person ended it, one by one and counted; the labels the view builds or picks by name.
+      ...Object.keys(B.FATE_TONES).flatMap(k => [`personal.${k}`, `fate.${k}`]), "fate.moved",
+      ...["joined", "left", "inAndOut", "evidence", "tookPart", "before", "after", "atEnd", "soFar", "onlyAround", "noMoments"],
+      ...["character", "event", "session", "place", "quest", "arc"].map(k => `block.${k}`)].forEach(k => assert.ok(all.has(`battles.${k}`), `battles.${k}`));
     const view = readText("js/chronicle-battles-view.js");
     // Every key the view reads is a label (a string or a plural) — never a whole vocabulary.
     const tr = I18N.createTranslator(dict === EN ? "en" : "es-AR");
@@ -392,6 +496,13 @@ test("16 · every label the vocabularies need exists in both languages; the view
   }
   assert.equal(EN.battles.status.ongoing, "Ongoing");
   assert.equal(ES.battles.block.character, "Combates");
+  // One wording for whoever it is — verbs, no gendered state —, singular and plural; other features reuse it (contract v1.5).
+  const es = I18N.createTranslator("es-AR"), en = I18N.createTranslator("en");
+  Object.entries(ES.battles.personal).filter(([k]) => k !== "unknown").forEach(([k, label]) => assert.doesNotMatch(label, /\b(\w+[ai]d[oa]|muert[oa])$/i, k));
+  assert.deepEqual([1, 2].map(count => es("battles.fate.captured", { count })), ["1 cayó en cautiverio", "2 cayeron en cautiverio"]);
+  // An undated battle, in the words the DM approved.
+  assert.equal(es("battles.undated", { bound: es("battles.atLatest", { day: es("days.one", { n: 32 }) }) }), "Fecha desconocida · a más tardar el Día 32");
+  assert.equal(en("battles.undated", { bound: en("battles.atLatest", { day: en("days.one", { n: 32 }) }) }), "Date unknown · Day 32 at the latest");
 });
 
 test("17 · the shipped data (D8/D9): one hunt for Elías, the dragon at Kraghammer; both languages; no battles.* issue", () => {
@@ -410,8 +521,10 @@ test("17 · the shipped data (D8/D9): one hunt for Elías, the dragon at Kragham
   // Elías and Eskeliga one side, Hungar another.
   assert.deepEqual(hunt.sides.map(sd => sd.participants.map(p => p.personId)), [["sorfon", "ayante", "mortis", "ereldra", "fungrim", "locus", "aldis"], ["elias", "eskliga"], ["hungar"]]);
   assert.deepEqual(hunt.sessionNos, [13, 14, 15]);
-  // Kraghammer: only the aftermath was played on record — no date, no place, the dragon linked through s8_01.
+  // Kraghammer: only the aftermath was played on record — no date, but before s8_01, so before the hunt; the dragon linked through it.
   const drake = m.battleById.get("kraghammer-dragon");
-  assert.deepEqual(drake.coreEventIds, []);
+  assert.deepEqual([drake.coreEventIds, drake.when, drake.days], [[], null, []]);
+  assert.deepEqual([drake.bound, drake.knownFrom], [{ before: "s8_01", after: null }, [8]]);
+  assert.deepEqual(B.list(m, {}).map(b => b.id), ["kraghammer-dragon", "hunt-for-elias"]);
   assert.ok(m.eventById.get("s8_01").npcIds.includes("haftifaflmorhen"));
 });

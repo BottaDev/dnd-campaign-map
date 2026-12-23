@@ -1,8 +1,8 @@
 /* Chronicle battles — styles. Only the Grimorio tokens of index.html (.cc-app custom properties); every selector starts
    with .cc-; no new colours (tests/extensions.test.js scans this file). Mobile first: one column; the sides sit side by side
-   when there is room (an intrinsic grid: the scope test reads no @media). Cards, chips, badges, rows and the moments'
-   timeline are the page's own components. */
-.cc-bt-list,.cc-bt-ppl,.cc-bt-outs{list-style:none;margin:0;padding:0;}
+   and the summary's names beside its facts when there is room (intrinsic layouts, no @media needed). Cards, chips, badges,
+   facts, folds, rows and the moments' timeline are the page's own components. */
+.cc-bt-list,.cc-bt-ppl,.cc-bt-outs,.cc-bt-ends{list-style:none;margin:0;padding:0;}
 .cc-bt-list>li{min-width:0;}
 /* A verdict names its side, so it can be long: it moves under the title rather than squeezing it. */
 .cc-bt-card .cc-qcard-h .cc-ctitle{flex:1 1 11em;}
@@ -12,21 +12,55 @@
 .cc-bt-seals .cc-seal+.cc-seal{margin-left:-6px;}
 .cc-bt-filters .cc-fgrid{grid-template-columns:repeat(auto-fill,minmax(180px,1fr));}
 
-.cc-bt-verdict{display:flex;flex-wrap:wrap;gap:6px;margin:-8px 0 4px;}
-.cc-bt-verdict .cc-badge{white-space:normal;}
+.cc-bt .cc-h2{margin-top:24px;}
+.cc-bt .cc-lead{margin:18px 0 6px;}
+/* The summary: who won, how many are known and how each side ended it, before anything else. */
+.cc-bt-sum{margin:-4px 0 0;padding:4px 14px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--card-bg);}
+.cc-bt-sum .cc-facts{margin:0;}
+.cc-bt-sum .cc-fact{gap:2px 14px;padding:8px 0;}
+.cc-bt-sum .cc-fact:last-child{border-bottom:0;}
+.cc-bt-sum dd{font-size:16px;}
+.cc-bt-sum .cc-bt-known{flex-direction:row;}
+.cc-bt-ends{display:grid;gap:5px;}
+.cc-bt-ends>li{line-height:1.4;}
+.cc-bt-ends b{margin-right:8px;font-weight:600;color:var(--title);}
+.cc-bt-fate{margin-right:10px;}
+.cc-bt-fate .cc-ico{display:inline-block;width:14px;height:14px;margin-right:4px;vertical-align:-2px;color:var(--tone,var(--muted));}
+.cc-bt-p .cc-bt-fate{margin-right:0;color:var(--body);}
 .cc-bt-sides{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));}
 .cc-bt-side{min-width:0;padding:12px 14px 14px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--card-bg);}
 .cc-bt-side.is-neutral{border-style:dashed;}
 .cc-bt-side-h{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;margin:0 0 10px;font-family:var(--font-head);font-size:16px;font-weight:700;letter-spacing:.04em;line-height:1.3;color:var(--title);}
 .cc-bt-note{margin:-4px 0 10px;font-size:15.5px;line-height:1.45;color:var(--body);}
-.cc-bt-ppl{display:grid;gap:8px;}
+/* People with nothing more to tell sit side by side; the others take the line their notes need. */
+.cc-bt-ppl{display:flex;flex-wrap:wrap;gap:7px 8px;}
 .cc-bt-p{min-width:0;}
+.cc-bt-p.is-told{flex:1 1 100%;}
+.cc-bt-side .cc-plot-k{margin:12px 0 6px;}
 .cc-bt-p .cc-chip{max-width:100%;}
 .cc-bt-p .cc-chip-sub{white-space:normal;}
 .cc-bt-p.is-uncertain .cc-chip{border-style:dashed;}
-.cc-bt-pnote{margin:4px 0 0 4px;font-size:15px;line-height:1.45;color:var(--muted);}
+.cc-bt-pnote{margin:3px 0 0 4px;font-size:15px;line-height:1.4;color:var(--muted);}
+.cc-bt-pfacts{font-family:var(--font-ui);font-size:13.5px;line-height:1.55;}
+.cc-bt-later{color:var(--body);}
+.cc-bt-later b{font-weight:600;}
 .cc-bt-outs{display:grid;gap:10px;}
 .cc-bt-out{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;line-height:1.45;color:var(--body);}
 .cc-bt-out .cc-badge{white-space:normal;}
+/* The folds: a session's name and count, then what turned it. Turning points and the outcome stand out in the timeline by
+   their mark and their weight, besides the word that names them. */
+.cc-disc.cc-bt-fold>summary{min-height:48px;padding:7px 4px;}
+.cc-bt-fold-h .n{margin-left:6px;}
+.cc-bt-fold-h{display:grid;gap:2px;min-width:0;}
+.cc-bt-key{font-family:var(--font-read);font-size:15.5px;font-weight:400;letter-spacing:0;line-height:1.35;color:var(--body);}
+.cc-bt-development>.cc-disc:first-of-type{margin-top:0;}
+.cc-bt-fold .cc-beats:has(>.cc-beat){margin-left:6px;padding-left:16px;border-left:1px solid var(--line);}
+.cc-bt-development .cc-beat[data-role=turn]::before,.cc-bt-development .cc-beat[data-role=outcome]::before{left:-23px;top:14px;width:13px;height:13px;background:var(--gilt);box-shadow:0 0 0 3px var(--gilt-dim);}
+.cc-bt-development .cc-beat[data-role=turn] .cc-beat-k,.cc-bt-development .cc-beat[data-role=outcome] .cc-beat-k{font-weight:700;color:var(--gilt);}
 .cc-bt-ev,.cc-bt-to{font-family:var(--font-ui);font-size:13.5px;color:var(--muted);}
 .cc-bt-block{margin-top:6px;}
+/* A row's facts wrap, and its verdict moves under them when both do not fit. */
+.cc-bt-block .cc-relrow{flex-wrap:wrap;gap:4px 12px;}
+.cc-bt-block .cc-relrow-b{flex:1 1 230px;}
+.cc-bt-block .cc-row-sub{white-space:normal;}
+.cc-bt-line{display:block;}

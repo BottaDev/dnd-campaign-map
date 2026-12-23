@@ -5,7 +5,9 @@
 // data/battles.json (optional; 404 = none) is an array of battles, English, `id` first. A battle stores only what its
 // events cannot say — its sides, the role each event plays in it, its outcomes (each from a named side), consequences and
 // rewards. Its sessions, places, dates, quests and arcs are derived from its events; a fight is one battle record however
-// many events and sessions it spans. Sides belong to one battle only: they are never permanent ally/enemy links.
+// many events and sessions it spans. A battle known only from what came before or after it has no date: just the events
+// that bound it (`bound`) and the sessions that tell of it (`knownFrom`), and its place when recorded (`locationIds`).
+// Sides belong to one battle only: they are never permanent ally/enemy links.
 // Spanish text lives under `battles` in data/i18n/es-AR.json, by id, positional arrays aligned with the English.
 (function (root, factory) {
   const Model = root.ChronicleModel || (typeof require === "function" ? require("./chronicle-model.js") : null);
@@ -25,17 +27,24 @@
   const MOMENT_ROLES = ["prelude", "start", "join", "action", "turn", "revelation", "outcome", "aftermath"];
   const CORE_ROLES = MOMENT_ROLES.filter(r => r !== "prelude" && r !== "aftermath");
   const CERTAINTY = (Model && Model.CERTAINTY) || ["confirmed", "suspected"];
+  // How a person ended the battle, in the order a summary tells it: their recorded outcome, else "left" (a recorded
+  // `leftAt` with no outcome), else "unknown". The tones are the page's own.
+  const FATE_TONES = { survived: "done", dead: "failed", captured: "pending", defeated: "failed", escaped: "pending", left: "other", unknown: "other" };
+  const FATE_ORDER = Object.keys(FATE_TONES);
   // The fields a record may hold: anything else (hp, initiative…) is outside the battle log's scope.
   const FIELDS = {
-    battle: ["id", "title", "status", "summary", "context", "sides", "moments", "outcomes", "consequences", "rewards"],
+    battle: ["id", "title", "status", "summary", "context", "locationIds", "sides", "moments", "outcomes", "consequences", "rewards"],
     side: ["id", "label", "neutral", "note", "participants"],
-    participant: ["id", "involvement", "joinedAt", "leftAt", "outcome", "evidence", "note"],
+    participant: ["id", "involvement", "joinedAt", "leftAt", "outcome", "evidence", "note", "later"],
+    later: ["eventId", "text", "closed"],
     moment: ["eventId", "role", "note", "certainty"],
     outcome: ["side", "result", "note", "evidence"],
     consequence: ["text", "eventId"],
     reward: ["text", "eventId", "personIds"],
   };
   const FATES = ["captured", "escaped"];   // personal outcomes that leave a thread open (pendingFates)
+  // The events that make up a battle's story, in its order: its own, else those around it.
+  const storyOf = b => (b.coreEventIds.length ? b.coreEventIds : b.eventIds);
 
   const arr = v => (Array.isArray(v) ? v : []);
   const isObj = v => !!v && typeof v === "object" && !Array.isArray(v);
@@ -71,6 +80,11 @@
       const eventIds = moments.map(m => m.eventId);
       const coreEventIds = moments.filter(m => CORE_ROLES.includes(m.role)).map(m => m.eventId);
       const core = coreEventIds.map(ev);
+      // No moment of the fight itself is recorded: only what surrounds it. That bounds it in the story (before its
+      // aftermath, after its prelude) without dating it, and says which sessions tell of it.
+      const around = core.length ? [] : moments, edge = (role, last) => { const l = around.filter(m => m.role === role); return l.length ? l[last ? l.length - 1 : 0].eventId : null; };
+      const bound = around.length ? { before: edge("aftermath"), after: edge("prelude", true) } : null;
+      const linked = core.length ? core : around.map(m => ev(m.eventId));   // where its quests and arcs are read
 
       const sides = arr(r.sides).map((s, si) => {
         if (!isObj(s) || !ctx.nonEmpty(s.id)) return null;
@@ -81,6 +95,9 @@
           joinedAt: ev(p.joinedAt) ? p.joinedAt : null, leftAt: ev(p.leftAt) ? p.leftAt : null,
           evidence: ev(p.evidence) ? p.evidence : null,
           note: text("sides", si, "participants", pi, "note"),
+          // The last situation the records document after the battle, in the DM's words: never "still".
+          later: isObj(p.later) && ev(p.later.eventId) && ctx.nonEmpty(p.later.text) ? { eventId: p.later.eventId, session: ev(p.later.eventId).session,
+            text: text("sides", si, "participants", pi, "later", "text"), closed: p.later.closed === true } : null,
         } : null)).filter(Boolean).filter((p, i, all) => all.findIndex(x => x.personId === p.personId) === i);
         const named = participants.map(p => person(p.personId).name).join(", ");
         const label = text("sides", si, "label");
@@ -101,7 +118,7 @@
       const rewards = notes("rewards", x => ({ personIds: arr(x.personIds).filter(person) }));
 
       const personIds = uniq(sides.flatMap(s => s.personIds));
-      const placeIds = uniq(core.map(e => e.locationId).filter(pid => pid && model.placeById.has(pid)));
+      const placeIds = uniq([...core.map(e => e.locationId), ...arr(r.locationIds)].filter(pid => pid && model.placeById.has(pid)));
       const days = uniq(core.map(e => e.campaignDay).filter(d => typeof d === "number")).sort((a, b) => a - b);
       const cal = calendar();
       let when = null;
@@ -113,11 +130,14 @@
         sides, outcomes, moments, consequences, rewards,
         eventIds, coreEventIds,
         sessionNos: uniq(core.map(e => e.session)).sort((a, b) => a - b),
+        bound, knownFrom: uniq(around.map(m => ev(m.eventId).session)).sort((a, b) => a - b),
         placeIds, allPlaceIds: ctx.within(placeIds), days, when,
-        questIds: uniq(core.flatMap(e => e.questIds).filter(q => model.questById.has(q))),
-        arcIds: uniq(core.flatMap(e => arr(e.arcIds)).filter(a => !model.arcById || model.arcById.has(a))),
+        questIds: uniq(linked.flatMap(e => e.questIds).filter(q => model.questById.has(q))),
+        arcIds: uniq(linked.flatMap(e => arr(e.arcIds)).filter(a => !model.arcById || model.arcById.has(a))),
         personIds, pcIds: personIds.filter(pid => person(pid).kind === "pc"),
         first: core.length ? core[0].chronoIndex : null, last: core.length ? core[core.length - 1].chronoIndex : null,
+        // Its position among the others: its first event, else just before its aftermath or just after its prelude.
+        order: core.length ? core[0].chronoIndex : !bound ? null : bound.before ? chrono(bound.before) - 0.5 : chrono(bound.after) + 0.5,
         // What the battle's own events record as having changed (events' consequences[]), each with its source.
         eventConsequences: eventIds.flatMap(eid => arr(ev(eid).consequences).map(text => ({ eventId: eid, text }))),
       };
@@ -138,7 +158,8 @@
       b.find = [ctx.part("title", null, b.title, ctx.variants("battles", id, "title", r.title)),
         at("summary", null, ["summary"]), at("context", null, ["context"]),
         ...arr(r.sides).flatMap((s, si) => [at("side", null, ["sides", si, "label"]), at("side", null, ["sides", si, "note"]),
-          ...arr(s && s.participants).map((p, pi) => at("participant", null, ["sides", si, "participants", pi, "note"]))]),
+          ...arr(s && s.participants).flatMap((p, pi) => [at("participant", null, ["sides", si, "participants", pi, "note"]),
+            at("later", null, ["sides", si, "participants", pi, "later", "text"])])]),
         ...personIds.map(pid => named("person", person(pid))),
         ...b.allPlaceIds.map(pid => named("place", model.placeById.get(pid))),
         ...moments.map(m => named("event", ev(m.eventId))),
@@ -150,12 +171,12 @@
         ...b.questIds.map(q => named("quest", model.questById.get(q)))].filter(p => p.keys);
       b.findText = b.find.map(p => p.keys).join("\n");
       b.contextText = ctx.fold([...b.eventIds.map(eid => ev(eid).searchText), ...b.questIds.map(q => model.questById.get(q).searchText),
-        ...b.find.filter(p => ["side", "participant", "moment", "outcome", "consequence", "reward"].includes(p.field)).map(p => p.keys)].join(" • "));
+        ...b.find.filter(p => ["side", "participant", "later", "moment", "outcome", "consequence", "reward"].includes(p.field)).map(p => p.keys)].join(" • "));
 
       battles.push(b); battleById.set(id, b);
     });
 
-    // Latest-recorded order is the reading pane's business; the model keeps the story's order (event-less battles last).
+    // Latest-recorded order is the reading pane's business; the model keeps the story's order (battles without events last).
     battles.sort(byFirst("asc"));
     model.battles = battles;
     model.battleById = battleById;
@@ -165,18 +186,20 @@
     battles.forEach(b => {
       b.eventIds.forEach(eid => add(model.eventById.get(eid), b.id));
       b.personIds.forEach(pid => add(model.personById.get(pid), b.id));
-      b.sessionNos.forEach(no => add(model.sessionByNo.get(no), b.id));
+      sessionsOf(b).forEach(no => add(model.sessionByNo.get(no), b.id));
       b.allPlaceIds.forEach(pid => add(model.placeById.get(pid), b.id));   // at the place or anywhere inside it
     });
   }
 
   // ── Queries (the section, the blocks and the dashboard) ────────────────────
-  const firstOf = b => (b.first == null ? null : b.first);
-  // Chronological both ways; battles without a dated event always last; ties by English title.
+  // The sessions a battle was fought in; for one known only from its surroundings, those that tell of it.
+  const sessionsOf = b => (b.sessionNos.length ? b.sessionNos : b.knownFrom);
+  // The story's order both ways: a battle without a date goes where its bounds put it; one without any event always
+  // last; ties by English title.
   function byFirst(order) {
     const dir = order === "desc" ? -1 : 1;
     return (a, b) => {
-      const fa = firstOf(a), fb = firstOf(b);
+      const fa = a.order, fb = b.order;
       if (fa == null || fb == null) return (fa == null) - (fb == null) || a.titleEn.localeCompare(b.titleEn);
       return dir * (fa - fb) || (dir * ((a.last || 0) - (b.last || 0))) || a.titleEn.localeCompare(b.titleEn);
     };
@@ -186,19 +209,39 @@
   const mainOutcome = b => (b && b.outcomes && b.outcomes.length ? b.outcomes[0] : null);
   const roleIn = (b, eventId) => { const m = b && b.moments.find(x => x.eventId === eventId); return m ? m.role : null; };
   // Where a person stood: every side they are on (a side change = two entries, in the story's order).
-  const sidesOf = (b, personId) => b.sides.flatMap(s => s.participants.filter(p => p.personId === personId).map(p => ({ side: s, participant: p })));
+  const sidesOf = (b, personId) => b.sides.flatMap(s => s.participants.filter(p => p.personId === personId).map(p => ({ side: s, participant: p })))
+    .sort((x, y) => b.eventIds.indexOf(x.participant.joinedAt) - b.eventIds.indexOf(y.participant.joinedAt));
   const sideOf = (b, sideId) => b.sides.find(s => s.id === sideId) || null;
+  // How a person ended the battle: the last outcome recorded for them, else "left", else "unknown" — never inferred —,
+  // with the side they ended on and the entry that says so.
+  function fateOf(b, personId) {
+    const at = sidesOf(b, personId), last = at[at.length - 1], told = at.filter(x => x.participant.outcome !== "unknown").pop();
+    if (!last) return null;
+    return { fate: told ? told.participant.outcome : last.participant.leftAt ? "left" : "unknown", side: last.side, participant: (told || last).participant };
+  }
+  // The known participants counted by how they ended, side by side: each person once, on the side they ended on
+  // (`moved` = those who left it for another).
+  function tally(b) {
+    const fates = new Map(b.personIds.map(pid => [pid, fateOf(b, pid)]));
+    return { count: b.personIds.length, sides: b.sides.map(s => {
+      const here = s.personIds.filter(pid => fates.get(pid).side === s);
+      return { side: s, count: here.length, moved: s.personIds.filter(pid => !here.includes(pid)),
+        fates: FATE_ORDER.map(fate => ({ fate, personIds: here.filter(pid => fates.get(pid).fate === fate) })).filter(f => f.personIds.length) };
+    }) };
+  }
   const ofIds = (model, ids) => arr(ids).map(id => model.battleById.get(id)).filter(Boolean).sort(byFirst("asc"));
   const forEvent = (model, ev) => (ev ? ofIds(model, ev.battleIds) : []);
   const forPerson = (model, p) => (p ? ofIds(model, p.battleIds) : []);
   const forSession = (model, s) => (s ? ofIds(model, s.battleIds) : []);
   const forPlace = (model, pl) => (pl ? ofIds(model, pl.battleIds) : []);
+  const forQuest = (model, q) => (q ? all(model).filter(b => b.questIds.includes(q.id)) : []);
+  const forArc = (model, a) => (a ? all(model).filter(b => b.arcIds.includes(a.id)) : []);
 
   // The section's search: every word in a battle's parts, in either language; a number = that session's battles.
   function find(model, text) {
     const F = Model && Model.findIn;
     if (typeof F !== "function") return { query: "", searching: false, number: null, hits: new Map() };
-    return F(all(model), b => b.id, text, (b, no) => (b.sessionNos.includes(no) ? { field: "number", ref: no, text: "" } : null));
+    return F(all(model), b => b.id, text, (b, no) => (sessionsOf(b).includes(no) ? { field: "number", ref: no, text: "" } : null));
   }
 
   // The list as the section shows it: the search AND every filter, in the chosen order.
@@ -208,7 +251,7 @@
     const q = o || {}, found = q.query ? find(model, q.query) : null;
     const session = q.session != null && q.session !== "" ? Number(q.session) : null;
     return all(model).filter(b => (!found || !found.searching || found.hits.has(b.id))
-      && (session == null || b.sessionNos.includes(session))
+      && (session == null || sessionsOf(b).includes(session))
       && (!q.person || b.personIds.includes(q.person))
       && (!q.place || b.allPlaceIds.includes(q.place))
       && (!q.result || (q.result === "ongoing" ? b.status === "ongoing"
@@ -222,7 +265,7 @@
     const bs = all(model);
     const results = uniq(bs.map(b => (b.status === "ongoing" ? "ongoing" : mainOutcome(b) ? mainOutcome(b).result : "none")));
     return {
-      sessions: uniq(bs.flatMap(b => b.sessionNos)).sort((a, b) => a - b),
+      sessions: uniq(bs.flatMap(sessionsOf)).sort((a, b) => a - b),
       personIds: uniq(bs.flatMap(b => b.personIds)),
       placeIds: uniq(bs.flatMap(b => b.allPlaceIds)),
       results: [...Object.keys(RESULTS), "ongoing", "none"].filter(r => results.includes(r)),
@@ -232,12 +275,26 @@
   // For the dashboard «Ahora».
   const ongoing = model => all(model).filter(b => b.status === "ongoing");
   const recent = (model, n) => all(model).filter(b => b.last != null).slice().sort((a, b) => b.last - a.last).slice(0, n == null ? 3 : n);
-  // Captured or escaped people, each with the battle and where it is documented — whether the thread is still open
-  // is not recorded, so a consumer words it as "documented in session N", never as a current state.
+  // The event a participant's outcome is documented by: the recorded evidence, else where they left, else the battle's last.
+  const documentedBy = (model, b, p) => model.eventById.get(p.evidence || p.leftAt || storyOf(b).slice(-1)[0]) || null;
+  // The latest event after the battle that names the person: only that they appear there, never what became of them.
+  // Null when `later` already tells as much, so an outdated `later` shows by itself.
+  function mentionOf(model, b, p) {
+    const at = id => model.eventById.get(id).chronoIndex, from = documentedBy(model, b, p);
+    const id = model.personById.get(p.personId).eventIds.slice(-1)[0];
+    if (!id || !from || b.eventIds.includes(id) || at(id) <= Math.max(from.chronoIndex, p.later ? at(p.later.eventId) : -1)) return null;
+    return { eventId: id, session: model.eventById.get(id).session };
+  }
+  // Captured or escaped people, each with the battle, where it is documented and what the records say later (contract v1.5)
+  // — whether the thread is still open is recorded only as `later.closed` (those are left out), so a consumer words it as
+  // "documented in session N", never as a current state.
   function pendingFates(model) {
-    return all(model).flatMap(b => b.sides.flatMap(s => s.participants.filter(p => FATES.includes(p.outcome)).map(p => {
-      const evId = p.evidence || p.leftAt || b.coreEventIds[b.coreEventIds.length - 1] || null, e = evId && model.eventById.get(evId);
-      return { battleId: b.id, personId: p.personId, sideId: s.id, outcome: p.outcome, evidence: p.evidence, session: e ? e.session : null };
+    return all(model).flatMap(b => b.sides.flatMap(s => s.participants
+      .filter(p => FATES.includes(p.outcome) && fateOf(b, p.personId).participant === p && !(p.later && p.later.closed))
+      .map(p => {
+      const e = documentedBy(model, b, p), l = p.later;
+      return { battleId: b.id, personId: p.personId, sideId: s.id, outcome: p.outcome, evidence: e ? e.id : null, session: e ? e.session : null,
+        later: l ? { eventId: l.eventId, session: l.session, text: l.text } : null, mention: mentionOf(model, b, p) };
     })));
   }
 
@@ -259,6 +316,7 @@
       seen.add(b.id);
       extra("battle", b, B);
       if (!str(b.title).trim()) err("no-title", `${B} has no title`);
+      arr(b.locationIds).forEach(pid => { if (!model.placeById.has(str(pid))) err("unknown-place", `${B}: unknown place "${str(pid)}"`); });
       if (b.status == null || b.status === "") err("no-status", `${B} has no status (ongoing, finished or unknown)`);
       else if (!STATUS[b.status]) err("unknown-status", `${B}: unknown status "${b.status}"`);
 
@@ -277,7 +335,9 @@
       });
       const coreIds = moments.filter(m => isObj(m) && ev(m.eventId) && CORE_ROLES.includes(m.role)).map(m => m.eventId);
       const firstCore = coreIds.length ? Math.min(...coreIds.map(id => ev(id).chronoIndex)) : null;
-      const inEvents = new Set(moments.filter(m => isObj(m) && ev(m.eventId)).flatMap(m => [...ev(m.eventId).characterIds, ...ev(m.eventId).npcIds]));
+      const linksIn = id => (ev(id) ? [...ev(id).characterIds, ...ev(id).npcIds] : []);
+      const inEvents = new Set([...momentIds].flatMap(linksIn));
+      const lastTold = [...(coreIds.length ? coreIds : [...momentIds])].filter(ev).sort((x, y) => ev(x).chronoIndex - ev(y).chronoIndex).pop();
       const evidence = (id, at) => {
         if (id == null) return;
         if (!ev(id)) err("unknown-event", `${at}: unknown evidence event "${id}"`);
@@ -308,8 +368,15 @@
           if (momentIds.has(p.joinedAt) && momentIds.has(p.leftAt) && ev(p.leftAt).chronoIndex < ev(p.joinedAt).chronoIndex)
             err("change-order", `${pat}: leaves ("${p.leftAt}") before joining ("${p.joinedAt}")`);
           evidence(p.evidence, pat);
-          if ((p.involvement || "confirmed") === "confirmed" && moments.length && !inEvents.has(p.id))
-            warn("participant-not-in-events", `${pat}: "${p.id}" is a confirmed participant but appears in none of the battle's events`);
+          if (p.later != null) {
+            const lat = `${pat} later`, l = isObj(p.later) ? p.later : {}, told = ev(p.evidence) || ev(p.leftAt) || ev(lastTold);
+            extra("later", l, lat);
+            if (!ev(l.eventId)) err("unknown-event", `${lat}: unknown event "${str(l.eventId)}"`);
+            else if (told && ev(l.eventId).chronoIndex <= told.chronoIndex) warn("later-before-outcome", `${lat}: "${l.eventId}" is not after "${told.id}", where this battle leaves them`);
+            if (!str(l.text).trim()) err("later-no-text", `${lat} does not say what is documented`);
+          }
+          if ((p.involvement || "confirmed") === "confirmed" && moments.length && !inEvents.has(p.id) && !linksIn(p.evidence).includes(p.id))
+            warn("participant-not-in-events", `${pat}: "${p.id}" is a confirmed participant but appears in none of the battle's events, nor in their evidence`);
           placed.set(p.id, [...(placed.get(p.id) || []), { side: str(s.id), p }]);
         });
       });
@@ -317,6 +384,8 @@
       placed.forEach((list, pid) => {
         const sidesHeld = uniq(list.map(x => x.side));
         if (sidesHeld.length < 2) return;
+        const since = x => (ev(x.p.joinedAt) ? ev(x.p.joinedAt).chronoIndex : -1);
+        list.sort((x, y) => since(x) - since(y));   // whichever side the file lists first
         for (let i = 1; i < list.length; i++) {
           const prev = list[i - 1].p, next = list[i].p;
           if (!prev.leftAt || !next.joinedAt) { err("participant-two-sides", `${B}: "${pid}" is on sides ${sidesHeld.map(x => `"${x}"`).join(" and ")} without a recorded change (leftAt on the first, joinedAt on the next)`); return; }
@@ -373,11 +442,11 @@
     build, validate, checkTranslations,
     search: { kind: "battle", entries: all, tie: b => b.titleEn,
       // "15" / "s15": the battles of session 15; a bare number with no such session = a campaign day.
-      byNumber: (b, no, num) => (num && num.day ? b.days.includes(no) : b.sessionNos.includes(no)) },
+      byNumber: (b, no, num) => (num && num.day ? b.days.includes(no) : sessionsOf(b).includes(no)) },
   };
   if (Model && typeof Model.use === "function") Model.use(extension);
 
-  return { extension, calendar, STATUS, RESULTS, INVOLVEMENT, PERSONAL_OUTCOMES, MOMENT_ROLES, CORE_ROLES, FIELDS,
-    has, all, find, list, filterOptions, mainOutcome, roleIn, sidesOf, sideOf, byFirst,
-    forEvent, forPerson, forSession, forPlace, ongoing, pendingFates, recent };
+  return { extension, calendar, STATUS, RESULTS, INVOLVEMENT, PERSONAL_OUTCOMES, MOMENT_ROLES, CORE_ROLES, FATE_TONES, FIELDS,
+    has, all, find, list, filterOptions, mainOutcome, roleIn, sidesOf, sideOf, sessionsOf, fateOf, tally, byFirst,
+    forEvent, forPerson, forSession, forPlace, forQuest, forArc, ongoing, pendingFates, mentionOf, recent };
 });
