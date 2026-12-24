@@ -246,7 +246,7 @@ Each capture used a fresh browser profile with reduced motion, the service worke
 
 | Symptom | Cause and fix |
 |---|---|
-| The page says the chronicle could not be loaded, with a hint about serving the folder | It was opened through `file://`. Serve it over HTTP (`npm start`). |
+| The page says the chronicle could not be loaded, with a hint about serving the folder | It was opened through `file://`. Serve it over HTTP (`npm start`). The hint only shows on a local address; the published site offers *Reintentar* (Try again). |
 | On a first visit without connection the page never finishes loading (or shows Georgia instead of the Grimorio fonts) | React and the fonts come from CDNs. After one visit online they are kept for offline use. |
 | Port 5500 is busy | Use another port: `npx serve -p 5501 .`. |
 | Edits do not show up | The service worker is network-first, so a reload is normally enough; if a stale copy persists, unregister it or enable *Update on reload* in the browser's developer tools (Application → Service workers). |

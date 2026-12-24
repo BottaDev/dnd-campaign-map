@@ -71,7 +71,7 @@ How they look (see [Design system › Map marks](design-system.md#map-marks)): a
 
 - Tapping a group lists every event with its day and session. **Zoom in to separate** (`separationScale`) zooms until the places split — or as far as the map goes when they are too close to ever split on that screen.
 - In an event's popup, ‹ › step through the other events of the same pin or group and **See all** returns to the list; *Read entry* opens the event, *Session log* the session.
-- Popups always stay on screen: shifted sideways near the edges (`clampShift`), opened on the side with room, kept below the map's top bar, and placed again once their real height is measured.
+- Popups always stay on screen: shifted sideways near the edges (`clampShift`), opened on the side with room, kept below the map's top bar, and placed again once their real height is measured. `closePopup()` is the one way they close (✕, `Esc`, the map); opened with the keyboard they take the focus and give it back to their marker.
 
 ## Routes
 

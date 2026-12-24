@@ -64,7 +64,8 @@ async function open(ctxOpts, hash, { keepGuide = false, base = BASE } = {}) {
   // Every failed request is reported by URL (the site has no favicon, which browsers always ask for).
   page.on("response", r => { if (r.status() >= 400 && !/favicon.ico$/.test(r.url())) errors.push(`${hash}: ${r.status()} ${r.url()}`); });
   await page.goto(base + (hash || ""));
-  await page.waitForSelector(".cc-page, .cc-mapwrap, .cc-doc", { timeout: 15000 });
+  // Any of them: on a phone an entry opened directly hides its section's page.
+  await page.waitForFunction(() => [...document.querySelectorAll(".cc-page, .cc-mapwrap, .cc-doc")].some(el => el.getClientRects().length), null, { timeout: 15000 });
   return { ctx, page };
 }
 const markerTotal = page => page.$$eval(".cc-marker", bs => bs.reduce((n, b) => { const m = /^(\d+) /.exec(b.getAttribute("title")); return n + (m ? +m[1] : 1); }, 0));
@@ -1303,7 +1304,7 @@ await check("tour · the main tour: eight steps by real clicks and “Siguiente�
   await tourNext(page);
   await tourGone(page);
   eq(await onboarding(page), { version: "3", completed: ["main"], invite: null }, "completion remembered");
-  eq(await page.evaluate(() => [history.length, history.state, location.hash]), [len0 + 1, null, "#/chronicle"], "one ordinary history entry; it ends on the home");
+  eq(await page.evaluate(() => [history.length, Object.keys(history.state), location.hash]), [len0 + 1, ["ccStep"], "#/chronicle"], "one ordinary history entry; it ends on the Chronicle");
   eq(await page.getAttribute(".cc-searchbtn", "aria-haspopup"), "dialog", "the app's own aria attributes are back");
   eq(await page.evaluate(() => document.activeElement.className), "cc-linkbtn cc-qa-help", "focus on the Chronicle's “¿Cómo funciona?”");
   eq(await page.locator(".cc-welcome").count(), 0, "the welcome does not come back");
@@ -1375,7 +1376,7 @@ await check("onboarding · the help centre restarts the main tour from step 1; B
   await page.goBack();
   await tourGone(page);
   await page.waitForTimeout(150);
-  eq(await page.evaluate(() => [location.hash, history.state, document.querySelectorAll("[data-dialog]").length]), ["#/sessions", null, 0], "Back: the tour ends where it started");
+  eq(await page.evaluate(() => [location.hash, Object.keys(history.state), document.querySelectorAll("[data-dialog]").length]), ["#/sessions", ["ccStep"], 0], "Back: the tour ends where it started");
   // Again from the help centre: a fresh start at step 1 (not where it was left).
   await page.click(".cc-actions button[aria-haspopup=dialog]");
   await page.waitForSelector("[data-dialog=help]");
@@ -2028,6 +2029,143 @@ await check("find · the main tour shows the real Sessions list and gives the Se
   await page.evaluate(() => { location.hash = "#/sessions"; });
   await page.waitForSelector(sessionFind);
   eq(await page.inputValue(sessionFind), "zzqq", "the Sessions search is back");
+  await ctx.close();
+});
+
+await check("back · «Volver» steps back one entry at a time, also after a link to the entry just left; Forward and a reload keep the count", async () => {
+  for (const opts of [DESKTOP, PHONE]) {
+    const { ctx, page } = await open(opts, "#/quests/event/s17_13");
+    const at = () => page.evaluate(() => location.hash), to = async hash => { await page.waitForFunction(h => location.hash === h, hash, { timeout: 4000 }).catch(async () => { throw new Error(`expected ${hash}, at ${await at()}`); }); await page.waitForTimeout(60); };
+    const follow = async part => { const a = page.locator(`.cc-detail a[href*="${part}"]`).first(); const href = await a.getAttribute("href"); await a.click(); await to(href); return href; };
+    const back = () => page.click(".cc-docbar .cc-back");
+    const quest = await follow("/quest/soul-forge"), event = await follow("/event/s17_13");
+    await back(); await to(quest);                                              // it used to go to the list, skipping the quest
+    await page.goForward(); await to(event);
+    await back(); await to(quest);
+    await page.reload(); await page.waitForSelector(".cc-doc-h"); await to(quest);
+    await page.goBack(); await to("#/quests/event/s17_13");
+    await back(); await to("#/quests");                                         // nothing of the visit before it: the section's list
+    await ctx.close();
+  }
+});
+
+await check("scroll · each view of a section keeps its own: Chronicle ↔ calendar, Characters ↔ graph, by the switch and by Back", async () => {
+  const { ctx, page } = await open(DESKTOP, "#/chronicle");
+  const top = () => page.evaluate(() => Math.round(document.querySelector(".cc-main").scrollTop));
+  const scroll = async y => { await page.evaluate(y => { document.querySelector(".cc-main").scrollTop = y; }, y); await page.waitForTimeout(120); return top(); };
+  for (const [list, mode, deep] of [["#/chronicle", "calendar", 3000], ["#/characters", "graph", 900]]) {
+    await page.evaluate(h => { location.hash = h; }, list);
+    await page.waitForFunction(h => location.hash === h && !!document.querySelector(".cc-modes"), list); await page.waitForTimeout(80);
+    const y = await scroll(deep); assert(y > 400, `${list} is scrolled (${y})`);
+    // Pressed where it is (Playwright's own click would scroll up to it first).
+    await page.evaluate(() => document.querySelectorAll(".cc-modes button")[1].click());
+    await page.waitForFunction(m => location.hash.includes("/" + m), mode); await page.waitForTimeout(150);
+    await scroll(200);
+    await page.goBack(); await page.waitForFunction(h => location.hash === h, list); await page.waitForTimeout(150);
+    eq(await top(), y, `${list}: Back from ${mode}`);
+    await page.goForward(); await page.waitForFunction(m => location.hash.includes("/" + m), mode); await page.waitForTimeout(150);
+    await page.evaluate(() => document.querySelector(".cc-modes button").click());
+    await page.waitForFunction(h => location.hash === h, list); await page.waitForTimeout(150);
+    eq(await top(), y, `${list}: the switch back from ${mode}`);
+  }
+  await ctx.close();
+});
+
+await check("a11y · the tab's title says where the reader is; one main heading in every section; «Saltar al contenido» is the first stop", async () => {
+  for (const opts of [DESKTOP, PHONE]) {
+    const { ctx, page } = await open(opts, "#/now");
+    eq(await page.title(), "Crónica de Exandria", "the home");
+    const go = async hash => { await page.evaluate(h => { location.hash = h; }, hash); await page.waitForTimeout(120); };
+    for (const [hash, title] of [["#/quests", "Misiones"], ["#/map", "Mapa"], ["#/chronicle/calendar", "Calendario"], ["#/characters/character/ereldra", "Ereldra"], ["#/sessions/session/17", "Sesión 17 · "], ["#/battles/battle/hunt-for-elias", json("i18n/es-AR").battles["hunt-for-elias"].title]]) {
+      await go(hash); const seen = await page.title();
+      assert(seen.startsWith(title) && seen.endsWith(" — Crónica de Exandria"), `${hash}: «${seen}»`);
+    }
+    for (const s of ["now", "chronicle", "sessions", "quests", "characters", "places", "arcs", "battles", "map", "saved"]) {
+      await go(`#/${s}`); eq(await page.evaluate(() => [...document.querySelectorAll("h1")].filter(h => h.getClientRects().length && getComputedStyle(h).visibility !== "hidden").length), 1, `#/${s}: one h1`);
+    }
+    await go("#/quests"); await page.reload(); await page.waitForSelector("a.cc-qcard");
+    await page.keyboard.press("Tab");
+    eq(await page.evaluate(() => document.activeElement.textContent.trim()), "Saltar al contenido", "the first stop");
+    const box = await page.locator(".cc-skip").boundingBox(); assert(box.width > 100 && box.height >= 40 && box.y >= 0, "in view while it has the focus");
+    await page.keyboard.press("Enter");
+    eq(await page.evaluate(() => [document.activeElement.tagName, location.hash]), ["MAIN", "#/quests"], "the focus is in the section; the address stays");
+    await page.keyboard.press("Tab");
+    eq(await page.evaluate(() => { const m = document.querySelector(".cc-main"), a = document.activeElement; return [a !== m && m.contains(a), m.hasAttribute("tabindex")]; }), [true, false], "Tab goes on inside it");
+    await ctx.close();
+  }
+});
+
+await check("a11y · keyboard on the phone's map and «Más»: a marker's card takes the focus and gives it back; the help gives it back to «Más»", async () => {
+  const { ctx, page } = await open(PHONE, "#/map");
+  await page.waitForSelector(".cc-marker");
+  await page.waitForTimeout(700);                                               // the map centres itself first
+  const marker = kind => page.locator(`.cc-marker[data-kind=${kind}]`).first();
+  for (const kind of ["cluster", "pin"]) {
+    if (!(await marker(kind).count())) continue;
+    const ids = await marker(kind).getAttribute("data-ev");
+    eq(await marker(kind).getAttribute("aria-expanded"), "false", `${kind}: closed`);
+    await marker(kind).focus(); await page.keyboard.press("Enter");
+    await page.waitForSelector("[data-popup]");
+    eq(await page.evaluate(() => document.activeElement.matches("[data-popup][role=dialog]")), true, `${kind}: the card has the focus`);
+    eq(await page.locator(`.cc-marker[data-ev="${ids}"]`).getAttribute("aria-expanded"), "true", `${kind}: open`);
+    await page.keyboard.press("Escape");
+    await page.waitForFunction(() => !document.querySelector("[data-popup]"), null, { timeout: 3000 });
+    await page.waitForFunction(v => (document.activeElement.getAttribute("data-ev") || "") === v, ids, { timeout: 3000 }).catch(() => { throw new Error(`${kind}: Esc gives the focus back to its marker`); });
+  }
+  await page.evaluate(() => { location.hash = "#/chronicle"; });
+  const more = page.locator(".cc-bottom [data-more]");
+  await more.focus(); await page.keyboard.press("Enter");
+  await page.locator(".cc-sheet [data-tour=help]").focus(); await page.keyboard.press("Enter");
+  await page.waitForSelector("[data-dialog=help]");
+  await page.keyboard.press("Escape");
+  await page.waitForFunction(() => !document.querySelector("[data-dialog=help]"));
+  await page.waitForFunction(() => document.activeElement.hasAttribute("data-more"), null, { timeout: 3000 }).catch(() => { throw new Error("the focus is lost after closing the help"); });
+  await ctx.close();
+});
+
+await check("a11y · what a control shows is part of its accessible name, in every section, both languages (voice control)", async () => {
+  for (const opts of [DESKTOP, PHONE]) {
+    const { ctx, page } = await open(opts, "#/now");
+    for (const lang of ["ES", "EN"]) {
+      await page.click(`.cc-lang button:has-text('${lang}')`);
+      const off = new Set();
+      for (const hash of ["#/now", "#/chronicle", "#/chronicle/calendar", "#/sessions", "#/quests", "#/characters", "#/characters/graph/ereldra", "#/places", "#/arcs", "#/battles", "#/map", "#/saved", "#/chronicle/event/s17_13", "#/battles/battle/hunt-for-elias"]) {
+        await page.evaluate(h => { location.hash = h; }, hash); await page.waitForTimeout(120);
+        (await page.evaluate(() => {
+          const norm = s => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+          const shown = el => { let out = ""; const walk = n => { if (n.nodeType === 3) out += n.data; else if (n.nodeType === 1 && n.getAttribute("aria-hidden") !== "true" && !n.classList.contains("cc-sr") && getComputedStyle(n).display !== "none") { n.childNodes.forEach(walk); out += " "; } }; walk(el); return norm(out); };
+          return [...document.querySelectorAll("a[aria-label],button[aria-label],[role=button][aria-label]")].filter(el => el.getClientRects().length).map(el => [shown(el), norm(el.getAttribute("aria-label")), el.className, el])
+            .filter(([text, name, cls, el]) => /\p{L}{2}/u.test(text) && !(typeof cls === "string" && cls.includes("cc-brand")) && !el.closest("svg") && !text.split(" ").every(w => (" " + name + " ").includes(" " + w + " "))).map(([text, name]) => `«${text}» is named «${name}»`);
+        })).forEach(x => off.add(`${lang} ${hash}: ${x}`));
+      }
+      eq([...off], [], "names without their visible words");
+    }
+    await ctx.close();
+  }
+});
+
+await check("start · a required file that fails says so, and «Reintentar» loads the chronicle", async () => {
+  const ctx = await browser.newContext({ ...PHONE, serviceWorkers: "block" });
+  const page = await ctx.newPage();
+  const url = u => u.pathname.endsWith("/data/events.json");
+  await page.route(url, r => r.fulfill({ status: 500, body: "error" }));
+  await page.goto(BASE + "#/quests");
+  await page.waitForSelector(".cc-banner[role=alert]");
+  assert(/No se pudo cargar la crónica.*events\.json.*Revisá la conexión/s.test(await page.textContent(".cc-banner")), "what happened and what to do");
+  await page.unroute(url);
+  await page.click(".cc-banner button:has-text('Reintentar')");
+  await page.waitForSelector("a.cc-qcard");
+  eq(await page.evaluate(() => location.hash), "#/quests", "where it was");
+  await ctx.close();
+});
+
+await check("characters · «Registrado como» gives the log's name in the page's language, and only when it differs", async () => {
+  const { ctx, page } = await open(DESKTOP, "#/characters/character/marco");
+  const said = () => page.$$eval(".cc-detail .cc-note", ns => ns.map(n => n.textContent).filter(x => /Registrado como|Recorded as/.test(x)).map(x => x.match(/(Registrado|Recorded) as? ?.*$|Registrado como.*$/)[0].trim()));
+  eq(await said(), ["Registrado como «El custodio de la capilla de Pelor»"], "Spanish");
+  await page.click(".cc-lang button:has-text('EN')");
+  await page.waitForFunction(() => /Recorded as/.test(document.querySelector(".cc-detail").textContent));
+  assert((await said())[0].includes("The custodian of Pelor's chapel"), "English");
   await ctx.close();
 });
 
