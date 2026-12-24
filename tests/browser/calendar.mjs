@@ -78,7 +78,9 @@ const hash = page => page.evaluate(() => location.hash);
 const histLen = page => page.evaluate(() => history.length);
 // Visible text with the page's non-breaking spaces (metaLine) read as plain ones.
 const text = async (page, sel) => (await page.textContent(sel)).replace(/\u00a0/g, " ");
-const cards = (page, scope) => page.locator(`${scope || ".cc-cal-day"} .cc-card`).count();
+// A day's events, listed as cards or — a day with many — one line each.
+const cards = (page, scope) => page.locator(`${scope || ".cc-cal-day"} [data-ev]`).count();
+const folds = page => page.$$eval(".cc-cal-day details.cc-cal-sess", ds => ds.map(d => [d.open, +(d.querySelector(".cc-cal-sl").textContent.match(/\d+/) || [])[0]]));
 const shot = (page, name) => page.screenshot({ path: path.join(OUT, `calendar-${name}.png`), fullPage: false });
 // Whether the chosen day (the page's one [data-reveal]) is on screen, clear of the sticky bar.
 const chosenInView = page => page.waitForFunction(() => {
@@ -110,10 +112,7 @@ await check("desktop · the mode switch opens the calendar on the current date: 
   eq(await page.locator(".cc-cal-row.is-sel .cc-cal-dn").textContent(), `Día ${CUR}`, "current day selected");
   eq(await cards(page), onDay(CUR).length, "the day's events, every one");
   eq(await page.locator(".cc-cal-day details.cc-cal-sess").count(), sessionsOn40.length, "one group per session told that day");
-  const folds = await page.$$eval(".cc-cal-day details.cc-cal-sess", ds => ds.map(d => [d.open, (d.querySelector(".cc-cal-sl").textContent.match(/\d+/) || [])[0]]));
-  eq(folds.map(f => +f[1]), [...sessionsOn40].sort((a, b) => b - a), "the latest session first");
-  eq(folds.map(f => f[0]), folds.map((f, i) => i === 0), "only the latest one is open");
-  eq(await page.$$eval(".cc-cal-day details.cc-cal-sess[open] .cc-card", cs => cs.map(c => c.dataset.ev)), onDay(CUR).filter(e => e.session === Math.max(...sessionsOn40)).map(e => e.id), "its events in the order recorded");
+  eq((await folds(page)).map(f => f[1]), [...sessionsOn40].sort((a, b) => b - a), "the latest session first");
   const days = await page.$$eval(".cc-cal-row .cc-cal-dn", ds => ds.map(d => +d.textContent.match(/\d+/)[0]));
   eq(days, [...days].sort((a, b) => b - a), "newest day first");
   assert((await text(page, ".cc-cal-day details.cc-cal-sess summary")).includes("jugada el"), "real date said as played");
@@ -122,6 +121,31 @@ await check("desktop · the mode switch opens the calendar on the current date: 
   eq(await page.locator(".cc-results-t").count() > 0, true, "the Chronicle's toolbar stays");
   await shot(page, "desktop-agenda");
   await ctx.close();
+});
+
+// Day 40 holds 66 events of six sessions: an index first, then one line per event under its scene.
+await check("a day with many events opens as an index: sessions folded with their places, then scenes of one-line events; a light one as cards", async () => {
+  for (const size of [DESK, PHONE]) {
+    const { ctx, page } = await open(size, "#/chronicle/calendar"), last = Math.max(...sessionsOn40), its = onDay(CUR).filter(e => e.session === last);
+    await agenda(page);
+    eq((await folds(page)).filter(f => f[0]), [], "every session folded");
+    const first = page.locator(".cc-cal-day details.cc-cal-sess").first();
+    assert((await text(page, ".cc-cal-day details.cc-cal-sess .cc-cal-where")).includes("Templo de Sarenrae"), "folded, it says where it took place");
+    eq(await page.locator(".cc-cal-day").evaluate(e => e.offsetHeight < 1000), true, "the whole day in about a screen");
+    await first.locator("summary").click(); await page.waitForSelector(".cc-cal-day details.cc-cal-sess[open]");
+    eq(await first.locator("[data-ev]").evaluateAll(as => as.map(a => a.dataset.ev)), its.map(e => e.id), "its events in the order recorded");
+    eq([await first.locator(".cc-card").count(), await first.locator(".cc-cal-where").isVisible()], [0, false], "lines, not cards; the places now stand over their scenes");
+    const scenes = await first.locator(".cc-cal-scene").evaluateAll(ss => ss.map(s => [s.querySelector("h3").textContent, s.querySelectorAll("[data-ev]").length]));
+    eq(scenes.reduce((n, s) => n + s[1], 0), its.length, "each event in one scene");
+    eq(scenes[0], ["Templo de Sarenrae · Ereldra, Mortis", 1], "the place and who was there");
+    assert(scenes.some(s => s[0].endsWith(" · Ayante, Sorfon")), "the other half of the party in its own");
+    assert(/Encuentro/.test(await first.locator("[data-ev]").first().textContent()), "the kind of event in words, for a screen reader too");
+    const low = await first.locator("[data-ev], summary").evaluateAll(as => as.map(a => a.offsetHeight).filter(x => x < 44)); eq(low, [], "44 px each");
+    await shot(page, `${size === DESK ? "desktop" : "phone"}-dense`);
+    await page.evaluate(() => { location.hash = "#/chronicle/calendar/d0026"; }); await page.waitForSelector('.cc-cal-day[data-day="26"] .cc-card');
+    eq(await cards(page, ".cc-cal-day details[open]"), onDay(26).length, "a light day: open, as cards");
+    await ctx.close();
+  }
 });
 
 await check("desktop · selecting a day replaces the URL; an event opens beside the calendar; Back returns to that day", async () => {
@@ -257,7 +281,10 @@ await check("desktop · month grid: keyboard path (arrows, Home/End, PgUp/PgDn, 
   eq(await histLen(page), before, "Enter selects (replace)");
   eq(await page.getAttribute(`.cc-cal-cell[data-day="${CUR}"]`, "aria-current"), "date", "current date marked");
   eq(await page.textContent(".cc-cal-dayh"), `Día ${CUR} · 11 Misuthar 867`, "the panel gives the real date");
-  eq(await page.$$eval(".cc-cal-day > .cc-cal-wrote", ps => ps.map(p => p.textContent)), ["registrado como «40 Horisal 867»"], "and, once, what the logs wrote");
+  eq(await page.$$eval(".cc-cal-day > .cc-cal-wrote > summary", ps => ps.map(p => p.textContent)), ["registrado como «40 Horisal 867» ¿Por qué?"], "and, once, what the logs wrote");
+  assert(!(await page.isVisible(".cc-cal-wrote > p")), "the reason only for who asks");
+  await page.focus(".cc-cal-wrote summary"); await page.keyboard.press("Enter"); await page.waitForSelector(".cc-cal-wrote[open] > p");
+  assert(/Horisal tiene 29 días.*decisión del DM/.test(await page.textContent(".cc-cal-wrote > p")), "why they differ, and that it was decided, not proved");
   eq(await cards(page, ".cc-cal-month .cc-cal-day"), onDay(CUR).length, "its panel under the grid");
   const future = page.locator('.cc-cal-cell[data-day="42"]');
   assert(/is-future/.test(await future.getAttribute("class")) && (await future.getAttribute("aria-label")).includes("la historia todavía no llegó"), "a day not reached yet is told apart, in words too");
@@ -304,13 +331,13 @@ await check("desktop · deep links: a day, a month, an invalid key; back to the 
   await page.click(".cc-cal-views button:has-text('Agenda')");
   await page.waitForFunction(() => location.hash === "#/chronicle/calendar");
   await ctx.close();
-  ({ ctx, page } = await open(DESK, "#/chronicle/calendar/m0866-01"));
-  await page.waitForFunction(() => location.hash === "#/chronicle/calendar");
-  assert(!/Día -/.test(await page.textContent(".cc-cal")), "a month before day 1 has nothing to show: the calendar");
-  await ctx.close();
-  ({ ctx, page } = await open(DESK, "#/chronicle/calendar/zzz"));
-  await page.waitForFunction(() => location.hash === "#/chronicle/calendar");
-  assert(await page.isVisible(".cc-cal"), "an unknown key falls back to the calendar");
+  // A key that names nothing (a month before day 1 too) asks for nothing: the current date. Drawing never navigates.
+  for (const key of ["m0866-01", "zzz"]) {
+    ({ ctx, page } = await open(DESK, `#/chronicle/calendar/${key}`)); await page.waitForSelector(".cc-cal-day");
+    eq([await hash(page), await histLen(page), await page.textContent(".cc-cal-dayh")], [`#/chronicle/calendar/${key}`, 2, `Día ${CUR} · 11 Misuthar 867`], key);
+    if (key === "m0866-01") await ctx.close();
+  }
+  await page.click('.cc-cal-cell[data-day="35"]'); await page.waitForFunction(() => location.hash === "#/chronicle/calendar/d0035");
   await page.click(".cc-modes button:has-text('Cronología')");
   await page.waitForFunction(() => location.hash === "#/chronicle");
   await page.waitForSelector(".cc-group");
@@ -331,6 +358,69 @@ await check("desktop · filters apply to the calendar; a day they empty says so"
   await ctx.close();
 });
 
+// The party's chips are the Chronicle's own filter: one state, the counts say what it leaves out, deadlines stay.
+await check("the party's chips filter the calendar: counted day by day, shared with the timeline, cleared in place; deadlines stay", async () => {
+  for (const size of [DESK, PHONE, { width: 320, height: 640 }]) {
+    const { ctx, page } = await open(size, "#/chronicle/calendar"), mine = d => onDay(d).filter(e => (e.characterIds || []).includes("ayante")).length;
+    await agenda(page);
+    const chip = page.locator(".cc-cal-party button:has-text('Ayante')");
+    eq([await page.locator(".cc-cal-party button").count(), await page.locator(".cc-cal-party button[aria-pressed=true]").count(), await page.locator(".cc-cal-filtered").count()], [4, 0, 0], "everyone, nothing filtered");
+    await (await scroller(page)).evaluate(e => { e.scrollTop = 0; });
+    const at = await chip.boundingBox(); assert(at.height >= 44, "44 px");
+    await chip.click(); await page.waitForSelector(".cc-cal-party button[aria-pressed=true]");
+    eq((await chip.boundingBox()).y, at.y, "the chips do not move under the finger");
+    eq(await text(page, ".cc-cal-row.is-sel .cc-cal-n"), `${mine(CUR)} de ${onDay(CUR).length} acontecimientos`, "how many of the day's are shown");
+    eq(await text(page, '.cc-cal-row:has-text("Día 32") .cc-cal-n'), `${mine(32)} de ${onDay(32).length} acontecimientos`, "every day says so");
+    assert(/\d+ de \d+ acontecimientos/.test(await text(page, ".cc-cal-day details.cc-cal-sess summary")), "every session too");
+    eq([await page.textContent(".cc-cal-open summary"), await page.textContent('.cc-cal-row:has-text("Día 41") .cc-cal-mark')], ["Compromisos abiertos (1)", "1 plazo"], "what is owed is never filtered");
+    assert((await page.textContent(".cc-cal-filtered")).startsWith("Los plazos y los compromisos no se filtran."), "and that is said");
+    eq(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, "nothing sideways");
+    await shot(page, `filtered-${size.width}`);
+    await page.click(".cc-cal-views button:has-text('Mes')"); await page.waitForSelector(".cc-cal-grid");
+    eq(await page.textContent(`.cc-cal-cell[data-day="${CUR}"] .cc-cal-cn`), String(mine(CUR)), "the month counts the same");
+    assert((await page.getAttribute(`.cc-cal-cell[data-day="${CUR}"]`, "aria-label")).includes(`${mine(CUR)} de ${onDay(CUR).length} acontecimientos`), "in words");
+    assert((await page.textContent(".cc-cal-day")).includes(`Los filtros ocultan otros ${onDay(CUR).length - mine(CUR)} acontecimientos de este día.`), "and its day says what is missing");
+    assert((await page.textContent(".cc-cal-legend")).startsWith("Los números cuentan lo que muestran los filtros"), "the legend too");
+    // The same filter as the timeline's.
+    await page.click(".cc-modes button:has-text('Cronología')"); await page.waitForSelector(".cc-group");
+    eq(await page.locator(".cc-actives .cc-active").allTextContents(), ["Ayante✕"], "the timeline has it");
+    await page.click(".cc-modes button:has-text('Calendario')"); await page.waitForSelector(".cc-cal-party button[aria-pressed=true]");
+    await page.click(".cc-cal-filtered button"); await page.waitForSelector(".cc-cal-filtered", { state: "detached" });
+    eq(await page.textContent(`.cc-cal-cell[data-day="${CUR}"] .cc-cal-cn`), String(onDay(CUR).length), "cleared: all of them");
+    eq(await page.evaluate(() => !!document.activeElement.closest(".cc-cal-party")), true, "the focus stays with the chips, not lost with the button");
+    await ctx.close();
+  }
+});
+
+await check("desktop · a month whose days the filters empty still shows they have a record; the search box filters too", async () => {
+  const { ctx, page } = await open(DESK, "#/chronicle/calendar/d0026", { filters: { session: "8" } });
+  eq(await page.textContent('.cc-cal-cell[data-day="26"] .cc-cal-cn'), "0", "0, not an empty day");
+  assert((await page.getAttribute('.cc-cal-cell[data-day="26"]', "aria-label")).includes(`0 de ${onDay(26).length} acontecimientos`), "in words");
+  assert(await page.isVisible(".cc-cal-day .cc-muted:has-text('Los filtros ocultan los')"), "its day says why it is empty");
+  await page.click(".cc-cal-filtered button");
+  await page.fill(".cc-toolbar input", "Ubu"); await page.waitForSelector(".cc-cal-filtered");
+  assert(/ de 97 /.test(await text(page, ".cc-results-t")), "a search is a filter as well");
+  await ctx.close();
+});
+
+await check("commitments that belong together stand under one heading that says once what they share", async () => {
+  const demand = (id, more) => ({ ...COMMITMENTS[0], id, title: `Fixture: ${id}`, ...more });
+  for (const size of [DESK, PHONE, { width: 320, height: 640 }]) {
+    const { ctx, page } = await open(size, "#/chronicle/calendar/d0041", { commitments: [demand("fx-a"), demand("fx-b"), { id: "fx-own", title: "Fixture: a promise", status: "pending", responsibleIds: ["mortis"], deadline: { precision: "unknown" } }] });
+    await agenda(page); await page.click(".cc-cal-open summary");
+    const g = page.locator(".cc-cal-open .cc-cal-cgroup");
+    eq([await g.count(), await g.getAttribute("aria-label"), await g.locator(".cc-badge").count(), await g.locator("a").count()], [1, "Lo que exige Ashardalon", 1, 2], "one heading, one state, two links");
+    eq((await g.locator(".cc-cal-cgs").textContent()), "2 compromisos · Ereldra · Plazo: ≈ Día 41 · Vence al día siguiente; la hora no está registrada", "how many, whose, by when");
+    eq(await g.locator("a .cc-row-sub").count(), 0, "a row repeats none of it");
+    assert((await text(page, ".cc-cal-open .cc-cal-commits > a")).includes("Mortis · Sin plazo conocido"), "one on its own says all of it");
+    eq(await page.locator(".cc-cal-day .cc-cal-cgroup a").count(), 2, "the same group on its day");
+    eq(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, "nothing sideways");
+    eq(await page.$$eval(".cc-cal a, .cc-cal summary, .cc-cal button", es => es.filter(e => e.offsetHeight && e.offsetHeight < 44).length), 0, "44 px targets");
+    await shot(page, `group-${size.width}`);
+    await ctx.close();
+  }
+});
+
 await check("desktop · language switch keeps the day; English texts; month names stay", async () => {
   const { ctx, page } = await open(DESK, "#/chronicle/calendar/d0026");
   await page.click(".cc-lang button:has-text('EN')");
@@ -342,7 +432,7 @@ await check("desktop · language switch keeps the day; English texts; month name
   eq(await page.textContent(".cc-cal-dayh"), "Day 26 · 26 Horisal 867", "within Horisal the calendar and the logs agree");
   eq(await page.locator(".cc-cal-wrote").count(), 0, "so nothing else is said");
   await goto(page, "#/chronicle/calendar/d0032"); await page.waitForSelector(".cc-cal-wrote");
-  eq([await page.textContent(".cc-cal-dayh"), await page.textContent(".cc-cal-wrote")], ["Day 32 · 3 Misuthar 867", "recorded as “32 Horisal 867”"], "past it, both");
+  eq([await page.textContent(".cc-cal-dayh"), await page.textContent(".cc-cal-wrote summary")], ["Day 32 · 3 Misuthar 867", "recorded as “32 Horisal 867” Why?"], "past it, both");
   await ctx.close();
 });
 
@@ -451,13 +541,15 @@ await check("phone 375 · the chosen day is in view: on opening, from its button
   assert(await chosenInView(page), "a deep link to the oldest day");
   // Into an entry far down and Back: where the reader was.
   await goto(page, "#/chronicle/calendar/d0040"); assert(await chosenInView(page), "day 40 again");
-  const id = onDay(CUR).filter(e => e.session === Math.max(...sessionsOn40))[8].id;
-  await page.locator(`.cc-cal-day .cc-card[data-ev="${id}"]`).scrollIntoViewIfNeeded();
+  const no = Math.max(...sessionsOn40), id = onDay(CUR).filter(e => e.session === no)[8].id;
+  await page.tap(".cc-cal-day details.cc-cal-sess summary");
+  await page.locator(`.cc-cal-day [data-ev="${id}"]`).scrollIntoViewIfNeeded();
   const was = await top(); assert(was > 200, `scrolled (${was})`);
-  await page.tap(`.cc-cal-day .cc-card[data-ev="${id}"]`);
+  await page.tap(`.cc-cal-day [data-ev="${id}"]`);
   await page.waitForFunction(x => location.hash === `#/chronicle/event/${x}`, id); await page.waitForSelector(".cc-doc-h");
   await page.goBack(); await page.waitForSelector(".cc-cal-row.is-sel"); await page.waitForTimeout(250);
   const sc2 = await scroller(page); eq(await sc2.evaluate(e => Math.round(e.scrollTop)), was, "Back keeps the scroll");
+  eq((await folds(page)).filter(f => f[0]), [[true, no]], "and the session the reader had opened");
   // From another day's event: its day.
   await goto(page, `#/chronicle/event/${onDay(26)[0].id}`); await page.waitForSelector(".cc-actrow a.cc-act:has-text('Ver en el calendario')");
   await page.tap(".cc-actrow a.cc-act:has-text('Ver en el calendario')");
