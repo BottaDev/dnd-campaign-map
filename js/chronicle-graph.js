@@ -5,8 +5,8 @@
 // The graph is read from what the campaign already records, never inferred:
 //   • relations[] on characters.json / npcs.json — stored once, on one of the two people. The optional fields
 //     type (RELATION_TYPES), role (the target's role in that type), certainty (ChronicleModel.CERTAINTY),
-//     eventIds (events the DM names) and changes (what happened to the tie, each in an event) classify it; a record
-//     without them is an undirected, confirmed `unknown` edge.
+//     eventIds (events that show it), sessions (the logs that say it, where no event does) and changes (what happened to
+//     the tie, each in an event) classify it; a record without them is an undirected, confirmed `unknown` edge.
 //   • factionIds — a membership edge (member → faction), derived, never written into relations[].
 // Edge ids are derived (`<owner>:<index in its relations[]>`, `<member>@<faction>`), never stored.
 //
@@ -54,10 +54,12 @@
   const CERTAINTY = (Model && Model.CERTAINTY) || ["confirmed", "suspected"];
   // changes[{eventId, kind}]: what happened to a tie, each in one event (what is only learned there goes in eventIds).
   // The state of the tie follows from the last one and is never stored; without changes nothing is said about it.
-  const CHANGE_STATES = { start: "current", strain: "strained", break: "past", betrayal: "past", reconciliation: "current", end: "past" };
-  const CHANGE_KINDS = Object.keys(CHANGE_STATES);
+  // `nature` = it turned into what its type says today. `confirm` and `refute` settle a tie recorded as suspected: from
+  // then on it is confirmed (its state stays as it was), or ruled out — never confirmed, and never "?" again.
+  const CHANGE_STATES = { start: "current", strengthen: "current", strain: "strained", break: "past", betrayal: "past", reconciliation: "current", end: "past", nature: "current", confirm: null, refute: "refuted" };
+  const CHANGE_KINDS = Object.keys(CHANGE_STATES), SETTLES = ["confirm", "refute"];
   // Fields of a relation record that are never translated (the overlay holds only label / reverseLabel).
-  const UNTRANSLATED = ["id", "type", "role", "certainty", "eventIds", "changes"];
+  const UNTRANSLATED = ["id", "type", "role", "certainty", "eventIds", "sessions", "changes"];
   // Visit filters: empty lists = everything. Categories are ChronicleModel.PERSON_CATEGORIES keys (party, person, …).
   const FILTER_DEFAULTS = Object.freeze({ categories: [], types: [], certainty: "all", party: false, factions: [] });
   const CERTAINTY_FILTERS = ["all", "confirmed", "suspected"];
@@ -80,6 +82,15 @@
   }
   const otherEnd = (e, id) => (e.from === id ? e.to : e.from);
   const isChange = x => isObj(x) && !!x.eventId && has(CHANGE_STATES, x.kind);
+  // What a tie's changes, in story order, leave of it: its state and how certain it is.
+  function outcomeOf(changes, certainty) {
+    let state = null;
+    changes.forEach(({ kind }) => {
+      if (kind === "confirm") { certainty = "confirmed"; if (state === "refuted") state = null; }
+      else { state = CHANGE_STATES[kind]; if (kind === "refute") certainty = "suspected"; }
+    });
+    return { certainty, state };
+  }
 
   // ── build: edges from relations[] and factionIds ──────────────────────────
   function build(model, raw, ctx) {
@@ -103,15 +114,16 @@
         const changes = arr(r.changes).filter(isChange).map(x => ({ eventId: String(x.eventId), kind: x.kind })).filter(x => known(x.eventId))
           .sort((a, b) => byStory(a.eventId, b.eventId));
         const eventIds = uniq([...arr(r.eventIds).map(String), ...changes.map(x => x.eventId)].filter(known)).sort(byStory);
+        const sessions = uniq(arr(r.sessions).map(Number)).filter(n => model.sessionByNo.has(n)).sort((a, b) => a - b);
         add({ id: `${p.id}:${i}`, owner: p.id, target: o.id, ...dir, type, role: dir.directed ? r.role : null,
-          certainty: r.certainty === "suspected" ? "suspected" : "confirmed", labels: { [p.id]: label, [o.id]: reverse },
-          eventIds, firstEventId: eventIds[0] || null, changes, state: changes.length ? CHANGE_STATES[changes[changes.length - 1].kind] : null, origin: "relation" });
+          ...outcomeOf(changes, r.certainty === "suspected" ? "suspected" : "confirmed"), labels: { [p.id]: label, [o.id]: reverse },
+          eventIds, firstEventId: eventIds[0] || null, sessions, changes, origin: "relation" });
       });
     });
     model.people.forEach(p => arr(p.factionIds).forEach(fid => {
       if (fid === p.id || !model.personById.has(fid)) return;
       add({ id: `${p.id}@${fid}`, owner: p.id, target: fid, ...orient("membership", "faction", p.id, fid), type: "membership", role: "faction",
-        certainty: "confirmed", labels: {}, eventIds: [], firstEventId: null, changes: [], state: null, origin: "faction" });
+        ...outcomeOf([], "confirmed"), labels: {}, eventIds: [], firstEventId: null, sessions: [], changes: [], origin: "faction" });
     }));
     // Reverse indexes: each person's edges from their side, sorted by type then the other's name; each event's edges.
     const nameOf = id => model.personById.get(id).name;
@@ -167,11 +179,14 @@
         const evs = arr(r.eventIds).map(String);
         evs.forEach(id => { if (!model || !model.eventById || !model.eventById.has(id)) report("error", "graph.unknownEvent", `${where}: unknown event "${id}"`); });
         uniq(evs.filter((id, k) => evs.indexOf(id) !== k)).forEach(id => report("warning", "graph.dupEvent", `${where}: event "${id}" listed twice`));
+        arr(r.sessions).forEach(n => { if (!model || !model.sessionByNo || !model.sessionByNo.has(Number(n))) report("error", "graph.unknownSession", `${where}: unknown session "${n}"`); });
         if (r.changes != null && !Array.isArray(r.changes)) report("error", "graph.badChange", `${where}: "changes" is not a list`);
         arr(r.changes).forEach((x, k) => {
           if (!isChange(x)) report("error", "graph.badChange", `${where}: change #${k + 1} needs an eventId and a kind (${CHANGE_KINDS.join(", ")})`);
           else if (!model || !model.eventById || !model.eventById.has(String(x.eventId))) report("error", "graph.unknownEvent", `${where}: change #${k + 1}: unknown event "${x.eventId}"`);
         });
+        const settled = arr(r.changes).find(x => isObj(x) && SETTLES.includes(x.kind));
+        if (settled && r.certainty !== "suspected") report("warning", "graph.notSuspected", `${where}: "${settled.kind}" settles a suspected tie — keep "certainty": "suspected", as it was first recorded`);
         // Pairs of classified records, for duplicates and contradictions (untyped records may describe different things).
         if (!given || type === "unknown" || r.id === p.id || !r.id) return;
         const key = [p.id, String(r.id)].sort().join("|") + "|" + type, d = orient(type, role, p.id, String(r.id));

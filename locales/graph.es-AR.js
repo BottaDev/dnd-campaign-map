@@ -36,10 +36,10 @@
       },
       // What happened to a relation, and what became of it.
       change: {
-        start: "Empezó", strain: "Se resintió", break: "Se rompió", betrayal: "Hubo una traición",
-        reconciliation: "Hubo una reconciliación", end: "Terminó",
+        start: "Empezó", strengthen: "Se fortaleció", strain: "Se resintió", break: "Se rompió", betrayal: "Hubo una traición",
+        reconciliation: "Hubo una reconciliación", end: "Terminó", nature: "Cambió de naturaleza", confirm: "Se confirmó", refute: "Se descartó",
       },
-      state: { past: "terminó", strained: "se resintió", suspected: "sin confirmar" },
+      state: { past: "terminó", strained: "se resintió", refuted: "se descartó", suspected: "sin confirmar" },
       certainty: { all: "Todas", confirmed: "Confirmadas", suspected: "Sospechadas" },
       filter: {
         categories: "Tipo de entidad",
@@ -85,6 +85,7 @@
         suspected: "Sospechada (punteada, «?»)",
         directed: "La flecha sale de quien hace lo que dice la palabra (protege, sirve, cree, pertenece) y llega a quien lo recibe; en la familia, de madre o padre a hijo.",
         past: "Terminó (línea fina)",
+        refuted: "Se descartó (puntos)",
         centre: "Centro",
       },
       list: {

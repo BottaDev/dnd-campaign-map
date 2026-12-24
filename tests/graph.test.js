@@ -85,7 +85,7 @@ test("2 · one edge per record, one per faction membership; derived ids; each si
   assert.deepEqual(m.graph.edges.map(e => e.id), ["diomedes:0", "fungrim:0", "fungrim:1", "ashardalon:0", "pelor:0", "pelor:1", "elias:0", "elias:1", "tessa:0", "tessa@guild"]);
   assert.deepEqual(E("diomedes:0").labels, { diomedes: "His student", ayante: "His master" }, "label = the owner's side, reverseLabel = the target's");
   assert.deepEqual(E("tessa@guild"), { id: "tessa@guild", owner: "tessa", target: "guild", from: "tessa", to: "guild", directed: true, type: "membership", role: "faction",
-    certainty: "confirmed", labels: {}, eventIds: [], firstEventId: null, changes: [], state: null, origin: "faction" });
+    certainty: "confirmed", labels: {}, eventIds: [], firstEventId: null, sessions: [], changes: [], state: null, origin: "faction" });
   assert.equal(E("tessa:0").type, "unknown", "a record without a type is unclassified");
   assert.equal(E("tessa:0").directed, false);
   assert.deepEqual(m.graph.typesPresent, ["friend", "acquaintance", "patronage", "devotion", "mentorship", "enemy", "membership", "unknown"]);
@@ -167,6 +167,14 @@ test("5 · validation: every code reported when it applies, and only then", () =
   assert.deepEqual(changed([{ eventId: "e1", kind: "divorce" }]), ["error:graph.badChange"]);
   assert.deepEqual(changed([{ eventId: "e1" }]), ["error:graph.badChange"]);
   assert.deepEqual(changed({ eventId: "e1", kind: "start" }), ["error:graph.badChange"], "not a list");
+  assert.deepEqual(changed([{ eventId: "e1", kind: "strengthen" }, { eventId: "e2", kind: "nature" }]), []);
+  assert.deepEqual(mutate(r => { npc(r, "fungrim").relations[0].sessions = [1, 2]; }), []);
+  assert.deepEqual(mutate(r => { npc(r, "fungrim").relations[0].sessions = [1, 9]; }), ["error:graph.unknownSession"]);
+  // Only a suspected tie can be confirmed or ruled out (fungrim's second relation is; the first is not).
+  ["confirm", "refute"].forEach(kind => {
+    assert.deepEqual(changed([{ eventId: "e2", kind }]), ["warn:graph.notSuspected"], kind);
+    assert.deepEqual(mutate(r => { npc(r, "fungrim").relations[1].changes = [{ eventId: "e2", kind }]; }), [], kind);
+  });
   // Warnings
   assert.deepEqual(mutate(r => { npc(r, "diomedes").relations[0].type = "rivalry"; }), ["warn:graph.unknownType"]);
   assert.deepEqual(mutate(r => { delete npc(r, "diomedes").relations[0].role; }), ["warn:graph.missingRole"]);
@@ -207,7 +215,7 @@ test("5b · changes: in story order, each event evidence of the tie; the last on
   assert.equal(e.state, "past");
   assert.deepEqual(e.eventIds, ["e1", "e2"], "an event named only in a change is evidence too");
   assert.equal(e.firstEventId, "e1");
-  const last = { start: "current", strain: "strained", break: "past", betrayal: "past", reconciliation: "current", end: "past" };
+  const last = { start: "current", strengthen: "current", strain: "strained", break: "past", betrayal: "past", reconciliation: "current", end: "past", nature: "current", confirm: null, refute: "refuted" };
   assert.deepEqual(G.CHANGE_KINDS, Object.keys(last));
   Object.entries(last).forEach(([kind, want]) => assert.equal(state([{ eventId: "e2", kind }]).state, want, kind));
   assert.equal(state([{ eventId: "e1", kind: "break" }, { eventId: "e2", kind: "reconciliation" }]).state, "current", "mended");
@@ -215,6 +223,21 @@ test("5b · changes: in story order, each event evidence of the tie; the last on
   assert.deepEqual(state([{ eventId: "nope", kind: "end" }, { eventId: "e1", kind: "?" }, null]).changes, [], "invalid ones are left out");
   const m = build((() => { const raw = fixture(); raw.npcs[1].relations[0].changes = [{ eventId: "e1", kind: "start" }]; return raw; })());
   assert.ok(m.eventById.get("e1").relationEdgeIds.includes("fungrim:0"), "and the event knows the relation");
+});
+
+test("5c · a hypothesis settled: confirmed keeps what is known of the tie; ruled out is never shown as confirmed; the logs that say a tie", () => {
+  const edge = (changes, more) => { const raw = fixture(); Object.assign(raw.npcs[1].relations[1], { changes }, more); return build(raw).graph.edgeById.get("fungrim:1"); };
+  const said = (...kinds) => { const e = edge(kinds.map((kind, i) => ({ eventId: i ? "e2" : "e1", kind }))); return [e.certainty, e.state]; };
+  assert.deepEqual(said(), ["suspected", null]);
+  assert.deepEqual(said("start"), ["suspected", "current"], "a change does not confirm it by itself");
+  assert.deepEqual(said("confirm"), ["confirmed", null]);
+  assert.deepEqual(said("strain", "confirm"), ["confirmed", "strained"]);
+  assert.deepEqual(said("confirm", "end"), ["confirmed", "past"]);
+  assert.deepEqual(said("refute"), ["suspected", "refuted"], "not confirmed, and settled");
+  assert.deepEqual(said("confirm", "refute"), ["suspected", "refuted"], "the last word counts");
+  assert.deepEqual(said("refute", "confirm"), ["confirmed", null]);
+  assert.deepEqual(edge([], { sessions: [2, 1, 2, 9] }).sessions, [1, 2], "once each, in order; unknown ones left out");
+  assert.deepEqual(edge([], {}).sessions, []);
 });
 
 test("6 · ego network: the centre's real relations, expanding adds the next ring once, collapsing removes only what hung from it", () => {
@@ -433,7 +456,7 @@ test("12 · both languages: identical keys, a label for every type and role, eve
     G.TYPES.forEach(k => need(`graph.type.${k}`));
     directed.forEach(k => need(`graph.sentence.${k}`));
     G.CHANGE_KINDS.forEach(k => need(`graph.change.${k}`));
-    ["past", "strained", "suspected"].forEach(k => need(`graph.state.${k}`));
+    ["past", "strained", "refuted", "suspected"].forEach(k => need(`graph.state.${k}`));
     G.CERTAINTY_FILTERS.forEach(k => need(`graph.certainty.${k}`));
     Object.keys(Model.PERSON_CATEGORIES).forEach(k => { need(`personCategory.${k}`); need(`personCategoryOne.${k}`); });
     used.forEach(need);

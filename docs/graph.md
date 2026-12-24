@@ -23,16 +23,28 @@ The Characters section's second mode: who is tied to whom, drawn from what the c
 - `type` — a `RELATION_TYPES` key (below); missing = `unknown` (drawn plain, no arrow, listed as unclassified).
 - `role` — the role of the record's **target** (`id`) in a directed type; it decides the arrow, whichever side stores the
   record. `role === roles[0]` → the arrow starts at the target; `roles[1]` → it ends there.
-- `certainty` — `confirmed` (default) | `suspected` (dashed, “?”).
+- `certainty` — `confirmed` (default) | `suspected` (dashed, “?”): how the tie entered the chronicle.
 - `eventIds` — events that show the tie; kept unique, sorted in story order (`firstEventId` = the earliest).
-- `changes` — what happened to the tie, `[{ eventId, kind }]`, each in one event: `start` · `strain` · `break` ·
-  `betrayal` · `reconciliation` · `end`. Only what an event records as *happening there*: something merely learned in an
-  event (an old kinship revealed) goes in `eventIds`. The events of the changes count as evidence, no need to repeat them.
+- `sessions` — session numbers whose log says it, where no event does (a tie only a list of characters records).
+- `changes` — what happened to the tie, `[{ eventId, kind }]`, each in one event. Only what an event records as *happening
+  there*: something merely learned in an event (an old kinship revealed) goes in `eventIds`. The events of the changes count
+  as evidence, no need to repeat them.
 
-What became of a tie follows from its **last** change (story order) and is never stored: `start`, `reconciliation` →
-current; `strain` → strained («se resintió»); `break`, `betrayal`, `end` → past («terminó»). Without `changes` nothing is
-said about it. A tie that turned into another kind of tie is two records (the first one ended), which the graph draws side
-by side.
+| `kind` | what happened | the tie from then on |
+|---|---|---|
+| `start` | it began | current |
+| `strengthen` | it grew closer or firmer | current |
+| `strain` | it was strained | strained («se resintió») |
+| `break`, `betrayal`, `end` | it broke, was betrayed, ended | past («terminó», a thin line) |
+| `reconciliation` | they made peace | current |
+| `nature` | it turned into another kind of tie: `type` is what it is **now** | current |
+| `confirm` | what was suspected proved true | confirmed; its state stays as it was |
+| `refute` | what was suspected proved false | ruled out («se descartó», a dotted line), never confirmed |
+
+What became of a tie follows from its **last** change (story order) and is never stored; without `changes` nothing is said
+about it. There is no measure of affinity: only what happened, and where it is written. `confirm` and `refute` settle a tie
+recorded as `suspected`, and the record keeps saying so (`graph.notSuspected` otherwise): the history then reads from the
+hypothesis to its answer. Two people tied in two ways at once are two records, which the graph draws side by side.
 
 They are never translated (`graph.translatedField`); `label` / `reverseLabel` keep their meaning (the owner's side / the
 target's side, as the character pages show them). The Spanish overlay pairs relations **by position**: one entry each, in
@@ -76,7 +88,7 @@ A new type = one entry in `RELATION_TYPES`, its name (`graph.type.<key>`) and, w
 `build(model, raw, ctx)` adds, after the base build:
 
 - `model.graph = { edges, edgeById, edgesOf (Map personId → edge[]), typesPresent, stats }`.
-- Edge: `{ id, owner, target, from, to, directed, type, role, certainty, labels: {personId: text}, eventIds, firstEventId, changes, state: "current"|"strained"|"past"|null, origin: "relation"|"faction" }`.
+- Edge: `{ id, owner, target, from, to, directed, type, role, certainty, labels: {personId: text}, eventIds, firstEventId, sessions, changes, state: "current"|"strained"|"past"|"refuted"|null, origin: "relation"|"faction" }`.
   Ids are derived, never stored: `<owner>:<index in its relations[]>`, `<member>@<faction>`.
 - `person.relationEdges` — `[{edgeId, otherId, type, label, dir: "out"|"in"|"none"}]`, by type then name; ordinary
   enumerable property (contract v1.2, `EXTENSION_PROPS`).
@@ -94,14 +106,16 @@ unchanged (`baseView` deep-equal test).
 | `graph.badRole` | error | a role that is not one of its type's |
 | `graph.membershipInRelations` | error | `type: "membership"` written by hand (it comes from `factionIds`) |
 | `graph.unknownEvent` | error | an `eventIds` entry, or a change's event, that is no event |
+| `graph.unknownSession` | error | a `sessions` entry that is no session |
 | `graph.badChange` | error | `changes` is not a list, or an entry lacks its `eventId` or a known `kind` |
 | `graph.unknownType` | warning | an unknown `type` (shown as `unknown`) |
 | `graph.missingRole` | warning | a required-direction type without a role (drawn without arrow) |
 | `graph.roleOnSymmetric` | warning | a role on a symmetric type |
 | `graph.contradiction` | warning | two typed records of one type between one pair disagreeing in direction or certainty |
 | `graph.badCertainty` | warning | `certainty` not `confirmed` / `suspected` |
+| `graph.notSuspected` | warning | a `confirm` or `refute` on a tie not recorded as `suspected` |
 | `graph.dupEvent` | warning | an event listed twice |
-| `graph.translatedField` | warning | `id` / `type` / `role` / `certainty` / `eventIds` / `changes` in `data/i18n/*.json` |
+| `graph.translatedField` | warning | `id` / `type` / `role` / `certainty` / `eventIds` / `sessions` / `changes` in `data/i18n/*.json` |
 | `graph.untranslated` | warning | people whose relations have no list in a language that translates other people's (one message, naming them) |
 
 Untyped records are never duplicates of each other (they may say different things).

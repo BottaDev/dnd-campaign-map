@@ -36,10 +36,10 @@
       },
       // What happened to a relation, and what became of it.
       change: {
-        start: "It began", strain: "It was strained", break: "It broke", betrayal: "There was a betrayal",
-        reconciliation: "They reconciled", end: "It ended",
+        start: "It began", strengthen: "It grew stronger", strain: "It was strained", break: "It broke", betrayal: "There was a betrayal",
+        reconciliation: "They reconciled", end: "It ended", nature: "It changed in nature", confirm: "It was confirmed", refute: "It was ruled out",
       },
-      state: { past: "ended", strained: "strained", suspected: "unconfirmed" },
+      state: { past: "ended", strained: "strained", refuted: "ruled out", suspected: "unconfirmed" },
       certainty: { all: "All", confirmed: "Confirmed", suspected: "Suspected" },
       filter: {
         categories: "Kind of entity",
@@ -85,6 +85,7 @@
         suspected: "Suspected (dashed, “?”)",
         directed: "The arrow starts at whoever does what the word says (protects, serves, worships, belongs) and ends at whoever it is done to; in a family, from parent to child.",
         past: "Ended (thin)",
+        refuted: "Ruled out (dots)",
         centre: "Centre",
       },
       list: {

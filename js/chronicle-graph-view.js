@@ -187,15 +187,15 @@
     const selNode = sel && sel.kind === "node" ? sel.id : null, selEdge = sel && sel.kind === "edge" ? sel.id : null, hub = selNode || c;
     const geoById = new Map(geo.map(x => [x.id, x])), named = new Set(view.edges.filter(e => (selEdge ? e.id === selEdge : e.from === hub || e.to === hub)));
     const lit = sel ? new Set([...named].flatMap(e => [e.from, e.to]).concat(selNode || [])) : null;
-    const words = new Map([...named].map(e => [e.id, tieWords(ui, e)]).concat(view.edges.filter(e => !named.has(e) && e.certainty === "suspected").map(e => [e.id, ["?"]])).filter(x => x[1].length));
+    const words = new Map([...named].map(e => [e.id, tieWords(ui, e)]).concat(view.edges.filter(e => !named.has(e) && unsure(e)).map(e => [e.id, ["?"]])).filter(x => x[1].length));
     const places = G.labelPlaces(lay, geo, [...words]);
     const edges = view.edges.map(e => {
       const gm = geoById.get(e.id), at = places.get(e.id); if (!gm) return null;
       const dim = matches ? !(matches.has(e.from) && matches.has(e.to)) : !!sel && !named.has(e);
-      const cls = `cc-ge ${famCls(e.type)}` + (e.certainty === "suspected" ? " is-suspected" : "") + (e.state === "past" ? " is-past" : "") + (e.origin === "faction" ? " is-member" : "")
+      const cls = `cc-ge ${famCls(e.type)}${looks(e)}` + (e.origin === "faction" ? " is-member" : "")
         + (selEdge === e.id ? " is-sel" : selNode && named.has(e) ? " is-near" : "") + (dim ? " is-dim" : "");
       return h("g", { key: e.id, className: cls, "data-edge": e.id, onClick: ev => { ev.stopPropagation(); if (!moved(ev)) openTie(ui, c, e); } },
-        h("title", null, [pairText(ui, e), t(`graph.type.${e.type}`), stateText(ui, e), e.certainty === "suspected" ? t("graph.state.suspected") : ""].filter(Boolean).join(" · ")),
+        h("title", null, `${pairText(ui, e)} · ${tieText(ui, e)}`),
         h("path", { className: "cc-ge-l", d: gm.d, markerEnd: e.directed ? `url(#cc-ga-${famOf(e.type)})` : undefined }),
         h("path", { className: "cc-ge-hit", d: gm.d }),
         at ? h("text", { className: "cc-ge-t" }, words.get(e.id).map((line, i, all) => h("tspan", { key: i, x: at.x, y: at.y + (i - (all.length - 1) / 2) * G.LAYOUT.tieLineH, dy: "0.35em" }, line))) : null);
@@ -275,17 +275,19 @@
   // ── Pieces of the page ────────────────────────────────────────────────────
   const btn = (h, props, ...kids) => h("button", { type: "button", ...props }, ...kids);
   // What became of a tie, when its last recorded change says it is not as it was ("" otherwise).
-  const stateText = (ui, e) => (e.state === "past" || e.state === "strained" ? ui.t(`graph.state.${e.state}`) : "");
+  const stateText = (ui, e) => (e.state && e.state !== "current" ? ui.t(`graph.state.${e.state}`) : "");
+  // Still only suspected: nobody has confirmed it or ruled it out.
+  const unsure = e => e.certainty === "suspected" && e.state !== "refuted";
+  // How a tie looks beyond its colour: dashed while only suspected, dotted once ruled out, thin when it is over.
+  const looks = e => (unsure(e) ? " is-suspected" : "") + (e.state === "refuted" ? " is-refuted" : e.state === "past" ? " is-past" : "");
   // A tie on its line: its kind (with "?" while it is only suspected) and, under it, what became of it; [] = nothing to say.
-  const tieWords = (ui, e) => [[e.type === "unknown" ? "" : ui.t(`graph.type.${e.type}`), e.certainty === "suspected" ? "?" : ""].filter(Boolean).join(" "), stateText(ui, e)].filter(Boolean);
-  function typeBadge(ui, e) {
-    const { h, t } = ui, suspected = e.certainty === "suspected";
-    return h("span", { className: `cc-gtype ${famCls(e.type)}` + (suspected ? " is-suspected" : "") + (e.state === "past" ? " is-past" : "") },
-      h("svg", { className: "cc-gtype-s", viewBox: "0 0 24 8", "aria-hidden": "true" }, h("line", { x1: 1, y1: 4, x2: 23, y2: 4 })),
-      [t(`graph.type.${e.type}`), stateText(ui, e), suspected ? t("graph.state.suspected") : ""].filter(Boolean).join(" · "));
-  }
+  const tieWords = (ui, e) => [[e.type === "unknown" ? "" : ui.t(`graph.type.${e.type}`), unsure(e) ? "?" : ""].filter(Boolean).join(" "), stateText(ui, e)].filter(Boolean);
+  // The same in a line of text: its kind, what became of it, whether it is only suspected.
+  const tieText = (ui, e) => [ui.t(`graph.type.${e.type}`), stateText(ui, e), unsure(e) ? ui.t("graph.state.suspected") : ""].filter(Boolean).join(" · ");
+  const typeBadge = (ui, e) => ui.h("span", { className: `cc-gtype ${famCls(e.type)}${looks(e)}` },
+    ui.h("svg", { className: "cc-gtype-s", viewBox: "0 0 24 8", "aria-hidden": "true" }, ui.h("line", { x1: 1, y1: 4, x2: 23, y2: 4 })), tieText(ui, e));
   // The same, left out where it would only say "Unclassified" (a confirmed relation nobody has classified yet).
-  const tieBadge = (ui, e) => (e.type === "unknown" && e.certainty !== "suspected" && !stateText(ui, e) ? null : typeBadge(ui, e));
+  const tieBadge = (ui, e) => (e.type === "unknown" && !unsure(e) && !stateText(ui, e) ? null : typeBadge(ui, e));
   // The pair as it reads: "A → B" for a directed relation, "A ↔ B" otherwise.
   function pairText(ui, e) {
     const m = ui.model, a = m.personById.get(e.from).name, b = m.personById.get(e.to).name;
@@ -304,17 +306,26 @@
     const info = cal.dateInfo ? cal.dateInfo(ui.model, day) : null, recorded = info && info.recorded ? ui.t("calendar.recordedAs", { date: info.recorded }) : "";
     return [cal.labelFor(ui.model, day, "date"), recorded].filter(Boolean).join(" · ");
   }
-  // Where the chronicle records a tie: what happened to it, in story order, then the other events that show it.
+  // What happened to a tie, in words; the last time it changed in nature, into what (its type is what it is now).
+  function changeText(ui, e, x) {
+    const word = ui.t(`graph.change.${x.kind}`), last = e.changes.filter(y => y.kind === "nature").pop();
+    return x === last && e.type !== "unknown" ? `${word}: ${ui.t(`graph.type.${e.type}`).toLocaleLowerCase(ui.lang)}` : word;
+  }
+  // Where the chronicle records a tie: what happened to it, in story order, then the other events that show it and the
+  // logs that say it.
   function records(ui, e) {
     const { h, t, model: m } = ui, changed = new Set(e.changes.map(x => x.eventId)), others = e.eventIds.filter(id => !changed.has(id));
     const row = id => ui.evRowEl(ui.evRow(m.eventById.get(id))), when = id => [dateText(ui, m.eventById.get(id))].filter(Boolean).map(x => " · " + x);
+    const log = n => ui.relRow({ key: `s${n}`, href: ui.href("session", n), title: ui.sessLabel(n), sub: m.sessionByNo.get(n).title });
     return [
       e.changes.length ? h("div", { key: "c", className: "cc-gpanel-sec" }, h("p", { className: "cc-gpanel-k" }, t("graph.panel.changes")),
         h("ol", { className: "cc-gchanges" }, e.changes.map((x, i) => h("li", { key: i, "data-change": x.kind },
-          h("p", { className: "cc-gchange-t" }, h("b", null, t(`graph.change.${x.kind}`)), when(x.eventId)), row(x.eventId))))) : null,
-      others.length ? h("div", { key: "e", className: "cc-gpanel-sec" }, h("p", { className: "cc-gpanel-k" }, t("graph.panel.events")), h("div", { className: "cc-rows" }, others.map(id => h("span", { key: id }, row(id))))) : null,
+          h("p", { className: "cc-gchange-t" }, h("b", null, changeText(ui, e, x)), when(x.eventId)), row(x.eventId))))) : null,
+      others.length || e.sessions.length ? h("div", { key: "e", className: "cc-gpanel-sec" }, h("p", { className: "cc-gpanel-k" }, t("graph.panel.events")),
+        h("div", { className: "cc-rows" }, others.map(id => h("span", { key: id }, row(id))), e.sessions.map(log))) : null,
     ];
   }
+  const recorded = e => e.eventIds.length > 0 || e.sessions.length > 0;
   function closeBtn(ui, c) {
     return btn(ui.h, { className: "cc-gpanel-x", onClick: () => close(ui, c), "aria-label": ui.t("graph.card.close") }, "✕");
   }
@@ -346,7 +357,7 @@
         h("p", { className: "cc-gpanel-p" }, typeBadge(ui, e)), says ? h("p", { className: "cc-gpanel-p" }, says) : null), closeBtn(ui, c)),
       e.origin === "faction" ? null : h("div", { className: "cc-gpanel-sec" }, sides),
       h("div", { className: "cc-chips cc-gpanel-ends" }, ends.map(p => h("span", { key: p.id }, ui.chip(ui.personChip(p))))),
-      e.eventIds.length ? records(ui, e) : h("p", { className: "cc-gpanel-p is-quiet" }, t("graph.panel.noEvents")));
+      recorded(e) ? records(ui, e) : h("p", { className: "cc-gpanel-p is-quiet" }, t("graph.panel.noEvents")));
   }
   // Filters: what kind of entity, which relations, how certain, only the party's, which factions — only the values that
   // tell something apart on this graph (G.filterOptions), and whatever is already on.
@@ -384,7 +395,8 @@
         h("div", null, h("p", { className: "cc-gpanel-k" }, t("graph.legend.types")), h("ul", null, types.map(k => line(`cc-ge ${famCls(k)}` + (k === "membership" ? " is-member" : ""), t(`graph.type.${k}`), k)))),
         h("div", null, h("p", { className: "cc-gpanel-k" }, t("graph.legend.lines")), h("ul", null,
           line("cc-ge ev-neutral", t("graph.legend.confirmed"), "c"), line("cc-ge ev-neutral is-suspected", t("graph.legend.suspected"), "s"), line("cc-ge ev-neutral is-dir", t("graph.legend.directed"), "d"),
-          d.view.edges.some(e => e.state === "past") ? line("cc-ge ev-neutral is-past", t("graph.legend.past"), "p") : null)),
+          d.view.edges.some(e => e.state === "past") ? line("cc-ge ev-neutral is-past", t("graph.legend.past"), "p") : null,
+          d.view.edges.some(e => e.state === "refuted") ? line("cc-ge ev-neutral is-refuted", t("graph.legend.refuted"), "r") : null)),
         h("div", null, h("p", { className: "cc-gpanel-k" }, t("graph.legend.shapes")), h("ul", null, cats.map(shape)))));
   }
   // The text alternative (G.listOf): everybody drawn, each under the one they hang from, then the ties between them that
@@ -490,7 +502,7 @@
   function block(ui, p) {
     const { h, t, model: m } = ui;
     if (!p || !m.graph) return null;
-    const rows = (p.relationEdges || []).map(r => m.graph.edgeById.get(r.edgeId)).filter(e => e && e.eventIds.length);
+    const rows = (p.relationEdges || []).map(r => m.graph.edgeById.get(r.edgeId)).filter(e => e && recorded(e));
     if (!rows.length) return null;
     return h("details", { key: `graph-${p.id}`, className: "cc-disc cc-gblock" }, h("summary", null, ui.icon("graph"), t("graph.block.title"), " ", h("span", { className: "n" }, rows.length)),
       h("div", { className: "cc-disc-b" }, rows.map(e => {
