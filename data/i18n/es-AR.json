@@ -1881,7 +1881,7 @@
         "Ereldra se liberó de la Prisión mental con un pacto con Torog (?): ella tiene que llevarlo a la forja de almas de Ashardalon, y él tiene que liberarla de su patrón. Tres golpes en el suelo llaman a la única ventana de oportunidad que él prometió.",
         "Ereldra lleva una gran piedra blanca con un brillo verde —residuum conjurado por Torog— y una segunda página 666 real del libro de Baba Yaga, encantada contra el agua y el fuego; la primera sigue en el libro.",
         "Haftifaflmorhen va a acudir al llamado de Ereldra solo cuando ella necesite una distracción para entrar en la forja de almas.",
-        "Ereldra le dijo a Mortis que no lo va a acompañar más a ningún lado; el vínculo entre ellos se resquebrajó.",
+        "Ereldra le dijo a Mortis que no lo va a acompañar más a ningún lado; el vínculo entre ellos se quebró.",
         "Mortis volvió del Páramo Sombrío y rechaza cualquier trato con el dios de los secretos.",
         "Ayante está a solas con Melissa y su perro intermitente en el bosque, después de un beso bajo las estrellas.",
         "Sorfon, todavía muy borracho y sintiéndose inspirado, abrió el armario de escobas de la forja de Tyr, que da a un claro soleado; un sátiro que estaba ahí lo tomó por un guardia, y Aldis salió de su armadura.",
@@ -1967,7 +1967,7 @@
         },
         {
           "name": "Trama D — Palabras que hieren",
-          "qt": "Libre del pasillo, Ereldra le dijo a Mortis que había hecho un pacto con el dios de los secretos —¿tenía cara de que le quedara otra?— y que no lo va a acompañar más a ningún lado. Él rechazó a ese dios; ella no podía ir a los Infiernos, y morirse le da igual: lo que importa es si el dios sabe dónde está su familia. Sus palabras sobre su amor muerto lo hirieron; él lo disimuló, pero el vínculo que estaban forjando se resquebrajó.",
+          "qt": "Libre del pasillo, Ereldra le dijo a Mortis que había hecho un pacto con el dios de los secretos —¿tenía cara de que le quedara otra?— y que no lo va a acompañar más a ningún lado. Él rechazó a ese dios; ella no podía ir a los Infiernos, y morirse le da igual: lo que importa es si el dios sabe dónde está su familia. Sus palabras sobre su amor muerto lo hirieron; él lo disimuló, pero el vínculo que estaban forjando se quebró.",
           "npcs": [
             {
               "race": "Dios Traidor",
@@ -3055,7 +3055,7 @@
     },
     "axe-return": {
       "title": "Devolver el Barûk-Kazad a Kraghammer",
-      "summary": "Una carta le avisó al Consejo de Kraghammer que el grupo llamaría al hacha para usarla como carnada y alejar a Haftifaflmorhen; quien la firmó respondió por ella y prometió devolverla. Después Ereldra la llamó a su mano y, con el hacha ahí, hasta podría dejarla en Kraghammer; no hay registro de un plazo ni de que la haya devuelto desde entonces."
+      "summary": "Una carta le avisó al Consejo de Kraghammer que el grupo llamaría al hacha para usarla como carnada y alejar a Haftifaflmorhen; quien la firmó respondió por ella y prometió devolverla. Después Ereldra la llamó a su mano y piensa dejarla en Kraghammer; no hay registro de un plazo ni de que la haya devuelto desde entonces."
     },
     "cassandra-limbo": {
       "title": "Revivir a Cassandra antes de que su alma siga su camino",

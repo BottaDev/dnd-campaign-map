@@ -151,7 +151,7 @@ badStatus,unknownRef,badDeadline,deadlineBeforeStart}`, `calendar.event.{badDay,
     (`s13_01`, `s15_04`, session 15's log). Neither has a term, so both are `precision: "unknown"` and never due nor late.
     The record of the axe names nobody as responsible: the letter's sender is not said, and the page and every list say
     so (`calendar.whoUnknown`, only while a commitment is not settled). That Ereldra *could* leave the axe in Kraghammer is
-    `s15_08`; that she *means to* is said only by session 15's log (Plot C), so the record keeps to the event.
+    `s15_08`; that she *means to* is session 15's log (Plot C), which a commitment has no field to cite.
   - Not recorded: "put Ayante to the test" (`s8_05`), Pelor's charge to Sorfon. No event says whether it happened: a
     question for the DM.
 - **D4 (the optional `campaignDayEnd` / `datePrecision` event fields)** — read by `event.when` and validated, carried by no event yet.

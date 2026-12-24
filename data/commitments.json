@@ -154,7 +154,7 @@
   {
     "id": "axe-return",
     "title": "Return the Barûk-Kazad to Kraghammer",
-    "summary": "A letter told the Council of Kraghammer that the party would call the axe to them as bait to draw Haftifaflmorhen away; its sender answered for it and promised its return. Ereldra has since called it to her hand and, with it there, she could even leave it in Kraghammer; no term, and no return since, are recorded.",
+    "summary": "A letter told the Council of Kraghammer that the party would call the axe to them as bait to draw Haftifaflmorhen away; its sender answered for it and promised its return. Ereldra has since called it to her hand and means to leave it in Kraghammer; no term, and no return since, are recorded.",
     "status": "pending",
     "setBy": {
       "eventId": "s13_01"
