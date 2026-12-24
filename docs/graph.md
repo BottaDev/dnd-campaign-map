@@ -138,11 +138,17 @@ once; every edge between visible people is drawn; ring 1 puts people tied to eac
   which leaves some tie; `certainty` and `party` (booleans) only when they tell the ties apart.
 - `listOf(view)` — the view in words: `tree` (`[{id, ties, kids}]`, everyone under the one they hang from) and `between`
   (the other ties). Exactly the people and ties drawn, once each (test 7c, at every centre, with and without filters).
-- `layout(view, model)` → `{size, nodes: Map(id → {x, y, r, ring, angle, w})}` — deterministic, radial. Ring 1 evenly from
-  the top; it does not move when a node expands. Each outer ring is packed on the whole circle (`spread`: everyone as near
-  as possible to the angle of the one they hang from, side by side the width of the names apart, one above the other the
-  height of a person) and is only as large as what it holds and what lies inside it need. Nobody's shape or name touches
-  another's; with everybody expanded the side stays ≤ 2,000 around every person of the campaign (test 8b).
+- `historyOf(view, model)` → `[{edge, eventId, kind}]` — what happened to the ties on the view, in story order.
+- `nameLines(name)` → a name in at most three lines of up to 16 characters, as even as they can be; never cut unless it
+  needs a fourth (none of the campaign's does, test 8a).
+- `layout(view, model, shape)` → `{size, nodes: Map(id → {x, y, r, ring, angle, name, w, h})}` — deterministic, radial. Ring 1
+  evenly from the top; it does not move when a node expands. A crowd (25 or 40 ties, test 8f) stands in up to three shells,
+  one person in, the next out, as near the centre as leaves everyone clear of each other and of the lines between them.
+  Each outer ring is packed on the whole circle (`spread`: everyone as near as possible to the angle of the one they hang
+  from, side by side the width of the names apart, one above the other the height of a person) and is only as large as what
+  it holds and what lies inside it need. `shape` = the proportions the circles are drawn in: `round`, `tall` (a phone's
+  plate) or `slim` (under 360 px), for up to 14 ties; more are always round. Nobody's shape or name touches another's; with
+  everybody expanded the side stays ≤ 2,000 around every person of the campaign, in every shape (test 8b).
 - `edgeGeometry(view, layout)` → `[{id, d, mx, my, curve}]` — several ties of one pair side by side; a tie between two others
   bends just enough to pass clear of everyone else, never through the centre; ends stop at the rim or, from below, under
   the name while the line has room for it.
@@ -150,8 +156,12 @@ once; every edge between visible people is drawn; ring 1 puts people tied to eac
   line, clear of people, names and the words already placed.
 - `bounds(place)` (a person with their name), `extent(layout, geometry)` (all of it, lines included).
 
-Known limit: with several people expanded, far ties cross other names, and now and then a person, however they bend (2 of
-2,384 lines over the 170 ways of expanding one or two people around the nine busiest centres).
+Known limit: with several people expanded, far ties cross other names, and now and then a person, however they bend (3 of
+2,127 lines over the 145 ways of expanding one or two people around the nine busiest centres).
+
+A centre with dozens of ties: on a phone the first view is readable around the centre and the rest is a drag away. What
+narrows it: the filters (each kind with its count), the search (it lights who matches), *Ajustar a la vista*, the list in
+words, or centring on someone else.
 
 Performance (Node, test 14): 300 people / 600 relations, build + ego + filters + layout + geometry: median under 10 ms.
 
@@ -171,28 +181,37 @@ Performance (Node, test 14): 300 people / 600 relations, build + ego + filters +
   card. Written straight to the world div during gestures, saved when they end (wheel: 300 ms later) only when changed.
 - `freeArea()` = the plate without the open card (beside or below) and, on a phone, without the buttons' row. Fitting,
   zooming and `reveal(ids)` use it: whoever is chosen, focused or just expanded is never left under the card. The first
-  view fits everybody (up to 1.35 px per unit); where that would be too small to read (a phone) it starts readable (0.85)
-  around the centre. Filters lay the graph out anew, so they drop the saved poses. The plate is the page's `data-reveal`:
-  another centre, or a card opened on a phone, brings it into view.
+  view fits everybody (up to 1.35 px per unit); where that would be too small to read (a small phone) it starts readable
+  (0.8): whole across or down where it fits, around the centre where it does not. Filters lay the graph out anew, so they
+  drop the saved poses. The page's `data-reveal` is the bar with the plate, or the plate alone while a card or the filters
+  are open: another centre, or a card opened on a phone, brings it into view.
+- On a phone the bar is one row (the centre, *Filtros*, the reset as an icon with its name for assistive technology), so
+  the centre, the filters and the whole graph are on the first screen at 375 × 812. In a window lower than 420 px the card
+  lies under the plate, in the page, instead of over it.
 - **Words on the lines**: one person's ties at a time — the centre's at rest, the chosen person's, or only the chosen tie —
   with, under the kind, what became of it. A suspected tie between two others keeps its “?”. Once something is chosen,
-  everything it does not touch recedes. Line = certainty (dashed only when suspected) and weight (thin when over, or a
-  membership); colour = the kind's family; none of them is the only cue: the words, the list and the panel say it all.
+  everything it does not touch recedes. Line = certainty (dashed only when suspected, dotted when ruled out) and weight
+  (thin when over, or a membership); colour = the kind's family; none of them is the only cue: the words, the list and the panel say it all.
 - SVG: nodes are `role="button"` with one roving tab stop; arrows move to the nearest person in that direction, `Home`
   the centre, `Enter`/`Space` select, `+`/`−` expand/collapse, `Esc` closes the card. Touch targets are 44 px on screen
   from the starting zoom up (they shrink with the graph when it is zoomed out, never into each other).
 - Focus: opening a tie, from the card or its line, moves it to the panel's title; ✕ and `Esc` give it back to the person.
   A press counts once and a click without a press (assistive technology's) is never taken for the end of a drag.
-- Panels (a bottom sheet on phones, beside the plate otherwise): a person's card (kind, ties to the centre, *Abrir ficha*,
-  *Centrar aquí*, expand/collapse, their visible ties); a tie's panel (the pair, its kind and state, the direction in a
-  sentence — `graph.sentence.*` —, each side's own label, **Qué pasó**: its changes with their date, **Registrada en**: its
-  other events); filters (only what `filterOptions` offers, or is on; how many are hidden, clear); a legend.
+- Panels (a bottom sheet on phones, beside the plate otherwise): a person's card (kind, their ties to the centre, *Abrir
+  ficha*, *Centrar aquí*, expand/collapse, their other visible ties — each with the last thing that happened to it, and a
+  way to the rest); a tie's panel (the pair, its kind and state, the direction in a sentence — `graph.sentence.*` —, **Qué
+  pasó**: its changes with their date, each side's own label, **Registrada en**: its other events and the session logs that
+  say it); filters (only what `filterOptions` offers, or is on; how many are hidden, clear); a legend.
+- **How a relation came to be what it is** is reached in two taps on a phone (the person, then their tie), and under the
+  plate, folded, *Cómo cambiaron estas relaciones*: every change of the ties on it (`historyOf`), each to its event. The
+  part is not there when nothing is recorded. Never a figure: only what happened, when, and where it is written.
 - Dates: only `ChronicleModel.peer("calendar")` — `labelFor(model, day, "date")` and, where the log's wording differs,
   `dateInfo(model, day).recorded` («el registro dice …»). Without the calendar, the event's own row (day and session).
 - Text alternative: `#cc-graph-list` (`aria-describedby` of the SVG), `listOf` as a nested list plus *Entre ellos*.
 - At ≥ 1024 px with an entry open the graph stays on the left page (the plate is narrower, not docked).
-- Character page: *Ver en el grafo de relaciones* (`actions.character`, only with relations) and, for the relations with
-  events or changes, the folded block *Relaciones en detalle*: where each is recorded and what happened to it. The kind of each relation is on the page's own Relationships list, so it is not repeated.
+- Character page: *Ver en el grafo de relaciones* (`actions.character`, only with relations) and, for the recorded
+  relations, the folded block *Relaciones en detalle*: what happened to each (those that changed first, and how many they
+  are on the fold) and where it is recorded. The kind of each relation is on the page's own Relationships list too.
 
 ## D10 — answered on 2026-12-23
 

@@ -323,6 +323,17 @@ test("7c · the list and the drawing: the same people and the same ties, once ea
   }));
 });
 
+test("7d · the history of what is on the plate: every change of its ties, in story order, and only theirs", () => {
+  const raw = fixture();
+  raw.npcs[1].relations[0].changes = [{ eventId: "e2", kind: "strain" }, { eventId: "e1", kind: "start" }];
+  raw.npcs[4].relations[0].changes = [{ eventId: "e1", kind: "start" }];
+  raw.npcs[4].relations[1].changes = [{ eventId: "e1", kind: "start" }];
+  const m = build(raw), told = v => G.historyOf(v, m).map(x => [x.edge.id, x.eventId, x.kind]);
+  assert.deepEqual(told(G.ego(m, "ereldra", [])), [["fungrim:0", "e1", "start"], ["elias:0", "e1", "start"], ["fungrim:0", "e2", "strain"]]);
+  assert.deepEqual(told(G.applyFilters(G.ego(m, "ereldra", []), { types: ["enemy"] }, m)), [["elias:0", "e1", "start"]]);
+  assert.deepEqual(told(G.ego(m, "tessa", [])), []);
+});
+
 test("8 · layout: deterministic, inside its square, nodes never overlapping, ring 1 still when a node expands", () => {
   const m = build(), v = G.ego(m, "ereldra", []), a = G.layout(v, m), b = G.layout(G.ego(m, "ereldra", []), m);
   assert.deepEqual([...a.nodes], [...b.nodes]);
@@ -347,28 +358,69 @@ test("8 · layout: deterministic, inside its square, nodes never overlapping, ri
   assert.ok(pair.every(x => /Q/.test(x.d)));
 });
 
-test("8b · the real campaign laid out: nobody on anybody, no line behind a third person at rest, a bounded size", () => {
-  const m = typedReal(), box = p => ({ x0: p.x - p.r, y0: p.y - p.r, x1: p.x + p.r, y1: p.y + p.r }), name = p => ({ x0: p.x - p.w / 2, y0: p.y + p.r + 5, x1: p.x + p.w / 2, y1: p.y + p.r + 22 });
+// Nobody's shape or name on anybody else's.
+const nameBox = p => ({ x0: p.x - p.w / 2, y0: p.y + p.r + 5, x1: p.x + p.w / 2, y1: p.y + p.r + 3 + p.h });
+const apart = (lay, what) => {
+  const box = p => ({ x0: p.x - p.r, y0: p.y - p.r, x1: p.x + p.r, y1: p.y + p.r }), l = [...lay.nodes];
   const hit = (a, b) => Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0) > 0.5 && Math.min(a.y1, b.y1) - Math.max(a.y0, b.y0) > 0.5;
-  const apart = (lay, what) => { const l = [...lay.nodes]; l.forEach(([a, p], i) => l.slice(i + 1).forEach(([b, q]) =>
-    assert.ok(![box(p), name(p)].some(x => [box(q), name(q)].some(y => hit(x, y))), `${what}: ${a} and ${b}`))); };
+  l.forEach(([a, p], i) => l.slice(i + 1).forEach(([b, q]) => assert.ok(![box(p), nameBox(p)].some(x => [box(q), nameBox(q)].some(y => hit(x, y))), `${what}: ${a} and ${b}`)));
+};
+
+test("8a · names: whole, in at most three even lines; the campaign's all fit in both languages", () => {
+  assert.deepEqual(G.nameLines("Sorfon"), ["Sorfon"]);
+  assert.deepEqual(G.nameLines("Gerard Cousland (?)"), ["Gerard", "Cousland (?)"]);
+  assert.deepEqual(G.nameLines("Miembro desconocido de Vox Machina"), ["Miembro", "desconocido de", "Vox Machina"]);
+  assert.deepEqual(G.nameLines("One Two Three Four Five Six Seven Eight Nine Ten Eleven Twelve").length, 3);
+  assert.match(G.nameLines("One Two Three Four Five Six Seven Eight Nine Ten Eleven Twelve")[2], /…$/, "only past the third line is it cut, and says so");
+  assert.deepEqual(G.nameLines("Haftifaflmorhenandthensome"), ["Haftifaflmorhenandthensome"], "a word is never broken");
+  ["en", "es-AR"].forEach(code => realBuild(code).people.filter(p => p.relationEdges.length).forEach(p => assert.equal(G.nameLines(p.name).join(" "), p.name, `${code}: ${p.name}`)));
+});
+
+for (const shape of ["round", "tall", "slim"]) test(`8b · the real campaign laid out (${shape}): nobody on anybody, no line behind a third person at rest, a bounded size`, () => {
+  const m = typedReal();
   const at = ([a, c, b], t) => ({ x: (1 - t) ** 2 * a.x + 2 * t * (1 - t) * c.x + t * t * b.x, y: (1 - t) ** 2 * a.y + 2 * t * (1 - t) * c.y + t * t * b.y });
   centres(m).forEach(c => {
-    const rest = G.ego(m, c, []), lay = G.layout(rest, m);
+    const rest = G.ego(m, c, []), lay = G.layout(rest, m, shape);
     apart(lay, c);
     G.edgeGeometry(rest, lay).forEach(g => { const e = m.graph.edgeById.get(g.id); lay.nodes.forEach((p, id) => { if (id !== e.from && id !== e.to) for (let t = 0.05; t < 1; t += 0.05) { const s = at(g.curve, t); assert.ok(Math.hypot(s.x - p.x, s.y - p.y) > p.r, `${c}: ${g.id} passes behind ${id}`); } }); });
     const near = rest.nodes.slice(1).map(n => n.id);
-    near.forEach((a, i) => near.slice(i).forEach(b => apart(G.layout(G.ego(m, c, [a, b]), m), `${c}, ${a} and ${b} expanded`)));
+    near.forEach((a, i) => near.slice(i).forEach(b => apart(G.layout(G.ego(m, c, [a, b]), m, shape), `${c}, ${a} and ${b} expanded`)));
   });
   // Everybody expanded, ring by ring (the campaign as recorded: the kinds of tie order the rings, and so their size).
   const real = realBuild("en");
   centres(real).forEach(c => {
     let v = G.ego(real, c, []);
     for (;;) { const next = G.ego(real, c, v.nodes.map(n => n.id)); if (next.nodes.length === v.nodes.length) break; v = next; }
-    const lay = G.layout(v, real);
+    const lay = G.layout(v, real, shape);
     assert.ok(lay.size <= 2000, `${c}: a side of ${lay.size}`);
     apart(lay, `${c}, all expanded`);
   });
+});
+
+test("8e · a phone's plate is taller than wide: so is the drawing, and at the busiest centres it fits readable", () => {
+  const m = realBuild("es-AR");
+  ["sorfon", "ereldra", "mortis"].forEach(c => {
+    const v = G.ego(m, c, []), box = shape => { const l = G.layout(v, m, shape), b = G.extent(l, G.edgeGeometry(v, l)); return [b.x1 - b.x0, b.y1 - b.y0]; };
+    const [w, h] = box("tall"), [rw] = box("round");
+    assert.ok(w < rw && h > w, `${c}: ${w}×${h}, round ${rw} wide`);
+    assert.ok(w * 0.8 <= 341 - 20, `${c}: ${Math.round(w)} units across fit a 375 px screen at 80 %`);
+    assert.ok(box("slim")[0] * 0.8 <= 286 - 20, `${c}: ${Math.round(box("slim")[0])} units across fit a 320 px screen at 80 %`);
+  });
+});
+
+test("8f · a crowd of 25 or 40 ties around one centre: in shells, nobody on anybody, no line behind anybody, no larger than it needs", () => {
+  const types = ["family", "friend", "ally", "enemy", "devotion", "service", "patronage", "protection"], named = realBuild("es-AR").people.map(p => p.name);
+  const crowd = n => Model.build({ characters: [], routes: {}, events: [], sessions: {}, quests: [], npcs: [
+    { id: "hub", name: "Hub", category: "person", relations: Array.from({ length: n }, (_, i) => { const type = types[i % types.length], s = G.RELATION_TYPES[type]; return { id: `p${i}`, label: "l", reverseLabel: "r", type, ...(s.direction === "required" ? { role: s.roles[1] } : {}) }; }) },
+    ...Array.from({ length: n }, (_, i) => ({ id: `p${i}`, name: named[i % named.length], category: "person" }))] });
+  for (const [n, side] of [[12, 760], [25, 900], [40, 1200]]) for (const shape of ["round", "tall"]) {
+    const m = crowd(n), v = G.ego(m, "hub", []), lay = G.layout(v, m, shape), c = lay.nodes.get("hub"), all = [...lay.nodes].filter(([id]) => id !== "hub");
+    assert.equal(lay.nodes.size, n + 1);
+    apart(lay, `${n} ties, ${shape}`);
+    assert.ok(lay.size <= side, `${n} ties, ${shape}: a side of ${lay.size}`);
+    // The way from the centre to each of them, clear of everyone else's shape.
+    all.forEach(([a, p]) => all.forEach(([b, q]) => { if (a !== b) { const dx = p.x - c.x, dy = p.y - c.y, len = Math.hypot(dx, dy), along = ((q.x - c.x) * dx + (q.y - c.y) * dy) / len; if (along > 0 && along < len) assert.ok(Math.abs((q.x - c.x) * dy - (q.y - c.y) * dx) / len >= q.r, `${n}, ${shape}: the way to ${a} passes ${b}`); } }));
+  }
 });
 
 test("8c · the words on the lines: on their line, clear of people, names and each other", () => {
@@ -394,7 +446,7 @@ test("8d · an arrow is never under its person's name while the line has room; t
     const v = G.ego(m, c, []), lay = G.layout(v, m), geo = G.edgeGeometry(v, lay), box = G.extent(lay, geo);
     geo.forEach(g => {
       const e = m.graph.edgeById.get(g.id), p = lay.nodes.get(e.to), n = numbers(g.d), [x, y] = n.slice(-2), a = lay.nodes.get(e.from);
-      if (e.directed && Math.hypot(p.x - a.x, p.y - a.y) > 150) { checked++; assert.ok(!(Math.abs(x - p.x) < p.w / 2 && y > p.y + p.r + 5 && y < p.y + p.r + 22), `${c}: ${g.id} ends under a name`); }
+      if (e.directed && Math.hypot(p.x - a.x, p.y - a.y) > 150) { checked++; assert.ok(!(Math.abs(x - p.x) < p.w / 2 && y > p.y + p.r + 5 && y < p.y + p.r + 3 + p.h), `${c}: ${g.id} ends under a name`); }
       assert.ok(g.mx >= box.x0 && g.mx <= box.x1 && g.my >= box.y0 && g.my <= box.y1, `${c}: ${g.id} inside the extent`);
     });
     lay.nodes.forEach((p, id) => { const b = G.bounds(p); assert.ok(b.x0 >= box.x0 && b.x1 <= box.x1 && b.y0 >= box.y0 && b.y1 <= box.y1, `${c}: ${id}`); });
@@ -462,6 +514,8 @@ test("12 · both languages: identical keys, a label for every type and role, eve
     used.forEach(need);
     assert.deepEqual(missing, [], code);
   }
+  assert.equal(I18N.createTranslator("es-AR")("graph.edges", { count: 1 }), "1 relación");
+  assert.equal(I18N.createTranslator("en")("graph.edges", { count: 1 }), "1 relation");
   assert.equal(I18N.createTranslator("es-AR")("graph.type.patronage"), "Patronazgo");
   assert.equal(I18N.createTranslator("es-AR")("graph.state.strained"), "se resintió");
   assert.equal(I18N.createTranslator("es-AR")("graph.sentence.devotion", { from: "Sorfon", to: "Pelor" }), "Devoción de Sorfon por Pelor");

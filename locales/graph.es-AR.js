@@ -4,7 +4,9 @@
   const dict = {
     graph: {
       mode: "Grafo",
-      aria: "Grafo de relaciones de {name}: {people} personas, {edges} relaciones. La lista de abajo dice lo mismo en palabras.",
+      aria: "Grafo de relaciones de {name}: {people}, {edges}. La lista de abajo dice lo mismo en palabras.",
+      people: { one: "{count} persona", other: "{count} personas" },
+      edges: { one: "{count} relación", other: "{count} relaciones" },
       centre: "Centro",
       centreAria: "Persona en el centro del grafo",
       isCentre: "centro",
@@ -16,6 +18,7 @@
       zoomOut: "Alejar",
       fit: "Ajustar a la vista",
       hint: "Arrastrá para moverte; rueda o pellizco para acercar. Las flechas pasan de una persona a otra; Enter la abre; + y − expanden y contraen.",
+      hintTouch: "Arrastrá para moverte y pellizcá para acercar; tocá a alguien para ver sus relaciones.",
       type: {
         family: "Familia", romance: "Romance", friend: "Amistad", ally: "Alianza", acquaintance: "Conocidos", pact: "Pacto",
         patronage: "Patronazgo", devotion: "Devoción", service: "Servicio", mentorship: "Mentoría", protection: "Protección",
@@ -65,6 +68,7 @@
         collapse: "Contraer",
         toCentre: "Con {name}",
         edges: "Relaciones a la vista",
+        others: "Con otros, a la vista",
         close: "Cerrar",
       },
       panel: {
@@ -76,6 +80,8 @@
         directed: "{from} → {to}",
         undirected: "{a} ↔ {b}",
       },
+      // What happened to the relations on the plate, in story order.
+      history: { title: "Cómo cambiaron estas relaciones ({count})" },
       legend: {
         title: "Leyenda",
         types: "Relaciones",
@@ -108,6 +114,7 @@
       },
       block: {
         title: "Relaciones en detalle",
+        changed: { one: "{count} con historia", other: "{count} con historia" },
       },
     },
   };
