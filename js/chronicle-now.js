@@ -8,9 +8,10 @@
 //   - where the party is: the log's own word (partyAt) or each member's latest scene ("last seen", never "is at");
 //     being last seen in one place is not being together (groupState);
 //   - whose quest it is: from whom the quest names, or its recorded protagonists — not from who was there (questRole);
+//     a goal recorded as somebody else's is not "shared" with the others it names;
 //   - no priority and no next step exist in the data, so none is shown (a quest's recorded objectives are);
 //   - the other features (calendar, arcs, battles) are read only through ChronicleModel.peer: absent = block omitted;
-//     the words for a deadline or a fate are theirs, never written again here.
+//     the words for a deadline or a fate are theirs, never written again here, and so is which commitments go together.
 (function (root, factory) {
   const Model = root.ChronicleModel || (typeof require === "function" ? require("./chronicle-model.js") : null);
   const api = factory(Model);
@@ -166,8 +167,24 @@
     return e ? { day: e.campaignDay, label: e.igLabel || "", recorded: "", precision: e.dayApprox ? "approximate" : "exact", session: e.session } : null;
   }
 
-  // Whose commitment it is: whoever is recorded as responsible, else the people it names.
-  const ownersOf = c => (arr(c.responsibleIds).length ? c.responsibleIds : arr(c.characterIds));
+  // Whose commitment it is: only whoever is recorded as responsible. Being named in it is not owing it.
+  const ownersOf = c => arr(c.responsibleIds);
+
+  // The open commitments as the calendar groups them — the only grouping there is; one row each when it does not. What a
+  // group says is what all of its commitments share: `ownerIds` always (the calendar only joins the same people's), and
+  // where `sameDue` or `sourceId` (the event that set them) say they differ (false, null) each one says its own.
+  function deadlinesOf(model, cal, open, entries) {
+    const byId = new Map(entries.map(x => [x.id, x]));
+    const groups = typeof cal.groupCommitments === "function" ? cal.groupCommitments(model, entries.map(x => open.find(c => c.id === x.id)))
+      : entries.map(x => ({ key: x.id, by: null, items: [x] }));
+    return groups.map(g => {
+      const items = g.items.map(c => byId.get(c.id)), one = f => items.every(x => f(x) === f(items[0])), first = items[0], s = first.state, single = items.length === 1;
+      return { key: g.key, by: single ? null : g.by, title: g.title || "", ids: items.map(x => x.id),
+        display: single ? s.display : g.display, label: single ? s.label : g.label, tone: single ? s.tone : g.tone,
+        sameDue: one(x => `${x.state.dueText || ""}|${x.state.leftText || ""}`),
+        ownerIds: first.ownerIds, sourceId: one(x => x.sourceId) ? first.sourceId : null };
+    });
+  }
 
   function nowOf(model) {
     if (!model || !Array.isArray(model.sessions)) return null;
@@ -186,8 +203,9 @@
 
     // Commitments still open, in the calendar's own order with the overdue first; those settled in the latest session.
     const open = cal && typeof cal.openCommitments === "function" ? cal.openCommitments(model) : [];
-    const commitments = open.map(c => ({ id: c.id, ownerIds: ownersOf(c).slice(), state: cal.commitmentState(model, c) }))
+    const commitments = open.map(c => ({ id: c.id, ownerIds: ownersOf(c).slice(), sourceId: (c.setBy && c.setBy.eventId) || null, state: cal.commitmentState(model, c) }))
       .sort((a, b) => (b.state.display === "overdue") - (a.state.display === "overdue"));
+    const deadlines = commitments.length ? deadlinesOf(model, cal, open, commitments) : [];
     const settled = cal && logged && typeof cal.settledIn === "function"
       ? cal.settledIn(model, through).map(c => ({ id: c.id, state: cal.commitmentState(model, c) })) : [];
 
@@ -201,14 +219,17 @@
     // The latest log's active effects: those naming one member go on their card, the others stay for the whole party.
     const effects = (logged ? logged.effects.filter(nonEmpty) : []).map(text => ({ text, owner: namedAlone(model, text) }));
 
-    // A member's card: where they were left, then only what is theirs — never every quest or arc they took part in.
+    // A member's card: where they were left, then only what is theirs — never every quest or arc they took part in. In
+    // `shared`, the quests that name them with others: `theirs` = the goal is recorded as those others' (`withIds`), and
+    // the member is only named in it; else it is shared with everyone it names.
     const party = members.map(p => {
       const shared = new Map();
       quests.forEach(x => {
         const q = model.questById.get(x.id);
         if (questRole(model, q, p.id) !== "direct") return;
-        const withIds = members.map(o => o.id).filter(id => id !== p.id && q.characterIds.includes(id)), key = withIds.join();
-        if (!shared.has(key)) shared.set(key, { withIds, questIds: [] });
+        const owners = model.now && model.now.protagonists.get(x.id), theirs = !!owners;
+        const withIds = members.map(o => o.id).filter(id => id !== p.id && (owners || q.characterIds).includes(id)), key = `${theirs}|${withIds.join()}`;
+        if (!shared.has(key)) shared.set(key, { withIds, theirs, questIds: [] });
         shared.get(key).questIds.push(x.id);
       });
       return { ...p,
@@ -229,9 +250,8 @@
       date: dateOf(model, cal),
       situation: logged && nonEmpty(logged.endedHere) ? { text: logged.endedHere, session: logged.no } : null,
       group: groupState(model, members), party,
-      commitments, settled, objectives, quests, arcs: arcList, ongoing, fates,
+      commitments, deadlines, settled, objectives, quests, arcs: arcList, ongoing, fates,
       effects: effects.filter(e => !e.owner).map(e => e.text),
-      links: through == null ? [] : ["session", "recap", ...(cal ? ["calendar"] : [])],
     };
     cache.set(model, out);
     return out;

@@ -4,7 +4,7 @@
     "title": "The Hunt for Elías",
     "status": "finished",
     "summary": "One day, one pursuit: from Elías's shots at the Temple of Sarenrae, through Ayante's duel by the stream, to the battle in the clearing on the mountain above Vasselheim, where Hungar (?) of La Toma and the warlock Eskeliga joined in. Hungar was burned to ash; Eskeliga and Elías were taken.",
-    "context": "Ashardalon told his other warlocks that Ereldra must die, and Fungrim (?) refused. Elías's imp lied for its master while it found him a clean shot at her.",
+    "context": "Fungrim (?) says Ashardalon told his other warlocks that Ereldra must die, and that he refused.",
     "sides": [
       {
         "id": "party",
@@ -27,7 +27,7 @@
           {
             "id": "ereldra",
             "outcome": "survived",
-            "note": "Charmed by Eskeliga until Sorfon broke her concentration; she still struck Hungar and refused to give up the axe."
+            "note": "Charmed by Eskeliga until Sorfon broke her concentration; she still struck Hungar (?) and refused to give up the axe."
           },
           {
             "id": "fungrim",
@@ -55,6 +55,7 @@
       {
         "id": "warlocks",
         "label": "Elías and Eskeliga",
+        "note": "Elías's invisible imp lied for him, found him a clean shot and blew itself up in the clearing.",
         "participants": [
           {
             "id": "elias",
@@ -195,7 +196,7 @@
         "side": "party",
         "result": "victory",
         "evidence": "s15_07",
-        "note": "Hungar reduced to ash, Eskeliga senseless, Elías held."
+        "note": "Hungar (?) reduced to ash, Eskeliga senseless, Elías held."
       }
     ],
     "consequences": [
@@ -208,7 +209,7 @@
         "eventId": "s15_09"
       },
       {
-        "text": "The Barûk-Kazad is now physically in Ereldra's hand.",
+        "text": "The Barûk-Kazad is left physically in Ereldra's hand, out of her pact.",
         "eventId": "s15_08"
       }
     ],
@@ -233,7 +234,7 @@
     "id": "kraghammer-dragon",
     "title": "The Dragon at Kraghammer",
     "status": "finished",
-    "summary": "Fought in sessions this chronicle does not record. The ancient black dragon Haftifaflmorhen was driven off from Kraghammer, and Cassandra de Rolo died in the ruined palace; session 8 begins moments later.",
+    "summary": "The ancient black dragon Haftifaflmorhen was driven off from Kraghammer, and Cassandra de Rolo died in the ruined palace. It was fought in sessions this chronicle does not record; session 8 begins moments later.",
     "sides": [
       {
         "id": "dragon",
@@ -253,10 +254,12 @@
       {
         "id": "kraghammer",
         "label": "At Kraghammer",
+        "note": "Who else fought here is not recorded.",
         "participants": [
           {
             "id": "cassandra",
             "outcome": "dead",
+            "note": "Killed by the dragon.",
             "later": {
               "eventId": "s13_04",
               "text": "Pike brings her back: she draws breath again."
@@ -265,6 +268,7 @@
           },
           {
             "id": "fungrim",
+            "note": "Climbed the dragon, laughing as he fought, as Mortis remembers him.",
             "evidence": "s13_03"
           }
         ]
@@ -283,6 +287,12 @@
         "result": "retreat",
         "evidence": "s8_01",
         "note": "Driven off."
+      }
+    ],
+    "consequences": [
+      {
+        "text": "Cassandra's soul went to limbo, with some ten days to bring her back.",
+        "eventId": "s8_03"
       }
     ],
     "locationIds": [

@@ -84,8 +84,8 @@ test("2 · one edge per record, one per faction membership; derived ids; each si
   const m = build(), E = id => m.graph.edgeById.get(id);
   assert.deepEqual(m.graph.edges.map(e => e.id), ["diomedes:0", "fungrim:0", "fungrim:1", "ashardalon:0", "pelor:0", "pelor:1", "elias:0", "elias:1", "tessa:0", "tessa@guild"]);
   assert.deepEqual(E("diomedes:0").labels, { diomedes: "His student", ayante: "His master" }, "label = the owner's side, reverseLabel = the target's");
-  assert.deepEqual(E("tessa@guild"), { id: "tessa@guild", owner: "tessa", target: "guild", from: "guild", to: "tessa", directed: true, type: "membership", role: "member",
-    certainty: "confirmed", labels: {}, eventIds: [], firstEventId: null, changes: [], state: null, origin: "faction" });
+  assert.deepEqual(E("tessa@guild"), { id: "tessa@guild", owner: "tessa", target: "guild", from: "tessa", to: "guild", directed: true, type: "membership", role: "faction",
+    certainty: "confirmed", labels: {}, eventIds: [], firstEventId: null, sessions: [], changes: [], state: null, origin: "faction" });
   assert.equal(E("tessa:0").type, "unknown", "a record without a type is unclassified");
   assert.equal(E("tessa:0").directed, false);
   assert.deepEqual(m.graph.typesPresent, ["friend", "acquaintance", "patronage", "devotion", "mentorship", "enemy", "membership", "unknown"]);
@@ -100,6 +100,8 @@ test("3 · direction from the target's role, whichever side stores the record", 
   assert.deepEqual(dir(E("fungrim:1")), ["ashardalon", "fungrim", true], "stored on the warlock, the patron is still the arrow's start");
   assert.deepEqual(dir(E("ashardalon:0")), ["ashardalon", "ereldra", true], "stored on the patron");
   assert.deepEqual(dir(E("elias:0")), ["elias", "ereldra", true], "enemy with a role: aggressor → target");
+  assert.deepEqual(dir(E("pelor:0")), ["sorfon", "pelor", true], "devotion starts at the one devoted, though the god stores it");
+  assert.deepEqual(dir(E("tessa@guild")), ["tessa", "guild", true], "membership at the member");
   assert.equal(E("fungrim:0").directed, false, "friendship is symmetric");
   assert.equal(E("fungrim:1").certainty, "suspected");
   assert.equal(E("pelor:0").certainty, "confirmed", "default certainty");
@@ -112,12 +114,30 @@ test("3 · direction from the target's role, whichever side stores the record", 
   assert.equal(m2.graph.edgeById.get("ashardalon:0").directed, false);
 });
 
+test("3b · one convention: the arrow starts at whoever does what the word says, for every kind of tie, and the sentence reads the same way", () => {
+  const starts = { family: "parent", patronage: "patron", devotion: "devotee", service: "servant", mentorship: "mentor", protection: "protector", binding: "binder", enemy: "aggressor", membership: "member" };
+  const directed = G.TYPES.filter(k => G.RELATION_TYPES[k].direction !== "none");
+  assert.deepEqual(directed.map(k => [k, G.RELATION_TYPES[k].roles[0]]), directed.map(k => [k, starts[k]]));
+  for (const code of ["en", "es-AR"]) directed.forEach(k => {
+    const s = I18N.createTranslator(code)(`graph.sentence.${k}`, { from: "AAA", to: "BBB" });
+    assert.match(s, /AAA.*BBB/, `${code} ${k}: from the arrow's start to its end`);
+  });
+  // The campaign's own ties of the kinds that could be read either way.
+  const m = realBuild("es-AR"), goes = (id, from, to) => { const e = m.graph.edgeById.get(id); assert.deepEqual([e.from, e.to], [from, to], id); };
+  const between = (a, b, type) => m.graph.edges.find(e => e.type === type && [e.from, e.to].sort().join() === [a, b].sort().join()).id;
+  goes(between("pelor", "sorfon", "devotion"), "sorfon", "pelor");
+  goes(between("raven-queen", "vaxildan", "service"), "vaxildan", "raven-queen");
+  goes(between("raven-queen", "mortis", "patronage"), "raven-queen", "mortis");
+  goes(between("dargan", "sorfon", "family"), "dargan", "sorfon");
+  m.graph.edges.filter(e => e.type === "membership").forEach(e => assert.equal(m.personById.get(e.to).category, "faction", `${e.id} ends at the faction`));
+});
+
 test("4 · reverse indexes: each person's relations from their side, each event's relations; events earliest first", () => {
   const m = build(), p = id => m.personById.get(id);
   assert.deepEqual(p("ereldra").relationEdges.map(r => [r.otherId, r.type, r.dir, r.label]), [
     ["fungrim", "friend", "none", "Her friend"], ["ashardalon", "patronage", "in", "Her patron"], ["elias", "enemy", "in", "Hunted her"]]);
   assert.deepEqual(p("ashardalon").relationEdges.map(r => [r.otherId, r.dir]), [["ereldra", "out"], ["fungrim", "out"]], "by type, then name");
-  assert.deepEqual(p("guild").relationEdges.map(r => [r.otherId, r.type, r.dir]), [["tessa", "membership", "out"]]);
+  assert.deepEqual(p("guild").relationEdges.map(r => [r.otherId, r.type, r.dir]), [["tessa", "membership", "in"]]);
   assert.deepEqual(p("loner").relationEdges, []);
   assert.deepEqual(m.graph.edgeById.get("fungrim:1").eventIds, ["e1", "e2"], "in story order");
   assert.equal(m.graph.edgeById.get("fungrim:1").firstEventId, "e1");
@@ -147,6 +167,14 @@ test("5 · validation: every code reported when it applies, and only then", () =
   assert.deepEqual(changed([{ eventId: "e1", kind: "divorce" }]), ["error:graph.badChange"]);
   assert.deepEqual(changed([{ eventId: "e1" }]), ["error:graph.badChange"]);
   assert.deepEqual(changed({ eventId: "e1", kind: "start" }), ["error:graph.badChange"], "not a list");
+  assert.deepEqual(changed([{ eventId: "e1", kind: "strengthen" }, { eventId: "e2", kind: "nature" }]), []);
+  assert.deepEqual(mutate(r => { npc(r, "fungrim").relations[0].sessions = [1, 2]; }), []);
+  assert.deepEqual(mutate(r => { npc(r, "fungrim").relations[0].sessions = [1, 9]; }), ["error:graph.unknownSession"]);
+  // Only a suspected tie can be confirmed or ruled out (fungrim's second relation is; the first is not).
+  ["confirm", "refute"].forEach(kind => {
+    assert.deepEqual(changed([{ eventId: "e2", kind }]), ["warn:graph.notSuspected"], kind);
+    assert.deepEqual(mutate(r => { npc(r, "fungrim").relations[1].changes = [{ eventId: "e2", kind }]; }), [], kind);
+  });
   // Warnings
   assert.deepEqual(mutate(r => { npc(r, "diomedes").relations[0].type = "rivalry"; }), ["warn:graph.unknownType"]);
   assert.deepEqual(mutate(r => { delete npc(r, "diomedes").relations[0].role; }), ["warn:graph.missingRole"]);
@@ -187,7 +215,7 @@ test("5b · changes: in story order, each event evidence of the tie; the last on
   assert.equal(e.state, "past");
   assert.deepEqual(e.eventIds, ["e1", "e2"], "an event named only in a change is evidence too");
   assert.equal(e.firstEventId, "e1");
-  const last = { start: "current", strain: "strained", break: "past", betrayal: "past", reconciliation: "current", end: "past" };
+  const last = { start: "current", strengthen: "current", strain: "strained", break: "past", betrayal: "past", reconciliation: "current", end: "past", nature: "current", confirm: null, refute: "refuted" };
   assert.deepEqual(G.CHANGE_KINDS, Object.keys(last));
   Object.entries(last).forEach(([kind, want]) => assert.equal(state([{ eventId: "e2", kind }]).state, want, kind));
   assert.equal(state([{ eventId: "e1", kind: "break" }, { eventId: "e2", kind: "reconciliation" }]).state, "current", "mended");
@@ -195,6 +223,21 @@ test("5b · changes: in story order, each event evidence of the tie; the last on
   assert.deepEqual(state([{ eventId: "nope", kind: "end" }, { eventId: "e1", kind: "?" }, null]).changes, [], "invalid ones are left out");
   const m = build((() => { const raw = fixture(); raw.npcs[1].relations[0].changes = [{ eventId: "e1", kind: "start" }]; return raw; })());
   assert.ok(m.eventById.get("e1").relationEdgeIds.includes("fungrim:0"), "and the event knows the relation");
+});
+
+test("5c · a hypothesis settled: confirmed keeps what is known of the tie; ruled out is never shown as confirmed; the logs that say a tie", () => {
+  const edge = (changes, more) => { const raw = fixture(); Object.assign(raw.npcs[1].relations[1], { changes }, more); return build(raw).graph.edgeById.get("fungrim:1"); };
+  const said = (...kinds) => { const e = edge(kinds.map((kind, i) => ({ eventId: i ? "e2" : "e1", kind }))); return [e.certainty, e.state]; };
+  assert.deepEqual(said(), ["suspected", null]);
+  assert.deepEqual(said("start"), ["suspected", "current"], "a change does not confirm it by itself");
+  assert.deepEqual(said("confirm"), ["confirmed", null]);
+  assert.deepEqual(said("strain", "confirm"), ["confirmed", "strained"]);
+  assert.deepEqual(said("confirm", "end"), ["confirmed", "past"]);
+  assert.deepEqual(said("refute"), ["suspected", "refuted"], "not confirmed, and settled");
+  assert.deepEqual(said("confirm", "refute"), ["suspected", "refuted"], "the last word counts");
+  assert.deepEqual(said("refute", "confirm"), ["confirmed", null]);
+  assert.deepEqual(edge([], { sessions: [2, 1, 2, 9] }).sessions, [1, 2], "once each, in order; unknown ones left out");
+  assert.deepEqual(edge([], {}).sessions, []);
 });
 
 test("6 · ego network: the centre's real relations, expanding adds the next ring once, collapsing removes only what hung from it", () => {
@@ -280,6 +323,17 @@ test("7c · the list and the drawing: the same people and the same ties, once ea
   }));
 });
 
+test("7d · the history of what is on the plate: every change of its ties, in story order, and only theirs", () => {
+  const raw = fixture();
+  raw.npcs[1].relations[0].changes = [{ eventId: "e2", kind: "strain" }, { eventId: "e1", kind: "start" }];
+  raw.npcs[4].relations[0].changes = [{ eventId: "e1", kind: "start" }];
+  raw.npcs[4].relations[1].changes = [{ eventId: "e1", kind: "start" }];
+  const m = build(raw), told = v => G.historyOf(v, m).map(x => [x.edge.id, x.eventId, x.kind]);
+  assert.deepEqual(told(G.ego(m, "ereldra", [])), [["fungrim:0", "e1", "start"], ["elias:0", "e1", "start"], ["fungrim:0", "e2", "strain"]]);
+  assert.deepEqual(told(G.applyFilters(G.ego(m, "ereldra", []), { types: ["enemy"] }, m)), [["elias:0", "e1", "start"]]);
+  assert.deepEqual(told(G.ego(m, "tessa", [])), []);
+});
+
 test("8 · layout: deterministic, inside its square, nodes never overlapping, ring 1 still when a node expands", () => {
   const m = build(), v = G.ego(m, "ereldra", []), a = G.layout(v, m), b = G.layout(G.ego(m, "ereldra", []), m);
   assert.deepEqual([...a.nodes], [...b.nodes]);
@@ -304,28 +358,69 @@ test("8 · layout: deterministic, inside its square, nodes never overlapping, ri
   assert.ok(pair.every(x => /Q/.test(x.d)));
 });
 
-test("8b · the real campaign laid out: nobody on anybody, no line behind a third person at rest, a bounded size", () => {
-  const m = typedReal(), box = p => ({ x0: p.x - p.r, y0: p.y - p.r, x1: p.x + p.r, y1: p.y + p.r }), name = p => ({ x0: p.x - p.w / 2, y0: p.y + p.r + 5, x1: p.x + p.w / 2, y1: p.y + p.r + 22 });
+// Nobody's shape or name on anybody else's.
+const nameBox = p => ({ x0: p.x - p.w / 2, y0: p.y + p.r + 5, x1: p.x + p.w / 2, y1: p.y + p.r + 3 + p.h });
+const apart = (lay, what) => {
+  const box = p => ({ x0: p.x - p.r, y0: p.y - p.r, x1: p.x + p.r, y1: p.y + p.r }), l = [...lay.nodes];
   const hit = (a, b) => Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0) > 0.5 && Math.min(a.y1, b.y1) - Math.max(a.y0, b.y0) > 0.5;
-  const apart = (lay, what) => { const l = [...lay.nodes]; l.forEach(([a, p], i) => l.slice(i + 1).forEach(([b, q]) =>
-    assert.ok(![box(p), name(p)].some(x => [box(q), name(q)].some(y => hit(x, y))), `${what}: ${a} and ${b}`))); };
+  l.forEach(([a, p], i) => l.slice(i + 1).forEach(([b, q]) => assert.ok(![box(p), nameBox(p)].some(x => [box(q), nameBox(q)].some(y => hit(x, y))), `${what}: ${a} and ${b}`)));
+};
+
+test("8a · names: whole, in at most three even lines; the campaign's all fit in both languages", () => {
+  assert.deepEqual(G.nameLines("Sorfon"), ["Sorfon"]);
+  assert.deepEqual(G.nameLines("Gerard Cousland (?)"), ["Gerard", "Cousland (?)"]);
+  assert.deepEqual(G.nameLines("Miembro desconocido de Vox Machina"), ["Miembro", "desconocido de", "Vox Machina"]);
+  assert.deepEqual(G.nameLines("One Two Three Four Five Six Seven Eight Nine Ten Eleven Twelve").length, 3);
+  assert.match(G.nameLines("One Two Three Four Five Six Seven Eight Nine Ten Eleven Twelve")[2], /…$/, "only past the third line is it cut, and says so");
+  assert.deepEqual(G.nameLines("Haftifaflmorhenandthensome"), ["Haftifaflmorhenandthensome"], "a word is never broken");
+  ["en", "es-AR"].forEach(code => realBuild(code).people.filter(p => p.relationEdges.length).forEach(p => assert.equal(G.nameLines(p.name).join(" "), p.name, `${code}: ${p.name}`)));
+});
+
+for (const shape of ["round", "tall", "slim"]) test(`8b · the real campaign laid out (${shape}): nobody on anybody, no line behind a third person at rest, a bounded size`, () => {
+  const m = typedReal();
   const at = ([a, c, b], t) => ({ x: (1 - t) ** 2 * a.x + 2 * t * (1 - t) * c.x + t * t * b.x, y: (1 - t) ** 2 * a.y + 2 * t * (1 - t) * c.y + t * t * b.y });
   centres(m).forEach(c => {
-    const rest = G.ego(m, c, []), lay = G.layout(rest, m);
+    const rest = G.ego(m, c, []), lay = G.layout(rest, m, shape);
     apart(lay, c);
     G.edgeGeometry(rest, lay).forEach(g => { const e = m.graph.edgeById.get(g.id); lay.nodes.forEach((p, id) => { if (id !== e.from && id !== e.to) for (let t = 0.05; t < 1; t += 0.05) { const s = at(g.curve, t); assert.ok(Math.hypot(s.x - p.x, s.y - p.y) > p.r, `${c}: ${g.id} passes behind ${id}`); } }); });
     const near = rest.nodes.slice(1).map(n => n.id);
-    near.forEach((a, i) => near.slice(i).forEach(b => apart(G.layout(G.ego(m, c, [a, b]), m), `${c}, ${a} and ${b} expanded`)));
+    near.forEach((a, i) => near.slice(i).forEach(b => apart(G.layout(G.ego(m, c, [a, b]), m, shape), `${c}, ${a} and ${b} expanded`)));
   });
   // Everybody expanded, ring by ring (the campaign as recorded: the kinds of tie order the rings, and so their size).
   const real = realBuild("en");
   centres(real).forEach(c => {
     let v = G.ego(real, c, []);
     for (;;) { const next = G.ego(real, c, v.nodes.map(n => n.id)); if (next.nodes.length === v.nodes.length) break; v = next; }
-    const lay = G.layout(v, real);
+    const lay = G.layout(v, real, shape);
     assert.ok(lay.size <= 2000, `${c}: a side of ${lay.size}`);
     apart(lay, `${c}, all expanded`);
   });
+});
+
+test("8e · a phone's plate is taller than wide: so is the drawing, and at the busiest centres it fits readable", () => {
+  const m = realBuild("es-AR");
+  ["sorfon", "ereldra", "mortis"].forEach(c => {
+    const v = G.ego(m, c, []), box = shape => { const l = G.layout(v, m, shape), b = G.extent(l, G.edgeGeometry(v, l)); return [b.x1 - b.x0, b.y1 - b.y0]; };
+    const [w, h] = box("tall"), [rw] = box("round");
+    assert.ok(w < rw && h > w, `${c}: ${w}×${h}, round ${rw} wide`);
+    assert.ok(w * 0.8 <= 341 - 20, `${c}: ${Math.round(w)} units across fit a 375 px screen at 80 %`);
+    assert.ok(box("slim")[0] * 0.8 <= 286 - 20, `${c}: ${Math.round(box("slim")[0])} units across fit a 320 px screen at 80 %`);
+  });
+});
+
+test("8f · a crowd of 25 or 40 ties around one centre: in shells, nobody on anybody, no line behind anybody, no larger than it needs", () => {
+  const types = ["family", "friend", "ally", "enemy", "devotion", "service", "patronage", "protection"], named = realBuild("es-AR").people.map(p => p.name);
+  const crowd = n => Model.build({ characters: [], routes: {}, events: [], sessions: {}, quests: [], npcs: [
+    { id: "hub", name: "Hub", category: "person", relations: Array.from({ length: n }, (_, i) => { const type = types[i % types.length], s = G.RELATION_TYPES[type]; return { id: `p${i}`, label: "l", reverseLabel: "r", type, ...(s.direction === "required" ? { role: s.roles[1] } : {}) }; }) },
+    ...Array.from({ length: n }, (_, i) => ({ id: `p${i}`, name: named[i % named.length], category: "person" }))] });
+  for (const [n, side] of [[12, 760], [25, 900], [40, 1200]]) for (const shape of ["round", "tall"]) {
+    const m = crowd(n), v = G.ego(m, "hub", []), lay = G.layout(v, m, shape), c = lay.nodes.get("hub"), all = [...lay.nodes].filter(([id]) => id !== "hub");
+    assert.equal(lay.nodes.size, n + 1);
+    apart(lay, `${n} ties, ${shape}`);
+    assert.ok(lay.size <= side, `${n} ties, ${shape}: a side of ${lay.size}`);
+    // The way from the centre to each of them, clear of everyone else's shape.
+    all.forEach(([a, p]) => all.forEach(([b, q]) => { if (a !== b) { const dx = p.x - c.x, dy = p.y - c.y, len = Math.hypot(dx, dy), along = ((q.x - c.x) * dx + (q.y - c.y) * dy) / len; if (along > 0 && along < len) assert.ok(Math.abs((q.x - c.x) * dy - (q.y - c.y) * dx) / len >= q.r, `${n}, ${shape}: the way to ${a} passes ${b}`); } }));
+  }
 });
 
 test("8c · the words on the lines: on their line, clear of people, names and each other", () => {
@@ -351,7 +446,7 @@ test("8d · an arrow is never under its person's name while the line has room; t
     const v = G.ego(m, c, []), lay = G.layout(v, m), geo = G.edgeGeometry(v, lay), box = G.extent(lay, geo);
     geo.forEach(g => {
       const e = m.graph.edgeById.get(g.id), p = lay.nodes.get(e.to), n = numbers(g.d), [x, y] = n.slice(-2), a = lay.nodes.get(e.from);
-      if (e.directed && Math.hypot(p.x - a.x, p.y - a.y) > 150) { checked++; assert.ok(!(Math.abs(x - p.x) < p.w / 2 && y > p.y + p.r + 5 && y < p.y + p.r + 22), `${c}: ${g.id} ends under a name`); }
+      if (e.directed && Math.hypot(p.x - a.x, p.y - a.y) > 150) { checked++; assert.ok(!(Math.abs(x - p.x) < p.w / 2 && y > p.y + p.r + 5 && y < p.y + p.r + 3 + p.h), `${c}: ${g.id} ends under a name`); }
       assert.ok(g.mx >= box.x0 && g.mx <= box.x1 && g.my >= box.y0 && g.my <= box.y1, `${c}: ${g.id} inside the extent`);
     });
     lay.nodes.forEach((p, id) => { const b = G.bounds(p); assert.ok(b.x0 >= box.x0 && b.x1 <= box.x1 && b.y0 >= box.y0 && b.y1 <= box.y1, `${c}: ${id}`); });
@@ -404,31 +499,33 @@ test("12 · both languages: identical keys, a label for every type and role, eve
   const en = require("../locales/graph.en.js"), es = require("../locales/graph.es-AR.js");
   const keys = (o, p = "") => Object.entries(o).flatMap(([k, v]) => v && typeof v === "object" && !("other" in v) ? keys(v, `${p}${k}.`) : [`${p}${k}`]).sort();
   assert.deepEqual(keys(es), keys(en));
-  const directed = G.TYPES.filter(k => G.RELATION_TYPES[k].direction !== "none" && !G.RELATION_TYPES[k].derived);
+  const directed = G.TYPES.filter(k => G.RELATION_TYPES[k].direction !== "none");
   const used = [...readText("js/chronicle-graph-view.js").matchAll(/\bt\("([\w.]+)"/g)].map(x => x[1]);
   assert.ok(used.length > 40, "the view's keys were found");
   for (const code of ["en", "es-AR"]) {
     const t = I18N.createTranslator(code), missing = [];
     const need = k => { if (t(k) === k) missing.push(k); };
     G.TYPES.forEach(k => need(`graph.type.${k}`));
-    directed.forEach(k => { need(`graph.sentence.${k}`); const s = t(`graph.sentence.${k}`, { from: "AAA", to: "BBB" }); assert.ok(/AAA/.test(s) && /BBB/.test(s), `${code} ${k}: names both`); });
+    directed.forEach(k => need(`graph.sentence.${k}`));
     G.CHANGE_KINDS.forEach(k => need(`graph.change.${k}`));
-    ["past", "strained", "suspected"].forEach(k => need(`graph.state.${k}`));
+    ["past", "strained", "refuted", "suspected"].forEach(k => need(`graph.state.${k}`));
     G.CERTAINTY_FILTERS.forEach(k => need(`graph.certainty.${k}`));
     Object.keys(Model.PERSON_CATEGORIES).forEach(k => { need(`personCategory.${k}`); need(`personCategoryOne.${k}`); });
     used.forEach(need);
     assert.deepEqual(missing, [], code);
   }
+  assert.equal(I18N.createTranslator("es-AR")("graph.edges", { count: 1 }), "1 relación");
+  assert.equal(I18N.createTranslator("en")("graph.edges", { count: 1 }), "1 relation");
   assert.equal(I18N.createTranslator("es-AR")("graph.type.patronage"), "Patronazgo");
   assert.equal(I18N.createTranslator("es-AR")("graph.state.strained"), "se resintió");
-  assert.equal(I18N.createTranslator("es-AR")("graph.sentence.devotion", { from: "Pelor", to: "Sorfon" }), "Devoción de Sorfon por Pelor");
+  assert.equal(I18N.createTranslator("es-AR")("graph.sentence.devotion", { from: "Sorfon", to: "Pelor" }), "Devoción de Sorfon por Pelor");
   assert.equal(I18N.createTranslator("en")("graph.find.count", { shown: 1, count: 3 }), "1 of 3 matches are in the graph");
 });
 
 test("13 · the Taller keeps the new relation fields (edit, translate, reorder, rename, export in the file's own layout)", () => {
   const Ed = require("../js/chronicle-editor.js");
   const raw = fixture(), base = { raw, content: { locale: "es-AR", people: {} } };
-  raw.npcs[1].relations[1].changes = [{ eventId: "e1", kind: "start" }, { eventId: "e2", kind: "end" }];
+  Object.assign(raw.npcs[1].relations[1], { sessions: [1, 2], changes: [{ eventId: "e1", kind: "start" }, { eventId: "e2", kind: "end" }] });
   const want = raw.npcs[1].relations.map(r => ({ ...r }));
   let p = Ed.publishedPair(base, "npc", "fungrim");
   p = Ed.withText(p, ["relations", 0, "label"], "es", "Su amigo");
@@ -437,7 +534,7 @@ test("13 · the Taller keeps the new relation fields (edit, translate, reorder, 
   p = Ed.withList(p, ["relations"], "add", null, { id: "sorfon", label: "New", reverseLabel: "New" });
   const d = Ed.putRecord(Ed.emptyDraft(base), base, "npc", "fungrim", p);
   const applied = Ed.applyDraft(base, d), out = applied.raw.npcs.find(x => x.id === "fungrim").relations;
-  assert.deepEqual(out[0], { ...want[1], label: "Likely his patron, the dragon" }, "type, role, certainty, eventIds, changes kept");
+  assert.deepEqual(out[0], { ...want[1], label: "Likely his patron, the dragon" }, "type, role, certainty, eventIds, sessions, changes kept");
   assert.deepEqual(Object.keys(out[0]), Object.keys(want[1]), "in their order");
   assert.deepEqual(out[1], want[0]);
   assert.deepEqual(out[2], { id: "sorfon", label: "New", reverseLabel: "New" }, "added in the Taller: unclassified");

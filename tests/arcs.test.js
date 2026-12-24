@@ -446,7 +446,7 @@ test("19 · view: blocks on other pages (null when nothing to show) and the sear
   const rows = n => (n ? all(n, x => x.props.className === "cc-relrow").map(x => text(x)) : null);
   assert.deepEqual(rows(V.blocks.character(ui, m.personById.get("sorfon"))),
     ["El origen de Sorfon Protagonista · Individual Activo", "A World Thread Participa · Mundo Resuelto", "The Past of Mortis Participa · Individual Suspendido"], "the arc he leads first");
-  assert.deepEqual(rows(V.blocks.event(ui, m.eventById.get("e5"))), ["A World Thread Paso Resuelto", "El origen de Sorfon Paso · sospechado Activo"]);
+  assert.deepEqual(rows(V.blocks.event(ui, m.eventById.get("e5"))), ["A World Thread Paso Resuelto", "El origen de Sorfon Paso · sin confirmar Activo"]);
   assert.deepEqual(rows(V.blocks.event(ui, m.eventById.get("e3"))), ["El origen de Sorfon Punto de inflexión — Elige volver. Activo"]);
   assert.equal(rows(V.blocks.quest(ui, m.questById.get("temple"))).length, 1);
   assert.equal(V.blocks.quest(ui, m.questById.get("fourteen")), null);

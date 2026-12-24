@@ -116,7 +116,7 @@ A real record:
 | `relatedEventIds` | List a connection once (usually on the later event); it shows on both. |
 | `order` | See [Dates](#dates-at-the-table-vs-in-the-world). |
 | `description`, `consequences`, `unresolved` | Optional narrative depth (below). |
-| `campaignDayEnd`, `datePrecision` | Optional, read by the calendar only; proposed in D4 (pending) and carried by no event yet. `campaignDayEnd` — the last day of an event that spans several (a whole number ≥ `campaignDay`; error otherwise). `datePrecision` — `exact`, `approximate` or `unknown` (`unknown` together with a `campaignDay` is an error). Without them an event lasts its one `campaignDay`, `exact` when recorded, `approximate` when the day was inferred from its neighbours. |
+| `campaignDayEnd`, `datePrecision` | Optional, read by the calendar only; proposed in D4 (pending) and carried by no event yet. A campaign day is a whole number from 1 to 9999, here and everywhere (error otherwise). `campaignDayEnd` — the last day of an event that spans several (≥ `campaignDay`; error otherwise). `datePrecision` — `exact`, `approximate` or `unknown` (`unknown` together with a `campaignDay` is an error). Without them an event lasts its one `campaignDay`, `exact` when recorded, `approximate` when the day was inferred from its neighbours. |
 
 ### Narrative depth: `description`, `consequences`, `unresolved`
 
@@ -306,13 +306,14 @@ A relation may also carry, besides `id` / `label` / `reverseLabel`:
 
 | Field | Values |
 |---|---|
-| `type` | A `RELATION_TYPES` key: `family` (roles `parent`/`child`, direction optional), `romance`, `friend`, `ally`, `acquaintance`, `pact` (symmetric), `patronage` (`patron`/`client`), `devotion` (`deity`/`devotee`), `service` (`master`/`servant`), `mentorship` (`mentor`/`student`), `protection` (`protector`/`protected`) — these five always directed —, `binding` (`binder`/`bound`, direction optional), `rival` (symmetric), `enemy` (`aggressor`/`target`, optional). Missing = `unknown`: drawn plain, without arrow, listed as unclassified. |
-| `role` | The role of the record's **target** (`id`) in a directed type; it decides the arrow whichever person stores the record (`roles[0]` = the arrow starts at the target, `roles[1]` = it ends there). |
+| `type` | A `RELATION_TYPES` key: `family` (roles `parent`/`child`, direction optional), `romance`, `friend`, `ally`, `acquaintance`, `pact` (symmetric), `patronage` (`patron`/`client`), `devotion` (`devotee`/`deity`), `service` (`servant`/`master`), `mentorship` (`mentor`/`student`), `protection` (`protector`/`protected`) — these five always directed —, `binding` (`binder`/`bound`, direction optional), `rival` (symmetric), `enemy` (`aggressor`/`target`, optional). Missing = `unknown`: drawn plain, without arrow, listed as unclassified. |
+| `role` | The role of the record's **target** (`id`) in a directed type; it decides the arrow whichever person stores the record. Every arrow starts at whoever does what the word says and ends at whoever it is done to: devotee → deity, servant → master, patron → client, parent → child ([the table](graph.md#relation_types)). |
 | `certainty` | `confirmed` (default) or `suspected` (dashed, “?”). |
 | `eventIds` | Events that show the tie; kept unique, in story order. |
-| `changes` | What happened to the tie, `[{ eventId, kind }]`: `start`, `strain`, `break`, `betrayal`, `reconciliation`, `end`. The last one says what became of it (current, strained, over); without any, nothing is said. Something only *learned* in an event goes in `eventIds`. |
+| `sessions` | Numbers of the sessions whose log says it, where no event does (a tie only a list of characters records). |
+| `changes` | What happened to the tie, `[{ eventId, kind }]`: `start`, `strengthen`, `strain`, `break`, `betrayal`, `reconciliation`, `end`, `nature` (it turned into the kind its `type` says now), and `confirm` / `refute`, which settle a tie recorded as `suspected` (the record keeps saying `suspected`, as it was first known). The last one says what became of it (current, strained, over, ruled out); without any, nothing is said, and there is no measure of affinity. Something only *learned* in an event goes in `eventIds`. |
 
-Faction membership is **not** a relation: it comes from `factionIds` (the graph draws it as a `membership` edge, faction → member; `type: "membership"` written by hand is an error). These fields are never translated (`label` / `reverseLabel` are, as before), and the Taller keeps them intact when it edits, translates, reorders or renames a person.
+Faction membership is **not** a relation: it comes from `factionIds` (the graph draws it as a `membership` edge, member → faction; `type: "membership"` written by hand is an error). These fields are never translated (`label` / `reverseLabel` are, as before), and the Taller keeps them intact when it edits, translates, reorders or renames a person.
 
 ## `locations.json`
 
@@ -404,7 +405,7 @@ Background from **published canon** — Critical Role's Exandria, and the wider 
 
 ## `commitments.json` — promises and deadlines
 
-Read by the calendar feature. An array. It holds the five the DM approved (D2): Ashardalon's four demands *within 24 hours* — one record each, `approximate`, because the log does not say what the hours cover — and the debt to bring Cassandra back, `fulfilled`.
+Read by the calendar feature. An array. It holds the five the DM approved (D2): Ashardalon's four demands *within 24 hours* — one record each, `approximate`, because the log does not say what the hours cover — and the debt to bring Cassandra back, `fulfilled`; and two promises without a recorded deadline, added on 2026-12-24 for the DM's review: Ereldra's deal with Torog and the axe's return (nobody is recorded as responsible for it).
 
 ```json
 {
@@ -430,7 +431,7 @@ One thing owed is one record. Spanish: `commitments.<id>` → `title`, `summary`
 
 ## `arcs.json` — narrative arcs
 
-An array. It holds the four the DM approved (D5–D7): `sorfon-origin`, `mortis-past`, `ereldra-ashardalon` and `torog`. An arc is read through its events; it stores only what they cannot say.
+An array. It holds the four the DM approved (D5–D7): `sorfon-origin`, `mortis-past`, `ereldra-ashardalon` and `torog`; and two added on 2026-12-24 for their review: `ayante-far-from-ilion` and `whitestone-de-rolo` ([why they are arcs](arcs.md)). An arc is read through its events; it stores only what they cannot say.
 
 ```json
 {
@@ -454,7 +455,7 @@ An array. It holds the four the DM approved (D5–D7): `sorfon-origin`, `mortis-
 | `open` | What is still open: `{ text, eventIds?, certainty? }`. The events' own `unresolved[]` are added on the page. |
 | `parentId`, `relatedArcIds` | Hierarchy (loops are errors, cut at their first arc) and related arcs (shown on both). |
 
-Spanish: `arcs.<id>` → `title`, `summary`, `situation`, `resolution`, `beats[{note}]`, `open[{text}]` (positional, used only when as long as the English).
+Spanish: `arcs.<id>` → `title`, `summary`, `situation`, `resolution`, `beats[{note}]`, `open[{text}]` (positional, used only when as long as the English: a new beat needs its place there too, `{}` until it has a text).
 
 ## `battles.json` — the battle log
 
@@ -479,7 +480,8 @@ An array (`id` first, pretty JSON). It holds the two battles the DM approved (D8
 | Field | Values |
 |---|---|
 | `id`, `title`, `status` | Required; `status`: `ongoing`, `finished` or `unknown`. |
-| `sides[]` | `{ id, label?, note?, neutral?, participants[] }` — per battle, never relation edges; a side without a label is named by its people; a `neutral` side took neither part. |
+| `scale` | Optional: `major` (default) or `minor`, a skirmish — said in words, never a different order. |
+| `sides[]` | `{ id, label?, note?, neutral?, participants[] }` — per battle, never relation edges; a side without a label is named by its people, one with a label may have none (an opponent without a page of its own); a `neutral` side took neither part. |
 | `locationIds[]` | Places it was fought at that none of its own events records. |
 | participant | `{ id, involvement?, outcome?, joinedAt?, leftAt?, evidence?, note?, later? }`; `later: { eventId, text, closed? }` = the last situation the records document after the battle (never "still"), `closed` = the DM records that the thread is over; `involvement` `confirmed` (default), `indirect`, `unknown`; `outcome` `survived`, `defeated`, `dead`, `captured`, `escaped`, `unknown` (default). Changing sides = the same person on two sides, `leftAt` on the first before `joinedAt` on the next (event ids among the moments). |
 | `moments[]` | `{ eventId, role?, note?, certainty? }`, shown in story order. `role`: `prelude`, `start`, `join`, `action`, `turn`, `revelation`, `outcome`, `aftermath`; `prelude` and `aftermath` are context — they do not date, place or session the battle. |
@@ -507,7 +509,7 @@ Spanish of Argentina (`es-AR`) is the interface's default language; English is t
 }
 ```
 
-The `commitments`, `arcs` and `battles` keys translate the feature files (above): `battles` is translated; `commitments` and `arcs` wait for their files' content. Relation `type` / `role` / `certainty` / `eventIds` / `changes` are never translated (a translated one is a `graph.translatedField` warning).
+The `commitments`, `arcs` and `battles` keys translate the feature files (above): all three are translated. Relation `type` / `role` / `certainty` / `eventIds` / `sessions` / `changes` are never translated (a translated one is a `graph.translatedField` warning).
 
 - **Positional arrays.** Effects, plots, plot `npcs`, notes, objectives, consequences, unresolved, aliases and relations are matched by position: same length and order as the English source. A list of another length is ignored (English shown, validator warning).
 - **Never translated:** ids, coordinates, dates (`playedOn`, `igDate`), `questId`s and links. Session-log names keep linking by their English spelling even when a translated `name` is shown.
@@ -548,10 +550,10 @@ Each feature module adds its own rules to `validateData` and `checkTranslations`
 
 | Prefix | Errors | Warnings |
 |---|---|---|
-| `calendar.*` | `notArray`; `commitment.noId`, `.duplicateId`, `.noTitle`, `.badStatus`, `.unknownRef`, `.badDeadline`, `.deadlineBeforeStart`; `event.badDayEnd`, `event.badPrecision` | `commitment.overdueNotMarked`, `.overdueNotDue`, `.resolvedWithoutEvent`; `sessionIgUnparsed`, `sessionIgReversed` (the session's span then comes from its events); `eventOutsideSession`; `igDateMismatch` (an `igDate` that fits its `campaignDay` neither by the calendar nor by the logs' running count); translations `i18n.unknown`, `i18n.noSource` |
+| `calendar.*` | `notArray`; `commitment.noId`, `.duplicateId`, `.noTitle`, `.badStatus`, `.unknownRef`, `.badDeadline`, `.deadlineBeforeStart`; `event.badDay`, `event.badDayEnd`, `event.badPrecision` | `commitment.overdueNotMarked`, `.overdueNotDue`, `.resolvedWithoutEvent`; `sessionIgUnparsed`, `sessionIgReversed` (the session's span then comes from its events); `eventOutsideSession`; `igDateMismatch` (an `igDate` that fits its `campaignDay` neither by the calendar nor by the logs' running count); translations `i18n.unknown`, `i18n.noSource` |
 | `arcs.*` | `notArray`, `noId`, `dupId`, `badId`, `noTitle`, `noSummary`, `badStatus`, `badScope`, `noBeats`, `unknownEvent`, `dupEvent`, `badRole`, `badCertainty`, `unknownPerson`, `unknownQuest`, `unknownOpenEvent`, `parentSelf`, `unknownParent`, `parentLoop`, `unknownRelated` | `protagonistAbsent` (in no beat), `sameAsQuest` (one quest holding every event), `questDisjoint`, `scopeMismatch`, `oneSession`, `resolvedNoResolution`, `resolutionNotResolved`, `relatedIsParent`, `emptyOpen`; translations `i18n.unknownArc`, `i18n.beatsLength`, `i18n.openLength`, `i18n.noSource` |
-| `battles.*` | `file-shape`, `no-id`, `duplicate-id`, `no-title`, `no-status`, `unknown-status`, `unknown-result`, `unknown-involvement`, `unknown-personal-outcome`, `unknown-role`, `unknown-certainty`, `unknown-event`, `duplicate-moment`, `unknown-person`, `duplicate-participant`, `no-side-id`, `duplicate-side-id`, `outcome-no-perspective`, `unknown-side`, `duplicate-perspective`, `participant-two-sides` (no recorded change), `change-not-moment`, `change-order`, `ongoing-with-outcome`, `unknown-place`, `later-no-text` | `no-moments`, `side-empty`, `outcome-no-evidence`, `evidence-before-battle`, `participant-not-in-events` (a confirmed fighter in none of its events), `later-before-outcome`, `unknown-field`; translations `i18n-unknown`, `i18n-length` |
-| `graph.*` | `self`, `duplicate` (two typed records of one type between one pair agreeing in direction and certainty), `badRole`, `membershipInRelations`, `unknownEvent` (those of `changes` too), `badChange` | `unknownType`, `missingRole`, `roleOnSymmetric`, `contradiction` (same type, disagreeing direction or certainty), `badCertainty`, `dupEvent`, `translatedField`, `untranslated` (a person whose relations have no Spanish pairs, once others do) |
+| `battles.*` | `file-shape`, `no-id`, `duplicate-id`, `no-title`, `no-status`, `unknown-status`, `unknown-scale`, `unknown-result`, `unknown-involvement`, `unknown-personal-outcome`, `unknown-role`, `unknown-certainty`, `unknown-event`, `duplicate-moment`, `unknown-person`, `duplicate-participant`, `no-side-id`, `duplicate-side-id`, `outcome-no-perspective`, `unknown-side`, `duplicate-perspective`, `participant-two-sides` (no recorded change), `change-not-moment`, `change-order`, `ongoing-with-outcome`, `unknown-place`, `later-no-text` | `no-moments`, `side-empty`, `outcome-no-evidence`, `evidence-before-battle`, `participant-not-in-events` (a confirmed fighter in none of its events), `later-before-outcome`, `unknown-field`; translations `i18n-unknown`, `i18n-length` |
+| `graph.*` | `self`, `duplicate` (two typed records of one type between one pair agreeing in direction and certainty), `badRole`, `membershipInRelations`, `unknownEvent` (those of `changes` too), `unknownSession`, `badChange` | `notSuspected` (a `confirm` or `refute` on a tie not recorded as suspected), `unknownType`, `missingRole`, `roleOnSymmetric`, `contradiction` (same type, disagreeing direction or certainty), `badCertainty`, `dupEvent`, `translatedField`, `untranslated` (a person whose relations have no Spanish pairs, once others do) |
 | `now.*` | `party-at-shape`, `party-at-place`, `party-at-person` (`partyAt`); `protagonist-unknown`, `protagonist-not-named` (`protagonistIds`) | — |
 
 The validator's last lines are informational: counts, translation coverage, what is **still to be written** (unchronicled sessions, events without narrative depth, sessions without an editorial recap), session-log entries that did not match any entity, and top-level places of the Atlas without `parentId`.
@@ -572,6 +574,6 @@ Nothing in the chronicle is filled in automatically, and nothing is invented to 
 - **Sessions 3–7 and 9 have not been chronicled** (no log, no events): the Sessions list shows them as gaps. They should be written from the table's notes, not reconstructed.
 - **No event has `description`, `consequences` or `unresolved` yet** (0 of 97), and **no session has an editorial `recap`** (0 of 11), so *Previously on…* lists every recorded event of the latest session.
 - **No place has its own map position yet**; they are added in the map editor when known, never inferred.
-- 4 arcs, 5 commitments, 2 battles and 53 classified relations (plus 4 faction memberships), as the DM approved them, all translated; session 17 says where each member is (`partyAt`) and two quests say whose they are (`protagonistIds`). **No event has `campaignDayEnd` / `datePrecision`** (D4).
+- 6 arcs, 7 commitments, 2 battles and 53 classified relations (plus 4 faction memberships), all translated; what this round added or corrected beyond what the DM had approved is listed for their review in [the refinement report](qa/REFINEMENT_REPORT.md); session 17 says where each member is (`partyAt`) and two quests say whose they are (`protagonistIds`). **No event has `campaignDayEnd` / `datePrecision`** (D4).
 - **Two questions of the [content proposal](plans/CONTENT_PROPOSAL.md) stay with the DM**: who of the party fought the dragon at Kraghammer (nobody is listed), and whether the debt to Allura is still open (its quest is unchanged).
 - **Eight places of the Atlas have no `parentId`** (Ilión, Damali, Kraghammer, the Ozmit Sea, Whitestone, Vasselheim, the high peak of the Calamity, the mountain above Vasselheim — the table only says it overlooks the city), so they sit at the top level of the Places index beside Tal'Dorei. Some have hints outside the campaign's links — Vasselheim's lore names the continent Issylra (not a recorded place), Whitestone's the Parchwood Timberlands, and the session 1 log calls Ilión "the far continent" while `locations.json` records it as a `region` — but nothing is nested or re-kinded from hints: add `parentId` / `kind` when the table confirms it.

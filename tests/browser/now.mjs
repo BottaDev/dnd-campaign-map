@@ -1,7 +1,8 @@
 // Browser tests of the dashboard «Now» (run by tests/browser/features.mjs, or on their own from PowerShell/cmd:
 // node tests/browser/now.mjs). The real campaign's latest state; arcs, commitments, battles and a log's partyAt from
-// fixtures served with page.route (data/ is never written): the blocks and their order, the party's state, the cards, the
-// size of the page, links keeping the section, Back, the keyboard, the language switch, a phone, beside an open entry.
+// fixtures served with page.route (data/ is never written): the blocks and their order, the party's state, the commitments
+// that go together, the cards, what folds and what opens in place, the size of the page, links keeping the section, Back,
+// the keyboard, the language switch, a phone, beside an open entry.
 // Screenshots → test-results/now-*.png.
 import http from "node:http";
 import fs from "node:fs";
@@ -37,7 +38,7 @@ const ARCS = [arc("fx-now-arc", "Fixture open story", ["sorfon"], [{ eventId: "s
   arc("fx-now-mortis", "Fixture story of Mortis", ["mortis"], [{ eventId: "s2_04" }, { eventId: "s16_04" }]),
   arc("fx-now-ereldra", "Fixture story of Ereldra", ["ereldra"], [{ eventId: "s15_10" }, { eventId: "s17_13", role: "turning" }]),
   arc("fx-now-world", "Fixture world story", [], [{ eventId: "s16_04" }, { eventId: "s17_13", role: "turning" }], { scope: "world" })];
-const due = (id, title, deadline, who, more) => ({ id, title, status: "pending", deadline, characterIds: who, ...more });
+const due = (id, title, deadline, who, more) => ({ id, title, status: "pending", deadline, responsibleIds: who, ...more });
 const COMMITMENTS = [due("fx-exact", "Fixture: exact", { day: 42, precision: "exact" }, ["sorfon"]),
   due("fx-hours", "Fixture: hours", { after: { amount: 24, unit: "hour" }, precision: "approximate" }, ["ereldra"], { setBy: { eventId: "s15_10" } }),
   due("fx-today", "Fixture: due today", { day: 40, precision: "exact" }, ["ayante"]), due("fx-late", "Fixture: overdue", { day: 38, precision: "exact" }, ["mortis"]),
@@ -82,6 +83,7 @@ const fits = page => page.evaluate(() => document.documentElement.scrollWidth <=
 const blocks = page => page.$$eval(".cc-now-b", els => els.map(e => e.className.match(/is-(\w+)/)[1]));
 const text = async (page, sel) => nb(await page.textContent(sel));
 const height = page => page.evaluate(() => document.querySelector(".cc-main").scrollHeight);
+const isOpenAt = (page, sel) => page.$eval(sel, e => e.open);
 const cards = page => page.$$eval(".cc-now-pc", els => els.map(e => e.innerText.replace(/[\u00a0\s]+/g, " ").trim()));
 // Everything drawn inside the dashboard stays inside its page.
 const outside = page => page.evaluate(() => { const box = document.querySelector(".cc-now").getBoundingClientRect();
@@ -92,46 +94,52 @@ await check("now · desktop: where things stand on the first screen, one card pe
   await page.waitForSelector(".cc-now .cc-now-pc");
   eq(await text(page, ".cc-now .cc-sec-h"), "Ahora", "title");
   assert(await page.isVisible(".cc-tab[href='#/now']"), "a tab");
-  assert((await text(page, ".cc-now .cc-sec-sub")).startsWith(`Al día hasta la sesión ${LAST} · `), "up to date through the latest session, by its title");
-  eq(await blocks(page), ["where", "party", "quests", "remember"], "only the blocks with something recorded, in order");
+  eq(await text(page, ".cc-now .cc-sec-sub"), `Al día hasta la sesión ${LAST}`, "up to date through the latest session");
+  eq(await blocks(page), ["where", "last", "party", "remember", "quests"], "only the blocks with something recorded, in order");
   assert(/^Día 40\b/.test(await text(page, ".is-where .cc-fact:first-child dd")), "the day number first");
+  eq(await page.getAttribute(".is-where .cc-fact:first-child a", "href"), "#/chronicle/calendar/d0040", "leading to that day of the calendar");
+  assert((await text(page, "#cc-now-last")).startsWith(`Última sesión${LAST} · `), "the last session, by its title");
   const group = await text(page, ".is-where .cc-fact:nth-child(2) dd");
   assert(/^Separados, en 3 lugares: Ereldra y Mortis · Ayante · Sorfon/.test(group), `Ereldra and Mortis in one scene, not 'each in a different place': ${group}`);
   assert(/últimas escenas, sesión 17/.test(group), "as last seen, not as a fact");
-  eq(await text(page, ".cc-now-sit"), `Cierre de la sesión ${LAST}: ${nb(closing["es-AR"])}`, "the log's closing line, as written");
+  eq(await text(page, ".cc-now-sit"), `Cómo terminó ${nb(closing["es-AR"])}`, "the log's closing line, as written");
   assert(await page.$eval(".cc-now-sit", e => e.getBoundingClientRect().height < 90), "cut to three lines: not a second recap");
   const list = await cards(page);
   eq(list.length, 4, "four party members");
-  list.forEach(c => { assert(/Último lugar/.test(c) && /Última escena/.test(c), `'last', never 'is at': ${c}`); eq((c.match(/Objetivo/g) || []).length, 1, "one line of goals of their own"); });
-  assert(/Situación \(1 de 3\)/.test(list[1]), "three lines of the log are Ereldra's: the first shown, the count said");
+  list.forEach(c => { assert(/Último lugar/.test(c) && /Última escena/.test(c), `'last', never 'is at': ${c}`); eq((c.match(/Objetivos? personal/g) || []).length, 1, "one line of goals of their own"); });
+  assert(/Situación actual \(3\)/.test(list[1]), "three lines of the log are Ereldra's: the first shown, the count said");
+  eq(list.map(c => (c.match(/Compartido con \S+/g) || []).join()), ["Compartido con Sorfon", "Compartido con Mortis", "Compartido con Ereldra", "Compartido con Ayante"], "shared goals named as such");
+  assert(list.every(c => c.lastIndexOf("Última escena") > c.lastIndexOf("Objetivo")), "what already happened comes last");
   eq(await page.$$eval(".cc-now-pc a[href*='/quest/']", as => as.length), 10, "4 own goals and 3 shared ones, each on its two cards — not a dozen each");
-  eq(await page.$$eval(".is-quests .cc-relrow", as => as.length), 4, "the party's quests, four of them");
-  eq(await page.getAttribute(".is-quests .cc-act", "href"), "#/quests", "the rest one click away");
-  assert(/^Ver las 14/.test(await page.getAttribute(".is-quests .cc-act", "aria-label")), "named in full");
-  eq(await page.$$eval(".cc-now-links a", as => as.map(a => a.getAttribute("href"))), [`#/now/session/${LAST}`, `#/now/recap/${LAST}`, "#/chronicle/calendar"], "and where to read on, one click away");
+  eq([await text(page, "#cc-now-quests .n"), await page.$$eval(".is-quests .cc-relrow", as => as.length)], ["7", 7], "the party's quests: as many as the heading says");
+  eq([await page.getAttribute(".is-quests .cc-act", "href"), await text(page, ".is-quests .cc-act")], ["#/quests", "Ver las 14 misiones en curso"], "every active quest one click away");
+  eq(await page.$$eval(".cc-now-links a", as => as.map(a => a.getAttribute("href"))), [`#/now/session/${LAST}`, `#/now/recap/${LAST}`], "and where to read on, one click away");
   const first = await page.$eval(".cc-now-pc", e => e.getBoundingClientRect().top);
   assert(first < 620, `the first card starts on the first screen: ${first}`);
-  const h = await height(page); assert(h <= 1850, `at most 1850 px: ${h}`);
+  const h = await height(page); assert(h <= 1700, `at most 1700 px: ${h}`);
   eq(await outside(page), [], "nothing sticks out");
   await page.screenshot({ path: path.join(OUT, "now-desktop.png"), fullPage: true });
   await ctx.close();
 });
 
 await check("now · as recorded: every block the campaign fills, on a computer and on a phone, in both languages", async () => {
-  for (const [view, lang, max] of [[DESKTOP, "es-AR", 1950], [PHONE, "es-AR", 2500], [PHONE, "en", 2500]]) {
+  for (const [view, lang, max] of [[DESKTOP, "es-AR", 1820], [PHONE, "es-AR", 2050], [PHONE, "en", 2050]]) {
     const { ctx, page } = await open(view, "#/now", { data: "real", lang }), at = `${view.viewport.width} px, ${lang}`;
     await page.waitForSelector(".cc-now .cc-now-pc");
-    eq(await blocks(page), ["where", "deadlines", "party", "quests", "arcs", "battles", "remember"], `${at}: the most urgent first`);
+    eq(await blocks(page), ["where", "deadlines", "last", "party", "remember", "quests", "arcs", "battles"], `${at}: the most urgent first`);
     const group = await text(page, ".is-where .cc-fact:nth-child(2) dd");
     assert(/^(Separados, en 3 lugares|Split up, in 3 places): Ereldra · Mortis · Ayante · Sorfon/.test(group) && !/últimas escenas|latest scenes/.test(group), `${at}: as the log leaves them, not as last seen: ${group}`);
-    const due = (await page.$$eval(".is-deadlines .cc-relrow", els => els.map(e => e.textContent))).map(nb);
-    assert(due.length === 4 && due.every(d => /Ereldra · .*≈ (Día|Day) 41/.test(d)), `${at}: Ashardalon's four demands, approximate: ${due.join(" | ")}`);
+    const due = await text(page, ".is-deadlines .is-group>summary"), owed = (await page.$$eval(".is-deadlines .cc-now-g-l>span", els => els.map(e => e.textContent)));
+    assert(/^(Lo que exige Ashardalon 4 compromisos|What Ashardalon demands 4 commitments)/.test(due) && (due.match(/Ereldra · .*?≈ (Día|Day) 41/g) || []).length === 1, `${at}: Ashardalon's demands together, who owes them and when said once: ${due}`);
+    assert(owed.length === 4 && new Set(owed).size === 4 && await page.isVisible(".is-deadlines .cc-now-g-l>span:last-child"), `${at}: and the four can be read without opening it: ${owed.join(" | ")}`);
     const list = await cards(page), words = await text(page, ".cc-now");
     eq(list.map(c => /\b(Arco|Arc)\b/.test(c)), [false, true, true, true], `${at}: an arc on its protagonist's card`);
     assert(!/undefined|null|\[object/.test(words), `${at}: nothing broken in the words`);
     // The date, the party, the log's closing line and the first deadline without scrolling.
-    const seen = await page.evaluate(() => { const bar = document.querySelector(".cc-bottom"), r = bar && bar.getBoundingClientRect(), fold = r && r.height ? r.top : innerHeight; return [".cc-now-sit", ".is-deadlines .cc-relrow"].map(q => document.querySelector(q).getBoundingClientRect().bottom <= fold); });
-    eq(seen, [true, true], `${at}: where things stand and what is due, on the first screen`);
+    const seen = await page.evaluate(() => { const bar = document.querySelector(".cc-bottom"), r = bar && bar.getBoundingClientRect(), fold = r && r.height ? r.top : innerHeight; return [".is-deadlines .is-group", ".cc-now-sit"].map(q => document.querySelector(q).getBoundingClientRect().bottom <= fold); });
+    eq(seen, [true, true], `${at}: what is owed and how the last session ended, on the first screen`);
+    eq(await page.$$eval(".cc-now-folds .cc-now-disc", ds => ds.map(d => d.open)), Array(3).fill(view === DESKTOP), `${at}: the long lists, folded on a phone`);
+    eq((await page.$$eval(".cc-now-folds .cc-h2", hs => hs.map(x => x.textContent))).map(x => nb(x).replace(/^\D+/, "")), ["7", "1", "3"], `${at}: each heading says how many it holds`);
     const h = await height(page); assert(h <= max, `${at}: at most ${max} px: ${h}`);
     eq(await outside(page), [], `${at}: nothing sticks out`);
     await page.screenshot({ path: path.join(OUT, `now-recorded-${view.viewport.width}-${lang}.png`), fullPage: true });
@@ -150,14 +158,15 @@ await check("now · links open their entry beside the dashboard, which still fit
   eq(await outside(page), [], "and fits in half the screen");
   await page.goBack();
   await page.waitForFunction(() => location.hash === "#/now");
-  // A card by keyboard: the member, the place, the scene, the situation, the goal — in reading order, each with a visible focus.
+  // A card by keyboard: the member, the place, the goals and, last, the latest scene — in reading order, each with a visible focus.
   await page.focus(".cc-now-pc .cc-chip");
   const seen = [];
   for (let i = 0; i < 4; i++) {
     await page.keyboard.press("Tab");
     seen.push(await page.evaluate(() => { const e = document.activeElement, s = getComputedStyle(e); return [e.getAttribute("href").split("/")[2], s.outlineStyle !== "none" && parseFloat(s.outlineWidth) > 0]; }));
   }
-  eq(seen, [["place", true], ["event", true], ["session", true], ["quest", true]], "reading order, focus shown");
+  eq(seen, [["place", true], ["quest", true], ["quest", true], ["event", true]], "reading order, focus shown");
+  await page.keyboard.press("Shift+Tab");
   await page.keyboard.press("Enter");
   await page.waitForFunction(() => /^#\/now\/quest\//.test(location.hash));
   await page.waitForSelector(".cc-detail .cc-doc-h");
@@ -167,7 +176,7 @@ await check("now · links open their entry beside the dashboard, which still fit
 await check("now · deadlines, arcs and battles: overdue first, each on its member's card, only what is still open, nothing twice", async () => {
   const { ctx, page } = await open(DESKTOP, "#/now", { data: FULL });
   await page.waitForSelector(".cc-now .is-arcs");
-  eq(await blocks(page), ["where", "deadlines", "party", "quests", "arcs", "battles", "remember"], "every block with records, the most urgent first");
+  eq(await blocks(page), ["where", "deadlines", "last", "party", "remember", "quests", "arcs", "battles"], "every block with records, the most urgent first");
   eq(await text(page, ".is-where .cc-fact:first-child dd"), "Día 40 · 11 Misuthar 867registrado como «40 Horisal 867»", "the date shown, and what the log recorded when it differs");
   const rows = (await page.$$eval(".is-deadlines .cc-relrow", els => els.map(e => e.textContent))).map(nb);
   eq(rows.map(r => r.match(/Fixture: (overdue|due today|hours|exact|no date)/)[1]), ["overdue", "due today", "hours", "exact", "no date"], "overdue, then the nearest, no date last");
@@ -178,11 +187,11 @@ await check("now · deadlines, arcs and battles: overdue first, each on its memb
   assert(/^Resuelto en la sesión 17: Fixture: settled/.test(settled) && !/long ago/.test(settled), `settled in the latest session only: ${settled}`);
   const list = await cards(page);
   eq(list.map(c => /Arco/.test(c)), [false, true, true, true], "an arc only on its protagonist's card");
-  eq(list.map(c => (c.match(/Plazo (Fixture: [a-z ]+?)(?: ·|$)/) || [])[1]), ["Fixture: due today", "Fixture: hours", "Fixture: overdue", "Fixture: exact"], "each one's own deadline");
+  eq(list.map(c => (c.match(/Compromiso (Fixture: (?:due today|hours|overdue|exact))/) || [])[1]), ["Fixture: due today", "Fixture: hours", "Fixture: overdue", "Fixture: exact"], "each one's own commitment");
   eq(list.map(c => /Fixture: [a-z ]+ · Vencido/.test(c)), [false, false, true, false], "an overdue one says so on the card too");
   eq(await page.$$eval(".is-arcs .cc-relrow", as => as.map(a => a.getAttribute("href"))), ["#/now/arc/fx-now-world"], "below, the arc that is nobody's own");
   assert(/Punto de inflexión: /.test(await text(page, ".is-arcs")), "its latest turning point");
-  eq(await page.getAttribute(".is-arcs .cc-act", "aria-label"), "Ver los 4 arcos activos", "the whole list");
+  eq(await text(page, ".is-arcs .cc-act"), "Ver los 4 arcos activos", "the whole list");
   eq(await page.$$eval(".is-battles .cc-relrow", as => as.map(a => a.getAttribute("href"))), ["#/now/battle/fx-now-siege", "#/now/event/s16_04"], "under way, and the event behind where the captured one stands now");
   const fights = await text(page, ".is-battles");
   assert(fights.includes(LATER) && /Mortis · Cayó en cautiverio/.test(fights), `its words: ${fights}`);
@@ -191,6 +200,68 @@ await check("now · deadlines, arcs and battles: overdue first, each on its memb
   eq(await outside(page), [], "nothing sticks out");
   await page.screenshot({ path: path.join(OUT, "now-full.png"), fullPage: true });
   await ctx.close();
+});
+
+await check("now · commitments that go together: read folded, each with its page, state, deadline and source when open; all of them on the card", async () => {
+  const ids = ["ashardalon-heart", "ashardalon-white-stone", "ashardalon-page-666", "ashardalon-dis-castle"], sel = ".is-deadlines .is-group", card = ".cc-now-pc:nth-child(2)";
+  let { ctx, page } = await open(PHONE, "#/now", { data: "real" });
+  await page.waitForSelector(sel);
+  eq(await isOpenAt(page, sel), false, "folded");
+  await page.focus(`${sel}>summary`);
+  await page.keyboard.press("Enter");
+  await page.waitForSelector(`${sel}[open] .cc-relrow`);
+  eq(await page.$$eval(`${sel} .cc-relrow`, as => as.map(a => a.getAttribute("href").split("/").pop())), ids, "each leads to its own page");
+  assert((await page.$$eval(`${sel} .cc-relrow`, as => as.map(a => a.textContent))).every(x => /Pendiente$/.test(nb(x))), "each with its own state; what they share is not repeated");
+  eq(await page.$$eval(`${sel} .cc-now-lines a`, as => as.map(a => a.getAttribute("href"))), ["#/now/character/ashardalon", "#/now/event/s15_10"], "who demands them, and the event that set them");
+  eq(await page.locator(`${sel} .cc-now-g-l`).count(), 0, "open, the titles are not there twice");
+  eq(await page.evaluate(() => document.activeElement.tagName), "SUMMARY", "the focus stays");
+  // The card: the group by its name and count; its line opens it, wherever it is touched, and its label closes it.
+  assert(/Compromisos Lo que exige Ashardalon \(4\)/.test((await cards(page))[1]), `all of them on her card: ${(await cards(page))[1]}`);
+  const line = await page.$eval(`${card} .is-due`, e => e.getBoundingClientRect().height);
+  assert(line >= 44, `a 44 px target: ${line}`);
+  await page.locator(`${card} .is-due dd`).tap();
+  eq(await page.$$eval(`${card} .is-due a`, as => as.map(a => a.getAttribute("href").split("/").pop())), ids, "the same four");
+  // An entry and Back: what was open stays open, for the visit.
+  await page.locator(`${sel} .cc-relrow`).first().tap();
+  await page.waitForSelector(".cc-doc-h");
+  await page.goBack();
+  await page.waitForSelector(`${sel}[open]`);
+  eq(await page.getAttribute(`${card} .is-due button`, "aria-expanded"), "true", "the card too");
+  await page.locator(`${card} .is-due button`).tap();
+  eq(await page.getAttribute(`${card} .is-due button`, "aria-expanded"), "false", "closed by its label");
+  await ctx.close();
+  // Two of one person's demands, one late and with its own source; the folded group hides none of it.
+  const some = json("data/commitments.json").filter(c => ids.includes(c.id)).slice(0, 2);
+  some[0] = { ...some[0], deadline: { day: 39, precision: "exact" }, setBy: { eventId: "s16_02", personId: "ashardalon" } };
+  ({ ctx, page } = await open(PHONE, "#/now", { data: { commitments: some }, lang: "en" }));
+  await page.waitForSelector(sel);
+  const shut = await text(page, `${sel}>summary`);
+  assert(/2 commitments\s*Ereldra\s*Overdue\s*Deliver a sample of the white stone \(Deadline: Day 39 · Overdue\)\s*Deliver page 666 of Baba Yaga's book \(Deadline: ≈ Day 41\)$/.test(shut), `each says its own: ${shut}`);
+  assert(/What Ashardalon demands \(2\)\s*·\s*Deliver a sample of the white stone · Overdue/.test((await cards(page))[1]), `the late one is named on the card: ${(await cards(page))[1]}`);
+  await page.locator(`${sel}>summary`).tap();
+  const open2 = (await page.$$eval(`${sel} .cc-relrow`, as => as.map(a => a.textContent))).map(nb);
+  assert(/Session 16.*Overdue$/.test(open2[0]) && /Pending · Deadline: ≈ Day 41 · .* · What Ashardalon Wants · Session 15$/.test(open2[1]), `its state, deadline and source: ${open2.join(" | ")}`);
+  eq(await outside(page), [], "nothing sticks out");
+  await ctx.close();
+});
+
+await check("now · a cut text opens in place, all of it: the closing line, and every line of the log about a member", async () => {
+  for (const [view, press] of [[PHONE, l => l.tap()], [DESKTOP, l => l.press("Enter")]]) {
+    const { ctx, page } = await open(view, "#/now", { data: "real" }), at = `${view.viewport.width} px`, effects = es.sessions[LAST].effects.filter(x => /^(Ereldra se|Ereldra lleva|Haftif)/.test(x));
+    await page.waitForSelector(".cc-now-pc");
+    const cut = sel => page.$eval(sel, e => e.scrollHeight > e.clientHeight + 2);
+    eq(await cut(".cc-now-sit .is-closing"), true, `${at}: the closing line is cut`);
+    await press(page.locator(".cc-now-sit button"));
+    eq([await cut(".cc-now-sit .is-closing"), await page.getAttribute(".cc-now-sit button", "aria-expanded")], [false, "true"], `${at}: opened, whole`);
+    const card = page.locator(".cc-now-pc").nth(1);
+    eq([effects.length, await card.locator(".is-state li").count()], [3, 0], `${at}: the first of three`);
+    await press(card.locator(".is-state button"));
+    eq((await card.locator(".is-state li").allTextContents()).map(nb), effects.map(nb), `${at}: every line of the log about her, as written`);
+    eq(await card.locator(".is-state dd>a").getAttribute("href"), `#/now/session/${LAST}`, `${at}: and its source`);
+    eq(await page.$$eval(".cc-now-pc:first-child .is-state button", bs => bs.length), 0, `${at}: a short one is whole, with nothing to open`);
+    eq(await outside(page), [], `${at}: nothing sticks out`);
+    await ctx.close();
+  }
 });
 
 await check("now · the log's own word on where everyone is: confirmed, and still not 'together' for two groups in one place", async () => {
@@ -216,7 +287,7 @@ await check("now · a session logged before its events, then with one member: un
     if (!events.length) eq(fact, "No consta dónde está el grupo", "nobody placed in the new session");
     else assert(/^No consta dónde están todos.*Sin lugar registrado en la sesión 18: Ereldra, Mortis y Sorfon\.$/.test(fact), `one member at Emon is not the party at Emon: ${fact}`);
     eq(list.map(c => /Último lugar \(Sesión 17\)/.test(c)), [!events.length, true, true, true], "the others as of their own latest session");
-    assert(!/Situación/.test(list[1]), "no situation carried over from an older log");
+    assert(!/Situación actual/.test(list[1]), "no situation carried over from an older log");
     await ctx.close();
   }
 });
@@ -242,9 +313,9 @@ await check("now · the language switch keeps the route and translates the dashb
   await page.click(".cc-lang button:has-text('EN')");
   await page.waitForFunction(() => document.querySelector(".cc-now .cc-sec-h").textContent.trim() === "Now");
   eq(hashOf(page), "#/now", "route kept");
-  eq(await text(page, ".cc-now-sit"), `End of session ${LAST}: ${nb(closing.en)}`, "the English log");
+  eq(await text(page, ".cc-now-sit"), `How it ended ${nb(closing.en)}`, "the English log");
   assert(/^Split up, in 3 places: Ereldra and Mortis · Ayante · Sorfon/.test(await text(page, ".is-where .cc-fact:nth-child(2) dd")), "the party in English");
-  (await cards(page)).forEach(c => assert(/Last place/.test(c) && /Latest scene/.test(c) && /Goal/.test(c), `English labels: ${c}`));
+  (await cards(page)).forEach(c => assert(/Last place/.test(c) && /Latest scene/.test(c) && /Personal goal/.test(c), `English labels: ${c}`));
   await ctx.close();
 });
 
@@ -255,11 +326,15 @@ await check("now · phone 375: Ahora in the bottom bar, everything fits, 44 px t
   eq(hashOf(page), "#/now", "route");
   eq(await fits(page), true, "no sideways scroll");
   eq(await outside(page), [], "every block inside the screen");
-  // Links inside a line of text are as tall as the line; everything that stands alone is a full target.
-  const small = await page.$$eval(".cc-now-links a, .cc-now-h .cc-act, .cc-now .cc-relrow, .cc-now-pc .cc-chip, .cc-now-seen", els => els.filter(e => e.getBoundingClientRect().height < 44).map(e => e.className));
+  // The lists are folded, and open with a tap. Links inside a line of text are as tall as the line; everything that stands alone is a full target.
+  eq([await isOpenAt(page, ".is-quests .cc-now-disc"), await text(page, ".is-quests summary")], [false, "Misiones del grupo7"], "a folded list says what it holds and how many");
+  const shutH = await height(page);
+  await page.locator(".is-quests summary").tap();
+  await page.waitForSelector(".is-quests .cc-relrow");
+  const small = await page.$$eval(".cc-now-links a, .cc-now-facts a, .cc-now-disc>summary, .cc-now-disc[open] .cc-act, .cc-now-disc[open] .cc-relrow, .cc-now-pc .cc-chip, .cc-now-seen", els => els.filter(e => e.getBoundingClientRect().height < 44).map(e => e.className));
   eq(small, [], "44 px targets");
-  const h = await height(page), first = await page.$eval(".cc-now-pc", e => e.getBoundingClientRect().top);
-  assert(h <= 2350, `at most 2350 px: ${h}`); assert(first < 600, `the first card on the first screen: ${first}`);
+  const first = await page.$eval(".cc-now-pc", e => e.getBoundingClientRect().top + document.querySelector(".cc-main").scrollTop);
+  assert(shutH <= 1800, `at most 1800 px: ${shutH}`); assert(first < 600, `the first card on the first screen: ${first}`);
   await page.screenshot({ path: path.join(OUT, "now-phone.png"), fullPage: true });
   await page.locator(".cc-now-lines .is-scene a").first().tap();
   await page.waitForSelector(".cc-doc-h");
@@ -270,7 +345,7 @@ await check("now · phone 375: Ahora in the bottom bar, everything fits, 44 px t
   ({ ctx, page } = await open(PHONE, "#/now", { data: FULL }));
   await page.waitForSelector(".cc-now .is-arcs");
   eq(await outside(page), [], "with every block too");
-  const full = await height(page); assert(full <= 2500, `a short page even with everything recorded: ${full}`);
+  const full = await height(page); assert(full <= 2200, `a short page even with everything recorded: ${full}`);
   await page.screenshot({ path: path.join(OUT, "now-phone-full.png"), fullPage: true });
   await ctx.close();
 });

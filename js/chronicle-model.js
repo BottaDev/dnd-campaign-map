@@ -893,11 +893,6 @@
     return model;
   }
 
-  // ── Validation shared by the validator and the Taller del Cronista ─────────
-  // Everything tools/validate-data.js checks that needs no file system: the model's own issues (references,
-  // duplicates, loops…), map coordinates of events and places, route waypoints and shared legs, the content
-  // translations (opts.translations: { <locale>: data/i18n/<locale>.json }) and lore attached to party
-  // members. The validator (Node) and the Taller (browser) run the same rules. → { model, issues: [{ level, msg }] }
   // A field of links is a list in every file. One id written on its own ("questIds": "x") is still read by the base files
   // but lost by the features', so it is the same error everywhere, found by the field's name.
   const LINK_LIST = /^[a-z][A-Za-z]*Ids$/;
@@ -909,6 +904,11 @@
       else bareLinks(x, list ? `${at} "${(x && x.id) || k}"` : `${at} ${k}`, err);
     });
   }
+  // ── Validation shared by the validator and the Taller del Cronista ─────────
+  // Everything tools/validate-data.js checks that needs no file system: the model's own issues (references,
+  // duplicates, loops…), map coordinates of events and places, route waypoints and shared legs, the content
+  // translations (opts.translations: { <locale>: data/i18n/<locale>.json }) and lore attached to party
+  // members. The validator (Node) and the Taller (browser) run the same rules. → { model, issues: [{ level, msg }] }
   function validateData(raw, opts) {
     const o = opts || {}, issues = [];
     const err = msg => issues.push({ level: "error", msg }), warn = msg => issues.push({ level: "warn", msg });

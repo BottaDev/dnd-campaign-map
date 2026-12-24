@@ -3,7 +3,8 @@
 // (#/<section>/commitment/<id>), the blocks/actions it adds to other entries and its search rows with ChronicleViews
 // (docs/plans/SHARED_ARCHITECTURE.md §7, §12). Everything goes through the ui facade; dates through ChronicleCalendar.
 //
-// The calendar shows the Chronicle's filtered events by narrative day. Two views: the agenda (every recorded day, the
+// The calendar shows the Chronicle's filtered events by narrative day — the filters are the Chronicle's own, the party's
+// chips included; what they hide is counted, never silently missing, and deadlines are never filtered. Two views: the agenda (every recorded day, the
 // newest first, gaps folded, the selected day opened in place — the default on phones, and everywhere while the calendar
 // definition is not confirmed) and the month grid (built from the definition, keyboard-navigable; numbered by campaign
 // day until it is confirmed). The selected day is in the URL (replace navigation, so Back leaves the calendar instead of
@@ -20,6 +21,8 @@
   const calHref = (ui, day) => ui.viewHref("chronicle", "calendar", day == null ? null : Cal.dateKey(day));
   const goDay = (ui, day) => ui.navigate(calHref(ui, day), { replace: true });
   const NOTHING = { eventIds: [], spanIds: [], sessionNos: [], dueIds: [], doneIds: [] };
+  // More events than this in a day and it opens as an index: its sessions folded, one line per event.
+  const DENSE = 6;
   const plain = e => !(e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button);
   // The day index of the Chronicle's filtered events, once per model and filter result.
   let memo = null;
@@ -35,12 +38,29 @@
   // A commitment's words come from its state (dueText, leftText): the same ones wherever it is listed. Whole sentences,
   // so they are joined as they are (metaLine would keep each on one line).
   const dueLine = (ui, st) => st.dueText || ui.t("calendar.dueUnknown");
-  const commitmentRow = (ui, c) => {
-    const st = Cal.commitmentState(ui.model, c);
-    return ui.relRow({ key: c.id, href: ui.href("commitment", c.id), title: c.title, sub: [dueLine(ui, st), st.leftText].filter(Boolean).join(" · "),
-      badge: st.label, badgeCls: `cc-badge tone-${st.tone}`, badgeIcon: ui.statusIcon(st.tone) });
+  // People by name, a list of every party member as "the whole party".
+  const names = (ui, ids) => (ids.length > 1 && ui.model.pcs.length === ids.length && ids.every(id => ui.model.pcs.some(p => p.id === id)) ? ui.t("calendar.wholeParty")
+    : ids.map(id => ui.model.personById.get(id).name).join(", "));
+  const sentence = parts => parts.filter(Boolean).join(" · ");
+  // A list of commitments, those that belong together under one heading (Cal.groupCommitments) that says once what they
+  // share: whose they are, the deadline, the state. A row then says only what is its own. Whose a commitment is = who
+  // is recorded as having to keep it; those it only names are on its page.
+  const commitmentRows = (ui, ids) => {
+    const h = ui.h, row = (c, g) => {
+      const st = Cal.commitmentState(ui.model, c);
+      return ui.relRow({ key: c.id, href: ui.href("commitment", c.id), title: c.title,
+        sub: sentence([g ? "" : names(ui, c.responsibleIds), g && g.dueText ? "" : dueLine(ui, st), g && g.leftText ? "" : st.leftText]),
+        ...(g && g.allSame ? {} : { badge: st.label, badgeCls: `cc-badge tone-${st.tone}`, badgeIcon: ui.statusIcon(st.tone) }) });
+    };
+    return h("div", { className: "cc-rows cc-cal-commits" }, Cal.groupCommitments(ui.model, ids.map(id => ui.model.commitmentById.get(id))).map(g => {
+      if (!g.by) return row(g.items[0], null);
+      const allSame = g.items.every(c => Cal.commitmentState(ui.model, c).label === g.label);
+      return h("div", { key: g.key, className: "cc-cal-cgroup", role: "group", "aria-label": g.title },
+        h("div", { className: "cc-cal-cgh" }, h("p", { className: "cc-cal-cgt" }, g.title), allSame ? ui.badge(g.tone, g.label) : null,
+          h("p", { className: "cc-cal-cgs" }, sentence([ui.t("calendar.groupCount", { count: g.items.length }), names(ui, g.responsibleIds), g.dueText, g.leftText]))),
+        g.items.map(c => row(c, { ...g, allSame })));
+    }));
   };
-  const commitmentRows = (ui, ids) => ui.h("div", { className: "cc-rows cc-cal-commits" }, ids.map(id => commitmentRow(ui, ui.model.commitmentById.get(id))));
   const commitmentsBlock = (ui, ids) => !ids || !ids.length ? null
     : ui.h("section", { className: "cc-cal-block" }, ui.h("h2", { className: "cc-h2" }, ui.icon("calendar"), ui.t("calendar.blockH")), commitmentRows(ui, ids));
   // What a day says of its commitments, in the agenda's row and the grid's cell: { cls, icon, text } per kind — deadlines
@@ -52,15 +72,14 @@
   function renderMode(ui, arg) {
     const m = ui.model, h = ui.h, t = ui.t, cal = m && m.calendar;
     if (!cal) return null;
+    // An unknown key asks for nothing: the calendar, on its current date.
     const def = cal.def, parsed = arg != null ? Cal.parseDateKey(arg, def) : null;
-    // An unknown key: back to the bare calendar (replace), never an error page.
-    if (arg != null && !parsed) { Promise.resolve().then(() => ui.navigate(calHref(ui, null), { replace: true })); }
     const cur = cal.current.day;
     const sel = parsed && parsed.type === "day" ? parsed.day : parsed ? null : cur;
     const local = ui.local;
     const view = parsed && parsed.type === "month" ? "month" : local.view || (def.confirmed && !ui.isMobile ? "month" : "agenda");
-    const events = ui.filteredEvents(), idx = indexOf(ui, events);
-    const ctx = { ui, m, h, t, cal, def, arg, parsed, cur, sel, view, events, idx };
+    const events = ui.filteredEvents(), idx = indexOf(ui, events), filtered = events.length < m.events.length;
+    const ctx = { ui, m, h, t, cal, def, arg, parsed, cur, sel, view, events, idx, filtered };
 
     const setView = v => {
       if (v === view) return;
@@ -75,22 +94,32 @@
     const sess = cal.current.source && cal.current.source.session;
     const now = cur != null
       ? h("p", { className: "cc-cal-now" }, ui.icon("calendar"), h("span", null, t("calendar.current", { date: Cal.labelFor(m, cur) }),
-        sess != null ? h("span", { className: "cc-cal-sub" }, ` · ${t("calendar.currentFrom", { n: sess })}`) : null))
+        sess != null ? [" ", h("span", { key: "from", className: "cc-cal-sub" }, `· ${t("calendar.currentFrom", { n: sess })}`)] : null))
       : h("p", { className: "cc-cal-now" }, t("calendar.currentNone"));
 
+    // Whose events: the Chronicle's own party filter, one tap away (the rest of its filters stay in its panel). What a
+    // filter leaves out is counted day by day; deadlines and commitments are never filtered, and that is said.
+    const party = h("div", { className: "cc-cal-party", role: "group", "aria-label": t("calendar.partyAria") }, ui.icon("filter"), ui.partyChips().map(p =>
+      h("button", { key: p.id, type: "button", className: p.cls, "aria-pressed": p.on ? "true" : "false", onClick: p.onToggle },
+        h("span", { className: `${p.sealCls} sm`, style: ui.seal(m.personById.get(p.id)), "aria-hidden": "true" }, p.mono), p.name)));
+    const filterNote = filtered ? h("p", { className: "cc-cal-note cc-cal-filtered" }, m.commitments.length ? t("calendar.filterKeeps") : "",
+      h("button", { type: "button", className: "cc-linkbtn", 
+        // The button goes with the filters: the focus stays with the chips.
+        onClick: e => { const chip = e.currentTarget.closest(".cc-cal").querySelector(".cc-cal-party button"); ui.resetFilters(); if (chip) chip.focus({ preventScroll: true }); } }, t("chronicle.clearFilters"))) : null;
     // What is still owed as of the current date, whatever the filters and whether or not its day is known.
     const open = Cal.openCommitments(m);
     const undated = events.filter(e => e.when && e.when.from == null);
     return h("div", { className: "cc-cal", "data-cal-view": view },
       h("div", { className: "cc-cal-bar" }, now, h("div", { className: "cc-cal-tools" }, seg, today)),
-      h("p", { className: "cc-cal-note" }, t("calendar.narrative")),
+      party, filterNote,
       open.length ? h("details", { className: "cc-disc cc-cal-open" }, h("summary", null, ui.statusIcon("pending"), t("calendar.openH", { count: open.length })),
         h("div", { className: "cc-disc-b" }, commitmentRows(ui, open.map(c => c.id)))) : null,
-      !events.length && ui.activeFilterCount ? h("div", { className: "cc-empty" }, t("calendar.filteredAll")) : null,
+      !events.length && filtered ? h("div", { className: "cc-empty" }, t("calendar.filteredAll")) : null,
       !idx.size ? h("div", { className: "cc-empty" }, t("calendar.noDated")) : view === "month" ? monthView(ctx) : agendaView(ctx),
       undated.length ? h("details", { className: "cc-disc cc-cal-undated" },
         h("summary", null, ui.icon("calendar"), t("calendar.undated", { count: undated.length })),
-        h("div", { className: "cc-disc-b cc-evlist" }, undated.map(ev => ui.eventCard(ev, { key: ev.id })))) : null);
+        h("div", { className: "cc-disc-b cc-evlist" }, undated.map(ev => ui.eventCard(ev, { key: ev.id })))) : null,
+      h("p", { className: "cc-cal-note cc-cal-kinds" }, t("calendar.narrative")));
   }
 
   // The agenda: the days with something on them (events, a session told on it, a deadline), the runs of days without a
@@ -98,7 +127,7 @@
   const agendaView = c => c.h("ol", { className: "cc-cal-agenda" }, Cal.agendaRows(c.m, c.sel).map(row => (row.day != null ? agendaDay(c, row.day) : agendaGap(c, row))));
   function agendaDay(c, day) {
     const { ui, h, t, m, cur } = c, on = day === c.sel, x = c.idx.get(day) || NOTHING, marks = dayMarks(ui, x);
-    const recorded = Cal.dayKind(m, day) === "recorded", n = countText(ui, x) || (recorded && !marks.length ? t("calendar.dayEvents", { count: 0 }) : "");
+    const recorded = Cal.dayKind(m, day) === "recorded", n = countText(ui, x, totalOf(m, day)) || (recorded && !marks.length ? t("calendar.dayEvents", { count: 0 }) : "");
     return h("li", { key: day, className: "cc-cal-row" + (on ? " is-sel" : "") + (day === cur ? " is-cur" : "") },
       h("a", { className: "cc-cal-dayl", href: calHref(ui, day), "aria-current": on ? "date" : undefined, "data-reveal": on || undefined,
         onClick: e => { if (!plain(e)) return; e.preventDefault(); goDay(ui, day); } },
@@ -120,42 +149,63 @@
       on ? dayPanel(c, sel, NOTHING) : null);
   }
   const sessionsText = (ui, nos) => nos.length === 1 ? ui.sessLabel(nos[0]) : ui.t("common.sessionsList", { list: nos.join(", ") });
-  // How many events a day has, or how many go on in it ("" when neither).
-  const countText = (ui, x) => x.eventIds.length ? ui.t("calendar.dayEvents", { count: x.eventIds.length }) : x.spanIds.length ? ui.t("calendar.underWay", { count: x.spanIds.length }) : "";
+  // How many events a day has — "12 of 66" while the filters hide some —, or how many go on in it ("" when neither).
+  const totalOf = (m, day) => (m.calendar.index.get(day) || NOTHING).eventIds.length;
+  const eventsText = (ui, n, total) => (n < total ? ui.t("chronicle.resultsSome", { count: n, total }) : ui.t("calendar.dayEvents", { count: n }));
+  const countText = (ui, x, total) => total ? eventsText(ui, x.eventIds.length, total) : x.spanIds.length ? ui.t("calendar.underWay", { count: x.spanIds.length }) : "";
 
-  // A day: its events grouped by the session that told them (the real night it was played, clearly a real date), the
-  // latest session first as in the Chronicle, its events in the order recorded; then the events still under way from an
-  // earlier day, the sessions set on it, the deadlines that fall on it and the commitments settled on it. A day without
-  // events says why: hidden by the filters, not reached by the story yet, before its first record, or no record.
+  // A day: first the deadlines that fall on it and the commitments settled on it; then its events by the session that told
+  // them (the real night it was played, clearly a real date), the latest first as in the Chronicle, and inside each one by
+  // scene (Cal.dayScenes: the place and who was there); then the events still under way from an earlier day and the
+  // sessions set on it without an event. A day with many events (DENSE) opens as an index: its sessions folded, each with
+  // its places, and one line per event instead of a card. A day without events says why: hidden by the filters, not
+  // reached by the story yet, before its first record, or no record.
   function dayPanel(c, day, e) {
-    const { ui, h, t, m } = c;
-    const evs = e.eventIds.map(id => m.eventById.get(id));
-    const groups = [];
-    evs.forEach(ev => { const g = groups[groups.length - 1]; if (g && g.no === ev.session) g.evs.push(ev); else groups.push({ no: ev.session, evs: [ev] }); });
-    groups.reverse();
-    const openAll = groups.length <= 2;
-    const card = ev => ui.eventCard(ev, { key: ev.id, meta: ui.metaLine([ev.typeLabel, ev.when.to > ev.when.from ? ui.t("days.range", { a: ev.when.from, b: ev.when.to }) : ev.when.precision !== "exact" ? dayWord(ui, day, true) : ""]) });
-    const all = (m.calendar.index.get(day) || NOTHING).eventIds, hidden = all.length - evs.length, id = `cc-cal-d${day}`, wrote = wroteText(ui, day);
+    const { ui, h, t, m, view } = c;
+    const groups = Cal.dayScenes(m, e.eventIds), dense = e.eventIds.length > DENSE, folds = ui.local.folds || {};
+    const oddDay = ev => ev.when.to > ev.when.from ? t("days.range", { a: ev.when.from, b: ev.when.to }) : ev.when.precision !== "exact" ? dayWord(ui, day, true) : "";
+    const card = ev => ui.eventCard(ev, { key: ev.id, meta: ui.metaLine([ev.typeLabel, oddDay(ev)]) });
+    const line = ev => { const r = ui.evRow(ev);
+      return h("a", { key: ev.id, className: `${r.cls} cc-cal-ev`, href: r.href, "data-ev": ev.id, "aria-current": ui.curOf("event", ev.id) },
+        h("span", { className: `${r.icoCls} sm` }, r.icon), h("span", { className: "cc-evrow-t" }, r.title), h("span", { className: "cc-cal-evk" }, ui.metaLine([ev.typeLabel, oddDay(ev)]))); };
+    const placeName = s => (s.placeId ? m.placeById.get(s.placeId).name : "");
+    const scene = s => h("div", { key: s.eventIds[0], className: "cc-cal-scene" },
+      s.placeId || s.personIds.length ? h("h3", { className: "cc-cal-sceneh" }, s.placeId ? h("span", { className: "cc-cal-sceneico" }, ui.placeIcon(m.placeById.get(s.placeId))) : null,
+        h("span", null, sentence([placeName(s), names(ui, s.personIds)]))) : null,
+      h("div", { className: dense ? "cc-cal-evs" : "cc-evlist" }, s.eventIds.map(id2 => (dense ? line : card)(m.eventById.get(id2)))));
+    const all = (m.calendar.index.get(day) || NOTHING).eventIds, hidden = all.length - e.eventIds.length, id = `cc-cal-d${day}`;
     const told = e.sessionNos.filter(no => !all.some(x => m.eventById.get(x).session === no));   // whatever the filters hide
-    const why = evs.length ? "" : hidden > 0 ? t("calendar.filteredOut", { count: hidden }) : { future: t("calendar.notReached"), before: t("calendar.beforeFirst"), blank: t("calendar.noRecord") }[Cal.dayKind(m, day)];
+    // The agenda's row, just above, already counts "12 of 66".
+    const why = e.eventIds.length ? (hidden && view !== "agenda" ? t("calendar.filteredSome", { count: hidden }) : "") : hidden ? t("calendar.filteredOut", { count: hidden }) : { future: t("calendar.notReached"), before: t("calendar.beforeFirst"), blank: t("calendar.noRecord") }[Cal.dayKind(m, day)];
+    const block = (key, ids) => ids.length ? h("div", { className: "cc-cal-dues" }, h("h3", { className: "cc-cal-h3" }, t(key)), commitmentRows(ui, ids)) : null;
     return h("section", { key: `day${day}`, className: "cc-cal-day", "aria-labelledby": id, "data-day": day },
-      h("h2", { className: "cc-cal-dayh", id }, Cal.labelFor(m, day)),
-      wrote ? h("p", { className: "cc-cal-wrote" }, wrote) : null,
+      // The agenda's row is the heading the eye reads.
+      h("h2", { className: view === "agenda" ? "cc-sr" : "cc-cal-dayh", id }, Cal.labelFor(m, day)),
+      wroteNote(ui, day),
       why ? h("p", { className: "cc-muted" }, why) : null,
-      groups.map((g, i) => {
-        const s = m.sessionByNo.get(g.no);
-        return h("details", { key: `s${g.no}:${g.evs[0].id}`, className: "cc-disc cc-cal-sess", open: openAll || i === 0 },
-          h("summary", null, ui.icon("sessions"), h("span", { className: "cc-cal-sl" }, ui.sessLabel(g.no),
-            s && s.title ? h("span", { className: "cc-cal-st" }, ` · ${s.title}`) : null),
-            h("span", { className: "n" }, ui.metaLine([s && s.playedOn ? ui.t("common.playedLower", { date: ui.fmtPlayed(s.playedOn) }) : "", t("calendar.dayEvents", { count: g.evs.length })]))),
-          h("div", { className: "cc-disc-b cc-evlist" }, g.evs.map(card)));
+      block("calendar.dueH", e.dueIds), block("calendar.doneH", e.doneIds),
+      groups.map(g => {
+        const s = m.sessionByNo.get(g.no), key = `${day}:${g.no}`, open = folds[key] != null ? folds[key] : !dense || groups.length === 1;
+        const total = all.filter(x => m.eventById.get(x).session === g.no).length, places = [...new Set(g.scenes.map(placeName).filter(Boolean))];
+        return h("details", { key: `s${g.no}:${g.eventIds[0]}`, className: "cc-disc cc-cal-sess", open,
+          // Kept for the visit, so Back from an event finds its session as the reader left it.
+          onToggle: ev => { const now = ev.currentTarget.open; if (now !== open) ui.setLocal(l => ({ folds: { ...l.folds, [key]: now } })); } },
+          h("summary", null, ui.icon("sessions"), h("span", { className: "cc-cal-sb" },
+            h("span", { className: "cc-cal-sl" }, ui.sessLabel(g.no), s && s.title ? h("span", { className: "cc-cal-st" }, ` · ${s.title}`) : null), " ",
+            h("span", { className: "n" }, ui.metaLine([s && s.playedOn ? ui.t("common.playedLower", { date: ui.fmtPlayed(s.playedOn) }) : "", eventsText(ui, g.eventIds.length, total)])),
+            dense && places.length ? h("span", { className: "cc-cal-where" }, " ", sentence(places)) : null)),
+          h("div", { className: "cc-disc-b" }, g.scenes.map(scene)));
       }),
       e.spanIds.length ? h("div", { className: "cc-cal-under" }, h("h3", { className: "cc-cal-h3" }, t("calendar.underWayH")),
         h("div", { className: "cc-evlist" }, e.spanIds.map(id2 => card(m.eventById.get(id2))))) : null,
-      told.length ? h("p", { className: "cc-cal-told" }, told.map(no => t("calendar.sessionOnly", { session: ui.sessLabel(no) })).join(" ")) : null,
-      e.dueIds.length ? h("div", { className: "cc-cal-dues" }, h("h3", { className: "cc-cal-h3" }, t("calendar.dueH")),
-        commitmentRows(ui, e.dueIds)) : null,
-      e.doneIds.length ? h("div", { className: "cc-cal-dues" }, h("h3", { className: "cc-cal-h3" }, t("calendar.doneH")), commitmentRows(ui, e.doneIds)) : null);
+      told.length ? h("p", { className: "cc-cal-told" }, told.map(no => t("calendar.sessionOnly", { session: ui.sessLabel(no) })).join(" ")) : null);
+  }
+  // What the logs wrote for the day, where its date is another one, and — folded, asked for — why.
+  function wroteNote(ui, day) {
+    const h = ui.h, wrote = wroteText(ui, day), why = wrote && Cal.recordedWhy(ui.model, day);
+    if (!wrote) return null;
+    return !why ? h("p", { className: "cc-cal-wrote" }, wrote) : h("details", { className: "cc-cal-wrote" },
+      h("summary", null, wrote, " ", h("span", { className: "cc-cal-whyq" }, ui.t("calendar.whyQ"))), h("p", null, ui.t("calendar.whyA", why)));
   }
 
   // The month grid: the definition's month as rows of `weekLength` days from the 1st (no weekday names: the weekday
@@ -164,7 +214,7 @@
   // key. Until the definition is confirmed its months are only a frame: heading and cells name campaign days, and one
   // note says which month the canon calendar would call it.
   function monthView(c) {
-    const { ui, h, t, m, def, idx, sel, cur, parsed, arg } = c, local = ui.local, sure = def.confirmed;
+    const { ui, h, t, m, def, idx, sel, cur, parsed, arg, filtered } = c, local = ui.local, sure = def.confirmed;
     const anchor = sel != null ? sel : cur != null ? cur : m.calendar.first;
     const fromLocal = local.month && local.monthFor === (arg || null) ? local.month : null;
     const ym = parsed && parsed.type === "month" && !fromLocal ? parsed : fromLocal || Cal.resolveDay(def, anchor);
@@ -199,10 +249,10 @@
     };
     const has = g.days.some(d => { const x = idx.get(d.day); return x && (x.eventIds.length || x.dueIds.length || x.doneIds.length || x.spanIds.length); });
     const cell = d => {
-      const x = idx.get(d.day) || NOTHING, n = x.eventIds.length, marks = dayMarks(ui, x), kind = Cal.dayKind(m, d.day);
+      const x = idx.get(d.day) || NOTHING, n = x.eventIds.length, marks = dayMarks(ui, x), kind = Cal.dayKind(m, d.day), total = totalOf(m, d.day);
       const isSel = d.day === sel, isCur = d.day === cur;
       const aria = [sure ? `${d.date} ${g.name} ${g.year}` : "", ui.t("common.day", { n: d.day }),
-        countText(ui, x) || (kind === "future" ? t("calendar.future") : kind === "recorded" ? t("calendar.dayEvents", { count: 0 }) : t("calendar.blank")),
+        countText(ui, x, total) || (kind === "future" ? t("calendar.future") : kind === "recorded" ? t("calendar.dayEvents", { count: 0 }) : t("calendar.blank")),
         ...marks.map(k => k.text), isCur ? t("calendar.isToday") : ""].filter(Boolean).join(", ");
       return h("div", { key: d.day, role: "gridcell", "aria-selected": isSel ? "true" : "false", className: "cc-cal-gc" },
         h("button", { type: "button", ref: cellRef(d.day), tabIndex: d.day === focusDay ? 0 : -1, "data-day": d.day, "aria-label": aria, disabled: !d.key, "data-reveal": (isSel && chosenHere) || undefined,
@@ -211,7 +261,7 @@
           onClick: () => { ui.setLocal({ view: "month", focus: d.day, month: null }); goDay(ui, d.day); }, onKeyDown: onKey(d.day),
           onFocus: () => { if (local.focus !== d.day && inMonth(d.day)) ui.setLocal({ focus: d.day }); } },
           h("span", { className: "cc-cal-date", "aria-hidden": "true" }, sure ? d.date : d.day),
-          n ? h("span", { className: "cc-cal-cn", "aria-hidden": "true" }, n) : null,
+          total ? h("span", { className: "cc-cal-cn" + (n ? "" : " is-zero"), "aria-hidden": "true" }, n) : null,
           marks.length ? h("span", { className: "cc-cal-marks", "aria-hidden": "true" }, marks.map(k => h("span", { key: k.cls, className: k.cls }, k.icon))) : null,
           h("span", { className: "cc-cal-bars", "aria-hidden": "true" })));
     };
@@ -227,13 +277,14 @@
       return Cal.monthGrid(def, best.year, best.month);
     })();
     return h("div", { className: "cc-cal-month" },
-      h("div", { "data-reveal": (arg != null && !chosenHere) || undefined },
+      h("div", { "data-reveal": (parsed && !chosenHere) || undefined },
         h("div", { className: "cc-cal-mhead" },
           nav("py", g.prevYear, t("calendar.prevYear"), "«"), nav("pm", g.prev, t("calendar.prevMonth"), ui.icon("back")),
           h("h2", { className: "cc-cal-mh", id: hid, "aria-live": "polite" }, titleOf(g)),
           nav("nm", g.next, t("calendar.nextMonth"), ui.icon("next")), nav("ny", g.nextYear, t("calendar.nextYear"), "»")),
         sure ? null : h("p", { className: "cc-cal-note is-provisional", role: "note" }, ui.icon("warn"), h("span", null, t("calendar.provisional", { month: `${g.name} ${g.year}` }))),
         h("div", { role: "grid", className: "cc-cal-grid", "aria-labelledby": hid, "aria-describedby": `${hid}-k` }, rows)),
+      h("p", { className: "cc-cal-note cc-cal-legend" }, sentence([t(filtered ? "calendar.legendFiltered" : "calendar.legend"), t("calendar.legendFuture")])),
       h("p", { id: `${hid}-k`, className: "cc-cal-keys" }, t("calendar.gridKeys")),
       near ? h("div", { className: "cc-empty" }, t("calendar.emptyMonth", { month: titleOf(g) }), " ",
         h("button", { type: "button", className: "cc-linkbtn", onClick: () => show(near, null) }, t("calendar.goMonth", { month: titleOf(near) }))) : null,

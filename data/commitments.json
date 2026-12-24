@@ -127,6 +127,58 @@
     ]
   },
   {
+    "id": "torog-soul-forge",
+    "title": "Get Torog into Ashardalon's Soul Forge",
+    "summary": "Ereldra's deal with the lord of secrets: she gets him into the Soul Forge, he frees her from her patron, and each goes their way. He will open her one window, called by three knocks on the floor; no term is recorded.",
+    "status": "pending",
+    "responsibleIds": [
+      "ereldra"
+    ],
+    "setBy": {
+      "eventId": "s17_13",
+      "personId": "torog"
+    },
+    "deadline": {
+      "precision": "unknown"
+    },
+    "npcIds": [
+      "ashardalon"
+    ],
+    "questIds": [
+      "soul-forge"
+    ],
+    "eventIds": [
+      "s17_14"
+    ]
+  },
+  {
+    "id": "axe-return",
+    "title": "Return the Barûk-Kazad to Kraghammer",
+    "summary": "A letter told the Council of Kraghammer that the party would call the axe to them as bait to draw Haftifaflmorhen away; its sender answered for it and promised its return. Ereldra has since called it to her hand and means to leave it in Kraghammer; no term and no return are recorded.",
+    "status": "pending",
+    "setBy": {
+      "eventId": "s13_01"
+    },
+    "deadline": {
+      "precision": "unknown"
+    },
+    "characterIds": [
+      "sorfon",
+      "ayante",
+      "mortis",
+      "ereldra"
+    ],
+    "npcIds": [
+      "haftifaflmorhen"
+    ],
+    "questIds": [
+      "corrupted-dragon"
+    ],
+    "eventIds": [
+      "s15_04"
+    ]
+  },
+  {
     "id": "cassandra-limbo",
     "title": "Revive Cassandra before her soul moves on",
     "summary": "Cassandra de Rolo fell at Kraghammer, and her soul had roughly ten days in limbo. Pike brought her back at the Temple of Sarenrae.",

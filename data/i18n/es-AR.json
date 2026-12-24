@@ -2366,8 +2366,8 @@
           "reverseLabel": "Su dios"
         },
         {
-          "label": "El Dios Traidor al que derrocó",
-          "reverseLabel": "Lo derrocó"
+          "label": "El Dios Traidor al que derribó",
+          "reverseLabel": "Lo derribó"
         }
       ]
     },
@@ -2396,7 +2396,7 @@
       "race": "diosa",
       "relations": [
         {
-          "label": "Su devoto",
+          "label": "Vive para servirla",
           "reverseLabel": "Su patrona"
         },
         {
@@ -2485,7 +2485,7 @@
           "reverseLabel": "Probablemente uno de sus catorce brujos"
         },
         {
-          "label": "Alguien cercano, a quien salvó de la luz del hacha",
+          "label": "Alguien cercano, a quien sacó de un empujón de la luz del hacha",
           "reverseLabel": "Alguien cercano, que lo sacó de un empujón de la luz del hacha"
         }
       ]
@@ -2614,7 +2614,7 @@
     "la-toma": {
       "relations": [
         {
-          "label": "El dampir al que persiguen",
+          "label": "El dampiro al que persiguen",
           "reverseLabel": "El gremio que lo persigue"
         },
         {
@@ -2835,7 +2835,7 @@
     "hunt-for-elias": {
       "title": "La persecución de Elías",
       "summary": "Un solo día, una sola persecución: de los disparos de Elías en el Templo de Sarenrae, pasando por el duelo de Ayante junto al arroyo, hasta la batalla del claro en la montaña sobre Vasselheim, donde se sumaron Hungar (?) de La Toma y la bruja Eskeliga. Hungar quedó reducido a cenizas; Eskeliga y Elías fueron capturados.",
-      "context": "Ashardalon les dijo a sus otros brujos que Ereldra debía morir, y Fungrim (?) se negó. El diablillo de Elías mintió por su amo mientras le buscaba un tiro limpio contra ella.",
+      "context": "Fungrim (?) cuenta que Ashardalon les dijo a sus otros brujos que Ereldra debía morir, y que él se negó.",
       "sides": [
         {
           "label": "El grupo",
@@ -2848,7 +2848,7 @@
               "note": "Quedó con 3 puntos de golpe por el rayo de Eskeliga."
             },
             {
-              "note": "Hechizada por Eskeliga hasta que Sorfon le rompió la concentración; aun así golpeó a Hungar y se negó a entregar el hacha."
+              "note": "Hechizada por Eskeliga hasta que Sorfon le rompió la concentración; aun así golpeó a Hungar (?) y se negó a entregar el hacha."
             },
             {
               "note": "Golpeó a Sorfon de verdad para la farsa en la puerta del templo; en el claro empujó a Elías fuera de la luz y cayó él mismo en ella: si fue traición, el grupo no puede saberlo."
@@ -2864,6 +2864,7 @@
         },
         {
           "label": "Elías y Eskeliga",
+          "note": "El diablillo invisible de Elías mintió por él, le buscó un tiro limpio y se hizo estallar en el claro.",
           "participants": [
             {
               "note": "Atrapado por el Inmovilizar persona de Mortis y después atado; hay una recompensa de 5.000 po por él en Emon.",
@@ -2949,7 +2950,7 @@
       ],
       "outcomes": [
         {
-          "note": "Hungar reducido a cenizas, Eskeliga sin sentido, Elías inmovilizado."
+          "note": "Hungar (?) reducido a cenizas, Eskeliga sin sentido, Elías inmovilizado."
         }
       ],
       "consequences": [
@@ -2960,7 +2961,7 @@
           "text": "Ashardalon admite que mandó a los brujos a apurar a Ereldra, y que no puede retirarlos sin quedar mal."
         },
         {
-          "text": "El Barûk-Kazad está ahora físicamente en la mano de Ereldra."
+          "text": "El Barûk-Kazad queda físicamente en la mano de Ereldra, fuera de su pacto."
         }
       ],
       "rewards": [
@@ -2974,7 +2975,7 @@
     },
     "kraghammer-dragon": {
       "title": "El dragón de Kraghammer",
-      "summary": "Se peleó en sesiones que esta crónica no registra. El antiguo dragón negro Haftifaflmorhen fue ahuyentado de Kraghammer y Cassandra de Rolo murió en el palacio en ruinas; la sesión 8 empieza momentos después.",
+      "summary": "El dragón negro anciano Haftifaflmorhen fue ahuyentado de Kraghammer, y Cassandra de Rolo murió en el palacio en ruinas. Se peleó en sesiones que esta crónica no registra; la sesión 8 empieza momentos después.",
       "sides": [
         {
           "participants": [
@@ -2988,13 +2989,17 @@
         },
         {
           "label": "En Kraghammer",
+          "note": "No consta quién más peleó acá.",
           "participants": [
             {
+              "note": "La mató el dragón.",
               "later": {
                 "text": "Pike la trae de vuelta: vuelve a respirar."
               }
             },
-            {}
+            {
+              "note": "Trepó al dragón riéndose mientras peleaba, según lo recuerda Mortis."
+            }
           ]
         }
       ],
@@ -3006,6 +3011,11 @@
       "outcomes": [
         {
           "note": "Ahuyentado."
+        }
+      ],
+      "consequences": [
+        {
+          "text": "El alma de Cassandra quedó en el limbo, con unos diez días para traerla de vuelta."
         }
       ]
     }
@@ -3038,6 +3048,14 @@
       "deadline": {
         "text": "veinticuatro horas"
       }
+    },
+    "torog-soul-forge": {
+      "title": "Llevar a Torog a la forja de almas de Ashardalon",
+      "summary": "El trato de Ereldra con el señor de los secretos: ella lo lleva a la forja de almas, él la libera de su patrón y cada uno sigue su rumbo. Él le va a abrir una sola ventana, que se llama con tres golpes en el suelo; no hay un plazo registrado."
+    },
+    "axe-return": {
+      "title": "Devolver el Barûk-Kazad a Kraghammer",
+      "summary": "Una carta le avisó al Consejo de Kraghammer que el grupo llamaría al hacha para usarla como carnada y alejar a Haftifaflmorhen; quien la firmó respondió por ella y prometió devolverla. Después Ereldra la llamó a su mano y piensa dejarla en Kraghammer; no hay registro de un plazo ni de que la haya devuelto."
     },
     "cassandra-limbo": {
       "title": "Revivir a Cassandra antes de que su alma siga su camino",

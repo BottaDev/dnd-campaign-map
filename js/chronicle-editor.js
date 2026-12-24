@@ -311,9 +311,9 @@
   }
   // A plain (not translated) field: ids, numbers, dates, links, coordinates.
   const withField = (pair, path, value) => ({ ...pair, en: setIn(pair.en || {}, path, value) });
-  // Another person in a relation: what classified it (its kind, roles, certainty, events and changes — written by hand
+  // Another person in a relation: what classified it (its kind, roles, certainty, events, sessions and changes — written by hand
   // for the relationship graph) described the previous pair, so it goes; the wording stays for the DM to rewrite.
-  const RELATION_CLASS = ["type", "role", "certainty", "eventIds", "changes"];
+  const RELATION_CLASS = ["type", "role", "certainty", "eventIds", "sessions", "changes"];
   function withRelationPerson(pair, index, id) {
     const cur = getIn(pair.en, ["relations", index]) || {}, next = id || undefined;
     if (cur.id === next) return pair;
@@ -805,7 +805,7 @@
         else if (!Number.isInteger(Number(no)) || Number(no) < 1) E(kind, id, "session", "sessionNumber");
         else if (!sessions[String(no)]) E(kind, id, "session", "sessionMissing", { n: Number(no) });
         if (en.type != null && !Model.EVENT_TYPES[en.type]) E(kind, id, "type", "badValue", { value: en.type });
-        if (en.campaignDay != null && !(Number.isInteger(en.campaignDay) && en.campaignDay >= 0)) E(kind, id, "campaignDay", "integer");
+        if (en.campaignDay != null && !(Number.isInteger(en.campaignDay) && en.campaignDay >= 1 && en.campaignDay <= 9999)) E(kind, id, "campaignDay", "day");
         if (en.order != null && !isNum(en.order)) E(kind, id, "order", "number");
         const hx = en.xp != null, hy = en.yp != null;
         if (hx !== hy) E(kind, id, "xp", "coordsPair");

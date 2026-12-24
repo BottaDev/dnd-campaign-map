@@ -42,7 +42,7 @@
       // Qué guarda cada sección, en una línea (títulos de las pestañas y la ayuda).
       desc: {
         chronicle: "Todos los acontecimientos de la campaña, en orden.",
-        sessions: "Lo que pasó en cada encuentro real de juego.",
+        sessions: "Lo que pasó en cada noche de juego.",
         quests: "Objetivos, conflictos y asuntos que el grupo intenta resolver.",
         characters: "Quiénes participan de la historia y cómo se relacionan.",
         places: "Los lugares de la campaña, de continentes a rincones.",
@@ -157,8 +157,8 @@
       events: { one: "{count} acontecimiento", other: "{count} acontecimientos" },
       members: { one: "{count} miembro", other: "{count} miembros" },
       listSep: ", ",
-      suspected: "sospechado",
-      nothingYet: "Todavía no hay nada registrado aquí.",
+      suspected: "sin confirmar",
+      nothingYet: "Todavía no hay nada registrado acá.",
     },
     chronicle: {
       title: "Crónica",

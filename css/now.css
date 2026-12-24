@@ -2,21 +2,47 @@
    tokens (contract v1.4); selectors start with .cc-. Compact blocks, readable on a phone during play: one column, two for
    the cards and the rows where they fit (also beside an open entry, whose page is narrower than the screen). */
 .cc-now-b{margin:0 0 18px;}
-.cc-now-h{display:flex;align-items:center;gap:12px;margin:0 0 8px;}
-.cc-now-h>.cc-h2{flex:1;min-width:0;margin:0;}
-.cc-now-h>.cc-act{flex:none;margin:-12px 0;}                  /* a 44 px target that does not push its heading apart */
-.cc-now-facts{margin-bottom:10px;}
+.cc-now-b .cc-h2{flex-wrap:wrap;row-gap:0;}
+.cc-now-b>.cc-h2{margin:0 0 8px;}
+.cc-now-facts{margin:0;}
 .cc-now-facts .cc-fact{padding:6px 0;}
 .cc-now-facts .cc-fact dt{width:72px;}
+.cc-now-facts .cc-a{display:inline-flex;align-items:center;min-height:44px;margin:-10px 0;}     /* a 44 px target that does not push its line apart */
 .cc-now-state{font-weight:600;color:var(--title);}
-.cc-now-sit{margin:0;font-size:17px;line-height:1.5;color:var(--body2);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;}
 .cc-now-src{margin:4px 0 0;font-family:var(--font-ui);font-size:13px;line-height:1.4;color:var(--muted);}
-.cc-now-pcs{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:10px;}
+.cc-now-links{display:flex;flex-wrap:wrap;gap:0 18px;margin:2px 0 -8px;}
+
+/* What folds: a group of commitments, and the lists below the cards, whose heading is the summary. */
+.cc-now-disc>summary{list-style:none;display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer;}
+.cc-now-disc>summary::-webkit-details-marker{display:none;}
+.cc-now-disc>summary::after{content:"\25BE";content:"\25BE" / "";flex:none;width:22px;font-size:22px;line-height:1;text-align:center;color:var(--gilt);}
+.cc-now-disc:not([open])>summary::after{transform:rotate(-90deg);}
+.cc-now-disc>summary:hover::after,.cc-now-more:hover::after{color:var(--title);}
+.cc-now-disc.is-block>summary>.cc-h2{flex:1;min-width:0;margin:0;}
+.cc-now-disc.is-block>.cc-act{margin:0 4px;}
+.cc-now-due{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));align-items:start;gap:4px 14px;}
+
+/* A group of commitments: the most pressing thing on the page, so it stands on its own card with its state's colour. */
+.cc-now-disc.is-group{grid-column:1/-1;border:1px solid var(--line);border-left:3px solid var(--tone,var(--gilt));border-radius:var(--r-sm);background:var(--card-bg);}
+.cc-now-disc.is-group>summary{padding:8px 12px;align-items:flex-start;}
+.cc-now-g{flex:1;min-width:0;display:grid;gap:3px;}
+.cc-now-g-t{font-family:var(--font-read);font-size:17.5px;font-weight:600;line-height:1.25;color:var(--title);}
+.cc-now-g-t .n{white-space:nowrap;font-family:var(--font-ui);font-size:13px;font-weight:500;color:var(--muted);}
+.cc-now-g .cc-row-sub{white-space:normal;line-height:1.4;}
+.cc-now-g>.cc-badge{justify-self:start;margin:2px 0;}
+.cc-now-g-l{display:grid;gap:3px;margin:3px -32px 0 0;font-size:16px;line-height:1.35;color:var(--body2);}      /* under the arrow too */
+.cc-now-g-l>span{padding-left:14px;text-indent:-14px;}
+.cc-now-g-l>span::before{content:"\2022";content:"\2022" / "";display:inline-block;width:14px;text-indent:0;color:var(--gilt);}
+.cc-now-g-b{padding:0 12px 8px;}
+.cc-now-g-b>.cc-now-lines{margin:0 0 4px;}
+.cc-now-g-b .cc-relrow{border-top:1px solid var(--line);}
+
+/* The cards. What is true now on top, what is already past last, under a line of its own. */
+.cc-now-pcs{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:10px;}
 .cc-now-pc{min-width:0;padding:8px 12px 10px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--card-bg);}
 .cc-now-pc-h{display:flex;align-items:center;gap:12px;}
 .cc-now-pc-h h3{flex:none;margin:0;font-size:inherit;}
 .cc-now-k{font-family:var(--font-ui);font-size:12.5px;font-weight:600;line-height:1.25;color:var(--section);}
-.cc-now-sit .cc-now-k::after{content:"\00B7";content:"\00B7" / "";margin:0 .5em;font-weight:400;color:var(--muted);}
 .cc-now-seen{display:flex;flex-direction:column;justify-content:center;min-width:0;min-height:44px;font-size:15.5px;line-height:1.25;color:var(--link);}
 .cc-now-seen-p{text-decoration:underline;text-decoration-color:var(--gilt-dim);text-underline-offset:3px;}
 .cc-now-seen:hover .cc-now-seen-p{text-decoration-color:var(--gilt);}
@@ -25,25 +51,37 @@
 .cc-now-lines .cc-a{padding:2px 0;}                       /* a taller target; the lines do not move */
 .cc-now-lines dt{font-family:var(--font-ui);font-size:12.5px;font-weight:600;color:var(--section);}
 .cc-now-lines dt::after{content:"\00B7";content:"\00B7" / "";margin:0 .2em 0 .5em;font-weight:400;color:var(--muted);}
-/* The situation: the log's words, three lines of them, leading to the log. */
-.cc-now-lines>.is-state{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;}
-.cc-now-lines>.is-state a:hover{text-decoration:underline;text-decoration-color:var(--gilt-dim);text-underline-offset:3px;}
-.cc-now-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));align-items:start;gap:2px 14px;}
-.cc-now-list .cc-relrow{min-width:0;min-height:44px;padding:5px 4px;}
-.cc-now-list .cc-row-sub{white-space:normal;}
+.cc-now-lines>.is-scene{margin-top:2px;padding-top:5px;border-top:1px solid var(--line);}
+.cc-now-lines>.is-scene:first-child{margin-top:0;}
+.cc-now-lines.cc-now-sit{margin:0;font-size:17px;line-height:1.45;}
+/* A line that opens in place: cut to three lines, its label is the button; so is, for a finger, the whole line. */
+.cc-now-more{padding:0;border:0;background:none;font:inherit;color:inherit;cursor:pointer;}
+.cc-now-more::after{content:"\25BE";content:"\25BE" / "";display:inline-block;width:18px;margin-left:2px;font-size:19px;line-height:.6;text-align:center;vertical-align:-2px;color:var(--gilt);}
+.cc-now-lines>.is-cut>dt::after,.cc-now-lines>.is-open>dt::after{content:none;}
+.cc-now-more[aria-expanded=false]::after{transform:rotate(-90deg);}
+.cc-now-lines>.is-cut{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;margin:-4px -4px 0;padding:4px 4px 0;cursor:pointer;}   /* room for the focus ring */
+.cc-now-lines>.is-due.is-cut{display:block;overflow:visible;}
+.cc-now-lines>.is-open>dd{display:block;}
+
+.cc-now-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));align-items:start;gap:2px 14px;}
+.cc-now .cc-relrow{min-width:0;min-height:44px;padding:5px 4px;}
+.cc-now .cc-relrow .cc-row-sub{white-space:normal;}
+.cc-now .cc-relrow .cc-now-when{flex:none;}
 .cc-now-fx{margin:0;padding:0 0 0 20px;display:grid;gap:6px;font-size:16px;line-height:1.45;color:var(--body2);}
-.cc-now-links{display:flex;flex-wrap:wrap;gap:0 18px;margin-bottom:-8px;}
+.cc-now-lines .cc-now-fx{list-style:disc;gap:4px;margin:2px 0 4px;font-size:inherit;line-height:inherit;}
+/* Two blocks, or two columns of folds, side by side where they fit. */
+.cc-now-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));align-items:start;gap:0 28px;}
 @media (min-width:720px){ .cc-now-facts .cc-fact .sub{display:inline;margin-left:10px;} }
 @media (max-width:719px){
-  .cc-now-b{margin-bottom:10px;}
-  .cc-now-h{margin-bottom:5px;}
-  .cc-now-facts{margin-bottom:8px;}
-  .cc-now-sit{line-height:1.45;}
+  .cc-now-b{margin-bottom:12px;}
+  .cc-now-folds .cc-now-b{margin-bottom:0;}
+  .cc-now-b>.cc-h2{margin-bottom:5px;}
   .cc-now-facts .cc-fact{flex-direction:row;gap:10px;padding:5px 0;}
-  .cc-now-links{gap:0 16px;}
   .cc-now-facts .cc-fact dt{width:58px;}
+  .cc-now-links{gap:0 16px;}
   .cc-now-pcs{gap:6px;}
   .cc-now-pc{padding:6px 10px 8px;}
   .cc-now-lines{gap:3px;margin-top:4px;}
-  .cc-now-list .cc-relrow{padding:3px 4px;}
+  .cc-now-lines>.is-due.is-cut{margin-block:-4px;padding-block:12px;}       /* a 44 px target */
+  .cc-now .cc-relrow{padding:3px 4px;}
 }

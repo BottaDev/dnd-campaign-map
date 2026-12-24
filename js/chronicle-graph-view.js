@@ -18,7 +18,7 @@
   const KEY_DIRS = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] };
   const famOf = type => (G.RELATION_TYPES[type] || G.RELATION_TYPES.unknown).family;
   const famCls = type => (famOf(type) === "member" ? "cc-gf-member" : `ev-${famOf(type)}`);
-  const short = name => (name.length > G.LAYOUT.labelChars ? name.slice(0, G.LAYOUT.labelChars - 1).trimEnd() + "…" : name);
+
   const css = id => (root.CSS && root.CSS.escape ? root.CSS.escape(id) : String(id).replace(/["\\]/g, "\\$&"));
 
   // ── Gesture state (one graph on screen at a time) ─────────────────────────
@@ -57,10 +57,10 @@
     memo[slot] = { deps, val };
     return val;
   }
-  function graphData(m, c, expanded, filters) {
-    return cached("data", [m, c, expanded.join("\u0001"), JSON.stringify(filters)], () => {
-      const base = G.ego(m, c, expanded), view = G.applyFilters(base, filters, m), lay = G.layout(view, m), geo = G.edgeGeometry(view, lay);
-      return { base, view, lay, geo, box: G.extent(lay, geo), list: G.listOf(view), options: G.filterOptions(base, m), nodeById: new Map(view.nodes.map(n => [n.id, n])) };
+  function graphData(m, c, expanded, filters, shape) {
+    return cached("data", [m, c, expanded.join("\u0001"), JSON.stringify(filters), shape], () => {
+      const base = G.ego(m, c, expanded), view = G.applyFilters(base, filters, m), lay = G.layout(view, m, shape), geo = G.edgeGeometry(view, lay);
+      return { base, view, lay, geo, box: G.extent(lay, geo), list: G.listOf(view), history: G.historyOf(view, m), options: G.filterOptions(base, m), nodeById: new Map(view.nodes.map(n => [n.id, n])) };
     });
   }
 
@@ -69,7 +69,9 @@
   // plate. In these units a bigger layout (somebody expanded) or a smaller plate neither rescales nor moves what is on
   // screen. The page's viewport only wires the wheel, the drag and the pinch: its own arithmetic is relative to a world
   // as wide as the plate, which pins a small graph to the middle, under the card.
-  const ZOOM = { min: 0.3, max: 3, read: 0.85, fit: 1.35 }, PAD = 10;
+  const ZOOM = { min: 0.3, max: 3, read: 0.8, fit: 1.35 }, PAD = 10;
+  // The proportions of the drawing: a phone's plate is taller than wide, the narrowest ones more so.
+  const shapeOf = ui => (!ui.isMobile ? "round" : root.innerWidth < 360 ? "slim" : "tall");
   const same = (a, b) => !!a && !!b && Math.abs(a.k - b.k) < 1e-4 && Math.abs(a.cx - b.cx) < 0.5 && Math.abs(a.cy - b.cy) < 0.5;
   const ready = () => !!(g.api && g.world && g.el && g.el.clientWidth);
   // The part of the plate for the graph: under the buttons where they take much of its width (a phone), and clear of the
@@ -96,11 +98,12 @@
     const b = g.api.d.box;
     return aim(area, Math.min(ZOOM.fit, (area.x1 - area.x0 - 2 * PAD) / (b.x1 - b.x0), (area.y1 - area.y0 - 2 * PAD) / (b.y1 - b.y0)), midOf(b));
   }
-  // The view before anyone moves it: fitted, or on a plate too small to read it so (a phone), readable around the
-  // centre. A card opening does not change it.
+  // The view before anyone moves it: fitted, or on a plate too small to read it so (a phone), readable: whole across, or
+  // down, where it fits, around the centre where it does not. A card opening does not change it.
   function startPose() {
-    const area = freeArea(true), f = fitPose(area), s = g.api.d.lay.size;
-    return f.k >= ZOOM.read ? f : aim(area, ZOOM.read, { x: s / 2, y: s / 2 });
+    const area = freeArea(true), f = fitPose(area), s = g.api.d.lay.size, b = g.api.d.box, all = midOf(b), k = ZOOM.read;
+    if (f.k >= k) return f;
+    return aim(area, k, { x: (b.x1 - b.x0) * k <= area.x1 - area.x0 ? all.x : s / 2, y: (b.y1 - b.y0) * k <= area.y1 - area.y0 ? all.y : s / 2 });
   }
   // Never past the graph: the middle of the free area stays on it. Never smaller than needed to see it all.
   function bound(p) {
@@ -187,15 +190,15 @@
     const selNode = sel && sel.kind === "node" ? sel.id : null, selEdge = sel && sel.kind === "edge" ? sel.id : null, hub = selNode || c;
     const geoById = new Map(geo.map(x => [x.id, x])), named = new Set(view.edges.filter(e => (selEdge ? e.id === selEdge : e.from === hub || e.to === hub)));
     const lit = sel ? new Set([...named].flatMap(e => [e.from, e.to]).concat(selNode || [])) : null;
-    const words = new Map([...named].map(e => [e.id, tieWords(ui, e)]).concat(view.edges.filter(e => !named.has(e) && e.certainty === "suspected").map(e => [e.id, ["?"]])).filter(x => x[1].length));
+    const words = new Map([...named].map(e => [e.id, tieWords(ui, e)]).concat(view.edges.filter(e => !named.has(e) && unsure(e)).map(e => [e.id, ["?"]])).filter(x => x[1].length));
     const places = G.labelPlaces(lay, geo, [...words]);
     const edges = view.edges.map(e => {
       const gm = geoById.get(e.id), at = places.get(e.id); if (!gm) return null;
       const dim = matches ? !(matches.has(e.from) && matches.has(e.to)) : !!sel && !named.has(e);
-      const cls = `cc-ge ${famCls(e.type)}` + (e.certainty === "suspected" ? " is-suspected" : "") + (e.state === "past" ? " is-past" : "") + (e.origin === "faction" ? " is-member" : "")
+      const cls = `cc-ge ${famCls(e.type)}${looks(e)}` + (e.origin === "faction" ? " is-member" : "")
         + (selEdge === e.id ? " is-sel" : selNode && named.has(e) ? " is-near" : "") + (dim ? " is-dim" : "");
       return h("g", { key: e.id, className: cls, "data-edge": e.id, onClick: ev => { ev.stopPropagation(); if (!moved(ev)) openTie(ui, c, e); } },
-        h("title", null, [pairText(ui, e), t(`graph.type.${e.type}`), stateText(ui, e), e.certainty === "suspected" ? t("graph.state.suspected") : ""].filter(Boolean).join(" · ")),
+        h("title", null, `${pairText(ui, e)} · ${tieText(ui, e)}`),
         h("path", { className: "cc-ge-l", d: gm.d, markerEnd: e.directed ? `url(#cc-ga-${famOf(e.type)})` : undefined }),
         h("path", { className: "cc-ge-hit", d: gm.d }),
         at ? h("text", { className: "cc-ge-t" }, words.get(e.id).map((line, i, all) => h("tspan", { key: i, x: at.x, y: at.y + (i - (all.length - 1) / 2) * G.LAYOUT.tieLineH, dy: "0.35em" }, line))) : null);
@@ -211,7 +214,7 @@
         h("circle", { className: "cc-gn-hit", r: Math.max(hitR, r + 4) }),
         h("circle", { className: "cc-gn-ring", r: r + 5 }),
         ...nodeShape(h, p, r),
-        h("text", { className: "cc-gn-l", y: r + 17 }, short(p.name)),
+        h("text", { className: "cc-gn-l" }, pos.name.map((line, i) => h("tspan", { key: i, x: 0, y: r + 17 + i * (G.LAYOUT.nameLineH + (isC ? 1 : 0)) }, line))),
         more ? h("g", { className: "cc-gn-b", transform: `translate(${Math.round(r * 0.78)} ${-Math.round(r * 0.78)})`, "aria-hidden": "true" },
           h("circle", { r: 11 }), h("text", { dy: "0.35em" }, `+${more}`)) : null);
     });
@@ -219,7 +222,7 @@
       markerWidth: 11, markerHeight: 11, markerUnits: "userSpaceOnUse", orient: "auto-start-reverse" }, h("path", { className: "cc-ga", d: "M0 0L10 5L0 10z" })));
     const p0 = m.personById.get(c);
     return h("svg", { className: "cc-graph-svg", viewBox: `0 0 ${lay.size} ${lay.size}`, role: "group", "aria-roledescription": t("graph.mode"),
-        "aria-label": t("graph.aria", { name: p0.name, people: view.nodes.length, edges: view.edges.length }), "aria-describedby": "cc-graph-list", onKeyDown: onKey },
+        "aria-label": t("graph.aria", { name: p0.name, people: t("graph.people", { count: view.nodes.length }), edges: t("graph.edges", { count: view.edges.length }) }), "aria-describedby": "cc-graph-list", onKeyDown: onKey },
       h("defs", null, h("clipPath", { id: "cc-gclip", clipPathUnits: "objectBoundingBox" }, h("circle", { cx: 0.5, cy: 0.5, r: 0.5 })), ...markers),
       h("g", { className: "cc-graph-edges" }, edges), h("g", { className: "cc-graph-nodes" }, nodes));
   }
@@ -230,14 +233,21 @@
   // Choosing opens the card, clear of whom it is about (on a phone, where it is the lower half of the plate, the page
   // brings the plate into view too). A tie's takes the focus to its title (the button that opened it is gone); closing
   // gives it back to the person.
-  function choose(ui, c, id, cb) { patch(ui, c, { selected: { kind: "node", id }, focus: id }, () => { reveal([id]); if (cb) cb(); if (ui.isMobile) ui.reveal(); }); }
+  function choose(ui, c, id, cb) { patch(ui, c, { selected: { kind: "node", id }, focus: id }, () => { reveal([id]); if (cb) cb(); showCard(ui); }); }
+  function showCard(ui) {
+    if (!ui.isMobile) return;
+    const card = g.el && g.el.parentNode.querySelector(".cc-graph-panel");
+    // In a window too low for the two (css/graph.css) the card lies under the plate.
+    if (card && root.getComputedStyle(card).position === "static") card.scrollIntoView({ block: "start" });
+    else ui.reveal();
+  }
   function openTie(ui, c, e) {
     const st = stateOf(ui, c), far = [e.from, e.to].includes(st.focus) && st.focus !== c ? st.focus : G.otherEnd(e, c);
     patch(ui, c, { selected: { kind: "edge", id: e.id }, focus: far }, () => {
       reveal([far, G.otherEnd(e, far)]);
       const title = g.el && g.el.parentNode.querySelector(".cc-gpanel-t");
       if (title) title.focus({ preventScroll: true });
-      if (ui.isMobile) ui.reveal();
+      showCard(ui);
     });
   }
   function close(ui, c) { const id = stateOf(ui, c).focus || c; patch(ui, c, { selected: null }, () => focusNode(id)); }
@@ -275,17 +285,19 @@
   // ── Pieces of the page ────────────────────────────────────────────────────
   const btn = (h, props, ...kids) => h("button", { type: "button", ...props }, ...kids);
   // What became of a tie, when its last recorded change says it is not as it was ("" otherwise).
-  const stateText = (ui, e) => (e.state === "past" || e.state === "strained" ? ui.t(`graph.state.${e.state}`) : "");
+  const stateText = (ui, e) => (e.state && e.state !== "current" ? ui.t(`graph.state.${e.state}`) : "");
+  // Still only suspected: nobody has confirmed it or ruled it out.
+  const unsure = e => e.certainty === "suspected" && e.state !== "refuted";
+  // How a tie looks beyond its colour: dashed while only suspected, dotted once ruled out, thin when it is over.
+  const looks = e => (unsure(e) ? " is-suspected" : "") + (e.state === "refuted" ? " is-refuted" : e.state === "past" ? " is-past" : "");
   // A tie on its line: its kind (with "?" while it is only suspected) and, under it, what became of it; [] = nothing to say.
-  const tieWords = (ui, e) => [[e.type === "unknown" ? "" : ui.t(`graph.type.${e.type}`), e.certainty === "suspected" ? "?" : ""].filter(Boolean).join(" "), stateText(ui, e)].filter(Boolean);
-  function typeBadge(ui, e) {
-    const { h, t } = ui, suspected = e.certainty === "suspected";
-    return h("span", { className: `cc-gtype ${famCls(e.type)}` + (suspected ? " is-suspected" : "") + (e.state === "past" ? " is-past" : "") },
-      h("svg", { className: "cc-gtype-s", viewBox: "0 0 24 8", "aria-hidden": "true" }, h("line", { x1: 1, y1: 4, x2: 23, y2: 4 })),
-      [t(`graph.type.${e.type}`), stateText(ui, e), suspected ? t("graph.state.suspected") : ""].filter(Boolean).join(" · "));
-  }
+  const tieWords = (ui, e) => [[e.type === "unknown" ? "" : ui.t(`graph.type.${e.type}`), unsure(e) ? "?" : ""].filter(Boolean).join(" "), stateText(ui, e)].filter(Boolean);
+  // The same in a line of text: its kind, what became of it, whether it is only suspected.
+  const tieText = (ui, e) => [ui.t(`graph.type.${e.type}`), stateText(ui, e), unsure(e) ? ui.t("graph.state.suspected") : ""].filter(Boolean).join(" · ");
+  const typeBadge = (ui, e) => ui.h("span", { className: `cc-gtype ${famCls(e.type)}${looks(e)}` },
+    ui.h("svg", { className: "cc-gtype-s", viewBox: "0 0 24 8", "aria-hidden": "true" }, ui.h("line", { x1: 1, y1: 4, x2: 23, y2: 4 })), tieText(ui, e));
   // The same, left out where it would only say "Unclassified" (a confirmed relation nobody has classified yet).
-  const tieBadge = (ui, e) => (e.type === "unknown" && e.certainty !== "suspected" && !stateText(ui, e) ? null : typeBadge(ui, e));
+  const tieBadge = (ui, e) => (e.type === "unknown" && !unsure(e) && !stateText(ui, e) ? null : typeBadge(ui, e));
   // The pair as it reads: "A → B" for a directed relation, "A ↔ B" otherwise.
   function pairText(ui, e) {
     const m = ui.model, a = m.personById.get(e.from).name, b = m.personById.get(e.to).name;
@@ -294,7 +306,7 @@
   // What a directed tie means, in a sentence that holds whether or not it is over: "Devotion of … to …".
   function sentence(ui, e) {
     const m = ui.model, from = m.personById.get(e.from).name, to = m.personById.get(e.to).name;
-    return e.origin === "faction" ? ui.t("graph.panel.memberOf", { member: to, faction: from }) : e.directed ? ui.t(`graph.sentence.${e.type}`, { from, to }) : "";
+    return e.directed ? ui.t(`graph.sentence.${e.type}`, { from, to }) : "";
   }
   // The calendar's date of an event, and the log's own wording where that says something else ("" without a date: the
   // event's row already says its day and session).
@@ -304,39 +316,53 @@
     const info = cal.dateInfo ? cal.dateInfo(ui.model, day) : null, recorded = info && info.recorded ? ui.t("calendar.recordedAs", { date: info.recorded }) : "";
     return [cal.labelFor(ui.model, day, "date"), recorded].filter(Boolean).join(" · ");
   }
-  // Where the chronicle records a tie: what happened to it, in story order, then the other events that show it.
-  function records(ui, e) {
-    const { h, t, model: m } = ui, changed = new Set(e.changes.map(x => x.eventId)), others = e.eventIds.filter(id => !changed.has(id));
-    const row = id => ui.evRowEl(ui.evRow(m.eventById.get(id))), when = id => [dateText(ui, m.eventById.get(id))].filter(Boolean).map(x => " · " + x);
-    return [
-      e.changes.length ? h("div", { key: "c", className: "cc-gpanel-sec" }, h("p", { className: "cc-gpanel-k" }, t("graph.panel.changes")),
-        h("ol", { className: "cc-gchanges" }, e.changes.map((x, i) => h("li", { key: i, "data-change": x.kind },
-          h("p", { className: "cc-gchange-t" }, h("b", null, t(`graph.change.${x.kind}`)), when(x.eventId)), row(x.eventId))))) : null,
-      others.length ? h("div", { key: "e", className: "cc-gpanel-sec" }, h("p", { className: "cc-gpanel-k" }, t("graph.panel.events")), h("div", { className: "cc-rows" }, others.map(id => h("span", { key: id }, row(id))))) : null,
-    ];
+  // What happened to a tie, in words; the last time it changed in nature, into what (its type is what it is now).
+  function changeText(ui, e, x) {
+    const word = ui.t(`graph.change.${x.kind}`), last = e.changes.filter(y => y.kind === "nature").pop();
+    return x === last && e.type !== "unknown" ? `${word}: ${ui.t(`graph.type.${e.type}`).toLocaleLowerCase(ui.lang)}` : word;
   }
+  // The last thing that happened to a tie, on one line ("" when nothing is recorded).
+  function lastChange(ui, e) {
+    const x = e.changes[e.changes.length - 1];
+    return x ? ui.metaLine([changeText(ui, e, x), ui.sessLabel(ui.model.eventById.get(x.eventId).session)]) : "";
+  }
+  // Changes as they happened, each with its date and the event that tells it: of one tie, or (`paired`) of several.
+  const timeline = (ui, list, paired) => ui.h("ol", { className: "cc-gchanges" }, list.map(({ edge, ...x }, i) => ui.h("li", { key: i, "data-change": x.kind, "data-of": edge.id },
+    ui.h("p", { className: "cc-gchange-t" }, paired ? ui.h("span", { className: "cc-gchange-p" }, pairText(ui, edge), edge.type === "unknown" ? null : ui.h("span", { className: "cc-row-sub" }, " · " + ui.t(`graph.type.${edge.type}`))) : null, ui.h("b", null, changeText(ui, edge, edge.changes.find(y => y.eventId === x.eventId && y.kind === x.kind))),
+      [dateText(ui, ui.model.eventById.get(x.eventId))].filter(Boolean).map(d => " · " + d)), eventRow(ui, x.eventId))));
+  const eventRow = (ui, id) => ui.evRowEl(ui.evRow(ui.model.eventById.get(id)));
+  // Where the chronicle records a tie: what happened to it, in story order; and the other events that show it with the
+  // logs that say it.
+  const happened = (ui, e) => (!e.changes.length ? null : ui.h("div", { className: "cc-gpanel-sec" }, ui.h("p", { className: "cc-gpanel-k" }, ui.t("graph.panel.changes")), timeline(ui, e.changes.map(x => ({ edge: e, ...x })))));
+  function shownIn(ui, e) {
+    const { h, t, model: m } = ui, changed = new Set(e.changes.map(x => x.eventId)), others = e.eventIds.filter(id => !changed.has(id));
+    const log = n => ui.relRow({ key: `s${n}`, href: ui.href("session", n), title: ui.sessLabel(n), sub: m.sessionByNo.get(n).title });
+    return others.length || e.sessions.length ? h("div", { className: "cc-gpanel-sec" }, h("p", { className: "cc-gpanel-k" }, t("graph.panel.events")),
+      h("div", { className: "cc-rows" }, others.map(id => h("span", { key: id }, eventRow(ui, id))), e.sessions.map(log))) : null;
+  }
+  const recorded = e => e.eventIds.length > 0 || e.sessions.length > 0;
   function closeBtn(ui, c) {
     return btn(ui.h, { className: "cc-gpanel-x", onClick: () => close(ui, c), "aria-label": ui.t("graph.card.close") }, "✕");
   }
   function nodeCard(ui, c, d, id) {
     const { h, t, model: m } = ui, p = m.personById.get(id), n = d.nodeById.get(id);
     const kind = p.kind === "pc" ? t("kinds.partyMember") : t(`personCategoryOne.${p.category}`);
-    const toCentre = id === c ? [] : d.view.edges.filter(e => (e.from === id && e.to === c) || (e.to === id && e.from === c));
-    const mine = d.view.edges.filter(e => e.from === id || e.to === id);
+    // Their ties, each a way to what happened to it: with the centre, and with the others.
+    const mine = d.view.edges.filter(e => e.from === id || e.to === id), toCentre = id === c ? [] : mine.filter(e => G.otherEnd(e, id) === c), rest = mine.filter(e => !toCentre.includes(e));
+    const ties = (list, named) => h("ul", { className: "cc-gpanel-edges" }, list.map(e => h("li", { key: e.id },
+      btn(h, { className: "cc-gedge-btn", "data-tie": e.id, onClick: () => openTie(ui, c, e) },
+        h("span", { className: named ? "cc-gedge-n" : "cc-sr" }, m.personById.get(G.otherEnd(e, id)).name), tieBadge(ui, e), h("span", { className: "cc-gedge-l" }, G.labelFrom(e, id) || sentence(ui, e)),
+        e.changes.length ? h("span", { className: "cc-gedge-c" }, ui.icon("recent"), lastChange(ui, e)) : null, h("span", { className: "cc-go" }, ui.icon("next"))))));
     return h("div", { className: "cc-gpanel-in" },
       h("div", { className: "cc-gpanel-h" }, h("span", { className: ui.sealCls(p, "sm"), style: ui.seal(p) }, ui.mono(p)),
         h("div", { className: "cc-gpanel-hb" }, h("h3", { className: "cc-gpanel-t" }, p.name), h("span", { className: "cc-row-sub" }, kind)), closeBtn(ui, c)),
-      toCentre.length ? h("div", { className: "cc-gpanel-sec" }, h("p", { className: "cc-gpanel-k" }, t("graph.card.toCentre", { name: m.personById.get(c).name })),
-        toCentre.map(e => h("p", { key: e.id, className: "cc-gpanel-p" }, tieBadge(ui, e), " ", G.labelFrom(e, c) || sentence(ui, e)))) : null,
+      toCentre.length ? h("div", { className: "cc-gpanel-sec" }, h("p", { className: "cc-gpanel-k" }, t("graph.card.toCentre", { name: m.personById.get(c).name })), ties(toCentre)) : null,
       h("div", { className: "cc-gpanel-acts" },
         h("a", { className: "cc-btn ghost", href: ui.href("character", id) }, ui.icon("characters"), t("graph.card.open")),
         id !== c ? btn(h, { className: "cc-btn ghost", onClick: () => goCentre(ui, id) }, ui.icon("target"), t("graph.card.centreHere")) : null,
         id !== c && n && (n.hiddenCount || n.expanded) ? btn(h, { className: "cc-btn ghost", "aria-expanded": n.expanded ? "true" : "false", onClick: () => setExpanded(ui, c, d, id, !n.expanded) },
           ui.icon(n.expanded ? "fold" : "unfold"), n.expanded ? t("graph.card.collapse") : `${t("graph.card.expand")} (+${n.hiddenCount})`) : null),
-      mine.length ? h("div", { className: "cc-gpanel-sec" }, h("p", { className: "cc-gpanel-k" }, t("graph.card.edges")),
-        h("ul", { className: "cc-gpanel-edges" }, mine.map(e => h("li", { key: e.id },
-          btn(h, { className: "cc-gedge-btn", onClick: () => openTie(ui, c, e) },
-            h("span", { className: "cc-gedge-n" }, m.personById.get(G.otherEnd(e, id)).name), tieBadge(ui, e), h("span", { className: "cc-gedge-l" }, G.labelFrom(e, id) || sentence(ui, e))))))) : null);
+      rest.length ? h("div", { className: "cc-gpanel-sec" }, h("p", { className: "cc-gpanel-k" }, t(toCentre.length ? "graph.card.others" : "graph.card.edges")), ties(rest, true)) : null);
   }
   function edgePanel(ui, c, e) {
     const { h, t, model: m } = ui, ends = [e.from, e.to].map(id => m.personById.get(id)), says = sentence(ui, e);
@@ -344,9 +370,10 @@
     return h("div", { className: "cc-gpanel-in" },
       h("div", { className: "cc-gpanel-h" }, h("div", { className: "cc-gpanel-hb" }, h("p", { className: "cc-gpanel-k" }, t("graph.panel.title")), h("h3", { className: "cc-gpanel-t", tabIndex: -1 }, pairText(ui, e)),
         h("p", { className: "cc-gpanel-p" }, typeBadge(ui, e)), says ? h("p", { className: "cc-gpanel-p" }, says) : null), closeBtn(ui, c)),
+      happened(ui, e),
       e.origin === "faction" ? null : h("div", { className: "cc-gpanel-sec" }, sides),
-      h("div", { className: "cc-chips cc-gpanel-ends" }, ends.map(p => h("span", { key: p.id }, ui.chip(ui.personChip(p))))),
-      e.eventIds.length ? records(ui, e) : h("p", { className: "cc-gpanel-p is-quiet" }, t("graph.panel.noEvents")));
+      recorded(e) ? shownIn(ui, e) : h("p", { className: "cc-gpanel-p is-quiet" }, t("graph.panel.noEvents")),
+      h("div", { className: "cc-chips cc-gpanel-ends" }, ends.map(p => h("span", { key: p.id }, ui.chip(ui.personChip(p))))));
   }
   // Filters: what kind of entity, which relations, how certain, only the party's, which factions — only the values that
   // tell something apart on this graph (G.filterOptions), and whatever is already on.
@@ -363,14 +390,18 @@
     return h("div", { className: "cc-graph-filters", id: "cc-graph-filters" },
       group(t("graph.filter.categories"), cats.map(k => chip("categories", k, t(`personCategory.${k}`)))),
       group(t("graph.filter.types"), types.map(k => chip("types", k, t(`graph.type.${k}`), has.types[k] || 0))),
-      certainty || party ? group(certainty ? t("graph.filter.certainty") : t("graph.filter.whose"), [
-        certainty ? h("div", { key: "s", className: "cc-seg" }, G.CERTAINTY_FILTERS.map(k => btn(h, { key: k, className: f.certainty === k ? "is-on" : "", "aria-pressed": f.certainty === k ? "true" : "false", onClick: () => set({ certainty: k }) }, t(`graph.certainty.${k}`)))) : null,
-        party ? btn(h, { key: "p", className: "cc-gchip" + (f.party ? " is-on" : ""), "aria-pressed": f.party ? "true" : "false", onClick: () => set({ party: !f.party }) }, t("graph.filter.party")) : null]) : null,
+      certainty ? group(t("graph.filter.certainty"), h("div", { className: "cc-seg" }, G.CERTAINTY_FILTERS.map(k => btn(h, { key: k, className: f.certainty === k ? "is-on" : "", "aria-pressed": f.certainty === k ? "true" : "false", onClick: () => set({ certainty: k }) }, t(`graph.certainty.${k}`))))) : null,
+      party ? group(t("graph.filter.whose"), btn(h, { className: "cc-gchip" + (f.party ? " is-on" : ""), "aria-pressed": f.party ? "true" : "false", onClick: () => set({ party: !f.party }) }, t("graph.filter.party"))) : null,
       factions.length ? group(t("graph.filter.factions"), factions.map(p => chip("factions", p.id, p.name))) : null,
       h("div", { className: "cc-gfilter-foot" },
         d.view.hidden && d.view.hidden.nodes ? h("span", { className: "cc-results-t" }, t("graph.filter.hidden", { count: d.view.hidden.nodes })) : null,
         h("span", { className: "cc-flex" }),
         btn(h, { className: "cc-linkbtn", disabled: G.isDefault(f), onClick: () => setFilters(ui, {}) }, t("graph.filter.clear"))));
+  }
+  // How the ties on the plate came to be what they are, in story order; nothing when no change is recorded.
+  function history(ui, d) {
+    const { h, t } = ui;
+    return d.history.length ? h("details", { className: "cc-graph-legend cc-graph-hist" }, h("summary", null, ui.icon("recent"), t("graph.history.title", { count: d.history.length })), timeline(ui, d.history, true)) : null;
   }
   function legend(ui, d) {
     const { h, t, model: m } = ui, types = G.TYPES.filter(k => d.view.edges.some(e => e.type === k));
@@ -384,7 +415,8 @@
         h("div", null, h("p", { className: "cc-gpanel-k" }, t("graph.legend.types")), h("ul", null, types.map(k => line(`cc-ge ${famCls(k)}` + (k === "membership" ? " is-member" : ""), t(`graph.type.${k}`), k)))),
         h("div", null, h("p", { className: "cc-gpanel-k" }, t("graph.legend.lines")), h("ul", null,
           line("cc-ge ev-neutral", t("graph.legend.confirmed"), "c"), line("cc-ge ev-neutral is-suspected", t("graph.legend.suspected"), "s"), line("cc-ge ev-neutral is-dir", t("graph.legend.directed"), "d"),
-          d.view.edges.some(e => e.state === "past") ? line("cc-ge ev-neutral is-past", t("graph.legend.past"), "p") : null)),
+          d.view.edges.some(e => e.state === "past") ? line("cc-ge ev-neutral is-past", t("graph.legend.past"), "p") : null,
+          d.view.edges.some(e => e.state === "refuted") ? line("cc-ge ev-neutral is-refuted", t("graph.legend.refuted"), "r") : null)),
         h("div", null, h("p", { className: "cc-gpanel-k" }, t("graph.legend.shapes")), h("ul", null, cats.map(shape)))));
   }
   // The text alternative (G.listOf): everybody drawn, each under the one they hang from, then the ties between them that
@@ -435,7 +467,7 @@
     const person = m.personById.get(c);
     if (!person) return emptyBox(ui, c, t("graph.empty.unknown", { id: c }));
     if (!(m.graph.edgesOf.get(c) || []).length) return emptyBox(ui, c, t("graph.empty.person", { name: person.name }), h("a", { className: "cc-linkbtn", href: ui.href("character", c) }, person.name));
-    const st = stateOf(ui, c), f = G.normalizeFilters(ui.local.filters), d = graphData(m, c, st.expanded || [], f);
+    const st = stateOf(ui, c), f = G.normalizeFilters(ui.local.filters), d = graphData(m, c, st.expanded || [], f, shapeOf(ui));
     let sel = st.selected || null;
     if (sel && !(sel.kind === "node" ? d.nodeById.has(sel.id) : d.view.edges.some(e => e.id === sel.id))) sel = null;
     const focus = st.focus && d.nodeById.has(st.focus) ? st.focus : sel && sel.kind === "node" ? sel.id : c;
@@ -452,31 +484,34 @@
     const selEdge = sel && sel.kind === "edge" ? d.view.edges.find(e => e.id === sel.id) : null;
     const panel = sel ? (selEdge ? edgePanel(ui, c, selEdge) : nodeCard(ui, c, d, sel.id)) : null;
     const allHidden = d.view.nodes.length === 1 && d.base.nodes.length > 1;
+    // What the page brings into view: the bar with the plate, or the plate alone while something else needs the room.
+    const plateOnly = !!panel || fOpen, reset = t("graph.resetView");
     return h("div", { className: "cc-graph" + (ui.isMobile ? " is-phone" : "") },
       found && found.searching ? findStrip(ui, c, d, found) : null,
-      h("div", { className: "cc-graph-bar" }, picker(ui, c),
-        btn(h, { className: "cc-btn ghost" + (fOpen ? " is-on" : ""), "aria-expanded": fOpen ? "true" : "false", "aria-controls": "cc-graph-filters", onClick: () => ui.setLocal({ filtersOpen: !fOpen }) },
-          ui.icon("filter"), nf ? t("graph.filtersN", { count: nf }) : t("graph.filters")),
-        btn(h, { className: "cc-btn ghost", onClick: () => { setFilters(ui, {}); patch(ui, c, { expanded: [], selected: null, focus: c }, () => { g.pose = null; settle(); }); } }, ui.icon("target"), t("graph.resetView"))),
-      fOpen ? filtersPanel(ui, d, f) : null,
-      h("div", { className: "cc-graph-plate" + (docked ? " is-docked" : "") + (panel ? " has-panel" : ""), "data-reveal": "1" },
-        h("div", { className: "cc-graph-vp", ref: vpRef, "data-graph": c,
-            onMouseDown: e => { g.down = { x: e.clientX, y: e.clientY }; if (e.button === 0 && !e.target.closest("[data-nopan]")) g.vp && g.vp.startDrag(e.clientX, e.clientY, cur => { if (g.el) g.el.style.cursor = cur; }); },
-            onTouchStart: e => { const p = e.touches[0]; if (p) g.down = { x: p.clientX, y: p.clientY }; },
-            onClick: e => { if (!moved(e) && sel && !e.target.closest("[data-node],[data-edge],[data-nopan]")) patch(ui, c, { selected: null }); } },
-          // A new ref at every render on purpose: it places the world once each render is on the page (settle).
-          h("div", { className: "cc-graph-world", ref: el => { g.world = el; settle(); } }, svg)),
-        h("div", { className: "cc-graph-ctl", "data-nopan": "1" },
-          h("div", { className: "cc-zoomgrp" },
-            btn(h, { className: "cc-zbtn", onClick: () => zoomBy(1.4), "aria-label": t("graph.zoomIn"), title: t("graph.zoomIn") }, "+"),
-            btn(h, { className: "cc-zbtn", onClick: () => zoomBy(1 / 1.4), "aria-label": t("graph.zoomOut"), title: t("graph.zoomOut") }, "−")),
-          btn(h, { className: "cc-zbtn solo", onClick: fit, "aria-label": t("graph.fit"), title: t("graph.fit") }, ui.icon("target"))),
-        allHidden ? h("div", { className: "cc-graph-note", "data-nopan": "1" }, h("p", null, t("graph.filter.allHidden", { name: person.name })),
-          btn(h, { className: "cc-linkbtn", onClick: () => setFilters(ui, {}) }, t("graph.filter.clear"))) : null,
-        panel ? h("div", { key: sel.kind + sel.id, className: "cc-graph-panel", "data-nopan": "1", role: "region", "aria-label": selEdge ? t("graph.panel.title") : m.personById.get(sel.id).name,
-          onKeyDown: e => { if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); close(ui, c); } } }, panel) : null),
-      h("p", { className: "cc-graph-hint" }, t("graph.hint")),
-      legend(ui, d), textList(ui, c, d));
+      h("div", { "data-reveal": plateOnly ? undefined : "1" },
+        h("div", { className: "cc-graph-bar" }, picker(ui, c),
+          btn(h, { className: "cc-btn ghost" + (fOpen ? " is-on" : ""), "aria-expanded": fOpen ? "true" : "false", "aria-controls": "cc-graph-filters", onClick: () => ui.setLocal({ filtersOpen: !fOpen }) },
+            ui.icon("filter"), nf ? t("graph.filtersN", { count: nf }) : t("graph.filters")),
+          btn(h, { className: "cc-btn ghost cc-graph-reset", "aria-label": reset, title: reset, onClick: () => { setFilters(ui, {}); patch(ui, c, { expanded: [], selected: null, focus: c }, () => { g.pose = null; settle(); }); } }, ui.icon("undo"), h("span", null, reset))),
+        fOpen ? filtersPanel(ui, d, f) : null,
+        h("div", { className: "cc-graph-plate" + (docked ? " is-docked" : "") + (panel ? " has-panel" : ""), "data-reveal": plateOnly ? "1" : undefined },
+          h("div", { className: "cc-graph-vp", ref: vpRef, "data-graph": c,
+              onMouseDown: e => { g.down = { x: e.clientX, y: e.clientY }; if (e.button === 0 && !e.target.closest("[data-nopan]")) g.vp && g.vp.startDrag(e.clientX, e.clientY, cur => { if (g.el) g.el.style.cursor = cur; }); },
+              onTouchStart: e => { const p = e.touches[0]; if (p) g.down = { x: p.clientX, y: p.clientY }; },
+              onClick: e => { if (!moved(e) && sel && !e.target.closest("[data-node],[data-edge],[data-nopan]")) patch(ui, c, { selected: null }); } },
+            // A new ref at every render on purpose: it places the world once each render is on the page (settle).
+            h("div", { className: "cc-graph-world", ref: el => { g.world = el; settle(); } }, svg)),
+          h("div", { className: "cc-graph-ctl", "data-nopan": "1" },
+            h("div", { className: "cc-zoomgrp" },
+              btn(h, { className: "cc-zbtn", onClick: () => zoomBy(1.4), "aria-label": t("graph.zoomIn"), title: t("graph.zoomIn") }, "+"),
+              btn(h, { className: "cc-zbtn", onClick: () => zoomBy(1 / 1.4), "aria-label": t("graph.zoomOut"), title: t("graph.zoomOut") }, "−")),
+            btn(h, { className: "cc-zbtn solo", onClick: fit, "aria-label": t("graph.fit"), title: t("graph.fit") }, ui.icon("target"))),
+          allHidden ? h("div", { className: "cc-graph-note", "data-nopan": "1" }, h("p", null, t("graph.filter.allHidden", { name: person.name })),
+            btn(h, { className: "cc-linkbtn", onClick: () => setFilters(ui, {}) }, t("graph.filter.clear"))) : null,
+          panel ? h("div", { key: sel.kind + sel.id, className: "cc-graph-panel", "data-nopan": "1", role: "region", "aria-label": selEdge ? t("graph.panel.title") : m.personById.get(sel.id).name,
+            onKeyDown: e => { if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); close(ui, c); } } }, panel) : null)),
+      h("p", { className: "cc-graph-hint" }, t(ui.isMobile ? "graph.hintTouch" : "graph.hint")),
+      history(ui, d), legend(ui, d), textList(ui, c, d));
   }
 
   // ── On a character's page ─────────────────────────────────────────────────
@@ -485,18 +520,20 @@
     return p && (p.relationEdges || []).length ? ui.action(ui.viewHref(SECTION, MODE, p.id), "graph", ui.t("person.viewGraph")) : null;
   }
   // What the page's own Relationships list (each relation with its words and kind) cannot say: where each one is recorded
-  // and how it changed. Folded, and only for the relations with events; nothing without any. A pure function of the
-  // model and the person (the reading pane is memoized).
+  // and how it changed — those that changed first. Folded, and only for the recorded relations; nothing without any. A pure
+  // function of the model and the person (the reading pane is memoized).
   function block(ui, p) {
     const { h, t, model: m } = ui;
     if (!p || !m.graph) return null;
-    const rows = (p.relationEdges || []).map(r => m.graph.edgeById.get(r.edgeId)).filter(e => e && e.eventIds.length);
-    if (!rows.length) return null;
-    return h("details", { key: `graph-${p.id}`, className: "cc-disc cc-gblock" }, h("summary", null, ui.icon("graph"), t("graph.block.title"), " ", h("span", { className: "n" }, rows.length)),
+    const all = (p.relationEdges || []).map(r => m.graph.edgeById.get(r.edgeId)).filter(e => e && recorded(e)), changed = all.filter(e => e.changes.length);
+    if (!all.length) return null;
+    const rows = [...changed, ...all.filter(e => !e.changes.length)];
+    return h("details", { key: `graph-${p.id}`, className: "cc-disc cc-gblock" }, h("summary", null, ui.icon("graph"), t("graph.block.title"), " ",
+      h("span", { className: "n" }, changed.length ? t("graph.block.changed", { count: changed.length }) : rows.length)),
       h("div", { className: "cc-disc-b" }, rows.map(e => {
         const o = m.personById.get(G.otherEnd(e, p.id));
         return h("div", { key: e.id, className: "cc-gblock-r", "data-tie": e.id },
-          h("h3", { className: "cc-gblock-h" }, h("a", { className: "cc-a", href: ui.href("character", o.id) }, o.name), " ", tieBadge(ui, e)), records(ui, e));
+          h("h3", { className: "cc-gblock-h" }, h("a", { className: "cc-a", href: ui.href("character", o.id) }, o.name), " ", tieBadge(ui, e)), happened(ui, e), shownIn(ui, e));
       })));
   }
 

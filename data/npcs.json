@@ -74,7 +74,15 @@
     "name": "Unknown Vox Machina member",
     "category": "person",
     "relations": [
-      { "id": "raven-queen", "label": "Whose emissary they are", "reverseLabel": "Her emissary", "type": "service", "role": "master", "certainty": "confirmed" }
+      {
+        "id": "raven-queen",
+        "label": "Whose emissary they are",
+        "reverseLabel": "Her emissary",
+        "type": "service",
+        "role": "master",
+        "certainty": "confirmed",
+        "sessions": [2]
+      }
     ]
   },
   {
@@ -269,7 +277,7 @@
         "reverseLabel": "Her friend, called by breaking his pendant",
         "type": "friend",
         "certainty": "confirmed",
-        "eventIds": ["s13_03", "s13_11"]
+        "eventIds": ["s13_03", "s13_10", "s13_11", "s15_10"]
       },
       {
         "id": "ashardalon",
@@ -282,11 +290,11 @@
       },
       {
         "id": "elias",
-        "label": "Someone close to him, saved from the axe's light",
+        "label": "Someone close to him, whom he shoved out of the axe's light",
         "reverseLabel": "Someone close to him, who shoved him out of the axe's light",
         "type": "friend",
         "certainty": "confirmed",
-        "eventIds": ["s14_01", "s16_02"]
+        "eventIds": ["s14_01", "s15_05", "s16_02"]
       }
     ]
   },
@@ -302,7 +310,7 @@
         "type": "enemy",
         "role": "target",
         "certainty": "confirmed",
-        "eventIds": ["s13_11", "s15_01", "s15_11"]
+        "eventIds": ["s13_11", "s15_01", "s15_08", "s15_11"]
       },
       {
         "id": "ashardalon",
@@ -373,9 +381,10 @@
         "reverseLabel": "Gave him a lock of her hair for his helmet; kissed under the stars",
         "type": "romance",
         "certainty": "confirmed",
-        "eventIds": ["s16_17", "s17_09"],
+        "eventIds": ["s16_16", "s16_17", "s17_09"],
         "changes": [
-          { "eventId": "s17_09", "kind": "start" }
+          { "eventId": "s16_16", "kind": "start" },
+          { "eventId": "s17_09", "kind": "nature" }
         ]
       },
       {
@@ -384,7 +393,10 @@
         "reverseLabel": "Shared her wine with him on the mountain",
         "type": "acquaintance",
         "certainty": "confirmed",
-        "eventIds": ["s16_15", "s16_16"]
+        "eventIds": ["s16_15", "s16_16", "s16_17"],
+        "changes": [
+          { "eventId": "s16_15", "kind": "start" }
+        ]
       }
     ]
   },
@@ -465,7 +477,8 @@
         "type": "enemy",
         "role": "aggressor",
         "certainty": "confirmed",
-        "eventIds": ["s16_08"]
+        "eventIds": ["s13_07", "s16_08"],
+        "sessions": [16]
       }
     ]
   },
@@ -552,7 +565,10 @@
         "reverseLabel": "Spirit caught in his plate",
         "type": "binding",
         "certainty": "confirmed",
-        "eventIds": ["s12_06", "s14_08", "s17_17"]
+        "eventIds": ["s12_06", "s14_08", "s17_17"],
+        "changes": [
+          { "eventId": "s12_06", "kind": "start" }
+        ]
       }
     ]
   },
@@ -586,7 +602,10 @@
         "type": "patronage",
         "role": "client",
         "certainty": "confirmed",
-        "eventIds": ["s8_04", "s13_08", "s15_09", "s17_13"]
+        "eventIds": ["s8_04", "s13_08", "s15_09", "s17_05", "s17_13"],
+        "changes": [
+          { "eventId": "s17_13", "kind": "strain" }
+        ]
       }
     ]
   },
@@ -658,9 +677,17 @@
         "type": "devotion",
         "role": "devotee",
         "certainty": "confirmed",
-        "eventIds": ["s16_06"]
+        "eventIds": ["s16_06", "s16_07"],
+        "sessions": [1, 2]
       },
-      { "id": "raven-queen", "label": "Her ally", "reverseLabel": "Her ally", "type": "ally", "certainty": "confirmed" }
+      {
+        "id": "raven-queen",
+        "label": "Her ally",
+        "reverseLabel": "Her ally",
+        "type": "ally",
+        "certainty": "confirmed",
+        "sessions": [2]
+      }
     ]
   },
   {
@@ -671,12 +698,15 @@
     "relations": [
       {
         "id": "mortis",
-        "label": "Her devotee",
+        "label": "Lives to serve her",
         "reverseLabel": "His matron",
         "type": "patronage",
         "role": "client",
         "certainty": "confirmed",
-        "eventIds": ["s2_01", "s12_03", "s17_03"]
+        "eventIds": ["s2_01", "s10_06", "s12_03", "s17_03"],
+        "changes": [
+          { "eventId": "s17_03", "kind": "strengthen" }
+        ]
       },
       {
         "id": "mortis",
@@ -695,7 +725,14 @@
     "category": "deity",
     "race": "dragon god",
     "relations": [
-      { "id": "cromulus", "label": "His old dragon companion", "reverseLabel": "His old companion", "type": "friend", "certainty": "confirmed" }
+      {
+        "id": "cromulus",
+        "label": "His old dragon companion",
+        "reverseLabel": "His old companion",
+        "type": "friend",
+        "certainty": "confirmed",
+        "sessions": [11]
+      }
     ]
   },
   {
@@ -727,7 +764,7 @@
         "reverseLabel": "The lord of secrets she made a pact with",
         "type": "pact",
         "certainty": "confirmed",
-        "eventIds": ["s17_13"],
+        "eventIds": ["s17_05", "s17_13", "s17_14"],
         "changes": [
           { "eventId": "s17_13", "kind": "start" }
         ]
