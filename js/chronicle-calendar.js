@@ -409,17 +409,21 @@
     st.leftText = leftWords(model, c, st);
     return st;
   }
+  // The one order of any list of commitments: what is owed before what is settled, the soonest deadline first, those
+  // without a known day last, and by title.
+  function orderCommitments(model, list) {
+    return arr(list).map(c => ({ c, done: isSettled(c), due: dueOf(model, c).day }))
+      .sort((a, b) => a.done - b.done || (a.due == null) - (b.due == null) || (a.due || 0) - (b.due || 0) || a.c.titleEn.localeCompare(b.c.titleEn))
+      .map(x => x.c);
+  }
   // The commitments still open — recorded pending (overdue by the narrative clock or not) or recorded overdue: a missed
   // deadline settles nothing, only a fulfilled or cancelled one is closed —, soonest deadline first;
   // optionally only a quest's or a person's (responsible or involved; not what someone imposes on others).
   function openCommitments(model, o) {
     const opt = o || {};
-    return (model.commitments || []).filter(c => (c.status === "pending" || c.status === "overdue")
+    return orderCommitments(model, (model.commitments || []).filter(c => (c.status === "pending" || c.status === "overdue")
       && (!opt.personId || [c.responsibleIds, c.characterIds, c.npcIds].some(ids => ids.includes(opt.personId)))
-      && (!opt.questId || c.questIds.includes(opt.questId)))
-      .map(c => ({ c, due: commitmentState(model, c).due.day }))
-      .sort((a, b) => (a.due == null) - (b.due == null) || (a.due || 0) - (b.due || 0) || a.c.titleEn.localeCompare(b.c.titleEn))
-      .map(x => x.c);
+      && (!opt.questId || c.questIds.includes(opt.questId))));
   }
   // A list of commitments with the ones that belong together side by side: those one person demands of the same people,
   // else those of the one same quest. A group stands where its first one stood and keeps their order; a commitment on
@@ -649,6 +653,6 @@
     extension, CALENDARS, ACTIVE, PRECISION,
     dateKey, monthKey, parseDateKey, yearLength, resolveDay, dayOf, monthGrid, parseIgDay, formatDate,
     whenOf, spanOf, sessionSpan, currentDate, dayIndex, dayKind, dayScenes, agendaRows, dateInfo, recordedWhy, labelFor, dateMismatches,
-    STATUS, commitmentState, openCommitments, groupCommitments, settledIn, dueWhen,
+    STATUS, commitmentState, orderCommitments, openCommitments, groupCommitments, settledIn, dueWhen,
   };
 });

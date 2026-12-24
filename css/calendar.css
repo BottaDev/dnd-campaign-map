@@ -7,7 +7,7 @@
 .cc-cal-now{display:flex;align-items:center;gap:8px;flex:1 1 260px;margin:0;font-family:var(--font-ui);font-size:14.5px;line-height:1.4;color:var(--body2);}
 .cc-cal-now .cc-ico{flex:none;width:18px;height:18px;color:var(--gilt);}
 .cc-cal-sub{color:var(--muted);}
-.cc-cal-now .cc-cal-sub{white-space:nowrap;}
+.cc-cal-now .cc-cal-sub{display:block;}
 .cc-cal-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
 .cc-cal-today{min-height:44px;}
 .cc-cal-today .cc-ico{width:17px;height:17px;}

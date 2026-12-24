@@ -44,9 +44,12 @@
   // Whose a commitment is: who is recorded as having to keep it; while it is not settled, that nobody is recorded is said.
   // Those it only names are on its page.
   const whose = (ui, ids, display) => (ids.length ? names(ui, ids) : ["fulfilled", "cancelled"].includes(display) ? "" : ui.t("calendar.whoUnknown"));
-  const sentence = parts => parts.filter(Boolean).join(" · ");
-  // A list of commitments, those that belong together under one heading (Cal.groupCommitments) that says once what they
-  // share: whose they are, the deadline, the state. A row then says only what is its own.
+  // A line may end with the dot between two parts, never start with it.
+  const dotted = text => text.replace(/ · /g, "\u00a0· ");
+  const sentence = parts => dotted(parts.filter(Boolean).join(" · "));
+  // A list of commitments, always in the calendar's one order (Cal.orderCommitments), those that belong together under one
+  // heading (Cal.groupCommitments) that says once what they share: whose they are, the deadline, the state. A row then
+  // says only what is its own.
   const commitmentRows = (ui, ids) => {
     const h = ui.h, row = (c, g) => {
       const st = Cal.commitmentState(ui.model, c);
@@ -54,7 +57,7 @@
         sub: sentence([g ? "" : whose(ui, c.responsibleIds, st.display), g && g.dueText ? "" : dueLine(ui, st), g && g.leftText ? "" : st.leftText]),
         ...(g && g.allSame ? {} : { badge: st.label, badgeCls: `cc-badge tone-${st.tone}`, badgeIcon: ui.statusIcon(st.tone) }) });
     };
-    return h("div", { className: "cc-rows cc-cal-commits" }, Cal.groupCommitments(ui.model, ids.map(id => ui.model.commitmentById.get(id))).map(g => {
+    return h("div", { className: "cc-rows cc-cal-commits" }, Cal.groupCommitments(ui.model, Cal.orderCommitments(ui.model, ids.map(id => ui.model.commitmentById.get(id)))).map(g => {
       if (!g.by) return row(g.items[0], null);
       const allSame = g.items.every(c => Cal.commitmentState(ui.model, c).label === g.label);
       return h("div", { key: g.key, className: "cc-cal-cgroup", role: "group", "aria-label": g.title },
@@ -95,8 +98,8 @@
       onClick: () => { if (view === "month") focusNext = cur; ui.setLocal({ view, month: null, focus: cur }, () => ui.reveal()); goDay(ui, cur); } }, ui.icon("target"), t("calendar.today")) : null;
     const sess = cal.current.source && cal.current.source.session;
     const now = cur != null
-      ? h("p", { className: "cc-cal-now" }, ui.icon("calendar"), h("span", null, t("calendar.current", { date: Cal.labelFor(m, cur) }),
-        sess != null ? [" ", h("span", { key: "from", className: "cc-cal-sub" }, `· ${t("calendar.currentFrom", { n: sess })}`)] : null))
+      ? h("p", { className: "cc-cal-now" }, ui.icon("calendar"), h("span", null, dotted(t("calendar.current", { date: Cal.labelFor(m, cur) })),
+        sess != null ? [" ", h("span", { key: "from", className: "cc-cal-sub" }, t("calendar.currentFrom", { n: sess }))] : null))
       : h("p", { className: "cc-cal-now" }, t("calendar.currentNone"));
 
     // Whose events: the Chronicle's own party filter, one tap away (the rest of its filters stay in its panel). What a
@@ -182,7 +185,7 @@
     const block = (key, ids) => ids.length ? h("div", { className: "cc-cal-dues" }, h("h3", { className: "cc-cal-h3" }, t(key)), commitmentRows(ui, ids)) : null;
     return h("section", { key: `day${day}`, className: "cc-cal-day", "aria-labelledby": id, "data-day": day },
       // The agenda's row is the heading the eye reads.
-      h("h2", { className: view === "agenda" ? "cc-sr" : "cc-cal-dayh", id }, Cal.labelFor(m, day)),
+      h("h2", { className: view === "agenda" ? "cc-sr" : "cc-cal-dayh", id }, dotted(Cal.labelFor(m, day))),
       wroteNote(ui, day),
       why ? h("p", { className: "cc-muted" }, why) : null,
       block("calendar.dueH", e.dueIds), block("calendar.doneH", e.doneIds),
@@ -193,7 +196,7 @@
           // Kept for the visit, so Back from an event finds its session as the reader left it.
           onToggle: ev => { const now = ev.currentTarget.open; if (now !== open) ui.setLocal(l => ({ folds: { ...l.folds, [key]: now } })); } },
           h("summary", null, ui.icon("sessions"), h("span", { className: "cc-cal-sb" },
-            h("span", { className: "cc-cal-sl" }, ui.sessLabel(g.no), s && s.title ? h("span", { className: "cc-cal-st" }, ` · ${s.title}`) : null), " ",
+            h("span", { className: "cc-cal-sl" }, ui.sessLabel(g.no), s && s.title ? h("span", { className: "cc-cal-st" }, `\u00a0· ${s.title}`) : null), " ",
             h("span", { className: "n" }, ui.metaLine([s && s.playedOn ? ui.t("common.playedLower", { date: ui.fmtPlayed(s.playedOn) }) : "", eventsText(ui, g.eventIds.length, total)])),
             dense && places.length ? h("span", { className: "cc-cal-where" }, " ", sentence(places)) : null)),
           h("div", { className: "cc-disc-b" }, g.scenes.map(scene)));
@@ -287,7 +290,7 @@
         sure ? null : h("p", { className: "cc-cal-note is-provisional", role: "note" }, ui.icon("warn"), h("span", null, t("calendar.provisional", { month: `${g.name} ${g.year}` }))),
         h("div", { role: "grid", className: "cc-cal-grid", "aria-labelledby": hid, "aria-describedby": `${hid}-k` }, rows)),
       h("p", { className: "cc-cal-note cc-cal-legend" }, sentence([t(filtered ? "calendar.legendFiltered" : "calendar.legend"), t("calendar.legendFuture")])),
-      h("p", { id: `${hid}-k`, className: "cc-cal-keys" }, t("calendar.gridKeys")),
+      h("p", { id: `${hid}-k`, className: "cc-cal-keys" }, dotted(t("calendar.gridKeys"))),
       near ? h("div", { className: "cc-empty" }, t("calendar.emptyMonth", { month: titleOf(g) }), " ",
         h("button", { type: "button", className: "cc-linkbtn", onClick: () => show(near, null) }, t("calendar.goMonth", { month: titleOf(near) }))) : null,
       inMonth(sel) ? dayPanel(c, sel, idx.get(sel) || NOTHING) : h("p", { className: "cc-muted cc-cal-pick" }, t("calendar.pickDay")));
