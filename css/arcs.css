@@ -1,14 +1,16 @@
 /* Chronicle arcs — styles. Only the Grimorio tokens of index.html (.cc-app custom properties); selectors scoped under
    .cc-; no new colours (tests/extensions.test.js scans this file). Everything else reuses the page's own plates:
-   .cc-qcard (cards), .cc-statusbar (status tabs), .cc-seg, .cc-select, .cc-beats (the timeline), .cc-relrow, .cc-chip. */
+   .cc-qcard (cards), .cc-filters (the panel), .cc-seg, .cc-select, .cc-beats (the timeline), .cc-relrow, .cc-chip. */
 
-/* The filters under the status tabs: kind of arc, character, order. They wrap: side by side on wide pages, one per
-   line on phones, each filling its line (the segmented ones scroll sideways rather than squeeze their labels). */
-.cc-arcs-tools{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px 12px;margin:4px 0 12px;}
-.cc-arcs-tools>*{flex:1 1 auto;}
-.cc-arcs-tools .cc-seg{max-width:100%;overflow-x:auto;scrollbar-width:none;}
-.cc-arcs-tools .cc-seg button{flex:1 0 auto;justify-content:center;}
-.cc-arcs-person{min-width:200px;}
+/* The filters' panel: three across on wide pages; on phones status and kind share a line and the character, whose names
+   are longer, takes its own; one per line on the smallest. */
+.cc-arcs-filters .cc-fgrid{grid-template-columns:repeat(3,minmax(0,1fr));}
+@media (max-width:719px){
+  .cc-arcs-filters .cc-fgrid{grid-template-columns:repeat(auto-fit,minmax(min(100%,130px),1fr));}
+  .cc-arcs-filters .cc-field:last-child{grid-column:1/-1;}
+  .cc-arcs-filters .cc-select{padding:0 26px 0 10px;}
+}
+.cc-arcs .cc-results{margin-bottom:12px;}
 
 /* A card's second line: the kind of arc and its protagonists' seals and names. */
 .cc-arc-who{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;font-family:var(--font-ui);font-size:13.5px;line-height:1.35;color:var(--muted);}
@@ -25,9 +27,21 @@
 .cc-arc-refs{display:flex;flex-wrap:wrap;gap:2px 12px;flex-basis:100%;font-family:var(--font-ui);font-size:14px;}
 .cc-arc-sec .cc-plot-k{margin-top:16px;}
 .cc-arc-more{margin-top:12px;}
-.cc-arc-facts{margin-top:26px;}
-/* The timeline keeps the story first: an event's summary (used when the arc has no note for it) stays short. */
-.cc-arc-tl .cc-beat-n{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;}
+.cc-arc .cc-arc-facts{margin-top:22px;}
+/* The timeline: plain steps stay quiet; revelations, conflicts and decisions are named in bold beside a full dot; a
+   turning point stands on a plate of its own, with a gilt diamond on the line. The word always says it too. An event's
+   summary (used when the arc has no note for it) stays short; a note fits whole. */
+.cc-arc-tl .cc-beat-n{display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden;}
+.cc-arc-tl .cc-beat-k{font-weight:700;color:var(--body2);}
+.cc-arc-tl .cc-beat[data-role=step]::before{background:var(--elev);box-shadow:inset 0 0 0 2px var(--muted);}
+.cc-arc-tl .cc-beat[data-role=step] .cc-beat-k{font-weight:400;color:var(--muted);}
+.cc-arc-tl .cc-beat[data-role=step] .cc-beat-t{font-size:17px;font-weight:500;color:var(--body2);}
+.cc-arc-tl .cc-beat[data-role=turning]{margin:14px 0 16px;}
+.cc-arc-tl .cc-beat[data-role=turning]::before{left:-23px;top:20px;width:13px;height:13px;border-radius:2px;background:var(--gilt);transform:rotate(45deg);}
+.cc-arc-tl .cc-beat[data-role=turning] .cc-beat-a{padding:12px 14px;border-color:var(--gilt-dim);border-left:3px solid var(--gilt);background:var(--card-bg);}
+.cc-arc-tl .cc-beat[data-role=turning] .cc-beat-a.is-sel{background:var(--card-bg-sel);}
+.cc-arc-tl .cc-beat[data-role=turning] .cc-beat-k,.cc-arc-tl .cc-beat[data-role=turning] .cc-beat-k .cc-ico{color:var(--gilt);}
+.cc-arc-tl .cc-beat[data-role=turning] .cc-beat-t{font-size:20px;}
 
 /* The blocks other pages end with. */
 .cc-arc-block{margin-top:6px;}

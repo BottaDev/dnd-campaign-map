@@ -11,8 +11,8 @@ Notes on the arcs feature for the technical lead. The plan is `docs/plans/NARRAT
 | `js/chronicle-arcs.js` | `ChronicleArcs`, a pure module with no DOM. It registers itself through `ChronicleModel.use(extension)`. |
 | `js/chronicle-arcs-view.js` | Registers through `ChronicleViews.register(...)`. Covers the `#/arcs` section, the `arc` detail, the blocks on other pages and `searchRow`. It uses only `ui.*`. |
 | `locales/arcs.en.js`, `locales/arcs.es-AR.js` | The `arcs.*` namespace. Both files have the same keys. |
-| `css/arcs.css` | Tokens only. Every selector starts with `.cc-`, and there is no `@media` (see the CCR below). |
-| `tests/arcs.test.js`, `tests/browser/arcs.mjs` | Unit tests on fixtures (the last one on the real arcs), and the browser tests. The browser suite serves fixture arcs through `ctx.route` and never writes `data/`. |
+| `css/arcs.css` | Tokens only. Every selector starts with `.cc-`. It also draws the timeline's hierarchy: a plain step is quiet, a revelation, conflict or decision is bold beside a full dot, a turning point stands on a plate with a gilt diamond. The word always says it too. |
+| `tests/arcs.test.js`, `tests/browser/arcs.mjs` | Unit tests on fixtures (the last one on the frozen campaign's four arcs), and the browser tests. The browser suite serves fixture arcs through `ctx.route` and never writes `data/`. |
 
 ## Data (`data/arcs.json`, optional)
 
@@ -84,8 +84,8 @@ Translation checks (`checkTranslations`): `arcs.i18n.unknownArc`, `beatsLength`,
 
 | Part | What it does |
 |------|--------------|
-| Section `arcs` | Present only when `has(model)` (at least one arc), so the tab appears only then. It shows the field (`ui.findVm("arcs")`), status tabs with counts, the scope selector (only when more than one scope exists), the character select and the order. Filters live in `ui.local`, for this visit only. The count is announced through `findMsg` / `say`. |
-| Detail `arc` | Pure of `(model, id)`, as the memoized pane requires; it never reads `ui.local`. The timeline is `ui.beats(arc.beats, {roles})`. Suspected items are marked and hypotheses carry a badge. When no situation is recorded, the page shows "the last recorded moment" and says that is what it is; it is never invented. It also shows who else takes part (the first 8, the rest in a fold), quests, places, first and last appearance, the in-world span, the parent, children and related arcs. |
+| Section `arcs` | Present only when `has(model)` (at least one arc), so the tab appears only then. It shows the field (`ui.findVm("arcs")`) with the *Filters* button beside it (the Battle Log's pattern: the number of active filters, `aria-expanded`), its panel — status, kind, character —, and the order beside the count. Every status and kind is listed with how many arcs have it, and one that none has is disabled: the filter can be found even while all arcs are active. Filters live in `ui.local`, for this visit only (`""` = any). The count is announced through `findMsg` / `say`. |
+| Detail `arc` | Pure of `(model, id)`, as the memoized pane requires; it never reads `ui.local`. The timeline is `ui.beats(arc.beats, {roles})`. Suspected items are marked and hypotheses carry a badge. When no situation is recorded, the page shows "the last recorded moment" and says that is what it is; it is never invented. It also shows who else takes part (the first 8, the rest in a fold), quests, places, first and last appearance, the in-world span, the parent, children and related arcs (each saying the moments both share, else its kind and sessions). Sessions are listed as they are, never first–last: *Sesiones 8, 12, 13, 15–17* (`sessionsText`; three or more in a row read as a range). |
 | Blocks | On character, event, quest, place and session pages. A block returns `null` when there is nothing to show; beyond three arcs the rest fold. On a character's page the arcs they lead go first. |
 | `searchRow` | Gives the `arc` rows in the universal search and in Saved: status · scope · sessions. |
 

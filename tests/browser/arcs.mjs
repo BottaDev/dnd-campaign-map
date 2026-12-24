@@ -62,6 +62,8 @@ async function open(ctxOpts, hash, { arcs = ARCS, lang } = {}) {
 }
 const hashOf = page => new URL(page.url()).hash;
 const cards = page => page.$$eval(".cc-arccard .cc-ctitle", els => els.map(e => e.textContent.trim()));
+const openFilters = async page => { if (!await page.locator("#cc-arcs-filters").count()) await page.click("[aria-controls=cc-arcs-filters]"); await page.waitForSelector("#cc-arcs-filters"); };
+const pick = async (page, key, value) => { await openFilters(page); await page.selectOption(`#cc-arcs-filters select[name=arcs-${key}]`, value); };
 const fits = page => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1);
 
 await check("arcs · no file (404) or an empty one: no tab, the empty state, the rest of the chronicle intact", async () => {
@@ -81,38 +83,44 @@ await check("arcs · no file (404) or an empty one: no tab, the empty state, the
   }
 });
 
-await check("arcs · desktop: the tab, the list, status/kind/character filters, both orders", async () => {
+await check("arcs · desktop: the tab, the list, the filters panel (status, kind, character), both orders", async () => {
   const { ctx, page } = await open(DESKTOP, "#/chronicle");
   await page.click("[data-more=tab]");
   await page.click(".cc-menu-i:has-text('Arcos')");
   await page.waitForSelector(".cc-arccard");
   eq(hashOf(page), "#/arcs", "route");
   eq(await cards(page), ["Arco de prueba de Sorfon", "Fixture arc of Mortis", "Fixture world arc"], "latest update first (ties by English title)");
-  assert(/1 en curso · 3 registrados\./.test(await page.textContent(".cc-sec-sub")), "subtitle");
-  await page.click(".cc-statusbar button:has-text('Suspendido')");
+  assert(/Activos: 1 de 3\./.test(await page.textContent(".cc-sec-sub")), "subtitle");
+  eq(await page.locator("#cc-arcs-filters").count(), 0, "the filters start folded");
+  const filterBtn = "[aria-controls=cc-arcs-filters]";
+  await pick(page, "status", "suspended");
   eq(await cards(page), ["Fixture arc of Mortis"], "status");
-  eq(await page.getAttribute(".cc-statusbar button:has-text('Suspendido')", "aria-pressed"), "true", "pressed");
-  await page.click(".cc-statusbar button:has-text('Todos')");
-  await page.click(".cc-arcs-scope button:has-text('Mundo')");
+  eq([await page.getAttribute(filterBtn, "aria-label"), await page.getAttribute(filterBtn, "aria-expanded")], ["Filtros (1 activo)", "true"], "the button says how many are on");
+  assert(/^1 de 3 arcos/.test(await page.textContent("#cc-arcs-status")), "the count");
+  eq(await page.$$eval("select[name=arcs-status] option", els => els.map(e => e.textContent + (e.disabled ? " –" : ""))), ["Todos", "Activo (1)", "Suspendido (1)", "Resuelto (1)", "Abandonado (0) –"], "every status, with its count");
+  await page.click("#cc-arcs-filters button:has-text('Borrar filtros')");
+  eq([(await cards(page)).length, await page.locator("#cc-arcs-filters").count()], [3, 1], "cleared, the panel still open");
+  await pick(page, "scope", "world");
   eq(await cards(page), ["Fixture world arc"], "kind");
-  await page.click(".cc-arcs-scope button:has-text('Todos')");
-  await page.selectOption(".cc-arcs-person select", "ayante");
+  await pick(page, "scope", "");
+  await pick(page, "person", "ayante");
   const withAyante = await cards(page);
   assert(withAyante.includes("Arco de prueba de Sorfon") && withAyante.includes("Fixture world arc"), `character: ${withAyante}`);
   assert(/Participa/.test(await page.textContent(".cc-arccard")), "the card says how they take part");
-  await page.selectOption(".cc-arcs-person select", "");
+  await pick(page, "person", "");
   await page.click(".cc-arcs-sort button:has-text('Inicio cronológico')");
   eq(await cards(page), ["Arco de prueba de Sorfon", "Fixture arc of Mortis", "Fixture world arc"], "chronological start");
   await page.screenshot({ path: path.join(OUT, "arcs-desktop-list.png") });
   await ctx.close();
 });
 
-await check("arcs · one status for all: no status filter; a person's page: the arcs they lead first, beyond three folded", async () => {
+await check("arcs · one status for all: the filter is still there, saying so; a person's page: the arcs they lead first, beyond three folded", async () => {
   const beat = eventId => ({ eventId }), arc = (id, title, protagonistIds, beats) => ({ id, title, summary: "Fixture.", status: "active", scope: "individual", protagonistIds, beats: beats.map(beat) });
   const arcs = [arc("fx-own", "Led by Sorfon", ["sorfon"], ["s1_02"]), arc("fx-a", "Of Ayante", ["ayante"], ["s1_02", "s1_03"]), arc("fx-b", "Of Ayante too", ["ayante"], ["s1_03", "s2_01"]), arc("fx-c", "Of Mortis", ["mortis"], ["s2_01", "s2_04"])];
   const { ctx, page } = await open(DESKTOP, "#/arcs", { arcs });
   await page.waitForSelector(".cc-arccard");
-  eq([await page.locator(".cc-statusbar").count(), await page.locator(".cc-arcs-tools").count()], [0, 1], "nothing to choose by status");
+  await openFilters(page);
+  eq(await page.$$eval("select[name=arcs-status] option:not([disabled])", els => els.map(e => e.textContent)), ["Todos", "Activo (4)"], "only what exists can be chosen");
   await page.evaluate(() => { location.hash = "#/characters/character/sorfon"; });
   await page.waitForSelector(".cc-arc-block");
   const titles = () => page.$$eval(".cc-arc-block .cc-relrow", els => els.filter(e => !e.closest("details:not([open])")).map(e => e.querySelector(".cc-evrow-t").textContent.trim()));
@@ -138,7 +146,7 @@ await check("arcs · the section's search: accents, reasons, a session number, E
   await page.waitForTimeout(80);
   eq((await cards(page)).length, 3, "session 12: every arc with a beat there");
   assert(/^3 de 3 arcos/.test(await page.textContent("#cc-arcs-status")), "the count");
-  await page.click(".cc-statusbar button:has-text('Resuelto')");
+  await pick(page, "status", "resolved");
   eq(await cards(page), ["Fixture world arc"], "status AND words");
   await page.focus(".cc-arcs .cc-search input");
   await page.keyboard.press("Escape");
@@ -160,12 +168,16 @@ await check("arcs · an arc beside the list: timeline, open items, links keep th
   eq(await page.locator(".cc-arccard.is-sel").count(), 1, "the open card has the ribbon");
   const beats = await page.$$eval(".cc-arc-tl .cc-beat-t", els => els.map(e => e.textContent.trim()));
   eq(beats.length, 5, "five beats");
+  const look = await page.evaluate(() => ["turning", "step"].map(r => { const li = document.querySelector(`.cc-arc-tl .cc-beat[data-role=${r}]`), s = getComputedStyle(li.querySelector(".cc-beat-a")); return [parseFloat(getComputedStyle(li.querySelector(".cc-beat-t")).fontSize), parseFloat(s.borderLeftWidth), getComputedStyle(li.querySelector(".cc-beat-k")).fontWeight]; }));
+  assert(look[0][0] > look[1][0] && look[0][1] > look[1][1] && +look[0][2] > +look[1][2], `a turning point stands out from a step: ${JSON.stringify(look)}`);
   assert(await page.locator(".cc-arc-tl .cc-beat.is-suspected").count() === 1, "a suspected beat is marked");
   assert(/Punto\sde\sinflexión/.test(await page.textContent(".cc-arc-tl")) && /Nota de prueba sobre el padre\./.test(await page.textContent(".cc-arc-tl")), "role and note");
   assert(/Fixture hypothesis\.\s*Hipótesis/.test(await page.textContent(".cc-arc-sec.is-open")), "a hypothesis says so");
   assert(/Último momento registrado/.test(await page.textContent(".cc-arc-sec.is-situation")), "no invented situation");
   eq(await page.locator(".cc-arc-sec.is-children .cc-relrow").count(), 1, "secondary arc");
   eq(await page.locator(".cc-arc-sec.is-related .cc-relrow").count(), 1, "related arc");
+  assert(/Fixture arc of Mortis/.test(await page.textContent(".cc-arc-sec.is-related")), "which one");
+  assert(/Individual\s·\sSesiones\s2,\s10,\s12,\s16/.test(await page.textContent(".cc-arc-sec.is-related")), "with no moment in common: its kind and sessions");
   await page.click(".cc-arc-tl .cc-beat-a >> nth=0");
   await page.waitForFunction(() => /^#\/arcs\/event\//.test(location.hash));
   assert(/En los arcos narrativos/.test(await page.textContent(".cc-detail")), "the event page's block");
@@ -186,7 +198,7 @@ await check("arcs · the favourite star, Saved and history", async () => {
   await page.waitForSelector(".cc-savedrow");
   const saved = await page.$$eval(".cc-savedrow .cc-hit-t", els => els.map(e => e.textContent.trim()));
   eq(saved.filter(x => x === "Arco de prueba de Sorfon").length, 2, "in favourites and in history");
-  assert(/Activo\s·\sIndividual\s·\sSesiones\s1–16/.test(await page.textContent(".cc-savedrow")), "its row");
+  assert(/Activo\s·\sIndividual\s·\sSesiones\s1,\s2,\s12,\s16/.test(await page.textContent(".cc-savedrow")), "its row");
   await ctx.close();
 });
 
@@ -208,7 +220,7 @@ await check("arcs · blocks on character, quest, session and place pages; protag
   const rows = async () => page.$$eval(".cc-arc-block .cc-relrow", els => els.map(e => e.textContent.replace(/\s+/g, " ").trim()));
   const sorfon = await rows();
   assert(sorfon.some(r => /Arco de prueba de Sorfon.*Protagonista/.test(r)) && sorfon.some(r => /Fixture arc of Mortis.*Participa/.test(r)), `Sorfon: ${sorfon}`);
-  for (const [hash, title] of [["#/quests/quest/temple-sarenrae", "Forma parte de los arcos"], ["#/sessions/session/16", "Arcos que avanzaron"], ["#/places/place/temple-of-sarenrae", "Arcos que pasan por aquí"]]) {
+  for (const [hash, title] of [["#/quests/quest/temple-sarenrae", "Forma parte de los arcos"], ["#/sessions/session/16", "Arcos que avanzaron"], ["#/places/place/temple-of-sarenrae", "Arcos que pasan por acá"]]) {
     await page.evaluate(h => { location.hash = h; }, hash);
     await page.waitForFunction(t => [...document.querySelectorAll(".cc-arc-block .cc-h2")].some(e => e.textContent.includes(t)), title);
   }
@@ -239,8 +251,10 @@ await check("arcs · keyboard: Tab reaches the search, the filters and a card; E
   const { ctx, page } = await open(DESKTOP, "#/arcs");
   await page.focus(".cc-arcs .cc-search input");
   const seen = [];
-  for (let i = 0; i < 14; i++) { await page.keyboard.press("Tab"); seen.push(await page.evaluate(() => { const a = document.activeElement; return a.closest(".cc-arccard") ? "card" : a.closest(".cc-statusbar") ? "status" : a.closest(".cc-arcs-scope") ? "scope" : a.tagName === "SELECT" ? "person" : a.closest(".cc-arcs-sort") ? "sort" : a.tagName; })); if (seen[seen.length - 1] === "card") break; }
-  ["status", "scope", "person", "sort", "card"].forEach(k => assert(seen.includes(k), `Tab reaches ${k}: ${seen}`));
+  for (let i = 0; i < 14; i++) { await page.keyboard.press("Tab"); seen.push(await page.evaluate(() => { const a = document.activeElement; return a.closest(".cc-arccard") ? "card" : a.matches("[aria-controls=cc-arcs-filters]") ? "filters" : a.tagName === "SELECT" ? a.name : a.closest(".cc-arcs-sort") ? "sort" : a.tagName; }));
+    if (seen[seen.length - 1] === "filters") { await page.keyboard.press("Enter"); await page.waitForSelector("#cc-arcs-filters"); eq(await page.evaluate(() => document.activeElement.getAttribute("aria-expanded")), "true", "opened, the focus kept"); }
+    if (seen[seen.length - 1] === "card") break; }
+  ["filters", "arcs-status", "arcs-scope", "arcs-person", "sort", "card"].forEach(k => assert(seen.includes(k), `Tab reaches ${k}: ${seen}`));
   await page.keyboard.press("Enter");
   await page.waitForFunction(() => /^#\/arcs\/arc\//.test(location.hash));
   await ctx.close();
@@ -274,10 +288,21 @@ await check("arcs · phone 375: More → Arcos, filters fit, a card opens full s
   await page.waitForSelector(".cc-arccard");
   eq(hashOf(page), "#/arcs", "route");
   eq(await fits(page), true, "no sideways scroll");
-  const boxes = await page.$$eval(".cc-arcs-tools > *, .cc-arccard", els => els.map(e => { const r = e.getBoundingClientRect(); return [r.left, r.right]; }));
+  assert(await page.evaluate(() => document.querySelector(".cc-arccard").getBoundingClientRect().top) < 300, "the first arc is on the first screen's upper half");
+  await page.locator("[aria-controls=cc-arcs-filters]").tap();
+  await page.waitForSelector("#cc-arcs-filters");
+  eq(await fits(page), true, "nor with the filters open");
+  const boxes = await page.$$eval("#cc-arcs-filters select, .cc-arcs-sort, [aria-controls=cc-arcs-filters], .cc-arccard", els => els.map(e => { const r = e.getBoundingClientRect(); return [r.left, r.right]; }));
   assert(boxes.every(([l, r]) => l >= 0 && r <= 375.5), `inside the screen: ${JSON.stringify(boxes)}`);
-  const small = await page.$$eval(".cc-arcs-tools button, .cc-arcs-tools select, .cc-statusbar button", els => els.filter(e => e.getBoundingClientRect().height < 44).length);
+  const small = await page.$$eval("[aria-controls=cc-arcs-filters], #cc-arcs-filters select, .cc-arcs-sort button", els => els.filter(e => e.getBoundingClientRect().height < 44).length);
   eq(small, 0, "44 px targets");
+  const cut = () => page.evaluate(() => { const pen = document.createElement("canvas").getContext("2d");
+    return [...document.querySelectorAll("#cc-arcs-filters select")].slice(0, 2).flatMap(s => { const c = getComputedStyle(s), room = s.clientWidth - parseFloat(c.paddingLeft) - parseFloat(c.paddingRight); pen.font = `${c.fontWeight} ${c.fontSize} ${c.fontFamily}`;
+      return [...s.options].filter(o => pen.measureText(o.textContent).width > room).map(o => `${o.textContent} in ${room}px`); }); });
+  eq(await cut(), [], "no status or kind is cut");
+  await page.setViewportSize({ width: 320, height: 700 });
+  eq([await cut(), await fits(page)], [[], true], "nor at 320 px");
+  await page.setViewportSize({ width: 375, height: 812 });
   await page.screenshot({ path: path.join(OUT, "arcs-phone-list.png"), fullPage: true });
   await page.locator(".cc-arccard", { hasText: "Fixture arc of Mortis" }).tap();
   await page.waitForSelector(".cc-doc-h");
