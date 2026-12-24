@@ -10,7 +10,7 @@ integration. Plan: `docs/plans/BATTLE_LOG_PLAN.md`; contracts: `docs/plans/SHARE
 | File | Role |
 |---|---|
 | `js/chronicle-battles.js` | `ChronicleBattles`: pure module, registered with `ChronicleModel.use` (`id:"battles"`, `order:30`, `files:["battles"]`, `kinds.battle`) |
-| `js/chronicle-battles-view.js` | `ChronicleViews.register`: the section, the `battle` detail, blocks on character/event/session/place/quest/arc pages, `searchRow` |
+| `js/chronicle-battles-view.js` | `ChronicleViews.register`: the section, the `battle` detail, blocks on character/event/session/place/quest/arc pages, the character's action, `searchRow` |
 | `locales/battles.{en,es-AR}.js` | the `battles` namespace (same keys in both) |
 | `css/battles.css` | `.cc-bt-*` styles, tokens only |
 | `tests/battles.test.js`, `tests/browser/battles.mjs` | unit tests on fixtures; browser suite (fixtures through `page.route`; the real hunt only for the page's length) |
@@ -22,7 +22,7 @@ An array, English, `id` first, 2-space pretty JSON. A battle stores only what it
 
 ```json
 {
-  "id": "battle-in-the-clearing", "title": "…", "status": "finished",
+  "id": "battle-in-the-clearing", "title": "…", "status": "finished", "scale": "major",
   "summary": "…", "context": "…", "locationIds": ["mountain-clearing"],
   "sides": [
     { "id": "party", "label": "…", "note": "…", "participants": [
@@ -41,6 +41,8 @@ An array, English, `id` first, 2-space pretty JSON. A battle stores only what it
 | Field | Values |
 |---|---|
 | `status` (required) | `ongoing` · `finished` · `unknown` |
+| `scale` | `major` (default) · `minor` (a skirmish worth keeping, told by one event or two): recorded, never derived from who won or from the length of its text (contract v1.6) |
+| side `label` | how the side is named; without one, by its people. An opponent the chronicle has no page for (an imp, a pack of wolves) is a side with a `label`, a `note` and no participants — nobody is invented to fill it |
 | `locationIds` | places it was fought at that none of its own events records; added to its events' places |
 | participant `involvement` | `confirmed` (default) · `indirect` · `unknown` |
 | participant `outcome` | `survived` · `defeated` · `dead` · `captured` · `escaped` · `unknown` (default): how *this battle* ended for them, never their state today |
@@ -59,7 +61,7 @@ the overlay, so a note follows its moment), arrays used only when as long as the
 ## Model
 
 `build()` writes `model.battles` (story order, `order` below; battles without events last) and `model.battleById`. Per battle:
-`title`/`titleEn`, `status`, `statusTone`, `summary`, `context`, `sides[{id,label,ownLabel,neutral,note,participants[{personId,
+`title`/`titleEn`, `status`, `statusTone`, `scale`, `summary`, `context`, `sides[{id,label,ownLabel,neutral,note,participants[{personId,
 involvement,outcome,joinedAt,leftAt,evidence,note,later: {eventId,session,text,closed} \| null}],personIds}]` (a side without a label is named by its people),
 `moments[{eventId,role,note,certainty}]` sorted by `chronoIndex`, `outcomes[{side,result,tone,note,evidence}]`,
 `consequences`, `rewards`, `eventIds`, `coreEventIds`, `sessionNos`, `placeIds` (core events' places and `locationIds`),
@@ -92,9 +94,10 @@ Soft dependencies: the calendar through `ChronicleModel.peer("calendar")` (contr
 the same in the page and in Node — never required from here; no calendar, a calendar without `spanOf`, or one that
 throws leaves `when` null. Arcs through `ev.arcIds` / `model.arcById` only.
 
-API: `STATUS`, `RESULTS` (result → tone), `INVOLVEMENT`, `PERSONAL_OUTCOMES`, `MOMENT_ROLES`, `CORE_ROLES`, `FATE_TONES`, `FIELDS`;
+API: `STATUS`, `SCALES`, `RESULTS` (result → tone), `INVOLVEMENT`, `PERSONAL_OUTCOMES`, `MOMENT_ROLES`, `CORE_ROLES`, `FATE_TONES`, `FIELDS`;
 `has`, `all`, `find(model, q)` (`findIn`; a number = that session), `list(model, {query, session, person, place, result,
-order})` (AND; place includes sub-places; `result`: a result of the main outcome, `"ongoing"`, `"none"`), `filterOptions`,
+scale, order})` (AND; place includes sub-places; `result`: a result of the main outcome, `"ongoing"`, `"none"`; the scale never changes
+the order), `filterOptions` (only what the data holds),
 `mainOutcome`, `roleIn`, `sidesOf` (a person's sides in the order they joined them), `sideOf`, `sessionsOf`, `fateOf`, `tally`,
 `mentionOf`, `byFirst(order)`, `forEvent`/`forPerson`/`forSession`/`forPlace`/`forQuest`/`forArc`, and for the dashboard
 `ongoing(model)`, `recent(model, n=3)` (dated battles only) and `pendingFates(model)` (contract v1.5) → `[{battleId, personId,
@@ -103,17 +106,17 @@ captured and escaped, without those whose `later` is `closed`; `evidence` falls 
 battle's last moment. Whether it still holds is not recorded: word it "documented in session N", with `battles.personal.*`.
 
 Universal search (`search.kind:"battle"`): name = title (both languages); own text = summary, context, participants'
-names/aliases, places (with ancestors), status/result labels; context = its events, quests and notes. `byNumber`: a session
+names/aliases, places (with ancestors), status/result labels, "skirmish" for a minor one (the page never says "major battle", so nobody finds one by it); context = its events, quests and notes. `byNumber`: a session
 number → the battles of that session; a bare number with no such session → the battles of that campaign day.
 
 ## Validation codes (`battles.<code>`)
 
-Errors: `file-shape`, `no-id`, `duplicate-id`, `no-title`, `no-status`, `unknown-status`, `unknown-result`,
+Errors: `file-shape`, `no-id`, `duplicate-id`, `no-title`, `no-status`, `unknown-status`, `unknown-scale`, `unknown-result`,
 `unknown-involvement`, `unknown-personal-outcome`, `unknown-role`, `unknown-certainty`, `unknown-event` (moment, evidence,
 `later`, consequence/reward event), `duplicate-moment`, `unknown-person` (participant, reward recipient), `duplicate-participant`,
 `no-side-id`, `duplicate-side-id`, `outcome-no-perspective`, `unknown-side`, `duplicate-perspective`,
 `unknown-place` (`locationIds`), `later-no-text`, `participant-two-sides` (no recorded change), `change-not-moment`, `change-order`, `ongoing-with-outcome`.
-Warnings: `no-moments` (an incomplete battle is allowed), `side-empty`, `outcome-no-evidence`, `fate-no-evidence` (someone
+Warnings: `no-moments` (an incomplete battle is allowed), `side-empty` (neither participants nor a label that says who they were), `outcome-no-evidence`, `fate-no-evidence` (someone
 defeated, dead, captured or escaped without the event that says so), `evidence-before-battle`,
 `later-before-outcome` (`later` is not after the event that ends the battle for them),
 `participant-not-in-events` (a confirmed participant in none of its events, nor in their own `evidence` — the guard against
@@ -124,10 +127,15 @@ Codes added beyond the plan: `unknown-certainty`, `duplicate-participant`, `no-s
 ## UI
 
 - `#/battles` (tab only while `has(model)`; the URL always works and says «Todavía no hay enfrentamientos registrados.»):
-  search field (`ui.findVm("battles")`, count, the reason line), a *Filtros* panel (session, character, result, place — visit
-  state in `ui.local`, a count on the button, *Borrar filtros*), *Más antiguos / Más recientes primero*. Cards reuse
+  search field (`ui.findVm("battles")`, count, the reason line), a *Filtros* panel (session, character, place, result, and scale
+  once the data holds both — visit state in `ui.local`, a count on the button, *Borrar filtros*), *Antiguos / Recientes
+  primero*. The count names what the list is narrowed to ("1 de 2 enfrentamientos · Ayante"); with the panel folded, *Borrar
+  filtros* stands beside it. Cards reuse
   `.cc-qcard` with the verdict's tone: ongoing → `active`, victory → `done`, defeat → `failed`, retreat/interrupted →
-  `pending`, inconclusive/ambiguous/none → `other`; the badge always names the side ("Victoria · El grupo").
+  `pending`, inconclusive/ambiguous/none → `other`; the badge always names the side, first: "El grupo: victoria",
+  "Haftifaflmorhen: retirada" — a bare "Retirada" on the dragon's card read as the party's.
+- A skirmish says *Escaramuza* on its card (with a lesser title), its page's kicker, its rows and its search result; a battle
+  needs no word.
 - Without a date: "Fecha desconocida · a más tardar el Día 32" / "Date unknown · Day 32 at the latest" (it may have been
   fought that same day; "no antes del …" after a prelude, "entre …" with both) and "Conocido por la sesión 8" instead of a
   session it was fought in — on the card, the page (linked to the event that bounds it, never to a calendar day), the rows
@@ -138,18 +146,23 @@ Codes added beyond the plan: `unknown-certainty`, `duplicate-participant`, `no-s
   - the **summary** (`.cc-bt-sum`, a `dl`): *Resultado* (every recorded outcome, its note and evidence), *Participantes
     conocidos*, *Al terminar el combate* (`tally`, a line per side: survivors counted, everyone else named; for an ongoing
     battle only what is recorded so far). On a phone it ends within the first screen;
-  - the battle's text; *Bandos*: one `section` per side, the party's own first, then "Junto al grupo en este combate"; a chip
+  - the battle's text; then what came of it: *Consecuencias* (stored, then "Según los acontecimientos") and *Recompensas*,
+    each with its event as a source;
+  - *Bandos*: one `section` per side, the party's own first, then "Junto al grupo en este combate"; a chip
     per person with how the battle ended for them, their note, the linked facts (involvement, joined, withdrew or changed
     side, evidence, last mention) and "Después: …" when `later` is recorded; neutral sides dashed and labelled;
+    One linked fact stands beside the chip when there is room, several take their own line;
   - *Desarrollo* (`ui.beats`): over `FOLD_OVER` (8) moments in several sessions, each session is a closed fold naming its turning
     points and outcome; *Antes del combate* / *Después del combate* are folds of their own, open when nothing of the fight
     itself is recorded. The article is keyed by battle, so a fold never stays open on the next one. Turning points and the
     outcome are marked through `data-role`. No internal index: `#anchors` belong to the router, and the folds do that job;
-  - *Consecuencias* (stored, then "Según los acontecimientos"), *Recompensas*, *Contexto*, *Misiones*, *Arcos narrativos*
-    (`ui.entityRow("arc", …)` when arcs are loaded).
+  - *Contexto*, *Misiones*, *Arcos narrativos* (`ui.entityRow("arc", …)` when arcs are loaded).
   - Length: the hunt for Elías, the longest, stays within 3,700 px at 375 px (checked by the browser suite; 3,500 before its
     arc and what became of its fighters were recorded).
-- Blocks: character «Combates» (side(s), "En el combate: …", then "Después: …" or "Última mención: …"), event «Parte de un
+- A character's page leads to their battles from its top (`actions.character`): *Ver su combate* opens the only one, *Ver sus N
+  combates* opens the section filtered by them (its own filter, so it is named, counted and cleared like any other; the old
+  search and filters are dropped). The block with the detail is at the page's foot.
+- Blocks: character «Combates» (side(s), "En el combate: …", their note, then "Después: …" or "Última mención: …"), event «Parte de un
   enfrentamiento» (role), session, place (incl. sub-places: "en <lugar>"), quest «Enfrentamientos de esta misión», arc
   «Enfrentamientos de este arco». A row's facts wrap and its verdict moves below them when both do not fit.
 - `battles.personal.*` and `battles.fate.*` are the one wording of a person's outcome, in verbs ("Cayó en cautiverio"): no
@@ -157,10 +170,26 @@ Codes added beyond the plan: `unknown-certainty`, `duplicate-participant`, `no-s
 
 ## The shipped content (D8/D9, decided 2026-12-22)
 
-The DM chose one battle for the whole hunt for Elías — the sniper at the temple, the duel by the stream and the clearing, which begins at `s14_08` —, Elías and Eskeliga one side, Hungar another; the dragon at Kraghammer kept; the imp at Ubu's feet and the siege of Dis left out. The outcome is "victory" for the party (Hungar ash, Eskeliga in chains, Elías tied up, `s15_07`/`s15_11`). For Kraghammer the dragon is now linked on `s8_01` (`npcIds`), the event whose text says it was driven off (session 8's log names Haftifaflmorhen); Fungrim's part — Mortis's memory in `s13_03`, and the quest `the-fourteen` ("fought Haftifaflmorhen at Kraghammer") — is left out until the DM says who fought there.
+The DM chose one battle for the whole hunt for Elías — the sniper at the temple, the duel by the stream and the clearing, which begins at `s14_08` —, Elías and Eskeliga one side, Hungar another; the dragon at Kraghammer kept; the imp at Ubu's feet and the siege of Dis left out (D9). The outcome is "victory" for the party (Hungar ash, Eskeliga in chains, Elías tied up, `s15_07`/`s15_11`). For Kraghammer the dragon is now linked on `s8_01` (`npcIds`), the event whose text says it was driven off (session 8's log names Haftifaflmorhen); Fungrim is on it by Mortis's memory in `s13_03` and the quest `the-fourteen` (approved 2026-12-23, C9), worded as a memory; who of the party fought there is still the DM's to say (U7), and its page says that it is not recorded.
+
+Names written by ear carry their mark, «(?)», the first time a text says them (Hungar, Fungrim, Aldis). What a character
+tells is told as theirs: that Fungrim refused to kill Ereldra is his own word (`s13_11`).
 
 ## Candidate content after session 17 (kept for reference)
 
 Session 17 records no combat event and no fight: `s17_01` (the grey hands take Mortis — seen, not fought, like `s16_13`
 already rejected), `s17_14` (a contested roll over page 666), `s17_06`/`s17_07` (play with the blink dog), `s17_17` (the
-satyr) are not battles. The plan's six candidates are unchanged.
+satyr) are not battles.
+
+Every event and session log was read again in refinement round 2 (2026-12-24) for fights not catalogued:
+
+| Candidate | Verdict |
+|---|---|
+| `s10_04` the imp at Ubu's feet (session 10's log: launched off a staff, finished with Toll the Dead) | The only other fight the party had on record. The DM left it out on 2026-12-22 (D9), before `scale: "minor"` existed: asked again, not loaded |
+| `s13_10` the second imp, seized and charmed | already the hunt's prelude; nobody fights |
+| `s13_11`, `s14_02`, `s14_05`, `s14_08`, `s15_01`–`s15_07` | one pursuit, the hunt (D8) |
+| `s13_07`, `s13_08` the siege of Dis | seen by Ereldra's astral self; not the party's battle (D9) |
+| `s16_13`, `s17_01` the grey hands; `s15_08`, `s17_14` contests of will and rolls; `s17_08` a staged quarrel; `s16_03` the spooked horse | not fights |
+| `s14_04`, session 14's log: Ayante killed dwarves in a bar in Emon | told by Elías, in no recorded session: known by hearsay only |
+| Session 14's log: Elías once shot out one of Haftifaflmorhen's eyes; session 11's: the dragon "twice" appeared | told, not recorded |
+| `s2_01`–`s2_04` the disturbance at Greyskull Keep | its "damages" are mentioned, no fight is told |

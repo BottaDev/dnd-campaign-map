@@ -74,6 +74,11 @@ const UNDATED = { id: "fight-at-the-temple", title: "The Fight at the Temple", s
   sides: [{ id: "spirit", participants: [{ id: "spirit", outcome: "escaped", evidence: "s14" }] }, { id: "temple", participants: [{ id: "gunslinger" }] }],
   moments: [{ eventId: "s14", role: "aftermath" }] };
 
+// A lesser fight: told by one event, against somebody the chronicle has no page for.
+const SCUFFLE = { id: "scuffle", title: "Trouble at the Temple", status: "finished", scale: "minor",
+  sides: [{ id: "party", label: "The party", participants: [{ id: "ayante", outcome: "survived" }] }, { id: "rats", label: "The rats", participants: [] }],
+  moments: [{ eventId: "p14", role: "outcome" }], outcomes: [{ side: "party", result: "victory", evidence: "p14" }] };
+
 const ES_CONTENT = { battles: { "fight-in-the-glade": {
   title: "La pelea del claro", summary: "El grupo contra un pistolero y los dos que vinieron a ayudarlo.",
   sides: [{ label: "El grupo", participants: [{}, {}, {}, {}, {}, { note: "Su empujón es ambiguo." }, {}] }, {}, {}],
@@ -234,6 +239,7 @@ const CASES = {
   "no-title": [edit(g => { g.title = " "; }), "error"],
   "no-status": [edit(g => { delete g.status; }), "error"],
   "unknown-status": [edit(g => { g.status = "won"; }), "error"],
+  "unknown-scale": [edit(g => { g.scale = "epic"; }), "error"],
   "unknown-result": [edit(g => { g.outcomes[0].result = "triumph"; }), "error"],
   "unknown-involvement": [edit(g => { g.sides[0].participants[0].involvement = "maybe"; }), "error"],
   "unknown-personal-outcome": [edit(g => { g.sides[0].participants[0].outcome = "fine"; }), "error"],
@@ -440,6 +446,22 @@ test("13b · the last documented situation: recorded (later), only named (mentio
   assert.deepEqual(B.pendingFates(build([freed], { more })).map(f => f.personId), ["gunslinger"]);
 });
 
+test("13c · scale: a battle unless recorded as a skirmish; filtered and found by it, never derived, never reordering the list", () => {
+  const m = build([...BATTLES, SCUFFLE]), ids = o => B.list(m, o).map(b => b.id);
+  assert.deepEqual(m.battles.map(b => [b.id, b.scale]), [["siege-below", "major"], ["scuffle", "minor"], ["fight-in-the-glade", "major"], ["a-skirmish", "major"]], "story order, whatever the scale");
+  assert.deepEqual([build([{ ...GLADE, scale: "epic" }]).battles[0].scale, codesOf([{ ...GLADE, scale: "major" }, { ...SIEGE, scale: "minor" }])], ["major", []]);
+  assert.deepEqual(ids({ scale: "minor" }), ["scuffle"]);
+  assert.deepEqual(ids({ scale: "major", result: "victory" }), ["fight-in-the-glade"], "AND with the others");
+  assert.deepEqual([B.filterOptions(m).scales, B.filterOptions(build(BATTLES)).scales], [["major", "minor"], ["major"]], "only what the data holds");
+  // A skirmish is found by that word in either language, with the reason; a battle is not, for the page never says it.
+  assert.deepEqual(["escaramuza", "skirmish"].map(q => [B.find(m, q).hits.get("scuffle").field, B.find(m, q).hits.has("fight-in-the-glade")]), [["scale", false], ["scale", false]]);
+  assert.deepEqual([...B.find(m, "major battle").hits.keys()], []);
+  assert.ok(Model.searchAll(m, "escaramuza").groups.find(g => g.kind === "battle").items.some(i => i.id === "scuffle"));
+  // Whoever has no page is told by the side's label; a side with neither people nor a label says nothing (side-empty).
+  assert.deepEqual(codesOf([SCUFFLE]), []);
+  assert.equal(m.battleById.get("scuffle").sides[1].label, "The rats");
+});
+
 // ── Soft dependencies ───────────────────────────────────────────────────────
 test("14 · with the calendar loaded the battle's date is the calendar's span; without it, none is computed", () => {
   const calls = [];
@@ -480,8 +502,8 @@ test("16 · every label the vocabularies need exists in both languages; the view
   for (const dict of [EN, ES]) {
     const all = new Set(keys(dict));
     [...Object.keys(B.STATUS).map(k => `status.${k}`), ...Object.keys(B.RESULTS).map(k => `result.${k}`), ...B.INVOLVEMENT.map(k => `involvement.${k}`),
-      ...B.PERSONAL_OUTCOMES.map(k => `personal.${k}`), ...B.MOMENT_ROLES.map(k => `role.${k}`),
-      ...["context", "side", "participant", "later", "moment", "outcome", "consequence", "reward"].map(k => `field.${k}`),
+      ...B.PERSONAL_OUTCOMES.map(k => `personal.${k}`), ...B.MOMENT_ROLES.map(k => `role.${k}`), ...B.SCALES.map(k => `scale.${k}`),
+      ...["context", "side", "participant", "later", "moment", "outcome", "consequence", "reward", "scale"].map(k => `field.${k}`),
       // How each person ended it, one by one and counted; the labels the view builds or picks by name.
       ...Object.keys(B.FATE_TONES).flatMap(k => [`personal.${k}`, `fate.${k}`]), "fate.moved",
       ...["joined", "left", "inAndOut", "evidence", "tookPart", "before", "after", "atEnd", "soFar", "onlyAround", "noMoments"],
@@ -489,7 +511,7 @@ test("16 · every label the vocabularies need exists in both languages; the view
     const view = readText("js/chronicle-battles-view.js");
     // Every key the view reads is a label (a string or a plural) — never a whole vocabulary.
     const tr = I18N.createTranslator(dict === EN ? "en" : "es-AR");
-    [...[...view.matchAll(/tb\(ui, "([\w.]+)"/g)].map(x => x[1]), ...["session", "person", "place", "result"].map(k => `filter.${k}`)].forEach(k => {
+    [...[...view.matchAll(/tb\(ui, "([\w.]+)"/g)].map(x => x[1]), ...["session", "person", "place", "result", "scale"].map(k => `filter.${k}`)].forEach(k => {
       assert.ok(all.has(`battles.${k}`), `view key battles.${k}`);
       assert.equal(typeof tr(`battles.${k}`, { count: 1 }), "string", `battles.${k} is a label`);
     });

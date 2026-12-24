@@ -53,6 +53,12 @@ const MORE = [
       { id: "b", label: "Fixture side B", participants: [P("fungrim", { joinedAt: "s15_06", outcome: "defeated", evidence: "s15_07" })] }],
     moments: [{ eventId: "s15_05", role: "turn" }, { eventId: "s15_06", role: "join" }, { eventId: "s15_07", role: "outcome" }, { eventId: "s15_08", role: "aftermath" }] },
 ];
+// data: "minor" (the fixture and this): a skirmish, against somebody the chronicle has no page for.
+const MINOR = [{ id: "fx-scuffle", title: "Fixture: the scuffle", status: "finished", scale: "minor", summary: "Fixture summary of a lesser fight.",
+  sides: [{ id: "party", label: "Fixture party", participants: [P("sorfon", { outcome: "survived" }), P("ayante", { outcome: "survived" })] },
+    { id: "imp", label: "Fixture imp", note: "Fixture side note.", participants: [] }],
+  moments: [{ eventId: "s10_04", role: "outcome" }], outcomes: [{ side: "party", result: "victory", evidence: "s10_04" }],
+  consequences: [{ text: "Fixture consequence.", eventId: "s13_10" }] }];
 const ARCS = [{ id: "fx-arc", title: "Fixture: an arc", summary: "Fixture arc.", status: "active", scope: "group", beats: [{ eventId: "s15_04" }] }];
 const ES_FIXTURE = { "fx-clearing": { title: "Fixture: el claro", summary: "Resumen de prueba de una pelea en dos sesiones.", sides: [{ label: "Grupo de prueba" }, {}, {}] } };
 const esContent = dataJson("i18n/es-AR.json");
@@ -69,7 +75,7 @@ const eq = (a, b, msg) => assert(JSON.stringify(a) === JSON.stringify(b), `${msg
 const DESKTOP = { viewport: { width: 1280, height: 820 } };
 const PHONE = { viewport: { width: 375, height: 812 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 };
 
-// data: "fixture" | "more" (the fixture and MORE) | "empty" ([]) | "404" | "real" (the repo's own files). arcs: records served as
+// data: "fixture" | "more" (the fixture and MORE) | "minor" (the fixture and MINOR) | "empty" ([]) | "404" | "real" (the repo's own files). arcs: records served as
 // data/arcs.json. Console errors and failed requests (other than the 404 asked for)
 // are collected per page and checked by every case.
 // calendar: false serves an empty js/chronicle-calendar.js, to check the battle log without the calendar (a soft dependency).
@@ -82,7 +88,7 @@ async function open(ctxOpts, hash, { data = "fixture", lang, calendar = true, ar
   page.on("pageerror", e => errors.push(e.message));
   page.on("console", m => { if (m.type() === "error" && !/Failed to load resource/.test(m.text())) errors.push(m.text()); });
   page.on("response", r => { if (r.status() >= 400 && !/favicon.ico$/.test(r.url()) && !(data === "404" && /battles\.json/.test(r.url()))) errors.push(`${r.status()} ${r.url()}`); });
-  const records = data === "more" ? [...FIXTURE, ...MORE] : data === "fixture" ? FIXTURE : [];
+  const records = data === "more" ? [...FIXTURE, ...MORE] : data === "minor" ? [...FIXTURE, ...MINOR] : data === "fixture" ? FIXTURE : [];
   if (arcs) await page.route("**/data/arcs.json*", route => route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(arcs) }));
   if (data !== "real") await page.route("**/data/battles.json*", route => data === "404" ? route.fulfill({ status: 404, body: "not found" })
     : route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(records) }));
@@ -154,9 +160,9 @@ await check("section · desktop: the tab, the cards in story order with their ve
   await page.waitForSelector(".cc-bt-card");
   eq(await cards(page), ["Fixture: the siege", "Fixture: el claro", "Fixture: an incomplete battle"], "story order, event-less last");
   const badges = await page.$$eval(".cc-bt-card .cc-badge", bs => bs.map(b => b.textContent.trim()));
-  eq(badges, ["En curso", "Victoria · Grupo de prueba", "Resultado no registrado"], "verdicts with their perspective");
+  eq(badges, ["En curso", "Grupo de prueba: victoria", "Resultado no registrado"], "verdicts with their perspective");
   assert(/Día 40 · Sesiones 14, 15 · /.test(nb(await page.textContent(".cc-bt-card[data-battle='fx-clearing'] .cc-cmeta"))), "meta line");
-  await page.click(".cc-seg button:has-text('Más recientes primero')");
+  await page.click(".cc-seg button:has-text('Recientes primero')");
   eq(await cards(page), ["Fixture: el claro", "Fixture: the siege", "Fixture: an incomplete battle"], "latest first, event-less still last");
   eq(await page.getAttribute(".cc-seg button.is-on", "aria-pressed"), "true", "pressed state");
   await page.screenshot({ path: path.join(OUT, "battles-desktop-list.png") });
@@ -193,9 +199,21 @@ await check("section · filters (session, character, result, place) AND together
   eq(await sel("result", "ongoing"), ["Fixture: the siege"], "character AND result");
   eq(await sel("result", "victory"), ["Fixture: el claro"], "victory");
   eq((await page.textContent(".cc-btn[aria-controls=cc-bt-filters] .cc-count")).trim(), "2", "active filter count");
+  eq(nb(await page.getAttribute("button[aria-controls=cc-bt-filters]", "aria-label")), "Filtros de los enfrentamientos · 2 activos", "the button's name holds its visible word and the count");
+  eq(nb(await page.textContent("#cc-battles-status")).trim(), "1 de 3 enfrentamientos · Ashardalon · Victoria", "the count says what the list is narrowed to");
   await page.click("#cc-bt-filters .cc-linkbtn");
   await page.waitForTimeout(120);
   eq((await cards(page)).length, 3, "cleared");
+  eq(await page.evaluate(() => document.activeElement.getAttribute("aria-controls")), "cc-bt-filters", "the focus stays by the filters");
+  eq(await page.$$eval("select[name=battles-scale]", s => s.length), 0, "one scale: no filter for it");
+  // Folded, the panel leaves what it narrows in sight, and the way out of it.
+  await sel("person", "ashardalon");
+  await page.click("button[aria-controls=cc-bt-filters]");
+  eq(nb(await page.textContent("#cc-battles-status")).trim(), "2 de 3 enfrentamientos · Ashardalon", "folded: still said");
+  await page.click(".cc-bt-found .cc-linkbtn");
+  await page.waitForTimeout(120);
+  eq([(await cards(page)).length, await page.$$eval(".cc-bt-found", s => s.length)], [3, 0], "cleared from there");
+  await page.click("button[aria-controls=cc-bt-filters]");
   eq(await sel("place", "vasselheim-mountain"), ["Fixture: el claro"], "a place includes what lies inside it");
   eq(await sel("result", "none"), [], "no match");
   assert(await page.isVisible(".cc-bt-page .cc-empty:has-text('Los filtros dejan afuera')"), "filtered-out state");
@@ -224,6 +242,8 @@ await check("detail · beside the list at 1280: sides, moments grouped by sessio
     ["Grupo de prueba", "1 sobrevivió", "1 se retiró antes del final: Aldis (?)", "5 sin desenlace registrado: Sorfon, Ayante, Mortis, Locus, Fungrim (?)"],
     ["Elías, Hungar (?), Eskeliga", "1 murió: Hungar (?)", "2 cayeron en cautiverio: Elías, Eskeliga"],
     ["Ashardalon", "Desenlace no registrado"]], "each side's end");
+  // What came of it before who fought and how it went.
+  eq(await page.$$eval(".cc-bt-part", ps => ps.map(p => /cc-bt-(\w+)/.exec(p.className.replace("cc-bt-part", ""))[1])), ["rewards", "sides", "development", "context", "quests"], "the outcome first");
   // The party's own, then whoever fought beside them.
   eq(await page.$$eval(".cc-bt-side:first-child .cc-bt-ppl", l => l.map(u => u.querySelectorAll(".cc-bt-p").length)), [4, 3], "party and company");
   assert(await page.isVisible(".cc-bt-side:first-child .cc-plot-k:has-text('Junto al grupo en este combate')"), "said so");
@@ -237,7 +257,7 @@ await check("detail · beside the list at 1280: sides, moments grouped by sessio
   assert(/Fixture moment note\./.test(await page.textContent(".cc-bt-development")), "a moment's note");
   assert(await page.isVisible(".cc-bt-development details summary:has-text('Después del combate')"), "aftermath folded");
   eq(await page.$$eval(".cc-bt-fold", f => f.map(x => x.open)), [false], "a short fight stays open; what came after is folded");
-  assert(await page.isVisible(".cc-bt-outs .cc-badge:has-text('Victoria · Grupo de prueba')"), "outcome");
+  assert(await page.isVisible(".cc-bt-outs .cc-badge:has-text('Grupo de prueba: victoria')"), "outcome");
   assert(/Fixture reward\./.test(await page.textContent(".cc-bt-rewards")), "reward");
   await page.screenshot({ path: path.join(OUT, "battles-desktop-detail.png") });
   await page.click(".cc-bt-side a[href$='/character/hungar']");
@@ -330,12 +350,68 @@ await check("blocks · a quest and an arc list the battles their events belong t
   await ctx.close();
 });
 
+// ── Skirmishes, and the way from a character to their battles ───────────────
+await check("scale · a skirmish says so on its card, page, rows and search result, and has its own filter", async () => {
+  const { ctx, page } = await open(DESKTOP, "#/battles", { data: "minor" });
+  eq(await cards(page), ["Fixture: the scuffle", "Fixture: the siege", "Fixture: el claro", "Fixture: an incomplete battle"], "in its place in the story");
+  assert(/^Escaramuza · Día 38 · Sesión 10/.test(nb(await page.textContent(".cc-bt-card[data-battle='fx-scuffle'] .cc-cmeta"))), "its card");
+  assert(!/Escaramuza|Enfrentamiento mayor/.test(await page.textContent(".cc-bt-card[data-battle='fx-clearing']")), "a battle needs no word");
+  await page.click("button[aria-controls=cc-bt-filters]");
+  await page.waitForSelector("select[name=battles-scale]");
+  eq(await page.$$eval("select[name=battles-scale] option", o => o.map(x => x.textContent)), ["Cualquier magnitud", "Enfrentamiento mayor", "Escaramuza"], "its options");
+  await page.selectOption("select[name=battles-scale]", "minor");
+  await page.waitForTimeout(120);
+  eq(await cards(page), ["Fixture: the scuffle"], "the filter");
+  eq(nb(await page.textContent("#cc-battles-status")).trim(), "1 de 4 enfrentamientos · Escaramuza", "said");
+  await page.click(".cc-bt-card[data-battle='fx-scuffle']");
+  await page.waitForSelector(".cc-bt .cc-doc-h:has-text('scuffle')");
+  assert(/^Escaramuza/.test((await page.textContent(".cc-bt .cc-kick")).trim()), "its page's kicker");
+  const imp = await page.textContent(".cc-bt-side:nth-of-type(2)");
+  assert(/Fixture imp/.test(imp) && /Fixture side note\./.test(imp), `an opponent without a page: ${imp}`);
+  await go(page, "#/chronicle/event/s10_04");
+  await page.waitForSelector(".cc-bt-block");
+  assert(/Escaramuza · Desenlace/.test(nb(await page.textContent(".cc-bt-block .cc-relrow"))), "the event's row");
+  await page.keyboard.press("Control+K");
+  await page.waitForSelector("[role=combobox]");
+  await page.fill("[role=combobox]", "escaramuza");
+  await page.waitForTimeout(200);
+  assert((await page.$$eval("#cc-sresults .cc-hit-t", ts => ts.map(t => t.textContent.trim()))).includes("Fixture: the scuffle"), "the universal search");
+  noErrors(page);
+  await ctx.close();
+});
+
+await check("character · one battle opens at once, several open the list filtered by them, whatever it was filtered by", async () => {
+  const { ctx, page } = await open(PHONE, "#/battles", { data: "minor" });
+  await page.fill(".cc-bt-page input[type=search]", "siege");
+  await go(page, "#/characters/character/hungar");
+  await page.waitForSelector(".cc-doc-h");
+  await page.click(".cc-actrow .cc-act:has-text('Ver su combate')");
+  await page.waitForSelector(".cc-bt .cc-doc-h:has-text('el claro')");
+  await go(page, "#/characters/character/ayante");
+  await page.waitForSelector(".cc-doc-h");
+  const act = page.locator(".cc-actrow .cc-act:has-text('Ver sus 2 combates')");
+  assert((await act.boundingBox()).height >= 44, "easy to tap");
+  await act.click();
+  await page.waitForSelector(".cc-bt-card");
+  eq([hashOf(page), await page.inputValue(".cc-bt-page input[type=search]")], ["#/battles", ""], "the section, without the old search");
+  eq(await cards(page), ["Fixture: the scuffle", "Fixture: el claro"], "their battles");
+  eq(nb(await page.textContent("#cc-battles-status")).trim(), "2 de 4 enfrentamientos · Ayante", "and the list says whose");
+  await noOverflow(page);
+  await page.goBack();
+  await page.waitForSelector(".cc-doc-h:has-text('Ayante')");
+  await go(page, "#/characters/character/bahamut");
+  await page.waitForSelector(".cc-doc-h");
+  eq(await page.$$eval(".cc-act:has-text('combate')", a => a.length), 0, "none: nothing offered");
+  noErrors(page);
+  await ctx.close();
+});
+
 // ── Battles without a date, changes of side ─────────────────────────────────
 await check("undated · placed by what bounds it in both orders, found by its place and its session, worded as unknown", async () => {
   const { ctx, page } = await open(DESKTOP, "#/battles", { data: "more" });
   const others = ["Fixture: the siege", "Fixture: el claro", "Fixture: the turncoat"];
   eq(await cards(page), ["Fixture: an unrecorded fight", ...others, "Fixture: an incomplete battle"], "before its aftermath");
-  await page.click(".cc-seg button:has-text('Más recientes primero')");
+  await page.click(".cc-seg button:has-text('Recientes primero')");
   const desc = await cards(page);
   eq([desc[3], desc[4]], ["Fixture: an unrecorded fight", "Fixture: an incomplete battle"], "last of those with a place in the story, latest first");
   eq(nb(await page.textContent(".cc-bt-card[data-battle='fx-undated'] .cc-cmeta")), "Fecha desconocida · a más tardar el Día 32 · Conocido por la sesión 8 · Kraghammer", "its card");
@@ -439,7 +515,7 @@ await check("i18n · ES → EN keeps the open battle; labels and content change 
   assert(await page.isVisible(".cc-tabs .cc-tab-label:has-text('Battle Log')"), "tab");
   const text = await page.evaluate(() => document.querySelector(".cc-app").innerText);
   for (const w of ["Bandos", "Desarrollo", "Resultado", "Enfrentamiento", "Victoria", "Sesión"]) assert(!text.includes(w), `Spanish left: ${w}`);
-  assert(/Victory · Fixture party/.test(text) && /2 were captured: Elías, Eskeliga/.test(text), "outcome in English");
+  assert(/Fixture party: victory/.test(text) && /2 were captured: Elías, Eskeliga/.test(text), "outcome in English");
   await page.screenshot({ path: path.join(OUT, "battles-desktop-detail-en.png") });
   await page.click(".cc-lang button:has-text('ES')");
   await page.waitForFunction(() => document.documentElement.lang === "es-AR");
@@ -459,7 +535,7 @@ await check("search · Ctrl+K finds a battle by a fighter and by session; Enter 
   await page.fill("[role=combobox]", "fixture: el claro");
   await page.waitForTimeout(200);
   eq((await page.textContent("#cc-sresults [aria-selected=true] .cc-hit-t")).trim(), "Fixture: el claro", "the best match is active");
-  assert(/Victoria · Grupo de prueba/.test(nb(await page.textContent("#cc-sresults [aria-selected=true] .cc-hit-s"))), "its row says the verdict");
+  assert(/Grupo de prueba: victoria/.test(nb(await page.textContent("#cc-sresults [aria-selected=true] .cc-hit-s"))), "its row says the verdict");
   await page.keyboard.press("Enter");
   await page.waitForSelector(".cc-bt .cc-doc-h");
   assert(/\/battle\/fx-clearing$/.test(hashOf(page)), "opened");
@@ -499,6 +575,28 @@ await check("keyboard · Tab from the search field reaches the filters and the c
 });
 
 // ── Phone ───────────────────────────────────────────────────────────────────
+await check("phone · 320 px: the list, the filters and the longest page fit; the field's hint and the order are whole", async () => {
+  for (const lang of ["es-AR", "en"]) {
+    const { ctx, page } = await open({ ...PHONE, viewport: { width: 320, height: 640 } }, "#/battles", { data: "real", lang });
+    await page.waitForSelector(".cc-bt-card");
+    await noOverflow(page);
+    await page.evaluate(() => document.fonts.ready);
+    const cut = await page.evaluate(() => { const i = document.querySelector(".cc-bt-page input[type=search]"), s = getComputedStyle(i), c = document.createElement("canvas").getContext("2d");
+      c.font = `${s.fontSize} ${s.fontFamily}`;
+      return { hint: Math.round(i.clientWidth - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight) - c.measureText(i.placeholder).width), order: [...document.querySelectorAll(".cc-seg button")].map(b => b.scrollWidth - b.clientWidth) }; });
+    assert(cut.hint >= 0, `${lang}: the hint is cut by ${-cut.hint} px`);
+    eq(cut.order, [0, 0], `${lang}: the order's labels`);
+    await page.click("button[aria-controls=cc-bt-filters]");
+    await page.waitForSelector("#cc-bt-filters");
+    await noOverflow(page);
+    await go(page, "#/battles/battle/hunt-for-elias");
+    await page.waitForSelector(".cc-bt .cc-doc-h");
+    await noOverflow(page);
+    noErrors(page);
+    await ctx.close();
+  }
+});
+
 await check("phone · 375 px: the section under More, the list and the page full width, sides stacked, filters fit", async () => {
   const { ctx, page } = await open(PHONE, "#/chronicle");
   await page.tap(".cc-bottom button[aria-haspopup=true]");
