@@ -591,7 +591,7 @@
   }
   const stats = model => (model && model.graph ? model.graph.stats : null);
   const graphHref = id => "#/characters/graph" + (id != null && id !== "" ? "/" + encodeURIComponent(id) : "");
-  // The centre when none was chosen this visit (decision D10 pending): the person with the most relations, party
+  // The centre when none was chosen this visit: the person with the most relations, party
   // members first on a tie, then by name — on the current campaign, the most connected party member.
   function defaultCenter(model) {
     if (!model || !model.graph) return null;

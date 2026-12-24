@@ -1,6 +1,6 @@
 # Shared architecture — contracts for the five new features
 
-> Status: **v1 (Technical Lead), proposed — awaiting approval.** v0 was handed to the four engineers; their contract
+> Status: **v1 (Technical Lead), approved and implemented (2026-12-21 to 23; §12 as built).** v0 was handed to the four engineers; their contract
 > change requests were reviewed and the accepted ones are folded in here (log in §11). From approval on, no agent changes
 > a contract on its own: a change request goes to the TL with the reason and the alternative considered.
 >

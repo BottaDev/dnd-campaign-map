@@ -1,6 +1,6 @@
 # Master implementation plan — five new features for Crónica de Exandria
 
-> Technical Lead. Status: **proposed — awaiting the user's explicit approval** (no code is modified before it).
+> Technical Lead. Status: **approved and implemented** (2026-12-21 to 23).
 > Date: 2026-12-21. Base: `main` @ `35c4ef3` (clean). Companion documents:
 >
 > | Document | Content |

@@ -196,7 +196,7 @@ The Taller del Cronista does steps 1–7 through forms and exports a package (th
 
 1. **New session:** write its log in the [session log format](session-log-template.md) and add it to `sessions.json` as that page maps it (with `title` and `playedOn`), then one object per beat to `events.json` (`session`, `campaignDay`, `igLabel`, `type`, links).
 2. **People and places:** add new NPCs to `npcs.json` and places to `locations.json` *before* referencing them from events (`npcIds`, `locationId`). Add an `aliases` entry when the session log names someone differently.
-3. **Quests:** link events with `questIds` and plots with `questId`; update the quest's `summary`, `status` and `sessions[]` in `quests.json` (both views — see [quests vs. plots](data-model.md#questsjson)).
+3. **Quests:** link events with `questIds` and plots with `questId`; update the quest's `summary`, `status` and `sessions[]` in `quests.json` (both views — see [quests vs. plots](data-model.md#questsjson)). Read the whole `summary` of every quest you touch again, and the arcs that carry it: what an earlier session wrote in the present may no longer be true.
 4. **Movement:** if the party travelled, append the waypoints to each traveller's array in `routes.json` — with a shared `leg` id if they went together, and `"break": true` on the first point after an unrecorded jump. Don't invent journeys that were not played.
 5. **Narrative depth (optional):** for the session's important moments, add `description`, `consequences` and `unresolved` — only with what happened at the table.
 6. **Recap (optional):** give the session a `recap` with 3–5 `highlights` and/or a `summary`.
