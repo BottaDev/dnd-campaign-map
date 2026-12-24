@@ -68,9 +68,9 @@ They never add a tab or a permanent bar.
 
 ## Narrative arcs
 
-`#/arcs` — a tab only once `data/arcs.json` holds an arc (today four, as the DM approved: *The Origin of Sorfon*, *The Past of Mortis*, *Ereldra and Ashardalon* and the conflict with Torog). An arc is a thread of the story — an origin, a pact, a mystery — told through the events that moved it, its *moments*.
+`#/arcs` — a tab only once `data/arcs.json` holds an arc (today six: *Sorfon's Origin*, *Mortis's Past*, *Ereldra and Ashardalon* and *The Conflict with Torog*, as the DM approved, and *Ayante, Far from Ilión* and *Whitestone and the de Rolos*, for their review). An arc is a thread of the story — an origin, a pact, a mystery — told through the events that moved it, its *moments*.
 
-- **The list**: its own search (name or content, with the reason line), status tabs with counts (*Active*, *Suspended*, *Resolved*, *Abandoned*), the kind (*Individual*, *Group*, *World*; only when more than one is present), a character, and the order (*Latest update* / *Chronological start*), all for this visit. Each card shows its status, sessions, number of moments and *Updated in session N*.
+- **The list**: its own search (name or content, with the reason line), a **Filters** panel — status (*Active*, *Suspended*, *Resolved*, *Abandoned*) and kind (*Individual*, *Group*, *World*), each with its count, and a character —, and the order (*Latest update* / *Chronological start*), all for this visit. Each card shows its status, sessions, number of moments and *Updated in session N*.
 - **An arc's page**: *Where it stands* (when no situation is recorded, *Latest recorded moment* says that is what is shown — nothing is invented), *Unresolved* (its own items, then what its events left open; suspected items marked, hypotheses badged), *Resolution*, *How it unfolded* (the moments grouped by session, each with its role: *Revelation*, *Conflict*, *Decision*, *Turning point*, *Step*), *Also involved* (the first eight, the rest folded), related quests, places, first and latest appearance, the span in the world (from the calendar, linked to its day), the arc it is part of, its secondary and related arcs. No progress figure, no percentage. A text not translated yet is shown in English and says so.
 - An arc's status is its own: closing a quest never closes the arc.
 

@@ -430,7 +430,7 @@ One thing owed is one record. Spanish: `commitments.<id>` → `title`, `summary`
 
 ## `arcs.json` — narrative arcs
 
-An array. It holds the four the DM approved (D5–D7): `sorfon-origin`, `mortis-past`, `ereldra-ashardalon` and `torog`. An arc is read through its events; it stores only what they cannot say.
+An array. It holds the four the DM approved (D5–D7): `sorfon-origin`, `mortis-past`, `ereldra-ashardalon` and `torog`; and two added on 2026-12-24 for their review: `ayante-far-from-ilion` and `whitestone-de-rolo` ([why they are arcs](arcs.md)). An arc is read through its events; it stores only what they cannot say.
 
 ```json
 {
@@ -454,7 +454,7 @@ An array. It holds the four the DM approved (D5–D7): `sorfon-origin`, `mortis-
 | `open` | What is still open: `{ text, eventIds?, certainty? }`. The events' own `unresolved[]` are added on the page. |
 | `parentId`, `relatedArcIds` | Hierarchy (loops are errors, cut at their first arc) and related arcs (shown on both). |
 
-Spanish: `arcs.<id>` → `title`, `summary`, `situation`, `resolution`, `beats[{note}]`, `open[{text}]` (positional, used only when as long as the English).
+Spanish: `arcs.<id>` → `title`, `summary`, `situation`, `resolution`, `beats[{note}]`, `open[{text}]` (positional, used only when as long as the English: a new beat needs its place there too, `{}` until it has a text).
 
 ## `battles.json` — the battle log
 
