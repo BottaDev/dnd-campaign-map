@@ -159,8 +159,9 @@
     if (!b) return null;
     const h = ui.h, t = ui.t, v = verdict(ui, b);
     const evLink = (eid, label) => { const e = evOf(ui, eid); return e ? h("a", { className: "cc-a", href: ui.href("event", e.id) }, label ? label(e) : ui.title(e)) : null; };
-    // The event behind a statement, after it: a source, in smaller type than what it proves.
-    const source = (eid, label) => (evOf(ui, eid) ? h("span", { className: "cc-bt-ev" }, " — ", evLink(eid, label)) : null);
+    // The event behind a statement, after it: a source, in smaller type than what it proves. On phones the whole entry is
+    // its link (css: .cc-bt-ev), so its words sit in a span that stays above any other link's area.
+    const source = (eid, label) => (evOf(ui, eid) ? h("span", { className: "cc-bt-ev" }, " — ", evLink(eid, e => h("span", null, label ? label(e) : ui.title(e)))) : null);
     const evidence = eid => source(eid, e => tb(ui, "evidence", { event: ui.title(e) }));
     const dotted = (els, key) => els.flatMap((el, i) => (i ? [h("span", { key: `${key}${i}`, className: "cc-sep" }, "·"), el] : [el]));
     const h2 = (key, label) => h("h2", { key, className: "cc-h2" }, label);

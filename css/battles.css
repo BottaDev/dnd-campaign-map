@@ -14,6 +14,7 @@
 .cc-bt-seals .cc-seal+.cc-seal{margin-left:-6px;}
 /* What the list is narrowed to, with the way out of it beside. */
 .cc-bt-found{display:flex;flex-wrap:wrap;align-items:center;gap:0 10px;}
+.cc-bt-page .cc-results{margin-bottom:12px;}
 .cc-bt-filters .cc-fgrid{grid-template-columns:repeat(auto-fill,minmax(180px,1fr));}
 
 .cc-bt .cc-h2{margin-top:20px;}
@@ -71,3 +72,20 @@
 .cc-bt-block .cc-relrow-b{flex:1 1 230px;}
 .cc-bt-block .cc-row-sub{white-space:normal;}
 .cc-bt-line{display:block;}
+
+/* Phones: a link that stands alone gives the finger 44 px, and no two share a point. An entry that leads to one place is
+   its link whole (::after over it); a second link inside it keeps its own area above. */
+@media (max-width:719px){
+  .cc-bt .cc-byline{display:flex;flex-wrap:wrap;align-items:center;margin:-4px 0 6px;line-height:1.4;}
+  .cc-bt .cc-byline .cc-a{display:inline-flex;align-items:center;min-width:44px;min-height:44px;max-width:calc(50% - 7px);padding-block:0;}
+  .cc-bt-pfacts{display:flex;flex-wrap:wrap;gap:0 14px;margin-block:0;line-height:1.4;}
+  .cc-bt-pfacts>.cc-sep{display:none;}
+  .cc-bt-pfacts>span{display:flex;align-items:center;flex:1 1 118px;min-width:0;}
+  .cc-bt-pfacts .cc-a{display:flex;align-items:center;width:100%;min-height:44px;}
+  .cc-bt-out,.cc-bt .cc-bullets>li,.cc-bt-later{position:relative;min-height:44px;}
+  .cc-bt-ev .cc-a::after,.cc-bt-later>:first-child .cc-a::after{content:"";position:absolute;inset:0;}
+  .cc-bt-ev .cc-a>span{position:relative;z-index:2;}
+  .cc-bt-to .cc-a{position:relative;z-index:1;margin-inline:-4px;padding:12px 4px;}
+  .cc-bt-later>:not(:first-child) .cc-a{position:relative;z-index:1;display:inline-flex;align-items:center;min-height:44px;}
+  .cc-bt .cc-beats-h{min-height:44px;}
+}
