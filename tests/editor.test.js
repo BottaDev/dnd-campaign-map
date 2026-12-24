@@ -369,7 +369,7 @@ test("validation · form checks tied to record and field; only problems the draf
 
 // ── Ids ─────────────────────────────────────────────────────────────────────
 test("relations · another person drops what classified the relation; the wording and the other relations stay", () => {
-  const rel = { id: "gilmore", label: "Client of", reverseLabel: "Sells to", type: "service", role: "servant", certainty: "suspected", eventIds: ["s1_01"], changes: [{ eventId: "s1_01", kind: "strain" }] };
+  const rel = { id: "gilmore", label: "Client of", reverseLabel: "Sells to", type: "service", role: "servant", certainty: "suspected", eventIds: ["s1_01"], sessions: [1], changes: [{ eventId: "s1_01", kind: "strain" }] };
   const pair = { en: { name: "X", relations: [{ id: "guild", label: "Member" }, rel] }, es: null };
   assert.deepEqual(E.withRelationPerson(pair, 1, "guild").en.relations, [{ id: "guild", label: "Member" }, { id: "guild", label: "Client of", reverseLabel: "Sells to" }]);
   assert.equal(E.withRelationPerson(pair, 1, "gilmore"), pair, "the same person changes nothing");

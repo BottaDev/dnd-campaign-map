@@ -311,9 +311,9 @@
   }
   // A plain (not translated) field: ids, numbers, dates, links, coordinates.
   const withField = (pair, path, value) => ({ ...pair, en: setIn(pair.en || {}, path, value) });
-  // Another person in a relation: what classified it (its kind, roles, certainty, events and changes — written by hand
+  // Another person in a relation: what classified it (its kind, roles, certainty, events, sessions and changes — written by hand
   // for the relationship graph) described the previous pair, so it goes; the wording stays for the DM to rewrite.
-  const RELATION_CLASS = ["type", "role", "certainty", "eventIds", "changes"];
+  const RELATION_CLASS = ["type", "role", "certainty", "eventIds", "sessions", "changes"];
   function withRelationPerson(pair, index, id) {
     const cur = getIn(pair.en, ["relations", index]) || {}, next = id || undefined;
     if (cur.id === next) return pair;

@@ -4208,7 +4208,7 @@ class Component extends DCLogic {
     // The kind of each relation, once it is classified (the relationship graph's edges; none without that feature).
     const ties=(p.relationEdges||[]).map(e=>m.graph&&m.graph.edgeById.get(e.edgeId)).filter(e=>e&&e.origin==="relation");
     const kindOf=rl=>{ const i=ties.findIndex(e=>(e.from===rl.id||e.to===rl.id)&&e.labels[p.id]===rl.label), e=i<0?null:ties.splice(i,1)[0];
-      return !e||(e.type==="unknown"&&e.certainty!=="suspected")?"":t(`graph.type.${e.type}`)+(e.state==="past"||e.state==="strained"?" · "+t(`graph.state.${e.state}`):"")+(e.certainty==="suspected"?" (?)":""); };
+      return !e||(e.type==="unknown"&&e.certainty!=="suspected")?"":t(`graph.type.${e.type}`)+(["past","strained","refuted"].includes(e.state)?" · "+t(`graph.state.${e.state}`):"")+(e.certainty==="suspected"&&e.state!=="refuted"?" (?)":""); };
     const relations=p.relations.map(rl=>{ const o=m.personById.get(rl.id); return { kind:kindOf(rl), href:this.href("character",o.id), label:o.name, sub:rl.label, sealCls:this.sealCls(o,"sm"), seal:this.seal(o), mono:this.mono(o) }; });
     const chip=o=>({ href:this.href("character",o.id), label:o.name, cls:"cc-chip", sealCls:this.sealCls(o,"sm"), seal:this.seal(o), mono:this.mono(o) });
     const factions=p.factionIds.map(id=>chip(m.personById.get(id))), members=p.memberIds.map(id=>chip(m.personById.get(id)));
