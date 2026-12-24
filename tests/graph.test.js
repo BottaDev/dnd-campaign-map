@@ -498,7 +498,9 @@ test("8g · the words on the lines leave every arrowhead in sight: it says who d
         const v = G.ego(m, c, []), lay = G.layout(v, m, shape), geo = G.edgeGeometry(v, lay), mine = v.edges.filter(e => e.from === c || e.to === c);
         const texts = mine.map(e => [e.id, wordsOf(e)]).concat(v.edges.filter(e => !mine.includes(e) && e.certainty === "suspected").map(e => [e.id, ["?"]])), lines = new Map(texts);
         const boxes = [...G.labelPlaces(lay, geo, texts)].map(([id, p]) => { const w = Math.max(...lines.get(id).map(s => s.length)) * G.LAYOUT.tieCharW / 2, h = lines.get(id).length * G.LAYOUT.tieLineH / 2; return [id, { x0: p.x - w, y0: p.y - h, x1: p.x + w, y1: p.y + h }]; });
+        const more = v.nodes.filter(n => n.hiddenCount).map(n => { const p = lay.nodes.get(n.id), b = G.badgeOf(p); return [n.id, { x0: p.x + b.x - b.r, y0: p.y + b.y - b.r, x1: p.x + b.x + b.r, y1: p.y + b.y + b.r }]; });
         geo.forEach(g => {
+          if (g.head) { const tip = { x0: (g.head.x0 + g.head.x1) / 2 - 1, y0: (g.head.y0 + g.head.y1) / 2 - 1, x1: (g.head.x0 + g.head.x1) / 2 + 1, y1: (g.head.y0 + g.head.y1) / 2 + 1 }; more.forEach(([id, b]) => assert.ok(!hit(b, tip), `${shape}, ${c}: the head of ${g.id} under the «+N» of ${id}`)); }
           assert.equal(!!g.head, m.graph.edgeById.get(g.id).directed, `${g.id}: a head only where there is an arrow`);
           if (g.head) { heads++; boxes.forEach(([id, b]) => assert.ok(!hit(b, g.head), `${code}, ${shape}, ${c}: the head of ${g.id} under the words of ${id}`)); }
         });

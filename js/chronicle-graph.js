@@ -477,26 +477,29 @@
   // What a person takes on the plate: the shape, and the name under it; and the box around both.
   const bodyOf = p => [{ x0: p.x - p.r, y0: p.y - p.r, x1: p.x + p.r, y1: p.y + p.r }, { x0: p.x - p.w / 2, y0: p.y + p.r + 4, x1: p.x + p.w / 2, y1: p.y + p.r + 4 + p.h }];
   const bounds = p => ({ x0: p.x - Math.max(p.r, p.w / 2), y0: p.y - p.r, x1: p.x + Math.max(p.r, p.w / 2), y1: p.y + p.r + 4 + p.h });
+  // The «+N» of someone with more people than are drawn, on the shape's upper right: its centre (from theirs) and radius.
+  const badgeOf = p => ({ x: Math.round(p.r * 0.78), y: -Math.round(p.r * 0.78), r: 11 });
   // The area two boxes share, the first one widened by `m` on every side (0 = apart).
   const overlap = (a, b, m) => Math.max(0, Math.min(a.x1 + m, b.x1) - Math.max(a.x0 - m, b.x0)) * Math.max(0, Math.min(a.y1 + m, b.y1) - Math.max(a.y0 - m, b.y0));
 
   // Edge geometry in the layout: a chord between two people, several edges between one pair as curves side by side, a tie
   // between two others bent just enough to pass clear of everybody else (through the centre it would read as two of
-  // theirs), the ends stopping at the nodes' rims (room for the arrowhead) or, coming from below, under their names while
+  // theirs), the ends stopping at the nodes' rims (room for the arrowhead), an arrow also before a «+N», or, from below, under their names while
   // enough of the line is left → [{ id, d, mx, my, curve }] (mx/my: the middle of the line; curve: its two ends and the
   // point it bends towards; head: the box of its arrowhead, null without one).
   const BENDS = [0, 45, -45, 90, -90, 135, -135, 180, -180, 225, -225, 270, -270], CLEAR = 6;
-  // Where along a curve, walking from `t` (0 or 1), it is out of a person for good: `rim` past the shape and (`named`)
-  // of the name, which may reach past the middle.
-  function leave(curve, t, step, p, rim, named) {
-    const name = bodyOf(p)[1];
-    const inside = at => Math.hypot(at.x - p.x, at.y - p.y) < p.r + rim || (named && at.x > name.x0 - 2 && at.x < name.x1 + 2 && at.y > name.y0 - 2 && at.y < name.y1 + rim);
+  // Where along a curve, walking from `t` (0 or 1), it is out of a person for good: `rim` past the shape, (`more`) the
+  // «+N» and (`named`) the name, which may reach past the middle.
+  function leave(curve, t, step, p, rim, named, more) {
+    const name = bodyOf(p)[1], b = badgeOf(p);
+    const inside = at => Math.hypot(at.x - p.x, at.y - p.y) < p.r + rim || (more && Math.hypot(at.x - p.x - b.x, at.y - p.y - b.y) < b.r + rim) || (named && at.x > name.x0 - 2 && at.x < name.x1 + 2 && at.y > name.y0 - 2 && at.y < name.y1 + rim);
     let out = t;
     for (let u = t; Math.abs(u - t) < 0.8; u += step) if (inside(onCurve(curve, u))) out = u + step;
     return out;
   }
   const onCurve = ([a, c, b], t) => ({ x: (1 - t) * (1 - t) * a.x + 2 * t * (1 - t) * c.x + t * t * b.x, y: (1 - t) * (1 - t) * a.y + 2 * t * (1 - t) * c.y + t * t * b.y });
   function edgeGeometry(view, lay) {
+    const badged = new Set(view.nodes.filter(n => n.hiddenCount).map(n => n.id));
     const pairs = new Map(), bodies = [...lay.nodes].map(([id, p]) => ({ id, boxes: bodyOf(p) }));
     view.edges.forEach(e => { const k = [e.from, e.to].sort().join("|"); if (!pairs.has(k)) pairs.set(k, []); pairs.get(k).push(e); });
     const out = [];
@@ -518,7 +521,7 @@
       list.forEach((e, i) => {
         const a = lay.nodes.get(e.from), b = lay.nodes.get(e.to), bend = base + (i - (list.length - 1) / 2) * 34, c = via(bend), curve = [a, c, b].map(v => ({ x: v.x, y: v.y }));
         // Short of room, the end with the arrowhead is the last to pass under its name.
-        const ends = (start, end) => [leave(curve, 0, 1 / len, a, 3, start), leave(curve, 1, -1 / len, b, e.directed ? 7 : 3, end)];
+        const ends = (start, end) => [leave(curve, 0, 1 / len, a, 3, start), leave(curve, 1, -1 / len, b, e.directed ? 7 : 3, end, badged.has(e.to))];
         let t0, t1;
         for (const [start, end] of [[true, true], [false, true], [false, false]]) { [t0, t1] = ends(start, end); if ((t1 - t0) * len >= L.lineMin) break; }
         const s = onCurve(curve, t0), t = onCurve(curve, t1), mid = onCurve(curve, 0.5), f = round1, w = [(1 - t0) * (1 - t1), t0 + t1 - 2 * t0 * t1, t0 * t1];
@@ -610,5 +613,5 @@
 
   return { extension, RELATION_TYPES, TYPES, CHANGE_KINDS, CHANGE_STATES, FILTER_DEFAULTS, CERTAINTY_FILTERS, LAYOUT: L,
     build, validate, checkTranslations, normalizeFilters, isDefault, activeFilterCount, ego, applyFilters, filterOptions, listOf, changesOf, historyOf, expand, collapse,
-    nameLines, layout, bounds, edgeGeometry, extent, labelPlaces, nearestInDirection, relationsOf, edgesAmong, stats, graphHref, defaultCenter, labelFrom, inSpanish, otherEnd };
+    nameLines, layout, bounds, badgeOf, edgeGeometry, extent, labelPlaces, nearestInDirection, relationsOf, edgesAmong, stats, graphHref, defaultCenter, labelFrom, inSpanish, otherEnd };
 });

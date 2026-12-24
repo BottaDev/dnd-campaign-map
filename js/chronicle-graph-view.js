@@ -205,7 +205,7 @@
     });
     const nodes = view.nodes.map(n => {
       const p = m.personById.get(n.id), pos = lay.nodes.get(n.id); if (!p || !pos) return null;
-      const r = pos.r, isC = n.id === c, more = n.hiddenCount, dim = matches ? !matches.has(n.id) : !!lit && !lit.has(n.id);
+      const r = pos.r, isC = n.id === c, more = n.hiddenCount, b = G.badgeOf(pos), dim = matches ? !matches.has(n.id) : !!lit && !lit.has(n.id);
       const cls = `cc-gn cat-${p.category}` + (isC ? " is-centre" : "") + (selNode === n.id ? " is-sel" : "") + (matches && !dim ? " is-match" : "") + (dim ? " is-dim" : "");
       const kind = p.kind === "pc" ? t("kinds.partyMember") : t(`personCategoryOne.${p.category}`);
       const aria = [p.name, kind, isC ? t("graph.isCentre") : "", more ? t("graph.more", { count: more }) : ""].filter(Boolean).join(", ");
@@ -215,8 +215,8 @@
         h("circle", { className: "cc-gn-ring", r: r + 5 }),
         ...nodeShape(h, p, r),
         h("text", { className: "cc-gn-l" }, pos.name.map((line, i) => h("tspan", { key: i, x: 0, y: r + 17 + i * (G.LAYOUT.nameLineH + (isC ? 1 : 0)) }, line))),
-        more ? h("g", { className: "cc-gn-b", transform: `translate(${Math.round(r * 0.78)} ${-Math.round(r * 0.78)})`, "aria-hidden": "true" },
-          h("circle", { r: 11 }), h("text", { dy: "0.35em" }, `+${more}`)) : null);
+        more ? h("g", { className: "cc-gn-b", transform: `translate(${b.x} ${b.y})`, "aria-hidden": "true" },
+          h("circle", { r: b.r }), h("text", { dy: "0.35em" }, `+${more}`)) : null);
     });
     const markers = FAMILIES.map(f => h("marker", { key: f, id: `cc-ga-${f}`, className: f === "member" ? "cc-gf-member" : `ev-${f}`, viewBox: "0 0 10 10", refX: 8, refY: 5,
       markerWidth: 11, markerHeight: 11, markerUnits: "userSpaceOnUse", orient: "auto-start-reverse" }, h("path", { className: "cc-ga", d: "M0 0L10 5L0 10z" })));
