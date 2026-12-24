@@ -372,3 +372,18 @@ relation's person drops `type`, `role`, `certainty`, `eventIds` and `changes` (`
 
 *Tests.* `SMOKE_PART=<i>/<n>` runs one of n parts of `smoke.mjs` side by side with the others; `SMOKE_ONLY=<regex>` a subset. The
 known failure of §12 (*find · 320px*) is fixed: the phones' hints are shorter.
+
+**v1.6 — refinement round 2 (`REFINEMENT_ROUND_2.md`).** Additions only; every consumer works without them.
+
+- **Calendar.** `peer("calendar").groupCommitments(model, list)` → `[{key, by: {kind: "character"|"quest", id}|null, items: [commitment],
+  responsibleIds, title, display, label, tone, dueText, leftText}]`: a list (from `openCommitments`) with the ones that belong
+  together side by side — one person's demands on the same people, else one quest's. A group of one has `by: null`. The group
+  says only what all its items share (`""` when they differ) and the most pressing state; each item keeps its own page, state,
+  deadline and source. Now and the calendar show the same groups; nobody else groups commitments. Words: `calendar.groupBy`,
+  `calendar.groupCount`.
+- **Graph.** `relations[].changes[].kind` also takes `strengthen`, `nature` (the tie turned into another kind), `confirm` and
+  `refute` (a suspected tie settled). Same rule as before: only what an event records as happening there.
+- **Battles.** `battles.json` → `scale`: `major` (default) | `minor` (a skirmish worth keeping, told by one event or two).
+  Never derived from who won, nor from how long the text is.
+- **Tests.** The frozen campaign has none of this; new fields are tested on fixtures, and rules that must hold of any campaign in
+  `published.test.js` (TL).

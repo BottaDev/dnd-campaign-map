@@ -54,7 +54,7 @@ Feature id `calendar`, order 10, file `commitments`, kind `commitment`. Why it i
   - `dateInfo`, `labelFor` (above), `dateKey(day)` → `"d0040"`;
   - `dayIndex(model, events?)` → `Map(day → {day, eventIds, spanIds, sessionNos, dueIds, doneIds})`: a settled commitment
     marks the day it was settled (`doneIds`), no longer its deadline (`dueIds`);
-  - `commitmentState`, `openCommitments`, `settledIn` (below).
+  - `commitmentState`, `openCommitments`, `groupCommitments`, `settledIn` (below).
 - **Module only**: `dayKind(model, day)` → `recorded` | `future` (the story has not reached it) | `before` the first
   record | `blank` (passed, nothing recorded — not the same as nothing happening); `agendaRows(model, asked)` → days and
   gaps, newest first; `monthGrid`, `parseDateKey`, `monthKey`, `dateMismatches`, `dueWhen`. Days 1–9999 have a key;
@@ -82,6 +82,8 @@ characterIds?[], npcIds?[], questIds?[], eventIds?[]}`
   nothing), soonest deadline first, unknown ones last; `personId` counts
   who is responsible or involved, not who imposes it. `settledIn(model, sessionNo)` = those fulfilled or cancelled by one of
   that session's events.
+- `groupCommitments(model, list)` = that list with the ones that belong together side by side (contract v1.6): one person's
+  demands on the same people, else one quest's; a group of one has `by: null`. It says of the group only what all share.
 - Spanish under `commitments.<id>` in `data/i18n/es-AR.json` (`title`, `summary`, `deadline.text`, `resolution.note`).
 - **Search**: kind `commitment`; a number = the sessions it touches, or the days (set, due, settled) when no such session
   exists.

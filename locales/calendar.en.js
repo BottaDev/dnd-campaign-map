@@ -14,6 +14,8 @@
       currentFrom: "end of Session {n}",
       currentNone: "The campaign has no dated event yet.",
       narrative: "Dates in the story's world. Real game nights appear as “played …”.",
+      groupBy: "What {who} demands",
+      groupCount: { one: "{count} commitment", other: "{count} commitments" },
       openH: "Open commitments ({count})",
       provisional: "{month} in Exandria's canon calendar, still to be confirmed for this table.",
       recordedAs: "recorded as “{date}”",

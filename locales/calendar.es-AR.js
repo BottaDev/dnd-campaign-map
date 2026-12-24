@@ -15,6 +15,8 @@
       currentNone: "La campaña todavía no tiene acontecimientos con fecha.",
       narrative: "Fechas del mundo de la historia. Las noches de juego reales figuran como «jugada el…».",
       openH: "Compromisos abiertos ({count})",
+      groupBy: "Lo que exige {who}",
+      groupCount: { one: "{count} compromiso", other: "{count} compromisos" },
       provisional: "{month} según el calendario canónico de Exandria, todavía sin confirmar para esta mesa.",
       recordedAs: "registrado como «{date}»",
       gap: { one: "Día {a}: sin registro", other: "Días {a}–{b}: sin registro" },

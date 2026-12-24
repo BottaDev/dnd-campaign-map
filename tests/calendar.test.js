@@ -51,7 +51,7 @@ test("1b · other features reach the calendar through Model.peer(\"calendar\"): 
   const api = Model.peer("calendar");
   assert.ok(api, "registered");
   assert.equal(api.spanOf, Cal.spanOf);
-  assert.deepEqual(Object.keys(api).sort(), ["commitmentState", "currentDate", "dateInfo", "dateKey", "dayIndex", "labelFor", "openCommitments", "sessionSpan", "settledIn", "spanOf"]);
+  assert.deepEqual(Object.keys(api).sort(), ["commitmentState", "currentDate", "dateInfo", "dateKey", "dayIndex", "groupCommitments", "labelFor", "openCommitments", "sessionSpan", "settledIn", "spanOf"]);
   Object.keys(api).forEach(k => assert.equal(api[k], Cal[k], k));
   const m = realBuild("en");
   assert.equal(api.dateKey(40), "d0040");
@@ -320,6 +320,27 @@ test("11 · commitments: normalised, linked both ways, translated with English f
   // Unknown links never reach the model (the validator reports them).
   const bad = cModel("en", { commitments: [{ id: "x", title: "X", status: "pending", deadline: { precision: "unknown" }, characterIds: ["ghost"], eventIds: ["nope"] }] });
   assert.deepEqual(bad.commitmentById.get("x").characterIds, []); assert.deepEqual(bad.commitmentById.get("x").linkedEventIds, []);
+});
+
+test("11b · groupCommitments: one person's demands together, else one quest's; each keeps its own; only what they share is said of all", () => {
+  const real = realBuild("es-AR"), [g, ...rest] = Cal.groupCommitments(real, Cal.openCommitments(real));
+  assert.equal(rest.length, 0);
+  assert.deepEqual([g.by, g.responsibleIds, g.title], [{ kind: "character", id: "ashardalon" }, ["ereldra"], "Lo que exige Ashardalon"]);
+  assert.deepEqual(g.items, Cal.openCommitments(real), "all four, in the list's order, the records themselves");
+  assert.deepEqual([g.display, g.dueText, g.leftText], ["pending", Cal.commitmentState(real, g.items[0]).dueText, Cal.commitmentState(real, g.items[0]).leftText]);
+
+  const day = d => ({ deadline: { day: d, precision: "exact" } });
+  const m = cModel("en", { commitments: [
+    { id: "a", title: "A", status: "pending", responsibleIds: ["ereldra"], setBy: { personId: "percy", day: 30 }, ...day(35) },
+    { id: "b", title: "B", status: "pending", responsibleIds: ["ereldra"], setBy: { personId: "percy", day: 30 }, ...day(44) },
+    { id: "c", title: "C", status: "pending", responsibleIds: ["ayante"], setBy: { personId: "percy", day: 30 }, ...day(44) },
+    { id: "d", title: "D", status: "pending", questIds: ["q1"], ...day(45) }, { id: "e", title: "E", status: "pending", questIds: ["q1"], ...day(45) },
+    { id: "f", title: "F", status: "pending", ...day(46) }] });
+  const gs = Cal.groupCommitments(m, Cal.openCommitments(m));
+  assert.deepEqual(gs.map(x => x.items.map(c => c.id)), [["a", "b"], ["c"], ["d", "e"], ["f"]], "the same person asking someone else is another group");
+  assert.deepEqual([gs[0].display, gs[0].dueText, gs[0].leftText], ["overdue", "", ""], "the most pressing state; deadlines that differ are not said of the group");
+  assert.deepEqual([gs[1].by, gs[1].title, gs[2].by, gs[2].dueText], [null, "C", { kind: "quest", id: "q1" }, "Deadline: Day 45"]);
+  assert.deepEqual(Cal.groupCommitments(m, []), []);
 });
 
 test("12 · commitmentState: narrative time only — overdue computed, approximate and hour windows, unknown, settled", () => {

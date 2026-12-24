@@ -392,6 +392,30 @@
       .sort((a, b) => (a.due == null) - (b.due == null) || (a.due || 0) - (b.due || 0) || a.c.titleEn.localeCompare(b.c.titleEn))
       .map(x => x.c);
   }
+  // A list of commitments with the ones that belong together side by side: those one person demands of the same people,
+  // else those of the one same quest. A group stands where its first one stood and keeps their order; a commitment on
+  // its own is a group of one, with `by` null. What a group says is only what all of its commitments share (dueText and
+  // leftText, "" when they differ); `display`, `label` and `tone` are those of the most pressing. Nothing is stored, and
+  // every commitment keeps its own page, state and deadline.
+  const PRESSING = ["overdue", "pending"];
+  function groupCommitments(model, list) {
+    const L = textOf(model), groups = new Map();
+    arr(list).forEach(c => {
+      const by = c.setBy.personId ? { kind: "character", id: c.setBy.personId } : c.questIds.length === 1 ? { kind: "quest", id: c.questIds[0] } : null;
+      const key = by ? `${by.kind}:${by.id}|${[...c.responsibleIds].sort().join()}` : `commitment:${c.id}`;
+      if (!groups.has(key)) groups.set(key, { key, by, items: [] });
+      groups.get(key).items.push({ c, state: commitmentState(model, c) });
+    });
+    const rank = s => (PRESSING.includes(s.display) ? PRESSING.indexOf(s.display) : PRESSING.length);
+    return [...groups.values()].map(({ key, by, items }) => {
+      const same = k => (items.every(x => x.state[k] === items[0].state[k]) ? items[0].state[k] : "");
+      const top = items.map(x => x.state).reduce((a, b) => (rank(b) < rank(a) ? b : a)), one = items.length === 1;
+      const who = !one && by.kind === "character" ? model.personById.get(by.id).name : "";
+      return { key, by: one ? null : by, items: items.map(x => x.c), responsibleIds: items[0].c.responsibleIds,
+        title: one ? items[0].c.title : who ? L("calendar.groupBy", `What ${who} demands`, { who }) : model.questById.get(by.id).title,
+        display: top.display, label: top.label, tone: top.tone, dueText: same("dueText"), leftText: same("leftText") };
+    });
+  }
   // The commitments settled in a session (fulfilled or cancelled by one of its events), in the story's order. A bare
   // resolution.day cannot say which session told it.
   function settledIn(model, sessionNo) {
@@ -586,13 +610,13 @@
     search: { kind: "commitment", entries: m => m.commitments || [], tie: c => c.titleEn,
       byNumber: (c, no, num) => (num && num.day ? c.dayNos.includes(no) : c.sessionNos.includes(no)) },
     // What other features may call, through ChronicleModel.peer("calendar") (contract v1.3): pure, signatures fixed.
-    api: { spanOf, dateKey, dateInfo, labelFor, currentDate, sessionSpan, dayIndex, commitmentState, openCommitments, settledIn } };
+    api: { spanOf, dateKey, dateInfo, labelFor, currentDate, sessionSpan, dayIndex, commitmentState, openCommitments, groupCommitments, settledIn } };
   if (Model && typeof Model.use === "function") Model.use(extension);
 
   return {
     extension, CALENDARS, ACTIVE, PRECISION,
     dateKey, monthKey, parseDateKey, yearLength, resolveDay, dayOf, monthGrid, parseIgDay, formatDate,
     whenOf, spanOf, sessionSpan, currentDate, dayIndex, dayKind, agendaRows, dateInfo, labelFor, dateMismatches,
-    STATUS, commitmentState, openCommitments, settledIn, dueWhen,
+    STATUS, commitmentState, openCommitments, groupCommitments, settledIn, dueWhen,
   };
 });
