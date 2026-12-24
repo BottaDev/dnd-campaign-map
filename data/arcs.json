@@ -231,7 +231,7 @@
   {
     "id": "torog",
     "title": "The Conflict with Torog",
-    "summary": "The last Betrayer God that Pelor cast down, pierced with lances of sunlight, reaches out of his prison. He corrupted Haftifaflmorhen, and says his goal is to free everyone from the prison of life. Almost certainly it was he who tempted Mortis; according to the Raven Queen, to get to her.",
+    "summary": "The last Betrayer God that Pelor cast down, pierced with lances of sunlight, reaches out of his prison. He corrupted Haftifaflmorhen, tempted Mortis — to get to the Raven Queen, she says — and says his own goal is to free everyone from the prison of life.",
     "status": "active",
     "scope": "world",
     "questIds": [
@@ -309,7 +309,7 @@
         "note": "Ereldra makes a deal to get him into the Soul Forge. He will open her one window: three knocks on the floor call it."
       }
     ],
-    "situation": "Mortis refused the deal of the voice, almost certainly Torog's; Ereldra accepted one: to get him into Ashardalon's Soul Forge.",
+    "situation": "Mortis turned him down; Ereldra accepted a deal to get him into Ashardalon's Soul Forge.",
     "open": [
       {
         "text": "He promised Ereldra a single window of opportunity: three knocks on the floor call it.",

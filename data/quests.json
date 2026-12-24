@@ -133,7 +133,7 @@
     "status": "active",
     "giver": "The metrodidacts of Ilión",
     "giverId": "metrodidacts",
-    "summary": "Sent abroad from Ilión, Ayante seeks the great deed his city will remember, and records every step of the journey in a codex to be delivered home. He believes his aristeia lies somewhere along Sorfon's road. He now tells it as slaying a mighty dragon alone, his companions as his squires. To Melissa he said a great deed can also be one of love, and that it calls for sacrifice; she answered that love needs none, and he kissed her.",
+    "summary": "Sent abroad from Ilión, Ayante seeks the great deed his city will remember, and records every step of the journey in a codex to be delivered home. When he joined Sorfon he believed it lay somewhere along his road; he now tells it as slaying a mighty dragon alone, his companions as his squires. To Melissa he said a great deed can also be one of love, and that it calls for sacrifice; she answered that love needs none, and he kissed her.",
     "sessions": [1, 16, 17],
     "characterIds": ["ayante"]
   },

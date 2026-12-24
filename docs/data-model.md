@@ -449,7 +449,7 @@ An array. It holds the four the DM approved (D5–D7): `sorfon-origin`, `mortis-
 | `title`, `summary` | Required. |
 | `status` | `active`, `suspended`, `resolved` or `abandoned` (the quests' tones: in progress, pending, completed, other). Its own: a quest's status never changes it. |
 | `scope` | `individual` (one protagonist), `group` (two or more) or `world` (a mismatch is a warning). |
-| `beats` | Required, at least one: `{ eventId, role?, note?, certainty? }`, shown in story order whatever the stored order. `role`: `revelation`, `conflict`, `decision`, `turning`, `step` — without one it comes from the event's type (revelation, decision, combat → conflict, else step). `certainty`: `confirmed` (default) or `suspected`. |
+| `beats` | Required, at least one: `{ eventId, role?, note?, certainty? }`, shown in story order whatever the stored order. `role`: `revelation`, `conflict`, `decision`, `turning`, `step` — without one it comes from the event's type (revelation, decision, combat → conflict, else step). `certainty`: `confirmed` (default) or `suspected` — whether the moment's link with this arc is confirmed, never whether the event happened (shown as *link with this arc unconfirmed*). |
 | `protagonistIds`, `questIds` | People and quests (everyone else in the beats' events is a participant). |
 | `situation`, `resolution` | Where it stands; how it ended. Without a situation the page shows the latest recorded moment and says so. |
 | `open` | What is still open: `{ text, eventIds?, certainty? }`. The events' own `unresolved[]` are added on the page. |

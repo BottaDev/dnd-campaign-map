@@ -2109,7 +2109,7 @@
     "aristeia": {
       "title": "La aristeia de Ayante",
       "giver": "Los metrodidactas de Ilión",
-      "summary": "Enviado al extranjero desde Ilión, Ayante busca la gran hazaña que su ciudad recordará, y registra cada paso del viaje en un códice que será entregado en su tierra. Cree que su aristeia se encuentra en algún punto del camino de Sorfon. Ahora la cuenta como matar él solo a un dragón poderoso, con sus compañeros como escuderos. A Melissa le dijo que una gran hazaña también puede ser del amor, y que exige un sacrificio; ella le respondió que el amor no necesita ninguno, y él la besó."
+      "summary": "Enviado al extranjero desde Ilión, Ayante busca la gran hazaña que su ciudad recordará, y registra cada paso del viaje en un códice que será entregado en su tierra. Cuando se unió a Sorfon creía que estaba en algún punto de su camino; ahora la cuenta como matar él solo a un dragón poderoso, con sus compañeros como escuderos. A Melissa le dijo que una gran hazaña también puede ser del amor, y que exige un sacrificio; ella le respondió que el amor no necesita ninguno, y él la besó."
     },
     "tyr-forge": {
       "title": "La forja de Tyr",
@@ -3197,8 +3197,8 @@
     },
     "torog": {
       "title": "El conflicto con Torog",
-      "summary": "El último Dios Traidor que derribó Pelor, atravesado con lanzas de luz solar, extiende la mano desde su prisión. Corrompió a Haftifaflmorhen y dice que su objetivo es liberar a todos de la prisión de la vida. Casi seguro fue él quien tentó a Mortis; según la Reina Cuervo, para llegar a ella.",
-      "situation": "Mortis rechazó el trato de la voz, casi seguro la de Torog; Ereldra aceptó uno: llevarlo a la forja de almas de Ashardalon.",
+      "summary": "El último Dios Traidor que derribó Pelor, atravesado con lanzas de luz solar, extiende la mano desde su prisión. Corrompió a Haftifaflmorhen, tentó a Mortis —según la Reina Cuervo, para llegar a ella— y dice que su objetivo es liberar a todos de la prisión de la vida.",
+      "situation": "Mortis lo rechazó; Ereldra aceptó un trato para llevarlo a la forja de almas de Ashardalon.",
       "beats": [
         {
           "note": "Haftifaflmorhen no es un monstruo sino una víctima, enloquecido por Torog (?) y obligado a devorar a su mejor amigo."
