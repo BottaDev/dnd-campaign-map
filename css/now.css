@@ -7,8 +7,9 @@
 .cc-now-facts{margin:0;}
 .cc-now-facts .cc-fact{padding:6px 0;}
 .cc-now-facts .cc-fact dt{width:72px;}
-.cc-now-facts .cc-a{display:inline-flex;align-items:center;min-height:44px;margin:-10px 0;}     /* a 44 px target that does not push its line apart */
+.cc-now-facts .cc-a{position:relative;display:inline-flex;align-items:center;min-height:44px;margin:-10px 0;}     /* a 44 px target that does not push its line apart, over the note below it */
 .cc-now-state{font-weight:600;color:var(--title);}
+.cc-now-at{display:flex;flex-wrap:wrap;gap:0 16px;margin:2px 0 0;padding:0;list-style:none;font-size:15.5px;line-height:1.4;}
 .cc-now-src{margin:4px 0 0;font-family:var(--font-ui);font-size:13px;line-height:1.4;color:var(--muted);}
 .cc-now-links{display:flex;flex-wrap:wrap;gap:0 18px;margin:2px 0 -8px;}
 
@@ -46,22 +47,29 @@
 .cc-now-seen{display:flex;flex-direction:column;justify-content:center;min-width:0;min-height:44px;font-size:15.5px;line-height:1.25;color:var(--link);}
 .cc-now-seen-p{text-decoration:underline;text-decoration-color:var(--gilt-dim);text-underline-offset:3px;}
 .cc-now-seen:hover .cc-now-seen-p{text-decoration-color:var(--gilt);}
-.cc-now-lines{display:grid;gap:4px;margin:6px 0 0;font-size:15.5px;line-height:1.4;color:var(--body2);overflow-wrap:anywhere;}
+.cc-now-lines{display:flex;flex-wrap:wrap;gap:4px 14px;margin:6px 0 0;font-size:15.5px;line-height:1.4;color:var(--body2);overflow-wrap:anywhere;}
+.cc-now-lines>*{position:relative;flex:1 1 100%;min-width:0;}
 .cc-now-lines dt,.cc-now-lines dd{display:inline;margin:0;}
-.cc-now-lines .cc-a{padding:2px 0;}                       /* a taller target; the lines do not move */
 .cc-now-lines dt{font-family:var(--font-ui);font-size:12.5px;font-weight:600;color:var(--section);}
 .cc-now-lines dt::after{content:"\00B7";content:"\00B7" / "";margin:0 .2em 0 .5em;font-weight:400;color:var(--muted);}
-.cc-now-lines>.is-scene{margin-top:2px;padding-top:5px;border-top:1px solid var(--line);}
-.cc-now-lines>.is-scene:first-child{margin-top:0;}
+/* What leads to one page: its label over its title, two side by side on a phone, and all of it the link. */
+.cc-now-lines>.is-tile{flex:1 1 120px;display:flex;flex-direction:column;min-height:44px;padding-top:3px;line-height:1.25;}
+.cc-now-lines>.is-tile>dt::after{content:none;}
+.cc-now-lines>.is-tile .cc-a::after{content:"";position:absolute;inset:0;}
+.cc-now-lines>.is-scene{flex-basis:100%;border-top:1px solid var(--line);}
 .cc-now-lines.cc-now-sit{margin:0;font-size:17px;line-height:1.45;}
-/* A line that opens in place: cut to three lines, its label is the button; so is, for a finger, the whole line. */
+/* A line that opens in place: cut to three lines, all of it the button (its label says what it opens); open, the label
+   has a line of its own, which closes it. */
 .cc-now-more{padding:0;border:0;background:none;font:inherit;color:inherit;cursor:pointer;}
 .cc-now-more::after{content:"\25BE";content:"\25BE" / "";display:inline-block;width:18px;margin-left:2px;font-size:19px;line-height:.6;text-align:center;vertical-align:-2px;color:var(--gilt);}
 .cc-now-lines>.is-cut>dt::after,.cc-now-lines>.is-open>dt::after{content:none;}
 .cc-now-more[aria-expanded=false]::after{transform:rotate(-90deg);}
-.cc-now-lines>.is-cut{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;margin:-4px -4px 0;padding:4px 4px 0;cursor:pointer;}   /* room for the focus ring */
-.cc-now-lines>.is-due.is-cut{display:block;overflow:visible;}
-.cc-now-lines>.is-open>dd{display:block;}
+.cc-now-lines>.is-cut{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;min-height:44px;overflow:hidden;margin:-4px -4px 0;padding:4px 4px 0;}   /* room for the focus ring */
+.cc-now-lines>.is-cut .cc-now-more::before{content:"";position:absolute;inset:0;}
+.cc-now-lines>.is-due.is-cut{display:block;overflow:visible;margin:0;padding:3px 0 0;line-height:1.25;}
+.cc-now-lines>.is-due.is-cut>dt,.cc-now-lines>.is-open>dt,.cc-now-lines>.is-open>dd{display:block;}
+.cc-now-lines>.is-open .cc-now-more{display:flex;align-items:center;width:100%;min-height:44px;}
+.cc-now-lines>.is-open .cc-a{display:flex;align-items:center;width:fit-content;min-height:44px;}
 
 .cc-now-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));align-items:start;gap:2px 14px;}
 .cc-now .cc-relrow{min-width:0;min-height:44px;padding:5px 4px;}
@@ -69,6 +77,8 @@
 .cc-now .cc-relrow .cc-now-when{flex:none;}
 .cc-now-fx{margin:0;padding:0 0 0 20px;display:grid;gap:6px;font-size:16px;line-height:1.45;color:var(--body2);}
 .cc-now-lines .cc-now-fx{list-style:disc;gap:4px;margin:2px 0 4px;font-size:inherit;line-height:inherit;}
+.cc-now-lines>.is-due .cc-now-fx{gap:0;}
+.cc-now-lines>.is-due .cc-now-fx .cc-a{display:inline-flex;}
 /* Two blocks, or two columns of folds, side by side where they fit. */
 .cc-now-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));align-items:start;gap:0 28px;}
 @media (min-width:720px){ .cc-now-facts .cc-fact .sub{display:inline;margin-left:10px;} }
@@ -79,9 +89,11 @@
   .cc-now-facts .cc-fact{flex-direction:row;gap:10px;padding:5px 0;}
   .cc-now-facts .cc-fact dt{width:58px;}
   .cc-now-links{gap:0 16px;}
+  .cc-now-due+.cc-now-src{margin-top:0;}
+  .cc-now-src .cc-a,.cc-now-fx>li>.cc-a{display:inline-flex;align-items:center;min-height:44px;}
   .cc-now-pcs{gap:6px;}
   .cc-now-pc{padding:6px 10px 8px;}
-  .cc-now-lines{gap:3px;margin-top:4px;}
-  .cc-now-lines>.is-due.is-cut{margin-block:-4px;padding-block:12px;}       /* a 44 px target */
+  .cc-now-at{display:block;margin-left:-68px;}       /* the whole width of the page: a place and who is there, on one line */
+  .cc-now-lines{row-gap:3px;margin-top:4px;}
   .cc-now .cc-relrow{padding:3px 4px;}
 }
