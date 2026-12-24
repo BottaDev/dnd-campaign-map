@@ -167,12 +167,12 @@
     return e ? { day: e.campaignDay, label: e.igLabel || "", recorded: "", precision: e.dayApprox ? "approximate" : "exact", session: e.session } : null;
   }
 
-  // Whose commitment it is: whoever is recorded as responsible, else the people it names.
-  const ownersOf = c => (arr(c.responsibleIds).length ? c.responsibleIds : arr(c.characterIds));
+  // Whose commitment it is: only whoever is recorded as responsible. Being named in it is not owing it.
+  const ownersOf = c => arr(c.responsibleIds);
 
   // The open commitments as the calendar groups them — the only grouping there is; one row each when it does not. What a
-  // group says is what all of its commitments share: `sameDue`, `ownerIds` and `sourceId` (the event that set them) tell
-  // which, and where they differ (false, null) each one says its own.
+  // group says is what all of its commitments share: `ownerIds` always (the calendar only joins the same people's), and
+  // where `sameDue` or `sourceId` (the event that set them) say they differ (false, null) each one says its own.
   function deadlinesOf(model, cal, open, entries) {
     const byId = new Map(entries.map(x => [x.id, x]));
     const groups = typeof cal.groupCommitments === "function" ? cal.groupCommitments(model, entries.map(x => open.find(c => c.id === x.id)))
@@ -182,7 +182,7 @@
       return { key: g.key, by: single ? null : g.by, title: g.title || "", ids: items.map(x => x.id),
         display: single ? s.display : g.display, label: single ? s.label : g.label, tone: single ? s.tone : g.tone,
         sameDue: one(x => `${x.state.dueText || ""}|${x.state.leftText || ""}`),
-        ownerIds: one(x => x.ownerIds.join()) ? first.ownerIds : null, sourceId: one(x => x.sourceId) ? first.sourceId : null };
+        ownerIds: first.ownerIds, sourceId: one(x => x.sourceId) ? first.sourceId : null };
     });
   }
 

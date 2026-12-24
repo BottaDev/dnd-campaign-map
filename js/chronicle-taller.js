@@ -886,7 +886,7 @@
         h("div", { className: "cc-tl-grid", key: "g1" },
           selectField(ctx, ["session"], { label: t("taller.f.session"), required: true, options: sessionOptions(), onChange: onSession, hint: st === "new" ? t("taller.sessionIdHint") : undefined }),
           selectField(ctx, ["type"], { label: t("taller.f.type"), empty: t("taller.chooseLater"), options: typeOpts }),
-          numberField(ctx, ["campaignDay"], { label: t("taller.f.campaignDay"), integer: true, min: 0, hint: t("taller.dayHint") }),
+          numberField(ctx, ["campaignDay"], { label: t("taller.f.campaignDay"), integer: true, min: 1, hint: t("taller.dayHint") }),
           textField(ctx, ["igDate"], { label: t("taller.f.igDate"), plain: true, placeholder: t("taller.igDatePh"), hint: t("taller.igDateHint") })),
         textField(ctx, ["title"], { label: t("taller.f.title"), required: true, wide: true }),
         textField(ctx, ["summary"], { label: t("taller.f.summary"), required: true, area: true, wide: true, hint: t("taller.summaryHint") }),

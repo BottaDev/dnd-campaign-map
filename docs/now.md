@@ -76,7 +76,7 @@ carries what is a member's own; the blocks list the rest, once.**
    latest session settled, in one line. No commitments = no block: it never says that there are none.
 3. **Última sesión** — its number and title, the closing line of its log, and where to read on: session, recap.
 4. **El grupo** — a card each: place; *Situación actual* (the log's active effects naming that member **alone**, by name or
-   alias); all their commitments (`responsibleIds`; the people it names only when nobody is responsible); their personal
+   alias); all their commitments (`responsibleIds`: being named in one is not owing it); their personal
    goals, the shared ones and those of somebody else that name them; own arcs (as protagonist); and last, under a line, their
    latest scene, which is already past.
 5. **Para recordar** — the active effects that name nobody, or several members: the party's own situation.
@@ -93,8 +93,9 @@ link to the whole section. Where the page is wide enough, 2 stands beside 3, and
 `deadlines` is `peer("calendar").groupCommitments` over the open commitments, late ones first — the only grouping there is; a
 calendar without it gives one row each. A group of several is a `<details>`, folded: its title (*Lo que exige Ashardalon*), how
 many, who answers for them, when, and the title of each can be read as it is. Open, a row each — its page, its state — under
-who demands them and the event that set them. What is said of the group is only what all of them share (`sameDue`, `ownerIds`,
-`sourceId`); where they differ each says its own, folded or not, so a late one is never hidden. A card gives the group by its
+who demands them and the event that set them. What is said of the group is only what all of them share: `ownerIds` always
+(whoever is recorded as responsible; nobody when nobody is), the deadline and the event when `sameDue` and `sourceId` say
+so; where they differ each says its own, folded or not, so a late one is never hidden. A card gives the group by its
 name and count, names the late ones, and opens in place to the member's own.
 
 ### What folds
@@ -128,7 +129,7 @@ person appears in a later session, the row says so).
 ## Tests
 
 `tests/now.test.js`: stand-in peers with and without the v1.5 and v1.6 additions; the real campaign (every effect once, every
-quest on a card or below, Ashardalon's demands one group); groups whose deadlines, sources or people differ; the group after
+quest on a card or below, Ashardalon's demands one group); groups whose deadlines or sources differ; the group after
 each recorded session and every state on small fixtures; roles of the real active quests; each `now.*` code both ways; the
 Taller. `tests/browser/now.mjs`: order of the blocks, texts, size of the page (with the whole recorded campaign ≤ 1820 px at
 1280 and ≤ 2050 px at 375), what folds and what opens in place, beside an entry, keyboard, `partyAt`, a session without

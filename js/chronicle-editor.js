@@ -805,7 +805,7 @@
         else if (!Number.isInteger(Number(no)) || Number(no) < 1) E(kind, id, "session", "sessionNumber");
         else if (!sessions[String(no)]) E(kind, id, "session", "sessionMissing", { n: Number(no) });
         if (en.type != null && !Model.EVENT_TYPES[en.type]) E(kind, id, "type", "badValue", { value: en.type });
-        if (en.campaignDay != null && !(Number.isInteger(en.campaignDay) && en.campaignDay >= 0)) E(kind, id, "campaignDay", "integer");
+        if (en.campaignDay != null && !(Number.isInteger(en.campaignDay) && en.campaignDay >= 1 && en.campaignDay <= 9999)) E(kind, id, "campaignDay", "day");
         if (en.order != null && !isNum(en.order)) E(kind, id, "order", "number");
         const hx = en.xp != null, hy = en.yp != null;
         if (hx !== hy) E(kind, id, "xp", "coordsPair");

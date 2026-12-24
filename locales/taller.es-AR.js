@@ -397,6 +397,7 @@
         asset: "El retrato «{value}» no está entre las imágenes de la crónica.",
         badValue: "«{value}» no es un valor válido para «{field}».",
         integer: "«{field}» tiene que ser un número entero.",
+        day: "«{field}» tiene que ser un número entero entre 1 y 9999.",
         number: "«{field}» tiene que ser un número.",
         questSession: "«{ref}» no incluye la sesión {n} entre sus sesiones.",
         plotQuestSession: "La misión «{ref}» no incluye la sesión {n} entre sus sesiones.",

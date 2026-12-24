@@ -397,6 +397,7 @@
         asset: "The portrait “{value}” is not among the chronicle’s images.",
         badValue: "“{value}” is not a valid value for “{field}”.",
         integer: "“{field}” must be a whole number.",
+        day: "“{field}” must be a whole number from 1 to 9999.",
         number: "“{field}” must be a number.",
         questSession: "“{ref}” does not list session {n} among its sessions.",
         plotQuestSession: "The quest “{ref}” does not list session {n} among its sessions.",

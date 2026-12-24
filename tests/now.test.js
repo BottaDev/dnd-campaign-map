@@ -51,7 +51,7 @@ test("2 · other features are read only through ChronicleModel.peer: their block
     assert.equal(n.commitments[1].state, STATES["c-soon"], "its state, untouched");
     assert.deepEqual(n.deadlines.map(g => [g.ids, g.by, g.display]), [[["c-late"], null, "overdue"], [["c-soon"], null, "pending"], [["c-npc"], null, "pending"], [["c-none"], null, "pending"]], "a calendar that does not group them: one row each");
     assert.deepEqual(n.settled.map(c => [c.id, c.state.display]), [["c-done", "fulfilled"]]);
-    assert.deepEqual(n.party.map(p => [p.id, p.commitmentIds]), [["ayante", ["c-soon"]], ["ereldra", []], ["mortis", []], ["sorfon", ["c-late"]]], "whoever answers for it; who it names only when nobody does");
+    assert.deepEqual(n.party.map(p => [p.id, p.commitmentIds]), [["ayante", ["c-soon"]], ["ereldra", []], ["mortis", []], ["sorfon", []]], "whoever is recorded as responsible; being named in it is not owing it");
     assert.deepEqual(n.arcs, [{ id: "a1", onCard: true, lastUpdate: arc.lastUpdate, highlight: beats[0], open: 1 }, { id: "a2", onCard: false, lastUpdate: null, highlight: null, open: 0 }]);
     assert.deepEqual([of("sorfon").arcIds, of("mortis").arcIds], [["a1"], []], "protagonists only: taking part is not one's own arc");
     assert.deepEqual(n.ongoing, ["b1"]);
@@ -104,9 +104,9 @@ test("3b · commitments that belong together: the late group first, what they sh
   assert.deepEqual(n.deadlines.map(g => g.ids), [["b", "a"], ["lone"], ["q1", "q2"]], "the group with a late one first");
   assert.deepEqual([late.display, late.sameDue, late.sourceId, late.ownerIds], ["overdue", false, null, ["ereldra"]], "other days, set by other events: each says its own");
   assert.deepEqual([lone.by, lone.display, lone.sourceId], [null, "pending", "s15_10"], "one on its own is no group");
-  assert.deepEqual([quest.by, quest.sameDue, quest.ownerIds], [{ kind: "quest", id: "greyskull-debt" }, true, null], "one quest's, for different people");
+  assert.deepEqual([quest.by, quest.sameDue, quest.ownerIds], [{ kind: "quest", id: "greyskull-debt" }, true, []], "one quest's, with nobody recorded as responsible: nobody is said to be");
   assert.deepEqual(n.deadlines.flatMap(g => g.ids).sort(), n.commitments.map(c => c.id).sort(), "every open commitment, once");
-  assert.deepEqual(n.party.map(p => p.commitmentIds), [["lone"], ["b", "a"], ["q2"], ["q1", "q2"]], "and all of theirs on each card");
+  assert.deepEqual(n.party.map(p => p.commitmentIds), [["lone"], ["b", "a"], [], []], "and all of theirs on each card");
 });
 
 test("4 · a new session moves everything by itself: nothing copied, nothing stale", () => {

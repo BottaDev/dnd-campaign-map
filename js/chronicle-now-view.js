@@ -82,20 +82,19 @@
     const setAt = id => { const e = m.eventById.get(id); return e ? parts([ui.title(e), ui.sessLabel(e.session)]) : ""; };
     const dueGroup = x => {
       const c0 = byId.get(x.ids[0]), key = `due:${x.key}`;
-      const own = c => parts([x.ownerIds ? "" : names(c.ownerIds), x.sameDue ? "" : whenOf(c.state)]);
-      const owed = id => { const c = byId.get(id), its = parts([x.ownerIds ? "" : names(c.ownerIds), ...(x.sameDue ? [] : [c.state.dueText || t("calendar.dueUnknown"), late(c.state)])]);
+      const owed = id => { const c = byId.get(id), its = x.sameDue ? "" : parts([c.state.dueText || t("calendar.dueUnknown"), late(c.state)]);
         return h("span", { key: id }, m.commitmentById.get(id).title, its ? ` (${its})` : ""); };
       return disc(key, false, `is-group tone-${x.tone}`, [
         h("span", { key: "b", className: "cc-now-g" },
           h("span", { className: "cc-now-g-t" }, x.title, " ", h("span", { className: "n" }, t("calendar.groupCount", { count: x.ids.length }))),
-          h("span", { className: "cc-row-sub" }, parts([x.ownerIds ? names(x.ownerIds) : "", x.sameDue ? whenOf(c0.state) : ""])),
+          h("span", { className: "cc-row-sub" }, parts([x.ownerIds.length ? names(x.ownerIds) : "", x.sameDue ? whenOf(c0.state) : ""])),
           late(x) ? h("span", { className: `cc-badge tone-${x.tone}` }, ui.statusIcon(x.tone), x.label) : null,
           isOpen(key) ? null : h("span", { className: "cc-now-g-l" }, x.ids.map(owed)))],
       h("div", { className: "cc-now-g-b" },
         h("dl", { className: "cc-now-lines" },
           x.by.kind === "quest" ? line("by", t("kinds.quest"), questLink(x.by.id)) : line("by", t("calendar.imposedBy"), a(ui.href("character", x.by.id), nameOf(x.by.id))),
           x.sourceId && evLink(x.sourceId) ? line("set", t("calendar.setBy"), evLink(x.sourceId), ` · ${ui.sessLabel(m.eventById.get(x.sourceId).session)}`) : null),
-        rows(...x.ids.map(id => { const c = byId.get(id); return dueRow(id, parts([late(c.state) ? "" : c.state.label, own(c), x.sourceId ? "" : setAt(c.sourceId)])); }))));
+        rows(...x.ids.map(id => { const c = byId.get(id); return dueRow(id, parts([late(c.state) ? "" : c.state.label, x.sameDue ? "" : whenOf(c.state), x.sourceId ? "" : setAt(c.sourceId)])); }))));
     };
     const single = x => { const c = byId.get(x.ids[0]); return dueRow(c.id, parts([c.ownerIds.length ? names(c.ownerIds) : "", whenOf(c.state)])); };
     const deadlines = now.deadlines.length || now.settled.length ? block("deadlines", t("now.deadlines"), now.commitments.length || null,
