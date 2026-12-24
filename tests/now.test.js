@@ -17,7 +17,7 @@ test("1 · with no other feature loaded: the base model alone, every feature blo
   assert.equal(Model.peer("calendar"), null, "nothing else loaded yet");
   const raw = loadFrozenData(), m = build(raw), n = N.nowOf(m), last = latestOf(raw);
   assert.equal(n.through, last);
-  assert.deepEqual([n.commitments, n.deadlines, n.settled, n.arcs, n.ongoing, n.fates], [[], [], [], [], [], []]);
+  assert.deepEqual([n.commitments, n.deadlines, n.settled, n.arcs, n.ongoing, n.fates, n.fateCounts], [[], [], [], [], [], [], []]);
   const dated = m.events.filter(e => typeof e.campaignDay === "number").pop();
   assert.equal(n.date.day, dated.campaignDay, "the latest dated event's day without the calendar");
   n.party.forEach(p => assert.deepEqual([p.arcIds, p.commitmentIds], [[], []]));
@@ -56,6 +56,7 @@ test("2 · other features are read only through ChronicleModel.peer: their block
     assert.deepEqual([of("sorfon").arcIds, of("mortis").arcIds], [["a1"], []], "protagonists only: taking part is not one's own arc");
     assert.deepEqual(n.ongoing, ["b1"]);
     assert.deepEqual(n.fates.map(f => f.personId), ["sorfon"], "only a recorded situation since: a past result or a mere mention is history");
+    assert.deepEqual(n.fateCounts, [{ outcome: "escaped", count: 1 }], "and what the folded block says of them counts only those");
   });
   // An older provider, without the v1.5 additions: the block degrades, nothing breaks.
   withPeers({ calendar: { currentDate: () => ({ day: 41 }), labelFor: (m, d, f) => (f === "date" ? `D${d}` : ""), openCommitments: () => COMMITMENTS, commitmentState: (m, c) => STATES[c.id] }, battles: { ongoing: () => [], pendingFates: () => FATES.map(({ later, mention, ...f }) => f) } }, () => {
@@ -86,6 +87,8 @@ test("3 · the real campaign: the latest session's own words, each member's own 
   n.quests.forEach(q => assert.equal(q.onCard, own.has(q.id), `${q.id}: on a card or below, never both`));
   n.quests.reduce((prev, q) => { assert.ok(prev >= q.lastSession, "latest update first"); return q.lastSession; }, Infinity);
   assert.ok(n.fates.length && n.fates.every(f => f.later && f.later.text), "a battle's result only with what the log says of them since");
+  assert.deepEqual(n.fateCounts, [{ outcome: "captured", count: 2 }, { outcome: "escaped", count: 1 }], "how many ended each way, the commonest first");
+  assert.equal(n.fateCounts.reduce((sum, x) => sum + x.count, 0), n.fates.length, "every row counted once");
   assert.deepEqual(n.party.map(p => [p.id, p.commitmentIds.length]), [["ayante", 0], ["ereldra", 4], ["mortis", 0], ["sorfon", 0]], "Ashardalon's demands are Ereldra's");
   assert.deepEqual(n.deadlines.map(({ key, title, label, tone, ...g }) => g), [{ by: { kind: "character", id: "ashardalon" }, ids: n.commitments.map(c => c.id), display: "pending", sameDue: true, ownerIds: ["ereldra"], sourceId: "s15_10" }],
     "and one group: the same demander, responsible, deadline and source, said once; each keeps its id");
@@ -150,7 +153,10 @@ test("6 · unknown is never fact, and the strings: every one used, in both langu
   ["partial", "several", "unknown"].forEach(k => assert.ok(en.group[k] && es.group[k]));
   const dynamic = /^group\.(together|samePlace|partial|several|unknown)/, leaves = (o, p = "") => Object.entries(o).flatMap(([k, v]) => (typeof v === "object" && !("other" in v) ? leaves(v, `${p}${k}.`) : [`${p}${k}`]));
   assert.deepEqual(leaves(en).filter(k => !used.includes(k) && !dynamic.test(k)), [], "no unused string");
-  // A deadline's and a fate's words are the calendar's and the battle log's.
+  // A deadline's and a fate's words are the calendar's and the battle log's: also how many were captured or escaped, and that
+  // nobody is recorded as answering for a commitment.
+  ["en", "es-AR"].forEach(code => { const t = I18N.createTranslator(code); ["battles.fate.captured", "battles.fate.escaped"].forEach(k => assert.match(t(k, { count: 2 }), /^2 \S/, k));
+    assert.notEqual(t("calendar.whoUnknown"), "calendar.whoUnknown"); });
   assert.doesNotMatch(JSON.stringify([en, es]), /captur|escap|overdue|vencid|days left|quedan? \{/i);
   assert.doesNotMatch(readText("js/chronicle-now.js"), /\b(priority|nextStep)\s*:/, "no priority or next step is ever computed");
 });

@@ -244,13 +244,15 @@
     // of the past alone is history, not the present (the battle log tells it).
     const ongoing = battles ? battles.ongoing(model).map(b => b.id) : [];
     const fates = battles ? battles.pendingFates(model).filter(f => f.later && nonEmpty(f.later.text)) : [];
+    // How many of them ended each way, the commonest first: what their block says while it is folded.
+    const fateCounts = [...new Set(fates.map(f => f.outcome))].map(outcome => ({ outcome, count: fates.filter(f => f.outcome === outcome).length })).sort((a, b) => b.count - a.count);
 
     const out = {
       through, sessionTitle: logged ? logged.title : "",
       date: dateOf(model, cal),
       situation: logged && nonEmpty(logged.endedHere) ? { text: logged.endedHere, session: logged.no } : null,
       group: groupState(model, members), party,
-      commitments, deadlines, settled, objectives, quests, arcs: arcList, ongoing, fates,
+      commitments, deadlines, settled, objectives, quests, arcs: arcList, ongoing, fates, fateCounts,
       effects: effects.filter(e => !e.owner).map(e => e.text),
     };
     cache.set(model, out);
