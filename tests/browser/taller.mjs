@@ -14,6 +14,7 @@ import { ROOT, siteFile, dataJson, FROZEN, myTurn } from "./site.mjs";
 
 const require = createRequire(import.meta.url);
 const Editor = require(path.join(ROOT, "js", "chronicle-editor.js"));
+require(path.join(ROOT, "tools", "feature-modules.js")).loadFeatures();
 const OUT = path.join(ROOT, "test-results");
 fs.mkdirSync(OUT, { recursive: true });
 const TMP = fs.mkdtempSync(path.join(os.tmpdir(), "chronicle-taller-"));
@@ -47,6 +48,7 @@ const LAPTOP = { viewport: { width: 1180, height: 760 } };
 const PHONE = { viewport: { width: 375, height: 812 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 };
 const AR = 5400 / 8100;
 const published = name => dataJson(name);
+const features = Object.fromEntries(Editor.publishedFiles().map(f => [f.name, published(`${f.name}.json`)]));       // everything that may mention a record
 
 async function open(ctxOpts, hash, { ctx: given } = {}) {
   const ctx = given || await browser.newContext({ ...ctxOpts, acceptDownloads: true });
@@ -574,8 +576,8 @@ await check("taller · new quest, place and character from their dialogs; a plac
 });
 
 await check("taller · deleting an event mentioned elsewhere offers to remove the mentions; discarding everything keeps a backup that restores", async () => {
-  const raw = published("events.json"), target = raw.find(e => raw.some(o => (o.relatedEventIds || []).includes(e.id)));
-  assert(target, "an event that another event mentions");
+  const raw = published("events.json"), target = raw.find(e => { const refs = Editor.referencesTo(features, "event", e.id); return refs.length && refs.every(r => r.kind === "event"); });
+  assert(target, "an event that only other events mention");
   const by = raw.filter(o => (o.relatedEventIds || []).includes(target.id)).map(o => o.id);
   const { ctx, page } = await open(LAPTOP, `#/taller/event/${target.id}`);
   await page.waitForSelector(".cc-tl-form", { timeout: 15000 });
@@ -596,6 +598,21 @@ await check("taller · deleting an event mentioned elsewhere offers to remove th
   await page.click("[data-dialog=taller] .cc-btn:not(.ghost)");
   await waitSaved(page, d => d.changes.event[target.id] && d.changes.event[target.id].op === "delete", "restored");
   await ctx.close();
+});
+
+await check("taller · an event an arc, a battle, a commitment or a relation uses is not deleted: each one is named, and where to change it", async () => {
+  for (const [opts, lang] of [[DESKTOP, "ES"], [PHONE, "EN"]]) {
+    const { ctx, page } = await open(opts, "#/taller/event/s17_13");
+    await page.waitForSelector(".cc-tl details");
+    if (lang === "EN") { await page.click(".cc-lang button:has-text('EN')"); await page.waitForSelector("button:has-text('Delete event')", { state: "attached" }); }
+    await page.evaluate(() => document.querySelectorAll(".cc-tl details").forEach(d => { d.open = true; }));
+    await page.click(lang === "ES" ? "button:has-text('Eliminar acontecimiento')" : "button:has-text('Delete event')");
+    const text = (await page.textContent("[data-dialog=taller]")).replace(/\u00a0/g, " "), es = dataJson("i18n/es-AR.json"), arc = published("arcs.json").find(a => a.beats.some(b => b.eventId === "s17_13"));
+    assert(text.includes(lang === "ES" ? `Arco narrativo «${es.arcs[arc.id].title}»` : `Narrative arc «${arc.title}»`), `the arc is named: ${text}`);
+    assert((lang === "ES" ? /se cambian en los archivos del repositorio/ : /changed in the repository's files/).test(text), "where those links are changed");
+    eq(await page.locator("[data-dialog=taller] .is-danger").count(), 0, "nothing to delete with");
+    await ctx.close();
+  }
 });
 
 await check("map editor · closing the page with a marker moved but not confirmed asks first", async () => {

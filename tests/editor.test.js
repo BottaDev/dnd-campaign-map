@@ -558,6 +558,16 @@ test("published files · what the Taller reads again holds the features' records
   const reread = { raw: Object.fromEntries(names.map(n => [n, real[n]])), content };
   const flagged = E.validate(reread, E.deleteRecord(E.emptyDraft(reread), reread, "event", used)).errors.filter(e => /battle/i.test(JSON.stringify(e)));
   assert.ok(flagged.length > 0, "the battle's moment is reported");
+  // …and named before deleting: every field of every file that points at another record.
+  const refs = (kind, id) => E.referencesTo(real, kind, id).map(r => `${r.kind}:${r.id}`);
+  const arr = v => (Array.isArray(v) ? v : v == null ? [] : [v]), all = (list, pick) => arr(list).flatMap(pick).filter(Boolean);
+  real.arcs.forEach(a => { all(a.beats, b => b.eventId).concat(all(a.open, o => o.eventIds)).forEach(e => assert.ok(refs("event", e).includes(`arc:${a.id}`), `${a.id} ← ${e}`)); all(a.protagonistIds, p => p).forEach(p => assert.ok(refs("character", p).includes(`arc:${a.id}`))); all(a.questIds, q => q).forEach(q => assert.ok(refs("quest", q).includes(`arc:${a.id}`))); });
+  real.battles.forEach(b => { all(b.moments, m => m.eventId).concat(all(b.sides, s => all(s.participants, p => [p.joinedAt, p.leftAt, p.evidence]))).forEach(e => assert.ok(refs("event", e).includes(`battle:${b.id}`), `${b.id} ← ${e}`)); all(b.sides, s => all(s.participants, p => p.id)).forEach(p => assert.ok(refs("npc", p).includes(`battle:${b.id}`), `${b.id} ← ${p}`)); });
+  real.commitments.forEach(c => { all(c.eventIds, e => e).concat(all([c.setBy, c.resolution], x => x && x.eventId)).forEach(e => assert.ok(refs("event", e).includes(`commitment:${c.id}`), `${c.id} ← ${e}`)); all(c.responsibleIds, p => p).forEach(p => assert.ok(refs("npc", p).includes(`commitment:${c.id}`))); });
+  const bound = real.npcs.find(p => all(p.relations, r => r.eventIds).length), [pc] = real.characters, at = Object.entries(real.sessions).find(([, s]) => arr(s.partyAt).length);
+  assert.ok(refs("event", bound.relations.find(r => arr(r.eventIds).length).eventIds[0]).includes(`npc:${bound.id}`), "a relation's event");
+  assert.ok(at && refs("character", pc.id).includes(`session:${at[0]}`) && refs("place", at[1].partyAt[0].locationId).includes(`session:${at[0]}`), "a session's closing places");
+  assert.deepEqual(refs("place", "sorfon"), [], "an id shared with something else is not a mention");
   const src = readText("js/chronicle-taller.js"), fn = src.slice(src.indexOf("async function fetchPublished"), src.indexOf("function refreshPublished"));
   assert.match(fn, /E\.publishedFiles\(\)/, "the re-read uses this list");
 });

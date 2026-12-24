@@ -44,8 +44,10 @@ function withNextSession(rawIn, contentIn) {
   raw.commitments.push({ id: "fixture-answer", title: "Answer the letter", status: "pending", responsibleIds: [pcs[1]], setBy: { eventId: id(3), personId: "fixture-courier" }, deadline: { day: day + 3, precision: "exact" }, characterIds: [pcs[1]] });
   es.commitments["fixture-answer"] = { title: "Responder la carta" };
   const [first, second] = raw.arcs.filter(a => a.status === "active");
-  if (first) first.beats.push({ eventId: id(3), role: "revelation" });
-  if (second) { second.beats.push({ eventId: id(2) }); second.status = "resolved"; second.resolution = "Settled at the inn."; es.arcs[second.id].resolution = "Resuelto en la posada."; }
+  // A moment more in the arc and, where its notes are translated, its place in the Spanish list (positional; an empty one falls back).
+  const moment = (arc, beat) => { arc.beats.push(beat); const beats = es.arcs[arc.id] && es.arcs[arc.id].beats; if (beats) beats.push({}); };
+  if (first) moment(first, { eventId: id(3), role: "revelation" });
+  if (second) { moment(second, { eventId: id(2) }); second.status = "resolved"; second.resolution = "Settled at the inn."; es.arcs[second.id].resolution = "Resuelto en la posada."; }
   raw.battles.push({ id: "fixture-door", title: "Fixture: The Door", status: "finished", sides: [{ id: "party", participants: [{ id: pcs[0], outcome: "survived" }] }, { id: "stranger", participants: [{ id: "fixture-courier", outcome: "escaped", evidence: id(2) }] }],
     moments: [{ eventId: id(2), role: "outcome" }], outcomes: [{ side: "party", result: "victory", evidence: id(2) }] });
   es.battles["fixture-door"] = { title: "Prueba: La puerta" };
