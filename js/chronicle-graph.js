@@ -7,7 +7,7 @@
 //     type (RELATION_TYPES), role (the target's role in that type), certainty (ChronicleModel.CERTAINTY),
 //     eventIds (events the DM names) and changes (what happened to the tie, each in an event) classify it; a record
 //     without them is an undirected, confirmed `unknown` edge.
-//   • factionIds — a membership edge (faction → member), derived, never written into relations[].
+//   • factionIds — a membership edge (member → faction), derived, never written into relations[].
 // Edge ids are derived (`<owner>:<index in its relations[]>`, `<member>@<faction>`), never stored.
 //
 // build() adds model.graph = { edges, edgeById, edgesOf, typesPresent, stats } and two reverse indexes,
@@ -24,7 +24,9 @@
   "use strict";
 
   // ── Vocabulary ────────────────────────────────────────────────────────────
-  // Arrows point from the acting or senior party to the other. `roles` = [from side, to side]: a record's `role` names
+  // One convention for every arrow: it starts at the one who does what the word says and ends at the one it is done to —
+  // "from —word→ to": the devotee's devotion → the god, the servant's service → the master, the member → the faction,
+  // the patron's patronage → the client, the parent → the child. `roles` = [from side, to side]: a record's `role` names
   // the role of its target (`id`), so the target is the `from` end when its role is the first one. `direction`:
   // "none" (symmetric: a role is not allowed), "optional" (directed only when a role is given), "required" (a role is
   // expected; without one the edge is drawn undirected). `family` = the --ev-<family> colour the view uses; `order` =
@@ -38,14 +40,14 @@
     acquaintance: { direction: "none",     roles: [],                      family: "neutral",   order: 5 },
     pact:         { direction: "none",     roles: [],                      family: "arcane",    order: 6 },
     patronage:    { direction: "required", roles: ["patron", "client"],    family: "arcane",    order: 7 },
-    devotion:     { direction: "required", roles: ["deity", "devotee"],    family: "vision",    order: 8 },
-    service:      { direction: "required", roles: ["master", "servant"],   family: "vision",    order: 9 },
+    devotion:     { direction: "required", roles: ["devotee", "deity"],    family: "vision",    order: 8 },
+    service:      { direction: "required", roles: ["servant", "master"],   family: "vision",    order: 9 },
     mentorship:   { direction: "required", roles: ["mentor", "student"],   family: "discovery", order: 10 },
     protection:   { direction: "required", roles: ["protector", "protected"], family: "journey", order: 11 },
     binding:      { direction: "optional", roles: ["binder", "bound"],     family: "arcane",    order: 12 },
     rival:        { direction: "none",     roles: [],                      family: "conflict",  order: 13 },
     enemy:        { direction: "optional", roles: ["aggressor", "target"], family: "conflict",  order: 14 },
-    membership:   { direction: "required", roles: ["faction", "member"],   family: "member",    order: 15, derived: true },
+    membership:   { direction: "required", roles: ["member", "faction"],   family: "member",    order: 15, derived: true },
     unknown:      { direction: "none",     roles: [],                      family: "neutral",   order: 16 },
   };
   const TYPES = Object.keys(RELATION_TYPES);
@@ -108,7 +110,7 @@
     });
     model.people.forEach(p => arr(p.factionIds).forEach(fid => {
       if (fid === p.id || !model.personById.has(fid)) return;
-      add({ id: `${p.id}@${fid}`, owner: p.id, target: fid, from: fid, to: p.id, directed: true, type: "membership", role: "member",
+      add({ id: `${p.id}@${fid}`, owner: p.id, target: fid, ...orient("membership", "faction", p.id, fid), type: "membership", role: "faction",
         certainty: "confirmed", labels: {}, eventIds: [], firstEventId: null, changes: [], state: null, origin: "faction" });
     }));
     // Reverse indexes: each person's edges from their side, sorted by type then the other's name; each event's edges.
@@ -430,13 +432,13 @@
   // enough of the line is left → [{ id, d, mx, my, curve }] (mx/my: the middle of the line; curve: its two ends and the
   // point it bends towards).
   const BENDS = [0, 45, -45, 90, -90, 135, -135, 180, -180, 225, -225, 270, -270], CLEAR = 6;
-  // Where along a curve, walking its half from `t` (0 or 1), it is out of a person for good: `rim` past the shape and
-  // (`named`) of the name.
+  // Where along a curve, walking from `t` (0 or 1), it is out of a person for good: `rim` past the shape and (`named`)
+  // of the name, which may reach past the middle.
   function leave(curve, t, step, p, rim, named) {
     const name = bodyOf(p)[1];
     const inside = at => Math.hypot(at.x - p.x, at.y - p.y) < p.r + rim || (named && at.x > name.x0 - 2 && at.x < name.x1 + 2 && at.y > name.y0 - 2 && at.y < name.y1 + rim);
     let out = t;
-    for (let u = t; Math.abs(u - t) < 0.5; u += step) if (inside(onCurve(curve, u))) out = u + step;
+    for (let u = t; Math.abs(u - t) < 0.8; u += step) if (inside(onCurve(curve, u))) out = u + step;
     return out;
   }
   const onCurve = ([a, c, b], t) => ({ x: (1 - t) * (1 - t) * a.x + 2 * t * (1 - t) * c.x + t * t * b.x, y: (1 - t) * (1 - t) * a.y + 2 * t * (1 - t) * c.y + t * t * b.y });
@@ -461,9 +463,10 @@
         for (let i = 0, least = Infinity; i < BENDS.length && least; i++) { const n = crossed(BENDS[i]); if (n < least) { least = n; base = BENDS[i]; } }
       list.forEach((e, i) => {
         const a = lay.nodes.get(e.from), b = lay.nodes.get(e.to), bend = base + (i - (list.length - 1) / 2) * 34, c = via(bend), curve = [a, c, b].map(v => ({ x: v.x, y: v.y }));
-        const ends = named => [leave(curve, 0, 1 / len, a, 3, named), leave(curve, 1, -1 / len, b, e.directed ? 7 : 3, named)];
-        let [t0, t1] = ends(true);
-        if ((t1 - t0) * len < L.lineMin) [t0, t1] = ends(false);
+        // Short of room, the end with the arrowhead is the last to pass under its name.
+        const ends = (start, end) => [leave(curve, 0, 1 / len, a, 3, start), leave(curve, 1, -1 / len, b, e.directed ? 7 : 3, end)];
+        let t0, t1;
+        for (const [start, end] of [[true, true], [false, true], [false, false]]) { [t0, t1] = ends(start, end); if ((t1 - t0) * len >= L.lineMin) break; }
         const s = onCurve(curve, t0), t = onCurve(curve, t1), mid = onCurve(curve, 0.5), f = round1, w = [(1 - t0) * (1 - t1), t0 + t1 - 2 * t0 * t1, t0 * t1];
         const q = { x: w[0] * a.x + w[1] * c.x + w[2] * b.x, y: w[0] * a.y + w[1] * c.y + w[2] * b.y };   // the same curve between t0 and t1
         out.push({ id: e.id, d: bend ? `M${f(s.x)} ${f(s.y)}Q${f(q.x)} ${f(q.y)} ${f(t.x)} ${f(t.y)}` : `M${f(s.x)} ${f(s.y)}L${f(t.x)} ${f(t.y)}`, mx: f(mid.x), my: f(mid.y), curve });

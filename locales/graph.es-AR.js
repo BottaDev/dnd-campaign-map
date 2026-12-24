@@ -21,16 +21,18 @@
         patronage: "Patronazgo", devotion: "Devoción", service: "Servicio", mentorship: "Mentoría", protection: "Protección",
         binding: "Vínculo mágico", rival: "Rivalidad", enemy: "Enemistad", membership: "Pertenencia", unknown: "Sin clasificar",
       },
-      // A directed relation in words ({from} = who acts or ranks higher): no tense, so it also holds once it is over.
+      // A directed relation in words, read the way its arrow goes ({from} = who does what the word says): no tense, so it
+      // also holds once it is over.
       sentence: {
-        family: "{to}, hijo o hija de {from}",
+        family: "{from}, madre o padre de {to}",
         patronage: "Patronazgo de {from} sobre {to}",
-        devotion: "Devoción de {to} por {from}",
-        service: "Servicio de {to} a {from}",
+        devotion: "Devoción de {from} por {to}",
+        service: "Servicio de {from} a {to}",
         mentorship: "Mentoría de {from} a {to}",
         protection: "Protección de {from} a {to}",
         binding: "Vínculo mágico de {from} sobre {to}",
         enemy: "Enemistad de {from} hacia {to}",
+        membership: "Pertenencia de {from} a {to}",
       },
       // What happened to a relation, and what became of it.
       change: {
@@ -68,7 +70,6 @@
       panel: {
         title: "Relación",
         onPage: "En la ficha de {name}",
-        memberOf: "{member} pertenece a {faction}",
         changes: "Qué pasó",
         events: "Registrada en",
         noEvents: "Sin acontecimientos registrados para esta relación.",
@@ -82,7 +83,7 @@
         lines: "Líneas",
         confirmed: "Confirmada",
         suspected: "Sospechada (punteada, «?»)",
-        directed: "Con dirección: desde quien actúa o tiene más rango",
+        directed: "La flecha sale de quien hace lo que dice la palabra (protege, sirve, cree, pertenece) y llega a quien lo recibe; en la familia, de madre o padre a hijo.",
         past: "Terminó (línea fina)",
         centre: "Centro",
       },

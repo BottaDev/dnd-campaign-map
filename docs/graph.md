@@ -38,12 +38,18 @@ They are never translated (`graph.translatedField`); `label` / `reverseLabel` ke
 target's side, as the character pages show them). The Spanish overlay pairs relations **by position**: one entry each, in
 the same order (an empty `{}` = English); a list of another length is ignored with the base model's warning, and people
 left without a list are named by `graph.untranslated`. Faction membership is **not** a relation: it comes from
-`factionIds` (edge `<member>@<faction>`, faction → member).
+`factionIds` (edge `<member>@<faction>`, member → faction).
 
 The real records carry them since the DM approved the classification (D10, below): 53 relations, none `unknown`, plus 4
 memberships. Everything still works on untyped data.
 
 ### `RELATION_TYPES`
+
+**One convention for every arrow: it starts at whoever does what the word says and ends at whoever it is done to** —
+"X —word→ Y": Sorfon —devotion→ Pelor, Vax'ildan —service→ the Raven Queen, a member —membership→ the faction, the Raven
+Queen —patronage→ Mortis; in a family, from parent to child. `roles` is written in that order, the sentence of each kind
+names the two in that order (test 3b), and the legend says it in one line. A record's `role` never depends on it: it names
+what its target *is* (`devotee`, `patron`…), so changing the convention changes this table and no data.
 
 | key | direction | roles [from, to] | family (colour) |
 |---|---|---|---|
@@ -52,14 +58,14 @@ memberships. Everything still works on untyped data.
 | acquaintance | none | — | neutral |
 | pact | none | — | arcane |
 | patronage | required | patron, client | arcane |
-| devotion | required | deity, devotee | vision |
-| service | required | master, servant | vision |
+| devotion | required | devotee, deity | vision |
+| service | required | servant, master | vision |
 | mentorship | required | mentor, student | discovery |
 | protection | required | protector, protected | journey |
 | binding (*vínculo mágico*) | optional | binder, bound | arcane |
 | rival | none | — | conflict |
 | enemy | optional | aggressor, target | conflict |
-| membership (derived only) | required | faction, member | member (its own colour, thin line) |
+| membership (derived only) | required | member, faction | member (its own colour, thin line) |
 | unknown | none | — | neutral |
 
 A new type = one entry in `RELATION_TYPES`, its name (`graph.type.<key>`) and, when it can be directed, its sentence

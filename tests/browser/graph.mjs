@@ -138,6 +138,16 @@ await check("deep link · a centre by id: arrows on directed relations, dashed s
   eq(await page.$eval("[data-edge='fungrim:1'] .cc-ge-t", t => t.textContent), "Patronazgo ?", "once one of the two is chosen, in words too");
   eq(await page.$("[data-edge='ashardalon:0'] .cc-ge-t"), null, "and the ties of others go quiet");
   assert(await page.$("[data-edge='ashardalon:0'].is-dim") && await page.$("[data-node='agro'].is-dim") && !(await page.$("[data-node='ashardalon'].is-dim")), "what is not theirs recedes");
+  // As recorded: a devotion starts at the one devoted and ends at the god, and its panel says so in the same order.
+  const real = await open(DESKTOP, "#/characters/graph/pelor", { fixtures: false });
+  const arrow = await real.page.evaluate(() => {
+    const at = id => { const r = document.querySelector(`[data-node="${id}"] .cc-gn-shape`).getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; };
+    const edge = [...document.querySelectorAll("[data-edge]")].find(e => /Devoción/.test(e.textContent) && /Sorfon/.test(e.textContent)), p = edge.querySelector(".cc-ge-l"), m = p.getScreenCTM(), q = p.getPointAtLength(p.getTotalLength());
+    const end = [m.a * q.x + m.e, m.d * q.y + m.f], far = id => Math.hypot(end[0] - at(id)[0], end[1] - at(id)[1]);
+    return { head: !!p.getAttribute("marker-end"), atPelor: far("pelor") < far("sorfon"), title: edge.querySelector("title").textContent };
+  });
+  eq(arrow, { head: true, atPelor: true, title: "Sorfon → Pelor · Devoción" }, "Sorfon → Pelor");
+  await real.ctx.close();
   const unknown = await open(DESKTOP, "#/characters/graph/nobody");
   assert(/No hay nadie llamado «nobody»/.test(await unknown.page.textContent(".cc-graph")), "an unknown person says so, with a picker");
   assert(await unknown.page.$(".cc-graph select"), "picker");

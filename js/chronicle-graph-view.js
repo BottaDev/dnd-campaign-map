@@ -294,7 +294,7 @@
   // What a directed tie means, in a sentence that holds whether or not it is over: "Devotion of … to …".
   function sentence(ui, e) {
     const m = ui.model, from = m.personById.get(e.from).name, to = m.personById.get(e.to).name;
-    return e.origin === "faction" ? ui.t("graph.panel.memberOf", { member: to, faction: from }) : e.directed ? ui.t(`graph.sentence.${e.type}`, { from, to }) : "";
+    return e.directed ? ui.t(`graph.sentence.${e.type}`, { from, to }) : "";
   }
   // The calendar's date of an event, and the log's own wording where that says something else ("" without a date: the
   // event's row already says its day and session).

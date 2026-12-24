@@ -21,16 +21,18 @@
         patronage: "Patronage", devotion: "Devotion", service: "Service", mentorship: "Mentorship", protection: "Protection",
         binding: "Magical bond", rival: "Rivalry", enemy: "Enmity", membership: "Membership", unknown: "Unclassified",
       },
-      // A directed relation in words ({from} = who acts or ranks higher): no tense, so it also holds once it is over.
+      // A directed relation in words, read the way its arrow goes ({from} = who does what the word says): no tense, so it
+      // also holds once it is over.
       sentence: {
-        family: "{to}, child of {from}",
+        family: "{from}, parent of {to}",
         patronage: "{from}'s patronage of {to}",
-        devotion: "{to}'s devotion to {from}",
-        service: "{to}'s service to {from}",
+        devotion: "{from}'s devotion to {to}",
+        service: "{from}'s service to {to}",
         mentorship: "{from}'s mentorship of {to}",
         protection: "{from}'s protection of {to}",
         binding: "{from}'s magical hold on {to}",
         enemy: "{from}'s enmity towards {to}",
+        membership: "{from}'s membership of {to}",
       },
       // What happened to a relation, and what became of it.
       change: {
@@ -68,7 +70,6 @@
       panel: {
         title: "Relation",
         onPage: "On {name}'s page",
-        memberOf: "{member} is a member of {faction}",
         changes: "What happened",
         events: "Recorded in",
         noEvents: "No events recorded for this relation.",
@@ -82,7 +83,7 @@
         lines: "Lines",
         confirmed: "Confirmed",
         suspected: "Suspected (dashed, “?”)",
-        directed: "Directed: from the acting or senior party",
+        directed: "The arrow starts at whoever does what the word says (protects, serves, worships, belongs) and ends at whoever it is done to; in a family, from parent to child.",
         past: "Ended (thin)",
         centre: "Centre",
       },

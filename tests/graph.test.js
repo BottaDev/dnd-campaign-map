@@ -84,7 +84,7 @@ test("2 · one edge per record, one per faction membership; derived ids; each si
   const m = build(), E = id => m.graph.edgeById.get(id);
   assert.deepEqual(m.graph.edges.map(e => e.id), ["diomedes:0", "fungrim:0", "fungrim:1", "ashardalon:0", "pelor:0", "pelor:1", "elias:0", "elias:1", "tessa:0", "tessa@guild"]);
   assert.deepEqual(E("diomedes:0").labels, { diomedes: "His student", ayante: "His master" }, "label = the owner's side, reverseLabel = the target's");
-  assert.deepEqual(E("tessa@guild"), { id: "tessa@guild", owner: "tessa", target: "guild", from: "guild", to: "tessa", directed: true, type: "membership", role: "member",
+  assert.deepEqual(E("tessa@guild"), { id: "tessa@guild", owner: "tessa", target: "guild", from: "tessa", to: "guild", directed: true, type: "membership", role: "faction",
     certainty: "confirmed", labels: {}, eventIds: [], firstEventId: null, changes: [], state: null, origin: "faction" });
   assert.equal(E("tessa:0").type, "unknown", "a record without a type is unclassified");
   assert.equal(E("tessa:0").directed, false);
@@ -100,6 +100,8 @@ test("3 · direction from the target's role, whichever side stores the record", 
   assert.deepEqual(dir(E("fungrim:1")), ["ashardalon", "fungrim", true], "stored on the warlock, the patron is still the arrow's start");
   assert.deepEqual(dir(E("ashardalon:0")), ["ashardalon", "ereldra", true], "stored on the patron");
   assert.deepEqual(dir(E("elias:0")), ["elias", "ereldra", true], "enemy with a role: aggressor → target");
+  assert.deepEqual(dir(E("pelor:0")), ["sorfon", "pelor", true], "devotion starts at the one devoted, though the god stores it");
+  assert.deepEqual(dir(E("tessa@guild")), ["tessa", "guild", true], "membership at the member");
   assert.equal(E("fungrim:0").directed, false, "friendship is symmetric");
   assert.equal(E("fungrim:1").certainty, "suspected");
   assert.equal(E("pelor:0").certainty, "confirmed", "default certainty");
@@ -112,12 +114,30 @@ test("3 · direction from the target's role, whichever side stores the record", 
   assert.equal(m2.graph.edgeById.get("ashardalon:0").directed, false);
 });
 
+test("3b · one convention: the arrow starts at whoever does what the word says, for every kind of tie, and the sentence reads the same way", () => {
+  const starts = { family: "parent", patronage: "patron", devotion: "devotee", service: "servant", mentorship: "mentor", protection: "protector", binding: "binder", enemy: "aggressor", membership: "member" };
+  const directed = G.TYPES.filter(k => G.RELATION_TYPES[k].direction !== "none");
+  assert.deepEqual(directed.map(k => [k, G.RELATION_TYPES[k].roles[0]]), directed.map(k => [k, starts[k]]));
+  for (const code of ["en", "es-AR"]) directed.forEach(k => {
+    const s = I18N.createTranslator(code)(`graph.sentence.${k}`, { from: "AAA", to: "BBB" });
+    assert.match(s, /AAA.*BBB/, `${code} ${k}: from the arrow's start to its end`);
+  });
+  // The campaign's own ties of the kinds that could be read either way.
+  const m = realBuild("es-AR"), goes = (id, from, to) => { const e = m.graph.edgeById.get(id); assert.deepEqual([e.from, e.to], [from, to], id); };
+  const between = (a, b, type) => m.graph.edges.find(e => e.type === type && [e.from, e.to].sort().join() === [a, b].sort().join()).id;
+  goes(between("pelor", "sorfon", "devotion"), "sorfon", "pelor");
+  goes(between("raven-queen", "vaxildan", "service"), "vaxildan", "raven-queen");
+  goes(between("raven-queen", "mortis", "patronage"), "raven-queen", "mortis");
+  goes(between("dargan", "sorfon", "family"), "dargan", "sorfon");
+  m.graph.edges.filter(e => e.type === "membership").forEach(e => assert.equal(m.personById.get(e.to).category, "faction", `${e.id} ends at the faction`));
+});
+
 test("4 · reverse indexes: each person's relations from their side, each event's relations; events earliest first", () => {
   const m = build(), p = id => m.personById.get(id);
   assert.deepEqual(p("ereldra").relationEdges.map(r => [r.otherId, r.type, r.dir, r.label]), [
     ["fungrim", "friend", "none", "Her friend"], ["ashardalon", "patronage", "in", "Her patron"], ["elias", "enemy", "in", "Hunted her"]]);
   assert.deepEqual(p("ashardalon").relationEdges.map(r => [r.otherId, r.dir]), [["ereldra", "out"], ["fungrim", "out"]], "by type, then name");
-  assert.deepEqual(p("guild").relationEdges.map(r => [r.otherId, r.type, r.dir]), [["tessa", "membership", "out"]]);
+  assert.deepEqual(p("guild").relationEdges.map(r => [r.otherId, r.type, r.dir]), [["tessa", "membership", "in"]]);
   assert.deepEqual(p("loner").relationEdges, []);
   assert.deepEqual(m.graph.edgeById.get("fungrim:1").eventIds, ["e1", "e2"], "in story order");
   assert.equal(m.graph.edgeById.get("fungrim:1").firstEventId, "e1");
@@ -404,14 +424,14 @@ test("12 · both languages: identical keys, a label for every type and role, eve
   const en = require("../locales/graph.en.js"), es = require("../locales/graph.es-AR.js");
   const keys = (o, p = "") => Object.entries(o).flatMap(([k, v]) => v && typeof v === "object" && !("other" in v) ? keys(v, `${p}${k}.`) : [`${p}${k}`]).sort();
   assert.deepEqual(keys(es), keys(en));
-  const directed = G.TYPES.filter(k => G.RELATION_TYPES[k].direction !== "none" && !G.RELATION_TYPES[k].derived);
+  const directed = G.TYPES.filter(k => G.RELATION_TYPES[k].direction !== "none");
   const used = [...readText("js/chronicle-graph-view.js").matchAll(/\bt\("([\w.]+)"/g)].map(x => x[1]);
   assert.ok(used.length > 40, "the view's keys were found");
   for (const code of ["en", "es-AR"]) {
     const t = I18N.createTranslator(code), missing = [];
     const need = k => { if (t(k) === k) missing.push(k); };
     G.TYPES.forEach(k => need(`graph.type.${k}`));
-    directed.forEach(k => { need(`graph.sentence.${k}`); const s = t(`graph.sentence.${k}`, { from: "AAA", to: "BBB" }); assert.ok(/AAA/.test(s) && /BBB/.test(s), `${code} ${k}: names both`); });
+    directed.forEach(k => need(`graph.sentence.${k}`));
     G.CHANGE_KINDS.forEach(k => need(`graph.change.${k}`));
     ["past", "strained", "suspected"].forEach(k => need(`graph.state.${k}`));
     G.CERTAINTY_FILTERS.forEach(k => need(`graph.certainty.${k}`));
@@ -421,7 +441,7 @@ test("12 · both languages: identical keys, a label for every type and role, eve
   }
   assert.equal(I18N.createTranslator("es-AR")("graph.type.patronage"), "Patronazgo");
   assert.equal(I18N.createTranslator("es-AR")("graph.state.strained"), "se resintió");
-  assert.equal(I18N.createTranslator("es-AR")("graph.sentence.devotion", { from: "Pelor", to: "Sorfon" }), "Devoción de Sorfon por Pelor");
+  assert.equal(I18N.createTranslator("es-AR")("graph.sentence.devotion", { from: "Sorfon", to: "Pelor" }), "Devoción de Sorfon por Pelor");
   assert.equal(I18N.createTranslator("en")("graph.find.count", { shown: 1, count: 3 }), "1 of 3 matches are in the graph");
 });
 
