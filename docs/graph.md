@@ -27,8 +27,10 @@ The Characters section's second mode: who is tied to whom, drawn from what the c
 - `eventIds` — events that show the tie; kept unique, sorted in story order (`firstEventId` = the earliest).
 - `sessions` — session numbers whose log says it, where no event does (a tie only a list of characters records).
 - `changes` — what happened to the tie, `[{ eventId, kind }]`, each in one event. Only what an event records as *happening
-  there*: something merely learned in an event (an old kinship revealed) goes in `eventIds`. The events of the changes count
-  as evidence, no need to repeat them.
+  there*, in its own words: “kisses her” starts a romance; an oath to go on serving, a wish to be free or a favour between
+  friends shows the tie, it does not say that it changed. That, and what is merely learned in an event (an old kinship
+  revealed, a spirit already in the armour), goes in `eventIds`. The events of the changes count as evidence, no need to
+  repeat them.
 
 | `kind` | what happened | the tie from then on |
 |---|---|---|
@@ -37,7 +39,7 @@ The Characters section's second mode: who is tied to whom, drawn from what the c
 | `strain` | it was strained | strained («se resintió») |
 | `break`, `betrayal`, `end` | it broke, was betrayed, ended | past («terminó», a thin line) |
 | `reconciliation` | they made peace | current |
-| `nature` | it turned into another kind of tie: `type` is what it is **now** | current |
+| `nature` | it turned into another kind of tie: `type` is what it is **now**; what happened before is told without it («cuando era de otro tipo») | current |
 | `confirm` | what was suspected proved true | confirmed; its state stays as it was |
 | `refute` | what was suspected proved false | ruled out («se descartó», a dotted line), never confirmed |
 
@@ -138,7 +140,12 @@ once; every edge between visible people is drawn; ring 1 puts people tied to eac
   which leaves some tie; `certainty` and `party` (booleans) only when they tell the ties apart.
 - `listOf(view)` — the view in words: `tree` (`[{id, ties, kids}]`, everyone under the one they hang from) and `between`
   (the other ties). Exactly the people and ties drawn, once each (test 7c, at every centre, with and without filters).
-- `historyOf(view, model)` → `[{edge, eventId, kind}]` — what happened to the ties on the view, in story order.
+- `changesOf(edge)` → `[{edge, eventId, kind, before}]` — what happened to a tie, in story order; `before` = a later `nature`
+  made it what its `type` says now, so that type is not to be read into this change. `historyOf(view, model)` = the same for
+  all the ties on the view.
+- `inSpanish(write, ...people)` → `write(...names)` with the names' articles as a Spanish sentence wants them: «del perro
+  intermitente de Melissa», «a la Reina Cuervo». An article the English name has too is part of the name and stays: «a La
+  Toma». Every phrase with a name inside goes through the view's `about(ui, key, {name: person})`.
 - `nameLines(name)` → a name in at most three lines of up to 16 characters, as even as they can be; never cut unless it
   needs a fourth (none of the campaign's does, test 8a).
 - `layout(view, model, shape)` → `{size, nodes: Map(id → {x, y, r, ring, angle, name, w, h})}` — deterministic, radial. Ring 1
@@ -199,7 +206,7 @@ Performance (Node, test 14): 300 people / 600 relations, build + ego + filters +
   A press counts once and a click without a press (assistive technology's) is never taken for the end of a drag.
 - Panels (a bottom sheet on phones, beside the plate otherwise): a person's card (kind, their ties to the centre, *Abrir
   ficha*, *Centrar aquí*, expand/collapse, their other visible ties — each with the last thing that happened to it, and a
-  way to the rest); a tie's panel (the pair, its kind and state, the direction in a sentence — `graph.sentence.*` —, **Qué
+  way to the rest); a tie's panel (the pair, its kind and state, the direction in a sentence — `graph.sentence.*`; of a family, only the words recorded for it —, **Qué
   pasó**: its changes with their date, each side's own label, **Registrada en**: its other events and the session logs that
   say it); filters (only what `filterOptions` offers, or is on; how many are hidden, clear); a legend.
 - **How a relation came to be what it is** is reached in two taps on a phone (the person, then their tie), and under the
@@ -207,7 +214,8 @@ Performance (Node, test 14): 300 people / 600 relations, build + ego + filters +
   part is not there when nothing is recorded. Never a figure: only what happened, when, and where it is written.
 - Dates: only `ChronicleModel.peer("calendar")` — `labelFor(model, day, "date")` and, where the log's wording differs,
   `dateInfo(model, day).recorded` («el registro dice …»). Without the calendar, the event's own row (day and session).
-- Text alternative: `#cc-graph-list` (`aria-describedby` of the SVG), `listOf` as a nested list plus *Entre ellos*.
+- Text alternative: `#cc-graph-list` (`aria-describedby` of the SVG), `listOf` as a nested list plus *Entre ellos*. On a
+  phone every link and button that stands alone, here, in the panels and in the block of a page, answers over 44 px.
 - At ≥ 1024 px with an entry open the graph stays on the left page (the plate is narrower, not docked).
 - Character page: *Ver en el grafo de relaciones* (`actions.character`, only with relations) and, for the recorded
   relations, the folded block *Relaciones en detalle*: what happened to each (those that changed first, and how many they

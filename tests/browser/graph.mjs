@@ -526,11 +526,69 @@ await check("history · from the person's card to the tie, what happened first, 
     await page.click(".cc-graph-hist summary");
     const order = await page.$$eval(".cc-graph-hist .cc-evrow", as => as.map(a => a.getAttribute("href").split("/").pop()));
     eq(order, ["s14_08", "s16_07", "s16_15", "s16_16", "s16_17"], `${name}: the plate's history, in story order`);
+    // Before the tie turned into a romance it is never called one.
+    const told = await page.$$eval(".cc-graph-hist [data-of='melissa:1'], .cc-graph-hist [data-of='melissa:0']", ls => ls.map(l => [l.querySelector(".cc-gchange-p").textContent, l.querySelector("b").textContent, /cuando era de otro tipo/.test(l.textContent)]));
+    eq(told, [["Melissa ↔ Sorfon", "Empezó", true], ["Melissa ↔ Sorfon · Romance", "Cambió de naturaleza: romance", false], ["Melissa ↔ Sorfon · Romance", "Se fortaleció", false]], `${name}: its kind only from the change on`);
     // A tie only a log says leads to that session.
     await page.evaluate(() => document.querySelector("[data-edge='locus:0'] .cc-ge-hit").dispatchEvent(new MouseEvent("click", { bubbles: true })));
     await page.waitForSelector(".cc-graph-panel a[href='#/characters/session/11']");
     await page.click(".cc-graph-legend:not(.cc-graph-hist) summary");
     assert(/La flecha sale de quien hace lo que dice la palabra/.test(await page.textContent(".cc-gleg")) && await page.$(".cc-gleg-i.is-refuted"), `${name}: the legend says how to read the arrows, and the dots when there are some`);
+    // The same on the person's own page.
+    await page.evaluate(() => { location.hash = "#/characters/character/melissa"; });
+    await page.waitForSelector(".cc-detail .cc-gblock");
+    await page.click(".cc-detail .cc-gblock summary");
+    const own = page.locator(".cc-gblock-r", { hasText: "Sorfon" }).first();
+    assert(!/Romance/.test(await own.locator("h3").textContent()), `${name}: her page does not head it by what it only became later`);
+    eq(await own.locator(".cc-gchange-t").evaluateAll(ps => ps.map(p => [p.querySelector("b").textContent, /cuando era de otro tipo/.test(p.textContent)])), [["Empezó", true], ["Cambió de naturaleza: romance", false], ["Se fortaleció", false]], `${name}: and says when it became one`);
+    await ctx.close();
+  }
+});
+
+await check("Spanish · names with an article inside a sentence; a family in the words recorded for it", async () => {
+  const { ctx, page } = await open(DESKTOP, "#/characters/graph/melissa", { fixtures: false });
+  const panel = async (centre, tie) => {
+    await page.evaluate(c => { location.hash = `#/characters/graph/${c}`; }, centre);
+    await page.waitForSelector(`[data-graph='${centre}'] [data-edge='${tie}']`);
+    await page.evaluate(id => document.querySelector(`[data-edge='${id}'] .cc-ge-hit`).dispatchEvent(new MouseEvent("click", { bubbles: true })), tie);
+    await page.waitForSelector(".cc-graph-panel .cc-gpanel-side");
+    return page.textContent(".cc-graph-panel");
+  };
+  const dog = await panel("melissa", "melissas-blink-dog:0");
+  assert(/Servicio del perro intermitente de Melissa a Melissa/.test(dog) && /En la ficha del perro intermitente de Melissa/.test(dog), dog);
+  const raven = await panel("mortis", "raven-queen:0");
+  assert(/Patronazgo de la Reina Cuervo sobre Mortis/.test(raven) && /En la ficha de la Reina Cuervo/.test(raven), raven);
+  const father = await panel("sorfon", "dargan:0");
+  assert(/Dargan → Sorfon/.test(father) && /Su padre adoptivo/.test(father) && !/madre o padre/.test(father), father);
+  await ctx.close();
+});
+
+await check("touch · on a phone every name and button that stands alone answers over 44 px, and none over another's", async () => {
+  // What answers to a finger around the middle of each, point by point.
+  const small = (page, q) => page.evaluate(q => [...document.querySelectorAll(q)].filter(e => e.getClientRects().length && !e.disabled).map(e => {
+    e.scrollIntoView({ block: "center" });
+    const b = e.getBoundingClientRect(), x = b.left + b.width / 2, y = b.top + b.height / 2, own = (px, py) => { const t = document.elementFromPoint(px, py); return !!t && (t === e || e.contains(t)); };
+    const reach = (dx, dy) => { let n = 0; while (n < 60 && own(x + dx * (n + 1), y + dy * (n + 1))) n++; return n; };
+    return own(x, y) ? [e.textContent.trim().slice(0, 30), reach(-1, 0) + reach(1, 0) + 1, reach(0, -1) + reach(0, 1) + 1] : [e.textContent.trim().slice(0, 30), 0, 0];
+  }).filter(r => r[1] < 43 || r[2] < 43), q);          // 44 px less the pixel the edges may lose
+  for (const width of [375, 390]) {
+    const { ctx, page } = await open({ ...PHONE, viewport: { width, height: 812 } }, "#/characters/graph/ereldra", { fixtures: false });
+    await page.evaluate(() => document.querySelectorAll(".cc-graph details").forEach(d => { d.open = true; }));
+    eq(await small(page, ".cc-graph a, .cc-graph button, .cc-graph summary"), [], `${width}: the graph's page, unfolded`);
+    await page.click(".cc-graph-bar button:has-text('Filtros')");
+    eq(await small(page, ".cc-graph-filters button"), [], `${width}: the filters`);
+    await page.click(".cc-graph-bar button:has-text('Filtros')");
+    await page.evaluate(() => document.querySelector("[data-node='ashardalon']").dispatchEvent(new MouseEvent("click", { bubbles: true })));
+    await page.waitForSelector(".cc-graph-panel");
+    eq(await small(page, ".cc-graph-panel a, .cc-graph-panel button"), [], `${width}: a person's card`);
+    await page.click(".cc-graph-panel .cc-gedge-btn");
+    await page.waitForSelector(".cc-graph-panel .cc-gpanel-side");
+    eq(await small(page, ".cc-graph-panel a, .cc-graph-panel button"), [], `${width}: a tie`);
+    await page.evaluate(() => { location.hash = "#/characters/character/ereldra"; });
+    await page.waitForSelector(".cc-detail .cc-gblock");
+    await page.click(".cc-detail .cc-gblock summary");
+    eq(await small(page, ".cc-gblock a, .cc-gblock summary"), [], `${width}: the block on a page`);
+    assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${width}: nothing sideways`);
     await ctx.close();
   }
 });
