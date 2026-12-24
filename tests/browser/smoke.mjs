@@ -755,12 +755,13 @@ await check("sessions · search: a number, a title, what was recorded, accents a
 });
 
 await check("event, battle · the links in the line under the title never take each other's tap", async () => {
-  for (const [width, hash, links] of [[375, "chronicle/event/s10_04", 2], [320, "chronicle/event/s10_04", 2], [1280, "chronicle/event/s15_11", 2], [375, "battles/battle/hunt-for-elias", 7], [1280, "battles/battle/hunt-for-elias", 7]]) {
+  for (const [width, hash, links] of [[375, "chronicle/event/s10_04", 2], [320, "chronicle/event/s10_04", 2], [320, "chronicle/event/s12_04", 2], [1280, "chronicle/event/s15_11", 2], [375, "battles/battle/hunt-for-elias", 7], [1280, "battles/battle/hunt-for-elias", 7]]) {
     const { ctx, page } = await open(width < 720 ? { ...PHONE, viewport: { width, height: 740 } } : { viewport: { width, height: 800 } }, "#/" + hash);
     await page.waitForSelector(".cc-detail .cc-byline .cc-a");
     const wrong = await page.$$eval(".cc-detail .cc-byline .cc-a", (as, phone) => as.flatMap(a => {
       const words = document.createRange(); words.selectNodeContents(a);
-      return [...words.getClientRects()].flatMap(r => [r.top + 2, r.bottom - 2].map(y => document.elementFromPoint(r.left + r.width / 2, y))).filter(el => !a.contains(el)).map(() => a.textContent).concat(phone && a.getBoundingClientRect().height < 44 ? ["low: " + a.textContent] : []);
+      if (words.getBoundingClientRect().right > a.closest(".cc-byline").getBoundingClientRect().right + 0.5) return ["out: " + a.textContent];
+      return [...words.getClientRects()].filter(r => r.height > 4).flatMap(r => [r.top + 2, r.bottom - 2].map(y => document.elementFromPoint(r.left + r.width / 2, y))).filter(el => !a.contains(el)).map(() => a.textContent).concat(phone && a.getBoundingClientRect().height < 44 ? ["low: " + a.textContent] : []);
     }), width < 720);
     eq([await page.locator(".cc-detail .cc-byline .cc-a").count(), wrong], [links, []], `${hash}, ${width}: each link answers for its own words`);
     await ctx.close();

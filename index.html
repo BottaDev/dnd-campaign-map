@@ -656,7 +656,8 @@
   .cc-byline{margin:0 0 18px;font-family:var(--font-ui);font-size:14.5px;line-height:1.55;color:var(--muted);}
   /* Two links side by side, each wrapping in its own column: neither reaches over the other. */
   .cc-byline.is-links{display:flex;align-items:center;margin:-11px 0 7px;}
-  .cc-byline.is-links .cc-a{display:block;min-width:44px;padding-block:11px;}
+  .cc-byline.is-links .cc-a{display:block;padding-block:11px;}
+  .cc-byline.is-links .cc-a::after{content:"";display:block;width:44px;}     /* never narrower than a finger, nor than its longest word */
   .cc-sep{padding:0 .4em;color:var(--muted);font-style:normal;}
   .cc-actrow{display:flex;flex-wrap:wrap;gap:4px 14px;margin:-10px 0 14px;}
   .cc-act{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0 2px;border:0;background:none;cursor:pointer;font-family:var(--font-ui);font-size:14px;font-weight:600;color:var(--gilt);}
