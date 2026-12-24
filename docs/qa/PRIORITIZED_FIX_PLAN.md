@@ -1,6 +1,7 @@
 # Plan de arreglos por prioridad
 
-> Auditoría del 23-12-2026 sobre `main` @ `699ddc5`. **Etapas 1 y 2 hechas el 23-12-2026** (los siete hallazgos, cada uno con su prueba). Las etapas 3 a 6 esperan tu aprobación.
+> Auditoría del 23-12-2026 sobre `main` @ `699ddc5`. **Etapas 1 y 2 hechas el 23-12-2026** (los siete hallazgos, cada uno con su prueba). **Etapas 3, 5 y 6 hechas casi por completo el 24-12-2026** en la rama `integration/refinement-2`, que espera tu revisión; lo que falta está marcado en cada una. La etapa 4 espera tus respuestas.
+> Cada texto que cambió, con su prueba: [REFINEMENT_REPORT.md](REFINEMENT_REPORT.md), punto 6.
 > Índice general: [FINAL_QA_REPORT.md](FINAL_QA_REPORT.md)
 
 El orden sale de tres preguntas: si se pierde algo, si va a pasar con la próxima sesión y si se ve hoy. Podés aprobar por etapa.
@@ -27,9 +28,9 @@ REG-01 va antes que los cambios de textos: mientras no esté, una falla de la su
 | A11Y-01 | Llevar el foco a la ficha al abrirla con teclado, y devolverlo al cerrar | Mediano | Medio: toca la navegación de todas las secciones | T-12 |
 | RES-02 | Nombres de sección visibles en tabletas | Chico | Bajo | Captura a 768 px |
 
-## Etapa 3 · Textos que se corrigen con lo ya registrado
+## Etapa 3 · Textos que se corrigen con lo ya registrado · ✅ Hecha, espera tu visto bueno
 
-No necesitan respuestas nuevas del DM, pero sí tu visto bueno a la redacción: te mostraría cada frase en los dos idiomas antes de guardarla.
+No necesitaban respuestas nuevas, pero sí tu visto bueno a la redacción. De DAT-05 queda una parte abierta: el registro de la sesión 17 todavía dice «Torog (?)», como lo escribiste, hasta que decidas.
 
 | Id | Qué se corrige | Archivos |
 |---|---|---|
@@ -43,13 +44,21 @@ No necesitan respuestas nuevas del DM, pero sí tu visto bueno a la redacción: 
 
 Tamaño total: mediano. Riesgo: bajo.
 
-**Para que no vuelva a pasar:** sumar al procedimiento de [docs/development.md](../development.md) el paso «releer completo el resumen de cada misión que se toque».
+**Para que no vuelva a pasar:** ya está en el procedimiento de [docs/development.md](../development.md) el paso «releer completo el resumen de cada misión que se toque».
 
 ## Etapa 4 · Esperan una respuesta del DM
 
 DAT-07, DAT-08, DAT-13, I18N-07, DAT-11, DAT-12, DAT-14, DAT-17, DAT-18, DAT-20, DAT-21, DAT-22 y DAT-23. Las 13 preguntas están juntas en [DATA_INTEGRITY_REPORT.md](DATA_INTEGRITY_REPORT.md), punto 8. No conviene corregirlos por deducción.
 
-## Etapa 5 · Bugs menores
+Mientras tanto se quitó la certeza donde los registros no la dan: el parentesco Cousland es «probable» en todas partes (I18N-07), y Elías y Eskeliga son «probablemente» de los catorce (DAT-13).
+
+## Etapa 5 · Bugs menores · ✅ Hecha, salvo tres detalles
+
+Quedan abiertos:
+
+- **«(?)» (DAT-25, I18N-11):** falta decidir una regla única y explicarla en el glosario. ¿Marca un nombre escrito de oído, un hecho dudoso, o los dos?
+- **«Derechos» o «ritos» de peregrino, y «todo el tiempo» en una cita (I18N-13):** solo vos sabés qué se dijo en la mesa.
+- **«Crió» y «crio» (I18N-19):** conviven las dos grafías; ninguna confunde.
 
 | Grupo | Ids | Tamaño |
 |---|---|---|
@@ -62,7 +71,9 @@ DAT-07, DAT-08, DAT-13, I18N-07, DAT-11, DAT-12, DAT-14, DAT-17, DAT-18, DAT-20,
 
 ## Etapa 6 · Mejoras
 
-| Id | Qué se gana | Tamaño | Mi recomendación |
+**Hechas:** ARQ-10, A11Y-05, A11Y-07, A11Y-08, A11Y-09, RES-03, RES-04, FUN-08, DAT-15, DAT-24 (dos compromisos, esperan tu aprobación) y casi todo ARQ-09. **En parte:** I18N-17 (siguen conviviendo «recorrido» y «tutorial», y «ficha» y «entrada»), I18N-18 (el grafo dice «sospechada» en su leyenda y su filtro, y «sin confirmar» en lo demás) y DAT-26 (en inglés, la Reina Cuervo es *patron* en los primeros registros y *matron* después). **Sin hacer, con su motivo** en [REFINEMENT_REPORT.md](REFINEMENT_REPORT.md), punto 8: PER-01 a 04, ARQ-01, 02, 04 a 08 y 11. **Decisión tuya:** borrar las copias de trabajo viejas (ARQ-12).
+
+| Id | Qué se gana | Tamaño | Recomendación original |
 |---|---|---|---|
 | PER-01 | Abrir el mapa sin bajar 15 MB | Mediano | Hacerlo: es la mejora que más se nota |
 | PER-02 | Primera visita más rápida en el celular | Chico | Hacerlo y volver a medir |

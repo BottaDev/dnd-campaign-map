@@ -1,7 +1,7 @@
 # Informe final de QA — Crónica de Exandria
 
 > Auditoría independiente del 23-12-2026 sobre `main` @ `699ddc5`.
-> **Durante la auditoría no se modificó código ni datos.** Este informe describe lo que se encontró ese día. Después se aprobaron y corrigieron FUN-01, FUN-02, REG-01, RES-01, RES-02, A11Y-01 y A11Y-02; el resto espera tu aprobación: [PRIORITIZED_FIX_PLAN.md](PRIORITIZED_FIX_PLAN.md).
+> **Durante la auditoría no se modificó código ni datos.** Este informe describe lo que se encontró ese día. Después se corrigieron FUN-01, FUN-02, REG-01, RES-01, RES-02, A11Y-01 y A11Y-02, y el 24-12-2026, en la rama `integration/refinement-2`, casi todo lo demás. El estado de cada hallazgo está en [PRIORITIZED_FIX_PLAN.md](PRIORITIZED_FIX_PLAN.md) y la validación de esa ronda, en [FINAL_VALIDATION_REPORT.md](FINAL_VALIDATION_REPORT.md).
 > El informe de la ronda anterior sigue en [docs/plans/FINAL_QA_REPORT.md](../plans/FINAL_QA_REPORT.md).
 
 ## 1. Conclusión
