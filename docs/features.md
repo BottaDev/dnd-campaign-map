@@ -101,7 +101,7 @@ They never add a tab or a permanent bar.
 3. **Last session** — its number and title, the log's closing line, and links to the session and its recap.
 4. **The party** — a card each: last place, current situation (the log's active effects that name only them), the commitments they answer for, their personal goals, the ones they share by name and those of somebody else that name them, the arcs they lead, and their latest scene. Taking part in a quest's event does not make it one's own.
 5. **To remember** — the other active effects: the party's own situation.
-6. **Recorded objectives**, **The party's quests** (latest update first), **Open stories** (active arcs that are no member's own) and **Aftermath of battles** (under way, or a captured or escaped person with a recorded situation since): each heading counts its rows; folded on phones, open on wider screens.
+6. **Recorded objectives**, **The party's quests** (latest update first), **Open stories** (active arcs that are no member's own) and **Aftermath of battles** (under way, or a captured or escaped person with a recorded situation since): each heading counts its rows or, for the battles, says how those people ended; folded on phones, open on wider screens.
 
 A long text of the log is cut to a few lines and opens in place; what is folded or opened is kept for the visit. A block with nothing recorded is left out; no priority or next step is recorded, so none is shown.
 
