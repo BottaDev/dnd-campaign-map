@@ -14,7 +14,7 @@ Feature id `calendar`, order 10, file `commitments`, kind `commitment`. Why it i
 | `locales/calendar.{en,es-AR}.js` | Namespace `calendar`, identical keys. |
 | `css/calendar.css` | `.cc-cal*`, `.cc-commit`; Grimorio tokens only. |
 | `tests/calendar.test.js` | 23 unit tests (fixtures + the frozen campaign). |
-| `tests/browser/calendar.mjs` | 24 browser checks at 1280 to 320 px (run by `tests/browser/features.mjs`). |
+| `tests/browser/calendar.mjs` | 26 browser checks at 1280 to 320 px (run by `tests/browser/features.mjs`). |
 
 ## Which date a day shows
 
@@ -91,7 +91,8 @@ characterIds?[], npcIds?[], questIds?[], eventIds?[]}`
 - **Hours are never counted down**: no log records one. A deadline in hours falls on a window of days
   (`[start+⌊h/24⌋, start+⌈h/24⌉]`, approximate) and its words say that the hour is not recorded.
 - `openCommitments(model, {personId, questId})` = pending or overdue (recorded or computed: a missed deadline settles
-  nothing), soonest deadline first, unknown ones last; `personId` counts
+  nothing), in the one order of every list, `orderCommitments`: what is owed before what is settled, the soonest deadline
+  first, unknown ones last, then by title (the page's lists all go through it, whatever the file's order); `personId` counts
   who is responsible or involved, not who imposes it. `settledIn(model, sessionNo)` = those fulfilled or cancelled by one of
   that session's events.
 - `groupCommitments(model, list)` = that list with the ones that belong together side by side (contract v1.6): one person's

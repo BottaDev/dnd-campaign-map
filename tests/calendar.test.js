@@ -403,6 +403,11 @@ test("12 · commitmentState: narrative time only — overdue computed, approxima
   assert.equal(m.calendar.last, 40, "deadlines beyond the record do not stretch the narrative's bounds");
   // The source never reads the device clock (test 10); the same data gives the same state whatever day it is.
   assert.deepEqual(Cal.openCommitments(m).map(c => c.id), ["late", "terms", "soon", "someday"]);
+  // That order is any list's, however it is given: what is owed first, the settled ones after it.
+  const given = m.commitments.slice().reverse(), ordered = Cal.orderCommitments(m, given).map(c => c.id);
+  assert.deepEqual(ordered.slice(0, 4), ["late", "terms", "soon", "someday"]);
+  assert.deepEqual(ordered.slice(4).sort(), m.commitments.filter(c => ["fulfilled", "cancelled"].includes(c.status)).map(c => c.id).sort());
+  assert.deepEqual(given.map(c => c.id), m.commitments.map(c => c.id).reverse(), "the list given is left as it was");
   assert.deepEqual(Cal.openCommitments(m, { personId: "ayante" }).map(c => c.id), ["late", "someday"]);
   assert.deepEqual(Cal.openCommitments(m, { questId: "q1" }).map(c => c.id), ["someday"]);
   // A settled commitment marks the day it was settled, never its old deadline (day 42) nor its cancelled one (no day known).

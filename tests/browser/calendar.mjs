@@ -106,7 +106,7 @@ await check("desktop · the mode switch opens the calendar on the current date: 
   eq(await hash(page), "#/chronicle/calendar", "route");
   eq(await page.getAttribute(".cc-modes button:has-text('Calendario')", "aria-pressed"), "true", "switch pressed");
   eq(await page.getAttribute(".cc-cal", "data-cal-view"), "month", "a confirmed calendar opens on the month where there is room");
-  assert((await page.textContent(".cc-cal-now")).includes(`Día ${CUR} · 11 Misuthar 867`), "current date line, with its real date");
+  assert((await text(page, ".cc-cal-now")).includes(`Día ${CUR} · 11 Misuthar 867`), "current date line, with its real date");
   eq(await page.locator(".cc-cal-cell.is-sel").getAttribute("data-day"), String(CUR), "current day selected");
   await agenda(page);
   eq(await page.locator(".cc-cal-row.is-sel .cc-cal-dn").textContent(), `Día ${CUR}`, "current day selected");
@@ -135,7 +135,7 @@ await check("a day with many events opens as an index: sessions folded with thei
     await first.locator("summary").click(); await page.waitForSelector(".cc-cal-day details.cc-cal-sess[open]");
     eq(await first.locator("[data-ev]").evaluateAll(as => as.map(a => a.dataset.ev)), its.map(e => e.id), "its events in the order recorded");
     eq([await first.locator(".cc-card").count(), await first.locator(".cc-cal-where").isVisible()], [0, false], "lines, not cards; the places now stand over their scenes");
-    const scenes = await first.locator(".cc-cal-scene").evaluateAll(ss => ss.map(s => [s.querySelector("h3").textContent, s.querySelectorAll("[data-ev]").length]));
+    const scenes = await first.locator(".cc-cal-scene").evaluateAll(ss => ss.map(s => [s.querySelector("h3").textContent.replace(/\u00a0/g, " "), s.querySelectorAll("[data-ev]").length]));
     eq(scenes.reduce((n, s) => n + s[1], 0), its.length, "each event in one scene");
     eq(scenes[0], ["Templo de Sarenrae · Ereldra, Mortis", 1], "the place and who was there");
     assert(scenes.some(s => s[0].endsWith(" · Ayante, Sorfon")), "the other half of the party in its own");
@@ -280,7 +280,7 @@ await check("desktop · month grid: keyboard path (arrows, Home/End, PgUp/PgDn, 
   await page.waitForFunction(n => location.hash === `#/chronicle/calendar/d00${n}`, CUR);
   eq(await histLen(page), before, "Enter selects (replace)");
   eq(await page.getAttribute(`.cc-cal-cell[data-day="${CUR}"]`, "aria-current"), "date", "current date marked");
-  eq(await page.textContent(".cc-cal-dayh"), `Día ${CUR} · 11 Misuthar 867`, "the panel gives the real date");
+  eq(await text(page, ".cc-cal-dayh"), `Día ${CUR} · 11 Misuthar 867`, "the panel gives the real date");
   eq(await page.$$eval(".cc-cal-day > .cc-cal-wrote > summary", ps => ps.map(p => p.textContent)), ["registrado como «40 Horisal 867» ¿Por qué?"], "and, once, what the logs wrote");
   assert(!(await page.isVisible(".cc-cal-wrote > p")), "the reason only for who asks");
   await page.focus(".cc-cal-wrote summary"); await page.keyboard.press("Enter"); await page.waitForSelector(".cc-cal-wrote[open] > p");
@@ -334,7 +334,7 @@ await check("desktop · deep links: a day, a month, an invalid key; back to the 
   // A key that names nothing (a month before day 1 too) asks for nothing: the current date. Drawing never navigates.
   for (const key of ["m0866-01", "zzz"]) {
     ({ ctx, page } = await open(DESK, `#/chronicle/calendar/${key}`)); await page.waitForSelector(".cc-cal-day");
-    eq([await hash(page), await histLen(page), await page.textContent(".cc-cal-dayh")], [`#/chronicle/calendar/${key}`, 2, `Día ${CUR} · 11 Misuthar 867`], key);
+    eq([await hash(page), await histLen(page), await text(page, ".cc-cal-dayh")], [`#/chronicle/calendar/${key}`, 2, `Día ${CUR} · 11 Misuthar 867`], key);
     if (key === "m0866-01") await ctx.close();
   }
   await page.click('.cc-cal-cell[data-day="35"]'); await page.waitForFunction(() => location.hash === "#/chronicle/calendar/d0035");
@@ -411,7 +411,7 @@ await check("commitments that belong together stand under one heading that says 
     await agenda(page); await page.click(".cc-cal-open summary");
     const g = page.locator(".cc-cal-open .cc-cal-cgroup");
     eq([await g.count(), await g.getAttribute("aria-label"), await g.locator(".cc-badge").count(), await g.locator("a").count()], [1, "Lo que exige Ashardalon", 1, 2], "one heading, one state, two links");
-    eq((await g.locator(".cc-cal-cgs").textContent()), "2 compromisos · Ereldra · Plazo: ≈ Día 41 · Vence al día siguiente; la hora no está registrada", "how many, whose, by when");
+    eq(await text(page, ".cc-cal-open .cc-cal-cgroup .cc-cal-cgs"), "2 compromisos · Ereldra · Plazo: ≈ Día 41 · Vence al día siguiente; la hora no está registrada", "how many, whose, by when");
     eq(await g.locator("a .cc-row-sub").count(), 0, "a row repeats none of it");
     assert((await text(page, ".cc-cal-open .cc-cal-commits > a")).includes("Mortis · Sin plazo conocido"), "one on its own says all of it");
     eq(await text(page, ".cc-cal-open .cc-cal-commits > a:has-text('whose') .cc-row-sub"), "No consta quién responde · Sin plazo conocido", "those it only names are not said to owe it: nobody is recorded, and that is said");
@@ -458,18 +458,46 @@ await check("phone · a commitment's page and its block on every entry: each lin
   }
 });
 
+// Ashardalon's demands, given out of order in the file: one order in every list, Now's too.
+await check("commitments keep one order in every list: open ones, a day's deadlines, a person's and a quest's block, Now", async () => {
+  const of = (id, title, more) => ({ ...COMMITMENTS[0], id, title: `Fixture: ${title}`, questIds: ["ashardalon"], ...more });
+  const { ctx, page } = await open(DESK, "#/chronicle/calendar/d0041", { commitments: [{ ...COMMITMENTS[1], id: "fx-done", responsibleIds: ["ereldra"], questIds: ["ashardalon"] }, of("fx-w", "white stone"), of("fx-p", "page"), of("fx-h", "heart"), of("fx-c", "castle")] });
+  const ids = scope => page.$$eval(`${scope} a[href*="/commitment/"]`, as => as.map(a => a.getAttribute("href").split("/").pop())), want = ["fx-c", "fx-h", "fx-p", "fx-w"];
+  await page.click(".cc-cal-open summary");
+  eq([await ids(".cc-cal-open"), await ids(".cc-cal-day")], [want, want], "the open ones and the day's deadlines");
+  for (const h of ["#/characters/character/ereldra", "#/quests/quest/ashardalon"]) { await goto(page, h); await page.waitForSelector(".cc-detail .cc-cal-commits a"); eq(await ids(".cc-detail .cc-cal-commits"), [...want, "fx-done"], `${h}: what is settled last`); }
+  await goto(page, "#/now"); await page.click(".cc-now-due .is-group > summary"); await page.waitForSelector(".cc-now-due a[href*='/commitment/']");
+  eq(await ids(".cc-now-due"), want, "Now");
+  await ctx.close();
+});
+
+await check("no line starts with the dot between two parts, at any width; the session behind the current date has its own line", async () => {
+  for (const width of [320, 375, 768, 1280, 1920]) {
+    const { ctx, page } = await open({ width, height: 900 }, "#/chronicle/calendar");
+    const starts = () => page.$$eval(".cc-cal, .cc-commit", bs => bs.flatMap(b => { const tw = document.createTreeWalker(b, NodeFilter.SHOW_TEXT), out = []; let last = null, n;
+      while ((n = tw.nextNode())) { if (!n.parentElement.checkVisibility()) continue;
+        for (let i = 0; i < n.data.length; i++) { if (/\s/.test(n.data[i])) continue; const g = document.createRange(); g.setStart(n, i); g.setEnd(n, i + 1); const r = g.getClientRects()[0]; if (!r || !r.width) continue;
+          if (n.data[i] === "·" && (!last || r.top >= last.bottom - 2)) out.push(n.data.slice(Math.max(0, i - 20), i + 20)); last = r; } } return out; }));
+    eq(await text(page, ".cc-cal-now"), `Fecha actual de la campaña: Día ${CUR} · 11 Misuthar 867 al cierre de la sesión ${Math.max(...sessionsOn40)}`, "no dot between the two");
+    for (const h of ["#/chronicle/calendar", "#/chronicle/calendar/d0041", "#/chronicle/calendar/m0867-02", "#/chronicle/commitment/fx-terms"]) {
+      await goto(page, h); await page.waitForTimeout(120); eq(await starts(), [], `${width} ${h}`);
+      await page.$$eval(".cc-cal details", ds => ds.forEach(d => { d.open = true; })); await page.waitForTimeout(120); eq(await starts(), [], `${width} ${h}, unfolded`); }
+    await ctx.close();
+  }
+});
+
 await check("desktop · language switch keeps the day; English texts; month names stay", async () => {
   const { ctx, page } = await open(DESK, "#/chronicle/calendar/d0026");
   await page.click(".cc-lang button:has-text('EN')");
   await page.waitForFunction(() => document.documentElement.lang === "en");
   eq(await hash(page), "#/chronicle/calendar/d0026", "route kept");
-  assert((await page.textContent(".cc-cal-now")).includes("Campaign's current date: Day 40"), "English");
+  assert((await text(page, ".cc-cal-now")).includes("Campaign's current date: Day 40"), "English");
   eq(await page.locator(".cc-modes button[aria-pressed=true]").textContent(), "Calendar", "mode label");
-  assert((await page.textContent(".cc-cal-now")).includes("Day 40 · 11 Misuthar 867"), "the same date in English");
-  eq(await page.textContent(".cc-cal-dayh"), "Day 26 · 26 Horisal 867", "within Horisal the calendar and the logs agree");
+  assert((await text(page, ".cc-cal-now")).includes("Day 40 · 11 Misuthar 867"), "the same date in English");
+  eq(await text(page, ".cc-cal-dayh"), "Day 26 · 26 Horisal 867", "within Horisal the calendar and the logs agree");
   eq(await page.locator(".cc-cal-wrote").count(), 0, "so nothing else is said");
   await goto(page, "#/chronicle/calendar/d0032"); await page.waitForSelector(".cc-cal-wrote");
-  eq([await page.textContent(".cc-cal-dayh"), await page.textContent(".cc-cal-wrote summary")], ["Day 32 · 3 Misuthar 867", "recorded as “32 Horisal 867” Why?"], "past it, both");
+  eq([await text(page, ".cc-cal-dayh"), await page.textContent(".cc-cal-wrote summary")], ["Day 32 · 3 Misuthar 867", "recorded as “32 Horisal 867” Why?"], "past it, both");
   await ctx.close();
 });
 
