@@ -1689,8 +1689,7 @@
     ],
     "npcIds": [
       "ashardalon",
-      "haftifaflmorhen",
-      "elias"
+      "haftifaflmorhen"
     ],
     "questIds": [
       "ashardalon",
@@ -1884,8 +1883,7 @@
       "cassandra",
       "elias",
       "eskliga",
-      "sarenraes-faithful",
-      "sarenrae"
+      "sarenraes-faithful"
     ],
     "questIds": [
       "cassandra",
