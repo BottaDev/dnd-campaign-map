@@ -539,10 +539,15 @@
   }
   // Where the words on the lines go: for each edge with some ([[edge id, [line, …]]]), the point of its line nearest the
   // middle — or, failing that, just beside it — that is clear of every person, name, arrowhead (which says who does what
-  // to whom) and label already placed (else the least covered) → Map(id → {x, y}), the middle of the words.
+  // to whom) and label already placed, and not nearer another line than its own (else the least covered) → Map(id →
+  // {x, y}), the middle of the words.
   const PLACES = [0, 12, -12, 24, -24, 36, -36, 48, -48].flatMap(off => Array.from({ length: 27 }, (_, i) => [0.5 + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * 0.025, off]));
+  const STRAY = 40;       // what lying on another's line costs, as an area: rather brush the edge of a name than name the wrong tie
   function labelPlaces(lay, geo, texts) {
     const taken = [...lay.nodes.values()].flatMap(bodyOf).concat(geo.map(g => g.head).filter(Boolean)), byId = new Map(geo.map(g => [g.id, g])), out = new Map();
+    const traces = new Map(geo.map(g => [g.id, Array.from({ length: 41 }, (_, i) => onCurve(g.curve, i / 40))]));
+    const reach = (box, id) => Math.min(...traces.get(id).map(p => Math.hypot(Math.max(box.x0 - p.x, 0, p.x - box.x1), Math.max(box.y0 - p.y, 0, p.y - box.y1))));
+    const strays = (id, box) => { const own = reach(box, id); return own > 1 && geo.some(g => g.id !== id && reach(box, g.id) < own); };
     texts.forEach(([id, lines]) => {
       const g = byId.get(id), w = longest(lines) * L.tieCharW + 6, h = lines.length * L.tieLineH + 4;
       if (!g) return;
@@ -550,9 +555,12 @@
       let best = null;
       for (const [t, off] of PLACES) {
         const p = onCurve(g.curve, t), at = { x: p.x - (b.y - a.y) / len * off, y: p.y + (b.x - a.x) / len * off };
-        const box = { x0: at.x - w / 2, y0: at.y - h / 2, x1: at.x + w / 2, y1: at.y + h / 2 }, cost = taken.reduce((n, x) => n + overlap(box, x, 0), 0);
+        const box = { x0: at.x - w / 2, y0: at.y - h / 2, x1: at.x + w / 2, y1: at.y + h / 2 };
+        let cost = taken.reduce((n, x) => n + overlap(box, x, 0), 0);
+        if (best && cost >= best.cost) continue;
+        if (off && strays(id, box)) cost += STRAY;
         if (!best || cost < best.cost) best = { at, box, cost };
-        if (!cost) break;
+        if (!best.cost) break;
       }
       taken.push(best.box);
       out.set(id, { x: round1(best.at.x), y: round1(best.at.y) });

@@ -299,7 +299,8 @@
   .cc-muted{color:var(--muted);font-style:italic;font-size:16.5px;line-height:1.45;}
   .cc-a{color:var(--link);text-decoration:underline!important;text-decoration-color:var(--gilt-dim)!important;text-underline-offset:3px;}
   .cc-a:hover{text-decoration-color:var(--gilt)!important;}
-  .cc-byline .cc-a,.cc-fact dd>.cc-a,.cc-note-k a{padding-block:9px;}     /* alone on their line: a taller target, the same look */
+  .cc-byline .cc-a,.cc-fact dd>.cc-a{padding-block:9px;}     /* alone on their line: a taller target, the same look */
+  .cc-note-k a{padding-block:14px;}
   .cc-strong{color:var(--title);}
   /* Status chips: icon + label in the status colour, a faint tint behind (colour is never the only cue) */
   .cc-badge{display:inline-flex;align-items:center;gap:5px;font-family:var(--font-ui);font-size:12.5px;font-weight:600;line-height:1.2;padding:3px 9px 3px 8px;border-radius:var(--r-sm);border:1px solid var(--line);background:transparent;color:var(--tone,var(--gilt));white-space:nowrap;}
@@ -653,6 +654,9 @@
   .cc-doc-h{font-family:var(--font-display);font-weight:700;font-size:40px;line-height:1.06;color:var(--h1);margin:6px 0 8px;outline:none;overflow-wrap:break-word;}
   @media (max-width:719px){ .cc-doc-h{font-size:30px;} }
   .cc-byline{margin:0 0 18px;font-family:var(--font-ui);font-size:14.5px;line-height:1.55;color:var(--muted);}
+  /* Two links side by side, each wrapping in its own column: neither reaches over the other. */
+  .cc-byline.is-links{display:flex;align-items:center;margin:-11px 0 7px;}
+  .cc-byline.is-links .cc-a{display:block;min-width:44px;padding-block:11px;}
   .cc-sep{padding:0 .4em;color:var(--muted);font-style:normal;}
   .cc-actrow{display:flex;flex-wrap:wrap;gap:4px 14px;margin:-10px 0 14px;}
   .cc-act{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0 2px;border:0;background:none;cursor:pointer;font-family:var(--font-ui);font-size:14px;font-weight:600;color:var(--gilt);}
@@ -1139,7 +1143,7 @@
   .cc-lang button{min-width:42px;padding:0 12px;border:0;background:transparent;color:var(--muted);font-family:var(--font-ui);font-size:13px;font-weight:600;letter-spacing:.04em;cursor:pointer;transition:background .15s ease,color .15s ease;}
   .cc-lang button.is-on{background:var(--elev);color:var(--title);}
   .cc-lang button:not(.is-on):hover{color:var(--title);}
-  @media (max-width:719px){ .cc-lang button{min-width:44px;padding:0 9px;} }
+  @media (max-width:719px){ .cc-lang{height:46px;} .cc-lang button{min-width:44px;padding:0 9px;} .cc-node-map{height:44px;} .cc-brand{padding-block:4px;} }
 
   /* ── Map: route legend + grouped-marker list ── */
   .cc-swatch{flex:none;display:inline-flex;align-items:center;margin-left:auto;}
@@ -1921,7 +1925,7 @@
         <sc-if value="{{ d.event }}">
           <div class="{{ e.kickCls }}">{{ e.icon }}<span>{{ e.typeLabel }}</span><span class="cc-dot"></span><span>{{ e.kickWhen }}</span></div>
           <h1 class="cc-doc-h" tabIndex="-1" ref="{{ headRef }}">{{ e.title }}</h1>
-          <p class="cc-byline"><a class="cc-a" href="{{ e.sessionHref }}">{{ e.sessionLabel }}{{ e.sessionTitle }}</a><sc-if value="{{ e.place }}"><span class="cc-sep">·</span><a class="cc-a" href="{{ e.place.href }}">{{ e.place.name }}</a></sc-if><sc-if value="{{ e.placeOnly }}"><span class="cc-sep">·</span>{{ e.placeOnly }}</sc-if></p>
+          <p class="cc-byline is-links"><a class="cc-a" href="{{ e.sessionHref }}">{{ e.sessionLabel }}{{ e.sessionTitle }}</a><sc-if value="{{ e.place }}"><span class="cc-sep">·</span><a class="cc-a" href="{{ e.place.href }}">{{ e.place.name }}</a></sc-if><sc-if value="{{ e.placeOnly }}"><span class="cc-sep">·</span>{{ e.placeOnly }}</sc-if></p>
           <sc-if value="{{ xa }}"><div class="cc-actrow">{{ xa }}</div></sc-if>
           <p class="{{ e.leadCls }}" data-initial="{{ e.initial }}">{{ e.summary }}</p>
           <sc-if value="{{ e.description }}"><div class="cc-prose">{{ e.description }}</div></sc-if>

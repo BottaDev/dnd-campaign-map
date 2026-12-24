@@ -76,7 +76,8 @@
 /* Phones: a link that stands alone gives the finger 44 px, and no two share a point. An entry that leads to one place is
    its link whole (::after over it); a second link inside it keeps its own area above. */
 @media (max-width:719px){
-  .cc-bt .cc-byline{display:flex;flex-wrap:wrap;align-items:center;margin:-4px 0 6px;line-height:1.4;}
+  .cc-bt .cc-byline{display:flex;flex-wrap:wrap;gap:0 14px;align-items:center;margin:-4px 0 6px;line-height:1.4;}
+  .cc-bt .cc-byline .cc-sep{display:none;}
   .cc-bt .cc-byline .cc-a{display:inline-flex;align-items:center;min-width:44px;min-height:44px;max-width:calc(50% - 7px);padding-block:0;}
   .cc-bt-pfacts{display:flex;flex-wrap:wrap;gap:0 14px;margin-block:0;line-height:1.4;}
   .cc-bt-pfacts>.cc-sep{display:none;}

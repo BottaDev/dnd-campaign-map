@@ -754,6 +754,19 @@ await check("sessions · search: a number, a title, what was recorded, accents a
   await ctx.close();
 });
 
+await check("event · phones: the session and the place above the story never take each other's tap", async () => {
+  for (const width of [375, 320]) {
+    const { ctx, page } = await open({ ...PHONE, viewport: { width, height: 740 } }, "#/chronicle/event/s10_04");
+    await page.waitForSelector(".cc-byline.is-links");
+    const wrong = await page.$$eval(".cc-byline.is-links .cc-a", as => as.flatMap(a => {
+      const words = document.createRange(); words.selectNodeContents(a);
+      return [...words.getClientRects()].flatMap(r => [r.top + 2, r.bottom - 2].map(y => document.elementFromPoint(r.left + r.width / 2, y))).filter(el => !a.contains(el)).map(() => a.textContent).concat(a.getBoundingClientRect().height < 44 ? ["low: " + a.textContent] : []);
+    }));
+    eq([await page.locator(".cc-byline.is-links .cc-a").count(), wrong], [2, []], `${width}: each link answers for its own words`);
+    await ctx.close();
+  }
+});
+
 await check("chronicle · clearing the filters from the message without results leaves the keyboard in the search field", async () => {
   const { ctx, page } = await open(DESKTOP, "#/chronicle");
   const field = page.locator(".cc-main input[type=search]").first();
