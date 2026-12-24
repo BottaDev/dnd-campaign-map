@@ -159,8 +159,9 @@ once; every edge between visible people is drawn; ring 1 puts people tied to eac
 - `edgeGeometry(view, layout)` → `[{id, d, mx, my, curve}]` — several ties of one pair side by side; a tie between two others
   bends just enough to pass clear of everyone else, never through the centre; ends stop at the rim or, from below, under
   the name while the line has room for it.
-- `labelPlaces(layout, geometry, [[edgeId, [line, …]]])` → where the words on the lines go: along (or beside, 12 or 24 units off) their
-  line, clear of people, names and the words already placed.
+- `labelPlaces(layout, geometry, [[edgeId, [line, …]]])` → where the words on the lines go: along (or beside, up to 48 units off) their
+  line, clear of people, names, arrowheads (`geometry[].head`) and the words already placed. A head says who does what to
+  whom: on a short line the word moves towards where the arrow starts (test 8g).
 - `bounds(place)` (a person with their name), `extent(layout, geometry)` (all of it, lines included).
 
 Known limit: with several people expanded, far ties cross other names, and now and then a person, however they bend (3 of

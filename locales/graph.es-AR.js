@@ -89,10 +89,10 @@
         shapes: "Entidades",
         lines: "Líneas",
         confirmed: "Confirmada",
-        suspected: "Sospechada (punteada, «?»)",
+        suspected: "Sospechada (línea de rayas, «?»)",
         directed: "La flecha sale de quien hace lo que dice la palabra (protege, sirve, cree, pertenece) y llega a quien lo recibe; en la familia, de madre o padre a hijo.",
         past: "Terminó (línea fina)",
-        refuted: "Se descartó (puntos)",
+        refuted: "Se descartó (línea de puntos)",
         centre: "Centro",
       },
       list: {

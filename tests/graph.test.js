@@ -487,6 +487,35 @@ test("8d · an arrow is never under its person's name while the line has room; t
   assert.ok(checked > 30, `arrows checked (${checked})`);
 });
 
+test("8g · the words on the lines leave every arrowhead in sight: it says who does what to whom", () => {
+  // The campaign's own words, as the view writes them, on a computer's drawing and on a phone's.
+  ["es-AR", "en"].forEach(code => {
+    const m = realBuild(code), t = I18N.createTranslator(code), hit = (a, b) => Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0) > 1 && Math.min(a.y1, b.y1) - Math.max(a.y0, b.y0) > 1;
+    const wordsOf = e => [t(`graph.type.${e.type}`) + (e.certainty === "suspected" ? " ?" : ""), ...(e.state && e.state !== "current" ? [t(`graph.state.${e.state}`)] : [])];
+    ["round", "tall"].forEach(shape => {
+      let heads = 0;
+      centres(m).forEach(c => {
+        const v = G.ego(m, c, []), lay = G.layout(v, m, shape), geo = G.edgeGeometry(v, lay), mine = v.edges.filter(e => e.from === c || e.to === c);
+        const texts = mine.map(e => [e.id, wordsOf(e)]).concat(v.edges.filter(e => !mine.includes(e) && e.certainty === "suspected").map(e => [e.id, ["?"]])), lines = new Map(texts);
+        const boxes = [...G.labelPlaces(lay, geo, texts)].map(([id, p]) => { const w = Math.max(...lines.get(id).map(s => s.length)) * G.LAYOUT.tieCharW / 2, h = lines.get(id).length * G.LAYOUT.tieLineH / 2; return [id, { x0: p.x - w, y0: p.y - h, x1: p.x + w, y1: p.y + h }]; });
+        geo.forEach(g => {
+          assert.equal(!!g.head, m.graph.edgeById.get(g.id).directed, `${g.id}: a head only where there is an arrow`);
+          if (g.head) { heads++; boxes.forEach(([id, b]) => assert.ok(!hit(b, g.head), `${code}, ${shape}, ${c}: the head of ${g.id} under the words of ${id}`)); }
+        });
+        boxes.forEach(([id, b], i) => {
+          lay.nodes.forEach((p, who) => assert.ok(!hit(b, { x0: p.x - p.r, y0: p.y - p.r, x1: p.x + p.r, y1: p.y + p.r }) && !hit(b, { x0: p.x - p.w / 2, y0: p.y + p.r + 4, x1: p.x + p.w / 2, y1: p.y + p.r + 4 + p.h }), `${code}, ${shape}, ${c}: the words of ${id} on ${who}`));
+          boxes.slice(i + 1).forEach(([id2, b2]) => assert.ok(!hit(b, b2), `${code}, ${shape}, ${c}: ${id} on ${id2}`));
+        });
+      });
+      assert.ok(heads > 50, `${heads} arrowheads`);
+    });
+  });
+  // On a short line the word moves towards where the arrow starts.
+  const nodes = new Map([["b", { x: 100, y: 40, r: 22, w: 40, h: 19 }], ["a", { x: 100, y: 170, r: 22, w: 40, h: 19 }]]);
+  const geo = G.edgeGeometry({ center: "b", nodes: [], edges: [{ id: "x", from: "a", to: "b", directed: true }] }, { nodes }), at = G.labelPlaces({ nodes }, geo, [["x", ["Enmity"]]]).get("x");
+  assert.ok(at.y > 105 && at.y - 7 >= geo[0].head.y1 && at.x === 100, `on the line, before its head (${at.y})`);
+});
+
 test("9 · arrow keys: the nearest person in that direction", () => {
   const pos = new Map([["c", { x: 0, y: 0 }], ["up", { x: 2, y: -10 }], ["far", { x: 0, y: -30 }], ["right", { x: 10, y: 1 }], ["diag", { x: 8, y: -9 }]]);
   assert.equal(G.nearestInDirection(pos, "c", 0, -1), "up");
@@ -553,6 +582,12 @@ test("12 · both languages: identical keys, a label for every type and role, eve
   assert.equal(I18N.createTranslator("es-AR")("graph.state.strained"), "se resintió");
   assert.equal(I18N.createTranslator("es-AR")("graph.sentence.devotion", { from: "Sorfon", to: "Pelor" }), "Devoción de Sorfon por Pelor");
   assert.equal(I18N.createTranslator("en")("graph.find.count", { shown: 1, count: 3 }), "1 of 3 matches are in the graph");
+});
+
+test("12b · the legend names each line by what it looks like: dashes, dots and thin are three different things", () => {
+  const says = code => ["suspected", "refuted", "past"].map(k => I18N.createTranslator(code)(`graph.legend.${k}`));
+  assert.deepEqual(says("es-AR"), ["Sospechada (línea de rayas, «?»)", "Se descartó (línea de puntos)", "Terminó (línea fina)"]);
+  assert.deepEqual(says("en"), ["Suspected (dashed line, “?”)", "Ruled out (dotted line)", "Ended (thin line)"]);
 });
 
 test("13 · the Taller keeps the new relation fields (edit, translate, reorder, rename, export in the file's own layout)", () => {
