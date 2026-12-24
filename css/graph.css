@@ -1,6 +1,6 @@
 /* Chronicle graph — styles. Only the Grimorio tokens of index.html (.cc-app custom properties); every selector starts
    with .cc- (tests/extensions.test.js); no new colours. Phone rules hang on .cc-graph.is-phone (set by the view); @media is
-   only for low windows. Relation colours: the event families (--ev-*, set by .ev-<family>), membership the dim gilt. */
+   only for low windows and for the block on a character's page. Relation colours: the event families (--ev-*, set by .ev-<family>), membership the dim gilt. */
 .cc-gf-member{--ev:var(--gilt-dim);}
 
 /* The bar above the plate: the centre, filters, reset */
@@ -147,7 +147,12 @@
 .cc-galt-k{margin-top:12px;}
 .cc-graph-empty .cc-graph-pickrow{display:grid;gap:6px;max-width:360px;margin:12px auto 0;font-style:normal;text-align:left;}
 
+/* On a phone the names that stand alone in a row are as tall as a finger: in the flow, so no row reaches another's */
+.cc-graph.is-phone .cc-galt .cc-a{display:inline-flex;align-items:center;min-width:44px;min-height:44px;}
+.cc-graph.is-phone .cc-galt-row{padding:0 0 6px;}
+
 /* On a character's page */
+@media (max-width:719px){ .cc-app .cc-gblock-h .cc-a{display:inline-flex;align-items:center;min-width:44px;min-height:44px;margin-top:-8px;} }
 .cc-gblock-r{padding:10px 0;}
 .cc-gblock-r+.cc-gblock-r{border-top:1px solid var(--line);}
 .cc-gblock-h{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:0 0 2px;font-family:var(--font-read);font-size:18px;font-weight:600;}

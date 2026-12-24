@@ -45,7 +45,7 @@
     ui.setLocal({ center: id });
     ui.navigate(ui.viewHref(SECTION, MODE, id));
     const p = ui.model.personById.get(id);
-    if (p) ui.say(ui.t("graph.say.centred", { name: p.name }));
+    if (p) ui.say(about(ui, "graph.say.centred", { name: p }));
   }
 
   // ── Derived data, memoized on what it depends on ──────────────────────────
@@ -222,7 +222,7 @@
       markerWidth: 11, markerHeight: 11, markerUnits: "userSpaceOnUse", orient: "auto-start-reverse" }, h("path", { className: "cc-ga", d: "M0 0L10 5L0 10z" })));
     const p0 = m.personById.get(c);
     return h("svg", { className: "cc-graph-svg", viewBox: `0 0 ${lay.size} ${lay.size}`, role: "group", "aria-roledescription": t("graph.mode"),
-        "aria-label": t("graph.aria", { name: p0.name, people: t("graph.people", { count: view.nodes.length }), edges: t("graph.edges", { count: view.edges.length }) }), "aria-describedby": "cc-graph-list", onKeyDown: onKey },
+        "aria-label": about(ui, "graph.aria", { name: p0 }, { people: t("graph.people", { count: view.nodes.length }), edges: t("graph.edges", { count: view.edges.length }) }), "aria-describedby": "cc-graph-list", onKeyDown: onKey },
       h("defs", null, h("clipPath", { id: "cc-gclip", clipPathUnits: "objectBoundingBox" }, h("circle", { cx: 0.5, cy: 0.5, r: 0.5 })), ...markers),
       h("g", { className: "cc-graph-edges" }, edges), h("g", { className: "cc-graph-nodes" }, nodes));
   }
@@ -303,10 +303,15 @@
     const m = ui.model, a = m.personById.get(e.from).name, b = m.personById.get(e.to).name;
     return e.directed ? ui.t("graph.panel.directed", { from: a, to: b }) : ui.t("graph.panel.undirected", { a, b });
   }
+  // A phrase with people's names inside it ({ name: person }), as the language joins them (Spanish: "del perro…").
+  function about(ui, key, people, more) {
+    const keys = Object.keys(people), who = Object.values(people), write = (...names) => ui.t(key, { ...more, ...Object.fromEntries(keys.map((k, i) => [k, names[i]])) });
+    return /^es/.test(ui.lang) ? G.inSpanish(write, ...who) : write(...who.map(p => p.name));
+  }
   // What a directed tie means, in a sentence that holds whether or not it is over: "Devotion of … to …".
   function sentence(ui, e) {
-    const m = ui.model, from = m.personById.get(e.from).name, to = m.personById.get(e.to).name;
-    return e.directed ? ui.t(`graph.sentence.${e.type}`, { from, to }) : "";
+    const of = ui.model.personById;
+    return e.directed ? about(ui, `graph.sentence.${e.type}`, { from: of.get(e.from), to: of.get(e.to) }) : "";
   }
   // The calendar's date of an event, and the log's own wording where that says something else ("" without a date: the
   // event's row already says its day and session).
@@ -316,24 +321,28 @@
     const info = cal.dateInfo ? cal.dateInfo(ui.model, day) : null, recorded = info && info.recorded ? ui.t("calendar.recordedAs", { date: info.recorded }) : "";
     return [cal.labelFor(ui.model, day, "date"), recorded].filter(Boolean).join(" · ");
   }
-  // What happened to a tie, in words; the last time it changed in nature, into what (its type is what it is now).
-  function changeText(ui, e, x) {
-    const word = ui.t(`graph.change.${x.kind}`), last = e.changes.filter(y => y.kind === "nature").pop();
-    return x === last && e.type !== "unknown" ? `${word}: ${ui.t(`graph.type.${e.type}`).toLocaleLowerCase(ui.lang)}` : word;
-  }
+  // What happened to a tie (one of G.changesOf), in words; the last time it changed in nature, into what.
+  const changeText = (ui, x) => ui.t(`graph.change.${x.kind}`) + (x.kind === "nature" && !x.before && x.edge.type !== "unknown" ? `: ${ui.t(`graph.type.${x.edge.type}`).toLocaleLowerCase(ui.lang)}` : "");
   // The last thing that happened to a tie, on one line ("" when nothing is recorded).
   function lastChange(ui, e) {
-    const x = e.changes[e.changes.length - 1];
-    return x ? ui.metaLine([changeText(ui, e, x), ui.sessLabel(ui.model.eventById.get(x.eventId).session)]) : "";
+    const x = G.changesOf(e).pop();
+    return x ? ui.metaLine([changeText(ui, x), ui.sessLabel(ui.model.eventById.get(x.eventId).session)]) : "";
   }
-  // Changes as they happened, each with its date and the event that tells it: of one tie, or (`paired`) of several.
-  const timeline = (ui, list, paired) => ui.h("ol", { className: "cc-gchanges" }, list.map(({ edge, ...x }, i) => ui.h("li", { key: i, "data-change": x.kind, "data-of": edge.id },
-    ui.h("p", { className: "cc-gchange-t" }, paired ? ui.h("span", { className: "cc-gchange-p" }, pairText(ui, edge), edge.type === "unknown" ? null : ui.h("span", { className: "cc-row-sub" }, " · " + ui.t(`graph.type.${edge.type}`))) : null, ui.h("b", null, changeText(ui, edge, edge.changes.find(y => y.eventId === x.eventId && y.kind === x.kind))),
-      [dateText(ui, ui.model.eventById.get(x.eventId))].filter(Boolean).map(d => " · " + d)), eventRow(ui, x.eventId))));
+  // Changes as they happened, each with its date and the event that tells it: of one tie, or (`paired`) of several, each
+  // with its pair and kind. What happened while the tie was of another kind says so, and is never named by today's.
+  function timeline(ui, list, paired) {
+    const { h, t } = ui;
+    return h("ol", { className: "cc-gchanges" }, list.map((x, i) => {
+      const kind = x.before || x.edge.type === "unknown" ? "" : t(`graph.type.${x.edge.type}`);
+      return h("li", { key: i, "data-change": x.kind, "data-of": x.edge.id },
+        h("p", { className: "cc-gchange-t" }, paired ? h("span", { className: "cc-gchange-p" }, pairText(ui, x.edge), kind ? h("span", { className: "cc-row-sub" }, " · " + kind) : null) : null, h("b", null, changeText(ui, x)),
+          [x.before && x.kind !== "nature" ? t("graph.panel.before") : "", dateText(ui, ui.model.eventById.get(x.eventId))].filter(Boolean).map(s => " · " + s)), eventRow(ui, x.eventId));
+    }));
+  }
   const eventRow = (ui, id) => ui.evRowEl(ui.evRow(ui.model.eventById.get(id)));
   // Where the chronicle records a tie: what happened to it, in story order; and the other events that show it with the
   // logs that say it.
-  const happened = (ui, e) => (!e.changes.length ? null : ui.h("div", { className: "cc-gpanel-sec" }, ui.h("p", { className: "cc-gpanel-k" }, ui.t("graph.panel.changes")), timeline(ui, e.changes.map(x => ({ edge: e, ...x })))));
+  const happened = (ui, e) => (!e.changes.length ? null : ui.h("div", { className: "cc-gpanel-sec" }, ui.h("p", { className: "cc-gpanel-k" }, ui.t("graph.panel.changes")), timeline(ui, G.changesOf(e))));
   function shownIn(ui, e) {
     const { h, t, model: m } = ui, changed = new Set(e.changes.map(x => x.eventId)), others = e.eventIds.filter(id => !changed.has(id));
     const log = n => ui.relRow({ key: `s${n}`, href: ui.href("session", n), title: ui.sessLabel(n), sub: m.sessionByNo.get(n).title });
@@ -356,7 +365,7 @@
     return h("div", { className: "cc-gpanel-in" },
       h("div", { className: "cc-gpanel-h" }, h("span", { className: ui.sealCls(p, "sm"), style: ui.seal(p) }, ui.mono(p)),
         h("div", { className: "cc-gpanel-hb" }, h("h3", { className: "cc-gpanel-t" }, p.name), h("span", { className: "cc-row-sub" }, kind)), closeBtn(ui, c)),
-      toCentre.length ? h("div", { className: "cc-gpanel-sec" }, h("p", { className: "cc-gpanel-k" }, t("graph.card.toCentre", { name: m.personById.get(c).name })), ties(toCentre)) : null,
+      toCentre.length ? h("div", { className: "cc-gpanel-sec" }, h("p", { className: "cc-gpanel-k" }, about(ui, "graph.card.toCentre", { name: m.personById.get(c) })), ties(toCentre)) : null,
       h("div", { className: "cc-gpanel-acts" },
         h("a", { className: "cc-btn ghost", href: ui.href("character", id) }, ui.icon("characters"), t("graph.card.open")),
         id !== c ? btn(h, { className: "cc-btn ghost", onClick: () => goCentre(ui, id) }, ui.icon("target"), t("graph.card.centreHere")) : null,
@@ -365,8 +374,10 @@
       rest.length ? h("div", { className: "cc-gpanel-sec" }, h("p", { className: "cc-gpanel-k" }, t(toCentre.length ? "graph.card.others" : "graph.card.edges")), ties(rest, true)) : null);
   }
   function edgePanel(ui, c, e) {
-    const { h, t, model: m } = ui, ends = [e.from, e.to].map(id => m.personById.get(id)), says = sentence(ui, e);
-    const sides = ends.map(p => G.labelFrom(e, p.id) ? h("div", { key: p.id, className: "cc-gpanel-side" }, h("p", { className: "cc-gpanel-k" }, t("graph.panel.onPage", { name: p.name })), h("p", { className: "cc-gpanel-p" }, G.labelFrom(e, p.id))) : null);
+    const { h, t, model: m } = ui, ends = [e.from, e.to].map(id => m.personById.get(id));
+    // In a family the recorded words ("Su padre adoptivo") say it better than the kind can ("madre o padre de").
+    const says = e.type === "family" && ends.some(p => G.labelFrom(e, p.id)) ? "" : sentence(ui, e);
+    const sides = ends.map(p => G.labelFrom(e, p.id) ? h("div", { key: p.id, className: "cc-gpanel-side" }, h("p", { className: "cc-gpanel-k" }, about(ui, "graph.panel.onPage", { name: p })), h("p", { className: "cc-gpanel-p" }, G.labelFrom(e, p.id))) : null);
     return h("div", { className: "cc-gpanel-in" },
       h("div", { className: "cc-gpanel-h" }, h("div", { className: "cc-gpanel-hb" }, h("p", { className: "cc-gpanel-k" }, t("graph.panel.title")), h("h3", { className: "cc-gpanel-t", tabIndex: -1 }, pairText(ui, e)),
         h("p", { className: "cc-gpanel-p" }, typeBadge(ui, e)), says ? h("p", { className: "cc-gpanel-p" }, says) : null), closeBtn(ui, c)),
@@ -427,7 +438,7 @@
       e.eventIds.length ? h("span", { className: "cc-row-sub" }, " · " + t("graph.list.events", { count: e.eventIds.length })) : null);
     const item = (x, par) => h("li", { key: x.id, "data-person": x.id },
       h("div", { className: "cc-galt-row" }, link(x.id), x.ties.map(e => tie(e, par)),
-        btn(h, { className: "cc-linkbtn", onClick: () => goCentre(ui, x.id), "aria-label": t("graph.find.centreOn", { name: m.personById.get(x.id).name }) }, t("graph.list.centre"))),
+        btn(h, { className: "cc-linkbtn", onClick: () => goCentre(ui, x.id), "aria-label": about(ui, "graph.find.centreOn", { name: m.personById.get(x.id) }) }, t("graph.list.centre"))),
       x.kids.length ? h("ul", null, x.kids.map(k => item(k, x.id))) : null);
     return h("details", { className: "cc-graph-alt" }, h("summary", null, ui.icon("legend"), t("graph.list.title", { count: d.view.edges.length })),
       h("div", { id: "cc-graph-list" }, h("p", { className: "cc-gpanel-p" }, t("graph.list.lead", { name: m.personById.get(c).name })),
@@ -450,8 +461,8 @@
     ui.findMsg("characters", msg);
     return h("div", { className: "cc-graph-find" }, h("span", { className: "cc-results-t", id: "cc-characters-status" }, msg),
       shown.slice(0, 6).map(id => btn(h, { key: id, className: "cc-gchip is-match", onClick: () => choose(ui, c, id, () => focusNode(id)) },
-        t("graph.find.select", { name: m.personById.get(id).name }))),
-      reach.map(id => btn(h, { key: id, className: "cc-gchip", onClick: () => goCentre(ui, id) }, ui.icon("target"), t("graph.find.centreOn", { name: m.personById.get(id).name }))));
+        about(ui, "graph.find.select", { name: m.personById.get(id) }))),
+      reach.map(id => btn(h, { key: id, className: "cc-gchip", onClick: () => goCentre(ui, id) }, ui.icon("target"), about(ui, "graph.find.centreOn", { name: m.personById.get(id) }))));
   }
   const emptyBox = (ui, c, msg, extra) => ui.h("div", { className: "cc-graph" }, ui.h("div", { className: "cc-empty cc-graph-empty" }, ui.h("p", { style: { margin: "0 0 10px" } }, msg), extra || null,
     ui.model.graph.edges.length ? ui.h("div", { className: "cc-graph-pickrow" }, ui.h("p", { className: "cc-gpanel-p" }, ui.t("graph.empty.pick")), picker(ui, c)) : null));
@@ -506,7 +517,7 @@
               btn(h, { className: "cc-zbtn", onClick: () => zoomBy(1.4), "aria-label": t("graph.zoomIn"), title: t("graph.zoomIn") }, "+"),
               btn(h, { className: "cc-zbtn", onClick: () => zoomBy(1 / 1.4), "aria-label": t("graph.zoomOut"), title: t("graph.zoomOut") }, "−")),
             btn(h, { className: "cc-zbtn solo", onClick: fit, "aria-label": t("graph.fit"), title: t("graph.fit") }, ui.icon("target"))),
-          allHidden ? h("div", { className: "cc-graph-note", "data-nopan": "1" }, h("p", null, t("graph.filter.allHidden", { name: person.name })),
+          allHidden ? h("div", { className: "cc-graph-note", "data-nopan": "1" }, h("p", null, about(ui, "graph.filter.allHidden", { name: person })),
             btn(h, { className: "cc-linkbtn", onClick: () => setFilters(ui, {}) }, t("graph.filter.clear"))) : null,
           panel ? h("div", { key: sel.kind + sel.id, className: "cc-graph-panel", "data-nopan": "1", role: "region", "aria-label": selEdge ? t("graph.panel.title") : m.personById.get(sel.id).name,
             onKeyDown: e => { if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); close(ui, c); } } }, panel) : null)),
@@ -531,9 +542,11 @@
     return h("details", { key: `graph-${p.id}`, className: "cc-disc cc-gblock" }, h("summary", null, ui.icon("graph"), t("graph.block.title"), " ",
       h("span", { className: "n" }, changed.length ? t("graph.block.changed", { count: changed.length }) : rows.length)),
       h("div", { className: "cc-disc-b" }, rows.map(e => {
-        const o = m.personById.get(G.otherEnd(e, p.id));
+        const o = m.personById.get(G.otherEnd(e, p.id)), turned = G.changesOf(e).some(x => x.before);
+        // A tie that was of another kind is not headed by today's: the change that made it so names it.
+        const now = turned ? h("span", { className: "cc-row-sub" }, [stateText(ui, e), unsure(e) ? t("graph.state.suspected") : ""].filter(Boolean).join(" · ")) : tieBadge(ui, e);
         return h("div", { key: e.id, className: "cc-gblock-r", "data-tie": e.id },
-          h("h3", { className: "cc-gblock-h" }, h("a", { className: "cc-a", href: ui.href("character", o.id) }, o.name), " ", tieBadge(ui, e)), happened(ui, e), shownIn(ui, e));
+          h("h3", { className: "cc-gblock-h" }, h("a", { className: "cc-a", href: ui.href("character", o.id) }, o.name), " ", now), happened(ui, e), shownIn(ui, e));
       })));
   }
 

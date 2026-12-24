@@ -75,6 +75,7 @@
         title: "Relación",
         onPage: "En la ficha de {name}",
         changes: "Qué pasó",
+        before: "cuando era de otro tipo",
         events: "Registrada en",
         noEvents: "Sin acontecimientos registrados para esta relación.",
         directed: "{from} → {to}",

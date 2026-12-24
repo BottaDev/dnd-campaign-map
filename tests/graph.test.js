@@ -7,7 +7,7 @@
 "use strict";
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { Model, I18N, PCS, readText, loadFrozenData, loadFrozenContent } = require("./helpers");
+const { Model, I18N, PCS, readText, loadFrozenData, loadFrozenContent, buildFrozen, buildReal } = require("./helpers");
 const { baseView } = require("../tools/feature-modules.js");
 
 // The base model before this module is loaded, to compare with the one built with it.
@@ -332,6 +332,39 @@ test("7d · the history of what is on the plate: every change of its ties, in st
   assert.deepEqual(told(G.ego(m, "ereldra", [])), [["fungrim:0", "e1", "start"], ["elias:0", "e1", "start"], ["fungrim:0", "e2", "strain"]]);
   assert.deepEqual(told(G.applyFilters(G.ego(m, "ereldra", []), { types: ["enemy"] }, m)), [["elias:0", "e1", "start"]]);
   assert.deepEqual(told(G.ego(m, "tessa", [])), []);
+});
+
+test("7e · a tie that turned into another kind: what happened before is never read as what it is now", () => {
+  const raw = fixture();
+  const of = changes => { raw.npcs[1].relations[0].changes = changes; return G.changesOf(build(raw).graph.edgeById.get("fungrim:0")).map(x => [x.eventId, x.kind, x.before]); };
+  assert.deepEqual(of([{ eventId: "e2", kind: "nature" }, { eventId: "e1", kind: "start" }]), [["e1", "start", true], ["e2", "nature", false]]);
+  assert.deepEqual(of([{ eventId: "e1", kind: "nature" }, { eventId: "e2", kind: "strain" }]), [["e1", "nature", false], ["e2", "strain", false]], "from the change on, it is what it is now");
+  assert.deepEqual(of([{ eventId: "e1", kind: "nature" }, { eventId: "e2", kind: "nature" }]), [["e1", "nature", true], ["e2", "nature", false]], "only the last one says into what");
+  assert.deepEqual(of([{ eventId: "e1", kind: "start" }, { eventId: "e2", kind: "strain" }]), [["e1", "start", false], ["e2", "strain", false]], "without one, always the same kind");
+  assert.deepEqual(of([]), []);
+});
+
+test("7f · Spanish: a name's article follows the sentence, an article that is part of the name stays", () => {
+  const t = I18N.createTranslator("es-AR"), say = (key, from, to) => G.inSpanish((a, b) => t(`graph.sentence.${key}`, { from: a, to: b }), from, to);
+  const p = (name, nameEn) => ({ name, nameEn: nameEn || name });
+  const dog = p("El perro intermitente de Melissa", "Melissa's blink dog"), raven = p("La Reina Cuervo", "The Raven Queen"), toma = p("La Toma (the Slayer's Take)"), faithful = p("Los fieles de Sarenrae", "Sarenrae's faithful");
+  assert.equal(say("service", dog, p("Melissa")), "Servicio del perro intermitente de Melissa a Melissa");
+  assert.equal(say("service", p("Melissa"), dog), "Servicio de Melissa al perro intermitente de Melissa");
+  assert.equal(say("patronage", raven, p("Mortis")), "Patronazgo de la Reina Cuervo sobre Mortis");
+  assert.equal(say("devotion", p("Los shadar-kai de la Reina Cuervo", "The shadar-kai of the Raven Queen"), raven), "Devoción de los shadar-kai de la Reina Cuervo por la Reina Cuervo");
+  assert.equal(say("membership", p("Tessa (?)"), faithful), "Pertenencia de Tessa (?) a los fieles de Sarenrae");
+  assert.equal(say("membership", p("Hungar (?)"), toma), "Pertenencia de Hungar (?) a La Toma (the Slayer's Take)", "La Toma is its name, in English too");
+  assert.equal(say("family", raven, dog), "La Reina Cuervo, madre o padre del perro intermitente de Melissa", "a sentence still starts with a capital");
+  // Every name of both campaigns: none keeps a loose article, and those without one are left as they are.
+  let seen = 0;
+  [buildReal("es-AR"), buildFrozen("es-AR")].forEach(m => m.people.forEach(x => {
+    const article = (x.name.match(/^(El|La|Los|Las) /) || [""])[0], own = article && x.nameEn.startsWith(article), rest = x.name.slice(article.length);
+    const want = !article || own ? [`Con ${x.name}`, `Ficha de ${x.name}`, `Seleccionar a ${x.name}`]
+      : article === "El " ? [`Con el ${rest}`, `Ficha del ${rest}`, `Seleccionar al ${rest}`] : ["Con", "Ficha de", "Seleccionar a"].map(s => `${s} ${article.toLowerCase()}${rest}`);
+    assert.deepEqual(["Con", "Ficha de", "Seleccionar a"].map(s => G.inSpanish(n => `${s} ${n}`, x)), want);
+    if (article) seen++;
+  }));
+  assert.ok(seen >= 8, `${seen} names with an article`);
 });
 
 test("8 · layout: deterministic, inside its square, nodes never overlapping, ring 1 still when a node expands", () => {

@@ -75,6 +75,7 @@
         title: "Relation",
         onPage: "On {name}'s page",
         changes: "What happened",
+        before: "when it was of another kind",
         events: "Recorded in",
         noEvents: "No events recorded for this relation.",
         directed: "{from} → {to}",

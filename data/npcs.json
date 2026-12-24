@@ -381,10 +381,9 @@
         "reverseLabel": "Gave him a lock of her hair for his helmet; kissed under the stars",
         "type": "romance",
         "certainty": "confirmed",
-        "eventIds": ["s16_16", "s16_17", "s17_09"],
+        "eventIds": ["s16_17", "s17_09"],
         "changes": [
-          { "eventId": "s16_16", "kind": "start" },
-          { "eventId": "s17_09", "kind": "nature" }
+          { "eventId": "s17_09", "kind": "start" }
         ]
       },
       {
@@ -565,10 +564,7 @@
         "reverseLabel": "Spirit caught in his plate",
         "type": "binding",
         "certainty": "confirmed",
-        "eventIds": ["s12_06", "s14_08", "s17_17"],
-        "changes": [
-          { "eventId": "s12_06", "kind": "start" }
-        ]
+        "eventIds": ["s12_06", "s14_08", "s17_17"]
       }
     ]
   },
@@ -602,10 +598,7 @@
         "type": "patronage",
         "role": "client",
         "certainty": "confirmed",
-        "eventIds": ["s8_04", "s13_08", "s15_09", "s17_05", "s17_13"],
-        "changes": [
-          { "eventId": "s17_13", "kind": "strain" }
-        ]
+        "eventIds": ["s8_04", "s13_08", "s15_09", "s17_05", "s17_13"]
       }
     ]
   },
@@ -703,10 +696,7 @@
         "type": "patronage",
         "role": "client",
         "certainty": "confirmed",
-        "eventIds": ["s2_01", "s10_06", "s12_03", "s17_03"],
-        "changes": [
-          { "eventId": "s17_03", "kind": "strengthen" }
-        ]
+        "eventIds": ["s2_01", "s10_06", "s12_03", "s17_03"]
       },
       {
         "id": "mortis",

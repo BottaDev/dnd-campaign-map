@@ -344,10 +344,16 @@
     const tree = branch(view.center);
     return { tree, between: view.edges.filter(e => !used.has(e.id)) };
   }
-  // What happened to the ties of a view, in story order: [{ edge, eventId, kind }].
+  // What happened to one tie, in story order: [{ edge, eventId, kind, before }]. `before` = it still was another kind of
+  // tie: a later change turned it into what its `type` says now, so that type must not be read into this one.
+  function changesOf(edge) {
+    const turned = edge.changes.map(x => x.kind).lastIndexOf("nature");
+    return edge.changes.map((x, i) => ({ edge, ...x, before: i < turned }));
+  }
+  // The same for all the ties of a view.
   function historyOf(view, model) {
     const at = x => model.eventById.get(x.eventId).chronoIndex;
-    return view.edges.flatMap(edge => edge.changes.map(x => ({ edge, ...x }))).sort((a, b) => at(a) - at(b));
+    return view.edges.flatMap(changesOf).sort((a, b) => at(a) - at(b));
   }
   function childrenOf(view) {
     const kids = new Map();
@@ -592,8 +598,16 @@
   }
   // The other person's side, a person's own words about the other, the direction as seen from `id`.
   const labelFrom = (edge, id) => (edge && edge.labels[id]) || "";
+  // Spanish: write(...names) with the article some names start with as a sentence wants it — "del perro intermitente de
+  // Melissa", "a la Reina Cuervo". An article the name also has in English belongs to it and stays: "a La Toma".
+  // people = [{ name, nameEn }].
+  function inSpanish(write, ...people) {
+    const own = p => { const a = /^(El|La|Los|Las) /.exec(p.name); return a && !str(p.nameEn).startsWith(a[0]) ? p.name[0].toLowerCase() + p.name.slice(1) : p.name; };
+    const text = write(...people.map(own)).replace(/(^|\s)(de|a) el /gi, "$1$2l ");
+    return text.charAt(0).toUpperCase() + text.slice(1);
+  }
 
   return { extension, RELATION_TYPES, TYPES, CHANGE_KINDS, CHANGE_STATES, FILTER_DEFAULTS, CERTAINTY_FILTERS, LAYOUT: L,
-    build, validate, checkTranslations, normalizeFilters, isDefault, activeFilterCount, ego, applyFilters, filterOptions, listOf, historyOf, expand, collapse,
-    nameLines, layout, bounds, edgeGeometry, extent, labelPlaces, nearestInDirection, relationsOf, edgesAmong, stats, graphHref, defaultCenter, labelFrom, otherEnd };
+    build, validate, checkTranslations, normalizeFilters, isDefault, activeFilterCount, ego, applyFilters, filterOptions, listOf, changesOf, historyOf, expand, collapse,
+    nameLines, layout, bounds, edgeGeometry, extent, labelPlaces, nearestInDirection, relationsOf, edgesAmong, stats, graphHref, defaultCenter, labelFrom, inSpanish, otherEnd };
 });
