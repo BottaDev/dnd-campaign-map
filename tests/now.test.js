@@ -17,8 +17,7 @@ test("1 · with no other feature loaded: the base model alone, every feature blo
   assert.equal(Model.peer("calendar"), null, "nothing else loaded yet");
   const raw = loadFrozenData(), m = build(raw), n = N.nowOf(m), last = latestOf(raw);
   assert.equal(n.through, last);
-  assert.deepEqual([n.commitments, n.settled, n.arcs, n.ongoing, n.fates], [[], [], [], [], []]);
-  assert.deepEqual(n.links, ["session", "recap"], "only links to what exists");
+  assert.deepEqual([n.commitments, n.deadlines, n.settled, n.arcs, n.ongoing, n.fates], [[], [], [], [], [], []]);
   const dated = m.events.filter(e => typeof e.campaignDay === "number").pop();
   assert.equal(n.date.day, dated.campaignDay, "the latest dated event's day without the calendar");
   n.party.forEach(p => assert.deepEqual([p.arcIds, p.commitmentIds], [[], []]));
@@ -50,13 +49,13 @@ test("2 · other features are read only through ChronicleModel.peer: their block
     assert.deepEqual(n.date, { day: 41, label: "date 41", recorded: "as logged", precision: "approximate", session: 99 }, "the calendar's current date, and what the logs wrote");
     assert.deepEqual(n.commitments.map(c => c.id), ["c-late", "c-soon", "c-npc", "c-none"], "overdue first, then the calendar's own order");
     assert.equal(n.commitments[1].state, STATES["c-soon"], "its state, untouched");
+    assert.deepEqual(n.deadlines.map(g => [g.ids, g.by, g.display]), [[["c-late"], null, "overdue"], [["c-soon"], null, "pending"], [["c-npc"], null, "pending"], [["c-none"], null, "pending"]], "a calendar that does not group them: one row each");
     assert.deepEqual(n.settled.map(c => [c.id, c.state.display]), [["c-done", "fulfilled"]]);
     assert.deepEqual(n.party.map(p => [p.id, p.commitmentIds]), [["ayante", ["c-soon"]], ["ereldra", []], ["mortis", []], ["sorfon", ["c-late"]]], "whoever answers for it; who it names only when nobody does");
     assert.deepEqual(n.arcs, [{ id: "a1", onCard: true, lastUpdate: arc.lastUpdate, highlight: beats[0], open: 1 }, { id: "a2", onCard: false, lastUpdate: null, highlight: null, open: 0 }]);
     assert.deepEqual([of("sorfon").arcIds, of("mortis").arcIds], [["a1"], []], "protagonists only: taking part is not one's own arc");
     assert.deepEqual(n.ongoing, ["b1"]);
     assert.deepEqual(n.fates.map(f => f.personId), ["sorfon"], "only a recorded situation since: a past result or a mere mention is history");
-    assert.deepEqual(n.links, ["session", "recap", "calendar"]);
   });
   // An older provider, without the v1.5 additions: the block degrades, nothing breaks.
   withPeers({ calendar: { currentDate: () => ({ day: 41 }), labelFor: (m, d, f) => (f === "date" ? `D${d}` : ""), openCommitments: () => COMMITMENTS, commitmentState: (m, c) => STATES[c.id] }, battles: { ongoing: () => [], pendingFates: () => FATES.map(({ later, mention, ...f }) => f) } }, () => {
@@ -88,9 +87,26 @@ test("3 · the real campaign: the latest session's own words, each member's own 
   n.quests.reduce((prev, q) => { assert.ok(prev >= q.lastSession, "latest update first"); return q.lastSession; }, Infinity);
   assert.ok(n.fates.length && n.fates.every(f => f.later && f.later.text), "a battle's result only with what the log says of them since");
   assert.deepEqual(n.party.map(p => [p.id, p.commitmentIds.length]), [["ayante", 0], ["ereldra", 4], ["mortis", 0], ["sorfon", 0]], "Ashardalon's demands are Ereldra's");
+  assert.deepEqual(n.deadlines.map(({ key, title, label, tone, ...g }) => g), [{ by: { kind: "character", id: "ashardalon" }, ids: n.commitments.map(c => c.id), display: "pending", sameDue: true, ownerIds: ["ereldra"], sourceId: "s15_10" }],
+    "and one group: the same demander, responsible, deadline and source, said once; each keeps its id");
   const plain = clone(raw); plain.battles.forEach(b => b.sides.forEach(x => x.participants.forEach(p => { delete p.later; })));
   assert.deepEqual(N.nowOf(build(plain)).fates, [], "with no recorded situation since, their results are not the present");
   assert.deepEqual(n.objectives, [], "no quest records objectives: nothing is made up");
+});
+
+test("3b · commitments that belong together: the late group first, what they share said once, what differs left to each", () => {
+  const raw = clone(loadFrozenData()), day = d => ({ deadline: { day: d, precision: "exact" } }), by = (personId, eventId) => ({ setBy: { personId, eventId } });
+  raw.commitments = [{ id: "lone", title: "Lone", status: "pending", responsibleIds: ["ayante"], ...by("percy", "s15_10"), ...day(41) },
+    { id: "a", title: "A", status: "pending", responsibleIds: ["ereldra"], ...by("ashardalon", "s15_10"), ...day(45) },
+    { id: "b", title: "B", status: "pending", responsibleIds: ["ereldra"], ...by("ashardalon", "s16_02"), ...day(38) },
+    { id: "q1", title: "Q1", status: "pending", characterIds: ["sorfon"], questIds: ["greyskull-debt"], ...day(60) }, { id: "q2", title: "Q2", status: "pending", characterIds: ["sorfon", "mortis"], questIds: ["greyskull-debt"], ...day(60) }];
+  const m = build(raw), n = N.nowOf(m), [late, lone, quest] = n.deadlines;
+  assert.deepEqual(n.deadlines.map(g => g.ids), [["b", "a"], ["lone"], ["q1", "q2"]], "the group with a late one first");
+  assert.deepEqual([late.display, late.sameDue, late.sourceId, late.ownerIds], ["overdue", false, null, ["ereldra"]], "other days, set by other events: each says its own");
+  assert.deepEqual([lone.by, lone.display, lone.sourceId], [null, "pending", "s15_10"], "one on its own is no group");
+  assert.deepEqual([quest.by, quest.sameDue, quest.ownerIds], [{ kind: "quest", id: "greyskull-debt" }, true, null], "one quest's, for different people");
+  assert.deepEqual(n.deadlines.flatMap(g => g.ids).sort(), n.commitments.map(c => c.id).sort(), "every open commitment, once");
+  assert.deepEqual(n.party.map(p => p.commitmentIds), [["lone"], ["b", "a"], ["q2"], ["q1", "q2"]], "and all of theirs on each card");
 });
 
 test("4 · a new session moves everything by itself: nothing copied, nothing stale", () => {
@@ -129,11 +145,10 @@ test("6 · unknown is never fact, and the strings: every one used, in both langu
   const used = [...new Set([...view.matchAll(/"now\.([a-zA-Z.]+)"/g)].map(x => x[1]))];
   assert.ok(used.length > 30, "the view's keys were found");
   used.forEach(k => { assert.ok(get(en, k) != null, `en now.${k}`); assert.ok(get(es, k) != null, `es now.${k}`); });
-  // The keys built at run time: the group's states and the quick links.
+  // The keys built at run time: the group's states.
   ["together", "samePlace"].forEach(k => ["", "Log"].forEach(x => assert.ok(en.group[k + x] && es.group[k + x])));
   ["partial", "several", "unknown"].forEach(k => assert.ok(en.group[k] && es.group[k]));
-  assert.deepEqual(Object.keys(en.link), ["session", "recap", "calendar"]);
-  const dynamic = /^(link|group\.(together|samePlace|partial|several|unknown))/, leaves = (o, p = "") => Object.entries(o).flatMap(([k, v]) => (typeof v === "object" && !("other" in v) ? leaves(v, `${p}${k}.`) : [`${p}${k}`]));
+  const dynamic = /^group\.(together|samePlace|partial|several|unknown)/, leaves = (o, p = "") => Object.entries(o).flatMap(([k, v]) => (typeof v === "object" && !("other" in v) ? leaves(v, `${p}${k}.`) : [`${p}${k}`]));
   assert.deepEqual(leaves(en).filter(k => !used.includes(k) && !dynamic.test(k)), [], "no unused string");
   // A deadline's and a fate's words are the calendar's and the battle log's.
   assert.doesNotMatch(JSON.stringify([en, es]), /captur|escap|overdue|vencid|days left|quedan? \{/i);
@@ -231,6 +246,14 @@ test("12 · the real quests: personal, shared and party goals; taking part is no
     "pelor-charge": "direct incidental incidental direct", "soul-forge": "- direct direct -", "voice-beneath-temple": "- direct direct -",
     cassandra: group, "the-fourteen": group, strahd: group, "corrupted-dragon": group, locus: group, hunted: group, "greyskull-debt": group,
   });
+});
+
+test("12b · on a card, a goal shared with others is told apart from one recorded as somebody else's", () => {
+  const n = N.nowOf(build(loadFrozenData())), of = id => n.party.find(p => p.id === id);
+  assert.deepEqual(of("ayante").shared, [{ withIds: ["sorfon"], theirs: true, questIds: ["pelor-charge"] }], "Pelor charged Sorfon; the quest only names Ayante");
+  assert.deepEqual(of("ereldra").shared, [{ withIds: ["mortis"], theirs: false, questIds: ["voice-beneath-temple"] }], "nobody's own is recorded: shared by whom it names");
+  assert.deepEqual(of("mortis").shared, [{ withIds: ["ereldra"], theirs: true, questIds: ["soul-forge"] }, { withIds: ["ereldra"], theirs: false, questIds: ["voice-beneath-temple"] }], "with the same person, two different things");
+  assert.deepEqual([of("ereldra").goalIds.includes("soul-forge"), of("sorfon").goalIds.includes("pelor-charge")], [true, true], "their own, on their own cards");
 });
 
 test("13 · protagonistIds says whose goal it is where the names cannot; nobody else changes", () => {

@@ -1,7 +1,7 @@
 # Dashboard «Ahora» / Now — technical notes
 
 Engineer-level detail of the campaign dashboard. Plan: `docs/plans/DASHBOARD_REFINEMENT.md`; contracts:
-`docs/plans/SHARED_ARCHITECTURE.md` §12 and v1.5. Where they differ, the code wins.
+`docs/plans/SHARED_ARCHITECTURE.md` §12, v1.5 and v1.6. Where they differ, the code wins.
 
 ## Files
 
@@ -62,31 +62,56 @@ party) · `direct` (named with some others) · `secondary` (not named, in one of
 `incidental` (not named, only in events where everyone was) · `null`. Cards show the first and the third; the block
 *Misiones del grupo* shows the active quests that are on no card. The last two are not shown anywhere on the dashboard.
 
+On a card a `direct` quest reads in one of two ways (`shared[].theirs`): *Compartido con …* when no protagonist is recorded,
+*En un objetivo de …* when it is recorded as somebody else's own goal and only names this member too.
+
 ## The page, in order
 
-One rule keeps it short: **a card carries what is a member's own; the blocks below list the rest, once.**
+What is true now comes first, what already happened after it, the longer lists last. One rule keeps it short: **a card
+carries what is a member's own; the blocks list the rest, once.**
 
-1. **Situación actual** — the calendar's current date (day number first; what the log recorded, when it differs), the
-   party's state, the closing line of the latest log cut to three lines, and where to read on: session, recap, calendar.
-2. **Plazos** — open commitments, overdue first, then in the calendar's order: whose, when, how long (its words); a badge
-   only when the state is not simply *pending*. What the latest session settled, in one line. No commitments = no block:
-   it never says that there are no deadlines.
-3. **El grupo** — a card each: place, latest scene, *Situación* (the log's active effects naming that member **alone**, by
-   name or alias; the first one, "1 de N", three lines, linked to the log), own goal, goals shared by name, own arcs
-   (as protagonist), first open deadline (`responsibleIds`; the people it names only when nobody is responsible).
-4. **Objetivos registrados** — `objectives` of active quests, only when recorded (none is today).
-5. **Misiones del grupo**, latest update first · 6. **Historias abiertas**: active arcs that are no member's own.
-7. **Secuelas de combates** — battles under way, and captured or escaped people with a recorded situation since
+1. **Situación actual** — the calendar's current date (day number first, linked to that day of the calendar; what the log
+   recorded, when it differs) and the party's state.
+2. **Compromisos abiertos** — every open commitment (`deadlines`), overdue first, in the calendar's order and words. What the
+   latest session settled, in one line. No commitments = no block: it never says that there are none.
+3. **Última sesión** — its number and title, the closing line of its log, and where to read on: session, recap.
+4. **El grupo** — a card each: place; *Situación actual* (the log's active effects naming that member **alone**, by name or
+   alias); all their commitments (`responsibleIds`; the people it names only when nobody is responsible); their personal
+   goals, the shared ones and those of somebody else that name them; own arcs (as protagonist); and last, under a line, their
+   latest scene, which is already past.
+5. **Para recordar** — the active effects that name nobody, or several members: the party's own situation.
+6. **Objetivos registrados** — `objectives` of active quests, only when recorded (none is today).
+7. **Misiones del grupo**, latest update first · 8. **Historias abiertas**: active arcs that are no member's own.
+9. **Secuelas de combates** — battles under way, and captured or escaped people with a recorded situation since
    (`later`), linked to the event that tells it. A past result alone is history and stays in the battle log.
-8. **Para recordar** — the active effects that name nobody, or several members.
 
-Lists show four rows (three on phones); the heading links to the whole list. Deadlines are never cut.
+No list is cut short: each heading (2, 6 to 9) says how many it holds and all of them are there; quests and arcs end with a
+link to the whole section. Where the page is wide enough, 2 stands beside 3, and 6–7 beside 8–9.
+
+### Commitments that go together
+
+`deadlines` is `peer("calendar").groupCommitments` over the open commitments, late ones first — the only grouping there is; a
+calendar without it gives one row each. A group of several is a `<details>`, folded: its title (*Lo que exige Ashardalon*), how
+many, who answers for them, when, and the title of each can be read as it is. Open, a row each — its page, its state — under
+who demands them and the event that set them. What is said of the group is only what all of them share (`sameDue`, `ownerIds`,
+`sourceId`); where they differ each says its own, folded or not, so a late one is never hidden. A card gives the group by its
+name and count, names the late ones, and opens in place to the member's own.
+
+### What folds
+
+| What | At first |
+|---|---|
+| A group of commitments | folded, with every title in sight |
+| Blocks 6–9 (`<details>` whose summary is the block's heading and count) | folded on phones, open from 720 px |
+| A text of the log longer than 130 characters (260 for the closing line from 720 px), or several about one member | cut to three lines; its label is a button (`aria-expanded`) that opens all of it in place, and so does a tap anywhere on it |
+
+What the reader opens or folds is kept for the visit in `ui.local.open` (by key), across entries, sections and languages.
 
 ## What it reads from the others (only through `ChronicleModel.peer`)
 
 | Feature | Used | When it is missing |
 |---|---|---|
-| calendar | `currentDate`, `dateInfo` (else `labelFor`), `dateKey`, `openCommitments`, `commitmentState` (`display`, `label`, `tone`, `dueText`, `leftText`), `settledIn`; its string `calendar.dueUnknown` | the latest dated event's day; no deadlines |
+| calendar | `currentDate`, `dateInfo` (else `labelFor`), `dateKey`, `openCommitments`, `groupCommitments`, `commitmentState` (`display`, `label`, `tone`, `dueText`, `leftText`), `settledIn`; its strings `calendar.dueUnknown`, `groupCount`, `imposedBy`, `setBy` | the latest dated event's day; no commitments |
 | arcs | `activeArcs`, `roleOf` | no arcs |
 | battles | `ongoing`, `pendingFates` (`later`, `mention`) | no block |
 
@@ -102,8 +127,9 @@ person appears in a later session, the row says so).
 
 ## Tests
 
-`tests/now.test.js`: stand-in peers with and without the v1.5 fields; the real campaign (every effect once, every quest on a
-card or below); the group after each recorded session and every state on small fixtures; roles of the real active quests;
-each `now.*` code both ways; the Taller. `tests/browser/now.mjs`: order of the blocks, texts, size of the page (≤ 1850 px at
-1280 and ≤ 2350 px at 375 with today's data), beside an entry, keyboard, `partyAt`, a session without events, both languages,
-phone targets.
+`tests/now.test.js`: stand-in peers with and without the v1.5 and v1.6 additions; the real campaign (every effect once, every
+quest on a card or below, Ashardalon's demands one group); groups whose deadlines, sources or people differ; the group after
+each recorded session and every state on small fixtures; roles of the real active quests; each `now.*` code both ways; the
+Taller. `tests/browser/now.mjs`: order of the blocks, texts, size of the page (with the whole recorded campaign ≤ 1820 px at
+1280 and ≤ 2050 px at 375), what folds and what opens in place, beside an entry, keyboard, `partyAt`, a session without
+events, both languages, phone targets.

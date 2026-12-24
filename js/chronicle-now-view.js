@@ -1,33 +1,59 @@
 // ── Chronicle now — view: the campaign dashboard «Ahora» / "Now" (#/now)
-// Browser only. Compact blocks, the most actionable first, every line a link to the entry it comes from; nothing here is
-// stored or copied — ChronicleNow.nowOf(model) derives it from the model and the features present. What is not recorded
-// is said to be so ("last place", "not recorded where…"), never presented as fact; a block with nothing recorded is left
-// out. The recap is linked, never repeated: the log's texts are cut to three lines and lead to the session.
+// Browser only. What is true now first (date, party, open commitments), then where the last session ended, a card per
+// member, and the longer lists below, each a link to the entry it comes from; nothing here is stored or copied —
+// ChronicleNow.nowOf(model) derives it from the model and the features present. What is not recorded is said to be so
+// ("last place", "not recorded where…"), never presented as fact; a block with nothing recorded is left out. A long text
+// of the log is cut to a few lines and opens in place; what is folded says what it holds and how many. What the reader
+// folds or opens is kept for the visit (ui.local.open).
 (function (root) {
   const Views = root.ChronicleViews, N = root.ChronicleNow;
   if (!Views || !N) return;
 
+  const LONG = 130;      // characters: about three lines of a card. A longer text is cut, and its label opens it
+
   function renderSection(ui) {
     const { h, t, model: m } = ui, now = N.nowOf(m);
     if (!now || now.through == null) return h("div", { className: "cc-page cc-now" }, ui.sectionHead(t("now.title")), h("div", { className: "cc-empty" }, t("now.empty")));
-    const n = now.through, ROWS = ui.isMobile ? 3 : 4;     // rows of quests, arcs and objectives; the heading links to the whole list
-    const head = ui.sectionHead(t("now.title"), [t("now.through", { n }), now.sessionTitle].filter(Boolean).join(" · "));
+    const n = now.through, head = ui.sectionHead(t("now.title"), t("now.through", { n }));
 
-    // A block: its heading (with a note, or a link to the whole list, on the same line) and its rows.
-    const block = (key, title, o, ...body) => h("section", { key, className: `cc-now-b is-${key}`, "aria-labelledby": `cc-now-${key}` },
-      h("div", { className: "cc-now-h" }, h("h2", { className: "cc-h2", id: `cc-now-${key}` }, title, o.note ? h("span", { className: "n" }, o.note) : null),
-        o.all ? h("a", { className: "cc-act", href: ui.viewHref(o.all[0]), "aria-label": o.all[2] }, o.all[1]) : null), ...body);
     const a = (href, label, key) => h("a", { key: key || href, className: "cc-a", href }, label);
     const evLink = id => { const e = m.eventById.get(id); return e ? a(ui.href("event", id), ui.title(e)) : null; };
     const questLink = id => a(ui.href("quest", id), m.questById.get(id).title);
+    const dueLink = id => a(ui.href("commitment", id), m.commitmentById.get(id).title);
     const nameOf = id => (m.personById.get(id) || { name: id }).name;
     const names = ids => new Intl.ListFormat(ui.lang, { type: "conjunction" }).format(ids.map(nameOf));
-    // Links in a row, told apart by a dot.
+    // Things in a row, told apart by a dot.
     const dots = els => els.filter(Boolean).flatMap((el, i) => (i ? [h("span", { key: `s${i}`, className: "cc-sep", "aria-hidden": "true" }, "·"), el] : [el]));
     const rows = (...els) => h("div", { className: "cc-now-list" }, ...els);
     const parts = list => list.filter(Boolean).join(" · ");     // plain spaces: these lines hold sentences, which must wrap
 
-    // 1 · The situation: the narrative date, the party as a whole, how the latest session ended (the log's own words).
+    // What folds. A disclosure (a group of commitments, a list) and a line of a card, or of the log, that its own label
+    // opens in place; both start as `byDefault` says and remember the reader's choice.
+    const opened = ui.local.open || {}, isOpen = (key, byDefault) => (key in opened ? opened[key] : !!byDefault);
+    const keep = (key, on, byDefault) => { if (isOpen(key, byDefault) !== on) ui.setLocal(l => ({ open: { ...l.open, [key]: on } })); };
+    const disc = (key, byDefault, cls, summary, ...body) => h("details", { key, className: `cc-now-disc ${cls}`, open: isOpen(key, byDefault),
+      onToggle: e => keep(key, e.currentTarget.open, byDefault) }, h("summary", null, ...summary), ...body);
+    const line = (key, label, ...body) => h("div", { key, className: `is-${key}` }, h("dt", null, label), " ", h("dd", null, ...body));
+    const more = (key, id, label, shut, all) => {
+      const on = isOpen(id), flip = () => keep(id, !on), dom = `cc-now-${id}`;
+      // Closed, a finger may land anywhere on the line, not only on its label.
+      return h("div", { key, className: `is-${key} ${on ? "is-open" : "is-cut"}`, onClick: on ? undefined : e => { if (!e.target.closest("a,button")) flip(); } },
+        h("dt", null, h("button", { type: "button", className: "cc-now-more", "aria-expanded": on ? "true" : "false", "aria-controls": dom, onClick: flip }, label)), " ",
+        h("dd", { id: dom }, on ? all : shut));
+    };
+    // The log's own words: cut when they are long or several.
+    const words = (key, id, label, texts, max, src) => (texts.length === 1 && texts[0].length <= max ? line(key, label, texts[0])
+      : more(key, id, label, texts[0], [texts.length > 1 ? h("ul", { key: "all", className: "cc-now-fx" }, texts.map((x, i) => h("li", { key: i }, x))) : h("span", { key: "all" }, texts[0], " "), src]));
+
+    // A block: its heading, with a note, and its content; a fold is the same block, whose heading opens and closes it.
+    const h2 = (key, title, note) => h("h2", { className: "cc-h2", id: `cc-now-${key}` }, title, note != null ? h("span", { className: "n" }, note) : null);
+    const block = (key, title, note, ...body) => h("section", { key, className: `cc-now-b is-${key}`, "aria-labelledby": `cc-now-${key}` }, h2(key, title, note), ...body);
+    // The lists below the cards: folded on a phone, where the heading and its count stand for them.
+    const fold = (key, title, count, ...body) => h("section", { key, className: `cc-now-b is-${key}`, "aria-labelledby": `cc-now-${key}` },
+      disc(key, !ui.isMobile, "is-block", [h2(key, title, count)], ...body));
+    const seeAll = (section, label) => h("a", { key: "all", className: "cc-act", href: ui.viewHref(section) }, label);
+
+    // 1 · The situation: the narrative date (its day on the calendar) and the party as a whole.
     const d = now.date, Cal = root.ChronicleModel && root.ChronicleModel.peer("calendar");
     const dayText = d ? [t(d.precision === "approximate" ? "common.dayApprox" : "common.day", { n: d.day }), d.label].filter(Boolean).join(" · ") : t("common.dateUnknown");
     const date = d && Cal && typeof Cal.dateKey === "function" ? a(ui.viewHref("chronicle", "calendar", Cal.dateKey(d.day)), dayText) : dayText;
@@ -39,80 +65,109 @@
     const groups = g.state === "together" || g.state === "unknown" ? "" : g.places.flatMap(p => p.groups).map(x => names(x.characterIds)).join(" · ");
     const fact = (key, label, body, ...subs) => h("div", { key, className: "cc-fact" }, h("dt", null, label),
       h("dd", null, body, ...subs.filter(Boolean).map((x, i) => h("span", { key: i, className: "sub" }, x))));
-    // Where to read on, right under the closing line; the other sections are tabs or under «Más».
-    const LINK = { session: ["sessions", ui.href("session", n)], recap: ["recap", ui.href("recap", n)], calendar: ["calendar", ui.viewHref("chronicle", "calendar")] };
-    const links = h("nav", { className: "cc-now-links", "aria-label": t("now.links") },
-      now.links.map(k => h("a", { key: k, className: "cc-act", href: LINK[k][1] }, ui.icon(LINK[k][0]), t(`now.link.${k}`, { n }))));
-    const where = block("where", t("now.where"), {},
+    const where = block("where", t("now.where"), null,
       h("dl", { className: "cc-facts cc-now-facts" },
         fact("date", t("now.date"), date, d && d.recorded ? t("calendar.recordedAs", { date: d.recorded }) : ""),
         fact("group", t("now.party"), [h("span", { key: "s", className: "cc-now-state" }, stateText), groups ? h("span", { key: "g" }, `: ${groups}`) : null],
           g.places.length ? t(g.confirmed ? "now.group.srcLog" : "now.group.src", { n }) : "",
-          g.places.length && g.unknown.length ? t("now.group.missing", { n, names: names(g.unknown) }) : "")),
-      now.situation ? h("p", { className: "cc-now-sit" }, h("span", { className: "cc-now-k" }, t("now.closing", { n }), h("span", { className: "cc-sr" }, ": ")), now.situation.text) : null,
-      links);
+          g.places.length && g.unknown.length ? t("now.group.missing", { n, names: names(g.unknown) }) : "")));
 
-    // 2 · Deadlines: the open commitments (overdue first) in the calendar's words, "no known deadline" included; what the
-    // latest session settled, in a line.
-    const dueRow = ({ id, state, ownerIds }) => ui.relRow({ key: id, href: ui.href("commitment", id), title: m.commitmentById.get(id).title,
-      sub: parts([ownerIds.length ? names(ownerIds) : "", state.dueText || t("calendar.dueUnknown"), state.leftText]),
-      ...(state.display === "pending" ? {} : { badge: state.label, badgeCls: `cc-badge tone-${state.tone}`, badgeIcon: ui.statusIcon(state.tone) }) });
-    const deadlines = now.commitments.length || now.settled.length ? block("deadlines", t("now.deadlines"), {},
-      now.commitments.length ? rows(...now.commitments.map(dueRow)) : null,
+    // 2 · The open commitments, overdue first, in the calendar's words, "no known deadline" included. The ones that belong
+    // together are one group, folded: whose, when and what is owed can be read as it is. Open, each has its own row — its
+    // page, its state and whatever differs from the others — under who demands them and the event that set them.
+    const byId = new Map(now.commitments.map(c => [c.id, c]));
+    const whenOf = s => parts([s.dueText || t("calendar.dueUnknown"), s.leftText]), late = s => (s.display === "pending" ? "" : s.label);
+    const badge = s => (late(s) ? { badge: s.label, badgeCls: `cc-badge tone-${s.tone}`, badgeIcon: ui.statusIcon(s.tone) } : {});
+    const dueRow = (id, sub) => ui.relRow({ key: id, href: ui.href("commitment", id), title: m.commitmentById.get(id).title, sub, ...badge(byId.get(id).state) });
+    const setAt = id => { const e = m.eventById.get(id); return e ? parts([ui.title(e), ui.sessLabel(e.session)]) : ""; };
+    const dueGroup = x => {
+      const c0 = byId.get(x.ids[0]), key = `due:${x.key}`;
+      const own = c => parts([x.ownerIds ? "" : names(c.ownerIds), x.sameDue ? "" : whenOf(c.state)]);
+      const owed = id => { const c = byId.get(id), its = parts([x.ownerIds ? "" : names(c.ownerIds), ...(x.sameDue ? [] : [c.state.dueText || t("calendar.dueUnknown"), late(c.state)])]);
+        return h("span", { key: id }, m.commitmentById.get(id).title, its ? ` (${its})` : ""); };
+      return disc(key, false, `is-group tone-${x.tone}`, [
+        h("span", { key: "b", className: "cc-now-g" },
+          h("span", { className: "cc-now-g-t" }, x.title, " ", h("span", { className: "n" }, t("calendar.groupCount", { count: x.ids.length }))),
+          h("span", { className: "cc-row-sub" }, parts([x.ownerIds ? names(x.ownerIds) : "", x.sameDue ? whenOf(c0.state) : ""])),
+          late(x) ? h("span", { className: `cc-badge tone-${x.tone}` }, ui.statusIcon(x.tone), x.label) : null,
+          isOpen(key) ? null : h("span", { className: "cc-now-g-l" }, x.ids.map(owed)))],
+      h("div", { className: "cc-now-g-b" },
+        h("dl", { className: "cc-now-lines" },
+          x.by.kind === "quest" ? line("by", t("kinds.quest"), questLink(x.by.id)) : line("by", t("calendar.imposedBy"), a(ui.href("character", x.by.id), nameOf(x.by.id))),
+          x.sourceId && evLink(x.sourceId) ? line("set", t("calendar.setBy"), evLink(x.sourceId), ` · ${ui.sessLabel(m.eventById.get(x.sourceId).session)}`) : null),
+        rows(...x.ids.map(id => { const c = byId.get(id); return dueRow(id, parts([late(c.state) ? "" : c.state.label, own(c), x.sourceId ? "" : setAt(c.sourceId)])); }))));
+    };
+    const single = x => { const c = byId.get(x.ids[0]); return dueRow(c.id, parts([c.ownerIds.length ? names(c.ownerIds) : "", whenOf(c.state)])); };
+    const deadlines = now.deadlines.length || now.settled.length ? block("deadlines", t("now.deadlines"), now.commitments.length || null,
+      now.deadlines.length ? h("div", { className: "cc-now-due" }, now.deadlines.map(x => (x.by ? dueGroup(x) : single(x)))) : null,
       now.settled.length ? h("p", { className: "cc-now-src" }, t("now.settled", { n }), " ",
-        ...dots(now.settled.map(x => h("span", { key: x.id }, a(ui.href("commitment", x.id), m.commitmentById.get(x.id).title), ` (${x.state.label})`)))) : null) : null;
+        ...dots(now.settled.map(x => h("span", { key: x.id }, dueLink(x.id), ` (${x.state.label})`)))) : null) : null;
 
-    // 3 · The party: where each was left, their situation in the log's words, and only the goals, arcs and deadlines that are theirs.
-    const line = (key, label, ...body) => h("div", { key, className: `is-${key}` }, h("dt", null, label), " ", h("dd", null, ...body));
+    // 3 · Where the last session ended, in the log's words, and where to read on.
+    const last = block("last", t("now.last"), parts([n, now.sessionTitle]),
+      now.situation ? h("dl", { className: "cc-now-lines cc-now-sit" }, words("closing", "closing", t("now.closing"), [now.situation.text], ui.isMobile ? LONG : LONG * 2)) : null,
+      h("nav", { className: "cc-now-links", "aria-label": t("now.links") },
+        ui.action(ui.href("session", n), "sessions", t("now.link.session", { n })), ui.action(ui.href("recap", n), "recap", t("now.link.recap"))));
+
+    // 4 · The party: where each was left and how they stand (now), what they owe, their own goals told apart from shared
+    // ones, their arcs, and last their latest scene, which is already past.
     const card = p => {
       const pl = p.place, old = no => (no != null && no !== n ? ` (${ui.sessLabel(no)})` : ""), many = p.effects.length, lines = [];
-      lines.push(line("scene", t("now.scene"), p.eventId ? evLink(p.eventId) : t("now.notSeen"), old(p.session)));
-      if (many) lines.push(line("state", t(many > 1 ? "now.stateOf" : "now.state", { count: many }), h("a", { href: ui.href("session", n) }, p.effects[0])));
+      if (many) lines.push(words("state", `state-${p.id}`, t(many > 1 ? "now.stateOf" : "now.state", { count: many }), p.effects, LONG, a(ui.href("session", n), t("now.effectsSrc", { n }))));
+      // Every commitment of theirs: a group by its name and count, opened in place. When they are due stands above.
+      const mine = now.deadlines.map(x => ({ x, ids: x.ids.filter(id => p.commitmentIds.includes(id)) })).filter(o => o.ids.length), due = t("now.due", { count: p.commitmentIds.length });
+      const owed = id => { const s = late(byId.get(id).state); return h("span", { key: id }, dueLink(id), s ? ` · ${s}` : ""); };
+      // Closed, a group still names those of its commitments that are late.
+      const group = ({ x, ids }) => (ids.length === 1 ? [owed(ids[0])] : [h("span", { key: x.key }, `${x.title}\u00a0(${ids.length})`), ...ids.filter(id => late(byId.get(id).state)).map(owed)]);
+      if (mine.some(o => o.ids.length > 1)) lines.push(more("due", `owed-${p.id}`, due, dots(mine.flatMap(group)), h("ul", { className: "cc-now-fx" }, mine.flatMap(o => o.ids).map(id => h("li", { key: id }, owed(id))))));
+      else if (mine.length) lines.push(line("due", due, ...dots(mine.flatMap(group))));
       if (p.goalIds.length) lines.push(line("goal", t("now.goal", { count: p.goalIds.length }), ...dots(p.goalIds.map(questLink))));
-      p.shared.forEach((x, i) => lines.push(line(`shared${i}`, t("now.with", { names: names(x.withIds) }), ...dots(x.questIds.map(questLink)))));
+      p.shared.forEach((x, i) => lines.push(line(`shared${i}`, t(x.theirs ? "now.theirs" : "now.with", { names: names(x.withIds), count: x.questIds.length }), ...dots(x.questIds.map(questLink)))));
       if (p.arcIds.length) lines.push(line("arc", t("now.arc", { count: p.arcIds.length }), ...dots(p.arcIds.map(id => a(ui.href("arc", id), m.arcById.get(id).title)))));
-      const c = p.commitmentIds.length ? now.commitments.find(x => x.id === p.commitmentIds[0]) : null;
-      // Which one, and whether it is late: when it is due stands above, in the block of deadlines.
-      if (c) lines.push(line("due", t("now.due"), a(ui.href("commitment", c.id), m.commitmentById.get(c.id).title), c.state.display === "pending" ? "" : ` · ${c.state.label}`));
+      lines.push(line("scene", t("now.scene"), p.eventId ? evLink(p.eventId) : t("now.notSeen"), old(p.session)));
       return h("li", { key: p.id, className: "cc-now-pc" },
         h("div", { className: "cc-now-pc-h" }, h("h3", null, ui.chip({ ...ui.personChip(m.personById.get(p.id)), sub: "" })),
           pl ? h("a", { className: "cc-now-seen", href: ui.href("place", pl.placeId) }, h("span", { className: "cc-now-k" }, t(pl.confirmed ? "now.atClose" : "now.lastPlace"), old(pl.session), h("span", { className: "cc-sr" }, ": ")),
             h("span", { className: "cc-now-seen-p" }, m.placeById.get(pl.placeId).name)) : h("span", { className: "cc-now-seen" }, h("span", { className: "cc-now-k" }, t("now.noPlace")))),
         h("dl", { className: "cc-now-lines" }, lines));
     };
-    const party = block("party", t("now.party"), {}, h("ul", { className: "cc-now-pcs", role: "list" }, now.party.map(card)));
+    const party = block("party", t("now.party"), null, h("ul", { className: "cc-now-pcs", role: "list" }, now.party.map(card)));
 
-    // 4 · What the active quests' records ask for, when they say it (never a next step of our own).
-    const objectives = now.objectives.length ? block("objectives", t("now.objectives"), {},
-      h("ul", { className: "cc-now-fx" }, now.objectives.slice(0, ROWS).map((o, i) => h("li", { key: i }, o.text, " · ", questLink(o.questId))))) : null;
+    // 5 · To remember: the latest log's active effects that are nobody's alone, as written — the party's own situation.
+    const remember = now.effects.length ? block("remember", t("now.remember"), t("now.effectsSrc", { n }),
+      h("ul", { className: "cc-now-fx" }, now.effects.map((e, i) => h("li", { key: i }, e)))) : null;
 
-    // 5 · The party's quests (nobody's own), the latest updated first: no priority is recorded, so none is shown.
+    // 6 · What the active quests' records ask for, when they say it (never a next step of our own).
+    const objectives = now.objectives.length ? fold("objectives", t("now.objectives"), now.objectives.length,
+      h("ul", { className: "cc-now-fx" }, now.objectives.map((o, i) => h("li", { key: i }, o.text, " · ", questLink(o.questId))))) : null;
+
+    // 7 · The party's quests (nobody's own), the latest updated first: no priority is recorded, so none is shown.
     const shared = now.quests.filter(x => !x.onCard), count = now.quests.length;
-    const quests = block("quests", t("now.quests"), count ? { all: ["quests", t("now.allQuestsShort", { count }), t("now.allQuests", { count })] } : {},
-      shared.length ? rows(...shared.slice(0, ROWS).map(x => ui.relRow({ key: x.id, href: ui.href("quest", x.id), title: m.questById.get(x.id).title,
-        sub: x.lastSession != null ? t(x.lastSession === n ? "now.updatedNow" : "now.updated", { n: x.lastSession }) : "" })))
-        : h("p", { className: "cc-now-src" }, t(count ? "now.onCards" : "now.noQuests")));
+    const quests = fold("quests", t("now.quests"), shared.length,
+      shared.length ? rows(...shared.map(x => ui.relRow({ key: x.id, href: ui.href("quest", x.id), title: m.questById.get(x.id).title,
+        ...(x.lastSession != null ? { badge: t("now.updated", { n: x.lastSession }), badgeCls: "cc-row-sub cc-now-when" } : {}) })))
+        : h("p", { className: "cc-now-src" }, t(count ? "now.onCards" : "now.noQuests")),
+      count ? seeAll("quests", t("now.allQuests", { count })) : null);
 
-    // 6 · Open stories: the arcs under way that are no member's own (theirs are on their cards).
-    const wide = now.arcs.filter(x => !x.onCard), arcCount = now.arcs.length;
-    const arcs = wide.length ? block("arcs", t("now.arcs"), { all: ["arcs", t("now.allArcsShort", { count: arcCount }), t("now.allArcs", { count: arcCount })] }, rows(...wide.slice(0, ROWS).map(x => {
+    // 8 · Open stories: the arcs under way that are no member's own (theirs are on their cards).
+    const wide = now.arcs.filter(x => !x.onCard);
+    const arcs = wide.length ? fold("arcs", t("now.arcs"), wide.length, rows(...wide.map(x => {
       const mark = x.highlight && m.eventById.get(x.highlight.eventId);
       return ui.relRow({ key: x.id, href: ui.href("arc", x.id), title: m.arcById.get(x.id).title,
         sub: parts([x.lastUpdate ? t("now.updated", { n: x.lastUpdate.session }) : "", mark ? `${t(`arcs.role.${x.highlight.role}`)}: ${ui.title(mark)}` : "",
           x.open ? t("now.openItems", { count: x.open }) : ""]) });
-    }))) : null;
+    })), seeAll("arcs", t("now.allArcs", { count: now.arcs.length }))) : null;
 
-    // 7 · What battles left open: those under way, and where someone captured or escaped stands since, with the event that says it.
-    const fights = now.ongoing.length || now.fates.length ? block("battles", t("now.battles"), {}, rows(
+    // 9 · What battles left open: those under way, and where someone captured or escaped stands since, with the event that says it.
+    const fights = now.ongoing.length || now.fates.length ? fold("battles", t("now.battles"), now.ongoing.length + now.fates.length, rows(
       ...now.ongoing.map(id => ui.relRow({ key: id, href: ui.href("battle", id), title: m.battleById.get(id).title, sub: t("now.ongoing") })),
       ...now.fates.map(f => ui.relRow({ key: `${f.battleId}:${f.personId}`, href: ui.href("event", f.later.eventId), title: `${nameOf(f.personId)} · ${t(`battles.personal.${f.outcome}`)}`,
         sub: parts([f.later.text, ui.sessLabel(f.later.session), f.mention && f.mention.session > f.later.session ? t("now.mentioned", { n: f.mention.session }) : ""]) })))) : null;
 
-    // 8 · To remember: the latest log's active effects that are nobody's alone, as written.
-    const remember = now.effects.length ? block("remember", t("now.remember"), { note: t("now.effectsSrc", { n }) },
-      h("ul", { className: "cc-now-fx" }, now.effects.map((e, i) => h("li", { key: i }, e)))) : null;
-
-    return h("div", { className: "cc-page cc-now" }, head, where, deadlines, party, objectives, quests, arcs, fights, remember);
+    // Side by side where both fit, in the order they are read.
+    const cols = (...els) => h("div", { className: "cc-now-cols" }, ...els.filter(Boolean));
+    return h("div", { className: "cc-page cc-now" }, head, where, cols(deadlines, last), party, remember,
+      cols(h("div", { key: "l", className: "cc-now-folds" }, objectives, quests), arcs || fights ? h("div", { key: "r", className: "cc-now-folds" }, arcs, fights) : null));
   }
 
   Views.register({ id: "now", order: 50, section: { id: "now", has: N.has, render: renderSection } });
