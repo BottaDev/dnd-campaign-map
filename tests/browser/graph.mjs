@@ -131,6 +131,7 @@ await check("deep link · a centre by id: arrows on directed relations, dashed s
   eq(await page.$eval("[data-edge='ashardalon:0'] .cc-ge-t", t => t.textContent), "Patronazgo", "her own ties in words");
   eq(await page.$eval("[data-node='ereldra']", n => n.getAttribute("tabindex")), "0", "one tab stop: the centre");
   eq(await page.$eval(".cc-graph-svg", s => s.getAttribute("aria-describedby")), "cc-graph-list", "the list is its description");
+  assert(/^Grafo de relaciones de Ereldra: \d+ personas, \d+ relaciones\./.test(await page.$eval(".cc-graph-svg", s => s.getAttribute("aria-label"))), "how many, in its name");
   assert(await page.$("#cc-graph-list a[href='#/characters/character/ashardalon']"), "the text alternative links each person");
   await page.focus("[data-node='fungrim']");
   await page.keyboard.press("Enter");
@@ -138,6 +139,16 @@ await check("deep link · a centre by id: arrows on directed relations, dashed s
   eq(await page.$eval("[data-edge='fungrim:1'] .cc-ge-t", t => t.textContent), "Patronazgo ?", "once one of the two is chosen, in words too");
   eq(await page.$("[data-edge='ashardalon:0'] .cc-ge-t"), null, "and the ties of others go quiet");
   assert(await page.$("[data-edge='ashardalon:0'].is-dim") && await page.$("[data-node='agro'].is-dim") && !(await page.$("[data-node='ashardalon'].is-dim")), "what is not theirs recedes");
+  // As recorded: a devotion starts at the one devoted and ends at the god, and its panel says so in the same order.
+  const real = await open(DESKTOP, "#/characters/graph/pelor", { fixtures: false });
+  const arrow = await real.page.evaluate(() => {
+    const at = id => { const r = document.querySelector(`[data-node="${id}"] .cc-gn-shape`).getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; };
+    const edge = [...document.querySelectorAll("[data-edge]")].find(e => /Devoción/.test(e.textContent) && /Sorfon/.test(e.textContent)), p = edge.querySelector(".cc-ge-l"), m = p.getScreenCTM(), q = p.getPointAtLength(p.getTotalLength());
+    const end = [m.a * q.x + m.e, m.d * q.y + m.f], far = id => Math.hypot(end[0] - at(id)[0], end[1] - at(id)[1]);
+    return { head: !!p.getAttribute("marker-end"), atPelor: far("pelor") < far("sorfon"), title: edge.querySelector("title").textContent };
+  });
+  eq(arrow, { head: true, atPelor: true, title: "Sorfon → Pelor · Devoción" }, "Sorfon → Pelor");
+  await real.ctx.close();
   const unknown = await open(DESKTOP, "#/characters/graph/nobody");
   assert(/No hay nadie llamado «nobody»/.test(await unknown.page.textContent(".cc-graph")), "an unknown person says so, with a picker");
   assert(await unknown.page.$(".cc-graph select"), "picker");
@@ -452,17 +463,17 @@ await check("one pair, two ties · drawn apart, the ended one thin and in words;
   await page.keyboard.press("Enter");
   await page.focus(".cc-gedge-btn:has-text('Vínculo mágico')");
   await page.keyboard.press("Enter");
-  await page.waitForSelector(".cc-gchanges");
+  await page.waitForSelector(".cc-graph-panel .cc-gchanges");
   eq(await page.evaluate(() => document.activeElement.className), "cc-gpanel-t", "the focus goes to the tie's title");
-  eq(await page.$$eval(".cc-gchanges b", bs => bs.map(b => b.textContent)), ["Empezó", "Terminó"], "what happened");
-  eq(await page.$$eval(".cc-gchange-t", ps => ps.map(p => p.textContent)), ["Empezó · 11 Misuthar 867 · registrado como «40 Horisal 867»", "Terminó · 11 Misuthar 867 · registrado como «40 Horisal 867»"], "dated by the calendar, with what the log says");
+  eq(await page.$$eval(".cc-graph-panel .cc-gchanges b", bs => bs.map(b => b.textContent)), ["Empezó", "Terminó"], "what happened");
+  eq(await page.$$eval(".cc-graph-panel .cc-gchange-t", ps => ps.map(p => p.textContent)), ["Empezó · 11 Misuthar 867 · registrado como «40 Horisal 867»", "Terminó · 11 Misuthar 867 · registrado como «40 Horisal 867»"], "dated by the calendar, with what the log says");
   assert(/Vínculo mágico de Eskeliga sobre Ereldra/.test(await page.textContent(".cc-graph-panel")), "the direction in a sentence");
-  await page.click(".cc-gchanges .cc-evrow");
+  await page.click(".cc-graph-panel .cc-gchanges .cc-evrow");
   await page.waitForSelector(".cc-detail .cc-doc-h");
   await page.goBack();
   await page.waitForFunction(() => location.hash === "#/characters/graph/ereldra");
   await settle(page);
-  assert(await page.$(".cc-gchanges"), "Back from an event: the same tie open");
+  assert(await page.$(".cc-graph-panel .cc-gchanges"), "Back from an event: the same tie open");
   await page.focus(".cc-gpanel-t");
   await page.keyboard.press("Escape");
   await settle(page);
@@ -478,6 +489,90 @@ await check("one pair, two ties · drawn apart, the ended one thin and in words;
   await page.waitForSelector(".cc-detail .cc-doc-h");
   const kinds = await page.$$eval(".cc-detail a[href$='/character/eskliga']", as => as.map(a => a.textContent.replace(/\s+/g, " ")));
   assert(kinds.some(x => /Vínculo mágico · terminó/.test(x)) && kinds.some(x => /Enemistad/.test(x) && !/terminó/.test(x)), `the character's page: ${kinds}`);
+  await ctx.close();
+});
+
+// Ties with a history of every kind, a hypothesis confirmed and one ruled out, one only a log records.
+const STORIED = (() => {
+  const people = JSON.parse(NPCS), rel = (owner, target) => people.find(p => p.id === owner).relations.find(r => r.id === target), at = (kind, eventId) => ({ eventId, kind });
+  Object.assign(rel("melissa", "sorfon"), { type: "romance", changes: [at("start", "s16_15"), at("nature", "s16_16"), at("strengthen", "s16_17")] });
+  Object.assign(rel("gerard-cousland", "sorfon"), { type: "family", certainty: "suspected", eventIds: ["s12_06"], changes: [at("refute", "s16_07")] });
+  Object.assign(rel("aldis", "sorfon"), { type: "binding", certainty: "suspected", changes: [at("confirm", "s14_08")] });
+  Object.assign(rel("locus", "sorfon"), { type: "protection", role: "protector", certainty: "suspected", sessions: [11] });
+  return { "data/npcs.json": JSON.stringify(people), "data/characters.json": PCS };
+})();
+
+await check("history · from the person's card to the tie, what happened first, each change to its event; a hypothesis confirmed, ruled out, still open; a log as the source", async () => {
+  for (const [name, view] of [["phone", PHONE], ["desktop", DESKTOP]]) {
+    const { ctx, page } = await open(view, "#/characters/graph/sorfon", { fixtures: STORIED });
+    const words = id => page.$$eval(`[data-edge='${id}'] .cc-ge-t tspan`, ts => ts.map(t => t.textContent)), cls = id => page.$eval(`[data-edge='${id}']`, e => ["is-suspected", "is-refuted", "is-past"].filter(c => e.classList.contains(c)));
+    eq([await words("gerard-cousland:0"), await cls("gerard-cousland:0")], [["Familia", "se descartó"], ["is-refuted"]], `${name}: ruled out, no question mark left`);
+    eq([await words("aldis:0"), await cls("aldis:0")], [["Vínculo mágico"], []], `${name}: confirmed, drawn like any other`);
+    eq([await words("locus:0"), await cls("locus:0")], [["Protección ?"], ["is-suspected"]], `${name}: still open`);
+    // The card says the last thing that happened and opens the tie.
+    await page.evaluate(() => document.querySelector("[data-node='melissa']").dispatchEvent(new MouseEvent("click", { bubbles: true })));
+    const tie = page.locator(".cc-graph-panel .cc-gedge-btn[data-tie='melissa:1'], .cc-graph-panel .cc-gedge-btn[data-tie='melissa:0']").first();
+    assert(/Se fortaleció · Sesión 16/.test((await tie.textContent()).replace(/\u00a0/g, " ")), `${name}: the last change on the card (${await tie.textContent()})`);
+    const box = await tie.boundingBox(); assert(box.height >= 44, `${name}: a full target (${box.height})`);
+    await settle(page);
+    assert(await page.evaluate(() => { const b = document.querySelector(".cc-graph-panel .cc-gedge-btn").getBoundingClientRect(), p = document.querySelector(".cc-graph-panel").getBoundingClientRect(); return b.bottom <= p.bottom; }), `${name}: without scrolling the card`);
+    await tie.click();
+    await page.waitForSelector(".cc-graph-panel .cc-gchanges");
+    eq(await page.$$eval(".cc-graph-panel .cc-gchanges b", bs => bs.map(b => b.textContent)), ["Empezó", "Cambió de naturaleza: romance", "Se fortaleció"], `${name}: in story order`);
+    eq(await page.$$eval(".cc-graph-panel .cc-gchanges .cc-evrow", as => as.map(a => a.getAttribute("href"))), ["s16_15", "s16_16", "s16_17"].map(id => `#/characters/event/${id}`), `${name}: each to its event`);
+    assert(await page.evaluate(() => { const a = document.querySelector(".cc-graph-panel .cc-gchanges"), b = document.querySelector(".cc-graph-panel .cc-gpanel-side"); return !!b && !!(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING); }), `${name}: what happened before the words of each page`);
+    await page.click(".cc-gpanel-x");
+    // The same for every tie on the plate, below it.
+    await page.click(".cc-graph-hist summary");
+    const order = await page.$$eval(".cc-graph-hist .cc-evrow", as => as.map(a => a.getAttribute("href").split("/").pop()));
+    eq(order, ["s14_08", "s16_07", "s16_15", "s16_16", "s16_17"], `${name}: the plate's history, in story order`);
+    // A tie only a log says leads to that session.
+    await page.evaluate(() => document.querySelector("[data-edge='locus:0'] .cc-ge-hit").dispatchEvent(new MouseEvent("click", { bubbles: true })));
+    await page.waitForSelector(".cc-graph-panel a[href='#/characters/session/11']");
+    await page.click(".cc-graph-legend:not(.cc-graph-hist) summary");
+    assert(/La flecha sale de quien hace lo que dice la palabra/.test(await page.textContent(".cc-gleg")) && await page.$(".cc-gleg-i.is-refuted"), `${name}: the legend says how to read the arrows, and the dots when there are some`);
+    await ctx.close();
+  }
+});
+
+await check("phone · the centre, the filters and the whole graph on the first screen: nobody cut, nothing sideways; 320 px and a low window too", async () => {
+  const { ctx, page } = await open(PHONE, "#/characters/graph/sorfon", { fixtures: false });
+  for (const c of ["sorfon", "ereldra", "mortis"]) {
+    await page.evaluate(id => { location.hash = `#/characters/graph/${id}`; }, c);
+    await page.waitForSelector(`[data-graph='${c}'] [data-node='${c}'].is-centre`);
+    await settle(page);
+    for (const id of await nodeIds(page)) eq(await covered(page, id), [], `${c}: ${id} at rest`);
+    const seen = await page.evaluate(() => { const R = q => document.querySelector(q).getBoundingClientRect(), top = R(".cc-main .cc-toolbar").bottom, end = R(".cc-main").bottom; return [".cc-graph-bar", ".cc-graph-plate"].map(q => R(q).top >= top - 0.5 && R(q).bottom <= end + 0.5); });
+    eq(seen, [true, true], `${c}: the bar and the plate on screen`);
+    const px = await page.$eval(".cc-gn-l", n => n.getBoundingClientRect().height ? parseFloat(getComputedStyle(n).fontSize) * n.getScreenCTM().a : 0);
+    assert(px >= 10, `${c}: names of ${px.toFixed(1)} px`);
+  }
+  assert(/Tocá|tocá/.test(await page.textContent(".cc-graph-hint")), "the hint speaks of touch");
+  await ctx.close();
+  for (const [w, h] of [[320, 568], [320, 256]]) {
+    const small = await open({ ...PHONE, viewport: { width: w, height: h } }, "#/characters/graph/sorfon", { fixtures: false });
+    assert(await small.page.evaluate(() => document.documentElement.scrollWidth <= innerWidth && document.querySelector(".cc-main").scrollWidth <= document.querySelector(".cc-main").clientWidth), `${w}×${h}: nothing sideways`);
+    const across = await small.page.$$eval(".cc-graph [data-node]", ns => { const v = document.querySelector(".cc-graph-vp").getBoundingClientRect(); return ns.filter(n => { const r = n.querySelector(".cc-gn-l").getBoundingClientRect(); return r.left < v.left - 1 || r.right > v.right + 1; }).map(n => n.dataset.node); });
+    eq(across, [], `${w}×${h}: no name cut at the sides`);
+    eq(await small.page.$$eval(".cc-graph-bar select, .cc-graph-bar button", bs => bs.filter(b => { const r = b.getBoundingClientRect(); return r.height < 44 || r.width < 44; }).length), 0, `${w}×${h}: full targets`);
+    await small.ctx.close();
+  }
+});
+
+await check("crowd · 40 ties around one centre: nobody and no name on another, the graph fits, the filters narrow it", async () => {
+  const people = JSON.parse(NPCS), hub = people.find(p => p.id === "pike"), kinds = ["family", "friend", "ally", "enemy"];
+  people.forEach(p => { if (p.relations) p.relations = p.relations.filter(r => r.id !== "pike"); });
+  hub.relations = people.filter(p => p.id !== "pike").slice(0, 40).map((p, i) => ({ id: p.id, label: "a", reverseLabel: "b", type: kinds[i % 4] }));
+  const { ctx, page } = await open(DESKTOP, "#/characters/graph/pike", { fixtures: { "data/npcs.json": JSON.stringify(people), "data/characters.json": PCS } });
+  eq((await nodeIds(page)).length, 41, "everybody drawn");
+  eq((await clashes(page)).filter(x => !/cc-ge-t/.test(x)), [], "nobody on anybody");
+  await page.click(".cc-zbtn[aria-label='Ajustar a la vista']");
+  await settle(page);
+  for (const id of await nodeIds(page)) eq((await covered(page, id)).filter(x => x !== ".cc-graph-ctl"), [], `${id} on the plate once fitted`);
+  await page.click(".cc-graph-bar button:has-text('Filtros')");
+  await page.click(".cc-graph-filters .cc-gchip:has-text('Enemistad')");
+  await settle(page);
+  eq((await nodeIds(page)).length, 11, "one kind of tie: ten people");
   await ctx.close();
 });
 

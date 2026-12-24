@@ -4,7 +4,9 @@
   const dict = {
     graph: {
       mode: "Graph",
-      aria: "Relationship graph of {name}: {people} people, {edges} relations. The list below says the same in words.",
+      aria: "Relationship graph of {name}: {people}, {edges}. The list below says the same in words.",
+      people: { one: "{count} person", other: "{count} people" },
+      edges: { one: "{count} relation", other: "{count} relations" },
       centre: "Centre",
       centreAria: "Person at the centre of the graph",
       isCentre: "centre",
@@ -16,28 +18,31 @@
       zoomOut: "Zoom out",
       fit: "Fit to view",
       hint: "Drag to move, wheel or pinch to zoom. Arrow keys move between people; Enter opens one; + and − expand and collapse.",
+      hintTouch: "Drag to move and pinch to zoom; tap someone to see their relations.",
       type: {
         family: "Family", romance: "Romance", friend: "Friendship", ally: "Alliance", acquaintance: "Acquaintance", pact: "Pact",
         patronage: "Patronage", devotion: "Devotion", service: "Service", mentorship: "Mentorship", protection: "Protection",
         binding: "Magical bond", rival: "Rivalry", enemy: "Enmity", membership: "Membership", unknown: "Unclassified",
       },
-      // A directed relation in words ({from} = who acts or ranks higher): no tense, so it also holds once it is over.
+      // A directed relation in words, read the way its arrow goes ({from} = who does what the word says): no tense, so it
+      // also holds once it is over.
       sentence: {
-        family: "{to}, child of {from}",
+        family: "{from}, parent of {to}",
         patronage: "{from}'s patronage of {to}",
-        devotion: "{to}'s devotion to {from}",
-        service: "{to}'s service to {from}",
+        devotion: "{from}'s devotion to {to}",
+        service: "{from}'s service to {to}",
         mentorship: "{from}'s mentorship of {to}",
         protection: "{from}'s protection of {to}",
         binding: "{from}'s magical hold on {to}",
         enemy: "{from}'s enmity towards {to}",
+        membership: "{from}'s membership of {to}",
       },
       // What happened to a relation, and what became of it.
       change: {
-        start: "It began", strain: "It was strained", break: "It broke", betrayal: "There was a betrayal",
-        reconciliation: "They reconciled", end: "It ended",
+        start: "It began", strengthen: "It grew stronger", strain: "It was strained", break: "It broke", betrayal: "There was a betrayal",
+        reconciliation: "They reconciled", end: "It ended", nature: "It changed in nature", confirm: "It was confirmed", refute: "It was ruled out",
       },
-      state: { past: "ended", strained: "strained", suspected: "unconfirmed" },
+      state: { past: "ended", strained: "strained", refuted: "ruled out", suspected: "unconfirmed" },
       certainty: { all: "All", confirmed: "Confirmed", suspected: "Suspected" },
       filter: {
         categories: "Kind of entity",
@@ -63,18 +68,20 @@
         collapse: "Collapse",
         toCentre: "With {name}",
         edges: "Relations shown",
+        others: "With others shown",
         close: "Close",
       },
       panel: {
         title: "Relation",
         onPage: "On {name}'s page",
-        memberOf: "{member} is a member of {faction}",
         changes: "What happened",
         events: "Recorded in",
         noEvents: "No events recorded for this relation.",
         directed: "{from} → {to}",
         undirected: "{a} ↔ {b}",
       },
+      // What happened to the relations on the plate, in story order.
+      history: { title: "How these relations changed ({count})" },
       legend: {
         title: "Legend",
         types: "Relations",
@@ -82,8 +89,9 @@
         lines: "Lines",
         confirmed: "Confirmed",
         suspected: "Suspected (dashed, “?”)",
-        directed: "Directed: from the acting or senior party",
+        directed: "The arrow starts at whoever does what the word says (protects, serves, worships, belongs) and ends at whoever it is done to; in a family, from parent to child.",
         past: "Ended (thin)",
+        refuted: "Ruled out (dots)",
         centre: "Centre",
       },
       list: {
@@ -106,6 +114,7 @@
       },
       block: {
         title: "Relations in detail",
+        changed: { one: "{count} with a history", other: "{count} with a history" },
       },
     },
   };

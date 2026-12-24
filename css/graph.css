@@ -1,7 +1,6 @@
 /* Chronicle graph — styles. Only the Grimorio tokens of index.html (.cc-app custom properties); every selector starts
-   with .cc- (tests/extensions.test.js); no new colours. Phone rules hang on .cc-graph.is-phone (set by the view) rather
-   than @media, which the scoping test does not accept. Relation colours: the event families (--ev-*, set by .ev-<family>),
-   membership the dim gilt. */
+   with .cc- (tests/extensions.test.js); no new colours. Phone rules hang on .cc-graph.is-phone (set by the view); @media is
+   only for low windows. Relation colours: the event families (--ev-*, set by .ev-<family>), membership the dim gilt. */
 .cc-gf-member{--ev:var(--gilt-dim);}
 
 /* The bar above the plate: the centre, filters, reset */
@@ -11,6 +10,12 @@
 .cc-graph-pick .cc-input{min-height:44px;width:100%;}
 .cc-graph-bar .cc-btn.ghost{min-height:44px;border-color:var(--control-border);}
 .cc-graph-bar .cc-btn.ghost.is-on{border-color:var(--gilt);background:var(--elev);}
+/* On a phone one row, over the plate in the first screen: the centre's label and the reset's word are only said */
+.cc-graph.is-phone .cc-graph-bar{flex-wrap:nowrap;align-items:center;gap:8px;}
+.cc-graph.is-phone .cc-graph-bar .cc-graph-pick{flex:1 1 0;}
+.cc-graph.is-phone .cc-graph-bar .cc-gpanel-k,.cc-graph.is-phone .cc-graph-reset span{display:none;}
+.cc-graph.is-phone .cc-graph-bar .cc-btn{flex:none;padding:0 12px;}
+.cc-graph.is-phone .cc-graph-reset{width:44px;padding:0;justify-content:center;}
 .cc-graph-find{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin:0 0 10px;}
 .cc-graph-find .cc-results-t{flex-basis:100%;}
 
@@ -28,7 +33,7 @@
 
 /* The plate: the viewport the world (an SVG square) is moved and scaled in */
 .cc-graph-plate{position:relative;height:min(64vh,620px);min-height:340px;border:1px solid var(--gilt-dim);border-radius:var(--r-sm);background:var(--input-bg);overflow:hidden;box-shadow:var(--card-shadow);}
-.cc-graph.is-phone .cc-graph-plate{height:min(62vh,560px);min-height:320px;}
+.cc-graph.is-phone .cc-graph-plate{height:min(58vh,560px);min-height:300px;}
 .cc-graph-vp{position:absolute;inset:0;overflow:hidden;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;}
 .cc-graph-world{position:absolute;top:0;left:0;width:100%;aspect-ratio:1/1;transform-origin:0 0;will-change:transform;}
 .cc-graph-svg{display:block;width:100%;height:100%;overflow:visible;font-family:var(--font-ui);}
@@ -39,10 +44,11 @@
 .cc-graph-note{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:3;max-width:80%;padding:12px 16px;text-align:center;border:1px dashed var(--control-border);border-radius:var(--r-sm);background:var(--popup-top);color:var(--muted);font-style:italic;}
 .cc-graph-hint{margin:8px 0 0;font-family:var(--font-ui);font-size:13px;color:var(--muted);}
 
-/* Edges: the type's colour, dashed when suspected (nothing else is), thin when it is over or only a membership, an
-   arrowhead when directed; a wide invisible stroke to tap */
+/* Edges: the type's colour, dashed when suspected (nothing else is), dotted when ruled out, thin when it is over or only a
+   membership, an arrowhead when directed; a wide invisible stroke to tap */
 .cc-ge-l{fill:none;stroke:var(--ev);stroke-width:2;stroke-linecap:round;opacity:.8;}
 .cc-ge.is-suspected .cc-ge-l{stroke-dasharray:7 6;}
+.cc-ge.is-refuted .cc-ge-l{stroke-dasharray:.1 7;}
 .cc-ge.is-near .cc-ge-l{stroke-width:3;opacity:1;}
 .cc-ge.is-member .cc-ge-l,.cc-ge.is-past .cc-ge-l{stroke-width:1.1;}
 .cc-ge.is-near.is-member .cc-ge-l,.cc-ge.is-near.is-past .cc-ge-l{stroke-width:1.8;}
@@ -75,6 +81,14 @@
 .cc-gn-b circle{fill:var(--gilt);stroke:var(--input-bg);stroke-width:2;}
 .cc-gn-b text{font-size:11px;font-weight:700;fill:var(--on-accent);text-anchor:middle;}
 
+/* A low window (a phone on its side, a page at 400 %): a lower plate, and on a phone's width the card under it, in the page */
+@media (max-height:600px){ .cc-graph .cc-graph-plate,.cc-graph.is-phone .cc-graph-plate{height:max(240px,48vh);min-height:0;} }
+@media (max-height:420px){
+  .cc-graph.is-phone .cc-graph-plate.has-panel{height:auto;}
+  .cc-graph.is-phone .cc-graph-plate.has-panel .cc-graph-vp{position:relative;height:240px;}
+  .cc-graph.is-phone .cc-graph-plate .cc-graph-panel{position:static;max-height:none;border-width:1px 0 0;border-radius:0;box-shadow:none;scroll-margin-top:8px;}
+}
+
 /* The card / edge panel: docked on the right on a wide plate, a bottom sheet otherwise */
 .cc-graph-panel{position:absolute;left:8px;right:8px;bottom:8px;z-index:4;max-height:56%;overflow-y:auto;overscroll-behavior:contain;padding:12px 14px;border:1px solid var(--popup-border);border-radius:var(--r-sm);background:var(--popup-top);box-shadow:var(--frame-in),var(--card-shadow-sel);}
 .cc-graph-plate.is-docked .cc-graph-panel{left:auto;top:8px;width:min(330px,46%);max-height:none;}
@@ -89,22 +103,30 @@
 .cc-gpanel-sec{margin:8px 0;}
 .cc-gpanel-side{margin:0 0 6px;}
 .cc-gchanges{list-style:none;margin:0;padding:0;}
-.cc-gchanges li+li{margin-top:6px;}
+.cc-gchanges li{position:relative;padding:0 0 4px 18px;}
+.cc-gchanges li::before{content:"";position:absolute;left:2px;top:6px;width:8px;height:8px;border-radius:50%;background:var(--gilt-dim);}
+.cc-gchanges li+li{margin-top:4px;}
+.cc-gchanges li:not(:last-child)::after{content:"";position:absolute;left:5.5px;top:18px;bottom:-6px;width:1px;background:var(--line);}
+.cc-gchange-p{display:block;font-family:var(--font-read);font-size:17px;font-weight:600;color:var(--title);}
+.cc-graph-hist .cc-gchanges{padding:4px 0 10px;}
 .cc-gchange-t{margin:0;font-family:var(--font-ui);font-size:14px;line-height:1.4;color:var(--muted);}
 .cc-gchange-t b{color:var(--title);font-weight:600;}
 .cc-gpanel-acts{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0;}
 .cc-gpanel-acts .cc-btn{padding:0 12px;}
 .cc-gpanel-ends{margin:6px 0;}
 .cc-gpanel-edges{list-style:none;margin:0;padding:0;}
-.cc-gedge-btn{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;width:100%;min-height:44px;padding:6px 8px;border:0;border-top:1px solid var(--line);background:none;color:var(--title);font-family:var(--font-ui);font-size:14.5px;text-align:left;cursor:pointer;}
+.cc-gedge-btn{position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;width:100%;min-height:44px;padding:6px 30px 6px 8px;border:0;border-top:1px solid var(--line);background:none;color:var(--title);font-family:var(--font-ui);font-size:14.5px;text-align:left;cursor:pointer;}
 .cc-gedge-btn:hover{background:var(--card-bg-hover);}
 .cc-gedge-n{font-weight:600;}
+.cc-gedge-c{display:flex;align-items:center;gap:6px;flex-basis:100%;font-size:13.5px;color:var(--muted);}
+.cc-gedge-c .cc-ico{width:15px;height:15px;flex:none;color:var(--gilt);}
 
 /* A relation's kind: a short line in its colour (dashed when suspected) and its name — colour is never the only cue */
 .cc-gtype{display:inline-flex;align-items:center;gap:5px;font-family:var(--font-ui);font-size:13px;font-weight:600;color:var(--ev);white-space:nowrap;}
 .cc-gtype-s{width:22px;height:8px;flex:none;}
 .cc-gtype-s line,.cc-gleg-s line{stroke:var(--ev);stroke-width:2.5;}
 .cc-gtype.is-suspected .cc-gtype-s line,.cc-gleg-i.is-suspected .cc-gleg-s line{stroke-dasharray:4 3;}
+.cc-gtype.is-refuted .cc-gtype-s line,.cc-gleg-i.is-refuted .cc-gleg-s line{stroke-dasharray:.1 5;stroke-linecap:round;}
 .cc-gtype.is-past .cc-gtype-s line,.cc-gleg-i.is-past .cc-gleg-s line,.cc-gleg-i.is-member .cc-gleg-s line{stroke-width:1.1;}
 .cc-gleg-s path{fill:var(--ev);}
 
@@ -113,7 +135,8 @@
 .cc-graph-legend>summary,.cc-graph-alt>summary{display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer;font-family:var(--font-head);font-size:15px;font-weight:700;letter-spacing:.06em;color:var(--section);}
 .cc-graph-legend>summary .cc-ico,.cc-graph-alt>summary .cc-ico{width:18px;height:18px;color:var(--gilt);}
 .cc-gleg{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px 20px;padding:4px 0 10px;}
-.cc-gleg ul{list-style:none;margin:0;padding:0;}
+.cc-gleg ul{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:0 12px;list-style:none;margin:0;padding:0;}
+.cc-gleg-i.is-dir{grid-column:1/-1;}
 .cc-gleg-i{display:flex;align-items:center;gap:8px;min-height:30px;font-family:var(--font-ui);font-size:14px;color:var(--body);}
 .cc-gleg-s{width:36px;height:10px;flex:none;}
 .cc-gleg-n{width:26px;height:26px;flex:none;}
