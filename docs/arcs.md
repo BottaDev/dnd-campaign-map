@@ -26,13 +26,14 @@ Notes on the arcs feature for the technical lead. The plan is `docs/plans/NARRAT
 - `scope` is one of `individual | group | world`.
 - A beat's `role` is one of `revelation | conflict | decision | turning | step`.
   - Without a role, the role comes from the event's type: revelation→revelation, decision→decision, combat→conflict. Any other type gives `step`. The beat is then marked `roleDerived`.
-- `certainty` is `confirmed` (the default) or `suspected`.
+- `certainty` is `confirmed` (the default) or `suspected`. On a beat it is about the moment's link with *this* arc (is the voice Torog's?), never about the event, which happened as recorded: the page says *vínculo con el arco sin confirmar* / *link with this arc unconfirmed* (`arcs.unsure`), in the timeline and on the event's own page, and the beat's note claims no more than its event does (*the voice*, *Torog (?)*). On an `open` item it is about the item itself (*Hipótesis* / *Hypothesis*).
 - Spanish goes in `data/i18n/es-AR.json` → `arcs.<id>`: `{title, summary, situation, resolution, beats:[{note}], open:[{text}]}`.
   - Arrays are positional and apply only when they are as long as the English ones.
   - So a moment added to an arc needs its place in the Spanish `beats` too (`{}` when it has no text yet): with one missing, every note of that arc shows in English and the validator says `arcs.i18n.beatsLength`.
   - English is the fallback per field. Fields shown in English are listed in `arc.enOnly`, so the page can say so and mark them `lang="en"`.
 
 - A beat's `note` says what the event is *to this arc*, in one or two sentences (up to about 150 characters), only with what the event records. Every beat has one: without it the timeline shows the start of the event's summary, which often stops before the reason for its role. The note is also what the event's own page and the search show.
+- `summary`, `situation` and `open` keep to the same rule: what only one person says is given as theirs, and what was said once is told in the past.
 
 ## Which stories are arcs
 
@@ -102,7 +103,7 @@ Translation checks (`checkTranslations`): `arcs.i18n.unknownArc`, `beatsLength`,
 | Part | What it does |
 |------|--------------|
 | Section `arcs` | Present only when `has(model)` (at least one arc), so the tab appears only then. It shows the field (`ui.findVm("arcs")`) with the *Filters* button beside it (the Battle Log's pattern: the number of active filters, `aria-expanded`), its panel — status, kind, character —, and the order beside the count. Every status and kind is listed with how many arcs have it, and one that none has is disabled: the filter can be found even while all arcs are active. Filters live in `ui.local`, for this visit only (`""` = any). The count is announced through `findMsg` / `say`. |
-| Detail `arc` | Pure of `(model, id)`, as the memoized pane requires; it never reads `ui.local`. The timeline is `ui.beats(arc.beats, {roles})`. Suspected items are marked and hypotheses carry a badge. When no situation is recorded, the page shows "the last recorded moment" and says that is what it is; it is never invented. It also shows who else takes part (the first 8, the rest in a fold), quests, places, first and last appearance, the in-world span, the parent, children and related arcs (each saying the moments both share, else its kind and sessions). Sessions are listed as they are, never first–last: *Sesiones 8, 12, 13, 15–17* (`sessionsText`; three or more in a row read as a range). |
+| Detail `arc` | Pure of `(model, id)`, as the memoized pane requires; it never reads `ui.local`. Under the count, a link to the arc's latest moment (`lastUpdate.eventId`: its event, not the session), named by its title. The timeline is `ui.beats(arc.beats, {roles, suspected})`, which words the mark of a beat; hypotheses carry a badge. When no situation is recorded, the page shows "the last recorded moment" and says that is what it is; it is never invented. It also shows who else its moments name (*También aparecen*, the first 8, the rest in a fold: being named is not having been there, so neither the heading nor *Aparece* on cards and characters' pages says they took part), quests, places, first and last appearance, the in-world span, the parent, children and related arcs (each saying the moments both share, else its kind and sessions). Sessions are listed as they are, never first–last: *Sesiones 8, 12, 13, 15–17* (`sessionsText`; three or more in a row read as a range). On phones every link that stands alone has a target of 44 px (`css/arcs.css`): the extra room lies over the plain text around it, never over another link. |
 | Blocks | On character, event, quest, place and session pages. A block returns `null` when there is nothing to show; beyond three arcs the rest fold. On a character's page the arcs they lead go first. |
 | `searchRow` | Gives the `arc` rows in the universal search and in Saved: status · scope · sessions. |
 

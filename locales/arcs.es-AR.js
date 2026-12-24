@@ -26,9 +26,12 @@
       beats: { one: "{count} momento", other: "{count} momentos" },
       updated: "Actualizado en la sesión {n}",
       protagonist: "Protagonista",
-      participant: "Participa",
+      participant: "Aparece",
+      // La marca de un momento: duda de su vínculo con ESTE arco, nunca del acontecimiento.
+      unsure: "vínculo con el arco sin confirmar",
       // La página de un arco.
       situation: "Situación actual",
+      lastMoment: "Último momento (sesión {n}): {title}",
       lastRecorded: "Último momento registrado",
       noSituation: "El arco no registra su situación: este es el último momento que quedó registrado.",
       open: "Sin resolver",
@@ -36,7 +39,7 @@
       hypothesis: "Hipótesis",
       resolution: "Resolución",
       evolution: "Evolución",
-      alsoInvolved: "También participan",
+      alsoInvolved: "También aparecen",
       inBeats: { one: "en {count} momento", other: "en {count} momentos" },
       more: { one: "Ver 1 más", other: "Ver {count} más" },
       quests: "Misiones relacionadas",

@@ -1,7 +1,8 @@
 // Browser tests of the narrative arcs (run by tests/browser/features.mjs, or on their own from PowerShell/cmd:
 // node tests/browser/arcs.mjs). The arcs come from fixtures served with page.route — data/arcs.json is never written —
 // over the real campaign's events: the section and its filters, an arc's page, the blocks on other pages, the universal
-// search, favourites and history, deep links, Back, the language switch, the keyboard, a phone, and no file at all.
+// search, favourites and history, deep links, Back, the language switch, the keyboard, a phone (its targets too), and no
+// file at all.
 // Screenshots → test-results/arcs-*.png.
 import http from "node:http";
 import fs from "node:fs";
@@ -106,7 +107,7 @@ await check("arcs · desktop: the tab, the list, the filters panel (status, kind
   await pick(page, "person", "ayante");
   const withAyante = await cards(page);
   assert(withAyante.includes("Arco de prueba de Sorfon") && withAyante.includes("Fixture world arc"), `character: ${withAyante}`);
-  assert(/Participa/.test(await page.textContent(".cc-arccard")), "the card says how they take part");
+  assert(/Aparece/.test(await page.textContent(".cc-arccard")), "the card says that its moments name them, not that they took part");
   await pick(page, "person", "");
   await page.click(".cc-arcs-sort button:has-text('Inicio cronológico')");
   eq(await cards(page), ["Arco de prueba de Sorfon", "Fixture arc of Mortis", "Fixture world arc"], "chronological start");
@@ -170,7 +171,9 @@ await check("arcs · an arc beside the list: timeline, open items, links keep th
   eq(beats.length, 5, "five beats");
   const look = await page.evaluate(() => ["turning", "step"].map(r => { const li = document.querySelector(`.cc-arc-tl .cc-beat[data-role=${r}]`), s = getComputedStyle(li.querySelector(".cc-beat-a")); return [parseFloat(getComputedStyle(li.querySelector(".cc-beat-t")).fontSize), parseFloat(s.borderLeftWidth), getComputedStyle(li.querySelector(".cc-beat-k")).fontWeight]; }));
   assert(look[0][0] > look[1][0] && look[0][1] > look[1][1] && +look[0][2] > +look[1][2], `a turning point stands out from a step: ${JSON.stringify(look)}`);
-  assert(await page.locator(".cc-arc-tl .cc-beat.is-suspected").count() === 1, "a suspected beat is marked");
+  eq((await page.$$eval(".cc-arc-tl .cc-beat.is-suspected .cc-beat-k", els => els.map(e => e.textContent.replace(/\s+/g, " ").trim()))).map(s => s.split(" · ").pop()), ["vínculo con el arco sin confirmar"], "a marked beat: its link with the arc is in doubt, not the event");
+  eq([await page.getAttribute(".cc-arc-last", "href"), (await page.textContent(".cc-arc-last")).trim()], ["#/arcs/event/s16_16", "Último momento (sesión 16): Vino y padres"], "what happened last, one click away");
+  assert(/También aparecen/.test(await page.textContent(".cc-arc-sec.is-people")), "whoever else its moments name");
   assert(/Punto\sde\sinflexión/.test(await page.textContent(".cc-arc-tl")) && /Nota de prueba sobre el padre\./.test(await page.textContent(".cc-arc-tl")), "role and note");
   assert(/Fixture hypothesis\.\s*Hipótesis/.test(await page.textContent(".cc-arc-sec.is-open")), "a hypothesis says so");
   assert(/Último momento registrado/.test(await page.textContent(".cc-arc-sec.is-situation")), "no invented situation");
@@ -181,6 +184,11 @@ await check("arcs · an arc beside the list: timeline, open items, links keep th
   await page.click(".cc-arc-tl .cc-beat-a >> nth=0");
   await page.waitForFunction(() => /^#\/arcs\/event\//.test(location.hash));
   assert(/En los arcos narrativos/.test(await page.textContent(".cc-detail")), "the event page's block");
+  await page.goBack();
+  await page.waitForFunction(() => location.hash === "#/arcs/arc/fx-sorfon");
+  await page.click(".cc-arc-tl .cc-beat.is-suspected .cc-beat-a");
+  await page.waitForSelector(".cc-arc-block.is-event");
+  assert(/Paso\s·\svínculo\scon\sel\sarco\ssin\sconfirmar/.test(await page.textContent(".cc-arc-block.is-event")), "the event's page words the mark the same way");
   await page.goBack();
   await page.waitForFunction(() => location.hash === "#/arcs/arc/fx-sorfon");
   await page.screenshot({ path: path.join(OUT, "arcs-desktop-detail.png") });
@@ -219,7 +227,7 @@ await check("arcs · blocks on character, quest, session and place pages; protag
   await page.waitForSelector(".cc-arc-block");
   const rows = async () => page.$$eval(".cc-arc-block .cc-relrow", els => els.map(e => e.textContent.replace(/\s+/g, " ").trim()));
   const sorfon = await rows();
-  assert(sorfon.some(r => /Arco de prueba de Sorfon.*Protagonista/.test(r)) && sorfon.some(r => /Fixture arc of Mortis.*Participa/.test(r)), `Sorfon: ${sorfon}`);
+  assert(sorfon.some(r => /Arco de prueba de Sorfon.*Protagonista/.test(r)) && sorfon.some(r => /Fixture arc of Mortis.*Aparece/.test(r)), `Sorfon: ${sorfon}`);
   for (const [hash, title] of [["#/quests/quest/temple-sarenrae", "Forma parte de los arcos"], ["#/sessions/session/16", "Arcos que avanzaron"], ["#/places/place/temple-of-sarenrae", "Arcos que pasan por acá"]]) {
     await page.evaluate(h => { location.hash = h; }, hash);
     await page.waitForFunction(t => [...document.querySelectorAll(".cc-arc-block .cc-h2")].some(e => e.textContent.includes(t)), title);
@@ -312,6 +320,30 @@ await check("arcs · phone 375: More → Arcos, filters fit, a card opens full s
   await page.locator(".cc-docbar .cc-back").first().tap();
   await page.waitForFunction(() => location.hash === "#/arcs");
   await page.waitForSelector(".cc-arccard");
+  await ctx.close();
+});
+
+await check("arcs · phone: everything that can be tapped on an arc's page takes a finger (44 px, none over another); the marks fit at 320", async () => {
+  const { ctx, page } = await open(PHONE, "#/arcs");
+  await page.evaluate(() => { location.hash = "#/arcs/arc/fx-sorfon"; });
+  await page.waitForSelector(".cc-arc-last");
+  // The real target: how far from its middle a tap still lands on the link, up and down.
+  const small = () => page.evaluate(() => [...document.querySelectorAll(".cc-arc a[href], .cc-arc button, .cc-arc summary")].filter(e => e.checkVisibility()).map(e => {
+    e.scrollIntoView({ block: "center" });
+    const r = e.getClientRects()[0], x = r.left + Math.min(r.width / 2, 40), y = r.top + r.height / 2;
+    const own = py => { const at = document.elementFromPoint(x, py); return !!at && (at === e || e.contains(at)); };
+    let up = 0, down = 0;
+    if (own(y)) { while (up < 40 && own(y - up - 1)) up++; while (down < 40 && own(y + down + 1)) down++; }
+    return [up + down + 1, e.textContent.trim().slice(0, 30)];
+  }).filter(([h]) => h < 43).map(([h, s]) => `${s} ${h}`));
+  assert(await page.locator(".cc-arc-refs .cc-a").count() > 0 && await page.locator(".cc-arc-facts .cc-a").count() > 1 && await page.locator(".cc-arc-tl .cc-beats-h").count() > 1 && await page.locator(".cc-arc-sec.is-situation .cc-a").count() === 1, "every kind of link is on the page");
+  for (const width of [375, 390, 320]) {
+    await page.setViewportSize({ width, height: 812 });
+    eq([await small(), await fits(page)], [[], true], `${width} px`);
+  }
+  const over = await page.$$eval(".cc-beat-k > span", els => els.filter(e => e.getBoundingClientRect().right > e.closest(".cc-beat-a").getBoundingClientRect().right + .5).map(e => e.textContent));
+  eq(over, [], "no mark is cut at 320 px");
+  await page.screenshot({ path: path.join(OUT, "arcs-phone-320.png"), fullPage: true });
   await ctx.close();
 });
 

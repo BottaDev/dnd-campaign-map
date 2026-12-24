@@ -340,7 +340,7 @@ function stubUi(model, locale, extra) {
     chip: vm => el("a", { href: vm.href, className: "cc-chip" }, vm.label, vm.sub ? ` (${vm.sub})` : ""),
     personChip: (p, sub) => ({ href: href("character", p.id), label: p.name, sub }), placeChip: pl => ({ href: href("place", pl.id), label: pl.name }),
     questRow: q => ({ href: href("quest", q.id), title: q.title, badge: q.statusLabel }),
-    beats: (refs, o) => el("ol", { className: "cc-beats" }, refs.map(r => el("li", { "data-ev": r.eventId }, o.roles[r.role], ": ", r.note))),
+    beats: (refs, o) => el("ol", { className: "cc-beats" }, refs.map(r => el("li", { "data-ev": r.eventId }, o.roles[r.role], r.certainty === "suspected" ? ` · ${o.suspected || t("common.suspected")}` : "", ": ", r.note))),
     headRef: () => {}, sealCls: () => "cc-seal", seal: () => ({}), mono: () => "", hl: s => s, marked: s => s, excerpt: s => ({ text: s, ranges: [] }),
     findVm: () => ({ query: "", inputRef() {}, onQuery() {}, onClear() {}, onKey() {} }), findMsg() {}, setLocal() {}, say() {}, openSearch() {},
     options: (list, any) => [el("option", { value: "" }, any), ...list.map(o => el("option", { value: o.value }, o.label))],
@@ -418,7 +418,9 @@ test("17 · view: an arc's page — pure of the visit state; timeline, open item
   assert.match(s, /Sin resolver 2/); assert.match(s, /Quiere volver con su madre\./); assert.match(s, /Gerard may be his kin\.Hipótesis/);
   assert.match(s, /Último momento registrado/, "no situation recorded: the latest moment, said as such");
   assert.match(s, /Back to the chapel · Sesión 3/);
-  assert.match(s, /Sarenrae \(en 1 momento\)/, "who else takes part");
+  assert.match(s, /También aparecen 3.*Sarenrae \(en 1 momento\)/, "whoever its moments name — not said to have taken part");
+  const last = all(page, n => /cc-arc-last/.test(n.props.className || ""))[0];
+  assert.deepEqual([last.props.href, text(last)], ["#/arcs/event/e5", "Último momento (sesión 3): Back to the chapel"], "what happened last: its event, not the whole session");
   assert.match(s, /Misiones relacionadasThe Temple/);
   assert.match(s, /Primera aparición.*Sarenrae speaks.*Día 1 · Sesión 1/);
   assert.match(s, /En el mundoDías 1–6/, "the events' days without the calendar");
@@ -427,6 +429,17 @@ test("17 · view: an arc's page — pure of the visit state; timeline, open item
   assert.match(s, /A World Thread Comparten: Back to the chapel/, "what ties two arcs: the moments both hold");
   assert.match(text(V.details.arc.render(ui, "world-thread")[1]), /ResoluciónIt was settled\.Evolución/);
   assert.match(text(V.details.arc.render(ui, "mortis-past")[1]), /Abierto en sus acontecimientos.*Who was Caval to him\?/);
+});
+
+test("17b · view: a marked moment doubts its link with the arc, never the event — on the arc's page and on the event's; a hypothesis keeps its own word", () => {
+  for (const [lang, mark, plain] of [["es-AR", "vínculo con el arco sin confirmar", "sin confirmar"], ["en", "link with this arc unconfirmed", "unconfirmed"]]) {
+    const m = build(fixture(ARCS()), lang, { "es-AR": ES }), ui = stubUi(m, lang), page = V.details.arc.render(ui, "sorfon-origin")[1];
+    const beat = id => text(all(page, n => n.props["data-ev"] === id)[0]), block = text(V.blocks.event(ui, m.eventById.get("e5")));
+    assert.ok(beat("e5").includes(` · ${mark}:`), `${lang}: ${beat("e5")}`);
+    assert.ok(!beat("e1").includes(plain) && !beat("e3").includes(plain), `${lang}: only the marked one`);
+    assert.ok(block.includes(` · ${mark}`), `${lang}: ${block}`);
+    assert.ok(!text(all(page, n => /cc-arc-open/.test(n.props.className || ""))[0]).includes(mark), `${lang}: an open item's doubt is about the item itself`);
+  }
 });
 
 test("18 · view: the calendar's span and day labels when it is loaded", () => {
@@ -445,8 +458,8 @@ test("19 · view: blocks on other pages (null when nothing to show) and the sear
   const m = build(fixture(ARCS()), "es-AR", { "es-AR": ES }), ui = stubUi(m, "es-AR");
   const rows = n => (n ? all(n, x => x.props.className === "cc-relrow").map(x => text(x)) : null);
   assert.deepEqual(rows(V.blocks.character(ui, m.personById.get("sorfon"))),
-    ["El origen de Sorfon Protagonista · Individual Activo", "A World Thread Participa · Mundo Resuelto", "The Past of Mortis Participa · Individual Suspendido"], "the arc he leads first");
-  assert.deepEqual(rows(V.blocks.event(ui, m.eventById.get("e5"))), ["A World Thread Paso Resuelto", "El origen de Sorfon Paso · sin confirmar Activo"]);
+    ["El origen de Sorfon Protagonista · Individual Activo", "A World Thread Aparece · Mundo Resuelto", "The Past of Mortis Aparece · Individual Suspendido"], "the arc he leads first");
+  assert.deepEqual(rows(V.blocks.event(ui, m.eventById.get("e5"))), ["A World Thread Paso Resuelto", "El origen de Sorfon Paso · vínculo con el arco sin confirmar Activo"]);
   assert.deepEqual(rows(V.blocks.event(ui, m.eventById.get("e3"))), ["El origen de Sorfon Punto de inflexión — Elige volver. Activo"]);
   assert.equal(rows(V.blocks.quest(ui, m.questById.get("temple"))).length, 1);
   assert.equal(V.blocks.quest(ui, m.questById.get("fourteen")), null);

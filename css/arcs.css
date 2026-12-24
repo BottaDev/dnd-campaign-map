@@ -43,5 +43,18 @@
 .cc-arc-tl .cc-beat[data-role=turning] .cc-beat-k,.cc-arc-tl .cc-beat[data-role=turning] .cc-beat-k .cc-ico{color:var(--gilt);}
 .cc-arc-tl .cc-beat[data-role=turning] .cc-beat-t{font-size:20px;}
 
+/* The latest moment has a line of its own under the count. */
+.cc-arc .cc-arc-last{display:flex;align-items:center;width:fit-content;max-width:100%;}
+/* Phones: the links that stand alone take a finger (44 px) and look the same — the extra room lies over the plain text
+   around them (`position` puts the link on top), never over another link; an open item's moments stack in lines of 44 px. */
+@media (max-width:719px){
+  .cc-arc .cc-arc-last,.cc-arc .cc-fact dd>.cc-a,.cc-arc .cc-note-k a,.cc-arc .cc-where-t .cc-a,.cc-arc .cc-arc-refs .cc-a{position:relative;min-height:44px;padding-block:0;}
+  .cc-arc .cc-arc-last{margin-bottom:-10px;}
+  .cc-arc .cc-fact dd>.cc-a,.cc-arc .cc-note-k a,.cc-arc .cc-where-t .cc-a{display:inline-flex;align-items:center;margin-block:-10px;}
+  .cc-arc .cc-arc-refs{gap:0 16px;margin-block:-10px;}
+  .cc-arc .cc-arc-refs .cc-a{display:inline-flex;align-items:center;}
+  .cc-arc-tl .cc-beats-h{min-height:44px;margin-top:-12px;padding-top:12px;}
+}
+
 /* The blocks other pages end with. */
 .cc-arc-block{margin-top:6px;}
