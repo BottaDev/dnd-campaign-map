@@ -31,12 +31,6 @@
         "eventIds": [
           "s16_16",
           "s17_08"
-        ],
-        "changes": [
-          {
-            "eventId": "s17_08",
-            "kind": "strengthen"
-          }
         ]
       }
     ]
