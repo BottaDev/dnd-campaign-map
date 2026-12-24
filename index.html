@@ -3408,7 +3408,11 @@ class Component extends DCLogic {
   togglePc(id)         { const cur=(this.state.filters.pcs||[]).filter(x=>x!==M.NO_ONE); this.setF("pcs",cur.includes(id)?cur.filter(x=>x!==id):[...cur,id]); }
   // Map rows: show / hide a party member — same filter, seen as visibility (everyone on = no filter).
   toggleVisiblePc(id)  { this.setF("pcs",M.toggleVisibleCharacter(this.model,this.state.filters.pcs,id)); }
-  reset()              { const filters={...M.EMPTY_FILTERS,pcs:[]}; Prefs.setS("chronicle-filters",filters); this.setState({filters,mapList:null}); }
+  reset(){
+    const filters={...M.EMPTY_FILTERS,pcs:[]}, el=document.activeElement; Prefs.setS("chronicle-filters",filters);
+    // The button pressed goes with the filters: the keyboard goes on from the search field.
+    this.setState({filters,mapList:null},()=>{ if(this._byKey&&el&&!el.isConnected&&this.state.route.section==="chronicle") this.focusSearch(); });
+  }
   filterBy(key,val)    { const filters={...M.EMPTY_FILTERS,pcs:[],[key]:val}; Prefs.setS("chronicle-filters",filters); this._scroll.chronicle=0; this.setState({filters,filtersOpen:false}); if(this._overlay) this._goFromOverlay("#/chronicle"); else this.navigate("#/chronicle"); }
   toggleGroup(key)     { this.setState(s=>({collapsedGroups:{...s.collapsedGroups,[key]:!s.collapsedGroups[key]}})); }
   // Grouping/order preferences: each control stores only its own explicit choice.

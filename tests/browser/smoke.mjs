@@ -754,6 +754,18 @@ await check("sessions · search: a number, a title, what was recorded, accents a
   await ctx.close();
 });
 
+await check("chronicle · clearing the filters from the message without results leaves the keyboard in the search field", async () => {
+  const { ctx, page } = await open(DESKTOP, "#/chronicle");
+  const field = page.locator(".cc-main input[type=search]").first();
+  await field.fill("zzqq");
+  const clear = page.locator(".cc-main .cc-empty button");
+  await clear.focus();
+  await page.keyboard.press("Enter");
+  await page.waitForFunction(() => !document.querySelector(".cc-main .cc-empty") && document.activeElement.type === "search");   // not lost with the button
+  eq(await field.inputValue(), "", "cleared");
+  await ctx.close();
+});
+
 await check("sessions · the count is said once typing pauses, not at every key", async () => {
   const { ctx, page } = await open(DESKTOP, "#/sessions");
   await page.evaluate(() => { const el = document.querySelector(".cc-app > .cc-sr[aria-live]"); window.__said = []; new MutationObserver(() => window.__said.push(el.textContent.trim())).observe(el, { childList: true, subtree: true, characterData: true }); });

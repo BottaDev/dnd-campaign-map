@@ -193,7 +193,7 @@
     }
     const langName = l => t(l === "en" ? "taller.langEn" : "taller.langEs");
     const FORMS = ["session", "event", "quest", "place", "character", "npc"];           // the kinds the Taller edits; the features' files are written by hand
-    const kindName = kind => t(`${FORMS.includes(kind) ? "taller.kind" : "kinds"}.${routeKind(kind)}`);
+    const kindName = kind => kind === "lore" ? t("lore.heading") : t(`${FORMS.includes(kind) ? "taller.kind" : "kinds"}.${routeKind(kind)}`);
     const kindLow = kind => t(`taller.kindLow.${routeKind(kind)}`);
 
     // Names for records, references and issues — the draft as it will read, in the interface's language.
@@ -205,6 +205,7 @@
       if (kind === "place") { const p = m.placeById.get(id); if (p) return p.name; }
       if (kind === "character" || kind === "npc" || kind === "person") { const p = m.personById.get(id); if (p) return p.name; }
       if (kind === "route") { const p = m.personById.get(id); return t("taller.routeOf", { name: p ? p.name : id }); }
+      if (kind === "lore") return nameOf(m.placeById.has(id) ? "place" : "person", id);
       if (kind !== "person" && !FORMS.includes(kind)) { const x = M.resolveRef(m, kind, id); if (x) return x.title; }
       const ch = S.draft && S.draft.changes[kind] && S.draft.changes[kind][id];
       const en = ch && ch.base && ch.base.en;
@@ -565,8 +566,8 @@
       const listed = refs.map(r => `${kindName(r.kind === "route" ? "character" : r.kind)} «${nameOf(r.kind, r.id)}»`);
       const unlink = kind === "event" && refs.every(r => r.kind === "event" || r.kind === "session");
       if (refs.length && !unlink) {
-        // A relation's events and the features' records have no form here: say where those links are changed.
-        const byHand = refs.some(r => r.kind !== "route" && !FORMS.includes(r.kind) || kind === "event" && (r.kind === "npc" || r.kind === "character"));
+        // A relation's events and sessions, the features' records and the canon lore have no form here: say where those links are changed.
+        const byHand = refs.some(r => r.kind !== "route" && !FORMS.includes(r.kind) || (kind === "event" || kind === "session") && (r.kind === "npc" || r.kind === "character"));
         return confirm({ title: t("taller.cantDeleteQ"), body: [t("taller.cantDeleteD", { name }), listed, ...(byHand ? [t("taller.cantDeleteByHand")] : [])], cancelLabel: t("taller.understood") });
       }
       confirm({ title: t("taller.deleteQ", { what: kindLow(kind) }), body: [t(refs.length ? "taller.deleteRefsD" : "taller.deleteD", { name }), ...(refs.length ? [listed] : [])],

@@ -115,7 +115,7 @@
       deleted: "“{name}” was deleted in the draft.",
       cantDeleteQ: "It cannot be deleted yet",
       cantDeleteD: "“{name}” is still linked to the following. Remove those links first:",
-      cantDeleteByHand: "Arcs, battles, commitments and a relation's events are not edited in the workshop: they are changed in the repository's files.",
+      cantDeleteByHand: "Arcs, battles, commitments, canon lore and a relation's events and sessions are not edited in the workshop: they are changed in the repository's files.",
       understood: "Got it",
       pcNoDelete: "Party members are not deleted from the workshop: they have a portrait, a colour and journeys on the map.",
       isDeleted: "“{name}” is deleted in the draft.",

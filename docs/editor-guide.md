@@ -227,7 +227,7 @@ Si no se puede abrir un `.zip`, **Descargar los archivos sueltos** baja los mism
 - **El lore canónico** (de la Critical Role Wiki y la Forgotten Realms Wiki): es canon curado con fuentes y se mantiene en `data/lore.json`.
 - **Personajes del grupo nuevos**: se agregan en el repositorio (con su retrato, su color y sus recorridos). Tampoco se eliminan desde el Taller.
 - **Retratos nuevos**: la imagen se agrega primero al repositorio (`assets/`) y después se elige en el formulario.
-- **Eliminar**: solo se puede eliminar lo que ningún otro registro menciona. Un acontecimiento mencionado por otros acontecimientos o entre los acontecimientos destacados de una sesión se puede eliminar quitando esas menciones (**Eliminar y quitar las menciones**). Si lo usa un arco narrativo, un enfrentamiento, un compromiso o una relación, el Taller los nombra: esos vínculos se cambian en los archivos del repositorio.
+- **Eliminar**: solo se puede eliminar lo que ningún otro registro menciona. Un acontecimiento mencionado por otros acontecimientos o entre los acontecimientos destacados de una sesión se puede eliminar quitando esas menciones (**Eliminar y quitar las menciones**). Si lo usa un arco narrativo, un enfrentamiento, un compromiso o una relación, o si tiene una ficha de lore canónico, el Taller los nombra: esos vínculos se cambian en los archivos del repositorio.
 - **Publicar directamente**: el Taller no publica ni guarda credenciales de GitHub; la publicación siempre pasa por el repositorio.
 
 ## Problemas frecuentes

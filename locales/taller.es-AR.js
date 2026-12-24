@@ -115,7 +115,7 @@
       deleted: "Se eliminó «{name}» en el borrador.",
       cantDeleteQ: "Todavía no se puede eliminar",
       cantDeleteD: "«{name}» sigue vinculado a lo siguiente. Quitá esos vínculos primero:",
-      cantDeleteByHand: "Los arcos, los enfrentamientos, los compromisos y los acontecimientos de una relación no se editan en el Taller: se cambian en los archivos del repositorio.",
+      cantDeleteByHand: "Los arcos, los enfrentamientos, los compromisos, el lore canónico y los acontecimientos y sesiones de una relación no se editan en el Taller: se cambian en los archivos del repositorio.",
       understood: "Entendido",
       pcNoDelete: "Los personajes del grupo no se eliminan desde el taller: tienen retrato, color y recorridos en el mapa.",
       isDeleted: "«{name}» está eliminado en el borrador.",

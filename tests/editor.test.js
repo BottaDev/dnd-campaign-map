@@ -568,6 +568,9 @@ test("published files · what the Taller reads again holds the features' records
   assert.ok(refs("event", bound.relations.find(r => arr(r.eventIds).length).eventIds[0]).includes(`npc:${bound.id}`), "a relation's event");
   assert.ok(at && refs("character", pc.id).includes(`session:${at[0]}`) && refs("place", at[1].partyAt[0].locationId).includes(`session:${at[0]}`), "a session's closing places");
   assert.deepEqual(refs("place", "sorfon"), [], "an id shared with something else is not a mention");
+  Object.keys(real.lore.entries).forEach(id => assert.ok(refs(real.locations.some(p => p.id === id) ? "place" : "npc", id).includes(`lore:${id}`), `${id} ← its canon lore`));
+  const next = loadFrozenData(); next.sessions["18"] = { title: "Next" }; next.npcs[0].relations = [{ id: "sorfon", label: "x", reverseLabel: "x", sessions: [18] }]; next.quests[0].sessions.push(18);
+  assert.deepEqual(E.referencesTo(next, "session", "18").map(r => `${r.kind}:${r.id}`), [`quest:${next.quests[0].id}`, `npc:${next.npcs[0].id}`], "a session only a quest and a relation name");
   const src = readText("js/chronicle-taller.js"), fn = src.slice(src.indexOf("async function fetchPublished"), src.indexOf("function refreshPublished"));
   assert.match(fn, /E\.publishedFiles\(\)/, "the re-read uses this list");
 });

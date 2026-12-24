@@ -697,14 +697,14 @@
     return out;
   }
   // A field that names another record is called the same in every file (docs/data-model.md), so one table finds what the
-  // rules below do not spell out: a relation's events, a session's closing places, the campaign features' files.
+  // rules below do not spell out: a relation's events and sessions, a session's closing places, the campaign features' files.
   const REF_FIELDS = {
     event: /^(eventIds?|evidence|joinedAt|leftAt)$/, quest: /^questIds?$/, place: /^locationIds?$/,
-    person: /^(characterIds|npcIds|protagonistIds|responsibleIds|personIds?)$/,
+    person: /^(characterIds|npcIds|protagonistIds|responsibleIds|personIds?)$/, session: /^sessions$/,
   };
   function pointsTo(v, what, key, field) {
     if (Array.isArray(v)) return v.some(x => pointsTo(x, what, key, field));
-    if (!isObj(v)) return v === key && REF_FIELDS[what].test(field);
+    if (!isObj(v)) return v != null && String(v) === key && REF_FIELDS[what].test(field);          // a session is named by its number
     return Object.keys(v).some(k => pointsTo(v[k], what, key, field === "participants" && k === "id" ? "personId" : k));   // a battle's side lists people as { id }
   }
   // What still points at a record in the (applied) data — before it can be deleted.
@@ -732,11 +732,12 @@
       if (isObj(raw.routes) && raw.routes[key]) out.push({ kind: "route", id: key });
     }
     const what = kind === "character" || kind === "npc" ? "person" : kind;
-    if (!REF_FIELDS[what]) return out;
-    if (what === "event") people.forEach(([k, p]) => { if (p && pointsTo(p.relations, what, key)) out.push({ kind: k, id: p.id }); });
+    if (what === "session") arr(raw.quests).forEach(q => { if (q && pointsTo(q.sessions, what, key, "sessions")) out.push({ kind: "quest", id: q.id }); });
+    if (what === "event" || what === "session") people.forEach(([k, p]) => { if (p && pointsTo(p.relations, what, key)) out.push({ kind: k, id: p.id }); });
     else Object.entries(sessions).forEach(([no, s]) => { if (s && pointsTo(s.partyAt, what, key, "partyAt")) out.push({ kind: "session", id: no }); });
     Model.extensions().forEach(x => Object.keys(x.kinds || {}).forEach((k, i) =>
       arr(raw[arr(x.files)[i]]).forEach(r => { if (r && r.id && pointsTo(r, what, key)) out.push({ kind: k, id: r.id }); })));
+    if ((what === "person" || what === "place") && isObj(raw.lore) && isObj(raw.lore.entries) && raw.lore.entries[key]) out.push({ kind: "lore", id: key });
     return out;
   }
 
