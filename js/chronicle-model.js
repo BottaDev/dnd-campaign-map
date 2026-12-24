@@ -664,7 +664,7 @@
           const ref = nameIndex.get(norm(n.nameEn));
           const text = [n.role, n.region].filter(Boolean).join(" · ");
           if (!ref) return;
-          const note = { session: s.no, plot: p.name, questId: p.questId, race: str(n.race), text, recordedAs: n.nameEn };
+          const note = { session: s.no, plot: p.name, questId: p.questId, race: str(n.race), text, recordedAs: n.nameEn, recordedName: n.name };
           if (ref.type === "person") { const pp = personById.get(ref.id); pp.notes.push(note); pp.sessionNos.push(s.no); if (pp.kind === "npc") s.npcIds.push(pp.id); }
           else { const pl = placeById.get(ref.id); pl.notes.push(note); }
         });

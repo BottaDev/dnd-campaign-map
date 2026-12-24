@@ -440,7 +440,7 @@ test("14 · runtime: content-dependent steps — no markers in view, no located 
 test("15 · index.html: tours are optional, own one history entry, keep the visitor's history and context", () => {
   const mount = html.slice(html.indexOf("componentDidMount(){"), html.indexOf("componentDidUpdate(){"));
   assert.ok(!/startTour\(|\.start\(/.test(mount), "never started by itself (the welcome only offers it)");
-  assert.match(html, /history\.pushState\(\{ccTour:id\},"",location\.href\)/, "one history entry per tour");
+  assert.match(html, /history\.pushState\(\{ccTour:id,ccStep:this\._step\},"",location\.href\)/, "one history entry per tour");
   assert.match(html, /navigate\(hash,\{replace=false\}=\{\}\)\{\s*if\(this\.state\.tourOn\) replace=true;/, "navigation replaces it during a tour");
   assert.match(html, /if\(this\.state\.tourOn&&!\(history\.state&&history\.state\.ccTour\)\)\{ if\(this\.tour\) this\.tour\.stop\("back"\)/, "Back leaves the tour");
   assert.match(html, /if\(e\.key==="Escape"\)\{ e\.preventDefault\(\); return this\.tour\.stop\("close"\); \}/, "Esc closes it");
