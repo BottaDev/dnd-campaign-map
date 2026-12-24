@@ -82,7 +82,11 @@ const hashOf = page => new URL(page.url()).hash;
 const fits = page => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1);
 const blocks = page => page.$$eval(".cc-now-b", els => els.map(e => e.className.match(/is-(\w+)/)[1]));
 const text = async (page, sel) => nb(await page.textContent(sel));
-const height = page => page.evaluate(() => document.querySelector(".cc-main").scrollHeight);
+// The fonts come from the network: measured before they arrive, the same page is some 40 px longer.
+const height = async page => {
+  await page.waitForFunction(() => document.fonts.status === "loaded" && [...document.fonts].some(f => f.status === "loaded"), null, { timeout: 10000 }).catch(() => {});
+  return page.evaluate(() => document.querySelector(".cc-main").scrollHeight);
+};
 const isOpenAt = (page, sel) => page.$eval(sel, e => e.open);
 const cards = page => page.$$eval(".cc-now-pc", els => els.map(e => e.innerText.replace(/[\u00a0\s]+/g, " ").trim()));
 // Who is where, a line for each place; and the state above them.
