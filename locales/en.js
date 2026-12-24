@@ -330,7 +330,7 @@
     event: {
       consequences: "What changed",
       unresolved: "Still unresolved",
-      who: "Who was there",
+      who: "Who appears",
       quests: "Quests",
       connected: "Connected events",
       whereWhen: "Where & when",

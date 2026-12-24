@@ -330,7 +330,7 @@
     event: {
       consequences: "Qué cambió",
       unresolved: "Qué queda pendiente",
-      who: "Quiénes estaban",
+      who: "Quiénes aparecen",
       quests: "Misiones",
       connected: "Acontecimientos relacionados",
       whereWhen: "Dónde y cuándo",

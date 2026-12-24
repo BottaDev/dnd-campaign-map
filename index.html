@@ -547,7 +547,7 @@
   .cc-node-row{position:relative;display:flex;align-items:flex-start;min-height:44px;border:1px solid transparent;border-radius:var(--r-sm);transition:background .15s ease,border-color .15s ease;}
   .cc-node-row:hover{background:var(--card-bg-hover);}
   .cc-twisty{position:relative;flex:none;display:inline-flex;align-items:center;justify-content:center;width:var(--tw);height:42px;padding:0;border:0;border-radius:var(--r-sm);background:none;color:var(--muted);cursor:pointer;transition:color .15s ease;}
-  .cc-twisty::after{content:"";position:absolute;top:0;bottom:0;left:-8px;right:0;}            /* a wider target, out into the indent */
+  .cc-twisty::after{content:"";position:absolute;top:-1px;bottom:-1px;left:-8px;right:0;}            /* a wider target, out into the indent */
   .cc-twisty:hover,.cc-node-row.is-path>.cc-twisty{color:var(--gilt);}
   .cc-twisty .cc-ico{width:16px;height:16px;transition:transform .15s ease;}
   .cc-twisty[aria-expanded=true] .cc-ico{transform:rotate(90deg);}
@@ -599,12 +599,12 @@
   .cc-node-row.is-ctx .cc-node-ico{opacity:.55;}
   @media (max-width:719px){
     .cc-atlas{--ind:17px;--tw:28px;}
+    .cc-twisty::after{left:-16px;}
     .cc-node-b{flex-direction:column;align-items:flex-start;}               /* the kind under the name */
     .cc-node-k{line-height:18px;white-space:normal;}
     .cc-node-lead{display:none;}
     .cc-node-a{gap:8px;padding-right:2px;}
     .cc-node-ev{margin-left:auto;padding-left:8px;}
-    .cc-node-map{width:42px;}
     .cc-node-row.is-sel::after{right:15px;}
     .cc-node.d0>.cc-node-row .cc-node-n{font-size:18.5px;}
     .cc-atlas-tools{margin-top:4px;}
@@ -1139,7 +1139,7 @@
   .cc-lang button{min-width:42px;padding:0 12px;border:0;background:transparent;color:var(--muted);font-family:var(--font-ui);font-size:13px;font-weight:600;letter-spacing:.04em;cursor:pointer;transition:background .15s ease,color .15s ease;}
   .cc-lang button.is-on{background:var(--elev);color:var(--title);}
   .cc-lang button:not(.is-on):hover{color:var(--title);}
-  @media (max-width:719px){ .cc-lang{height:40px;} .cc-lang button{min-width:42px;padding:0 9px;} }
+  @media (max-width:719px){ .cc-lang button{min-width:44px;padding:0 9px;} }
 
   /* ── Map: route legend + grouped-marker list ── */
   .cc-swatch{flex:none;display:inline-flex;align-items:center;margin-left:auto;}
@@ -1587,7 +1587,7 @@
           </div>
         </div>
         </sc-if>
-        <div class="cc-results">
+        <div class="cc-results" style="margin-bottom:12px;">
           <sc-if value="{{ sl.searching }}"><span class="cc-results-t" id="cc-sessions-status">{{ sl.status }}</span></sc-if>
           <span class="cc-flex"></span>
           <div class="cc-seg" role="group" aria-label="{{ t.sessions.orderAria }}">
@@ -3563,7 +3563,7 @@ class Component extends DCLogic {
     if(!items.length) return null;
     const beat=({ref,ev,i})=>h("li",{key:`${ev.id}:${i}`,className:`cc-beat ${this.evFamily(ev)}`+(ref.certainty==="suspected"?" is-suspected":""),"data-role":ref.role||undefined},
       h("a",{className:"cc-beat-a"+(this.isOpen("event",ev.id)?" is-sel":""),href:this.href("event",ev.id),"aria-current":this.curOf("event",ev.id)},
-        h("span",{className:"cc-beat-k"},this.evIcon(ev),h("span",null,this.metaLine([roles[ref.role]||"",this.dayText(ev),ref.certainty==="suspected"?t("common.suspected"):""]))),
+        h("span",{className:"cc-beat-k"},this.evIcon(ev),h("span",null,this.metaLine([roles[ref.role]||"",this.dayText(ev),ref.certainty==="suspected"?(opts.suspected||t("common.suspected")):""]))),
         h("span",{className:"cc-beat-t"},this.title(ev)),
         h("span",{className:"cc-beat-n"},ref.note||ev.summary)));
     if(opts.groupBySession===false) return h("ol",{className:"cc-beats"},items.map(beat));

@@ -216,7 +216,8 @@ test("13 · index.html: the open place is revealed on navigation; folding lives 
   assert.match(html, /placesOpen:this\._revealPlace\(s\.placesOpen,r\)/, "every route change reveals the open place");
   assert.match(html, /_revealPlace\(open,r\)\{ return this\.model&&r\.section==="places"&&r\.kind==="place"\?M\.revealPlace\(this\.model,open,r\.id\):open; \}/);
   assert.ok(!/chronicle-places|Prefs\.(set|setS)\("chronicle-places/.test(html), "nothing about the tree is stored");
-  assert.match(css, /\.cc-twisty::after\{content:"";position:absolute;top:0;bottom:0;left:-8px;right:0;\}/, "the caret's target reaches into the indent");
+  assert.match(css, /\.cc-twisty::after\{content:"";position:absolute;top:-1px;bottom:-1px;left:-8px;right:0;\}/, "the caret's target fills its row and reaches into the indent");
+  assert.match(css, /\.cc-atlas\{--ind:17px;--tw:28px;\}\s*\.cc-twisty::after\{left:-16px;\}/, "44 px wide on a phone");
   assert.match(css, /\.cc-node-map\{flex:none;display:inline-flex;align-items:center;justify-content:center;width:44px;height:42px;/);
   assert.match(css, /@media \(prefers-reduced-motion:reduce\)\{\*\{animation:none!important;transition:none!important;\}\}/, "the caret's turn respects reduced motion");
 });

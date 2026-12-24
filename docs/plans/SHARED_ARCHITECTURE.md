@@ -294,7 +294,7 @@ the same modules through `tools/feature-modules.js` (`FEATURES`, `FEATURE_MODULE
 
 **Facade additions** (beyond §7): `id`, `MapL`, `I18N`, `lang`, `route`, `mode` (the current section's `{id,arg}` or
 null), `setLocal(patch | fn, cb)`, `chip(vm)` (personChip/placeChip markup), `relRow(vm)` (questRow markup),
-`evRowEl(vm)`, `badge(tone, label)`, `action(href, icon, label)`, `beats(refs, {roles, groupBySession})`
+`evRowEl(vm)`, `badge(tone, label)`, `action(href, icon, label)`, `beats(refs, {roles, groupBySession, suspected})`; `suspected` = the words of its mark when «sin confirmar» is not enough
 (`.cc-beat ev-<family>`, `is-suspected` dashed; groups link to their session), `eventCard(ev, {meta, summary, key})`,
 `seal(p)` returns a style **object** (for `h()`), `viewHref(section, mode, arg)`.
 
