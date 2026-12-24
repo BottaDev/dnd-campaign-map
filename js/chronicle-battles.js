@@ -20,6 +20,9 @@
   // ── Vocabularies (labels: locales/battles.<code>.js) ───────────────────────
   // Status and results map onto the page's existing tones (tone-* / --st-*): never a colour of their own.
   const STATUS = { ongoing: "active", finished: "done", unknown: "other" };
+  // How much of a fight it was, as recorded: a battle unless the record says a skirmish. Never derived from who won, who
+  // fought or how long its text is.
+  const SCALES = ["major", "minor"];
   const RESULTS = { victory: "done", defeat: "failed", retreat: "pending", interrupted: "pending", inconclusive: "other", ambiguous: "other" };
   const INVOLVEMENT = ["confirmed", "indirect", "unknown"];
   const PERSONAL_OUTCOMES = ["survived", "defeated", "dead", "captured", "escaped", "unknown"];
@@ -33,7 +36,7 @@
   const FATE_ORDER = Object.keys(FATE_TONES);
   // The fields a record may hold: anything else (hp, initiative…) is outside the battle log's scope.
   const FIELDS = {
-    battle: ["id", "title", "status", "summary", "context", "locationIds", "sides", "moments", "outcomes", "consequences", "rewards"],
+    battle: ["id", "title", "status", "scale", "summary", "context", "locationIds", "sides", "moments", "outcomes", "consequences", "rewards"],
     side: ["id", "label", "neutral", "note", "participants"],
     participant: ["id", "involvement", "joinedAt", "leftAt", "outcome", "evidence", "note", "later"],
     later: ["eventId", "text", "closed"],
@@ -107,7 +110,7 @@
       }).filter(Boolean).filter((s, i, all) => all.findIndex(x => x.id === s.id) === i);
       const sideById = new Map(sides.map(s => [s.id, s]));
 
-      const status = STATUS[r.status] ? r.status : "unknown";
+      const status = STATUS[r.status] ? r.status : "unknown", scale = r.scale === "minor" ? "minor" : "major";
       // Outcomes always speak from a side; an ongoing battle has none yet.
       const outcomes = status === "ongoing" ? [] : arr(r.outcomes).map((o, i) => (isObj(o) && sideById.has(o.side) && RESULTS[o.result] ? {
         side: o.side, result: o.result, tone: RESULTS[o.result], note: text("outcomes", i, "note"), evidence: ev(o.evidence) ? o.evidence : null,
@@ -126,7 +129,7 @@
       if (cal && coreEventIds.length) { try { when = cal.spanOf(model, coreEventIds) || null; } catch (e) { when = null; } }
 
       const b = {
-        id, title: at("title", null, ["title"]).text, titleEn: r.title, status, statusTone: STATUS[status],
+        id, title: at("title", null, ["title"]).text, titleEn: r.title, status, statusTone: STATUS[status], scale,
         summary: text("summary"), context: text("context"),
         sides, outcomes, moments, consequences, rewards,
         eventIds, coreEventIds,
@@ -146,13 +149,14 @@
       // Universal search: the title is the name; the battle's own text, who fought and where is its text; the
       // events, quests and notes around it are its context. Both languages, folded.
       const labels = (prefix, keys) => keys.flatMap(k => ctx.vocab(`battles.${prefix}.${k}`, k));
+      const marks = scale === "minor" ? ["minor"] : [];   // the page only says it of a skirmish: only then is it a word to find
       const peopleNames = personIds.map(pid => person(pid).searchText);
       const placeNames = b.allPlaceIds.map(pid => model.placeById.get(pid).searchText);
       b.name = b.title; b.nameEn = r.title;
       b.nameKeys = ctx.foldAll(ctx.variants("battles", id, "title", r.title));
       b.searchText = ctx.fold([...ctx.variants("battles", id, "title", r.title), ...ctx.variants("battles", id, "summary", str(r.summary)),
         ...ctx.variants("battles", id, "context", str(r.context)), ...peopleNames, ...placeNames,
-        ...labels("status", [status]), ...labels("result", b.outcomes.map(o => o.result))].join(" • "));
+        ...labels("status", [status]), ...labels("scale", marks), ...labels("result", b.outcomes.map(o => o.result))].join(" • "));
 
       // The section's search (findIn): one part per text, so a card can say where the words were found.
       const named = (field, x) => ctx.named(field, x);
@@ -169,6 +173,7 @@
         ...b.outcomes.map(o => ctx.part("outcome", null, ctx.L(`battles.result.${o.result}`, o.result), labels("result", [o.result]))),
         ...arr(r.consequences).map((x, i) => at("consequence", null, ["consequences", i, "text"])),
         ...arr(r.rewards).map((x, i) => at("reward", null, ["rewards", i, "text"])),
+        ...marks.map(k => ctx.part("scale", null, ctx.L(`battles.scale.${k}`, k), labels("scale", [k]))),
         ...b.questIds.map(q => named("quest", model.questById.get(q)))].filter(p => p.keys);
       b.findText = b.find.map(p => p.keys).join("\n");
       b.contextText = ctx.fold([...b.eventIds.map(eid => ev(eid).searchText), ...b.questIds.map(q => model.questById.get(q).searchText),
@@ -247,7 +252,7 @@
 
   // The list as the section shows it: the search AND every filter, in the chosen order.
   //   result: a RESULTS key (the main outcome's), "ongoing" (by status) or "none" (no recorded outcome, not ongoing).
-  //   place: the battle happened there or anywhere inside it.
+  //   place: the battle happened there or anywhere inside it. scale: a SCALES key.
   function list(model, o) {
     const q = o || {}, found = q.query ? find(model, q.query) : null;
     const session = q.session != null && q.session !== "" ? Number(q.session) : null;
@@ -255,6 +260,7 @@
       && (session == null || sessionsOf(b).includes(session))
       && (!q.person || b.personIds.includes(q.person))
       && (!q.place || b.allPlaceIds.includes(q.place))
+      && (!q.scale || b.scale === q.scale)
       && (!q.result || (q.result === "ongoing" ? b.status === "ongoing"
         : q.result === "none" ? b.status !== "ongoing" && !b.outcomes.length
           : (mainOutcome(b) || {}).result === q.result)))
@@ -270,6 +276,7 @@
       personIds: uniq(bs.flatMap(b => b.personIds)),
       placeIds: uniq(bs.flatMap(b => b.allPlaceIds)),
       results: [...Object.keys(RESULTS), "ongoing", "none"].filter(r => results.includes(r)),
+      scales: SCALES.filter(s => bs.some(b => b.scale === s)),
     };
   }
 
@@ -320,6 +327,7 @@
       arr(b.locationIds).forEach(pid => { if (!model.placeById.has(str(pid))) err("unknown-place", `${B}: unknown place "${str(pid)}"`); });
       if (b.status == null || b.status === "") err("no-status", `${B} has no status (ongoing, finished or unknown)`);
       else if (!STATUS[b.status]) err("unknown-status", `${B}: unknown status "${b.status}"`);
+      if (b.scale != null && !SCALES.includes(b.scale)) err("unknown-scale", `${B}: unknown scale "${str(b.scale)}" (${SCALES.join(", ")})`);
 
       const moments = arr(b.moments);
       if (!moments.length) warn("no-moments", `${B} has no moments yet — an incomplete battle`);
@@ -354,7 +362,8 @@
         else if (sideIds.has(s.id)) err("duplicate-side-id", `${B}: duplicate side id "${s.id}"`);
         sideIds.add(s.id);
         const ps = arr(s.participants);
-        if (!ps.length) warn("side-empty", `${B} side "${str(s.id)}" has no participants`);
+        // Whoever has no page of their own (an unnamed imp, a pack of wolves) is told by the side's label.
+        if (!ps.length && !str(s.label).trim()) warn("side-empty", `${B} side "${str(s.id)}" has neither participants nor a label that says who they were`);
         const here = new Set();
         ps.forEach((p, pi) => {
           const pat = `${B} side "${str(s.id)}" participant ${pi}`;
@@ -448,7 +457,7 @@
   };
   if (Model && typeof Model.use === "function") Model.use(extension);
 
-  return { extension, calendar, STATUS, RESULTS, INVOLVEMENT, PERSONAL_OUTCOMES, MOMENT_ROLES, CORE_ROLES, FATE_TONES, FIELDS,
+  return { extension, calendar, STATUS, SCALES, RESULTS, INVOLVEMENT, PERSONAL_OUTCOMES, MOMENT_ROLES, CORE_ROLES, FATE_TONES, FIELDS,
     has, all, find, list, filterOptions, mainOutcome, roleIn, sidesOf, sideOf, sessionsOf, fateOf, tally, byFirst,
     forEvent, forPerson, forSession, forPlace, forQuest, forArc, ongoing, pendingFates, mentionOf, recent };
 });
