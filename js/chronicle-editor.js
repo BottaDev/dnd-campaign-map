@@ -696,6 +696,17 @@
     });
     return out;
   }
+  // A field that names another record is called the same in every file (docs/data-model.md), so one table finds what the
+  // rules below do not spell out: a relation's events, a session's closing places, the campaign features' files.
+  const REF_FIELDS = {
+    event: /^(eventIds?|evidence|joinedAt|leftAt)$/, quest: /^questIds?$/, place: /^locationIds?$/,
+    person: /^(characterIds|npcIds|protagonistIds|responsibleIds|personIds?)$/,
+  };
+  function pointsTo(v, what, key, field) {
+    if (Array.isArray(v)) return v.some(x => pointsTo(x, what, key, field));
+    if (!isObj(v)) return v === key && REF_FIELDS[what].test(field);
+    return Object.keys(v).some(k => pointsTo(v[k], what, key, field === "participants" && k === "id" ? "personId" : k));   // a battle's side lists people as { id }
+  }
   // What still points at a record in the (applied) data — before it can be deleted.
   function referencesTo(raw, kind, id) {
     const key = String(id), out = [], events = arr(raw.events), sessions = isObj(raw.sessions) ? raw.sessions : {};
@@ -720,6 +731,12 @@
       people.forEach(([k, p]) => { if (p && p.id !== key && (arr(p.factionIds).includes(key) || arr(p.relations).some(r => r && r.id === key))) out.push({ kind: k, id: p.id }); });
       if (isObj(raw.routes) && raw.routes[key]) out.push({ kind: "route", id: key });
     }
+    const what = kind === "character" || kind === "npc" ? "person" : kind;
+    if (!REF_FIELDS[what]) return out;
+    if (what === "event") people.forEach(([k, p]) => { if (p && pointsTo(p.relations, what, key)) out.push({ kind: k, id: p.id }); });
+    else Object.entries(sessions).forEach(([no, s]) => { if (s && pointsTo(s.partyAt, what, key, "partyAt")) out.push({ kind: "session", id: no }); });
+    Model.extensions().forEach(x => Object.keys(x.kinds || {}).forEach((k, i) =>
+      arr(raw[arr(x.files)[i]]).forEach(r => { if (r && r.id && pointsTo(r, what, key)) out.push({ kind: k, id: r.id }); })));
     return out;
   }
 

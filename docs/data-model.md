@@ -525,6 +525,7 @@ How interface strings (not content) are translated is described in [Architecture
 - invalid JSON, a required file missing, a file of the wrong shape (array vs. object);
 - an entry without `id`, a duplicate id (events, quests, people, places), an id used by both a person and a place, a session key that is not a number, an event without `session`;
 - a link to something that does not exist: an event's character, NPC, quest, place or related event; a quest's character or `giverId`; a plot's `questId`; a person's faction or relation; a place's `parentId`; a recap highlight that is not an event;
+- a field of links (`characterIds`, `questIds`, `eventIds`… — any `…Ids`, in every file) that is not a list;
 - a `parentId` loop;
 - coordinates outside 0–100 (events, places, route waypoints), a waypoint without numeric `xp`/`yp`, a malformed `leg`, `break` or `session` on a waypoint;
 - a `recap` that is not an object;

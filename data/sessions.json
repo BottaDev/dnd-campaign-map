@@ -72,7 +72,7 @@
         "notes": [
           "The codex records the journey for Ilión, so the city remembers what Ayante may forget.",
           "Ayante seeks his aristeia and believes he may find it following Sorfon.",
-          "The pact was sealed by clasping bare arms beneath the noon sun, armor removed.",
+          "The pact was sealed by clasping bare arms beneath the noon sun, armour removed.",
           "Ilión breeds hardness: the skyship's lavish cabin disgusted Ayante, though he endured it."
         ]
       }
@@ -125,7 +125,7 @@
       "rest": "29 Horisal 867 — end of this session"
     },
     "effects": [
-      "Mortis is bound to Sorfon's armor by Allura's bind spell — 2 hours remain before expiry.",
+      "Mortis is bound to Sorfon's armour by Allura's bind spell — 2 hours remain before expiry.",
       "Ereldra holds two books taken from the Keep's library: one ordinary, one malevolent.",
       "Mortis found the Book of Baba Yaga; read some contents before it snapped shut — he cannot reopen it.",
       "The party owes Allura a mission to repair the damage caused to Greyskull Keep."
@@ -164,7 +164,7 @@
           "Pike cannot be reached by magitech — must be found in person in Issylra.",
           "Sarenrae is angered — Sorfon dedicated all prayers to Pelor and never prayed to her.",
           "Sarenrae's clue: 'The temple is just a temple; follow YOUR light.'",
-          "Mortis recognized Sarenrae as the Eternal Light — an ally of the Raven Queen; her followers prize redemption.",
+          "Mortis recognised Sarenrae as the Everlight — an ally of the Raven Queen; her followers prize redemption.",
           "Ayante struck Sorfon for praying to Sarenrae — served him a smaller portion at dinner."
         ]
       },
@@ -363,7 +363,7 @@
           },
           {
             "name": "Kraghammer",
-            "role": "ruined dwarven palace, now securing the Baruk under guard"
+            "role": "ruined dwarven palace, now securing the Barûk-Kazad under guard"
           },
           {
             "name": "A mechanical dwarf engineer",
@@ -379,7 +379,7 @@
         "notes": [
           "The Barûk-Kazad will be kept under maximum security, out of sight, guarded around the clock.",
           "Sorfon was named Emissary of Kraghammer — given ceremonial plate and a council seat (the 'Hang of Kham' honor).",
-          "Total reward: 4,800 gp (the Baruk bounty plus the Whitestone escort bounty)."
+          "Total reward: 4,800 gp (the Barûk-Kazad bounty plus the Whitestone escort bounty)."
         ]
       }
     ]
@@ -582,7 +582,7 @@
       {
         "name": "Plot B — Pelor's Charge",
         "questId": "pelor-charge",
-        "qt": "With the pilgrim rites done, the party left Cassandra's body in Pelor's chapel. Holy water splashed on Ereldra burned her. Sorfon still owes Pelor the incense-run to the Temple of Sarenrae, and must collect his armor from Tyr.",
+        "qt": "With the pilgrim rites done, the party left Cassandra's body in Pelor's chapel. Holy water splashed on Ereldra burned her. Sorfon still owes Pelor the incense-run to the Temple of Sarenrae, and must collect his armour from Tyr.",
         "npcs": [
           {
             "name": "Marco",
@@ -607,7 +607,7 @@
           "Holy water burned Ereldra — her condition reacts to consecration.",
           "Sorfon swore again to protect Pelor's sacred texts while he lodges in the chapel.",
           "Pilgrim papers only matter if a guard stops them; a shadar-kai phrase also lets Mortis pass.",
-          "Still to do: deliver the incense, collect Tyr's armor, reach Pike under Sarenrae's temple."
+          "Still to do: deliver the incense, collect Tyr's armour, reach Pike under Sarenrae's temple."
         ]
       },
       {
@@ -645,12 +645,12 @@
       {
         "name": "Plot D — The Axe and the Corrupted Dragon",
         "questId": "corrupted-dragon",
-        "qt": "Twice the ancient black dragon Haftifaflmorhen has appeared; the party learns why from Bahamut himself, met at the palace as the \"Archon of Bahamut\". Bahamut would not take the Barûk-Kazad off their hands — it stays under guard in Kraghammer, but Ereldra can summon it as her pact weapon, so the burden of it is still theirs and its whereabouts are told to no one.",
+        "qt": "Twice the ancient black dragon Haftifaflmorhen has appeared; the party learns why from Bahamut himself, met at the palace as the 'Archon of Bahamut'. Bahamut would not take the Barûk-Kazad off their hands — it stays under guard in Kraghammer, but Ereldra can summon it as her pact weapon, so the burden of it is still theirs and its whereabouts are told to no one.",
         "npcs": [
           {
             "name": "Bahamut, the Platinum Dragon",
             "race": "dragon god",
-            "role": "met disguised as the \"Archon\", declined to take the axe"
+            "role": "met disguised as the 'Archon', declined to take the axe"
           },
           {
             "name": "Haftifaflmorhen",
@@ -658,7 +658,7 @@
           },
           {
             "name": "Torog (?)",
-            "role": "also heard as \"Toro/Luto\" — the betrayer who maddened Haftifaflmorhen, now sealed in his own plane"
+            "role": "also heard as 'Toro/Luto' — the betrayer who maddened Haftifaflmorhen, now sealed in his own plane"
           },
           {
             "name": "Cromulus (?)",
@@ -683,7 +683,7 @@
           {
             "name": "Bahamut, the Platinum Dragon",
             "race": "dragon god",
-            "role": "the \"Archon\" who governs Vasselheim this cycle"
+            "role": "the 'Archon' who governs Vasselheim this cycle"
           },
           {
             "name": "The palace gate",
@@ -830,7 +830,7 @@
         "name": "The Forge of Tyr",
         "questId": "tyr-forge",
         "closed": "Closed this session",
-        "qt": "At Tyr's forge the party collected their commissions. Ayante received the Helm of the Wrathbringer (?) for free, and Sorfon new plate reforged from his chainmail, bearing the Dwendalian owl-eyes and able to summon a spirit warrior. The armor once belonged to a Cousland ancestor of Sorfon's.",
+        "qt": "At Tyr's forge the party collected their commissions. Ayante received the Helm of the Wrathbringer (?) for free, and Sorfon new plate reforged from his chainmail, bearing the Dwendalian owl-eyes and able to summon a spirit warrior. The armour once belonged to a Cousland, likely Sorfon's kin.",
         "npcs": [
           {
             "name": "Tyr, the master smith",
@@ -840,11 +840,11 @@
           {
             "name": "Aldis (?)",
             "race": "spirit",
-            "role": "the one-eyed Dwendalian soldier bound in the armor, summonable in battle"
+            "role": "the one-eyed Dwendalian soldier bound in the armour, summonable in battle"
           },
           {
             "name": "Gerard Cousland (?)",
-            "role": "the old knight who once bore the armor, likely Sorfon's kin (deceased)"
+            "role": "the old knight who once bore the armour, likely Sorfon's kin (deceased)"
           },
           {
             "name": "Tyr's forge",
@@ -1587,7 +1587,7 @@
       "rest": "39 Horisal 867 — the night before"
     },
     "effects": [
-      "Ereldra is free of the Mental Prison through a pact with Torog (?): she is to get him into Ashardalon's Soul Forge, and he is to free her from her patron. Three knocks on the floor call the one window of opportunity he promised.",
+      "Ereldra is free of the Mental Prison through a pact with Torog: she is to get him into Ashardalon's Soul Forge, and he is to free her from her patron. Three knocks on the floor call the one window of opportunity he promised.",
       "Ereldra carries a great white stone with a green glow — residuum conjured by Torog — and a second, real page 666 of Baba Yaga's book, enchanted against water and fire; the first is still in the book.",
       "Haftifaflmorhen is to answer Ereldra's call only when she needs a distraction to enter the Soul Forge.",
       "Ereldra has told Mortis she will go nowhere with him again; the bond between them has cracked.",

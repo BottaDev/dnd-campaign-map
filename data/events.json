@@ -40,7 +40,8 @@
       "sorfon"
     ],
     "npcIds": [
-      "gilmore"
+      "gilmore",
+      "pelor"
     ],
     "questIds": [
       "gilmore-pact",
@@ -65,7 +66,8 @@
       "sorfon"
     ],
     "npcIds": [
-      "diomedes"
+      "diomedes",
+      "pelor"
     ],
     "questIds": [
       "gilmore-pact"
@@ -137,7 +139,8 @@
       "sorfon"
     ],
     "npcIds": [
-      "sarenrae"
+      "sarenrae",
+      "pelor"
     ],
     "questIds": [
       "temple-sarenrae"
@@ -152,7 +155,7 @@
     "igLabel": "Day 29 · Greyskull Keep, Emon",
     "type": "encounter",
     "title": "Allura Vysoren Intervenes",
-    "summary": "The archmage Allura Vysoren arrives to investigate the disturbance. She freezes Mortis, revealing him as the apparent ghost, then casts a bind spell linking him to Sorfon's armor. The party is named Mortis's wardens and charged with a future mission to repair the damages caused.",
+    "summary": "The archmage Allura Vysoren arrives to investigate the disturbance. She freezes Mortis, revealing him as the apparent ghost, then casts a bind spell linking him to Sorfon's armour. The party is named Mortis's wardens and charged with a future mission to repair the damages caused.",
     "locationId": "greyskull-keep",
     "xp": 42.17,
     "yp": 37.52,
@@ -365,7 +368,8 @@
       "ayante"
     ],
     "npcIds": [
-      "marco"
+      "marco",
+      "pelor"
     ],
     "questIds": [
       "pelor-charge"
@@ -448,7 +452,8 @@
     ],
     "npcIds": [
       "ubu",
-      "la-toma"
+      "la-toma",
+      "bahamut"
     ],
     "questIds": [
       "hunted"
@@ -843,7 +848,7 @@
     "igLabel": "Day 40 · Tyr's forge, High Pass",
     "type": "quest",
     "title": "The Forge of Tyr",
-    "summary": "The commissions are ready. Tyr gives Ayante the Helm of the Wrathbringer (?) for free — it makes foes fear him, so long as his head stays on his shoulders — and hands Sorfon plate reforged from his old chainmail, stamped with the Dwendalian owl-eyes. A one-eyed soldier's spirit, Aldis (?), is caught in the metal and can be summoned as an ally each fight; the armor once belonged to Gerard Cousland (?), likely Sorfon's kin.",
+    "summary": "The commissions are ready. Tyr gives Ayante the Helm of the Wrathbringer (?) for free — it makes foes fear him, so long as his head stays on his shoulders — and hands Sorfon plate reforged from his old chainmail, stamped with the Dwendalian owl-eyes. A one-eyed soldier's spirit, Aldis (?), is caught in the metal and can be summoned as an ally each fight; the armour once belonged to Gerard Cousland (?), likely Sorfon's kin.",
     "locationId": "tyrs-forge",
     "xp": 29.2,
     "yp": 25.5,
@@ -1155,7 +1160,8 @@
     ],
     "npcIds": [
       "percy",
-      "ashardalon"
+      "ashardalon",
+      "ripley"
     ],
     "questIds": [
       "ashardalon"
@@ -1214,7 +1220,8 @@
     ],
     "npcIds": [
       "fungrim",
-      "elias"
+      "elias",
+      "ashardalon"
     ],
     "questIds": [
       "the-fourteen"
@@ -1390,7 +1397,8 @@
     ],
     "npcIds": [
       "locus",
-      "fungrim"
+      "fungrim",
+      "elias"
     ],
     "questIds": [
       "locus",
@@ -1421,7 +1429,8 @@
     ],
     "npcIds": [
       "elias",
-      "aldis"
+      "aldis",
+      "percy"
     ],
     "questIds": [
       "the-fourteen"
@@ -1680,7 +1689,8 @@
     ],
     "npcIds": [
       "ashardalon",
-      "haftifaflmorhen"
+      "haftifaflmorhen",
+      "elias"
     ],
     "questIds": [
       "ashardalon",
@@ -1712,7 +1722,8 @@
       "pike",
       "baba-yaga",
       "fungrim",
-      "elias"
+      "elias",
+      "zerxus"
     ],
     "questIds": [
       "ashardalon",
@@ -1873,7 +1884,8 @@
       "cassandra",
       "elias",
       "eskliga",
-      "sarenraes-faithful"
+      "sarenraes-faithful",
+      "sarenrae"
     ],
     "questIds": [
       "cassandra",
@@ -1993,7 +2005,8 @@
     "npcIds": [
       "pike",
       "zerxus",
-      "ashardalon"
+      "ashardalon",
+      "pelor"
     ],
     "questIds": [
       "temple-sarenrae",
@@ -2012,7 +2025,7 @@
     "igLabel": "Day 40 · Temple of Sarenrae",
     "type": "vision",
     "title": "The Matron at the Bedside",
-    "summary": "Mortis watches over the sleeping Cassandra and finds his matron already there, watching her. Things are coming in Whitestone, the Raven Queen says; Cassandra will be useful there, and Percy holds something about Ripley — a soul wandering the Shadowfell, dangerous to the mind rather than the body. Never believe a word, never take anything for granted: any threat he makes is the opening she waits for. His leverage is that he knows the way out, and a soul must be revived there to leave. 'Mention none of this to Percy.' Of Zerxus, whom Pike suggested for Ravenloft, she knows only that he lived through the Calamity.",
+    "summary": "Mortis watches over the sleeping Cassandra and finds his matron already there, watching her. Things are coming in Whitestone, the Raven Queen says; Cassandra will be useful there, and Percy holds something about Ripley — a soul wandering the Shadowfell, dangerous to the mind rather than the body. Never believe a word, never take anything for granted: any threat Mortis makes is the opening she waits for. His leverage is that he knows the way out, and a soul must be revived there to leave. 'Mention none of this to Percy.' Of Zerxus, whom Pike suggested for Ravenloft, she knows only that he lived through the Calamity.",
     "locationId": "temple-of-sarenrae",
     "xp": 28.8,
     "yp": 25.1,
@@ -2024,7 +2037,8 @@
       "cassandra",
       "ripley",
       "percy",
-      "zerxus"
+      "zerxus",
+      "pike"
     ],
     "questIds": [
       "raven-queen",
@@ -2053,7 +2067,8 @@
     ],
     "npcIds": [
       "baba-yaga",
-      "ashardalon"
+      "ashardalon",
+      "cassandra"
     ],
     "questIds": [
       "voice-beneath-temple",
@@ -2347,7 +2362,8 @@
     ],
     "npcIds": [
       "torog",
-      "pike"
+      "pike",
+      "ashardalon"
     ],
     "questIds": [
       "voice-beneath-temple"
@@ -2648,7 +2664,9 @@
     "npcIds": [
       "pike",
       "torog",
-      "raven-queen"
+      "raven-queen",
+      "ashardalon",
+      "baba-yaga"
     ],
     "questIds": [
       "voice-beneath-temple"

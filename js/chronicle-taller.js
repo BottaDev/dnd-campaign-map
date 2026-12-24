@@ -192,7 +192,8 @@
       render();
     }
     const langName = l => t(l === "en" ? "taller.langEn" : "taller.langEs");
-    const kindName = kind => t(`taller.kind.${routeKind(kind)}`);
+    const FORMS = ["session", "event", "quest", "place", "character", "npc"];           // the kinds the Taller edits; the features' files are written by hand
+    const kindName = kind => t(`${FORMS.includes(kind) ? "taller.kind" : "kinds"}.${routeKind(kind)}`);
     const kindLow = kind => t(`taller.kindLow.${routeKind(kind)}`);
 
     // Names for records, references and issues — the draft as it will read, in the interface's language.
@@ -204,6 +205,7 @@
       if (kind === "place") { const p = m.placeById.get(id); if (p) return p.name; }
       if (kind === "character" || kind === "npc" || kind === "person") { const p = m.personById.get(id); if (p) return p.name; }
       if (kind === "route") { const p = m.personById.get(id); return t("taller.routeOf", { name: p ? p.name : id }); }
+      if (kind !== "person" && !FORMS.includes(kind)) { const x = M.resolveRef(m, kind, id); if (x) return x.title; }
       const ch = S.draft && S.draft.changes[kind] && S.draft.changes[kind][id];
       const en = ch && ch.base && ch.base.en;
       return (en && (en.title || en.name)) || id;
@@ -562,7 +564,11 @@
       const refs = E.referencesTo(applied().raw, kind, id), name = nameOf(kind, id);
       const listed = refs.map(r => `${kindName(r.kind === "route" ? "character" : r.kind)} «${nameOf(r.kind, r.id)}»`);
       const unlink = kind === "event" && refs.every(r => r.kind === "event" || r.kind === "session");
-      if (refs.length && !unlink) return confirm({ title: t("taller.cantDeleteQ"), body: [t("taller.cantDeleteD", { name }), listed], cancelLabel: t("taller.understood") });
+      if (refs.length && !unlink) {
+        // A relation's events and the features' records have no form here: say where those links are changed.
+        const byHand = refs.some(r => r.kind !== "route" && !FORMS.includes(r.kind) || kind === "event" && (r.kind === "npc" || r.kind === "character"));
+        return confirm({ title: t("taller.cantDeleteQ"), body: [t("taller.cantDeleteD", { name }), listed, ...(byHand ? [t("taller.cantDeleteByHand")] : [])], cancelLabel: t("taller.understood") });
+      }
       confirm({ title: t("taller.deleteQ", { what: kindLow(kind) }), body: [t(refs.length ? "taller.deleteRefsD" : "taller.deleteD", { name }), ...(refs.length ? [listed] : [])],
         confirmLabel: t(refs.length ? "taller.deleteAndUnlink" : "taller.delete"), danger: true,
         onConfirm: () => {

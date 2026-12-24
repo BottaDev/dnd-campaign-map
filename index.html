@@ -158,10 +158,15 @@
   .cc-scroll::-webkit-scrollbar-thumb{background:#4a3f33;border-radius:8px;border:3px solid #1d1a17;}
   .cc-sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;}
 
+  /* The first Tab stop: out of sight until it has the focus */
+  .cc-skip{position:fixed;left:max(12px,env(safe-area-inset-left));top:calc(8px + env(safe-area-inset-top));z-index:60;}
+  .cc-skip:not(:focus){clip:rect(0 0 0 0);width:1px;height:1px;min-height:0;padding:0;border:0;overflow:hidden;}
+  .cc-main:focus{outline:none;}
+
   /* ── Top bar: the leather cover, a gilt rule below it; the current tab is underlined with a double gilt fillet ── */
   .cc-top{position:relative;z-index:20;display:flex;align-items:center;gap:14px;min-height:calc(64px + env(safe-area-inset-top));padding:env(safe-area-inset-top) max(20px,env(safe-area-inset-right)) 0 max(20px,env(safe-area-inset-left));background:var(--bar-bg);box-shadow:var(--bar-shadow);}
   .cc-brand{display:flex;flex-direction:column;line-height:1;min-width:0;flex:none;padding:2px 4px;}
-  .cc-brand-k{font-family:var(--font-head);font-weight:700;font-size:10px;letter-spacing:.34em;color:var(--gilt);}
+  .cc-brand-k{font-family:var(--font-head);font-weight:700;font-size:11.5px;letter-spacing:.24em;color:var(--gilt);}
   .cc-brand-t{font-family:var(--font-display);font-weight:700;font-size:25px;color:var(--h1);margin-top:2px;}
   @media (min-width:1360px){ .cc-brand{width:190px;} }
   /* The bar holds a fixed number of tabs (SECTIONS.tab): any other section lies in «Más», so new records never push a button off screen. */
@@ -242,7 +247,6 @@
     .cc-top{gap:10px;min-height:calc(54px + env(safe-area-inset-top));padding:env(safe-area-inset-top) max(16px,env(safe-area-inset-right)) 0 max(16px,env(safe-area-inset-left));box-shadow:inset 0 -4px 0 -3px rgba(207,166,80,.5),0 6px 14px rgba(0,0,0,.45);}
     .cc-top::before{content:"";flex:0 1 140px;min-width:0;}          /* as wide as the search + language controls: the brand sits in the middle whenever the bar has room */
     .cc-brand{margin:0 auto;align-items:center;}
-    .cc-brand-k{font-size:9px;}
     .cc-brand-t{font-size:22px;}
     .cc-top .cc-actions{display:none;}                 /* help and Saved live in the More sheet on phones */
     .cc-bottom{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);position:relative;z-index:20;background:var(--bar-bg);box-shadow:inset 0 4px 0 -3px rgba(207,166,80,.5),0 -8px 18px rgba(0,0,0,.4);padding:0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);}
@@ -282,7 +286,8 @@
     .cc-orn{width:180px;margin-top:10px;}
     .cc-sechead .cc-seg{margin-top:12px;}
     .cc-chead{margin:0;}
-    .cc-chead>*{display:none;}                         /* the Chronicle's home starts with its quick actions on phones */
+    .cc-chead>:not(h1){display:none;}                  /* the Chronicle starts with its quick actions on phones; its title is only read aloud */
+    .cc-chead>h1{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;}
   }
   /* Block headings: a gilt star, the label in small capitals, a rule to the margin */
   .cc-h2{display:flex;align-items:center;gap:10px;margin:28px 0 12px;font-family:var(--font-head);font-size:15px;font-weight:700;letter-spacing:.12em;line-height:1.3;color:var(--section);}
@@ -294,6 +299,7 @@
   .cc-muted{color:var(--muted);font-style:italic;font-size:16.5px;line-height:1.45;}
   .cc-a{color:var(--link);text-decoration:underline!important;text-decoration-color:var(--gilt-dim)!important;text-underline-offset:3px;}
   .cc-a:hover{text-decoration-color:var(--gilt)!important;}
+  .cc-byline .cc-a,.cc-fact dd>.cc-a,.cc-note-k a{padding-block:9px;}     /* alone on their line: a taller target, the same look */
   .cc-strong{color:var(--title);}
   /* Status chips: icon + label in the status colour, a faint tint behind (colour is never the only cue) */
   .cc-badge{display:inline-flex;align-items:center;gap:5px;font-family:var(--font-ui);font-size:12.5px;font-weight:600;line-height:1.2;padding:3px 9px 3px 8px;border-radius:var(--r-sm);border:1px solid var(--line);background:transparent;color:var(--tone,var(--gilt));white-space:nowrap;}
@@ -377,6 +383,7 @@
   @media (max-width:719px){ .cc-toolbar{margin:0 -16px;padding:8px 16px;} .cc-hide-xs{display:none;}
     .cc-main:has(.cc-toolbar .cc-modes) :focus-visible:not(.cc-toolbar *){scroll-margin-top:126px;} }     /* the switch wraps under the field */
   .cc-searchrow{display:flex;gap:8px;align-items:center;}
+  @media (max-height:420px){ .cc-toolbar{position:static;} }      /* 400 % zoom, a phone on its side: the text keeps the room */
   .cc-toolbar .cc-btn.ghost{min-height:46px;border-color:var(--control-border);}
   .cc-toolbar .cc-btn.ghost:hover{border-color:var(--gilt-dim);}
   .cc-toolbar .cc-btn.ghost.is-on{border-color:var(--gilt);}
@@ -434,7 +441,7 @@
   @media (max-width:719px){
     .cc-ghead{column-gap:12px;row-gap:3px;margin:16px 0 10px;padding:2px 40px;}
     .cc-glabel{font-size:23px;}
-    .cc-gsub{font-size:11px;letter-spacing:.16em;white-space:normal;}
+    .cc-gsub{font-size:12px;letter-spacing:.12em;white-space:normal;}
     .cc-gcount,.cc-caret{top:2px;height:23px;}
     .cc-gcount{right:22px;}
   }
@@ -1378,6 +1385,7 @@
 </style>
 </helmet>
 <div class="{{ appCls }}">
+  <button class="cc-btn cc-skip" onClick="{{ onSkip }}">{{ t.app.skip }}</button>
 
   <!-- ═══ TOP BAR ═══ -->
   <header class="cc-top">
@@ -1402,7 +1410,7 @@
     </nav>
     <button class="cc-iconbtn cc-searchbtn" onClick="{{ onOpenSearch }}" title="{{ searchTitle }}" aria-label="{{ t.search.dialogAria }}" aria-haspopup="dialog" aria-keyshortcuts="{{ searchKeys }}">{{ icons.search }}</button>
     <div class="cc-lang" role="group" aria-label="{{ t.lang.label }}">
-      <sc-for list="{{ langs }}" as="lg"><button class="{{ lg.cls }}" onClick="{{ lg.onClick }}" aria-pressed="{{ lg.on }}" lang="{{ lg.lang }}" title="{{ lg.title }}" aria-label="{{ lg.title }}">{{ lg.short }}</button></sc-for>
+      <sc-for list="{{ langs }}" as="lg"><button class="{{ lg.cls }}" onClick="{{ lg.onClick }}" aria-pressed="{{ lg.on }}" lang="{{ lg.lang }}" title="{{ lg.title }}" aria-label="{{ lg.aria }}">{{ lg.short }}</button></sc-for>
     </div>
     <div class="cc-actions">
       <a class="{{ savedBtnCls }}" href="#/saved" title="{{ t.saved.open }}" aria-label="{{ t.saved.open }}" aria-current="{{ savedCurrent }}">{{ icons.star }}</a>
@@ -1413,7 +1421,7 @@
   <div class="{{ bodyCls }}">
     <main class="{{ mainCls }}" ref="{{ mainRef }}">
 
-      <sc-if value="{{ dataError }}"><div class="cc-banner" role="alert">{{ t.status.loadError }} {{ dataError }}. {{ t.status.loadHint }} <code>npx serve .</code></div></sc-if>
+      <sc-if value="{{ dataError }}"><div class="cc-banner" role="alert"><p>{{ t.status.loadError }} {{ dataError }}. {{ t.status.loadHelp }}</p><sc-if value="{{ devHint }}"><p>{{ t.status.loadHint }} <code>npx serve .</code></p></sc-if><button class="cc-btn" onClick="{{ onRetry }}">{{ t.status.retry }}</button></div></sc-if>
       <sc-if value="{{ loading }}"><div class="cc-loading">{{ t.status.loading }}</div></sc-if>
 
       <!-- ═══ CHRONICLE ═══ -->
@@ -1429,7 +1437,7 @@
         <!-- Quick actions: catch up (the latest session's recap) and find anything; the help stays one tap away. -->
         <div class="{{ c.qaCls }}">
           <sc-if value="{{ recapEntry }}">
-            <a class="cc-qa-i cc-latest" href="{{ recapEntry.href }}" title="{{ recapEntry.sub }}" aria-label="{{ recapEntry.aria }}">{{ icons.recap }}<span class="cc-qa-b"><span class="cc-qa-t">{{ t.chronicle.qaRecap }}</span><span class="cc-qa-s">{{ recapEntry.qaSub }}</span></span></a>
+            <a class="cc-qa-i cc-latest" href="{{ recapEntry.href }}" title="{{ recapEntry.sub }}">{{ icons.recap }}<span class="cc-qa-b"><span class="cc-qa-t">{{ t.chronicle.qaRecap }}</span><span class="cc-qa-s">{{ recapEntry.qaSub }}</span></span></a>
           </sc-if>
           <button class="cc-qa-i" onClick="{{ onOpenSearch }}" aria-haspopup="dialog">{{ icons.search }}<span class="cc-qa-b"><span class="cc-qa-t">{{ t.chronicle.qaSearch }}</span><span class="cc-qa-s">{{ t.chronicle.qaSearchSub }}</span></span></button>
           <button class="cc-linkbtn cc-qa-help" onClick="{{ onOpenHelp }}" title="{{ t.chronicle.qaHelpAria }}" aria-label="{{ t.chronicle.qaHelpAria }}" aria-haspopup="dialog">{{ icons.help }}<span>{{ t.chronicle.qaHelp }}</span></button>
@@ -1564,7 +1572,7 @@
           <div class="cc-orn" aria-hidden="true"><i></i><i></i><i></i></div>
         </div>
         <sc-if value="{{ recapEntry }}">
-          <a class="cc-latest" href="{{ recapEntry.href }}" title="{{ recapEntry.sub }}" aria-label="{{ recapEntry.aria }}" style="margin:-6px 0 8px;">
+          <a class="cc-latest" href="{{ recapEntry.href }}" title="{{ recapEntry.sub }}" style="margin:-6px 0 8px;">
             <span class="cc-latest-k">{{ t.recap.entry }}</span>
             <span class="cc-latest-t">{{ recapEntry.label }} <i>{{ recapEntry.title }}</i></span>
             <span class="cc-chev">{{ icons.next }}</span>
@@ -1792,6 +1800,7 @@
       <!-- ═══ MAP ═══ -->
       <sc-if value="{{ v.map }}">
       <div class="{{ mp.wrapCls }}">
+        <h1 class="cc-sr">{{ t.nav.map }}</h1>
         <div class="cc-vp" ref="{{ vpRef }}" onMouseDown="{{ mp.onDown }}" onPointerDown="{{ mp.onVpPointerDown }}" onClick="{{ mp.onVpClick }}" aria-label="{{ t.map.aria }}">
           <div style="{{ mp.worldStyle }}" data-world="1">
             <img class="cc-map-img" src="assets/exandria-map-preview.jpeg" alt="{{ t.map.imgAlt }}" draggable="false" loading="lazy" />
@@ -1799,7 +1808,7 @@
             <div class="cc-routes">{{ mp.routesSvg }}</div>
             <sc-for list="{{ mp.pins }}" as="p">
               <div>
-                <button class="cc-marker" data-ev="{{ p.evIds }}" data-kind="{{ p.kind }}" onClick="{{ p.onSelect }}" onMouseDown="{{ stop }}" title="{{ p.title }}" aria-label="{{ p.title }}" aria-haspopup="{{ p.haspopup }}" style="{{ p.style }}"><span style="{{ p.sealStyle }}">{{ p.inner }}</span></button>
+                <button class="cc-marker" data-ev="{{ p.evIds }}" data-kind="{{ p.kind }}" onClick="{{ p.onSelect }}" onMouseDown="{{ stop }}" title="{{ p.title }}" aria-label="{{ p.title }}" aria-haspopup="{{ p.haspopup }}" aria-expanded="{{ p.expanded }}" style="{{ p.style }}"><span style="{{ p.sealStyle }}">{{ p.inner }}</span></button>
                 <sc-if value="{{ p.badge }}"><span aria-hidden="true" style="{{ p.badgeStyle }}">{{ p.badge }}</span></sc-if>
                 <div style="{{ p.labelStyle }}">{{ p.labelText }}</div>
               </div>
@@ -1807,7 +1816,7 @@
             <sc-if value="{{ mp.placeMark }}"><div class="cc-placemark" style="{{ mp.placeMark.style }}" aria-hidden="true"><span class="cc-placemark-d"></span><span class="cc-placemark-l">{{ mp.placeMark.label }}</span></div></sc-if>
             {{ mp.editLayer }}
             <sc-if value="{{ mp.hasSel }}">
-              <div class="cc-popup is-entry" data-nopan="1" data-popup="{{ mp.sel.key }}" onMouseDown="{{ stop }}" style="{{ mp.sel.style }}">
+              <div class="cc-popup is-entry" data-nopan="1" data-popup="{{ mp.sel.key }}" onMouseDown="{{ stop }}" style="{{ mp.sel.style }}" role="dialog" aria-label="{{ mp.sel.title }}" tabIndex="-1">
                 <div style="{{ mp.sel.arrowStyle }}"></div>
                 <div class="cc-popup-meta"><span class="{{ mp.sel.icoCls }}">{{ mp.sel.icon }}</span><span>{{ mp.sel.meta }}</span><button class="cc-popup-x" onClick="{{ mp.onCloseSel }}" aria-label="{{ t.common.close }}">✕</button></div>
                 <div class="cc-popup-t">{{ mp.sel.title }}</div>
@@ -1825,7 +1834,7 @@
               </div>
             </sc-if>
             <sc-if value="{{ mp.hasList }}">
-              <div class="cc-popup" data-nopan="1" data-popup="{{ mp.list.key }}" onMouseDown="{{ stop }}" style="{{ mp.list.style }}" role="dialog" aria-label="{{ mp.list.title }}">
+              <div class="cc-popup" data-nopan="1" data-popup="{{ mp.list.key }}" onMouseDown="{{ stop }}" style="{{ mp.list.style }}" role="dialog" aria-label="{{ mp.list.title }}" tabIndex="-1">
                 <div style="{{ mp.list.arrowStyle }}"></div>
                 <div class="cc-popup-meta"><span>{{ mp.list.title }}</span><button class="cc-popup-x" onClick="{{ mp.onCloseList }}" aria-label="{{ t.common.close }}">✕</button></div>
                 <sc-if value="{{ mp.list.sub }}"><div class="cc-popup-n" style="margin:0 0 6px;">{{ mp.list.sub }}</div></sc-if>
@@ -2376,6 +2385,7 @@
           <h3 class="cc-gl-h">{{ t.glossary.other }}</h3>
           <div>
             <div class="cc-gl-mrow"><span class="cc-gl-sym"><span class="cc-gl-approx">{{ gl.approx }}</span></span><span>{{ t.glossary.approx }}</span></div>
+            <div class="cc-gl-mrow"><span class="cc-gl-sym">(?)</span><span>{{ t.glossary.unsure }}</span></div>
             <div class="cc-gl-mrow"><span class="cc-gl-sym"><span class="cc-gl-lore">{{ icons.lore }}</span></span><span><span style="color:var(--lore);">{{ t.lore.heading }}</span> — {{ t.glossary.lore }}</span></div>
             <div class="cc-gl-mrow"><span class="cc-gl-sym cc-favbtn is-on">{{ icons.star }}</span><span>{{ t.glossary.star }}</span></div>
             <div class="cc-gl-mrow"><span class="cc-gl-sym"><span class="cc-badge">{{ t.common.latest }}</span></span><span>{{ t.glossary.latest }}</span></div>
@@ -2770,7 +2780,8 @@ class Component extends DCLogic {
       act:(name,value,run)=>this._tourAct(name,value,run), say:msg=>this._say(msg), ended:info=>this._tourEnded(info),
     } }) : null;
     this._overlay=null; this._returnFocus=null; this._recentTimer=null;
-    this._stack=[routeHash(this.state.route)];
+    // The page numbers its own history entries (history.state.ccStep): _step is the one on screen, _stack the hashes up to it.
+    this._stack=[routeHash(this.state.route)]; this._step=(history.state&&history.state.ccStep)||0;
     this._scroll={}; this._dscroll={}; this._interact=0; this._mapCentered=false; this._memo={};
 
     this._vpEl=null; this._mainEl=null; this._detailEl=null; this._searchEl=null; this._headEl=null;
@@ -2810,7 +2821,7 @@ class Component extends DCLogic {
     this.searchBodyRef = el=>{ this._sBody=el; };
     // The search field takes the focus as soon as the panel mounts (inside the tap, so phones open the keyboard).
     this.searchAllRef = el=>{ this._sInput=el; if(el&&this._focusSearchInput){ this._focusSearchInput=false; el.focus({preventScroll:true}); if(el.value) el.select(); } };
-    this._onMainScroll = ()=>{ const el=this._mainEl; if(this._restoring||!el||!el.clientHeight) return; this._scroll[this.state.route.section]=el.scrollTop; };
+    this._onMainScroll = ()=>{ const el=this._mainEl; if(this._restoring||!el||!el.clientHeight) return; this._scroll[this._viewKey()]=el.scrollTop; };
     this._onDetailScroll = ()=>{ const el=this._detailEl; if(this._restoring||!el||!el.clientHeight) return; this._dscroll[routeHash(this.state.route)]=el.scrollTop; };
     this.reflow = ()=>{ const r=()=>{ if(this._vpEl&&this._vpEl.clientWidth) this.setState(s=>({view:this.viewport.clamp(s.view)})); }; requestAnimationFrame(()=>requestAnimationFrame(r)); setTimeout(r,320); };
   }
@@ -2857,7 +2868,7 @@ class Component extends DCLogic {
     const saved=this.store.load(); if(Object.keys(saved).length) this.setState({docs:saved});
     // A reload while an overlay was open leaves its history entry behind: it no longer opens anything.
     try{ if(history.state&&(history.state.ccOverlay||history.state.ccTour)) history.replaceState(null,"",location.href); }catch(e){}
-    if(!location.hash) history.replaceState(null,"",routeHash(this.state.route));
+    history.replaceState({ccStep:this._step},"",location.hash||routeHash(this.state.route));
 
     // Required files fail loudly; npcs/locations/lore are optional (a 404 simply means "none yet").
     // sw.js marks a response it had to take from the offline copy (x-chronicle-offline) — then a note says so.
@@ -2900,6 +2911,7 @@ class Component extends DCLogic {
     // Map popups are placed from an estimated height on their first frame; once rendered, their real
     // height is measured and, if it differs, they are placed again (one extra render, no loop).
     const pop=this._vpEl&&this._vpEl.querySelector("[data-popup]");
+    if(this._focusPopup){ this._focusPopup=false; if(pop) pop.focus({preventScroll:true}); }     // opened with the keyboard
     if(pop){ const key=pop.getAttribute("data-popup"), h=pop.offsetHeight, m=this._popupMeasure;
       if(h&&(!m||m.key!==key||Math.abs(m.h-h)>4)){ this._popupMeasure={key,h}; this.setState({}); } }
     // The full-resolution map (~15 MB) is fetched only once the map is zoomed in far enough
@@ -2961,7 +2973,22 @@ class Component extends DCLogic {
   }
   _applyDocLang(code){
     const t=this._translator(code);
-    try{ document.documentElement.lang=t.meta.htmlLang; document.title=t("app.docTitle"); }catch(e){}
+    try{ document.documentElement.lang=t.meta.htmlLang; document.title=this._docTitle(); }catch(e){}
+  }
+  // «Ereldra — Crónica de Exandria»: the open entry, else the section or the mode on screen (the home is the site itself).
+  _docTitle(){
+    const t=this.t, m=this.model, r=this.state.route, app=t("app.docTitle");
+    if(!m) return app;
+    let name="";
+    if(isEntryRoute(r)){
+      const isSess=r.kind==="session"||r.kind==="recap", ent=M.resolveRef(m,isSess?"session":r.kind,r.id);
+      if(ent) name=isSess?[r.kind==="recap"?t("recap.title",{party:t("characters.partyName")}):"",this.sessLabel(ent.no),r.kind==="session"?ent.title:""].filter(Boolean).join(" · "):r.kind==="event"?this.title(ent):ent.title||ent.name||"";
+    }
+    if(!name&&r.section!==HOME){
+      const md=r.mode&&Views.modesOf(r.section).find(x=>x.id===r.mode);
+      name=(md&&this._run(md.owner,"mode label",()=>md.label(this.ui(md.owner))))||t(`nav.${r.section}`);
+    }
+    return name?`${name} — ${app}`:app;
   }
   // Switching language re-renders in place: same route, filters, scroll position and map view.
   setLang(code){
@@ -2981,17 +3008,21 @@ class Component extends DCLogic {
   // tour never adds entries: Back leaves it, exactly where it started.
   navigate(hash,{replace=false}={}){
     if(this.state.tourOn) replace=true;
-    if(replace){ history.replaceState(this.state.tourOn&&history.state&&history.state.ccTour?history.state:null,"",hash); this._routeChanged(true); }
+    if(replace){ history.replaceState(this.state.tourOn&&history.state&&history.state.ccTour?history.state:{ccStep:this._step},"",hash); this._routeChanged(true); }
     else if(location.hash===hash) this._routeChanged();
     else location.hash=hash;
   }
   _routeChanged(replaced){
     const r=parseHash(location.hash), hash=routeHash(r), st=this._stack;
-    if(replaced) st[st.length-1]=hash;
-    else if(st.length>1&&st[st.length-2]===hash) st.pop();       // browser/app "back"
-    else if(st[st.length-1]!==hash) st.push(hash);
+    // An entry that already has a number is one the visitor comes back to (Back, Forward); one without it is new, even
+    // when it opens again the entry just left — so the app's Back never skips the one in between.
+    const at=history.state&&Number.isInteger(history.state.ccStep)?history.state.ccStep:null, moved=!replaced&&at!=null&&at!==this._step;
+    if(moved&&at<this._step) st.splice(Math.max(0,st.length-(this._step-at)));
+    if(at==null||(moved&&(at>this._step||!st.length))) st.push(hash); else st[st.length-1]=hash;
+    this._step=at!=null?at:this._step+1;
+    if(at==null) try{ history.replaceState({...history.state,ccStep:this._step},"",location.href); }catch(e){}
     if(st.length>60) st.splice(0,st.length-60);
-    const prev=this.state.route;
+    const prev=this.state.route; this._cameBack=moved; this._prevView=this._viewKey();
     // What opened the entry, to give it the focus back when the entry closes (_focusRow).
     if(isEntryRoute(r)&&!isEntryRoute(prev)){ const a=document.activeElement; this._opener=this._mainEl&&this._mainEl.contains(a)?{el:a,href:a.getAttribute("href"),from:routeHash(prev)}:null; }
     if(r.section==="taller"||isMapEdit(r)) this._taller();
@@ -3006,6 +3037,8 @@ class Component extends DCLogic {
     if(cur===next||(cur&&next&&cur.id===next.id&&cur.arg===next.arg)) return modes;
     return {...modes,[r.section]:next};
   }
+  // The view on the left page: a section's list, or the mode it shows. Each keeps its own scroll.
+  _viewKey(){ const s=this.state.route.section, md=this.state.modes[s]; return md?`${s}/${md.id}`:s; }
   // The section's route as the user left it: its mode (and the mode's argument), else its list.
   sectionRoute(section){ const md=this.state.modes[section]; return md?{section,mode:md.id,modeId:md.arg}:{section}; }
   // A place opened in the Places section unfolds its ancestors in the index, so its row is in view
@@ -3019,16 +3052,17 @@ class Component extends DCLogic {
   closeDetail(){ const r=this.state.route; this.navigate(routeHash(this.sectionRoute(r.section))); }
   _afterRoute(prev,r){
     if(!this.model) return;
-    const listVisible=!isEntryRoute(r)||this.state.isWide;
+    const listVisible=!isEntryRoute(r)||this.state.isWide, view=this._viewKey();
     const main=this._mainEl, det=this._detailEl;
+    try{ document.title=this._docTitle(); }catch(e){}
     this._restoring=true;
-    if(main&&listVisible&&r.section!=="map"&&(!prev||prev.section!==r.section||(prev.kind&&!this.state.isWide))) main.scrollTop=this._scroll[r.section]||0;
+    if(main&&listVisible&&r.section!=="map"&&(!prev||this._prevView!==view||(prev.kind&&!this.state.isWide))) main.scrollTop=this._scroll[view]||0;
     if(det&&r.kind&&(!prev||routeHash(prev)!==routeHash(r))) det.scrollTop=this._dscroll[routeHash(r)]||0;
     requestAnimationFrame(()=>{ this._restoring=false; });
     // A mode opened at another argument (the calendar at a day): what its view marks as chosen comes into view. The same
-    // argument again (Back from an entry opened there) keeps the scroll as the reader left it.
+    // argument again (Back from an entry opened there), or a view come back to, keeps the scroll as the reader left it.
     const at=r.mode?`${r.section}/${r.mode}/${r.modeId||""}`:null;
-    if(at&&at!==this._revealedAt) this._reveal();
+    if(at&&at!==this._revealedAt&&!(this._cameBack&&this._scroll[view]!=null)) this._reveal();
     if(at) this._revealedAt=at; else if(!r.kind&&String(this._revealedAt||"").startsWith(r.section+"/")) this._revealedAt=null;
     // Keep the open entry visible in the list beside the reading pane: an event in the timeline, a place in the index.
     const keep=r.section==="chronicle"&&r.kind==="event"?"data-ev":r.section==="places"&&r.kind==="place"?"data-place":null;
@@ -3095,8 +3129,9 @@ class Component extends DCLogic {
       if(this.state.help) return this.closeHelp();
       if(this.state.moreOpen) return this.closeMore();
       if(this.state.filtersOpen) return this.setState({filtersOpen:false});
-      if(this.state.mapList) return this.setState({mapList:null});
-      if(!typing&&this.state.route.kind) return this.closeDetail();
+      const r=this.state.route;
+      if(this.state.mapList||(!typing&&r.section==="map"&&(r.kind==="at"||(!r.kind&&this.state.mapSelId)))) return this.closePopup();
+      if(!typing&&r.kind) return this.closeDetail();
     }
     if(e.key==="/"&&!typing&&!e.ctrlKey&&!e.metaKey&&!this.state.search.open&&!this.state.help){ e.preventDefault(); this.focusSearch(); }
   }
@@ -3144,7 +3179,11 @@ class Component extends DCLogic {
     else { this._popOverlay(); this.setState(s=>({help:null,search:{...s.search,open:false}})); this.navigate(hash); }
   }
   _keepFocus(){ const a=document.activeElement; this._returnFocus=a&&a!==document.body?a:null; }
-  _restoreFocus(){ const el=this._returnFocus; this._returnFocus=null; if(el&&el.isConnected&&el.focus) requestAnimationFrame(()=>el.focus({preventScroll:true})); }
+  _restoreFocus(){
+    const el=this._returnFocus; this._returnFocus=null; if(!el) return;
+    // What opened it may be gone (an item of the closed «Más»): then its button.
+    requestAnimationFrame(()=>{ const to=el.isConnected&&el.getClientRects().length?el:this._shown("[data-more]"); if(to&&to.focus) to.focus({preventScroll:true}); });
+  }
 
   // ── Help centre: guided tours, frequent questions, glossary ───────────────
   openHelp(view){
@@ -3190,12 +3229,12 @@ class Component extends DCLogic {
     if(this.state.tourOn) this.tour.stop("restart");
     const begin=()=>{
       const st=this.state, a=document.activeElement;
-      this._tourSnap={ id, hash:routeHash(st.route), stack:this._stack.slice(), scroll:{...this._scroll}, dscroll:{...this._dscroll},
+      this._tourSnap={ id, hash:routeHash(st.route), stack:this._stack.slice(), step:this._step, scroll:{...this._scroll}, dscroll:{...this._dscroll},
         filters:st.filters, filtersOpen:st.filtersOpen, view:st.view, mapSelId:st.mapSelId, mapList:st.mapList, mapPanelOpen:st.mapPanelOpen,
         questStatus:st.questStatus, finds:{sessionsQuery:st.sessionsQuery,questsQuery:st.questsQuery}, focus:this._returnFocus||(a&&a!==document.body?a:null) };
       this._returnFocus=null;
-      try{ history.pushState({ccTour:id},"",location.href); }catch(e){}
-      this._stack.push(this._tourSnap.hash);
+      this._stack.push(this._tourSnap.hash); this._step++;
+      try{ history.pushState({ccTour:id,ccStep:this._step},"",location.href); }catch(e){}
       // The tour shows the real Sessions and Quests lists: their searches step aside and come back when it ends.
       this.setState({tourOn:id,moreOpen:false,filtersOpen:false,sessionsQuery:"",questsQuery:""});
       this.tour.start(id);
@@ -3249,7 +3288,7 @@ class Component extends DCLogic {
     const base={ tourOn:null, onboardingRev:this.state.onboardingRev+1, moreOpen:false, search:{...this.state.search,open:false}, ...(snap&&snap.finds) };
     if(completed||!snap){
       // Finished: stay where the tour ended (no marker's card left open for later); its history entry becomes an ordinary one.
-      try{ if(history.state&&history.state.ccTour) history.replaceState(null,"",location.href); }catch(e){}
+      try{ if(history.state&&history.state.ccTour) history.replaceState({ccStep:this._step},"",location.href); }catch(e){}
       const onMap=this.state.route.section==="map";
       this.setState({...base, mapList:null, mapSelId:onMap?this.state.mapSelId:null, mapPanelOpen:snap?snap.mapPanelOpen:false});
     } else {
@@ -3258,10 +3297,11 @@ class Component extends DCLogic {
       this._scroll={...snap.scroll}; this._dscroll={...snap.dscroll};
       Prefs.setS("chronicle-filters",snap.filters);
       this.setState({...base, filters:snap.filters, filtersOpen:snap.filtersOpen, view:snap.view, mapSelId:snap.mapSelId, mapList:snap.mapList, mapPanelOpen:snap.mapPanelOpen, questStatus:snap.questStatus});
+      if(!popEntry) this._step=snap.step;                      // Back already left the tour's own entry
       if(routeHash(this.state.route)!==snap.hash) this.navigate(snap.hash,{replace:true});
       if(popEntry){ this._tourPopping=true; history.back(); }
-      this._stack=snap.stack.slice();
-      requestAnimationFrame(()=>{ if(this._mainEl&&start.section!=="map"&&(!start.kind||this.state.isWide)) this._mainEl.scrollTop=snap.scroll[start.section]||0; });
+      this._stack=snap.stack.slice(); this._step=snap.step;
+      requestAnimationFrame(()=>{ if(this._mainEl&&start.section!=="map"&&(!start.kind||this.state.isWide)) this._mainEl.scrollTop=snap.scroll[this._viewKey()]||0; });
     }
     const el=snap&&snap.focus;
     requestAnimationFrame(()=>{
@@ -3332,6 +3372,7 @@ class Component extends DCLogic {
     const r=this.state.route, cur=(r.kind==="event"||r.kind==="at")?r.id:this.state.mapSelId;
     if(!keep&&cur===id&&r.section==="map"&&!this.state.mapList){ this.setState({mapSelId:null}); this.navigate("#/map",{replace:true}); return; }
     this.viewport._userTouched=true;
+    this._focusPopup=this._byKey&&!this.state.isWide&&!this.state.tourOn;       // on wide screens the entry opens beside the map and takes the focus
     this.setState({mapSelId:id,mapList:null});
     this.navigate(this.state.isWide?`#/map/event/${enc(id)}`:`#/map/at/${enc(id)}`,{replace:r.section==="map"});
   }
@@ -3340,7 +3381,23 @@ class Component extends DCLogic {
     const cur=this.state.mapList;
     if(cur&&cur.length===ids.length&&cur.every((id,i)=>id===ids[i])) return this.setState({mapList:null});
     this.viewport._userTouched=true;
+    this._focusPopup=this._byKey&&!this.state.tourOn;
     this.setState({mapList:ids});
+  }
+  // «Saltar al contenido»: the open entry's heading, else the section (focusable only while it holds the focus, so a
+  // click on the page never lands on it).
+  skipToContent(){
+    const el=isEntryRoute(this.state.route)&&this._headEl||this._mainEl; if(!el) return;
+    if(el===this._mainEl){ el.setAttribute("tabindex","-1"); el.addEventListener("blur",()=>el.removeAttribute("tabindex"),{once:true}); }
+    el.focus({preventScroll:true});
+  }
+  // A marker's card or list closes; when the focus was inside, it goes back to its marker.
+  closePopup(){
+    const r=this.state.route, list=this.state.mapList, onRoute=r.kind==="at"||r.kind==="event", id=list?list[0]:onRoute?r.id:this.state.mapSelId;
+    const pop=this._vpEl&&this._vpEl.querySelector("[data-popup]"), inside=!!pop&&pop.contains(document.activeElement);
+    this.setState(list?{mapList:null}:{mapSelId:null});
+    if(!list&&onRoute) this.navigate("#/map",{replace:true});
+    if(inside) requestAnimationFrame(()=>{ const mk=this._vpEl&&[...this._vpEl.querySelectorAll(".cc-marker")].find(b=>(b.getAttribute("data-ev")||"").split(" ").includes(id)); if(mk) mk.focus({preventScroll:true}); });
   }
   zoomTo(pt,scale){ this._interact++; this.viewport._userTouched=true; this.setState(s=>({mapList:null,view:this.viewport.center(s.view,pt,scale)})); }
 
@@ -3446,9 +3503,18 @@ class Component extends DCLogic {
         h("h1",{className:"cc-sec-h"},title),sub?h("p",{className:"cc-sec-sub"},sub):null,h("div",{className:"cc-orn","aria-hidden":"true"},h("i"),h("i"),h("i"))),
       findVm:key=>app._findVm(key), setFind:(key,q,focus)=>app.setFind(key,q,focus), findMsg:(key,msg)=>{ app._findMsg[key]=msg; },
       openSearch:q=>app.openSearch(q), reveal:()=>app._reveal(),
-      filteredEvents:()=>app._filteredEvents(), get activeFilterCount(){ return M.activeFilterCount(app.state.filters); },
+      filteredEvents:()=>app._filteredEvents(), partyChips:()=>app._partyChips(), resetFilters:()=>app.reset(), get activeFilterCount(){ return M.activeFilterCount(app.state.filters); },
       Viewport:o=>new MapViewport(o),
     };
+  }
+  // The party filter's chips (one shared filter: the Chronicle, its calendar, the map's party rows). Events without
+  // party members can be picked on purpose — offered only when there are some.
+  _partyChips(){
+    const m=this.model, pcs=this.state.filters.pcs||[];
+    const chip=(id,name,seal,mono)=>{ const on=pcs.includes(id); return { id, name, on, cls:"cc-pcchip"+(on?" is-on":""), sealCls:"cc-seal"+(mono?" mono mono-type":""), seal, mono, onToggle:()=>this.togglePc(id) }; };
+    const out=m.pcs.map(p=>chip(p.id,p.name,this.seal(p),""));
+    if(m.hasUnassigned) out.push(chip(M.NO_CHARACTER,this.t("chronicle.unassigned"),"","❦"));
+    return out;
   }
   // The Chronicle's events under its current filters (what its timeline shows), once per model and filters.
   _filteredEvents(){
@@ -3583,13 +3649,12 @@ class Component extends DCLogic {
       dayTo:this.options(dayOpt("chronicle.toDay"),t("chronicle.toLatest")),
     };
     const pcs=f.pcs||[];
-    const pcChips=m.pcs.map(p=>{ const on=pcs.includes(p.id); return { id:p.id, name:p.name, on, cls:"cc-pcchip"+(on?" is-on":""), sealCls:"cc-seal", seal:this.seal(p), mono:"", onToggle:()=>this.togglePc(p.id) }; });
-    // Events without party members can be picked on purpose — offered only when there are some.
-    if(m.hasUnassigned){ const on=pcs.includes(M.NO_CHARACTER); pcChips.push({ id:M.NO_CHARACTER, name:t("chronicle.unassigned"), on, cls:"cc-pcchip"+(on?" is-on":""), sealCls:"cc-seal mono mono-type", seal:"", mono:"❦", onToggle:()=>this.togglePc(M.NO_CHARACTER) }); }
+    const pcChips=this._partyChips();
 
     const actives=[];
     const pcLabel=id=>id===M.NO_ONE?t("chronicle.activeNobody"):id===M.NO_CHARACTER?t("chronicle.activeUnassigned"):((m.personById.get(id)||{}).name||id);
-    pcs.forEach(id=>actives.push({label:pcLabel(id),onRemove:()=>id===M.NO_ONE?this.setF("pcs",[]):this.togglePc(id)}));
+    // A mode view shows the party's chips itself (partyChips): the same people again above it would only push them down.
+    pcs.forEach(id=>{ if(id===M.NO_ONE||!st.modes.chronicle) actives.push({label:pcLabel(id),onRemove:()=>id===M.NO_ONE?this.setF("pcs",[]):this.togglePc(id)}); });
     const one=(key,label)=>{ if(f[key]!==""&&f[key]!=null) actives.push({label,onRemove:()=>this.setF(key,"")}); };
     one("npc",t("chronicle.activeWith",{name:(m.personById.get(f.npc)||{}).name||f.npc}));
     one("quest",t("chronicle.activeQuest",{title:(m.questById.get(f.quest)||{}).title||f.quest}));
@@ -4139,7 +4204,7 @@ class Component extends DCLogic {
     const m=this.model, t=this.t, same=(a,b)=>M.fold(a)===M.fold(b);
     const events=p.eventIds.map(id=>this.evRow(m.eventById.get(id)));
     const notes=p.notes.map(n=>({ session:n.session, sessionLabel:this.sessLabel(n.session), href:this.href("session",n.session), plot:n.plot, text:n.text||(n.race?cap(n.race):t("person.mentioned")),
-      recordedAs:n.recordedAs&&!same(n.recordedAs,p.nameEn)&&!same(n.recordedAs,p.name)?t("person.recordedAs",{name:n.recordedAs}):"" }));
+      recordedAs:n.recordedAs&&!same(n.recordedAs,p.nameEn)&&!same(n.recordedName,p.name)?t("person.recordedAs",{name:n.recordedName}):"" }));
     // The kind of each relation, once it is classified (the relationship graph's edges; none without that feature).
     const ties=(p.relationEdges||[]).map(e=>m.graph&&m.graph.edgeById.get(e.edgeId)).filter(e=>e&&e.origin==="relation");
     const kindOf=rl=>{ const i=ties.findIndex(e=>(e.from===rl.id||e.to===rl.id)&&e.labels[p.id]===rl.label), e=i<0?null:ties.splice(i,1)[0];
@@ -4167,7 +4232,7 @@ class Component extends DCLogic {
     const m=this.model, t=this.t, same=(a,b)=>M.fold(a)===M.fold(b);
     const events=pl.allEventIds.map(id=>{ const ev=m.eventById.get(id), sub=ev.locationId!==pl.id&&m.placeById.get(ev.locationId); const row=this.evRow(ev); return {...row,when:`${row.when}${sub?` · ${sub.name}`:""}`}; });
     const notes=pl.notes.map(n=>({ session:n.session, sessionLabel:this.sessLabel(n.session), href:this.href("session",n.session), plot:n.plot, text:n.text||t("place.mentioned"),
-      recordedAs:n.recordedAs&&!same(n.recordedAs,pl.nameEn)&&!same(n.recordedAs,pl.name)?t("person.recordedAs",{name:n.recordedAs}):"" }));
+      recordedAs:n.recordedAs&&!same(n.recordedAs,pl.nameEn)&&!same(n.recordedName,pl.name)?t("person.recordedAs",{name:n.recordedName}):"" }));
     const people=pl.personIds.map(id=>m.personById.get(id)).sort((a,b)=>(a.kind==="pc"?0:1)-(b.kind==="pc"?0:1)).map(p=>this.personChip(p));
     const aliasList=pl.aliases.filter(a=>!same(a,pl.name)).map(a=>`“${a}”`).join(t("common.listSep"));
     // On the map: where its first event with a position happened (the same spot "Ver en el mapa" opens). A
@@ -4275,7 +4340,7 @@ class Component extends DCLogic {
   _buildPins(markers,view,selId,listIds,pick){
     const t=this.t, inv=this.viewport.MAX/view.scale, S=this._markerSize();
     if(pick) return this._buildPins(markers,view,null,null).map((p,i)=>{ const ids=markers[i].events.map(e=>e.id);
-      return { ...p, haspopup:undefined, title:t("mx.pickMarker",{name:p.title}), onSelect:()=>pick(ids), style:p.style+"opacity:.72;" }; });
+      return { ...p, haspopup:undefined, expanded:undefined, title:t("mx.pickMarker",{name:p.title}), onSelect:()=>pick(ids), style:p.style+"opacity:.72;" }; });
     return markers.map(mk=>{
       const ids=mk.events.map(e=>e.id);
       const isSel=(!listIds&&ids.includes(selId))||(!!listIds&&listIds.includes(ids[0])&&ids.length===listIds.length);
@@ -4288,7 +4353,7 @@ class Component extends DCLogic {
       const caption=`position:absolute;left:${mk.xp}%;top:${mk.yp}%;padding:2px 8px;pointer-events:none;white-space:nowrap;font-family:var(--font-head);font-weight:700;font-size:11px;line-height:1.3;letter-spacing:.12em;color:#f1e9da;background:rgba(14,13,12,.85);border-radius:3px;transform:translate(-50%,${drop.toFixed(2)}px) scale(${inv});transform-origin:50% 0;z-index:${z};`;
       if(mk.isCluster){
         // Several nearby places: a crimson wax seal with the count (not a pin), so it never reads as one location.
-        return { kind:"cluster", title:t("map.clusterTitle",{count:n,spots:mk.spots.length}), haspopup:"dialog", inner:String(n), badge:"",
+        return { kind:"cluster", title:t("map.clusterTitle",{count:n,spots:mk.spots.length}), haspopup:"dialog", expanded:isSel, inner:String(n), badge:"",
           onSelect:()=>this.openList(ids),
           style:`position:absolute;left:${mk.xp}%;top:${mk.yp}%;width:${size}px;height:${size}px;padding:0;border:0;cursor:pointer;border-radius:50%;background:var(--wax);box-shadow:0 0 0 2px var(--gilt),0 0 0 5px rgba(14,13,12,.55)${isSel?",0 0 0 10px rgba(207,166,80,.28)":""},0 6px 14px rgba(0,0,0,.55);transform:translate(-50%,-50%) scale(${k});transform-origin:center;z-index:${z};`,
           sealStyle:`display:flex;align-items:center;justify-content:center;width:100%;height:100%;font-family:var(--font-display);font-weight:700;font-size:${size>=46?22:21}px;line-height:1;color:var(--wax-ink);text-shadow:0 1px 2px rgba(0,0,0,.45);`,
@@ -4296,7 +4361,7 @@ class Component extends DCLogic {
       }
       // A place: a leather pin with a gilt edge around the portrait or the party seal; the open one turns gold.
       const seal=this._markerSeal(mk.events);
-      return { kind:"pin", title:n>1?t("map.pinMany",{count:n}):this.title(mk.events[0]), haspopup:n>1?"dialog":undefined, inner:"",
+      return { kind:"pin", title:n>1?t("map.pinMany",{count:n}):this.title(mk.events[0]), haspopup:"dialog", expanded:isSel, inner:"",
         onSelect:()=>n>1?this.openList(ids):this.selectPin(ids[0]),
         style:`position:absolute;left:${mk.xp}%;top:${mk.yp}%;width:${size}px;height:${size}px;padding:0;display:flex;align-items:center;justify-content:center;cursor:pointer;border-radius:50% 50% 50% 0;background:${isSel?"var(--gilt)":"var(--pin-bg)"};border:2px solid ${isSel?"var(--pin-bg)":"var(--gilt)"};box-shadow:${isSel?"0 0 0 2px var(--gilt),0 0 0 8px rgba(207,166,80,.22),0 8px 18px rgba(0,0,0,.55)":"0 4px 10px rgba(0,0,0,.55)"};transform:translate(-50%,-50%) scale(${k}) rotate(-45deg);transform-origin:center;z-index:${z};transition:none;`,
         sealStyle:`display:block;flex:none;width:${S.face}px;height:${S.face}px;transform:rotate(45deg);border-radius:50%;overflow:hidden;background:${seal.inner};`,
@@ -4394,8 +4459,8 @@ class Component extends DCLogic {
       worldStyle:`position:absolute;top:0;left:0;width:${MAX*100}%;transform:translate(${view.x}px,${view.y}px) scale(${(view.scale/MAX).toFixed(6)});transform-origin:0 0;will-change:transform;`,
       hiLoaded:st.hiLoaded, hiSrc:HI_RES_MAP,
       routesSvg:routes.svg, pins,
-      hasSel:!!sel, sel:sel||{}, onCloseSel:()=>{ this.setState({mapSelId:null}); if(r.kind==="at"||r.kind==="event") this.navigate("#/map",{replace:true}); },
-      hasList:!!list, list:list||{}, onCloseList:()=>this.setState({mapList:null}),
+      hasSel:!!sel, sel:sel||{}, onCloseSel:()=>this.closePopup(),
+      hasList:!!list, list:list||{}, onCloseList:()=>this.closePopup(),
       wrapCls:"cc-mapwrap"+(sel||list?" has-popup":"")+(tl?" is-editing":""),
       onDown:e=>{ this.viewport.startDrag(e.clientX,e.clientY,cur=>{ if(this._vpEl) this._vpEl.style.cursor=cur; }); },
       // The map editor: what is being placed (drawn in the map's own coordinates), a tap or click that places it,
@@ -4441,7 +4506,7 @@ class Component extends DCLogic {
     const bottomNav=[...shown.filter(s=>s.primary).map(s=>({ isLink:true, href:`#/${s.id}`, label:label(s), icon:ICONS[s.icon], current:s.id===sec?"page":undefined, cls:"cc-bn"+(s.id===sec?" is-on":"") })),
       { isMore:true, label:onSecondary?label(onSecondary):t("nav.more"), icon:onSecondary?ICONS[onSecondary.icon]:ICONS.more, cls:"cc-bn"+(onSecondary||st.moreOpen?" is-on":"") }];
     const langs=I18N.LOCALES.map(l=>({ code:l.code, short:l.short, lang:l.htmlLang, on:l.code===st.lang, cls:l.code===st.lang?"is-on":"",
-      title:this._translator(l.code)("lang.switchTo",{name:l.name}), onClick:()=>this.setLang(l.code) }));
+      title:this._translator(l.code)("lang.switchTo",{name:l.name}), aria:`${l.short} — ${this._translator(l.code)("lang.switchTo",{name:l.name})}`, onClick:()=>this.setLang(l.code) }));
     const [d,dv]=sec==="taller"?(tlDetail||[{open:false},{}]):hasDetail&&!mxAside?this._buildDetail():[{open:false},{}];
     const v={ chronicle:ready&&sec==="chronicle", sessions:ready&&sec==="sessions", quests:ready&&sec==="quests",
               characters:ready&&sec==="characters", places:ready&&sec==="places", map:ready&&sec==="map", saved:ready&&sec==="saved", taller:ready&&sec==="taller",
@@ -4449,7 +4514,7 @@ class Component extends DCLogic {
     // The star in the reading pane (not built into the memoized pane, so toggling it is instant).
     const favRef=hasDetail&&d.open&&!d.notFound&&isEntryRoute(r)&&r.kind in FAV_KINDS?{kind:r.kind,id:String(r.id)}:null, favOn=!!favRef&&this.lib.isFavorite(favRef);
     const recapEntry=latest&&(v.chronicle||v.sessions)?{ href:this.href("recap",latest.no), label:this.sessLabel(latest.no), title:latest.title?`· ${latest.title}`:"",
-      sub:this.sessionSub(latest), aria:t("recap.entryAria",{party:t("characters.partyName"),session:[this.sessLabel(latest.no),latest.title].filter(Boolean).join(" — ")}),
+      sub:this.sessionSub(latest),
       qaSub:t("chronicle.qaRecapSub",{label:t("recap.entry"),session:this.sessLabel(latest.no)}) }:null;
     return {
       t:t.dict, htmlLang:t.meta.htmlLang, langs,
@@ -4461,6 +4526,7 @@ class Component extends DCLogic {
       moreMenu:st.moreOpen&&!st.isMobile, moreSheet:st.moreOpen&&st.isMobile,
       onOpenMore:()=>this.setState(s=>({moreOpen:!s.moreOpen})), onCloseMore:()=>this.setState({moreOpen:false}),
       onMoreBlur:e=>{ const to=e.relatedTarget; if(to&&!e.currentTarget.contains(to)) this.setState({moreOpen:false}); },
+      onSkip:()=>this.skipToContent(),
       onOpenHelp:()=>this.openHelp("help"), onOpenGlossary:()=>this.openHelp("glossary"),
       homeHref:`#/${HOME}`, wc:this._buildWelcome(), welcomeRef:this.welcomeRef,
       hp:this._buildHelp(), gl:st.help&&st.help.view==="glossary"?this._buildGlossary():{},
@@ -4471,7 +4537,8 @@ class Component extends DCLogic {
       fav:favRef?{ can:true, on:favOn, cls:"cc-iconbtn sm cc-favbtn"+(favOn?" is-on":""), label:t(favOn?"saved.remove":"saved.add"), onToggle:()=>this.toggleFav(favRef) }:{ can:false },
       liveMsg:st.liveMsg,
       offlineNote:ready&&(st.servedOffline||st.netOffline)&&!st.offlineHidden, onHideOffline:()=>this.setState({offlineHidden:true}),
-      dataError:st.dataError, loading:!ready&&!st.dataError,
+      dataError:st.dataError, onRetry:()=>location.reload(), devHint:/^(localhost|127\.0\.0\.1|\[::1\]|)$/.test(location.hostname),   // how to serve the folder: only where someone develops it
+      loading:!ready&&!st.dataError,
       v, f:st.filters,
       c:v.chronicle?this._buildChronicle():{},
       sl:v.sessions?this._buildSessions():{}, ql:v.quests?this._buildQuests():{},

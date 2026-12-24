@@ -56,7 +56,7 @@ Cada sección tiene un buscador y un botón para crear registros nuevos. Al abri
 | **Hilos cerrados en esta sesión** | Las tramas que se cerraron, con su nota de cierre. **Reabrir** las devuelve a abiertas. |
 | **Al terminar la sesión** | Efectos activos (maldiciones, heridas, bendiciones…). |
 | **Notas globales (opcional)** | Lo del final del registro de sesión: **Logros** (un título y qué registra, por ejemplo *Récords* — *Mayor carga: 85,4 lb*), **Aliados** y **Enemigos** (nombre, ubicación, afiliaciones y notas), tal como están en esta sesión. El nombre se vincula como en *Quién es quién*: elegilo de la lista. |
-| **Anteriormente en… (opcional)** | Un resumen para leer en voz alta y entre 3 y 5 momentos destacados de esta sesión. Sin esto, *Anteriormente en…* lista todos los acontecimientos de la sesión. |
+| **Anteriormente en… (opcional)** | Un resumen para leer en voz alta y entre 3 y 5 acontecimientos destacados de esta sesión. Sin esto, *Anteriormente en…* lista todos los acontecimientos de la sesión. |
 
 > [!TIP]
 > **Escribir los textos en** (arriba de cada formulario) elige el idioma en que escribís. Debajo de cada campo se ve lo que dice el otro idioma. Lo que escribas solo en español se usará también en la versión en inglés hasta que alguien lo traduzca; la validación lo avisa, pero no impide exportar.
@@ -75,9 +75,9 @@ Un acontecimiento es un momento de la campaña: qué pasó, cuándo, dónde y co
 |---|---|
 | **Lo esencial** | **Sesión** (obligatoria), **Tipo de acontecimiento** (encuentro, conversación, revelación, visión divina, sueño, decisión, descubrimiento, combate, hito de misión, viaje, otro plano, descanso y ritos), **Día de campaña** (la crónica se ordena por él), **Fecha en el mundo** (opcional), **Título** y **Resumen** (obligatorios; una o dos oraciones: es lo que muestra la tarjeta), **Etiqueta de la escena** — con el botón **Armar la etiqueta con el día y el lugar**. |
 | **Dónde** | **Lugar** (elegí el más preciso que se conozca: mejor un sitio dentro de una ciudad que la ciudad) y **Posición en el mapa** ([paso 5](#5-usar-el-editor-cartográfico)). |
-| **Quiénes** | **Personajes del grupo** y **Personajes no jugadores, deidades y facciones**. |
+| **Quiénes** | **Miembros del grupo** y **Personajes no jugadores, deidades y facciones**. |
 | **Misiones y conexiones** | **Misiones** y **Acontecimientos relacionados**. |
-| **Relato ampliado (opcional)** | **Relato completo**, **Qué cambió** y **Qué quedó sin resolver**: solo para los momentos importantes; se muestran únicamente en la página del acontecimiento. |
+| **Relato ampliado (opcional)** | **Relato completo**, **Qué cambió** y **Qué queda pendiente**: solo para los momentos importantes; se muestran únicamente en la página del acontecimiento. |
 
 En **Avanzado** están el identificador interno, el **Orden dentro del día** (solo si dos acontecimientos del mismo día quedan en el orden equivocado) y el botón para eliminar.
 
@@ -89,7 +89,7 @@ En **Avanzado** están el identificador interno, el **Orden dentro del día** (s
 
 En el Taller **nunca se escriben identificadores**: personas, lugares, misiones, sesiones y acontecimientos se eligen de listas (botones, listas filtrables, el árbol de lugares).
 
-- **Personajes del grupo**: botones, uno por personaje. Los personajes no jugadores, deidades y facciones van en su propia lista.
+- **Miembros del grupo**: botones, uno por personaje. Los personajes no jugadores, deidades y facciones van en su propia lista.
 - **Lugar**: un árbol de lugares; el acontecimiento cuenta también para los lugares que contienen al elegido.
 - **Misiones**: si la misión elegida no incluye la sesión del acontecimiento, aparece un aviso con un botón **Agregar la sesión N a la misión**.
 - **Acontecimientos relacionados**: alcanza con anotar la conexión en uno de los dos; se muestra en ambos.
@@ -183,7 +183,7 @@ Todo se revisa en la sección **Borrador**:
 2. **Conflictos con la versión publicada.** Si un registro que estás editando cambió también en la crónica publicada (por ejemplo, alguien corrigió algo en el repositorio), aparece acá con una tabla —*Campo*, *Cuando empezaste*, *Tu versión*, *Publicada ahora*— y las opciones **Combinar las dos** (cuando no cambió el mismo campo en ambos lados), **Quedarme con la mía**, **Usar la publicada** o, para un registro nuevo cuyo identificador ya existe, **Darle otro identificador a la mía**. Nada se sobrescribe sin que lo decidas.
 3. **Validación.** El borrador se revisa con las mismas reglas que el validador del repositorio, más los controles de cada formulario. Los **errores** impiden exportar; los **avisos** no. **Marcar todos los errores en los formularios** los muestra debajo de cada campo.
 
-Errores frecuentes: falta un título, un resumen o un nombre; una fecha que no es `AAAA-MM-DD`; un acontecimiento en una sesión que no existe; una posición con una sola coordenada; un lugar dentro de sí mismo; momentos destacados de otra sesión; un registro que no se puede eliminar porque otros lo mencionan.
+Errores frecuentes: falta un título, un resumen o un nombre; una fecha que no es `AAAA-MM-DD`; un acontecimiento en una sesión que no existe; una posición con una sola coordenada; un lugar dentro de sí mismo; acontecimientos destacados de otra sesión; un registro que no se puede eliminar porque otros lo mencionan.
 
 Si un cambio tuyo ya está en la versión publicada (porque tu exportación anterior se incorporó), sale solo del borrador —con copia de seguridad— y el Taller avisa cuántos salieron.
 
@@ -227,7 +227,7 @@ Si no se puede abrir un `.zip`, **Descargar los archivos sueltos** baja los mism
 - **El lore canónico** (de la Critical Role Wiki y la Forgotten Realms Wiki): es canon curado con fuentes y se mantiene en `data/lore.json`.
 - **Personajes del grupo nuevos**: se agregan en el repositorio (con su retrato, su color y sus recorridos). Tampoco se eliminan desde el Taller.
 - **Retratos nuevos**: la imagen se agrega primero al repositorio (`assets/`) y después se elige en el formulario.
-- **Eliminar**: solo se puede eliminar lo que ningún otro registro menciona. Un acontecimiento mencionado por otros acontecimientos o por momentos destacados se puede eliminar quitando esas menciones (**Eliminar y quitar las menciones**).
+- **Eliminar**: solo se puede eliminar lo que ningún otro registro menciona. Un acontecimiento mencionado por otros acontecimientos o entre los acontecimientos destacados de una sesión se puede eliminar quitando esas menciones (**Eliminar y quitar las menciones**). Si lo usa un arco narrativo, un enfrentamiento, un compromiso o una relación, el Taller los nombra: esos vínculos se cambian en los archivos del repositorio.
 - **Publicar directamente**: el Taller no publica ni guarda credenciales de GitHub; la publicación siempre pasa por el repositorio.
 
 ## Problemas frecuentes

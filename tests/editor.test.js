@@ -550,7 +550,7 @@ test("integration · a test session with two events, a party member, a quest and
 });
 
 test("published files · what the Taller reads again holds the features' records: deleting an event a battle uses is always caught", () => {
-  require("../tools/feature-modules.js").loadFeatures();                 // last in this file: the other tests run on the base model alone
+  require("../tools/feature-modules.js").loadFeatures();                 // from here on; the tests above run on the base model alone
   const names = E.publishedFiles().map(f => f.name);
   assert.deepEqual(names, ["characters", "routes", "events", "sessions", "quests", "npcs", "locations", "lore", ...Model.extensionFiles()]);
   assert.deepEqual(E.publishedFiles().filter(f => f.optional).map(f => f.name), ["lore", ...Model.extensionFiles()], "a missing one never blocks the Taller");
@@ -558,6 +558,27 @@ test("published files · what the Taller reads again holds the features' records
   const reread = { raw: Object.fromEntries(names.map(n => [n, real[n]])), content };
   const flagged = E.validate(reread, E.deleteRecord(E.emptyDraft(reread), reread, "event", used)).errors.filter(e => /battle/i.test(JSON.stringify(e)));
   assert.ok(flagged.length > 0, "the battle's moment is reported");
+  // …and named before deleting: every field of every file that points at another record.
+  const refs = (kind, id) => E.referencesTo(real, kind, id).map(r => `${r.kind}:${r.id}`);
+  const arr = v => (Array.isArray(v) ? v : v == null ? [] : [v]), all = (list, pick) => arr(list).flatMap(pick).filter(Boolean);
+  real.arcs.forEach(a => { all(a.beats, b => b.eventId).concat(all(a.open, o => o.eventIds)).forEach(e => assert.ok(refs("event", e).includes(`arc:${a.id}`), `${a.id} ← ${e}`)); all(a.protagonistIds, p => p).forEach(p => assert.ok(refs("character", p).includes(`arc:${a.id}`))); all(a.questIds, q => q).forEach(q => assert.ok(refs("quest", q).includes(`arc:${a.id}`))); });
+  real.battles.forEach(b => { all(b.moments, m => m.eventId).concat(all(b.sides, s => all(s.participants, p => [p.joinedAt, p.leftAt, p.evidence]))).forEach(e => assert.ok(refs("event", e).includes(`battle:${b.id}`), `${b.id} ← ${e}`)); all(b.sides, s => all(s.participants, p => p.id)).forEach(p => assert.ok(refs("npc", p).includes(`battle:${b.id}`), `${b.id} ← ${p}`)); });
+  real.commitments.forEach(c => { all(c.eventIds, e => e).concat(all([c.setBy, c.resolution], x => x && x.eventId)).forEach(e => assert.ok(refs("event", e).includes(`commitment:${c.id}`), `${c.id} ← ${e}`)); all(c.responsibleIds, p => p).forEach(p => assert.ok(refs("npc", p).includes(`commitment:${c.id}`))); });
+  const bound = real.npcs.find(p => all(p.relations, r => r.eventIds).length), [pc] = real.characters, at = Object.entries(real.sessions).find(([, s]) => arr(s.partyAt).length);
+  assert.ok(refs("event", bound.relations.find(r => arr(r.eventIds).length).eventIds[0]).includes(`npc:${bound.id}`), "a relation's event");
+  assert.ok(at && refs("character", pc.id).includes(`session:${at[0]}`) && refs("place", at[1].partyAt[0].locationId).includes(`session:${at[0]}`), "a session's closing places");
+  assert.deepEqual(refs("place", "sorfon"), [], "an id shared with something else is not a mention");
   const src = readText("js/chronicle-taller.js"), fn = src.slice(src.indexOf("async function fetchPublished"), src.indexOf("function refreshPublished"));
   assert.match(fn, /E\.publishedFiles\(\)/, "the re-read uses this list");
+});
+
+test("validation · a link written on its own where a list goes is the same error in every file", () => {
+  const cases = { events: { npcIds: "marco" }, quests: { sessions: [], characterIds: "sorfon" }, npcs: { factionIds: "la-toma" }, arcs: { questIds: "soul-forge" }, battles: { rewards: [{ text: "x", personIds: "sorfon" }] }, commitments: { eventIds: "s1_01" } };
+  for (const [file, patch] of Object.entries(cases)) {
+    const raw = loadFrozenData(); raw[file][0] = { ...raw[file][0], ...patch };
+    const field = Object.keys(patch).pop() === "rewards" ? "personIds" : Object.keys(patch).pop();
+    const got = Model.validateData(raw).issues.filter(i => i.level === "error" && /must be a list/.test(i.msg) && i.msg.startsWith(`${file}.json "${raw[file][0].id}"`) && i.msg.includes(`"${field}"`));
+    assert.equal(got.length, 1, `${file}: ${field}`);
+  }
+  assert.ok(!Model.validateData(loadFrozenData()).issues.some(i => /must be a list/.test(i.msg)), "the recorded data has none");
 });

@@ -385,5 +385,8 @@ known failure of §12 (*find · 320px*) is fixed: the phones' hints are shorter.
   `refute` (a suspected tie settled). Same rule as before: only what an event records as happening there.
 - **Battles.** `battles.json` → `scale`: `major` (default) | `minor` (a skirmish worth keeping, told by one event or two).
   Never derived from who won, nor from how long the text is.
+- **`ui` facade.** `partyChips()` → the party filter's chips `[{id, name, on, cls, sealCls, seal, mono, onToggle}]` (the
+  Chronicle's own filter, the same the map's party rows use) and `resetFilters()`. While a Chronicle mode is on screen the row of
+  active filters leaves the people out: the mode shows the chips.
 - **Tests.** The frozen campaign has none of this; new fields are tested on fixtures, and rules that must hold of any campaign in
   `published.test.js` (TL).
