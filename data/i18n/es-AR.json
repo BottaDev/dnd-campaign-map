@@ -3149,7 +3149,7 @@
     },
     "ereldra-ashardalon": {
       "title": "Ereldra y Ashardalon",
-      "summary": "Ereldra sirve a un dragón rojo anciano cuyo plan, ella misma lo admite, es un genocidio. Lo que empezó con un patrón que exigía explicaciones se volvió una pulseada: él enfrenta entre sí a sus catorce brujos, ella le arrancó concesiones y ahora busca cómo salir del pacto.",
+      "summary": "Ereldra sirve a un dragón rojo anciano cuyo plan, según admitió ella misma ante el grupo, es un genocidio. Lo que empezó con un patrón que exigía explicaciones se volvió una pulseada: él enfrenta entre sí a sus catorce brujos, ella le arrancó concesiones y ahora busca cómo salir del pacto.",
       "situation": "Hizo un trato con Torog: ella lo lleva a la forja de almas y él la libera de su patrón.",
       "beats": [
         {
@@ -3197,8 +3197,8 @@
     },
     "torog": {
       "title": "El conflicto con Torog",
-      "summary": "El último Dios Traidor que derribó Pelor, atravesado con lanzas de luz solar, extiende la mano desde su prisión. Corrompió a Haftifaflmorhen, tentó a Mortis para llegar a la Reina Cuervo y dice que su objetivo es liberar a todos de la prisión de la vida.",
-      "situation": "Mortis lo rechazó; Ereldra aceptó un trato para llevarlo a la forja de almas de Ashardalon.",
+      "summary": "El último Dios Traidor que derribó Pelor, atravesado con lanzas de luz solar, extiende la mano desde su prisión. Corrompió a Haftifaflmorhen y dice que su objetivo es liberar a todos de la prisión de la vida. Casi seguro fue él quien tentó a Mortis; según la Reina Cuervo, para llegar a ella.",
+      "situation": "Mortis rechazó el trato de la voz, casi seguro la de Torog; Ereldra aceptó uno: llevarlo a la forja de almas de Ashardalon.",
       "beats": [
         {
           "note": "Haftifaflmorhen no es un monstruo sino una víctima, enloquecido por Torog (?) y obligado a devorar a su mejor amigo."
@@ -3219,10 +3219,10 @@
           "note": "Mortis le da a la voz medio voto de confianza y va hacia la escotilla. Unas manos grises lo arrastran adentro."
         },
         {
-          "note": "La Reina Cuervo dice que infectó la mente de Mortis para llegar hasta ella, para que le obedezca y se enfrente a Pelor."
+          "note": "La Reina Cuervo dice que el dios de las mil lanzas infectó la mente de Mortis para llegar hasta ella, para que le obedezca y se enfrente a Pelor."
         },
         {
-          "note": "Mortis rechaza el trato: su lugar en el equilibrio le importa más que su libertad."
+          "note": "Mortis rechaza el trato de la voz: su lugar en el equilibrio le importa más que su libertad."
         },
         {
           "note": "La voz le trae a Ereldra la piedra blanca, y quiere entender qué pretende el dragón con su forja de almas."
@@ -3242,13 +3242,13 @@
           "text": "Le prometió a Ereldra una única ventana de oportunidad: tres golpes en el suelo la llaman."
         },
         {
-          "text": "Haftifaflmorhen va a responder al llamado de Ereldra solo cuando ella necesite la distracción para entrar a la forja."
+          "text": "Haftifaflmorhen, dice Torog, va a responder al llamado de Ereldra solo cuando ella necesite la distracción para entrar a la forja."
         }
       ]
     },
     "ayante-far-from-ilion": {
       "title": "Ayante, lejos de Ilión",
-      "summary": "A Ayante lo enviaron desde Ilión a buscar la gran hazaña que su ciudad va a recordar, y cree que puede encontrarla siguiendo a Sorfon. Pelor le pidió a Sorfon que lo pusiera a prueba. Según él mismo cuenta, es hijo de una deidad que tomaba forma de río, y lo dejaron en la puerta de un carpintero. En una sola noche habló de dos clases de hazaña: matar él solo a un dragón poderoso, y una del amor.",
+      "summary": "A Ayante lo enviaron desde Ilión a buscar la gran hazaña que su ciudad va a recordar; al llegar creía que podría encontrarla siguiendo a Sorfon. Pelor le pidió a Sorfon que lo pusiera a prueba. Según él mismo cuenta, es hijo de una deidad que tomaba forma de río, y lo dejaron en la puerta de un carpintero. En una sola noche habló de dos clases de hazaña: matar él solo a un dragón poderoso, y una del amor.",
       "situation": "Está en el bosque de la montaña, a solas con Melissa y su perro intermitente, después de besarla bajo las estrellas. Le dio su yelmo; él lleva un mechón de pelo de ella.",
       "beats": [
         {
@@ -3318,7 +3318,7 @@
           "note": "Mortis repasa sus notas: Ripley atormentó a los jóvenes de Rolo, y la Reina Cuervo le pidió que llevara a Cassandra a casa."
         },
         {
-          "note": "Se vienen cosas en Whitestone, dice la Reina Cuervo. Cassandra va a ser útil allá, y Percy tiene algo sobre Ripley."
+          "note": "La Reina Cuervo dice que se vienen cosas en Whitestone, que Cassandra va a ser útil allá y que Percy tiene algo sobre Ripley."
         },
         {
           "note": "La casa de Rolo, le dice la voz a Ereldra, vivió siempre rodeada de una prisión natural que la condenó a su larga fortuna."
@@ -3329,7 +3329,7 @@
           "text": "Qué se viene en Whitestone: la Reina Cuervo solo dice que Cassandra va a ser útil allá."
         },
         {
-          "text": "Percy tiene algo sobre Ripley, y la Reina Cuervo le pidió a Mortis que no se lo mencionara."
+          "text": "La Reina Cuervo dice que Percy tiene algo sobre Ripley, y le pidió a Mortis que no se lo mencionara."
         },
         {
           "text": "La mezcla pensada para arruinar las máquinas de Ashardalon todavía hay que probarla en el laboratorio de Percy."

@@ -147,16 +147,16 @@
 
     const kick = h("div", { className: "cc-kick" }, ui.icon("arcs"), h("span", null, [t("kinds.arc"), arc.scopeLabel].filter(Boolean).join(" · ")), badge(ui, arc));
     const title = h("h1", { className: "cc-doc-h", tabIndex: -1, ref: ui.headRef }, arc.title);
-    const byline = h("p", { className: "cc-byline" }, sessionsText(ui, arc.sessionNos), sep("a"), t("arcs.beats", { count: arc.beats.length }),
-      arc.lastUpdate ? sep("b") : null,
-      arc.lastUpdate ? h("a", { className: "cc-a", href: ui.href("session", arc.lastUpdate.session) }, t("arcs.updated", { n: arc.lastUpdate.session })) : null);
+    // What happened last, one tap away: the arc's latest moment (its event, not the whole session), named by its title.
+    const last = arc.lastUpdate && ev(arc.lastUpdate.eventId);
+    const byline = h("p", { className: "cc-byline" }, sessionsText(ui, arc.sessionNos), sep("a"), t("arcs.beats", { count: arc.beats.length }), " ",
+      last ? h("a", { className: "cc-a cc-arc-last", href: ui.href("event", last.id) }, t("arcs.lastMoment", { n: last.session, title: ui.title(last) })) : null);
     const prots = arc.protagonistIds.length ? h("div", { className: "cc-chips cc-arc-prots" },
       arc.protagonistIds.map(pid => ui.chip({ ...ui.personChip(person(pid), t("arcs.protagonist")), key: pid }))) : null;
     const lead = arc.summary ? h("p", { className: "cc-lead", lang: langOf(arc, "summary") }, arc.summary) : null;
     const english = arc.enOnly.length ? h("p", { className: "cc-lore-note" }, t("arcs.inEnglish")) : null;
 
     // Where it stands: the arc's own words, else the latest moment recorded (a link), said as such — never inferred.
-    const last = arc.lastUpdate && ev(arc.lastUpdate.eventId);
     const situation = arc.situation ? part(ui, "is-situation", t("arcs.situation"), null, h("p", { className: "cc-prose", lang: langOf(arc, "situation") }, arc.situation))
       : last ? part(ui, "is-situation", t("arcs.situation"), null, h("div", { className: "cc-where" },
         h("div", { className: "cc-where-k" }, t("arcs.lastRecorded")),
@@ -175,7 +175,7 @@
     const resolution = arc.status === "resolved" && arc.resolution
       ? part(ui, "is-resolution", t("arcs.resolution"), null, h("p", { className: "cc-prose", lang: langOf(arc, "resolution") }, arc.resolution)) : null;
     const timeline = arc.beats.length ? part(ui, "is-timeline", t("arcs.evolution"), arc.beats.length,
-      h("div", { className: "cc-arc-tl" }, ui.beats(arc.beats, { roles: roleLabels(ui) }))) : null;
+      h("div", { className: "cc-arc-tl" }, ui.beats(arc.beats, { roles: roleLabels(ui), suspected: t("arcs.unsure") }))) : null;
 
     const chips = arc.participantIds.map(pid => ui.chip({ ...ui.personChip(person(pid), t("arcs.inBeats", { count: arc.beatCounts[pid] })), key: pid }));
     const involved = chips.length ? part(ui, "is-people", t("arcs.alsoInvolved"), chips.length,
@@ -223,9 +223,9 @@
     // Protagonist or participant — never confused: the arcs this person leads go first.
     character: (ui, p) => { const role = a => A.roleOf(a, p.id);
       return block(ui, "character", p.arcIds, a => ui.metaLine([ui.t(`arcs.${role(a)}`), a.scopeLabel]), a => role(a) === "protagonist"); },
-    // The event's part in each arc: its role, a hypothesis said as such, and the arc's note.
+    // The event's part in each arc: its role, whether its link with that arc is unconfirmed, and the arc's note.
     event: (ui, ev) => block(ui, "event", ev.arcIds, a => { const b = a.beats.find(x => x.eventId === ev.id);
-      return [ui.metaLine([ui.t(`arcs.role.${b.role}`), b.certainty === "suspected" ? ui.t("common.suspected") : ""]), b.note].filter(Boolean).join(" — "); }),
+      return [ui.metaLine([ui.t(`arcs.role.${b.role}`), b.certainty === "suspected" ? ui.t("arcs.unsure") : ""]), b.note].filter(Boolean).join(" — "); }),
     quest: (ui, q) => block(ui, "quest", q.arcIds, a => arcSub(ui, a)),
     place: (ui, pl) => block(ui, "place", pl.arcIds, a => arcSub(ui, a)),
     // The arcs with a beat in this session, and how many.

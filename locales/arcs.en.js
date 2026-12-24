@@ -26,9 +26,12 @@
       beats: { one: "{count} moment", other: "{count} moments" },
       updated: "Updated in session {n}",
       protagonist: "Protagonist",
-      participant: "Takes part",
+      participant: "Appears",
+      // A moment's mark: the doubt is about its link with THIS arc, never about the event.
+      unsure: "link with this arc unconfirmed",
       // An arc's page.
       situation: "Where it stands",
+      lastMoment: "Latest moment (session {n}): {title}",
       lastRecorded: "Latest recorded moment",
       noSituation: "The arc records no situation: this is the latest moment recorded.",
       open: "Unresolved",
@@ -36,7 +39,7 @@
       hypothesis: "Hypothesis",
       resolution: "Resolution",
       evolution: "How it unfolded",
-      alsoInvolved: "Also involved",
+      alsoInvolved: "Also appear",
       inBeats: { one: "in {count} moment", other: "in {count} moments" },
       more: { one: "Show 1 more", other: "Show {count} more" },
       quests: "Related quests",

@@ -145,7 +145,7 @@
   {
     "id": "ereldra-ashardalon",
     "title": "Ereldra and Ashardalon",
-    "summary": "Ereldra serves an ancient red dragon whose plan, she admits, is genocide. What began as a patron demanding explanations has become a struggle: he pits his fourteen warlocks against each other, she has wrung concessions out of him, and she is now looking for a way out of the pact.",
+    "summary": "Ereldra serves an ancient red dragon whose plan, as she admitted to the party, is genocide. What began as a patron demanding explanations has become a struggle: he pits his fourteen warlocks against each other, she has wrung concessions out of him, and she is now looking for a way out of the pact.",
     "status": "active",
     "scope": "individual",
     "protagonistIds": [
@@ -231,7 +231,7 @@
   {
     "id": "torog",
     "title": "The Conflict with Torog",
-    "summary": "The last Betrayer God that Pelor cast down, pierced with lances of sunlight, reaches out of his prison. He corrupted Haftifaflmorhen, tempted Mortis to get to the Raven Queen, and says his goal is to free everyone from the prison of life.",
+    "summary": "The last Betrayer God that Pelor cast down, pierced with lances of sunlight, reaches out of his prison. He corrupted Haftifaflmorhen, and says his goal is to free everyone from the prison of life. Almost certainly it was he who tempted Mortis; according to the Raven Queen, to get to her.",
     "status": "active",
     "scope": "world",
     "questIds": [
@@ -279,13 +279,13 @@
       },
       {
         "eventId": "s16_14",
-        "note": "The Raven Queen says he infected Mortis's mind to reach her, to have her obey him and face Pelor.",
+        "note": "The Raven Queen says that the god of the thousand lances infected Mortis's mind to reach her, to have her obey him and face Pelor.",
         "certainty": "suspected"
       },
       {
         "eventId": "s17_03",
         "role": "decision",
-        "note": "Mortis refuses the deal: his place in the balance matters more than his freedom.",
+        "note": "Mortis refuses the voice's deal: his place in the balance matters more than his freedom.",
         "certainty": "suspected"
       },
       {
@@ -309,7 +309,7 @@
         "note": "Ereldra makes a deal to get him into the Soul Forge. He will open her one window: three knocks on the floor call it."
       }
     ],
-    "situation": "Mortis turned him down; Ereldra accepted a deal to get him into Ashardalon's Soul Forge.",
+    "situation": "Mortis refused the deal of the voice, almost certainly Torog's; Ereldra accepted one: to get him into Ashardalon's Soul Forge.",
     "open": [
       {
         "text": "He promised Ereldra a single window of opportunity: three knocks on the floor call it.",
@@ -318,7 +318,7 @@
         ]
       },
       {
-        "text": "Haftifaflmorhen will answer Ereldra's call only when she needs the distraction to enter the forge.",
+        "text": "Haftifaflmorhen, Torog says, will answer Ereldra's call only when she needs the distraction to enter the forge.",
         "eventIds": [
           "s17_13"
         ]
@@ -328,7 +328,7 @@
   {
     "id": "ayante-far-from-ilion",
     "title": "Ayante, Far from Ilión",
-    "summary": "Ayante was sent abroad from Ilión to find the great deed his city will remember, and believes he may find it following Sorfon. Pelor asked Sorfon to put him to the test. By his own account he is a river deity's child, left at a carpenter's door. In a single night he spoke of two kinds of deed: a mighty dragon slain alone, and one of love.",
+    "summary": "Ayante was sent abroad from Ilión to find the great deed his city will remember; when he arrived, he believed he might find it following Sorfon. Pelor asked Sorfon to put him to the test. By his own account he is a river deity's child, left at a carpenter's door. In a single night he spoke of two kinds of deed: a mighty dragon slain alone, and one of love.",
     "status": "active",
     "scope": "individual",
     "protagonistIds": [
@@ -456,7 +456,7 @@
       {
         "eventId": "s16_09",
         "role": "revelation",
-        "note": "Things are coming in Whitestone, says the Raven Queen. Cassandra will be useful there, and Percy holds something about Ripley."
+        "note": "The Raven Queen says that things are coming in Whitestone, that Cassandra will be useful there, and that Percy holds something about Ripley."
       },
       {
         "eventId": "s17_10",
@@ -473,7 +473,7 @@
         ]
       },
       {
-        "text": "Percy holds something about Ripley, and the Raven Queen told Mortis not to mention it to him.",
+        "text": "The Raven Queen says that Percy holds something about Ripley, and told Mortis not to mention it to him.",
         "eventIds": [
           "s16_09"
         ]
