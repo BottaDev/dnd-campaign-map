@@ -13,7 +13,7 @@ Feature id `calendar`, order 10, file `commitments`, kind `commitment`. Why it i
 | `js/chronicle-calendar-view.js` | `ChronicleViews.register({id:"calendar"})`: the Chronicle's `calendar` mode, the `commitment` detail page, blocks on `event`/`character`/`quest`/`session`, the event action, the search row. `ui.*` only. |
 | `locales/calendar.{en,es-AR}.js` | Namespace `calendar`, identical keys. |
 | `css/calendar.css` | `.cc-cal*`, `.cc-commit`; Grimorio tokens only. |
-| `tests/calendar.test.js` | 19 unit tests (fixtures + real data). |
+| `tests/calendar.test.js` | 23 unit tests (fixtures + the frozen campaign). |
 | `tests/browser/calendar.mjs` | 18 browser checks at 1280 and 375 px (run by `tests/browser/features.mjs`). |
 
 ## Which date a day shows
@@ -55,10 +55,14 @@ Feature id `calendar`, order 10, file `commitments`, kind `commitment`. Why it i
   - `dayIndex(model, events?)` → `Map(day → {day, eventIds, spanIds, sessionNos, dueIds, doneIds})`: a settled commitment
     marks the day it was settled (`doneIds`), no longer its deadline (`dueIds`);
   - `commitmentState`, `openCommitments`, `groupCommitments`, `settledIn` (below).
-- **Module only**: `dayKind(model, day)` → `recorded` | `future` (the story has not reached it) | `before` the first
+- **Module only**: `dayScenes(model, eventIds)` → a day's events by session, the latest first, and inside each by scene
+  (events one after another in the same place, with the party members recorded in them); `recordedWhy(model, day)` (above);
+  `dayKind(model, day)` → `recorded` | `future` (the story has not reached it) | `before` the first
   record | `blank` (passed, nothing recorded — not the same as nothing happening); `agendaRows(model, asked)` → days and
   gaps, newest first; `monthGrid`, `parseDateKey`, `monthKey`, `dateMismatches`, `dueWhen`. Days 1–9999 have a key;
-  months outside that reach have none.
+  months outside that reach have none. **That reach is also the limit of what is read**: a day, a `campaignDayEnd` or a
+  deadline beyond it is a validation error and, in the page, no day at all — so a slip of the keyboard never makes the
+  page walk millions of days (ARQ-10).
 
 ## Commitments
 
@@ -89,7 +93,7 @@ characterIds?[], npcIds?[], questIds?[], eventIds?[]}`
   exists.
 
 **Validation codes** (all tested both ways): errors `calendar.notArray`, `calendar.commitment.{noId,duplicateId,noTitle,
-badStatus,unknownRef,badDeadline,deadlineBeforeStart}`, `calendar.event.{badDayEnd,badPrecision}`; warnings
+badStatus,unknownRef,badDeadline,deadlineBeforeStart}`, `calendar.event.{badDay,badDayEnd,badPrecision}`; warnings
 `calendar.commitment.{overdueNotMarked,overdueNotDue,resolvedWithoutEvent}`, `calendar.sessionIgUnparsed`,
 `calendar.sessionIgReversed`, `calendar.eventOutsideSession`, `calendar.igDateMismatch`; translations
 `calendar.i18n.{unknown,noSource}`. Real data: 0 warnings.

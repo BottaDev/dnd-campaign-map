@@ -66,7 +66,8 @@
   // ── Keys: ASCII, sortable, language-free ─────────────────────────────────────
   // Day "d0040" (campaign day, 4 digits: the calendar's reach, days 1–9999). Month "m0867-02" (year, 1-based month of
   // the definition; `month` is 0-based everywhere else in this module), only one holding a day within that reach.
-  const dateKey = day => (isInt(day) && day >= 1 && day <= 9999 ? `d${pad(day, 4)}` : null);
+  const LAST_DAY = 9999, A_DAY = `a campaign day (a whole number from 1 to ${LAST_DAY})`;
+  const dateKey = day => (isInt(day) && day >= 1 && day <= LAST_DAY ? `d${pad(day, 4)}` : null);
   const monthKey = (year, month) => (isInt(year) && year >= 0 && year <= 9999 && isInt(month) && month >= 0 && month <= 98 ? `m${pad(year, 4)}-${pad(month + 1, 2)}` : null);
   function parseDateKey(key, def) {
     const s = str(key);
@@ -132,13 +133,14 @@
   // ── event.when ───────────────────────────────────────────────────────────────
   // { from, to, precision, source, label, key }: from = campaignDay; to = campaignDayEnd when recorded (D4, optional);
   // precision = datePrecision when recorded, "approximate" for a day the model inferred (dayApprox), else "exact";
-  // label = the recorded igDate verbatim. No day (or datePrecision "unknown") → from/to null, precision "unknown".
+  // label = the recorded igDate verbatim. No day (or datePrecision "unknown") → from/to null, precision "unknown". A day
+  // out of the calendar's reach (a slip: validate says so) is no day at all, so nothing ever walks millions of them.
   function whenOf(ev) {
     const raw = ev.raw || ev, label = str(ev.igDate);
     const recorded = PRECISION.includes(raw.datePrecision) ? raw.datePrecision : null;
-    if (ev.campaignDay == null || recorded === "unknown") return { from: null, to: null, precision: "unknown", source: null, label, key: null };
+    if (!dateKey(ev.campaignDay) || recorded === "unknown") return { from: null, to: null, precision: "unknown", source: null, label, key: null };
     const from = ev.campaignDay;
-    const to = isInt(raw.campaignDayEnd) && raw.campaignDayEnd >= from ? raw.campaignDayEnd : from;
+    const to = dateKey(raw.campaignDayEnd) && raw.campaignDayEnd >= from ? raw.campaignDayEnd : from;
     const source = ev.dayApprox ? "inferred" : isInt(raw.campaignDay) ? "campaignDay" : "igLabel";
     const precision = recorded || (ev.dayApprox ? "approximate" : "exact");
     return { from, to, precision, source, label, key: dateKey(from) };
@@ -219,10 +221,10 @@
     const logged = model.sessions.filter(s => !s.isStub && spans.has(s.no) && spans.get(s.no).to != null);
     const last = logged[logged.length - 1];
     if (last) { const sp = spans.get(last.no); return { day: sp.to, precision: sp.precision, source: { session: last.no } }; }
-    const dated = model.events.filter(e => e.campaignDay != null);
+    const dated = model.events.map(e => ({ e, w: e.when || whenOf(e) })).filter(x => x.w.from != null);
     if (!dated.length) return { day: null, precision: "unknown", source: { session: null } };
-    const top = dated.reduce((a, b) => (b.campaignDay > a.campaignDay ? b : a));
-    return { day: top.campaignDay, precision: top.dayApprox ? "approximate" : "exact", source: { session: top.session } };
+    const top = dated.reduce((a, b) => (b.w.from > a.w.from ? b : a));
+    return { day: top.w.from, precision: top.e.dayApprox ? "approximate" : "exact", source: { session: top.e.session } };
   }
 
   // Day → { eventIds (events starting that day, Chronicle order), spanIds (multi-day events going on that day),
@@ -260,6 +262,24 @@
     if (c && c.current.day != null && day > c.current.day) return "future";
     return c && c.first != null && day < c.first ? "before" : "blank";
   }
+  // A day's events as the calendar lists them: by the session that told them, the latest first, and inside each one by
+  // scene — events one after another in the same place, in the order recorded. personIds = the party members recorded in
+  // the scene, in the party's order. → [{ no, eventIds, scenes: [{ placeId, personIds, eventIds }] }]
+  function dayScenes(model, eventIds) {
+    const groups = [];
+    arr(eventIds).forEach(id => {
+      const ev = model.eventById.get(id), last = a => a[a.length - 1];
+      if (!groups.length || last(groups).no !== ev.session) groups.push({ no: ev.session, eventIds: [], scenes: [] });
+      const g = last(groups), placeId = ev.locationId || null;
+      if (!g.scenes.length || last(g.scenes).placeId !== placeId) g.scenes.push({ placeId, personIds: [], eventIds: [] });
+      g.eventIds.push(id); last(g.scenes).eventIds.push(id);
+    });
+    groups.forEach(g => g.scenes.forEach(s => {
+      const who = new Set(s.eventIds.flatMap(id => model.eventById.get(id).characterIds));
+      s.personIds = model.pcs.map(p => p.id).filter(id => who.has(id));
+    }));
+    return groups.reverse();
+  }
   // The agenda's rows, newest first: { day } for every day with something on it, { from, to, missing, between } for the
   // days passed between two of them without a record. A gap also says what the session numbers around it already tell:
   // missing = [a, b], sessions without a chronicle between its two sides; between = [a, b], two consecutive sessions.
@@ -288,6 +308,12 @@
     const same = (p ? p.text : wrote).toLowerCase() === computed.toLowerCase();
     return { day, date: def.confirmed ? computed : wrote, recorded: def.confirmed && !same ? wrote : "", provisional: def.confirmed || same ? "" : computed };
   }
+  // Why the logs' wording of a day differs from its date: they went on counting past the month's last day ("40 Horisal
+  // 867", and Horisal has 29) → { month, days }; null when they agree, or when that is not the reason.
+  function recordedWhy(model, day) {
+    const def = defOf(model), p = parseIgDay(dateInfo(model, day).recorded), mo = p && def.months[monthIndex(def, p.monthName)];
+    return mo && p.date > mo.days ? { month: mo.name, days: mo.days } : null;
+  }
   // A day as text: "Day 40 · <its date>" (dateInfo's); fmt "date" = only the date ("" when none is known).
   function labelFor(model, day, fmt) {
     if (!isInt(day)) return "";
@@ -308,7 +334,7 @@
   const STATUS = { pending: "pending", fulfilled: "done", overdue: "failed", cancelled: "other", unknown: "other" };
   const STATUS_EN = { pending: "Pending", fulfilled: "Fulfilled", overdue: "Overdue", cancelled: "Cancelled", unknown: "Status unknown" };
   const UNITS = ["day", "hour"];
-  const isDay = v => isInt(v) && v >= 1;
+  const isDay = v => dateKey(v) != null;
   const isSettled = c => c.status === "fulfilled" || c.status === "cancelled";
   // The day it was settled: the recorded one, else its event's (null when neither is known).
   function settledDay(model, c) {
@@ -323,15 +349,18 @@
     return ev && ev.when && ev.when.from != null ? { day: ev.when.from, precision: ev.when.precision } : { day: null, precision: "unknown" };
   }
   // The deadline as a window of days: a recorded day, or `after` counted from the start (hours at day granularity: the
-  // day it falls on is not known, so the window spans both candidates and is approximate). `day` = the latest one.
+  // day it falls on is not known, so the window spans both candidates and is approximate). `day` = the latest one. Out of
+  // the calendar's reach = not known (validate says so).
   function dueOf(model, c) {
     const dl = c.deadline, none = { day: null, from: null, to: null, precision: "unknown" };
     if (!PRECISION.includes(dl.precision) || dl.precision === "unknown") return none;
     if (isDay(dl.day)) return { day: dl.day, from: dl.day, to: dl.day, precision: dl.precision };
     const a = dl.after, start = startOf(model, c.setBy);
     if (!a || start.day == null || !(typeof a.amount === "number" && a.amount > 0) || !UNITS.includes(a.unit)) return none;
+    const span = a.unit === "day" ? a.amount : a.amount / 24;
+    if (!isDay(start.day + Math.ceil(span))) return none;
     if (a.unit === "day") { const d = start.day + Math.round(a.amount); return { day: d, from: d, to: d, precision: worse(dl.precision, start.precision) }; }
-    const from = start.day + Math.floor(a.amount / 24), to = start.day + Math.ceil(a.amount / 24);
+    const from = start.day + Math.floor(span), to = start.day + Math.ceil(span);
     return { day: to, from, to, precision: worse(worse(dl.precision, start.precision), "approximate") };
   }
 
@@ -492,18 +521,20 @@
       if (sb.eventId != null) unknown("setBy event", [sb.eventId], id => model.eventById.has(id));
       if (rs.eventId != null) unknown("resolution event", [rs.eventId], id => model.eventById.has(id));
       const bad = msg => report("error", "calendar.commitment.badDeadline", `${at}: ${msg}`);
-      if (sb.day != null && !isDay(sb.day)) bad("setBy.day must be a campaign day (a whole number from 1)");
-      if (rs.day != null && !isDay(rs.day)) bad("resolution.day must be a campaign day (a whole number from 1)");
+      if (sb.day != null && !isDay(sb.day)) bad(`setBy.day must be ${A_DAY}`);
+      if (rs.day != null && !isDay(rs.day)) bad(`resolution.day must be ${A_DAY}`);
       const dl = r.deadline;
       if (!isObj(dl)) { bad("needs a deadline { day | after, precision } (precision \"unknown\" when the source gives none)"); return; }
       if (!PRECISION.includes(dl.precision)) bad(`deadline.precision must be one of ${PRECISION.join(", ")}`);
-      if (dl.day != null && !isDay(dl.day)) bad("deadline.day must be a campaign day (a whole number from 1)");
+      if (dl.day != null && !isDay(dl.day)) bad(`deadline.day must be ${A_DAY}`);
       if (dl.after != null) {
         const a = isObj(dl.after) ? dl.after : {};
         if (!(typeof a.amount === "number" && isFinite(a.amount) && a.amount > 0)) bad("deadline.after.amount must be a number above 0");
         if (!UNITS.includes(a.unit)) bad(`deadline.after.unit must be one of ${UNITS.join(", ")}`);
         if (dl.day != null) bad("deadline: give a day or an amount after the start, not both");
-        if (startOf(model, { day: sb.day, eventId: model.eventById.has(str(sb.eventId)) ? sb.eventId : null }).day == null) bad("deadline.after counts from setBy, which has no day (setBy.day, or a dated setBy.eventId)");
+        const start = startOf(model, { day: sb.day, eventId: model.eventById.has(str(sb.eventId)) ? sb.eventId : null }).day;
+        if (start == null) bad("deadline.after counts from setBy, which has no day (setBy.day, or a dated setBy.eventId)");
+        else if (a.amount > 0 && UNITS.includes(a.unit) && !isDay(start + Math.ceil(a.unit === "day" ? a.amount : a.amount / 24))) bad(`deadline.after ends past day ${LAST_DAY}, the calendar's last`);
       }
       if (PRECISION.includes(dl.precision) && dl.precision !== "unknown" && dl.day == null && dl.after == null) bad(`deadline.precision "${dl.precision}" needs a day or an amount after the start`);
       const c = model.commitmentById && model.commitmentById.get(r.id);
@@ -591,11 +622,12 @@
           report("warning", "calendar.eventOutsideSession", `Event "${id}" (day ${w.from}) lies outside session ${s.no}'s narrative span (days ${sp.from}–${sp.to})`);
       });
     });
-    // Optional event fields (decision D4): campaignDayEnd, datePrecision.
+    // An event's day, within the calendar's reach; the optional fields (decision D4): campaignDayEnd, datePrecision.
     (Array.isArray(raw.events) ? raw.events : []).forEach(e => {
       if (!isObj(e) || !e.id) return;
-      if (e.campaignDayEnd != null && !(isInt(e.campaignDayEnd) && isInt(e.campaignDay) && e.campaignDayEnd >= e.campaignDay))
-        report("error", "calendar.event.badDayEnd", `Event "${e.id}": campaignDayEnd must be a whole campaign day, on or after its campaignDay`);
+      if (e.campaignDay != null && !dateKey(e.campaignDay)) report("error", "calendar.event.badDay", `Event "${e.id}": campaignDay must be ${A_DAY}`);
+      if (e.campaignDayEnd != null && !(dateKey(e.campaignDayEnd) && isInt(e.campaignDay) && e.campaignDayEnd >= e.campaignDay))
+        report("error", "calendar.event.badDayEnd", `Event "${e.id}": campaignDayEnd must be ${A_DAY}, on or after its campaignDay`);
       if (e.datePrecision != null && (!PRECISION.includes(e.datePrecision) || (e.datePrecision === "unknown" && e.campaignDay != null)))
         report("error", "calendar.event.badPrecision", PRECISION.includes(e.datePrecision)
           ? `Event "${e.id}": datePrecision "unknown" with a campaignDay — record one or the other`
@@ -616,7 +648,7 @@
   return {
     extension, CALENDARS, ACTIVE, PRECISION,
     dateKey, monthKey, parseDateKey, yearLength, resolveDay, dayOf, monthGrid, parseIgDay, formatDate,
-    whenOf, spanOf, sessionSpan, currentDate, dayIndex, dayKind, agendaRows, dateInfo, labelFor, dateMismatches,
+    whenOf, spanOf, sessionSpan, currentDate, dayIndex, dayKind, dayScenes, agendaRows, dateInfo, recordedWhy, labelFor, dateMismatches,
     STATUS, commitmentState, openCommitments, groupCommitments, settledIn, dueWhen,
   };
 });
