@@ -42,7 +42,7 @@
       // What each section holds, in one line (tab titles and the help centre).
       desc: {
         chronicle: "Every event of the campaign, in order.",
-        sessions: "What happened at each real game night.",
+        sessions: "What happened each game night.",
         quests: "Goals, conflicts and matters the party is trying to settle.",
         characters: "Who takes part in the story and how they're related.",
         places: "The campaign's places, from continents to corners.",
@@ -157,7 +157,7 @@
       events: { one: "{count} event", other: "{count} events" },
       members: { one: "{count} member", other: "{count} members" },
       listSep: ", ",
-      suspected: "suspected",
+      suspected: "unconfirmed",
       nothingYet: "Nothing has been recorded here yet.",
     },
     chronicle: {

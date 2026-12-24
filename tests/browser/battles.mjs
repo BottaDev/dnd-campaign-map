@@ -327,7 +327,7 @@ await check("blocks · a character, an event, a session and a place (with what l
   const aft = await block("#/chronicle/event/s15_08", "Parte de un enfrentamiento");
   assert(/Después/.test(aft[0]), "an aftermath event knows its battle");
   await block("#/sessions/session/15", "Enfrentamientos de la sesión");
-  const place = await block("#/places/place/vasselheim-mountain", "Enfrentamientos aquí");
+  const place = await block("#/places/place/vasselheim-mountain", "Enfrentamientos acá");
   assert(/en The clearing on the mountain|en El claro/i.test(place[0]), `inside: ${place[0]}`);
   await go(page, "#/sessions/session/16");
   await page.waitForSelector(".cc-doc-h");
@@ -429,7 +429,7 @@ await check("undated · placed by what bounds it in both orders, found by its pl
   eq(await page.$$eval(".cc-bt .cc-byline a", a => a.map(x => x.getAttribute("href").split("/").slice(-2).join("/"))), ["event/s8_01", "session/8", "place/kraghammer"], "what bounds it, not a day of the calendar");
   assert(await page.isVisible(".cc-bt-development .cc-muted:has-text('no hay momentos registrados')"), "says that the fight itself is not recorded");
   assert(await page.isVisible(".cc-bt-fold[open] a[href$='/event/s8_01']"), "what is known stays open");
-  for (const [hash, title] of [["#/places/place/kraghammer", "Enfrentamientos aquí"], ["#/sessions/session/8", "Enfrentamientos de la sesión"], ["#/quests/quest/cassandra", "Enfrentamientos de esta misión"]]) {
+  for (const [hash, title] of [["#/places/place/kraghammer", "Enfrentamientos acá"], ["#/sessions/session/8", "Enfrentamientos de la sesión"], ["#/quests/quest/cassandra", "Enfrentamientos de esta misión"]]) {
     await go(page, hash);
     await page.waitForSelector(".cc-doc-h");
     const row = nb(await page.textContent(`.cc-bt-block:has(.cc-h2:has-text('${title}')) a[href$='/battle/fx-undated']`));

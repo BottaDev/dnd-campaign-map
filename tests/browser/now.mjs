@@ -112,7 +112,7 @@ await check("now · desktop: where things stand on the first screen, one card pe
   assert(list.every(c => c.lastIndexOf("Última escena") > c.lastIndexOf("Objetivo")), "what already happened comes last");
   eq(await page.$$eval(".cc-now-pc a[href*='/quest/']", as => as.length), 10, "4 own goals and 3 shared ones, each on its two cards — not a dozen each");
   eq([await text(page, "#cc-now-quests .n"), await page.$$eval(".is-quests .cc-relrow", as => as.length)], ["7", 7], "the party's quests: as many as the heading says");
-  eq([await page.getAttribute(".is-quests .cc-act", "href"), await text(page, ".is-quests .cc-act")], ["#/quests", "Ver las 14 misiones activas"], "every active quest one click away");
+  eq([await page.getAttribute(".is-quests .cc-act", "href"), await text(page, ".is-quests .cc-act")], ["#/quests", "Ver las 14 misiones en curso"], "every active quest one click away");
   eq(await page.$$eval(".cc-now-links a", as => as.map(a => a.getAttribute("href"))), [`#/now/session/${LAST}`, `#/now/recap/${LAST}`], "and where to read on, one click away");
   const first = await page.$eval(".cc-now-pc", e => e.getBoundingClientRect().top);
   assert(first < 620, `the first card starts on the first screen: ${first}`);

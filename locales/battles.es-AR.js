@@ -86,7 +86,7 @@
       quests: "Misiones",
       arcs: "Arcos narrativos",
       field: { context: "Contexto", side: "Bando", participant: "Combatiente", later: "Después", moment: "Momento", outcome: "Resultado", consequence: "Consecuencia", reward: "Recompensa", scale: "Magnitud" },
-      block: { character: "Combates", event: "Parte de un enfrentamiento", session: "Enfrentamientos de la sesión", place: "Enfrentamientos aquí", quest: "Enfrentamientos de esta misión", arc: "Enfrentamientos de este arco" },
+      block: { character: "Combates", event: "Parte de un enfrentamiento", session: "Enfrentamientos de la sesión", place: "Enfrentamientos acá", quest: "Enfrentamientos de esta misión", arc: "Enfrentamientos de este arco" },
       seeTheirs: { one: "Ver su combate", other: "Ver sus {count} combates" },
       sideIs: "bando: {side}",
       inside: "en {place}",
