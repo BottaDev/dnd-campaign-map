@@ -525,7 +525,7 @@ test("12 · both languages: identical keys, a label for every type and role, eve
 test("13 · the Taller keeps the new relation fields (edit, translate, reorder, rename, export in the file's own layout)", () => {
   const Ed = require("../js/chronicle-editor.js");
   const raw = fixture(), base = { raw, content: { locale: "es-AR", people: {} } };
-  raw.npcs[1].relations[1].changes = [{ eventId: "e1", kind: "start" }, { eventId: "e2", kind: "end" }];
+  Object.assign(raw.npcs[1].relations[1], { sessions: [1, 2], changes: [{ eventId: "e1", kind: "start" }, { eventId: "e2", kind: "end" }] });
   const want = raw.npcs[1].relations.map(r => ({ ...r }));
   let p = Ed.publishedPair(base, "npc", "fungrim");
   p = Ed.withText(p, ["relations", 0, "label"], "es", "Su amigo");
@@ -534,7 +534,7 @@ test("13 · the Taller keeps the new relation fields (edit, translate, reorder, 
   p = Ed.withList(p, ["relations"], "add", null, { id: "sorfon", label: "New", reverseLabel: "New" });
   const d = Ed.putRecord(Ed.emptyDraft(base), base, "npc", "fungrim", p);
   const applied = Ed.applyDraft(base, d), out = applied.raw.npcs.find(x => x.id === "fungrim").relations;
-  assert.deepEqual(out[0], { ...want[1], label: "Likely his patron, the dragon" }, "type, role, certainty, eventIds, changes kept");
+  assert.deepEqual(out[0], { ...want[1], label: "Likely his patron, the dragon" }, "type, role, certainty, eventIds, sessions, changes kept");
   assert.deepEqual(Object.keys(out[0]), Object.keys(want[1]), "in their order");
   assert.deepEqual(out[1], want[0]);
   assert.deepEqual(out[2], { id: "sorfon", label: "New", reverseLabel: "New" }, "added in the Taller: unclassified");

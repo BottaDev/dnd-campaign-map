@@ -390,9 +390,8 @@
     return h("div", { className: "cc-graph-filters", id: "cc-graph-filters" },
       group(t("graph.filter.categories"), cats.map(k => chip("categories", k, t(`personCategory.${k}`)))),
       group(t("graph.filter.types"), types.map(k => chip("types", k, t(`graph.type.${k}`), has.types[k] || 0))),
-      certainty || party ? group(certainty ? t("graph.filter.certainty") : t("graph.filter.whose"), [
-        certainty ? h("div", { key: "s", className: "cc-seg" }, G.CERTAINTY_FILTERS.map(k => btn(h, { key: k, className: f.certainty === k ? "is-on" : "", "aria-pressed": f.certainty === k ? "true" : "false", onClick: () => set({ certainty: k }) }, t(`graph.certainty.${k}`)))) : null,
-        party ? btn(h, { key: "p", className: "cc-gchip" + (f.party ? " is-on" : ""), "aria-pressed": f.party ? "true" : "false", onClick: () => set({ party: !f.party }) }, t("graph.filter.party")) : null]) : null,
+      certainty ? group(t("graph.filter.certainty"), h("div", { className: "cc-seg" }, G.CERTAINTY_FILTERS.map(k => btn(h, { key: k, className: f.certainty === k ? "is-on" : "", "aria-pressed": f.certainty === k ? "true" : "false", onClick: () => set({ certainty: k }) }, t(`graph.certainty.${k}`))))) : null,
+      party ? group(t("graph.filter.whose"), btn(h, { className: "cc-gchip" + (f.party ? " is-on" : ""), "aria-pressed": f.party ? "true" : "false", onClick: () => set({ party: !f.party }) }, t("graph.filter.party"))) : null,
       factions.length ? group(t("graph.filter.factions"), factions.map(p => chip("factions", p.id, p.name))) : null,
       h("div", { className: "cc-gfilter-foot" },
         d.view.hidden && d.view.hidden.nodes ? h("span", { className: "cc-results-t" }, t("graph.filter.hidden", { count: d.view.hidden.nodes })) : null,
