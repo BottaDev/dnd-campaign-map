@@ -620,11 +620,13 @@ await check("map editor · closing the page with a marker moved but not confirme
   await editorReady(page, true);
   const vp = await vpRect(page);
   await page.mouse.click(px(vp.left + vp.width * 0.4), px(vp.top + vp.height * 0.4));
-  let asked = null;
-  page.on("dialog", dg => { asked = dg.type(); dg.dismiss().catch(() => {}); });
+  let asked = null, answered = null;
+  page.on("dialog", dg => { asked = dg.type(); answered = dg.dismiss(); });
   await page.close({ runBeforeUnload: true });
   for (let i = 0; i < 30 && !asked; i++) await new Promise(r => setTimeout(r, 100));
   eq(asked, "beforeunload", "the browser asks before leaving");
+  await answered;                                     // the dialog is gone before the context closes
+  eq(await page.locator(".cc-app").count(), 1, "staying keeps the page");
   await ctx.close();
 });
 
