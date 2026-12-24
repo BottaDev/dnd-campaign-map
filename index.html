@@ -3446,9 +3446,18 @@ class Component extends DCLogic {
         h("h1",{className:"cc-sec-h"},title),sub?h("p",{className:"cc-sec-sub"},sub):null,h("div",{className:"cc-orn","aria-hidden":"true"},h("i"),h("i"),h("i"))),
       findVm:key=>app._findVm(key), setFind:(key,q,focus)=>app.setFind(key,q,focus), findMsg:(key,msg)=>{ app._findMsg[key]=msg; },
       openSearch:q=>app.openSearch(q), reveal:()=>app._reveal(),
-      filteredEvents:()=>app._filteredEvents(), get activeFilterCount(){ return M.activeFilterCount(app.state.filters); },
+      filteredEvents:()=>app._filteredEvents(), partyChips:()=>app._partyChips(), resetFilters:()=>app.reset(), get activeFilterCount(){ return M.activeFilterCount(app.state.filters); },
       Viewport:o=>new MapViewport(o),
     };
+  }
+  // The party filter's chips (one shared filter: the Chronicle, its calendar, the map's party rows). Events without
+  // party members can be picked on purpose — offered only when there are some.
+  _partyChips(){
+    const m=this.model, pcs=this.state.filters.pcs||[];
+    const chip=(id,name,seal,mono)=>{ const on=pcs.includes(id); return { id, name, on, cls:"cc-pcchip"+(on?" is-on":""), sealCls:"cc-seal"+(mono?" mono mono-type":""), seal, mono, onToggle:()=>this.togglePc(id) }; };
+    const out=m.pcs.map(p=>chip(p.id,p.name,this.seal(p),""));
+    if(m.hasUnassigned) out.push(chip(M.NO_CHARACTER,this.t("chronicle.unassigned"),"","❦"));
+    return out;
   }
   // The Chronicle's events under its current filters (what its timeline shows), once per model and filters.
   _filteredEvents(){
@@ -3583,13 +3592,12 @@ class Component extends DCLogic {
       dayTo:this.options(dayOpt("chronicle.toDay"),t("chronicle.toLatest")),
     };
     const pcs=f.pcs||[];
-    const pcChips=m.pcs.map(p=>{ const on=pcs.includes(p.id); return { id:p.id, name:p.name, on, cls:"cc-pcchip"+(on?" is-on":""), sealCls:"cc-seal", seal:this.seal(p), mono:"", onToggle:()=>this.togglePc(p.id) }; });
-    // Events without party members can be picked on purpose — offered only when there are some.
-    if(m.hasUnassigned){ const on=pcs.includes(M.NO_CHARACTER); pcChips.push({ id:M.NO_CHARACTER, name:t("chronicle.unassigned"), on, cls:"cc-pcchip"+(on?" is-on":""), sealCls:"cc-seal mono mono-type", seal:"", mono:"❦", onToggle:()=>this.togglePc(M.NO_CHARACTER) }); }
+    const pcChips=this._partyChips();
 
     const actives=[];
     const pcLabel=id=>id===M.NO_ONE?t("chronicle.activeNobody"):id===M.NO_CHARACTER?t("chronicle.activeUnassigned"):((m.personById.get(id)||{}).name||id);
-    pcs.forEach(id=>actives.push({label:pcLabel(id),onRemove:()=>id===M.NO_ONE?this.setF("pcs",[]):this.togglePc(id)}));
+    // A mode view shows the party's chips itself (partyChips): the same people again above it would only push them down.
+    pcs.forEach(id=>{ if(id===M.NO_ONE||!st.modes.chronicle) actives.push({label:pcLabel(id),onRemove:()=>id===M.NO_ONE?this.setF("pcs",[]):this.togglePc(id)}); });
     const one=(key,label)=>{ if(f[key]!==""&&f[key]!=null) actives.push({label,onRemove:()=>this.setF(key,"")}); };
     one("npc",t("chronicle.activeWith",{name:(m.personById.get(f.npc)||{}).name||f.npc}));
     one("quest",t("chronicle.activeQuest",{title:(m.questById.get(f.quest)||{}).title||f.quest}));
