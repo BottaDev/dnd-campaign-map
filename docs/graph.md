@@ -163,7 +163,7 @@ once; every edge between visible people is drawn; ring 1 puts people tied to eac
 - `labelPlaces(layout, geometry, [[edgeId, [line, …]]])` → where the words on the lines go: along (or beside, up to 48 units off) their
   line, clear of people, names, arrowheads (`geometry[].head`) and the words already placed. A head says who does what to
   whom: on a short line the word moves towards where the arrow starts (test 8g). A place nearer another line than its own
-  costs `STRAY`: it is taken only when there is no other (7 of 119 words at 320 px, 1 at 375, none at 1280).
+  costs `STRAY`: it is taken only when there is no other (7 of 119 words at 320 px, one at most at 375, none at 1280).
 - `bounds(place)` (a person with their name), `extent(layout, geometry)` (all of it, lines included).
 
 Known limit: with several people expanded, far ties cross other names, and now and then a person, however they bend (3 of

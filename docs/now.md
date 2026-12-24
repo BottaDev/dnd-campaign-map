@@ -115,7 +115,7 @@ button, all of it; once open, its label has a row of its own, and so does each l
 | What | At first |
 |---|---|
 | A group of commitments | folded, with every title in sight |
-| Blocks 6–9 (`<details>` whose summary is the block's heading and count) | folded on phones, open from 720 px |
+| Blocks 6–9 (`<details>` whose summary is the block's heading and count; for battles, how each one ended) | folded on phones, open from 720 px |
 | A text of the log longer than 130 characters (260 for the closing line from 720 px), or several about one member | cut to three lines; its label is a button (`aria-expanded`) that opens all of it in place, and covers all of it: nothing else in a cut text can be pressed |
 
 What the reader opens or folds is kept for the visit in `ui.local.open` (by key), across entries, sections and languages.
@@ -143,6 +143,6 @@ person appears in a later session, the row says so).
 `tests/now.test.js`: stand-in peers with and without the v1.5 and v1.6 additions; the real campaign (every effect once, every
 quest on a card or below, Ashardalon's demands one group); groups whose deadlines or sources differ; the group after
 each recorded session and every state on small fixtures; roles of the real active quests; each `now.*` code both ways; the
-Taller. `tests/browser/now.mjs`: order of the blocks, texts, size of the page (with the tests' frozen campaign ≤ 1900 px at
+Taller. `tests/browser/now.mjs`: order of the blocks, texts, size of the page (with the tests' frozen campaign, in Spanish, ≤ 1900 px at
 1280 and ≤ 2150 px at 375; the published one, with more arcs and commitments, measured about 2,090 and 2,310 px on 2026-12-24), what folds and what opens in place, beside an entry, keyboard, `partyAt`, who is where at 320 px, a
 session without events, both languages, and on phones the area that really answers for each link and button.

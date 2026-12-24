@@ -754,15 +754,15 @@ await check("sessions · search: a number, a title, what was recorded, accents a
   await ctx.close();
 });
 
-await check("event · phones: the session and the place above the story never take each other's tap", async () => {
-  for (const width of [375, 320]) {
-    const { ctx, page } = await open({ ...PHONE, viewport: { width, height: 740 } }, "#/chronicle/event/s10_04");
-    await page.waitForSelector(".cc-byline.is-links");
-    const wrong = await page.$$eval(".cc-byline.is-links .cc-a", as => as.flatMap(a => {
+await check("event, battle · the links in the line under the title never take each other's tap", async () => {
+  for (const [width, hash, links] of [[375, "chronicle/event/s10_04", 2], [320, "chronicle/event/s10_04", 2], [1280, "chronicle/event/s15_11", 2], [375, "battles/battle/hunt-for-elias", 7], [1280, "battles/battle/hunt-for-elias", 7]]) {
+    const { ctx, page } = await open(width < 720 ? { ...PHONE, viewport: { width, height: 740 } } : { viewport: { width, height: 800 } }, "#/" + hash);
+    await page.waitForSelector(".cc-detail .cc-byline .cc-a");
+    const wrong = await page.$$eval(".cc-detail .cc-byline .cc-a", (as, phone) => as.flatMap(a => {
       const words = document.createRange(); words.selectNodeContents(a);
-      return [...words.getClientRects()].flatMap(r => [r.top + 2, r.bottom - 2].map(y => document.elementFromPoint(r.left + r.width / 2, y))).filter(el => !a.contains(el)).map(() => a.textContent).concat(a.getBoundingClientRect().height < 44 ? ["low: " + a.textContent] : []);
-    }));
-    eq([await page.locator(".cc-byline.is-links .cc-a").count(), wrong], [2, []], `${width}: each link answers for its own words`);
+      return [...words.getClientRects()].flatMap(r => [r.top + 2, r.bottom - 2].map(y => document.elementFromPoint(r.left + r.width / 2, y))).filter(el => !a.contains(el)).map(() => a.textContent).concat(phone && a.getBoundingClientRect().height < 44 ? ["low: " + a.textContent] : []);
+    }), width < 720);
+    eq([await page.locator(".cc-detail .cc-byline .cc-a").count(), wrong], [links, []], `${hash}, ${width}: each link answers for its own words`);
     await ctx.close();
   }
 });

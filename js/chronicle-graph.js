@@ -542,7 +542,7 @@
   // to whom) and label already placed, and not nearer another line than its own (else the least covered) → Map(id →
   // {x, y}), the middle of the words.
   const PLACES = [0, 12, -12, 24, -24, 36, -36, 48, -48].flatMap(off => Array.from({ length: 27 }, (_, i) => [0.5 + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * 0.025, off]));
-  const STRAY = 40;       // what lying on another's line costs, as an area: rather brush the edge of a name than name the wrong tie
+  const STRAY = 1;        // the cost of lying nearer another line, as an area: worth less than covering anything
   function labelPlaces(lay, geo, texts) {
     const taken = [...lay.nodes.values()].flatMap(bodyOf).concat(geo.map(g => g.head).filter(Boolean)), byId = new Map(geo.map(g => [g.id, g])), out = new Map();
     const traces = new Map(geo.map(g => [g.id, Array.from({ length: 41 }, (_, i) => onCurve(g.curve, i / 40))]));

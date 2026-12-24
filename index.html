@@ -299,7 +299,7 @@
   .cc-muted{color:var(--muted);font-style:italic;font-size:16.5px;line-height:1.45;}
   .cc-a{color:var(--link);text-decoration:underline!important;text-decoration-color:var(--gilt-dim)!important;text-underline-offset:3px;}
   .cc-a:hover{text-decoration-color:var(--gilt)!important;}
-  .cc-byline .cc-a,.cc-fact dd>.cc-a{padding-block:9px;}     /* alone on their line: a taller target, the same look */
+  .cc-byline>.cc-a:only-of-type,.cc-fact dd>.cc-a:only-of-type{padding-block:9px;}     /* the only link there: a taller target, the same look */
   .cc-note-k a{padding-block:14px;}
   .cc-strong{color:var(--title);}
   /* Status chips: icon + label in the status colour, a faint tint behind (colour is never the only cue) */
