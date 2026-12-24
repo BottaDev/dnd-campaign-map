@@ -617,6 +617,32 @@ await check("phone · the centre, the filters and the whole graph on the first s
   }
 });
 
+await check("arrows · no word nor name on an arrowhead, at every centre, on a computer and on a phone", async () => {
+  for (const [name, view] of [["1280", DESKTOP], ["375", PHONE]]) {
+    const { ctx, page } = await open(view, "#/characters/graph/percy", { fixtures: false });
+    const centres = await page.$$eval(".cc-graph-pick option", os => os.map(o => o.value).filter(Boolean)), hidden = [];
+    let heads = 0;
+    for (const c of centres) {
+      await page.evaluate(id => { location.hash = `#/characters/graph/${id}`; }, c);
+      await page.waitForSelector(`[data-graph='${c}'] [data-node='${c}'].is-centre`);
+      const r = await page.evaluate(() => {
+        const boxes = [...document.querySelectorAll(".cc-graph .cc-ge-t, .cc-graph .cc-gn-l")].map(e => [e.textContent, e.getBoundingClientRect()]), bad = [];
+        const lines = [...document.querySelectorAll(".cc-graph [data-edge] .cc-ge-l[marker-end]")];
+        lines.forEach(l => {
+          const len = l.getTotalLength(), m = l.getScreenCTM(), pts = [1, 5, 9].map(k => l.getPointAtLength(len - k)).map(p => [p.x * m.a + m.e, p.y * m.d + m.f]);
+          const on = boxes.find(([, b]) => pts.filter(([x, y]) => x > b.left + 1 && x < b.right - 1 && y > b.top + 2 && y < b.bottom - 2).length >= 2);
+          if (on) bad.push(`${l.parentNode.dataset.edge} under ${on[0]}`);
+        });
+        return { n: lines.length, bad };
+      });
+      heads += r.n; hidden.push(...r.bad.map(x => `${c}: ${x}`));
+    }
+    assert(heads > 50, `${name}: ${heads} arrows`);
+    eq(hidden, [], `${name}: hidden heads`);
+    await ctx.close();
+  }
+});
+
 await check("crowd · 40 ties around one centre: nobody and no name on another, the graph fits, the filters narrow it", async () => {
   const people = JSON.parse(NPCS), hub = people.find(p => p.id === "pike"), kinds = ["family", "friend", "ally", "enemy"];
   people.forEach(p => { if (p.relations) p.relations = p.relations.filter(r => r.id !== "pike"); });

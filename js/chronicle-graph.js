@@ -484,7 +484,7 @@
   // between two others bent just enough to pass clear of everybody else (through the centre it would read as two of
   // theirs), the ends stopping at the nodes' rims (room for the arrowhead) or, coming from below, under their names while
   // enough of the line is left → [{ id, d, mx, my, curve }] (mx/my: the middle of the line; curve: its two ends and the
-  // point it bends towards).
+  // point it bends towards; head: the box of its arrowhead, null without one).
   const BENDS = [0, 45, -45, 90, -90, 135, -135, 180, -180, 225, -225, 270, -270], CLEAR = 6;
   // Where along a curve, walking from `t` (0 or 1), it is out of a person for good: `rim` past the shape and (`named`)
   // of the name, which may reach past the middle.
@@ -523,7 +523,8 @@
         for (const [start, end] of [[true, true], [false, true], [false, false]]) { [t0, t1] = ends(start, end); if ((t1 - t0) * len >= L.lineMin) break; }
         const s = onCurve(curve, t0), t = onCurve(curve, t1), mid = onCurve(curve, 0.5), f = round1, w = [(1 - t0) * (1 - t1), t0 + t1 - 2 * t0 * t1, t0 * t1];
         const q = { x: w[0] * a.x + w[1] * c.x + w[2] * b.x, y: w[0] * a.y + w[1] * c.y + w[2] * b.y };   // the same curve between t0 and t1
-        out.push({ id: e.id, d: bend ? `M${f(s.x)} ${f(s.y)}Q${f(q.x)} ${f(q.y)} ${f(t.x)} ${f(t.y)}` : `M${f(s.x)} ${f(s.y)}L${f(t.x)} ${f(t.y)}`, mx: f(mid.x), my: f(mid.y), curve });
+        const back = onCurve(curve, t1 - 9 / len), head = e.directed ? { x0: Math.min(t.x, back.x) - 3, y0: Math.min(t.y, back.y) - 3, x1: Math.max(t.x, back.x) + 3, y1: Math.max(t.y, back.y) + 3 } : null;
+        out.push({ id: e.id, d: bend ? `M${f(s.x)} ${f(s.y)}Q${f(q.x)} ${f(q.y)} ${f(t.x)} ${f(t.y)}` : `M${f(s.x)} ${f(s.y)}L${f(t.x)} ${f(t.y)}`, mx: f(mid.x), my: f(mid.y), curve, head });
       });
     });
     return out;
@@ -534,11 +535,11 @@
     return at.reduce((a, b) => ({ x0: Math.min(a.x0, b.x0), y0: Math.min(a.y0, b.y0), x1: Math.max(a.x1, b.x1), y1: Math.max(a.y1, b.y1) }));
   }
   // Where the words on the lines go: for each edge with some ([[edge id, [line, …]]]), the point of its line nearest the
-  // middle — or, failing that, just beside it — that is clear of every person, name and label already placed (else the
-  // least covered) → Map(id → {x, y}), the middle of the words.
-  const PLACES = [0, 12, -12, 24, -24].flatMap(off => [0.5, 0.55, 0.45, 0.6, 0.4, 0.65, 0.35, 0.7, 0.3, 0.75, 0.25].map(t => [t, off]));
+  // middle — or, failing that, just beside it — that is clear of every person, name, arrowhead (which says who does what
+  // to whom) and label already placed (else the least covered) → Map(id → {x, y}), the middle of the words.
+  const PLACES = [0, 12, -12, 24, -24, 36, -36, 48, -48].flatMap(off => Array.from({ length: 27 }, (_, i) => [0.5 + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * 0.025, off]));
   function labelPlaces(lay, geo, texts) {
-    const taken = [...lay.nodes.values()].flatMap(bodyOf), byId = new Map(geo.map(g => [g.id, g])), out = new Map();
+    const taken = [...lay.nodes.values()].flatMap(bodyOf).concat(geo.map(g => g.head).filter(Boolean)), byId = new Map(geo.map(g => [g.id, g])), out = new Map();
     texts.forEach(([id, lines]) => {
       const g = byId.get(id), w = longest(lines) * L.tieCharW + 6, h = lines.length * L.tieLineH + 4;
       if (!g) return;

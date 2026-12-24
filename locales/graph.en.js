@@ -89,10 +89,10 @@
         shapes: "Entities",
         lines: "Lines",
         confirmed: "Confirmed",
-        suspected: "Suspected (dashed, “?”)",
+        suspected: "Suspected (dashed line, “?”)",
         directed: "The arrow starts at whoever does what the word says (protects, serves, worships, belongs) and ends at whoever it is done to; in a family, from parent to child.",
-        past: "Ended (thin)",
-        refuted: "Ruled out (dots)",
+        past: "Ended (thin line)",
+        refuted: "Ruled out (dotted line)",
         centre: "Centre",
       },
       list: {
