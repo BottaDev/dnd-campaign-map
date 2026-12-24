@@ -143,6 +143,6 @@ person appears in a later session, the row says so).
 `tests/now.test.js`: stand-in peers with and without the v1.5 and v1.6 additions; the real campaign (every effect once, every
 quest on a card or below, Ashardalon's demands one group); groups whose deadlines or sources differ; the group after
 each recorded session and every state on small fixtures; roles of the real active quests; each `now.*` code both ways; the
-Taller. `tests/browser/now.mjs`: order of the blocks, texts, size of the page (with the whole recorded campaign ≤ 1900 px at
-1280 and ≤ 2150 px at 375), what folds and what opens in place, beside an entry, keyboard, `partyAt`, who is where at 320 px, a
+Taller. `tests/browser/now.mjs`: order of the blocks, texts, size of the page (with the tests' frozen campaign ≤ 1900 px at
+1280 and ≤ 2150 px at 375; the published one, with more arcs and commitments, measured about 2,090 and 2,310 px on 2026-12-24), what folds and what opens in place, beside an entry, keyboard, `partyAt`, who is where at 320 px, a
 session without events, both languages, and on phones the area that really answers for each link and button.
