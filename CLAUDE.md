@@ -31,7 +31,7 @@ Incorporates a draft exported from the Taller into `data/*.json`: only the draft
 ```
 npm test              # validator + node --test tests/*.test.js (no dependencies)
 npm run test:browser  # tests/browser/smoke.mjs, taller.mjs, then features.mjs — playwright-core driving the installed Edge
-                      # (SMOKE_ONLY=<regex> = a subset of smoke; SMOKE_PART=<i>/<n> = one of n parts to run side by side)
+                      # (SMOKE_ONLY=<regex> = a subset of smoke; SMOKE_PART=<i>/<n> = one of n parts to run side by side; SUITE_PART for the other suites)
 npm run test:taller   # tests/browser/taller.mjs only (TALLER_ONLY=<regex> for a subset)
 npm run test:features # tests/browser/features.mjs only: each feature's tests/browser/<feature>.mjs (FEATURES_ONLY=<regex>)
 ```

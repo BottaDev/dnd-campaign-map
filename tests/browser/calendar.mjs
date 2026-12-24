@@ -7,7 +7,7 @@ import http from "node:http";
 import fs from "node:fs";
 import path from "node:path";
 import { chromium } from "playwright-core";
-import { ROOT, siteFile, dataJson } from "./site.mjs";
+import { ROOT, siteFile, dataJson, myTurn } from "./site.mjs";
 
 const OUT = path.join(ROOT, "test-results");
 fs.mkdirSync(OUT, { recursive: true });
@@ -41,7 +41,8 @@ const COMMITMENTS = [
 
 const browser = await chromium.launch({ channel: process.env.BROWSER_CHANNEL || "msedge", headless: true });
 const results = [], errors = [];
-async function check(name, fn) {
+async function check(name, fn, { always } = {}) {
+  if (!always && !myTurn()) return;
   try { await fn(); results.push(["ok", name]); console.log(`ok   ${name}`); }
   catch (e) { results.push(["FAIL", name, e.message]); console.log(`FAIL ${name}\n     ${e.message.split("\n")[0]}`); }
 }
@@ -483,7 +484,7 @@ await check("phone 375 · a month link keeps the month when a day is chosen; ope
   await ctx.close();
 });
 
-await check("no page errors", async () => { eq(errors, [], "errors"); });
+await check("no page errors", async () => { eq(errors, [], "errors"); }, { always: true });
 
 await browser.close();
 server.close();

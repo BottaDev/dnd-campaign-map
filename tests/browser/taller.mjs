@@ -10,7 +10,7 @@ import path from "node:path";
 import { execFileSync } from "node:child_process";
 import { createRequire } from "node:module";
 import { chromium } from "playwright-core";
-import { ROOT, siteFile, dataJson, FROZEN } from "./site.mjs";
+import { ROOT, siteFile, dataJson, FROZEN, myTurn } from "./site.mjs";
 
 const require = createRequire(import.meta.url);
 const Editor = require(path.join(ROOT, "js", "chronicle-editor.js"));
@@ -34,8 +34,8 @@ const BASE = `http://127.0.0.1:${server.address().port}/`;
 const browser = await chromium.launch({ channel: process.env.BROWSER_CHANNEL || "msedge", headless: true });
 const results = [], errors = [];
 const only = process.env.TALLER_ONLY ? new RegExp(process.env.TALLER_ONLY, "i") : null;
-async function check(name, fn) {
-  if (only && !only.test(name)) return;
+async function check(name, fn, { always } = {}) {
+  if (!always && ((only && !only.test(name)) || !myTurn())) return;
   try { await fn(); results.push(["ok", name]); console.log(`ok   ${name}`); }
   catch (e) { results.push(["FAIL", name, e.message]); console.log(`FAIL ${name}\n     ${e.message.split("\n").slice(0, 6).join("\n     ")}`); }
 }
@@ -650,7 +650,7 @@ await check("taller · typing stays fluid: each key well under a frame budget on
   await ctx.close();
 });
 
-await check("no console errors, missing strings or failed requests", async () => { eq(errors, [], "errors"); });
+await check("no console errors, missing strings or failed requests", async () => { eq(errors, [], "errors"); }, { always: true });
 
 await browser.close();
 server.close();

@@ -53,6 +53,7 @@ Claude Code's preview uses the same server, defined in `.claude/launch.json` (`c
 | `BROWSER_CHANNEL=chrome` | Drive Chrome instead of Edge (browser suite, `make-icons`, `make-textures`). |
 | `SMOKE_ONLY=<regex>` | Run only the matching checks of `tests/browser/smoke.mjs`. |
 | `SMOKE_PART=<i>/<n>` | Run part *i* of *n* of `tests/browser/smoke.mjs`; the *n* parts together are every check, so they can run side by side in separate terminals. |
+| `SUITE_PART=<i>/<n>` | The same for `taller.mjs` and each feature suite (`arcs`, `battles`, `calendar`, `graph`, `now`). |
 | `TALLER_ONLY=<regex>` | Run only the matching checks of `tests/browser/taller.mjs`. |
 | `FEATURES_ONLY=<regex>` | Run only the matching features' suites in `tests/browser/features.mjs` (a regular expression over the ids `calendar`, `arcs`, `battles`, `graph`, `now`). |
 
