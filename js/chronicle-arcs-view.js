@@ -52,7 +52,8 @@
     const shown = visible(loc), active = Object.keys(NO_FILTERS).filter(k => loc[k]).length;
     // A filter's new count is said at once (the words' count waits for typing to pause: ui.findMsg).
     const set = patch => { const n = visible({ ...loc, ...patch }).length; ui.setLocal(patch, () => ui.say(t("arcs.shown", { count: n }))); };
-    const clear = () => set(NO_FILTERS);
+    // The button goes with the filters it clears: the focus moves to the one that opens them.
+    const clear = e => { e.currentTarget.closest(".cc-arcs").querySelector("[aria-controls=cc-arcs-filters]").focus(); set(NO_FILTERS); };
     const status = r.searching || active ? t("arcs.found", { shown: shown.length, count: all.length }) : "";
     ui.findMsg("arcs", !r.searching ? "" : shown.length ? status : t("arcs.none"));
 

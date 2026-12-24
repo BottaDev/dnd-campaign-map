@@ -268,6 +268,27 @@ await check("arcs · keyboard: Tab reaches the search, the filters and a card; E
   await ctx.close();
 });
 
+await check("arcs · clearing the filters with the keyboard keeps the focus: on the Filters button, or in the search when the words are cleared", async () => {
+  for (const [where, ctxOpts] of [["desktop", DESKTOP], ["phone", PHONE]]) {
+    const { ctx, page } = await open(ctxOpts, "#/arcs");
+    const on = () => page.evaluate(() => { const a = document.activeElement; return a.getAttribute("aria-controls") || a.type || a.tagName; });
+    const press = async sel => { await page.focus(sel); await page.keyboard.press("Enter"); await page.waitForSelector(sel, { state: "detached" }); };
+    await pick(page, "scope", "world");
+    await press("#cc-arcs-filters button:has-text('Borrar filtros')");
+    eq([await on(), (await cards(page)).length], ["cc-arcs-filters", 3], `${where}: cleared in the panel`);
+    await page.keyboard.press("Tab");
+    eq(await page.evaluate(() => document.activeElement.name), "arcs-status", `${where}: the next Tab enters the panel`);
+    const none = async () => { await page.fill(".cc-arcs .cc-search input", "Caval"); await pick(page, "scope", "world"); await page.waitForSelector(".cc-arcs .cc-empty"); };   // only Mortis's arc has the word
+    await none();
+    await press(".cc-arcs .cc-empty button:has-text('Borrar filtros')");
+    eq([await on(), await cards(page)], ["cc-arcs-filters", ["Fixture arc of Mortis"]], `${where}: cleared in the message without results`);
+    await none();
+    await press(".cc-arcs .cc-empty button:has-text('Borrar la búsqueda')");
+    eq([await on(), await cards(page)], ["search", ["Fixture world arc"]], `${where}: the words cleared, the focus in the search`);
+    await ctx.close();
+  }
+});
+
 await check("arcs · the language switch keeps the route and translates the arc, its labels and its blocks", async () => {
   const { ctx, page } = await open(DESKTOP, "#/arcs/arc/fx-sorfon");
   await page.waitForSelector(".cc-doc-h");

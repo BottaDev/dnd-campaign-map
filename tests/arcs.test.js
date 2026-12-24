@@ -386,10 +386,12 @@ test("16b · view: the filters — folded until asked for; every status and kind
   assert.deepEqual(options(selects[1]), ["Todos", "Individual (2)", "Grupal (0) –", "Mundo (1)"]);
   assert.equal(options(selects[2])[0], "Cualquiera");
   assert.match(text(open), /1 de 3 arcos/, "how many are left, beside the order");
-  let patch = null;
+  let patch = null, asked = null, focused = 0;
+  const event = { currentTarget: { closest: () => ({ querySelector: s => { asked = s; return { focus() { focused++; } }; } }) } };
   const clearing = V.section.render(stubUi(m, "es-AR", { local: { filtersOpen: true, person: "caval" }, setLocal: p => { patch = p; } }));
-  all(panel(clearing), x => x.type === "button")[0].props.onClick();
+  all(panel(clearing), x => x.type === "button")[0].props.onClick(event);
   assert.deepEqual(patch, { status: "", scope: "", person: "" }, "the panel stays open, the order is kept");
+  assert.deepEqual([asked, focused], ["[aria-controls=cc-arcs-filters]", 1], "the focus goes to the button that opens them");
 });
 
 test("16c · view: the sessions an arc really passes through; a session found by its number asks for no missing string", () => {
