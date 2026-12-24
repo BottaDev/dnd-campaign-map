@@ -3,9 +3,9 @@
 (function (root, register) {
   const dict = {
     arcs: {
-      // La sección (js/chronicle-arcs-view.js): listado, buscador propio y filtros (estado, tipo, personaje, orden).
+      // La sección (js/chronicle-arcs-view.js): listado, buscador propio, panel de filtros (estado, tipo, personaje) y orden.
       title: "Arcos narrativos",
-      sub: { one: "{active} en curso · {count} registrado.", other: "{active} en curso · {count} registrados." },
+      sub: "Cómo evoluciona cada historia, más allá de una misión · Activos: {active} de {count}.",
       empty: "Aún no hay arcos narrativos registrados.",
       findPlaceholder: "Buscar arcos por nombre o contenido…",
       findShort: "Nombre o contenido…",
@@ -14,15 +14,12 @@
       shown: { one: "{count} arco a la vista", other: "{count} arcos a la vista" },
       none: "No encontramos arcos que coincidan con tu búsqueda.",
       noneFiltered: "Ningún arco coincide con los filtros elegidos.",
-      clearFilters: "Quitar los filtros",
+      filter: { status: "Estado", scope: "Tipo", person: "Personaje" },
       all: "Todos",
-      statusAria: "Filtrar arcos por estado",
-      scopeAria: "Filtrar arcos por tipo",
       sortAria: "Ordenar arcos",
       sortUpdated: "Última actualización",
       sortStart: "Inicio cronológico",
-      person: "Personaje",
-      anyone: "Cualquier personaje",
+      anyone: "Cualquiera",
       status: { active: "Activo", suspended: "Suspendido", resolved: "Resuelto", abandoned: "Abandonado" },
       scope: { individual: "Individual", group: "Grupal", world: "Mundo" },
       role: { revelation: "Revelación", conflict: "Conflicto", decision: "Decisión", turning: "Punto de inflexión", step: "Paso" },
@@ -50,13 +47,14 @@
       parent: "Forma parte de",
       children: "Arcos secundarios",
       related: "Arcos relacionados",
+      shares: "Comparten: {list}",
       inEnglish: "Todavía no está traducido: se muestra en inglés.",
       // Lo que cada ficha agrega al final (personajes, acontecimientos, misiones, lugares, sesiones).
       block: {
         character: "Arcos narrativos",
         event: "En los arcos narrativos",
         quest: "Forma parte de los arcos",
-        place: "Arcos que pasan por aquí",
+        place: "Arcos que pasan por acá",
         session: "Arcos que avanzaron",
       },
       // Dónde encontró las palabras el buscador de la sección.

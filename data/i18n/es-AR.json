@@ -3068,14 +3068,43 @@
   "arcs": {
     "sorfon-origin": {
       "title": "El origen de Sorfon",
-      "summary": "Sorfon buscaba un templo antiguo por pedido de su madre, como paladín de Pelor. Lo que encontró es una respuesta sobre sí mismo: Sarenrae dice que lo anunció en el vientre de su madre, que no existe un padre de sangre y que Dargan lo crió como propio.",
-      "situation": "Se arrancó el talismán y se fue solo; borracho, le contó a Ayante que su padre no es su padre.",
+      "summary": "Sorfon, devoto de Pelor, llegó a Tal'Dorei en busca de un templo antiguo, a pedido de su madre. Lo que encontró es una respuesta sobre sí mismo: Sarenrae dice que lo anunció en el vientre de su madre, que no existe un padre de sangre y que Dargan lo crió como propio.",
+      "situation": "Tiró su talismán, y ahora lo lleva Ayante. Borracho, le contó a Ayante que su padre no es su padre; después bajó solo de la montaña, hasta la forja de Tyr.",
+      "beats": [
+        {
+          "note": "En la tienda de Gilmore pregunta por un templo antiguo, y Ayante se entera de que sirve a Pelor."
+        },
+        {
+          "note": "Sarenrae está enojada por su devoción de toda la vida exclusivamente a Pelor, y le da una pista: 'El templo es solo un templo; seguí TU luz.'"
+        },
+        {
+          "note": "Lo despierta su talismán de la Luz Eterna, ardiendo. Sarenrae le dice que toda alma merece redención, y le pide que saque a Locus de la ciudad."
+        },
+        {
+          "note": "Tyr le entrega su nueva armadura de placas: perteneció alguna vez a Gerard Cousland (?), probablemente pariente suyo."
+        },
+        {
+          "note": "La jardinera junto a la que había pasado es Pike Trickfoot, la que conoce el camino al templo antiguo."
+        },
+        {
+          "note": "Sarenrae dice que lo eligió por su buen corazón, no por su fe: es su paladín, apenas el segundo que existió."
+        },
+        {
+          "note": "Sarenrae dice que Dargan es su padre solo por adopción, y que no existe un padre de sangre. Furioso, tira el talismán y se va."
+        },
+        {
+          "note": "Quizá encontró lo que buscaba, dice Pike, y todavía necesita un poco más a Pelor: es la primera persona que ve con dos convicciones."
+        },
+        {
+          "note": "Borracho, les cuenta a Ayante y a Melissa lo que dijo Sarenrae. Piensa volver con su madre: cree que ella sabe."
+        }
+      ],
       "open": [
         {
           "text": "Piensa volver a ver a su madre: cree que ella sabe."
         },
         {
-          "text": "Gerard Cousland, antiguo dueño de su armadura, probablemente sea pariente suyo."
+          "text": "Gerard Cousland (?), antiguo dueño de su armadura, probablemente sea pariente suyo. Sarenrae dice que no existe un padre de sangre."
         }
       ]
     },
@@ -3083,6 +3112,32 @@
       "title": "El pasado de Mortis",
       "summary": "Mortis fue Morgas, amado por la Reina Cuervo cuando ella era mortal y traicionado por Caval. Murió por su propia mano para volver a estar frente a ella; después, un dios clavado por lanzas de luz solar le ofreció liberarlo de su maldición.",
       "situation": "Rechazó el trato del dios: su lugar en el equilibrio le importa más que su libertad.",
+      "beats": [
+        {
+          "note": "Allura revela que él es el aparente fantasma y lo ata a la armadura de Sorfon; el grupo es nombrado su custodio."
+        },
+        {
+          "note": "En la cripta está la tumba de Caval, su traidor. Le cuenta a Ereldra lo que recuerda, y acuerdan guardarlo entre ellos."
+        },
+        {
+          "note": "Muere por su propia mano para presentarse ante la Reina Cuervo, su amante en otro tiempo, cuando ella era mortal y él era Morgas. Ella lo manda de vuelta."
+        },
+        {
+          "note": "Recuerda Ravenloft, una de las pocas ciudades flotantes de la Era del Arcano, llevada al Páramo Sombrío y así salvada de la Calamidad."
+        },
+        {
+          "note": "Una voz lo llama Morgas y sabe lo que busca: una razón para dejar de existir. Quiere algo a cambio."
+        },
+        {
+          "note": "La Reina Cuervo dice que el dios puede liberarlo, pero que a quien tienta es a ella. Mortis pregunta si la respuesta no seguirá siendo Caval."
+        },
+        {
+          "note": "Prefiere intentar primero matar a Caval: liberar algo tan poderoso es un riesgo demasiado grande."
+        },
+        {
+          "note": "Rechaza el trato: su lugar en el equilibrio importa más. 'Viví, vivo y viviré para servirle.'"
+        }
+      ],
       "open": [
         {
           "text": "Prefiere intentar matar a Caval antes que liberar al dios."
@@ -3094,8 +3149,43 @@
     },
     "ereldra-ashardalon": {
       "title": "Ereldra y Ashardalon",
-      "summary": "Ereldra sirve a un antiguo dragón rojo cuyo plan, ella misma lo admite, es un genocidio. Lo que empezó con un patrón que exigía explicaciones se volvió una pulseada: él enfrenta entre sí a sus catorce brujos, ella le arrancó concesiones y ahora busca cómo salir del pacto.",
+      "summary": "Ereldra sirve a un dragón rojo anciano cuyo plan, ella misma lo admite, es un genocidio. Lo que empezó con un patrón que exigía explicaciones se volvió una pulseada: él enfrenta entre sí a sus catorce brujos, ella le arrancó concesiones y ahora busca cómo salir del pacto.",
       "situation": "Hizo un trato con Torog: ella lo lleva a la forja de almas y él la libera de su patrón.",
+      "beats": [
+        {
+          "note": "Sobre el mar de Ozmit, Ashardalon se proclama su patrón y exige saber por qué se desviaron de Whitestone."
+        },
+        {
+          "note": "Admite abiertamente que el plan de su patrón es un genocidio."
+        },
+        {
+          "note": "Él le exige la piedra blanca que hay bajo Whitestone, refinada. De sus catorce brujos, ella es la que mejor funciona."
+        },
+        {
+          "note": "Percy reconoce su propia pólvora negra en las máquinas de su patrón. Lo que ella entregue, si se mezcla, podría arruinarlas."
+        },
+        {
+          "note": "Elías dispara desde la montaña, y Fungrim le advierte: Ashardalon les dijo a sus otros brujos que ella debe morir."
+        },
+        {
+          "note": "Reclama el revólver de Elías en un pulso de voluntades con el mismísimo Ashardalon, y lo gana."
+        },
+        {
+          "note": "'No mandes más gente a matarme.' Él lo admite, y ella le arranca cinco cosas, entre ellas una disculpa."
+        },
+        {
+          "note": "Sus condiciones: una muestra de la piedra blanca en 24 horas, que Pike diga cómo entrar al castillo del señor de Dis, la página 666 y un corazón."
+        },
+        {
+          "note": "Ashardalon había pedido el corazón de Fungrim: donde debería estar hay un hueco profundo. Él mismo lo entregaría."
+        },
+        {
+          "note": "La voz que estuvo en su cabeza le trae la piedra blanca que necesita su patrón. Ella dice que está dispuesta a hacer negocios."
+        },
+        {
+          "note": "Lo único que quiere es liberarse de su patrón. El trato: ella lleva a Torog a la forja de almas, y él la libera."
+        }
+      ],
       "open": [
         {
           "text": "Ashardalon le dio veinticuatro horas para cumplir sus condiciones."
@@ -3109,12 +3199,140 @@
       "title": "El conflicto con Torog",
       "summary": "El último Dios Traidor que derribó Pelor, atravesado con lanzas de luz solar, extiende la mano desde su prisión. Corrompió a Haftifaflmorhen, tentó a Mortis para llegar a la Reina Cuervo y dice que su objetivo es liberar a todos de la prisión de la vida.",
       "situation": "Mortis lo rechazó; Ereldra aceptó un trato para llevarlo a la forja de almas de Ashardalon.",
+      "beats": [
+        {
+          "note": "Haftifaflmorhen no es un monstruo sino una víctima, enloquecido por Torog (?) y obligado a devorar a su mejor amigo."
+        },
+        {
+          "note": "Pelor lo nombra: Torog, el Rey Reptante, el último Dios Traidor que derribó. Desde su prisión corrompió a Haftifaflmorhen."
+        },
+        {
+          "note": "El grupo decide tenderle una trampa a Haftifaflmorhen. Mortis recuerda una vieja pesadilla en la que Torog se ofrecía a liberarlo."
+        },
+        {
+          "note": "Frente a una escotilla encadenada, Mortis oye dos voces que dicen lo mismo. Ereldra se pierde en un pasillo sin fin."
+        },
+        {
+          "note": "Todos deberían ser liberados, le dice la voz a Mortis. Su propia prisión son mil lanzas de luz solar."
+        },
+        {
+          "note": "Mortis le da a la voz medio voto de confianza y va hacia la escotilla. Unas manos grises lo arrastran adentro."
+        },
+        {
+          "note": "La Reina Cuervo dice que infectó la mente de Mortis para llegar hasta ella, para que le obedezca y se enfrente a Pelor."
+        },
+        {
+          "note": "Mortis rechaza el trato: su lugar en el equilibrio le importa más que su libertad."
+        },
+        {
+          "note": "La voz le trae a Ereldra la piedra blanca, y quiere entender qué pretende el dragón con su forja de almas."
+        },
+        {
+          "note": "Torog se muestra. Su objetivo es liberarlos a todos, y la base de Ashardalon, que esconde la forja de almas, es una pieza clave de su plan."
+        },
+        {
+          "note": "A los vivos no los matan, dice: los liberan de la prisión de la vida. Nadie es la excepción."
+        },
+        {
+          "note": "Ereldra cierra un trato para llevarlo a la forja de almas. Él le va a abrir una sola ventana: tres golpes en el suelo la llaman."
+        }
+      ],
       "open": [
         {
-          "text": "Para llamarlo: tres golpes en el suelo."
+          "text": "Le prometió a Ereldra una única ventana de oportunidad: tres golpes en el suelo la llaman."
         },
         {
           "text": "Haftifaflmorhen va a responder al llamado de Ereldra solo cuando ella necesite la distracción para entrar a la forja."
+        }
+      ]
+    },
+    "ayante-far-from-ilion": {
+      "title": "Ayante, lejos de Ilión",
+      "summary": "A Ayante lo enviaron desde Ilión a buscar la gran hazaña que su ciudad va a recordar, y cree que puede encontrarla siguiendo a Sorfon. Pelor le pidió a Sorfon que lo pusiera a prueba. Según él mismo cuenta, es hijo de una deidad que tomaba forma de río, y lo dejaron en la puerta de un carpintero. En una sola noche habló de dos clases de hazaña: matar él solo a un dragón poderoso, y una del amor.",
+      "situation": "Está en el bosque de la montaña, a solas con Melissa y su perro intermitente, después de besarla bajo las estrellas. Le dio su yelmo; él lleva un mechón de pelo de ella.",
+      "beats": [
+        {
+          "note": "Llega a Tal'Dorei con Diomedes, su maestro, enviado al extranjero a buscar la gran hazaña que Ilión va a recordar."
+        },
+        {
+          "note": "Sella un pacto con Sorfon, y los dos emprenden juntos el camino. Diomedes parte hacia Stilben."
+        },
+        {
+          "note": "Pelor le habla a Sorfon, y le pide que antes que nada ponga a prueba a Ayante."
+        },
+        {
+          "note": "Encadenado, pelea contra Elías con una piedra y los puños, y logra escapar sangrando."
+        },
+        {
+          "note": "¿Qué hace él en un callejón sin salida? 'Rompo la pared.' Pike le da un segundo talismán, además del que tiró Sorfon."
+        },
+        {
+          "note": "Cuenta su propia historia: hijo de una deidad que tomaba forma de río, dejado en la puerta del carpintero y el ama de casa que lo criaron."
+        },
+        {
+          "note": "Le cuenta a Melissa su aristeia: matar él solo a un dragón poderoso. Ella le da un mechón de pelo, y él le da su yelmo."
+        },
+        {
+          "note": "También hay hazañas del amor, dice él, y en el amor también hay que sacrificar algo. No hace falta ningún sacrificio, le responde Melissa. Él la besa."
+        }
+      ],
+      "open": [
+        {
+          "text": "No hay registro de que Sorfon lo haya puesto a prueba, como pidió Pelor."
+        },
+        {
+          "text": "Todavía no quedó registrada ninguna hazaña suya como su aristeia."
+        },
+        {
+          "text": "Pike le dio un segundo talismán, y no se dice para qué."
+        }
+      ]
+    },
+    "whitestone-de-rolo": {
+      "title": "Whitestone y los de Rolo",
+      "summary": "Cassandra de Rolo cayó ante un dragón en Kraghammer y volvió a respirar, con su hermano Percy a su lado; el grupo sigue decidido a llevarla a su casa, a Whitestone. Ashardalon quiere la piedra blanca que hay debajo, Pelor le pidió a Sorfon que protegiera a los de Rolo sobrevivientes, y la Reina Cuervo dice que se vienen cosas allá.",
+      "situation": "Cassandra duerme, y está bien, en el Templo de Sarenrae, y Percy también está ahí. Él se ofreció a llevar al grupo volando hasta Whitestone; todavía no partieron.",
+      "beats": [
+        {
+          "note": "Cassandra de Rolo yace caída en el palacio en ruinas, y Mortis busca alcanzar su espíritu que se marcha."
+        },
+        {
+          "note": "Ashardalon exige saber por qué el grupo se desvió de Whitestone."
+        },
+        {
+          "note": "Pelor le pide a Sorfon que proteja a los de Rolo sobrevivientes."
+        },
+        {
+          "note": "El diamante se hunde en el pecho de Cassandra y ella vuelve a respirar. No recuerda nada del dragón."
+        },
+        {
+          "note": "Percy llora junto a la cama de su hermana y le ofrece al grupo llevarlos adonde haga falta. Su última parada: Whitestone."
+        },
+        {
+          "note": "Ashardalon quiere la piedra blanca que hay bajo Whitestone, refinada."
+        },
+        {
+          "note": "Percy reconoce su pólvora negra en las máquinas de Ashardalon. Lo que entregue Ereldra podría arruinarlas, y los quiere en su laboratorio de Whitestone."
+        },
+        {
+          "note": "Mortis repasa sus notas: Ripley atormentó a los jóvenes de Rolo, y la Reina Cuervo le pidió que llevara a Cassandra a casa."
+        },
+        {
+          "note": "Se vienen cosas en Whitestone, dice la Reina Cuervo. Cassandra va a ser útil allá, y Percy tiene algo sobre Ripley."
+        },
+        {
+          "note": "La casa de Rolo, le dice la voz a Ereldra, vivió siempre rodeada de una prisión natural que la condenó a su larga fortuna."
+        }
+      ],
+      "open": [
+        {
+          "text": "Qué se viene en Whitestone: la Reina Cuervo solo dice que Cassandra va a ser útil allá."
+        },
+        {
+          "text": "Percy tiene algo sobre Ripley, y la Reina Cuervo le pidió a Mortis que no se lo mencionara."
+        },
+        {
+          "text": "La mezcla pensada para arruinar las máquinas de Ashardalon todavía hay que probarla en el laboratorio de Percy."
         }
       ]
     }

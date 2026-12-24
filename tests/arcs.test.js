@@ -315,10 +315,10 @@ test("15 · strings: every vocabulary has its label in both languages; no percen
     const t = translator(l.code), missing = [];
     [...Object.keys(A.ARC_STATUS).map(k => `arcs.status.${k}`), ...Object.keys(A.ARC_SCOPES).map(k => `arcs.scope.${k}`),
       ...Object.keys(A.BEAT_ROLES).map(k => `arcs.role.${k}`), ...["summary", "situation", "resolution", "open", "note", "event", "person", "place", "quest"].map(k => `arcs.field.${k}`),
-      ...["character", "event", "quest", "place", "session"].map(k => `arcs.block.${k}`)].forEach(k => { if (!t(k)) missing.push(k); });
+      ...["character", "event", "quest", "place", "session"].map(k => `arcs.block.${k}`), ...["status", "scope", "person"].map(k => `arcs.filter.${k}`)].forEach(k => { if (!t(k)) missing.push(k); });
     assert.deepEqual(missing, [], l.code);
   }
-  const used = [...readText("js/chronicle-arcs-view.js").matchAll(/t\(\s*"(arcs\.[a-zA-Z.]+)"/g)].map(x => x[1]);
+  const used = [...readText("js/chronicle-arcs-view.js").matchAll(/t\(\s*"((?:arcs|chronicle|common|find|kinds)\.[a-zA-Z.]+)"/g)].map(x => x[1]);
   const en = translator("en"), es = translator("es-AR");
   used.forEach(k => { assert.ok(en(k, { count: 1 }), `en ${k}`); assert.ok(es(k, { count: 1 }), `es ${k}`); });
   const all = JSON.stringify([require("../locales/arcs.en.js"), require("../locales/arcs.es-AR.js")]);
@@ -365,11 +365,44 @@ test("16 · view: the section — a tab only with arcs, filters from the visit, 
   assert.deepEqual(cards(V.section.render(stubUi(m, "es-AR", { local: { status: "suspended" } }))), ["#/arcs/arc/mortis-past"]);
   assert.deepEqual(cards(V.section.render(stubUi(m, "es-AR", { local: { person: "caval", sort: "start" } }))), ["#/arcs/arc/world-thread", "#/arcs/arc/mortis-past"]);
   const page = V.section.render(stubUi(m, "es-AR"));
-  assert.match(text(page), /1 en curso · 3 registrados\./);
+  assert.match(text(page), /más allá de una misión · Activos: 1 de 3\./, "the statuses' own word");
   assert.match(text(page), /Sesiones 1–3 · 3 momentos · Actualizado en la sesión 3/);
   const none = V.section.render(stubUi(m, "es-AR", { local: { status: "abandoned" } }));
-  assert.match(text(none), /Ningún arco coincide con los filtros elegidos\. ?Quitar los filtros/);
+  assert.match(text(none), /Ningún arco coincide con los filtros elegidos\. ?Borrar filtros/);
   assert.match(text(V.section.render(stubUi(build(fixture()), "es-AR"))), /Aún no hay arcos narrativos registrados\./);
+});
+
+test("16b · view: the filters — folded until asked for; every status and kind with its count, those no arc has disabled; the active ones counted", () => {
+  const m = build(fixture(ARCS()), "es-AR", { "es-AR": ES });
+  const draw = local => V.section.render(stubUi(m, "es-AR", { local })), panel = n => all(n, x => x.props.id === "cc-arcs-filters")[0];
+  const button = n => all(n, x => x.props["aria-controls"] === "cc-arcs-filters")[0];
+  assert.equal(panel(draw({})), undefined);
+  assert.deepEqual([button(draw({})).props["aria-expanded"], button(draw({})).props["aria-label"]], ["false", "Filtros"]);
+  const open = draw({ filtersOpen: true, status: "suspended", scope: "individual" }), selects = all(panel(open), x => x.type === "select");
+  assert.deepEqual([button(open).props["aria-expanded"], button(open).props["aria-label"]], ["true", "Filtros (2 activos)"]);
+  assert.deepEqual(selects.map(s => [s.props.name, s.props.value]), [["arcs-status", "suspended"], ["arcs-scope", "individual"], ["arcs-person", ""]]);
+  const options = s => all(s, x => x.type === "option").map(o => text(o) + (o.props.disabled ? " –" : ""));
+  assert.deepEqual(options(selects[0]), ["Todos", "Activo (1)", "Suspendido (1)", "Resuelto (1)", "Abandonado (0) –"]);
+  assert.deepEqual(options(selects[1]), ["Todos", "Individual (2)", "Grupal (0) –", "Mundo (1)"]);
+  assert.equal(options(selects[2])[0], "Cualquiera");
+  assert.match(text(open), /1 de 3 arcos/, "how many are left, beside the order");
+  let patch = null;
+  const clearing = V.section.render(stubUi(m, "es-AR", { local: { filtersOpen: true, person: "caval" }, setLocal: p => { patch = p; } }));
+  all(panel(clearing), x => x.type === "button")[0].props.onClick();
+  assert.deepEqual(patch, { status: "", scope: "", person: "" }, "the panel stays open, the order is kept");
+});
+
+test("16c · view: the sessions an arc really passes through; a session found by its number asks for no missing string", () => {
+  const events = [1, 2, 12, 13, 14, 16].map(n => ({ id: `x${n}`, session: n, campaignDay: n, type: "travel", title: `E${n}`, summary: "…", characterIds: ["sorfon"] }));
+  const raw = { ...fixture([{ id: "long", title: "Long", summary: "Long.", status: "active", scope: "individual", protagonistIds: ["sorfon"], beats: events.map(e => ({ eventId: e.id })) }]),
+    events, sessions: Object.fromEntries(events.map(e => [e.session, { title: "S", playedOn: "2026-01-01" }])) };
+  const m = build(raw, "es-AR"), asked = [];
+  assert.match(text(V.section.render(stubUi(m, "es-AR"))), /Sesiones 1, 2, 12–14, 16 · 6 momentos/, "never «1–16»");
+  const ui = stubUi(m, "es-AR", { findVm: () => ({ query: "12", inputRef() {}, onQuery() {}, onClear() {}, onKey() {} }) }), t = ui.t;
+  ui.t = Object.assign((k, p) => { asked.push(k); return t(k, p); }, { dict: t.dict });
+  assert.match(text(V.section.render(ui)), /Sesión 12: E12/);
+  assert.deepEqual(asked.filter(k => t(k, { count: 1 }) === k || !t(k, { count: 1 })), []);
+  assert.ok(!asked.includes("arcs.field.session"));
 });
 
 test("17 · view: an arc's page — pure of the visit state; timeline, open items, hypothesis, fallback situation, not found", () => {
@@ -389,8 +422,9 @@ test("17 · view: an arc's page — pure of the visit state; timeline, open item
   assert.match(s, /Misiones relacionadasThe Temple/);
   assert.match(s, /Primera aparición.*Sarenrae speaks.*Día 1 · Sesión 1/);
   assert.match(s, /En el mundoDías 1–6/, "the events' days without the calendar");
-  assert.match(s, /Arcos secundariosA World Thread/); assert.match(s, /Arcos relacionadosThe Past of Mortis/);
+  assert.match(s, /Arcos secundariosA World Thread/); assert.match(s, /Arcos relacionadosThe Past of Mortis Individual · Sesiones 1–3/, "no moment in common: its kind and sessions");
   assert.doesNotMatch(s, /Resolución/, "an active arc shows no resolution");
+  assert.match(s, /A World Thread Comparten: Back to the chapel/, "what ties two arcs: the moments both hold");
   assert.match(text(V.details.arc.render(ui, "world-thread")[1]), /ResoluciónIt was settled\.Evolución/);
   assert.match(text(V.details.arc.render(ui, "mortis-past")[1]), /Abierto en sus acontecimientos.*Who was Caval to him\?/);
 });

@@ -3,9 +3,9 @@
 (function (root, register) {
   const dict = {
     arcs: {
-      // The section (js/chronicle-arcs-view.js): the list, its own search and its filters (status, kind, character, order).
+      // The section (js/chronicle-arcs-view.js): the list, its own search, its filters panel (status, kind, character) and the order.
       title: "Narrative arcs",
-      sub: { one: "{active} under way · {count} recorded.", other: "{active} under way · {count} recorded." },
+      sub: "How each story moves on, beyond any one quest · Active: {active} of {count}.",
       empty: "No narrative arcs have been recorded yet.",
       findPlaceholder: "Search arcs by name or content…",
       findShort: "Name or content…",
@@ -14,15 +14,12 @@
       shown: { one: "{count} arc shown", other: "{count} arcs shown" },
       none: "No arcs match your search.",
       noneFiltered: "No arc matches the chosen filters.",
-      clearFilters: "Clear the filters",
+      filter: { status: "Status", scope: "Kind", person: "Character" },
       all: "All",
-      statusAria: "Filter arcs by status",
-      scopeAria: "Filter arcs by kind",
       sortAria: "Order arcs",
       sortUpdated: "Latest update",
       sortStart: "Chronological start",
-      person: "Character",
-      anyone: "Any character",
+      anyone: "Anyone",
       status: { active: "Active", suspended: "Suspended", resolved: "Resolved", abandoned: "Abandoned" },
       scope: { individual: "Individual", group: "Group", world: "World" },
       role: { revelation: "Revelation", conflict: "Conflict", decision: "Decision", turning: "Turning point", step: "Step" },
@@ -50,6 +47,7 @@
       parent: "Part of",
       children: "Secondary arcs",
       related: "Related arcs",
+      shares: "Both include: {list}",
       inEnglish: "Not translated yet: shown in English.",
       // What each page adds at its end (characters, events, quests, places, sessions).
       block: {

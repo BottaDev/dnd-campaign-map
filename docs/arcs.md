@@ -2,7 +2,7 @@
 
 > Folded into the shared documentation at integration ([features](features.md#narrative-arcs), [data model](data-model.md#arcsjson--narrative-arcs), [architecture](architecture.md#campaign-features-extensions), [development](development.md#tests)); kept for the engineer-level detail. Where they differ, the shared docs and the code win.
 
-Notes on the arcs feature for the technical lead. The plan is `docs/plans/NARRATIVE_ARCS_PLAN.md` and the contracts are in `docs/plans/SHARED_ARCHITECTURE.md` (§12 is binding). `data/arcs.json` holds the four arcs the DM approved on 2026-12-23 (D5–D7), with their Spanish under `arcs` in `data/i18n/es-AR.json`; their texts and evidence are in `docs/plans/CONTENT_PROPOSAL.md`.
+Notes on the arcs feature for the technical lead. The plan is `docs/plans/NARRATIVE_ARCS_PLAN.md` and the contracts are in `docs/plans/SHARED_ARCHITECTURE.md` (§12 is binding). `data/arcs.json` holds six arcs, with their Spanish under `arcs` in `data/i18n/es-AR.json`: the four the DM approved on 2026-12-23 (D5–D7; first texts and evidence in `docs/plans/CONTENT_PROPOSAL.md`) and two added in refinement round 2, still to be confirmed by the DM ([below](#which-stories-are-arcs)).
 
 ## Files
 
@@ -11,8 +11,8 @@ Notes on the arcs feature for the technical lead. The plan is `docs/plans/NARRAT
 | `js/chronicle-arcs.js` | `ChronicleArcs`, a pure module with no DOM. It registers itself through `ChronicleModel.use(extension)`. |
 | `js/chronicle-arcs-view.js` | Registers through `ChronicleViews.register(...)`. Covers the `#/arcs` section, the `arc` detail, the blocks on other pages and `searchRow`. It uses only `ui.*`. |
 | `locales/arcs.en.js`, `locales/arcs.es-AR.js` | The `arcs.*` namespace. Both files have the same keys. |
-| `css/arcs.css` | Tokens only. Every selector starts with `.cc-`, and there is no `@media` (see the CCR below). |
-| `tests/arcs.test.js`, `tests/browser/arcs.mjs` | Unit tests on fixtures (the last one on the real arcs), and the browser tests. The browser suite serves fixture arcs through `ctx.route` and never writes `data/`. |
+| `css/arcs.css` | Tokens only. Every selector starts with `.cc-`. It also draws the timeline's hierarchy: a plain step is quiet, a revelation, conflict or decision is bold beside a full dot, a turning point stands on a plate with a gilt diamond. The word always says it too. |
+| `tests/arcs.test.js`, `tests/browser/arcs.mjs` | Unit tests on fixtures (the last one on the frozen campaign's four arcs), and the browser tests. The browser suite serves fixture arcs through `ctx.route` and never writes `data/`. |
 
 ## Data (`data/arcs.json`, optional)
 
@@ -29,7 +29,24 @@ Notes on the arcs feature for the technical lead. The plan is `docs/plans/NARRAT
 - `certainty` is `confirmed` (the default) or `suspected`.
 - Spanish goes in `data/i18n/es-AR.json` → `arcs.<id>`: `{title, summary, situation, resolution, beats:[{note}], open:[{text}]}`.
   - Arrays are positional and apply only when they are as long as the English ones.
+  - So a moment added to an arc needs its place in the Spanish `beats` too (`{}` when it has no text yet): with one missing, every note of that arc shows in English and the validator says `arcs.i18n.beatsLength`.
   - English is the fallback per field. Fields shown in English are listed in `arc.enOnly`, so the page can say so and mark them `lang="en"`.
+
+- A beat's `note` says what the event is *to this arc*, in one or two sentences (up to about 150 characters), only with what the event records. Every beat has one: without it the timeline shows the start of the event's summary, which often stops before the reason for its role. The note is also what the event's own page and the search show.
+
+## Which stories are arcs
+
+An arc crosses several sessions and quests, has turning points of its own, and is not a quest told again. What was decided, and on which events:
+
+| Story | Decision |
+|-------|----------|
+| Ayante (`ayante-far-from-ilion`) | An arc. Five sessions (1, 8, 14, 16, 17) and what the quest `aristeia` cannot hold: the pact (s1_03), Pelor's request that he be tested (s8_05), his fight with Elías (s14_05), his origin (s16_16), and the two kinds of deed he names in one night (s16_17, s17_09). What a deed of love is stays in his words and Melissa's. The aristeia itself stays a quest (D6). |
+| Whitestone and the de Rolos (`whitestone-de-rolo`) | A world arc. Sessions 8, 13, 16 and 17, across `cassandra`, `pelor-charge` and `ashardalon`; its turning point is Cassandra's return (s13_04). No quest tells the city, the family and the white stone together. |
+| Strahd, Ravenloft and Locus | Not an arc: all of it is in the quests `locus` and `strahd`, which already say how they are tied, and the recommendation the DM accepted (D6, U13) keeps them as quests. The strongest candidate if the DM wants one more. |
+| Ashardalon's war and the Soul Forge | Not an arc: told by the quest `ashardalon` and the arcs `ereldra-ashardalon` and `torog`. |
+| La Toma's hunt | Not an arc: it is the quest `hunted` (`arcs.sameAsQuest`). |
+
+Two arcs are related (`relatedArcIds`) only when they share events; the page names them.
 
 ## The model
 
@@ -84,8 +101,8 @@ Translation checks (`checkTranslations`): `arcs.i18n.unknownArc`, `beatsLength`,
 
 | Part | What it does |
 |------|--------------|
-| Section `arcs` | Present only when `has(model)` (at least one arc), so the tab appears only then. It shows the field (`ui.findVm("arcs")`), status tabs with counts, the scope selector (only when more than one scope exists), the character select and the order. Filters live in `ui.local`, for this visit only. The count is announced through `findMsg` / `say`. |
-| Detail `arc` | Pure of `(model, id)`, as the memoized pane requires; it never reads `ui.local`. The timeline is `ui.beats(arc.beats, {roles})`. Suspected items are marked and hypotheses carry a badge. When no situation is recorded, the page shows "the last recorded moment" and says that is what it is; it is never invented. It also shows who else takes part (the first 8, the rest in a fold), quests, places, first and last appearance, the in-world span, the parent, children and related arcs. |
+| Section `arcs` | Present only when `has(model)` (at least one arc), so the tab appears only then. It shows the field (`ui.findVm("arcs")`) with the *Filters* button beside it (the Battle Log's pattern: the number of active filters, `aria-expanded`), its panel — status, kind, character —, and the order beside the count. Every status and kind is listed with how many arcs have it, and one that none has is disabled: the filter can be found even while all arcs are active. Filters live in `ui.local`, for this visit only (`""` = any). The count is announced through `findMsg` / `say`. |
+| Detail `arc` | Pure of `(model, id)`, as the memoized pane requires; it never reads `ui.local`. The timeline is `ui.beats(arc.beats, {roles})`. Suspected items are marked and hypotheses carry a badge. When no situation is recorded, the page shows "the last recorded moment" and says that is what it is; it is never invented. It also shows who else takes part (the first 8, the rest in a fold), quests, places, first and last appearance, the in-world span, the parent, children and related arcs (each saying the moments both share, else its kind and sessions). Sessions are listed as they are, never first–last: *Sesiones 8, 12, 13, 15–17* (`sessionsText`; three or more in a row read as a range). |
 | Blocks | On character, event, quest, place and session pages. A block returns `null` when there is nothing to show; beyond three arcs the rest fold. On a character's page the arcs they lead go first. |
 | `searchRow` | Gives the `arc` rows in the universal search and in Saved: status · scope · sessions. |
 
