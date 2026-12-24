@@ -13,7 +13,7 @@
       current: "Campaign's current date: {date}",
       currentFrom: "end of Session {n}",
       currentNone: "The campaign has no dated event yet.",
-      narrative: "Dates in the story's world. Real game nights appear as “played …”.",
+      narrative: "Dates in the story's world. Real game nights appear as “played\u00a0…”.",
       groupBy: "What {who} demands",
       groupCount: { one: "{count} commitment", other: "{count} commitments" },
       openH: "Open commitments ({count})",

@@ -43,13 +43,13 @@
     : ids.map(id => ui.model.personById.get(id).name).join(", "));
   const sentence = parts => parts.filter(Boolean).join(" · ");
   // A list of commitments, those that belong together under one heading (Cal.groupCommitments) that says once what they
-  // share: whose they are, the deadline, the state. A row then says only what is its own. Whose a commitment is = who must
-  // keep it, else the party members it names (as in Now).
+  // share: whose they are, the deadline, the state. A row then says only what is its own. Whose a commitment is = who
+  // is recorded as having to keep it; those it only names are on its page.
   const commitmentRows = (ui, ids) => {
     const h = ui.h, row = (c, g) => {
       const st = Cal.commitmentState(ui.model, c);
       return ui.relRow({ key: c.id, href: ui.href("commitment", c.id), title: c.title,
-        sub: sentence([g ? "" : names(ui, c.responsibleIds.length ? c.responsibleIds : c.characterIds), g && g.dueText ? "" : dueLine(ui, st), g && g.leftText ? "" : st.leftText]),
+        sub: sentence([g ? "" : names(ui, c.responsibleIds), g && g.dueText ? "" : dueLine(ui, st), g && g.leftText ? "" : st.leftText]),
         ...(g && g.allSame ? {} : { badge: st.label, badgeCls: `cc-badge tone-${st.tone}`, badgeIcon: ui.statusIcon(st.tone) }) });
     };
     return h("div", { className: "cc-rows cc-cal-commits" }, Cal.groupCommitments(ui.model, ids.map(id => ui.model.commitmentById.get(id))).map(g => {

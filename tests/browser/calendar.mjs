@@ -406,13 +406,15 @@ await check("desktop · a month whose days the filters empty still shows they ha
 await check("commitments that belong together stand under one heading that says once what they share", async () => {
   const demand = (id, more) => ({ ...COMMITMENTS[0], id, title: `Fixture: ${id}`, ...more });
   for (const size of [DESK, PHONE, { width: 320, height: 640 }]) {
-    const { ctx, page } = await open(size, "#/chronicle/calendar/d0041", { commitments: [demand("fx-a"), demand("fx-b"), { id: "fx-own", title: "Fixture: a promise", status: "pending", responsibleIds: ["mortis"], deadline: { precision: "unknown" } }] });
+    const { ctx, page } = await open(size, "#/chronicle/calendar/d0041", { commitments: [demand("fx-a"), demand("fx-b"), { id: "fx-own", title: "Fixture: a promise", status: "pending", responsibleIds: ["mortis"], deadline: { precision: "unknown" } },
+      { id: "fx-whose", title: "Fixture: whose, not recorded", status: "pending", characterIds: ["sorfon", "ayante", "mortis", "ereldra"], deadline: { precision: "unknown" } }] });
     await agenda(page); await page.click(".cc-cal-open summary");
     const g = page.locator(".cc-cal-open .cc-cal-cgroup");
     eq([await g.count(), await g.getAttribute("aria-label"), await g.locator(".cc-badge").count(), await g.locator("a").count()], [1, "Lo que exige Ashardalon", 1, 2], "one heading, one state, two links");
     eq((await g.locator(".cc-cal-cgs").textContent()), "2 compromisos · Ereldra · Plazo: ≈ Día 41 · Vence al día siguiente; la hora no está registrada", "how many, whose, by when");
     eq(await g.locator("a .cc-row-sub").count(), 0, "a row repeats none of it");
     assert((await text(page, ".cc-cal-open .cc-cal-commits > a")).includes("Mortis · Sin plazo conocido"), "one on its own says all of it");
+    eq(await text(page, ".cc-cal-open .cc-cal-commits > a:has-text('whose') .cc-row-sub"), "Sin plazo conocido", "those it only names are not said to owe it");
     eq(await page.locator(".cc-cal-day .cc-cal-cgroup a").count(), 2, "the same group on its day");
     eq(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, "nothing sideways");
     eq(await page.$$eval(".cc-cal a, .cc-cal summary, .cc-cal button", es => es.filter(e => e.offsetHeight && e.offsetHeight < 44).length), 0, "44 px targets");
