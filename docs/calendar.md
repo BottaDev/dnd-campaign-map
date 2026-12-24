@@ -144,4 +144,12 @@ badStatus,unknownRef,badDeadline,deadlineBeforeStart}`, `calendar.event.{badDay,
   or the month lengths in `CALENDARS`; no other code changes.
 - **D2 (which commitments are real)** — answered on 2026-12-23: Ashardalon's four demands (within 24 hours, approximate) and
   the settled debt over Cassandra. The browser checks still use fixtures, for the states the real ones do not have.
+  - The four against `s15_10` (DAT-15): the event puts the 24 hours on the stone and ends with "Twenty-four hours"; the log
+    of session 15 puts them on the stone and page 666. That they cover the heart and the way into the castle too is the DM's
+    estimate (U8, "probably"), so all four are `approximate`, and each quotes the words that fit it.
+  - Added on 2026-12-24, for the DM's review: Ereldra's deal with Torog (`s17_13`, `s17_14`) and the axe's promised return
+    (`s13_01`, `s15_04`, session 15's log). Neither has a term, so both are `precision: "unknown"` and never due nor late.
+    The record of the axe names nobody as responsible: the letter's sender is not said.
+  - Not recorded: "put Ayante to the test" (`s8_05`), Pelor's charge to Sorfon. No event says whether it happened: a
+    question for the DM.
 - **D4 (the optional `campaignDayEnd` / `datePrecision` event fields)** — read by `event.when` and validated, carried by no event yet.
