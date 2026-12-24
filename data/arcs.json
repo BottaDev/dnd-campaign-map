@@ -2,7 +2,7 @@
   {
     "id": "sorfon-origin",
     "title": "Sorfon's Origin",
-    "summary": "Sorfon came to Exandria looking for an ancient temple, at his mother's request, as a paladin of Pelor. What he has found is an answer about himself: Sarenrae says she announced him in his mother's womb, that no father by blood exists, and that Dargan raised him as his own.",
+    "summary": "Sorfon, a devotee of Pelor, came to Tal'Dorei looking for an ancient temple, at his mother's request. What he has found is an answer about himself: Sarenrae says she announced him in his mother's womb, that no father by blood exists, and that Dargan raised him as his own.",
     "status": "active",
     "scope": "individual",
     "protagonistIds": [
@@ -13,41 +13,50 @@
     ],
     "beats": [
       {
-        "eventId": "s1_02"
+        "eventId": "s1_02",
+        "note": "At Gilmore's shop he asks after an ancient temple, and Ayante learns that he serves Pelor."
       },
       {
         "eventId": "s2_03",
-        "role": "conflict"
+        "role": "conflict",
+        "note": "Sarenrae is angered by his lifelong devotion to Pelor alone, and gives him a clue: 'The temple is just a temple; follow YOUR light.'"
       },
       {
         "eventId": "s12_02",
-        "role": "revelation"
+        "role": "step",
+        "note": "His Everlight talisman wakes him, burning. Sarenrae tells him that every soul deserves redemption, and asks him to get Locus out of the city."
       },
       {
         "eventId": "s12_06",
         "role": "revelation",
+        "note": "Tyr hands him his new plate: it once belonged to Gerard Cousland (?), likely his kin.",
         "certainty": "suspected"
       },
       {
-        "eventId": "s13_02"
+        "eventId": "s13_02",
+        "note": "The gardener he had walked past is Pike Trickfoot, the one who knows the way to the ancient temple."
       },
       {
         "eventId": "s16_06",
-        "role": "revelation"
+        "role": "revelation",
+        "note": "Sarenrae says she chose him for his good heart, not his faith: he is her paladin, only the second there has ever been."
       },
       {
         "eventId": "s16_07",
-        "role": "turning"
+        "role": "turning",
+        "note": "Sarenrae says that Dargan is his father only by adoption, and that no father by blood exists. Furious, he throws down his talisman and storms out."
       },
       {
-        "eventId": "s16_08"
+        "eventId": "s16_08",
+        "note": "Perhaps he found what he was looking for, says Pike, and still needs Pelor a little more: the first person she has seen with two convictions."
       },
       {
         "eventId": "s16_16",
-        "role": "decision"
+        "role": "decision",
+        "note": "Drunk, he tells Ayante and Melissa what Sarenrae said. He means to go back to his mother: he thinks she knows."
       }
     ],
-    "situation": "He tore off his talisman and stormed out; drunk, he told Ayante that his father is not his father.",
+    "situation": "He threw down his talisman, and Ayante carries it now. Drunk, he told Ayante that his father is not his father; then he went down the mountain on his own, to Tyr's forge.",
     "open": [
       {
         "text": "He means to go back to his mother: he thinks she knows.",
@@ -56,9 +65,10 @@
         ]
       },
       {
-        "text": "Gerard Cousland, who once owned his plate, is likely his kin.",
+        "text": "Gerard Cousland (?), who once owned his plate, is likely his kin. Sarenrae says that no father by blood exists.",
         "eventIds": [
-          "s12_06"
+          "s12_06",
+          "s16_07"
         ],
         "certainty": "suspected"
       }
@@ -74,36 +84,46 @@
       "mortis"
     ],
     "questIds": [
-      "raven-queen"
+      "raven-queen",
+      "shadowfell-audience",
+      "witchs-book"
     ],
     "beats": [
       {
-        "eventId": "s2_04"
+        "eventId": "s2_04",
+        "note": "Allura reveals him as the apparent ghost and binds him to Sorfon's armor; the party is named his wardens."
       },
       {
         "eventId": "s10_02",
-        "role": "revelation"
+        "role": "revelation",
+        "note": "In the crypt lies the grave of Caval, his betrayer. He tells Ereldra what he remembers, and they agree to keep it between them."
       },
       {
         "eventId": "s12_03",
-        "role": "revelation"
+        "role": "revelation",
+        "note": "He dies by his own hand to stand before the Raven Queen, his lover once, when she was mortal and he was Morgas. She sends him back."
       },
       {
-        "eventId": "s13_06"
+        "eventId": "s13_06",
+        "note": "He remembers Ravenloft, one of the few floating cities of the Age of Arcanum, drawn into the Shadowfell and so spared the Calamity."
       },
       {
         "eventId": "s16_12",
-        "role": "revelation"
+        "role": "revelation",
+        "note": "A voice calls him Morgas and knows what he seeks: a reason to stop existing. It wants something in return."
       },
       {
-        "eventId": "s16_14"
+        "eventId": "s16_14",
+        "note": "The Raven Queen says that the god can free him, but that it is her he is tempting. Mortis asks whether the answer may still be Caval."
       },
       {
-        "eventId": "s17_02"
+        "eventId": "s17_02",
+        "note": "He would sooner try killing Caval first: freeing something so powerful is too great a risk."
       },
       {
         "eventId": "s17_03",
-        "role": "decision"
+        "role": "decision",
+        "note": "He refuses the deal: his place in the balance matters more. 'I lived, I live and I will live to serve you.'"
       }
     ],
     "situation": "He refused the god's deal: his place in the balance matters more to him than his freedom.",
@@ -142,43 +162,54 @@
     ],
     "beats": [
       {
-        "eventId": "s8_04"
+        "eventId": "s8_04",
+        "note": "Over the Ozmit Sea, Ashardalon reaches her as her patron and demands to know why they strayed from Whitestone."
       },
       {
         "eventId": "s12_05",
-        "role": "revelation"
+        "role": "revelation",
+        "note": "She admits outright that her patron's plan is genocide."
       },
       {
-        "eventId": "s13_08"
+        "eventId": "s13_08",
+        "note": "He demands the white stone beneath Whitestone, refined. Of his fourteen warlocks, she works best."
       },
       {
         "eventId": "s13_09",
-        "role": "revelation"
+        "role": "revelation",
+        "note": "Percy recognises his own black powder in her patron's machines. What she delivers, if blended, could wreck them."
       },
       {
         "eventId": "s13_11",
-        "role": "conflict"
+        "role": "conflict",
+        "note": "Elías fires from the mountain, and Fungrim warns her: Ashardalon has told his other warlocks that she must die."
       },
       {
         "eventId": "s15_08",
-        "role": "decision"
+        "role": "decision",
+        "note": "She claims Elías's revolver in a contest of wills with Ashardalon himself, and wins."
       },
       {
         "eventId": "s15_09",
-        "role": "turning"
+        "role": "turning",
+        "note": "'Stop sending people to kill me.' He admits it, and she wrings five things out of him, an apology among them."
       },
       {
-        "eventId": "s15_10"
+        "eventId": "s15_10",
+        "note": "His terms: a sample of the white stone within 24 hours, Pike's word on how to enter the castle of the lord of Dis, page 666 and a heart."
       },
       {
-        "eventId": "s16_02"
+        "eventId": "s16_02",
+        "note": "Ashardalon had asked for Fungrim's heart: where it should be there is a deep hole. He would hand it over himself."
       },
       {
-        "eventId": "s17_05"
+        "eventId": "s17_05",
+        "note": "The voice in her head brings her the white stone her patron needs. She says she is willing to do business."
       },
       {
         "eventId": "s17_13",
-        "role": "turning"
+        "role": "turning",
+        "note": "All she wants is to be free of her patron. The deal: she gets Torog into the Soul Forge, and he frees her."
       }
     ],
     "situation": "She has struck a deal with Torog: she gets him into the Soul Forge, he frees her of her patron.",
@@ -216,56 +247,72 @@
       {
         "eventId": "s11_06",
         "role": "revelation",
+        "note": "Haftifaflmorhen is no monster but a victim, maddened by Torog (?) and made to devour his best friend.",
         "certainty": "suspected"
       },
       {
         "eventId": "s12_04",
-        "role": "revelation"
+        "role": "revelation",
+        "note": "Pelor names him: Torog, the Crawling King, the last Betrayer God he cast down. From his prison he corrupted Haftifaflmorhen."
       },
       {
         "eventId": "s12_05",
-        "role": "decision"
+        "role": "decision",
+        "note": "The party decides to set a trap for Haftifaflmorhen. Mortis recalls an old nightmare in which Torog offered to free him."
       },
       {
         "eventId": "s16_11",
+        "note": "Before a chained hatch, Mortis hears two voices saying the same thing. Ereldra is lost in a corridor with no end.",
         "certainty": "suspected"
       },
       {
         "eventId": "s16_12",
         "role": "revelation",
+        "note": "Everyone should be freed, the voice tells Mortis. Its own prison is a thousand lances of sunlight.",
         "certainty": "suspected"
       },
       {
         "eventId": "s16_13",
         "role": "decision",
+        "note": "Mortis gives the voice half a vote of trust and goes to the hatch. Grey hands drag him in.",
         "certainty": "suspected"
       },
       {
         "eventId": "s16_14",
+        "note": "The Raven Queen says he infected Mortis's mind to reach her, to have her obey him and face Pelor.",
         "certainty": "suspected"
       },
       {
         "eventId": "s17_03",
         "role": "decision",
+        "note": "Mortis refuses the deal: his place in the balance matters more than his freedom.",
+        "certainty": "suspected"
+      },
+      {
+        "eventId": "s17_05",
+        "note": "The voice brings Ereldra the white stone, and wants to understand what the dragon means by his Soul Forge.",
         "certainty": "suspected"
       },
       {
         "eventId": "s17_11",
-        "role": "revelation"
+        "role": "revelation",
+        "note": "Torog shows himself. His goal is to free them all, and Ashardalon's base, which hides the Soul Forge, is a key piece of his plan."
       },
       {
         "eventId": "s17_12",
-        "role": "revelation"
+        "role": "revelation",
+        "note": "The living, he says, are not killed but freed from the prison of life. No one is the exception."
       },
       {
         "eventId": "s17_13",
-        "role": "turning"
+        "role": "turning",
+        "note": "Ereldra makes a deal to get him into the Soul Forge. He will open her one window: three knocks on the floor call it."
       }
     ],
     "situation": "Mortis turned him down; Ereldra accepted a deal to get him into Ashardalon's Soul Forge.",
     "open": [
       {
-        "text": "To call him: three knocks on the floor.",
+        "text": "He promised Ereldra a single window of opportunity: three knocks on the floor call it.",
         "eventIds": [
           "s17_13"
         ]
@@ -274,6 +321,167 @@
         "text": "Haftifaflmorhen will answer Ereldra's call only when she needs the distraction to enter the forge.",
         "eventIds": [
           "s17_13"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ayante-far-from-ilion",
+    "title": "Ayante, Far from Ilión",
+    "summary": "Ayante was sent abroad from Ilión to find the great deed his city will remember, and believes he may find it following Sorfon. Pelor asked Sorfon to put him to the test. By his own account he is a river deity's child, left at a carpenter's door. In a single night he spoke of two kinds of deed: a mighty dragon slain alone, and one of love.",
+    "status": "active",
+    "scope": "individual",
+    "protagonistIds": [
+      "ayante"
+    ],
+    "questIds": [
+      "aristeia",
+      "pelor-charge"
+    ],
+    "relatedArcIds": [
+      "sorfon-origin"
+    ],
+    "beats": [
+      {
+        "eventId": "s1_01",
+        "note": "He lands in Tal'Dorei with Diomedes, his master, sent abroad to find the great deed Ilión will remember."
+      },
+      {
+        "eventId": "s1_03",
+        "role": "decision",
+        "note": "He seals a pact with Sorfon, and the two set out together. Diomedes departs for Stilben."
+      },
+      {
+        "eventId": "s8_05",
+        "note": "Pelor speaks to Sorfon, and asks him first of all to put Ayante to the test."
+      },
+      {
+        "eventId": "s14_05",
+        "role": "conflict",
+        "note": "Chained, he fights Elías with a stone and his fists, and breaks away bleeding."
+      },
+      {
+        "eventId": "s16_08",
+        "note": "What does he do at a dead end? 'Break the wall.' Pike gives him a second talisman, besides the one Sorfon threw down."
+      },
+      {
+        "eventId": "s16_16",
+        "role": "revelation",
+        "note": "He tells his own story: a river deity's child, left at the door of the carpenter and the housewife who raised him."
+      },
+      {
+        "eventId": "s16_17",
+        "note": "He tells Melissa of his aristeia: to slay a mighty dragon alone. She gives him a lock of her hair, and he gives her his helmet."
+      },
+      {
+        "eventId": "s17_09",
+        "role": "turning",
+        "note": "Deeds can also be of love, he says, and love too asks for sacrifice. No sacrifice needed, Melissa answers. He kisses her."
+      }
+    ],
+    "situation": "He is in the woods on the mountain, alone with Melissa and her blink dog, after kissing her under the stars. He gave her his helmet; he carries a lock of her hair.",
+    "open": [
+      {
+        "text": "Nothing recorded says whether Sorfon has put him to the test, as Pelor asked.",
+        "eventIds": [
+          "s8_05"
+        ]
+      },
+      {
+        "text": "No deed of his is recorded as his aristeia yet.",
+        "eventIds": [
+          "s16_17",
+          "s17_09"
+        ]
+      },
+      {
+        "text": "Pike gave him a second talisman, and it is not said what for.",
+        "eventIds": [
+          "s16_08"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "whitestone-de-rolo",
+    "title": "Whitestone and the de Rolos",
+    "summary": "Cassandra de Rolo fell to a dragon at Kraghammer and breathes again, her brother Percy at her side; the party still means to see her home to Whitestone. Ashardalon wants the white stone beneath it, Pelor asked Sorfon to protect the surviving de Rolos, and the Raven Queen says that things are coming there.",
+    "status": "active",
+    "scope": "world",
+    "questIds": [
+      "cassandra",
+      "pelor-charge",
+      "ashardalon"
+    ],
+    "relatedArcIds": [
+      "ereldra-ashardalon"
+    ],
+    "beats": [
+      {
+        "eventId": "s8_01",
+        "note": "Cassandra de Rolo lies fallen in the ruined palace, and Mortis reaches for her departing spirit."
+      },
+      {
+        "eventId": "s8_04",
+        "note": "Ashardalon demands to know why the party strayed from Whitestone."
+      },
+      {
+        "eventId": "s8_05",
+        "note": "Pelor asks Sorfon to protect the surviving de Rolos."
+      },
+      {
+        "eventId": "s13_04",
+        "role": "turning",
+        "note": "The diamond sinks into Cassandra's chest and she draws breath. She remembers nothing of the dragon."
+      },
+      {
+        "eventId": "s13_05",
+        "note": "Percy weeps at his sister's bedside and offers the party passage anywhere. His last stop: Whitestone."
+      },
+      {
+        "eventId": "s13_08",
+        "role": "revelation",
+        "note": "Ashardalon wants the white stone beneath Whitestone, refined."
+      },
+      {
+        "eventId": "s13_09",
+        "role": "revelation",
+        "note": "Percy recognises his black powder in Ashardalon's machines. What Ereldra delivers could wreck them, and he wants them in his laboratory in Whitestone."
+      },
+      {
+        "eventId": "s16_05",
+        "role": "revelation",
+        "note": "Mortis goes over his notes: Ripley tormented the young de Rolos, and the Raven Queen asked him to see Cassandra home."
+      },
+      {
+        "eventId": "s16_09",
+        "role": "revelation",
+        "note": "Things are coming in Whitestone, says the Raven Queen. Cassandra will be useful there, and Percy holds something about Ripley."
+      },
+      {
+        "eventId": "s17_10",
+        "role": "revelation",
+        "note": "The house of de Rolo, the voice tells Ereldra, has always lived ringed by a natural prison that doomed them to their long fortune."
+      }
+    ],
+    "situation": "Cassandra sleeps, and is well, in the Temple of Sarenrae, and Percy is there too. He offered to fly the party on to Whitestone; they have not set out yet.",
+    "open": [
+      {
+        "text": "What is coming in Whitestone: the Raven Queen says only that Cassandra will be useful there.",
+        "eventIds": [
+          "s16_09"
+        ]
+      },
+      {
+        "text": "Percy holds something about Ripley, and the Raven Queen told Mortis not to mention it to him.",
+        "eventIds": [
+          "s16_09"
+        ]
+      },
+      {
+        "text": "The blend meant to wreck Ashardalon's machines still needs testing in Percy's laboratory.",
+        "eventIds": [
+          "s13_09"
         ]
       }
     ]

@@ -2,7 +2,7 @@
 
 > Folded into the shared documentation at integration ([features](features.md#narrative-arcs), [data model](data-model.md#arcsjson--narrative-arcs), [architecture](architecture.md#campaign-features-extensions), [development](development.md#tests)); kept for the engineer-level detail. Where they differ, the shared docs and the code win.
 
-Notes on the arcs feature for the technical lead. The plan is `docs/plans/NARRATIVE_ARCS_PLAN.md` and the contracts are in `docs/plans/SHARED_ARCHITECTURE.md` (§12 is binding). `data/arcs.json` holds the four arcs the DM approved on 2026-12-23 (D5–D7), with their Spanish under `arcs` in `data/i18n/es-AR.json`; their texts and evidence are in `docs/plans/CONTENT_PROPOSAL.md`.
+Notes on the arcs feature for the technical lead. The plan is `docs/plans/NARRATIVE_ARCS_PLAN.md` and the contracts are in `docs/plans/SHARED_ARCHITECTURE.md` (§12 is binding). `data/arcs.json` holds six arcs, with their Spanish under `arcs` in `data/i18n/es-AR.json`: the four the DM approved on 2026-12-23 (D5–D7; first texts and evidence in `docs/plans/CONTENT_PROPOSAL.md`) and two added in refinement round 2, still to be confirmed by the DM ([below](#which-stories-are-arcs)).
 
 ## Files
 
@@ -29,7 +29,24 @@ Notes on the arcs feature for the technical lead. The plan is `docs/plans/NARRAT
 - `certainty` is `confirmed` (the default) or `suspected`.
 - Spanish goes in `data/i18n/es-AR.json` → `arcs.<id>`: `{title, summary, situation, resolution, beats:[{note}], open:[{text}]}`.
   - Arrays are positional and apply only when they are as long as the English ones.
+  - So a moment added to an arc needs its place in the Spanish `beats` too (`{}` when it has no text yet): with one missing, every note of that arc shows in English and the validator says `arcs.i18n.beatsLength`.
   - English is the fallback per field. Fields shown in English are listed in `arc.enOnly`, so the page can say so and mark them `lang="en"`.
+
+- A beat's `note` says what the event is *to this arc*, in one or two sentences (up to about 150 characters), only with what the event records. Every beat has one: without it the timeline shows the start of the event's summary, which often stops before the reason for its role. The note is also what the event's own page and the search show.
+
+## Which stories are arcs
+
+An arc crosses several sessions and quests, has turning points of its own, and is not a quest told again. What was decided, and on which events:
+
+| Story | Decision |
+|-------|----------|
+| Ayante (`ayante-far-from-ilion`) | An arc. Five sessions (1, 8, 14, 16, 17) and what the quest `aristeia` cannot hold: the pact (s1_03), Pelor's request that he be tested (s8_05), his fight with Elías (s14_05), his origin (s16_16), and the two kinds of deed he names in one night (s16_17, s17_09). What a deed of love is stays in his words and Melissa's. The aristeia itself stays a quest (D6). |
+| Whitestone and the de Rolos (`whitestone-de-rolo`) | A world arc. Sessions 8, 13, 16 and 17, across `cassandra`, `pelor-charge` and `ashardalon`; its turning point is Cassandra's return (s13_04). No quest tells the city, the family and the white stone together. |
+| Strahd, Ravenloft and Locus | Not an arc: all of it is in the quests `locus` and `strahd`, which already say how they are tied, and the recommendation the DM accepted (D6, U13) keeps them as quests. The strongest candidate if the DM wants one more. |
+| Ashardalon's war and the Soul Forge | Not an arc: told by the quest `ashardalon` and the arcs `ereldra-ashardalon` and `torog`. |
+| La Toma's hunt | Not an arc: it is the quest `hunted` (`arcs.sameAsQuest`). |
+
+Two arcs are related (`relatedArcIds`) only when they share events; the page names them.
 
 ## The model
 
