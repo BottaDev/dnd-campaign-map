@@ -597,6 +597,41 @@ await check("phone · 320 px: the list, the filters and the longest page fit; th
   }
 });
 
+await check("phone · touch: every link and button of a battle's page gives 44 px, none covers another's words; the list keeps its distance from the order", async () => {
+  // What the finger really gets: from each target's first line, how far the same target answers up, down and sideways.
+  const small = page => page.evaluate(() => {
+    document.querySelectorAll(".cc-bt details").forEach(d => { d.open = true; });
+    const out = [];
+    for (const e of document.querySelectorAll(".cc-bt a[href], .cc-bt summary, .cc-bt button")) {
+      if (!e.checkVisibility()) continue;
+      e.scrollIntoView({ block: "center" });
+      const own = (x, y) => { const at = document.elementFromPoint(x, y); return !!at && e.contains(at); };
+      const text = document.createRange(); text.selectNodeContents(e);
+      const rects = [...text.getClientRects()].filter(r => r.width > 3 && r.height > 3), name = e.textContent.trim().slice(0, 40);
+      if (!rects.every(r => own(r.left + r.width / 2, r.top + r.height / 2))) { out.push(`covered: ${name}`); continue; }
+      const x = rects[0].left + rects[0].width / 2, y = rects[0].top + rects[0].height / 2, reach = (dx, dy) => { let n = 0; while (n < 60 && own(x + dx * (n + 1), y + dy * (n + 1))) n++; return n; };
+      const high = reach(0, -1) + reach(0, 1) + 1, wide = reach(-1, 0) + reach(1, 0) + 1;
+      if (high < 44 || wide < 44) out.push(`${wide}×${high}: ${name}`);
+    }
+    return out;
+  });
+  for (const [width, data, ids] of [[375, "real", ["hunt-for-elias", "kraghammer-dragon"]], [320, "real", ["hunt-for-elias"]], [390, "more", ["fx-clearing", "fx-turncoat", "fx-undated"]]]) {
+    const { ctx, page } = await open({ ...PHONE, viewport: { width, height: 812 } }, "#/battles", { data });
+    await page.waitForSelector(".cc-bt-card");
+    const gap = () => page.evaluate(() => Math.round(document.querySelector(".cc-bt-list").getBoundingClientRect().top - document.querySelector(".cc-bt-page .cc-results").getBoundingClientRect().bottom));
+    assert(await gap() >= 12, `${width} px: the first card is ${await gap()} px from the order buttons`);
+    for (const id of ids) {
+      await go(page, `#/battles/battle/${id}`);
+      await page.waitForSelector(".cc-bt .cc-doc-h");
+      await page.evaluate(() => document.fonts.ready);
+      eq(await small(page), [], `${width} px, ${id}`);
+      await noOverflow(page);
+    }
+    noErrors(page);
+    await ctx.close();
+  }
+});
+
 await check("phone · 375 px: the section under More, the list and the page full width, sides stacked, filters fit", async () => {
   const { ctx, page } = await open(PHONE, "#/chronicle");
   await page.tap(".cc-bottom button[aria-haspopup=true]");

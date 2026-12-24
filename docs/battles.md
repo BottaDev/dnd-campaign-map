@@ -157,6 +157,10 @@ Codes added beyond the plan: `unknown-certainty`, `duplicate-participant`, `no-s
     itself is recorded. The article is keyed by battle, so a fold never stays open on the next one. Turning points and the
     outcome are marked through `data-role`. No internal index: `#anchors` belong to the router, and the folds do that job;
   - *Contexto*, *Misiones*, *Arcos narrativos* (`ui.entityRow("arc", …)` when arcs are loaded).
+  - Touch: on phones every link of the page gives 44 px and none lies over another's words (checked at 320, 375 and 390 px).
+    What leads to one place is its link whole — an outcome, a consequence, a reward, a "Después: …" (`::after` over the
+    entry) —, a second link inside it keeps its own area above; the byline's links and a participant's facts are 44 px boxes,
+    several facts side by side;
   - Length: the hunt for Elías, the longest, stays within 3,700 px at 375 px (checked by the browser suite; 3,500 before its
     arc and what became of its fighters were recorded).
 - A character's page leads to their battles from its top (`actions.character`): *Ver su combate* opens the only one, *Ver sus N
@@ -173,7 +177,9 @@ Codes added beyond the plan: `unknown-certainty`, `duplicate-participant`, `no-s
 The DM chose one battle for the whole hunt for Elías — the sniper at the temple, the duel by the stream and the clearing, which begins at `s14_08` —, Elías and Eskeliga one side, Hungar another; the dragon at Kraghammer kept; the imp at Ubu's feet and the siege of Dis left out (D9). The outcome is "victory" for the party (Hungar ash, Eskeliga in chains, Elías tied up, `s15_07`/`s15_11`). For Kraghammer the dragon is now linked on `s8_01` (`npcIds`), the event whose text says it was driven off (session 8's log names Haftifaflmorhen); Fungrim is on it by Mortis's memory in `s13_03` and the quest `the-fourteen` (approved 2026-12-23, C9), worded as a memory; who of the party fought there is still the DM's to say (U7), and its page says that it is not recorded.
 
 Names written by ear carry their mark, «(?)», the first time a text says them (Hungar, Fungrim, Aldis). What a character
-tells is told as theirs: that Fungrim refused to kill Ereldra is his own word (`s13_11`).
+tells is told as theirs, and in the past, for it was said once: that Fungrim refused to kill Ereldra is his own word
+(`s13_11`), that the dragon answers only as a distraction is Torog's (`s17_13`). The consequences and "Después: …" say what
+the records tell of that day, in the past too; the moments' notes keep the timeline's present.
 
 ## Candidate content after session 17 (kept for reference)
 
