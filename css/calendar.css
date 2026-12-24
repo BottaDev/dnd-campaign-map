@@ -7,9 +7,15 @@
 .cc-cal-now{display:flex;align-items:center;gap:8px;flex:1 1 260px;margin:0;font-family:var(--font-ui);font-size:14.5px;line-height:1.4;color:var(--body2);}
 .cc-cal-now .cc-ico{flex:none;width:18px;height:18px;color:var(--gilt);}
 .cc-cal-sub{color:var(--muted);}
+.cc-cal-now .cc-cal-sub{white-space:nowrap;}
 .cc-cal-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
 .cc-cal-today{min-height:44px;}
 .cc-cal-today .cc-ico{width:17px;height:17px;}
+/* The party's chips (the Chronicle's own filter): four across on a phone, names whole */
+.cc-cal-party{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:10px;}
+.cc-cal-party>.cc-ico{flex:none;width:18px;height:18px;margin-right:2px;color:var(--gilt);}
+.cc-cal-filtered{display:flex;flex-wrap:wrap;align-items:center;gap:0 8px;margin-top:2px;}
+.cc-cal-kinds{margin-top:18px;}
 .cc-cal-note{margin:8px 0 0;font-family:var(--font-ui);font-size:13px;line-height:1.45;color:var(--muted);}
 .cc-cal-note.is-provisional{display:flex;gap:8px;align-items:flex-start;padding:8px 10px;border:1px dashed var(--control-border);border-radius:var(--r-sm);}
 .cc-cal-note.is-provisional .cc-ico{flex:none;width:16px;height:16px;margin-top:1px;color:var(--st-pending);}
@@ -38,9 +44,25 @@
 /* What the logs wrote, where the date shown is the calendar's */
 .cc-cal-wrote{margin:0 0 8px;font-family:var(--font-ui);font-size:13.5px;line-height:1.45;color:var(--muted);}
 .cc-cal-wrote+.cc-cal-wrote{margin-top:-6px;}
+.cc-cal-wrote>summary{display:flex;flex-wrap:wrap;align-items:center;gap:0 6px;min-height:44px;list-style:none;cursor:pointer;}
+.cc-cal-wrote>summary::-webkit-details-marker{display:none;}
+.cc-cal-wrote>p{margin:0 0 6px;max-width:62ch;}
+.cc-cal-whyq{font-weight:600;color:var(--gilt);text-decoration:underline;text-underline-offset:3px;}
 .cc-cal-sess .cc-cal-sl{color:var(--section);}
 .cc-cal-st{font-family:var(--font-read);font-size:16px;font-weight:600;letter-spacing:0;color:var(--title);}
-.cc-cal-sess>summary{flex-wrap:wrap;row-gap:2px;padding-top:6px;padding-bottom:6px;}
+.cc-cal-day .cc-cal-sess>summary{padding-top:8px;padding-bottom:8px;}
+.cc-cal-day .cc-cal-sess>summary>.cc-ico{flex:none;align-self:flex-start;margin-top:2px;}
+.cc-cal-sb{display:flex;flex-wrap:wrap;align-items:baseline;gap:1px 10px;flex:1 1 auto;min-width:0;}
+/* Where the folded session took place, and each scene's place and people once it is open */
+.cc-cal-where{flex:1 0 100%;font-family:var(--font-ui);font-size:13px;font-weight:400;line-height:1.4;letter-spacing:0;color:var(--muted);}
+.cc-cal-sess[open] .cc-cal-where{display:none;}
+.cc-cal-scene+.cc-cal-scene{margin-top:12px;}
+.cc-cal-sceneh{display:flex;gap:7px;margin:4px 0 6px;font-family:var(--font-ui);font-size:13.5px;font-weight:600;line-height:1.4;color:var(--body2);}
+.cc-cal-sceneico{flex:none;display:inline-flex;margin-top:1px;color:var(--gilt);}
+.cc-cal-sceneico .cc-ico{width:16px;height:16px;}
+.cc-cal-evs .cc-cal-ev{align-items:center;min-height:44px;padding:4px;border-top:1px solid var(--line-faint);}
+.cc-cal-evs .cc-cal-ev .cc-evico{margin-top:0;}
+.cc-cal-evk{flex:none;margin-left:auto;font-family:var(--font-ui);font-size:13px;color:var(--muted);}
 .cc-cal-h3{margin:18px 0 8px;font-family:var(--font-head);font-size:14px;font-weight:700;letter-spacing:.1em;color:var(--section);}
 .cc-cal-told{margin:12px 0 0;font-family:var(--font-ui);font-size:13.5px;color:var(--muted);}
 .cc-cal-block .cc-h2 .cc-ico{width:18px;height:18px;}
@@ -51,6 +73,12 @@
 /* A commitment's line is a sentence: it wraps, and its badge stays whole beside it */
 .cc-cal-commits .cc-row-sub{white-space:normal;line-height:1.4;}
 .cc-cal-commits .cc-badge{flex:none;}
+/* Commitments that belong together: what they share once, above them */
+.cc-cal-cgh{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;padding:8px 4px 4px;}
+.cc-cal-cgt{flex:1 1 0;min-width:0;margin:0;font-family:var(--font-read);font-size:17.5px;font-weight:600;line-height:1.25;color:var(--title);}
+.cc-cal-cgs{flex:1 0 100%;margin:0;font-family:var(--font-ui);font-size:13px;line-height:1.4;color:var(--muted);}
+.cc-cal-cgroup .cc-relrow{min-height:44px;margin-left:8px;padding:5px 4px 5px 10px;border-left:1px solid var(--line);}
+.cc-cal-cgroup .cc-relrow .cc-evrow-t{font-size:16.5px;font-weight:500;}
 
 /* Month grid: rows of the definition's week length, no weekday names */
 .cc-cal-month{margin-top:16px;}
@@ -72,6 +100,7 @@
 .cc-cal-cell.is-sel::before{content:"";position:absolute;left:-1px;top:6px;bottom:6px;width:3px;background:var(--ribbon);}
 .cc-cal-date{font-size:15px;font-weight:600;line-height:1;}
 .cc-cal-cn{align-self:flex-end;padding:0 5px;border-radius:var(--r-sm);background:var(--gilt-hair);font-size:12px;font-weight:700;text-align:center;color:var(--gilt);}
+.cc-cal-cn.is-zero{background:none;font-weight:400;color:var(--muted);}
 .cc-cal-marks{position:absolute;top:4px;right:4px;display:flex;gap:2px;}
 .cc-cal-marks .cc-ico{width:14px;height:14px;}
 .cc-cal-bars{position:absolute;left:6px;right:6px;bottom:3px;height:2px;border-radius:1px;}
@@ -81,4 +110,7 @@
 .cc-cal-pick{margin-top:16px;}
 @media (max-width:719px){
   .cc-cal-keys{display:none;}
+  .cc-cal-party .cc-pcchip{flex:1 1 0;justify-content:center;gap:0;padding:4px 6px;}
+  .cc-cal-party .cc-pcchip .cc-seal{display:none;}
+  .cc-cal-evk{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;}
 }

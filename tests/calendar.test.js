@@ -226,6 +226,39 @@ test("8 · validation of the calendar's own rules (each code positive and negati
   assert.deepEqual(codes({ events: [ev("a", ["ayante"], { campaignDay: 5, datePrecision: "approximate" }), ev("b", ["ayante"], { campaignDay: undefined, datePrecision: "unknown" })] }), []);
 });
 
+test("8b · a day out of the calendar's reach is an error, never a page that walks millions of them (ARQ-10)", () => {
+  const huge = 20000000, camp = (events, commitments) => ({ characters: PCS, routes: {}, quests: [], sessions: { 1: { title: "One" } }, events, commitments });
+  const errors = raw => Model.validateData(raw).issues.filter(i => i.level === "error").map(i => i.code);
+  const t0 = process.hrtime.bigint();
+  assert.deepEqual(errors(camp([ev("a", ["ayante"], { campaignDay: 5, campaignDayEnd: huge })])), ["calendar.event.badDayEnd"]);
+  assert.deepEqual(errors(camp([ev("a", ["ayante"], { campaignDay: 5 }), ev("b", ["ayante"], { campaignDay: huge })])), ["calendar.event.badDay"], "in the day itself too: a session's span counts from it");
+  [0, -3, 40.5].forEach(d => assert.deepEqual(errors(camp([ev("a", ["ayante"], { campaignDay: d })])), ["calendar.event.badDay"], String(d)));
+  assert.deepEqual(errors(camp([ev("a", ["ayante"], { campaignDay: 9999, campaignDayEnd: 9999 })])), [], "the last day it has");
+  const owed = deadline => camp([ev("a", ["ayante"], { campaignDay: 5 })], [{ id: "c", title: "C", status: "pending", setBy: { day: 5 }, deadline: { precision: "exact", ...deadline } }]);
+  [{ day: huge }, { after: { amount: huge, unit: "day" } }, { after: { amount: huge, unit: "hour" } }].forEach(d => assert.deepEqual(errors(owed(d)), ["calendar.commitment.badDeadline"], JSON.stringify(d)));
+  assert.deepEqual(errors(owed({ after: { amount: 10, unit: "day" } })), []);
+  // What the page does with them: a day it cannot show is no day; the rest of the campaign stands.
+  const m = Model.build(camp([ev("a", ["ayante"], { campaignDay: 5, campaignDayEnd: huge }), ev("b", ["ayante"], { campaignDay: huge })], [{ id: "c", title: "C", status: "pending", setBy: { day: 5 }, deadline: { precision: "exact", day: huge } }]));
+  assert.deepEqual([m.eventById.get("a").when.to, m.eventById.get("b").when.from, m.calendar.current.day, [...m.calendar.index.keys()]], [5, null, 5, [5]]);
+  assert.equal(Cal.commitmentState(m, m.commitmentById.get("c")).dueText, "");
+  assert.ok(Number(process.hrtime.bigint() - t0) / 1e6 < 1500, "at once");
+});
+
+test("8c · a day's events by session, the latest first, and by scene: the place and which of the party was there", () => {
+  const at = (id, session, locationId, pcs) => ev(id, pcs, { session, campaignDay: 5, locationId });
+  const m = fixture([at("a", 1, "inn", ["ayante", "sorfon"]), at("b", 1, "inn", ["ereldra"]), at("c", 1, "road", []), at("d", 1, "inn", ["ayante"]), at("e", 2, undefined, ["mortis"]), at("f", 2, "inn", ["mortis"])],
+    null, { locations: [{ id: "inn", name: "Inn" }, { id: "road", name: "Road" }] });
+  const party = ids => m.pcs.map(p => p.id).filter(id => ids.includes(id));
+  assert.deepEqual(Cal.dayScenes(m, m.calendar.index.get(5).eventIds), [
+    { no: 2, eventIds: ["e", "f"], scenes: [{ placeId: null, personIds: ["mortis"], eventIds: ["e"] }, { placeId: "inn", personIds: ["mortis"], eventIds: ["f"] }] },
+    { no: 1, eventIds: ["a", "b", "c", "d"], scenes: [{ placeId: "inn", personIds: party(["ayante", "sorfon", "ereldra"]), eventIds: ["a", "b"] }, { placeId: "road", personIds: [], eventIds: ["c"] }, { placeId: "inn", personIds: ["ayante"], eventIds: ["d"] }] }],
+    "coming back to a place is another scene");
+  assert.deepEqual(Cal.dayScenes(m, []), []);
+  const real = realBuild(), day = real.calendar.index.get(40).eventIds, gs = Cal.dayScenes(real, day);
+  assert.deepEqual(gs.map(g => g.no), [17, 16, 15, 14, 13, 12]);
+  assert.deepEqual(gs.slice().reverse().flatMap(g => g.scenes.flatMap(s => s.eventIds)), day, "every event once, in the order recorded");
+});
+
 test("9 · dates: one place chooses them — the logs' wording until the definition is confirmed, then the computed date", () => {
   const info = (def, day) => withDef(def, () => Cal.dateInfo(realBuild("en"), day));
   assert.deepEqual(info(OPEN, 40), { day: 40, date: "40 Horisal 867", recorded: "", provisional: "11 Misuthar 867" }, "unconfirmed: the canon reading apart, never as the date");
@@ -252,6 +285,9 @@ test("9 · dates: one place chooses them — the logs' wording until the definit
     assert.equal(x.date, Cal.formatDate(Cal.resolveDay(CANON, d)), `day ${d}`); assert.equal(x.recorded, d > 29 ? en.dayLabels[d] : "", `day ${d}`);
   });
   assert.equal(en.eventById.get("s15_10").when.label, "40 Horisal 867", "the record itself is never rewritten");
+  // Why the two differ is known only when the logs counted past the month's end; any other difference stays unexplained.
+  assert.deepEqual([Cal.recordedWhy(en, 40), Cal.recordedWhy(en, 29), Cal.recordedWhy(en, 41)], [{ month: "Horisal", days: 29 }, null, null]);
+  assert.equal(Cal.recordedWhy(fixture([ev("a", ["ayante"], { campaignDay: 5, igDate: "4 Horisal 867" })]), 5), null, "a slip is not explained away");
   withDef(OPEN, () => {
     const m = realBuild("en");
     assert.equal(Cal.labelFor(m, 40), "Day 40 · 40 Horisal 867"); assert.equal(Cal.labelFor(m, 30), "Day 30", "unconfirmed: no date is made up");
