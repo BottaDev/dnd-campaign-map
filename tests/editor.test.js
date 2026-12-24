@@ -550,7 +550,7 @@ test("integration · a test session with two events, a party member, a quest and
 });
 
 test("published files · what the Taller reads again holds the features' records: deleting an event a battle uses is always caught", () => {
-  require("../tools/feature-modules.js").loadFeatures();                 // last in this file: the other tests run on the base model alone
+  require("../tools/feature-modules.js").loadFeatures();                 // from here on; the tests above run on the base model alone
   const names = E.publishedFiles().map(f => f.name);
   assert.deepEqual(names, ["characters", "routes", "events", "sessions", "quests", "npcs", "locations", "lore", ...Model.extensionFiles()]);
   assert.deepEqual(E.publishedFiles().filter(f => f.optional).map(f => f.name), ["lore", ...Model.extensionFiles()], "a missing one never blocks the Taller");
@@ -570,4 +570,15 @@ test("published files · what the Taller reads again holds the features' records
   assert.deepEqual(refs("place", "sorfon"), [], "an id shared with something else is not a mention");
   const src = readText("js/chronicle-taller.js"), fn = src.slice(src.indexOf("async function fetchPublished"), src.indexOf("function refreshPublished"));
   assert.match(fn, /E\.publishedFiles\(\)/, "the re-read uses this list");
+});
+
+test("validation · a link written on its own where a list goes is the same error in every file", () => {
+  const cases = { events: { npcIds: "marco" }, quests: { sessions: [], characterIds: "sorfon" }, npcs: { factionIds: "la-toma" }, arcs: { questIds: "soul-forge" }, battles: { rewards: [{ text: "x", personIds: "sorfon" }] }, commitments: { eventIds: "s1_01" } };
+  for (const [file, patch] of Object.entries(cases)) {
+    const raw = loadFrozenData(); raw[file][0] = { ...raw[file][0], ...patch };
+    const field = Object.keys(patch).pop() === "rewards" ? "personIds" : Object.keys(patch).pop();
+    const got = Model.validateData(raw).issues.filter(i => i.level === "error" && /must be a list/.test(i.msg) && i.msg.startsWith(`${file}.json "${raw[file][0].id}"`) && i.msg.includes(`"${field}"`));
+    assert.equal(got.length, 1, `${file}: ${field}`);
+  }
+  assert.ok(!Model.validateData(loadFrozenData()).issues.some(i => /must be a list/.test(i.msg)), "the recorded data has none");
 });

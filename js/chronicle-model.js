@@ -898,10 +898,22 @@
   // duplicates, loops…), map coordinates of events and places, route waypoints and shared legs, the content
   // translations (opts.translations: { <locale>: data/i18n/<locale>.json }) and lore attached to party
   // members. The validator (Node) and the Taller (browser) run the same rules. → { model, issues: [{ level, msg }] }
+  // A field of links is a list in every file. One id written on its own ("questIds": "x") is still read by the base files
+  // but lost by the features', so it is the same error everywhere, found by the field's name.
+  const LINK_LIST = /^[a-z][A-Za-z]*Ids$/;
+  function bareLinks(v, at, err) {
+    if (!v || typeof v !== "object") return;
+    Object.keys(v).forEach(k => {
+      const x = v[k], list = Array.isArray(v);
+      if (!list && LINK_LIST.test(k) && x != null && !Array.isArray(x)) err(`${at}: "${k}" must be a list`);
+      else bareLinks(x, list ? `${at} "${(x && x.id) || k}"` : `${at} ${k}`, err);
+    });
+  }
   function validateData(raw, opts) {
     const o = opts || {}, issues = [];
     const err = msg => issues.push({ level: "error", msg }), warn = msg => issues.push({ level: "warn", msg });
     const m = build(raw);
+    ["events", "sessions", "quests", "characters", "npcs", "locations", ...extensionFiles()].forEach(f => bareLinks(raw[f], `${f}.json`, err));
     m.issues.forEach(i => issues.push(i));
     // Coordinates must be percentages of the map image.
     m.events.forEach(e => {
