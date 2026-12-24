@@ -2835,7 +2835,7 @@
     "hunt-for-elias": {
       "title": "La persecución de Elías",
       "summary": "Un solo día, una sola persecución: de los disparos de Elías en el Templo de Sarenrae, pasando por el duelo de Ayante junto al arroyo, hasta la batalla del claro en la montaña sobre Vasselheim, donde se sumaron Hungar (?) de La Toma y la bruja Eskeliga. Hungar quedó reducido a cenizas; Eskeliga y Elías fueron capturados.",
-      "context": "Fungrim (?) cuenta que Ashardalon les dijo a sus otros brujos que Ereldra debía morir, y que él se negó.",
+      "context": "Fungrim (?) contó que Ashardalon les había dicho a sus otros brujos que Ereldra debía morir, y que él se había negado.",
       "sides": [
         {
           "label": "El grupo",
@@ -2857,7 +2857,7 @@
             {
               "note": "Invocado por Sorfon; recibió un último disparo por él y se desvaneció, ardiendo.",
               "later": {
-                "text": "Sale de la armadura de Sorfon en la forja de Tyr."
+                "text": "Salió de la armadura de Sorfon en la forja de Tyr."
               }
             }
           ]
@@ -2869,13 +2869,13 @@
             {
               "note": "Atrapado por el Inmovilizar persona de Mortis y después atado; hay una recompensa de 5.000 po por él en Emon.",
               "later": {
-                "text": "Queda, con Eskeliga, en medio de la sala del Templo de Sarenrae."
+                "text": "Lo dejaron, con Eskeliga, en medio de la sala del Templo de Sarenrae."
               }
             },
             {
               "note": "Sin sentido, no muerta, a pedido de Sorfon, y encadenada por Fungrim (?).",
               "later": {
-                "text": "Queda, con Elías, en medio de la sala del Templo de Sarenrae."
+                "text": "La dejaron, con Elías, en medio de la sala del Templo de Sarenrae."
               }
             }
           ]
@@ -2955,13 +2955,13 @@
       ],
       "consequences": [
         {
-          "text": "Elías queda prisionero; Sorfon quiere llevarlo ante la ley, pero su destino no está decidido."
+          "text": "Elías quedó prisionero; Sorfon pidió que fuera ante la ley, y su destino quedó sin decidir."
         },
         {
-          "text": "Ashardalon admite que mandó a los brujos a apurar a Ereldra, y que no puede retirarlos sin quedar mal."
+          "text": "Ashardalon admitió que había mandado a los brujos a apurar a Ereldra, y dijo que no podía retirarlos sin quedar mal."
         },
         {
-          "text": "El Barûk-Kazad queda físicamente en la mano de Ereldra, fuera de su pacto."
+          "text": "El Barûk-Kazad quedó físicamente en la mano de Ereldra, fuera de su pacto."
         }
       ],
       "rewards": [
@@ -2982,7 +2982,7 @@
             {
               "note": "Ahuyentado.",
               "later": {
-                "text": "Torog dice que va a acudir al llamado de Ereldra solo cuando ella necesite la distracción."
+                "text": "Torog dijo que el dragón iba a acudir al llamado de Ereldra solo cuando ella necesitara la distracción."
               }
             }
           ]
@@ -2994,11 +2994,11 @@
             {
               "note": "La mató el dragón.",
               "later": {
-                "text": "Pike la trae de vuelta: vuelve a respirar."
+                "text": "Pike la trajo de vuelta: volvió a respirar."
               }
             },
             {
-              "note": "Trepó al dragón riéndose mientras peleaba, según lo recuerda Mortis."
+              "note": "Trepó al dragón riéndose mientras peleaba, según lo recordó Mortis."
             }
           ]
         }

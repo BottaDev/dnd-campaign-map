@@ -4,7 +4,7 @@
     "title": "The Hunt for Elías",
     "status": "finished",
     "summary": "One day, one pursuit: from Elías's shots at the Temple of Sarenrae, through Ayante's duel by the stream, to the battle in the clearing on the mountain above Vasselheim, where Hungar (?) of La Toma and the warlock Eskeliga joined in. Hungar was burned to ash; Eskeliga and Elías were taken.",
-    "context": "Fungrim (?) says Ashardalon told his other warlocks that Ereldra must die, and that he refused.",
+    "context": "Fungrim (?) said that Ashardalon had told his other warlocks Ereldra must die, and that he had refused.",
     "sides": [
       {
         "id": "party",
@@ -47,7 +47,7 @@
             "note": "Called up by Sorfon; took a last shot for him and faded, burning.",
             "later": {
               "eventId": "s17_17",
-              "text": "Steps out of Sorfon's plate in Tyr's forge."
+              "text": "Stepped out of Sorfon's plate in Tyr's forge."
             }
           }
         ]
@@ -201,15 +201,15 @@
     ],
     "consequences": [
       {
-        "text": "Elías is a prisoner; Sorfon wants him taken before the law, but his fate is not settled.",
+        "text": "Elías was taken prisoner; Sorfon asked that he go before the law, and his fate was left unsettled.",
         "eventId": "s15_11"
       },
       {
-        "text": "Ashardalon admits the warlocks were sent to hurry Ereldra, and that he cannot call them off without losing face.",
+        "text": "Ashardalon admitted that the warlocks were sent to hurry Ereldra, and said he could not call them off without losing face.",
         "eventId": "s15_09"
       },
       {
-        "text": "The Barûk-Kazad is left physically in Ereldra's hand, out of her pact.",
+        "text": "The Barûk-Kazad was left physically in Ereldra's hand, out of her pact.",
         "eventId": "s15_08"
       }
     ],
@@ -245,7 +245,7 @@
             "note": "Driven off.",
             "later": {
               "eventId": "s17_13",
-              "text": "Torog says he will answer Ereldra's call only when she needs the distraction."
+              "text": "Torog said the dragon would answer Ereldra's call only when she needed the distraction."
             },
             "evidence": "s8_01"
           }
@@ -262,13 +262,13 @@
             "note": "Killed by the dragon.",
             "later": {
               "eventId": "s13_04",
-              "text": "Pike brings her back: she draws breath again."
+              "text": "Pike brought her back: she drew breath again."
             },
             "evidence": "s8_01"
           },
           {
             "id": "fungrim",
-            "note": "Climbed the dragon, laughing as he fought, as Mortis remembers him.",
+            "note": "Climbed the dragon, laughing as he fought, as Mortis remembered him.",
             "evidence": "s13_03"
           }
         ]
