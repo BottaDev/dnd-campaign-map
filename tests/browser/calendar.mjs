@@ -414,11 +414,46 @@ await check("commitments that belong together stand under one heading that says 
     eq((await g.locator(".cc-cal-cgs").textContent()), "2 compromisos · Ereldra · Plazo: ≈ Día 41 · Vence al día siguiente; la hora no está registrada", "how many, whose, by when");
     eq(await g.locator("a .cc-row-sub").count(), 0, "a row repeats none of it");
     assert((await text(page, ".cc-cal-open .cc-cal-commits > a")).includes("Mortis · Sin plazo conocido"), "one on its own says all of it");
-    eq(await text(page, ".cc-cal-open .cc-cal-commits > a:has-text('whose') .cc-row-sub"), "Sin plazo conocido", "those it only names are not said to owe it");
+    eq(await text(page, ".cc-cal-open .cc-cal-commits > a:has-text('whose') .cc-row-sub"), "No consta quién responde · Sin plazo conocido", "those it only names are not said to owe it: nobody is recorded, and that is said");
     eq(await page.locator(".cc-cal-day .cc-cal-cgroup a").count(), 2, "the same group on its day");
     eq(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, "nothing sideways");
     eq(await page.$$eval(".cc-cal a, .cc-cal summary, .cc-cal button", es => es.filter(e => e.offsetHeight && e.offsetHeight < 44).length), 0, "44 px targets");
     await shot(page, `group-${size.width}`);
+    await ctx.close();
+  }
+});
+
+// Day 40 with a deadline and a settled commitment besides its 66 events: the fullest a cell gets.
+await check("a month's cell: number, count and marks never touch, the count reads at 4.5:1 chosen or not, and the whole cell is the finger's", async () => {
+  const both = [...COMMITMENTS, { ...COMMITMENTS[0], id: "fx-today", title: "Fixture: today", deadline: { day: CUR, precision: "exact" } }];
+  for (const width of [320, 360, 375, 390, 768, 1280]) {
+    const { ctx, page } = await open({ width, height: 800 }, "#/chronicle/calendar/m0867-02", { commitments: both });
+    await page.click(`.cc-cal-cell[data-day="${CUR}"]`); await page.waitForSelector(`.cc-cal-cell.is-sel[data-day="${CUR}"]`);
+    eq(await page.locator(`.cc-cal-cell[data-day="${CUR}"] .cc-cal-marks .cc-ico`).count(), 2, `${width}: two marks`);
+    eq(await page.$$eval(".cc-cal-cell", cs => cs.flatMap(c => { const bs = [...c.querySelectorAll(".cc-cal-date,.cc-cal-cn,.cc-cal-marks .cc-ico")].map(e => e.getBoundingClientRect());
+      return bs.flatMap((a, i) => bs.slice(i + 1).filter(b => Math.min(a.right, b.right) - Math.max(a.left, b.left) > .2 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > .2).map(() => c.dataset.day)); })), [], `${width}: nothing overlaps`);
+    const contrast = () => page.$$eval(".cc-cal-cn", ns => { const x = Object.assign(document.createElement("canvas"), { width: 1, height: 1 }).getContext("2d", { willReadFrequently: true });
+      const lum = d => [0, 1, 2].reduce((s, i) => { const v = d[i] / 255; return s + [.2126, .7152, .0722][i] * (v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4); }, 0);
+      return Math.min(...ns.map(n => { const cols = []; for (let e = n; e; e = e.parentElement) cols.unshift(getComputedStyle(e).backgroundColor); x.fillStyle = "#000"; x.fillRect(0, 0, 1, 1);
+        const paint = c => { x.fillStyle = c; x.fillRect(0, 0, 1, 1); return lum(x.getImageData(0, 0, 1, 1).data); }; let bg = 0; cols.forEach(c => { bg = paint(c); }); const fg = paint(getComputedStyle(n).color);
+        return (Math.max(fg, bg) + .05) / (Math.min(fg, bg) + .05); })); });
+    let c = await contrast(); assert(c >= 4.5, `${width}: the counts, one of them chosen (${c.toFixed(2)}:1)`);
+    await page.hover('.cc-cal-cell[data-day="38"]'); await page.waitForTimeout(250); c = await contrast(); assert(c >= 4.5, `${width}: one under the pointer (${c.toFixed(2)}:1)`);
+    if (width < 720) { const step = await page.$$eval(".cc-cal-week:nth-child(2) .cc-cal-cell", cs => cs[1].getBoundingClientRect().left - cs[0].getBoundingClientRect().left);
+      eq(await page.$$eval(".cc-cal-week:nth-child(2) .cc-cal-cell", (cs, step) => cs.slice(0, 6).filter(c => { const r = c.getBoundingClientRect(), y = r.top + 20, mid = r.left + step - (step - r.width) / 2;
+        return document.elementFromPoint(mid - 1, y) !== c || document.elementFromPoint(mid + 1, y) === c; }).length, step), 0, `${width}: no dead gap, no shared one`); }
+    await shot(page, `month-${width}`); await ctx.close();
+  }
+});
+
+await check("phone · a commitment's page and its block on every entry: each link that stands alone has 44 px of its own", async () => {
+  for (const width of [375, 390]) {
+    const { ctx, page } = await open({ width, height: 812 }, "#/chronicle/calendar");
+    for (const [hash, scope] of [["#/chronicle/commitment/fx-terms", ".cc-commit"], ["#/chronicle/commitment/fx-limbo", ".cc-commit"], [`#/chronicle/event/${SET.id}`, ".cc-cal-block"], ["#/characters/character/ereldra", ".cc-cal-block"]]) {
+      await goto(page, hash); await page.waitForSelector(`${scope} a`); await page.waitForTimeout(100);
+      eq(await page.$$eval(`${scope} a, ${scope} button`, as => as.filter(a => { a.scrollIntoView({ block: "center" }); const r = a.getClientRects()[0], x = r.left + Math.min(r.width / 2, 20), y = r.top + r.height / 2;
+        const own = d => { const t = document.elementFromPoint(x, y + d); return !!t && a.contains(t); }; let up = 0, down = 0; while (up < 40 && own(-up - 1)) up++; while (down < 40 && own(down + 1)) down++; return !own(0) || up + down + 1 < 44; }).map(a => a.textContent)), [], `${width} ${hash}`);
+    }
     await ctx.close();
   }
 });
@@ -471,6 +506,9 @@ await check("desktop · commitments (fixture): page, state, favourite and histor
   await page.waitForFunction(() => /nobody knows/.test((document.querySelector(".cc-detail .cc-doc-h") || {}).textContent || ""));
   assert((await page.textContent(".cc-detail .cc-badge")).includes("Estado desconocido"), "an unknown status says so");
   assert((await page.textContent(".cc-detail .cc-facts")).includes("Sin plazo conocido"), "an unknown deadline too");
+  eq(await page.textContent(".cc-detail .cc-facts dd"), "No consta quién responde", "and that nobody is recorded as answering for it, in the list's words");
+  await goto(page, "#/chronicle/commitment/fx-limbo"); await page.waitForFunction(() => /soul moves on/.test((document.querySelector(".cc-detail .cc-doc-h") || {}).textContent || ""));
+  assert(!(await page.textContent(".cc-detail .cc-facts")).includes("No consta"), "settled, it no longer matters");
   await goto(page, "#/sessions/session/8");
   await page.waitForSelector(".cc-detail .cc-xblocks");
   assert((await text(page, ".cc-detail .cc-xblocks")).includes("Días 32–35 · 4 días"), "a session's time in the story");

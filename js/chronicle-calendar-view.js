@@ -41,15 +41,17 @@
   // People by name, a list of every party member as "the whole party".
   const names = (ui, ids) => (ids.length > 1 && ui.model.pcs.length === ids.length && ids.every(id => ui.model.pcs.some(p => p.id === id)) ? ui.t("calendar.wholeParty")
     : ids.map(id => ui.model.personById.get(id).name).join(", "));
+  // Whose a commitment is: who is recorded as having to keep it; while it is not settled, that nobody is recorded is said.
+  // Those it only names are on its page.
+  const whose = (ui, ids, display) => (ids.length ? names(ui, ids) : ["fulfilled", "cancelled"].includes(display) ? "" : ui.t("calendar.whoUnknown"));
   const sentence = parts => parts.filter(Boolean).join(" · ");
   // A list of commitments, those that belong together under one heading (Cal.groupCommitments) that says once what they
-  // share: whose they are, the deadline, the state. A row then says only what is its own. Whose a commitment is = who
-  // is recorded as having to keep it; those it only names are on its page.
+  // share: whose they are, the deadline, the state. A row then says only what is its own.
   const commitmentRows = (ui, ids) => {
     const h = ui.h, row = (c, g) => {
       const st = Cal.commitmentState(ui.model, c);
       return ui.relRow({ key: c.id, href: ui.href("commitment", c.id), title: c.title,
-        sub: sentence([g ? "" : names(ui, c.responsibleIds), g && g.dueText ? "" : dueLine(ui, st), g && g.leftText ? "" : st.leftText]),
+        sub: sentence([g ? "" : whose(ui, c.responsibleIds, st.display), g && g.dueText ? "" : dueLine(ui, st), g && g.leftText ? "" : st.leftText]),
         ...(g && g.allSame ? {} : { badge: st.label, badgeCls: `cc-badge tone-${st.tone}`, badgeIcon: ui.statusIcon(st.tone) }) });
     };
     return h("div", { className: "cc-rows cc-cal-commits" }, Cal.groupCommitments(ui.model, ids.map(id => ui.model.commitmentById.get(id))).map(g => {
@@ -57,7 +59,7 @@
       const allSame = g.items.every(c => Cal.commitmentState(ui.model, c).label === g.label);
       return h("div", { key: g.key, className: "cc-cal-cgroup", role: "group", "aria-label": g.title },
         h("div", { className: "cc-cal-cgh" }, h("p", { className: "cc-cal-cgt" }, g.title), allSame ? ui.badge(g.tone, g.label) : null,
-          h("p", { className: "cc-cal-cgs" }, sentence([ui.t("calendar.groupCount", { count: g.items.length }), names(ui, g.responsibleIds), g.dueText, g.leftText]))),
+          h("p", { className: "cc-cal-cgs" }, sentence([ui.t("calendar.groupCount", { count: g.items.length }), whose(ui, g.responsibleIds, g.display), g.dueText, g.leftText]))),
         g.items.map(c => row(c, { ...g, allSame })));
     }));
   };
@@ -316,7 +318,8 @@
       anchor != null ? h("div", { className: "cc-actrow" }, ui.action(calHref(ui, anchor), "calendar", t("calendar.viewOnCalendar"))) : null,
       c.summary ? h("p", { className: "cc-lead" }, c.summary) : null,
       h("dl", { className: "cc-facts" },
-        c.responsibleIds.length ? fact("resp", t("calendar.responsible", { count: c.responsibleIds.length }), ...names(c.responsibleIds)) : null,
+        c.responsibleIds.length ? fact("resp", t("calendar.responsible", { count: c.responsibleIds.length }), ...names(c.responsibleIds))
+          : whose(ui, [], st.display) ? fact("resp", t("calendar.responsible", { count: 1 }), whose(ui, [], st.display)) : null,
         c.setBy.personId ? fact("by", t("calendar.imposedBy"), ...names([c.setBy.personId])) : null,
         fact("dl", t("calendar.deadline"), Cal.dueWhen(m, st.due) || t("calendar.dueUnknown"), ...(st.due.day != null && st.due.from === st.due.to ? [sub(Cal.labelFor(m, st.due.day, "date")), wrote(st.due.day)] : []),
           st.due.precision === "approximate" ? sub(t("calendar.approx")) : null, c.deadline.text ? sub(t("calendar.inSource", { text: c.deadline.text })) : null),

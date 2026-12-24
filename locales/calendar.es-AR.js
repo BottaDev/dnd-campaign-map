@@ -73,6 +73,7 @@
       inSource: "Según la fuente: «{text}»",
       left: "Tiempo restante",
       responsible: { one: "Responsable", other: "Responsables" },
+      whoUnknown: "No consta quién responde",
       imposedBy: "Lo exige",
       setBy: "Se fijó",
       settled: "Se resolvió",

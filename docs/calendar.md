@@ -14,7 +14,7 @@ Feature id `calendar`, order 10, file `commitments`, kind `commitment`. Why it i
 | `locales/calendar.{en,es-AR}.js` | Namespace `calendar`, identical keys. |
 | `css/calendar.css` | `.cc-cal*`, `.cc-commit`; Grimorio tokens only. |
 | `tests/calendar.test.js` | 23 unit tests (fixtures + the frozen campaign). |
-| `tests/browser/calendar.mjs` | 22 browser checks at 1280, 375 and 320 px (run by `tests/browser/features.mjs`). |
+| `tests/browser/calendar.mjs` | 24 browser checks at 1280 to 320 px (run by `tests/browser/features.mjs`). |
 
 ## Which date a day shows
 
@@ -149,7 +149,9 @@ badStatus,unknownRef,badDeadline,deadlineBeforeStart}`, `calendar.event.{badDay,
     estimate (U8, "probably"), so all four are `approximate`, and each quotes the words that fit it.
   - Added on 2026-12-24, for the DM's review: Ereldra's deal with Torog (`s17_13`, `s17_14`) and the axe's promised return
     (`s13_01`, `s15_04`, session 15's log). Neither has a term, so both are `precision: "unknown"` and never due nor late.
-    The record of the axe names nobody as responsible: the letter's sender is not said.
+    The record of the axe names nobody as responsible: the letter's sender is not said, and the page and every list say
+    so (`calendar.whoUnknown`, only while a commitment is not settled). That Ereldra *could* leave the axe in Kraghammer is
+    `s15_08`; that she *means to* is said only by session 15's log (Plot C), so the record keeps to the event.
   - Not recorded: "put Ayante to the test" (`s8_05`), Pelor's charge to Sorfon. No event says whether it happened: a
     question for the DM.
 - **D4 (the optional `campaignDayEnd` / `datePrecision` event fields)** — read by `event.when` and validated, carried by no event yet.

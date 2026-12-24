@@ -100,7 +100,8 @@
 .cc-cal-cell.is-sel::before{content:"";position:absolute;left:-1px;top:6px;bottom:6px;width:3px;background:var(--ribbon);}
 .cc-cal-date{font-size:15px;font-weight:600;line-height:1;}
 .cc-cal-cn{align-self:flex-end;padding:0 5px;border-radius:var(--r-sm);background:var(--gilt-hair);font-size:12px;font-weight:700;text-align:center;color:var(--gilt);}
-.cc-cal-cn.is-zero{background:none;font-weight:400;color:var(--muted);}
+.cc-cal-cell:hover .cc-cal-cn,.cc-cal-cell.is-sel .cc-cal-cn{background:var(--card-bg);}   /* gilt on gilt over a raised cell: 4.4:1 */
+.cc-cal-cell .cc-cal-cn.is-zero{background:none;font-weight:400;color:var(--muted);}
 .cc-cal-marks{position:absolute;top:4px;right:4px;display:flex;gap:2px;}
 .cc-cal-marks .cc-ico{width:14px;height:14px;}
 .cc-cal-bars{position:absolute;left:6px;right:6px;bottom:3px;height:2px;border-radius:1px;}
@@ -109,8 +110,18 @@
 .cc-cal-keys{margin:8px 0 0;font-family:var(--font-ui);font-size:12.5px;color:var(--muted);}
 .cc-cal-pick{margin-top:16px;}
 @media (max-width:719px){
+  .cc-cal-cell{min-height:50px;}
+  .cc-cal-cell::after{content:"";position:absolute;inset:-2.5px;}   /* half the gap on each side is the cell's too */
+  .cc-cal-marks{flex-direction:column;top:3px;gap:1px;}
+  .cc-cal-marks>:not(:only-child) .cc-ico{width:11px;height:11px;}
+  .cc-cal-cn{line-height:14px;}
+  .cc-commit .cc-facts dd>.cc-a{position:relative;display:inline-block;min-width:44px;margin:-10px 0;padding:10px 0;}   /* 44 px to the finger, the same lines to the eye */
   .cc-cal-keys{display:none;}
   .cc-cal-party .cc-pcchip{flex:1 1 0;justify-content:center;gap:0;padding:4px 6px;}
   .cc-cal-party .cc-pcchip .cc-seal{display:none;}
   .cc-cal-evk{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;}
+}
+@media (max-width:374px){
+  .cc-cal-marks{right:2px;}
+  .cc-cal-marks .cc-ico{width:12px;height:12px;}
 }

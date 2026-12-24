@@ -73,6 +73,7 @@
       inSource: "In the source: “{text}”",
       left: "Time left",
       responsible: { one: "Responsible", other: "Responsible" },
+      whoUnknown: "Who answers for it is not recorded",
       imposedBy: "Imposed by",
       setBy: "Set",
       settled: "Settled",
