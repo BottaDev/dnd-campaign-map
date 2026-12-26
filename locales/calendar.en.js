@@ -11,7 +11,7 @@
       today: "Current date",
       todayTitle: "Go to the campaign's current date",
       current: "Campaign's current date: {date}",
-      currentFrom: "end of Session {n}",
+      currentFrom: "end of Session\u00a0{n}",
       currentNone: "The campaign has no dated event yet.",
       narrative: "Dates in the story's world. Real game nights appear as “played\u00a0…”.",
       groupBy: "What {who} demands",

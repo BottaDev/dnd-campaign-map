@@ -150,8 +150,9 @@ test("6 · unknown is never fact, and the strings: every one used, in both langu
   used.forEach(k => { assert.ok(get(en, k) != null, `en now.${k}`); assert.ok(get(es, k) != null, `es now.${k}`); });
   // The keys built at run time: the group's states.
   ["together", "samePlace"].forEach(k => ["", "Log"].forEach(x => assert.ok(en.group[k + x] && es.group[k + x])));
-  ["partial", "several", "unknown"].forEach(k => assert.ok(en.group[k] && es.group[k]));
-  const dynamic = /^group\.(together|samePlace|partial|several|unknown)/, leaves = (o, p = "") => Object.entries(o).flatMap(([k, v]) => (typeof v === "object" && !("other" in v) ? leaves(v, `${p}${k}.`) : [`${p}${k}`]));
+  ["partial", "several", "unknown", "apart", "apartLog", "src", "srcLog"].forEach(k => assert.ok(en.group[k] && es.group[k], k));
+  ["due", "quests", "arcs"].forEach(k => ["one", "other"].forEach(n => assert.ok(en.holds[k][n] && es.holds[k][n], `holds.${k}`)));     // what a card says it holds
+  const dynamic = /^(group\.(together|samePlace|partial|several|unknown|apart|src)|holds\.)/, leaves = (o, p = "") => Object.entries(o).flatMap(([k, v]) => (typeof v === "object" && !("other" in v) ? leaves(v, `${p}${k}.`) : [`${p}${k}`]));
   assert.deepEqual(leaves(en).filter(k => !used.includes(k) && !dynamic.test(k)), [], "no unused string");
   // A deadline's and a fate's words are the calendar's and the battle log's: also how many were captured or escaped, and that
   // nobody is recorded as answering for a commitment.
@@ -252,6 +253,19 @@ test("12 · the real quests: personal, shared and party goals; taking part is no
     "pelor-charge": "direct incidental incidental direct", "soul-forge": "- direct direct -", "voice-beneath-temple": "- direct direct -",
     cassandra: group, "the-fourteen": group, strahd: group, "corrupted-dragon": group, locus: group, hunted: group, "greyskull-debt": group,
   });
+});
+
+test("12a · the other sections read whose quest it is through peer(\"now\"): the party's, somebody's own, or named with others", () => {
+  const api = Model.peer("now");
+  assert.deepEqual([api && api.questRole, api && api.questOwner], [N.questRole, N.questOwner], "the functions of this page, not a copy");
+  const m = build(loadFrozenData()), all = m.people.filter(p => p.kind === "pc").map(p => p.id), of = id => api.questOwner(m, m.questById.get(id));
+  const got = m.quests.filter(q => q.status === "active").map(q => api.questOwner(m, q)), kinds = k => got.filter(x => x.kind === k);
+  assert.deepEqual([kinds("group").length, kinds("personal").length, kinds("named")], [7, 6, [{ kind: "named", ids: ["ereldra", "mortis"] }]]);
+  assert.ok(kinds("group").every(x => x.ids.join() === all.join()), "the party's: all of them, in the party's order");
+  assert.deepEqual(of("pelor-charge"), { kind: "personal", ids: ["sorfon"] }, "somebody's own goal, though it names another member too");
+  m.quests.forEach(q => { const o = api.questOwner(m, q); assert.ok(o === null || o.ids.length, `${q.id}: whatever its status`); });
+  const c = campaign([ev("e1", ["ayante"], { questIds: ["q"] })], { quests: [{ id: "q", title: "Q", status: "completed", characterIds: [] }] });
+  assert.deepEqual([N.questRole(c, c.questById.get("q"), "ayante"), api.questOwner(c, c.questById.get("q"))], ["secondary", null], "taking part is not having the quest");
 });
 
 test("12b · on a card, a goal shared with others is told apart from one recorded as somebody else's", () => {

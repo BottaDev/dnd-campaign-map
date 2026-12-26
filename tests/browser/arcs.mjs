@@ -65,6 +65,8 @@ const hashOf = page => new URL(page.url()).hash;
 const cards = page => page.$$eval(".cc-arccard .cc-ctitle", els => els.map(e => e.textContent.trim()));
 const openFilters = async page => { if (!await page.locator("#cc-arcs-filters").count()) await page.click("[aria-controls=cc-arcs-filters]"); await page.waitForSelector("#cc-arcs-filters"); };
 const pick = async (page, key, value) => { await openFilters(page); await page.selectOption(`#cc-arcs-filters select[name=arcs-${key}]`, value); };
+/** On phones the filters are a sheet: its last button closes it and says how many arcs are left. */
+const shut = async page => { if (await page.locator(".cc-sheet-f").count()) { await page.click(".cc-sheet-f .cc-btn:last-child"); await page.waitForSelector(".cc-sheet", { state: "detached" }); } };
 const fits = page => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1);
 
 await check("arcs · no file (404) or an empty one: no tab, the empty state, the rest of the chronicle intact", async () => {
@@ -73,7 +75,7 @@ await check("arcs · no file (404) or an empty one: no tab, the empty state, the
     await page.click("[data-more=tab]");
     eq(await page.locator(".cc-menu-i", { hasText: "Arcos" }).count(), 0, `${JSON.stringify(arcs)}: not offered under «Más»`);
     await page.keyboard.press("Escape");
-    assert(await page.locator(".cc-card").count() > 50, "the Chronicle still lists its events");
+    assert((await page.$$eval(".cc-gcount", ns => ns.reduce((s, n) => s + +n.textContent, 0))) > 50 && await page.locator(".cc-card").count() > 20, "the Chronicle still lists its events");
     await page.evaluate(() => { location.hash = "#/arcs"; });
     await page.waitForSelector(".cc-arcs .cc-empty");
     eq((await page.textContent(".cc-arcs .cc-empty")).trim(), "Aún no hay arcos narrativos registrados.", "empty state");
@@ -91,7 +93,7 @@ await check("arcs · desktop: the tab, the list, the filters panel (status, kind
   await page.waitForSelector(".cc-arccard");
   eq(hashOf(page), "#/arcs", "route");
   eq(await cards(page), ["Arco de prueba de Sorfon", "Fixture arc of Mortis", "Fixture world arc"], "latest update first (ties by English title)");
-  assert(/Activos: 1 de 3\./.test(await page.textContent(".cc-sec-sub")), "subtitle");
+  assert(/Activos: 1 de 3/.test(await page.textContent(".cc-sec-sub")), "subtitle");
   eq(await page.locator("#cc-arcs-filters").count(), 0, "the filters start folded");
   const filterBtn = "[aria-controls=cc-arcs-filters]";
   await pick(page, "status", "suspended");
@@ -165,7 +167,7 @@ await check("arcs · an arc beside the list: timeline, open items, links keep th
   await page.waitForSelector(".cc-detail .cc-doc-h");
   eq(hashOf(page), "#/arcs/arc/fx-sorfon", "route");
   eq((await page.textContent(".cc-doc-h")).trim(), "Arco de prueba de Sorfon", "title");
-  eq((await page.textContent(".cc-dockind")).trim(), "Arco narrativo", "kind");
+  assert((await page.textContent(".cc-doc .cc-kick")).trim().startsWith("Arco narrativo"), "kind, over the title");
   eq(await page.locator(".cc-arccard.is-sel").count(), 1, "the open card has the ribbon");
   const beats = await page.$$eval(".cc-arc-tl .cc-beat-t", els => els.map(e => e.textContent.trim()));
   eq(beats.length, 5, "five beats");
@@ -274,11 +276,21 @@ await check("arcs · clearing the filters with the keyboard keeps the focus: on 
     const on = () => page.evaluate(() => { const a = document.activeElement; return a.getAttribute("aria-controls") || a.type || a.tagName; });
     const press = async sel => { await page.focus(sel); await page.keyboard.press("Enter"); await page.waitForSelector(sel, { state: "detached" }); };
     await pick(page, "scope", "world");
-    await press("#cc-arcs-filters button:has-text('Borrar filtros')");
-    eq([await on(), (await cards(page)).length], ["cc-arcs-filters", 3], `${where}: cleared in the panel`);
-    await page.keyboard.press("Tab");
-    eq(await page.evaluate(() => document.activeElement.name), "arcs-status", `${where}: the next Tab enters the panel`);
-    const none = async () => { await page.fill(".cc-arcs .cc-search input", "Caval"); await pick(page, "scope", "world"); await page.waitForSelector(".cc-arcs .cc-empty"); };   // only Mortis's arc has the word
+    if (where === "phone") {
+      const said = () => page.textContent(".cc-sheet-f .cc-btn:last-child");
+      eq(await said(), "Ver 1 arco", "the sheet says how many are left");
+      await page.focus(".cc-sheet-f .cc-btn"); await page.keyboard.press("Enter");
+      await page.waitForFunction(() => /3/.test(document.querySelector(".cc-sheet-f .cc-btn:last-child").textContent));
+      eq([await page.evaluate(() => document.activeElement.textContent.trim()), (await cards(page)).length, await said()], ["Borrar filtros", 3, "Ver 3 arcos"], "phone: cleared in the sheet, the focus where it was");
+      await page.keyboard.press("Tab"); await page.keyboard.press("Enter"); await page.waitForSelector(".cc-sheet", { state: "detached" });
+      eq(await on(), "cc-arcs-filters", "phone: closed, the focus on the button that opened it");
+    } else {
+      await press("#cc-arcs-filters button:has-text('Borrar filtros')");
+      eq([await on(), (await cards(page)).length], ["cc-arcs-filters", 3], `${where}: cleared in the panel`);
+      await page.keyboard.press("Tab");
+      eq(await page.evaluate(() => document.activeElement.name), "arcs-status", `${where}: the next Tab enters the panel`);
+    }
+    const none = async () => { await page.fill(".cc-arcs .cc-search input", "Caval"); await pick(page, "scope", "world"); await shut(page); await page.waitForSelector(".cc-arcs .cc-empty"); };   // only Mortis's arc has the word
     await none();
     await press(".cc-arcs .cc-empty button:has-text('Borrar filtros')");
     eq([await on(), await cards(page)], ["cc-arcs-filters", ["Fixture arc of Mortis"]], `${where}: cleared in the message without results`);
@@ -296,7 +308,7 @@ await check("arcs · the language switch keeps the route and translates the arc,
   await page.waitForFunction(() => document.documentElement.lang === "en");
   eq(hashOf(page), "#/arcs/arc/fx-sorfon", "route kept");
   eq((await page.textContent(".cc-doc-h")).trim(), "Fixture arc of Sorfon", "English original");
-  eq((await page.textContent(".cc-dockind")).trim(), "Narrative arc", "kind");
+  assert((await page.textContent(".cc-doc .cc-kick")).trim().startsWith("Narrative arc"), "kind, over the title");
   assert(/How it unfolded/.test(await page.textContent(".cc-detail")) && /Turning\spoint/.test(await page.textContent(".cc-arc-tl")), "labels");
   eq((await page.textContent(".cc-tab.is-on .cc-tab-label")).trim(), "Arcs", "tab");
   assert(/Active/.test(await page.textContent(".cc-arccard")), "the list too");
@@ -312,7 +324,7 @@ await check("arcs · the language switch keeps the route and translates the arc,
 
 await check("arcs · phone 375: More → Arcos, filters fit, a card opens full screen, Back to the list", async () => {
   const { ctx, page } = await open(PHONE, "#/chronicle");
-  await page.locator("button.cc-bn").tap();
+  await page.tap("[data-more=sheet]");
   await page.locator(".cc-sheet-item", { hasText: "Arcos" }).tap();
   await page.waitForSelector(".cc-arccard");
   eq(hashOf(page), "#/arcs", "route");
@@ -333,6 +345,7 @@ await check("arcs · phone 375: More → Arcos, filters fit, a card opens full s
   eq([await cut(), await fits(page)], [[], true], "nor at 320 px");
   await page.setViewportSize({ width: 375, height: 812 });
   await page.screenshot({ path: path.join(OUT, "arcs-phone-list.png"), fullPage: true });
+  await shut(page);
   await page.locator(".cc-arccard", { hasText: "Fixture arc of Mortis" }).tap();
   await page.waitForSelector(".cc-doc-h");
   eq(hashOf(page), "#/arcs/arc/fx-mortis", "opened");
@@ -342,6 +355,21 @@ await check("arcs · phone 375: More → Arcos, filters fit, a card opens full s
   await page.waitForFunction(() => location.hash === "#/arcs");
   await page.waitForSelector(".cc-arccard");
   await ctx.close();
+});
+
+await check("arcs · a screen reader hears a card's title and state as its name, the rest as its description, both languages", async () => {
+  for (const lang of ["es-AR", "en"]) {
+    const { ctx, page } = await open(DESKTOP, "#/arcs", { lang });
+    await page.waitForSelector(".cc-arccard");
+    const all = await page.$$eval("a.cc-arccard", as => as.map(a => { const x = s => { const e = a.querySelector(s); return e ? e.textContent.trim().replace(/\s+/g, " ") : ""; };
+      return { name: `${x(".cc-ctitle")} ${x(".cc-badge")}`, text: x(".cc-ctext"), meta: x(".cc-cmeta"), said: (a.getAttribute("aria-describedby") || "").split(" ").map(id => { const e = document.getElementById(id); return e ? e.textContent.trim().replace(/\s+/g, " ") : ""; }).join(" | ") }; }));
+    assert(all.length > 1, "cards to read");
+    for (const c of all) {
+      eq(await page.getByRole("link", { name: c.name, exact: true }).count(), 1, `${lang}: a link called «${c.name}»`);
+      assert(c.text && c.said.includes(c.text) && c.said.includes(c.meta), `${lang} «${c.name}»: described by its text and its line: ${c.said}`);
+    }
+    await ctx.close();
+  }
 });
 
 await check("arcs · phone: everything that can be tapped on an arc's page takes a finger (44 px, none over another); the marks fit at 320", async () => {

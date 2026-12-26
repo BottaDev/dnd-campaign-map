@@ -1,10 +1,11 @@
-// The visual system's contracts, read from index.html: every event type has exactly one icon and a
+// The visual system's contracts, read from index.html and the shared stylesheets (css/): every event type has exactly one icon and a
 // colour family with a token; every quest status has an icon and a tone; and there is one dark theme
 // only — no light tokens, no toggle, no stored preference that could bring it back.
 "use strict";
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { Model, I18N, readText } = require("./helpers");
+const fs = require("node:fs"), path = require("node:path");
+const { Model, I18N, ROOT, readText, sharedCss } = require("./helpers");
 
 const html = readText("index.html");
 const block = name => {
@@ -13,7 +14,7 @@ const block = name => {
   return html.slice(start, html.indexOf("\n};", start));
 };
 const keysOf = src => [...src.matchAll(/^\s{2}(\w+):/gm)].map(m => m[1]);
-const css = html.slice(html.indexOf("<style>\n"), html.indexOf("</style>\n</helmet>"));
+const css = sharedCss();
 
 test("1 · every event type has its own icon (and no icon for a type that does not exist)", () => {
   const icons = keysOf(block("EVENT_ICON_SHAPES"));
@@ -54,14 +55,19 @@ test("3 · every quest status tone has an icon, a token and a class (never colou
     assert.match(css, new RegExp(`\\.tone-${t}\\{--tone:var\\(`), `.tone-${t}`);
   }
   assert.match(html, /badgeIcon:this\.statusIcon\(q\.statusTone\)/, "status chips carry their icon");
-  // …on every quest card too, beside the title: the edge colour and the group heading never carry the status alone.
-  assert.match(html, /<span class="cc-qcard-h"><span class="cc-ctitle">\{\{ q\.title \}\}<\/span><span class="\{\{ q\.badgeCls \}\}">\{\{ q\.badgeIcon \}\}\{\{ q\.badge \}\}<\/span><\/span>/, "quest cards carry their status badge");
-  assert.match(html, /const card=q=>\(\{ \.\.\.this\.questRow\(q\),/, "built like every other quest row");
+  // …and in the Quests section the heading of each group gives the status with its icon and its word, right above its
+  // cards: the colour on their edge never says it alone, and no card repeats it (its place is for whose the quest is).
+  assert.match(html, /<h2 class="\{\{ grp\.cls \}\}">\{\{ grp\.icon \}\}\{\{ grp\.label \}\}/, "the group heading carries its icon and its word");
+  assert.match(html, /return \{label:labelOf\(st\),[^\n]*icon:this\.statusIcon\(toneOf\(st\)\),cls:`cc-h2 tone-\$\{toneOf\(st\)\}`\}/, "one status, one icon, one colour per group");
+  const qcard = html.slice(html.indexOf('<span class="cc-qcard-h">'), html.indexOf("</a>", html.indexOf('<span class="cc-qcard-h">')));
+  assert.match(qcard, /\{\{ q\.title \}\}[^\n]*\{\{ q\.own \}\}/, "the card says whose it is beside its title");
+  assert.ok(!qcard.includes("q.badge"), "and does not repeat the status");
+  assert.match(html, /const card=\(q,said\)=>\(\{ \.\.\.this\.questRow\(q\),/, "built like every other quest row");
 });
 
 test("4 · one dark theme: no light tokens, no toggle, no theme strings", () => {
   for (const gone of ["theme-light", "theme-dark", "toggleTheme", "darkMode", "onThemeToggle", "t.theme.", "prefers-color-scheme"])
-    assert.ok(!html.includes(gone), `index.html still mentions ${gone}`);
+    assert.ok(!html.includes(gone) && !css.includes(gone), `index.html or css/ still mentions ${gone}`);
   assert.match(html, /<meta name="color-scheme" content="dark">/);
   assert.match(html, /<meta name="theme-color" content="#[0-9a-f]{6}">/);
   // The tour popover (.cc-tour, appended to <body> by Driver.js) shares the same dark tokens.
@@ -93,7 +99,7 @@ test("7 · textures: paper and leather are small WebP files, used through tokens
     const rel = `assets/textures/${f}.webp`, b = fs.readFileSync(path.join(ROOT, rel));
     assert.equal(b.toString("ascii", 0, 4) + b.toString("ascii", 8, 12), "RIFFWEBP", `${rel} is a WebP`);
     assert.ok(b.length < 160 * 1024, `${rel} is ${Math.round(b.length / 1024)} KB`);
-    assert.ok(css.includes(`--${f}:url("${rel}")`), `--${f} token`);
+    assert.ok(css.includes(`--${f}:url("../${rel}")`), `--${f} token`);
     assert.ok(readText("sw.js").includes(`"${rel}"`), `${rel} is precached`);
   }
   assert.ok(css.includes("@media (prefers-reduced-data:reduce),(max-width:359px){ .cc-app,.cc-tour{--paper:none;--leather:none;} }"), "flat surfaces when saving data / smallest phones");
@@ -104,9 +110,8 @@ test("7 · textures: paper and leather are small WebP files, used through tokens
     assert.ok(r.length, `${sel} rule`);
     r.forEach(x => assert.ok(!textured.test(x.body), `${sel} stays flat`));
   }
-  // The runtime rewrites every " camelCase=" in the <x-dc> markup, the stylesheet included: an SVG data URI
-  // must use plain attributes (width/height, not viewBox).
-  assert.ok(!/\s[a-z]+[A-Z][A-Za-z0-9]*\s*=/.test(css), "no camelCase attribute inside the stylesheet");
+  // No stylesheet inside <x-dc>: the runtime rewrites every " camelCase=" of that markup, a data URI's viewBox included.
+  assert.doesNotMatch(html.slice(html.indexOf("<x-dc>")), /<(style|helmet)[\s>]/, "styles live in css/, not in the template");
   // …and on the leather only the covers: the bars and the controls floating over the map.
   rules.filter(x => /var\(--(bar-bg|float-bg|leather)\)/.test(x.body) && !x.sel.startsWith(".cc-app,.cc-tour"))
     .forEach(x => assert.match(x.sel, /^\.cc-(top|bottom|mapbtn|zbtn)$/, `leather on ${x.sel}`));
@@ -124,4 +129,137 @@ test("9 · the illuminated initial is decoration: the paragraph keeps its whole 
   assert.match(css, /\.cc-lead\.drop::before\{content:attr\(data-initial\) \/ "";/);
   assert.match(css, /@supports \(content:"x" \/ ""\)\{/, "without alt text for generated content, a plain drop cap");
   assert.match(html, /initial=\/\\p\{L\}\/u\.test\(first\)\?first:""/, "only a letter goes in the box");
+});
+
+test("10 · the design system: two families, ten sizes, one letter-spacing, and every colour a token", () => {
+  const bare = f => readText(f).replace(/\/\*[\s\S]*?\*\//g, ""), tokens = bare("css/tokens.css");
+  const others = fs.readdirSync(path.join(ROOT, "css")).filter(f => f !== "tokens.css").map(f => `css/${f}`);
+  const sizes = [...tokens.matchAll(/(--fs-[\w-]+):([\d.]+)px/g)], names = new Set(sizes.map(m => m[1]));
+  assert.ok(names.size >= 5 && names.size <= 10, `${names.size} sizes`);
+  sizes.forEach(m => assert.ok(+m[2] >= (m[1] === "--fs-map" ? 12 : 13), `${m[1]} is ${m[2]}px`));
+  sizes.filter(m => /^--fs-(read|body)$/.test(m[1])).forEach(m => assert.ok(+m[2] >= 16, "what is read is 16px or more"));
+  const spacing = [...tokens.matchAll(/--ls-[\w-]+:([\d.]+)em/g)];
+  assert.ok(spacing.length <= 3 && spacing.every(m => +m[1] <= .08), "letter-spacing stays quiet");
+  others.forEach(f => {
+    const src = bare(f);
+    // The graph writes inside an SVG of its own scale: its words are measured in the drawing's units.
+    if (f !== "css/graph.css") assert.doesNotMatch(src, /font-size:\s*(?!0[;}])[\d.]/, `${f}: sizes are --fs-*`);     // 0 hides a word that only a screen reader needs
+    [...src.matchAll(/font-family:([^;}]+)/g)].forEach(m => assert.match(m[1], /^(var\(--font-(ui|display)\)|inherit)$/, `${f}: ${m[1]}`));
+    [...src.matchAll(/letter-spacing:([^;}]+)/g)].forEach(m => assert.match(m[1], /^(var\(--ls-[\w-]+\)|normal|0)$/, `${f}: ${m[1]}`));
+    assert.doesNotMatch(src.replace(/font-variant-numeric/g, ""), /small-caps/, `${f}: no small capitals`);
+    // The page's edge is painted before .cc-app, where the tokens live, exists; pictures drawn in a data URI cannot read them.
+    const colours = src.replace(/html,body\{[^}]*\}/, "").replace(/url\("data:[^"]*"\)/g, "");
+    assert.doesNotMatch(colours, /#[0-9a-f]{3,8}\b|rgba?\(|hsla?\(/i, `${f}: colours are tokens`);
+  });
+});
+
+test("11 · how a battle ended, and how each person came out of it, have their own tones and icons, never a quest's", () => {
+  const { RESULTS, FATE_TONES } = require("../js/chronicle-battles.js"), icons = keysOf(block("STATUS_ICON_SHAPES"));
+  const own = new Set([...Object.values(RESULTS), ...Object.values(FATE_TONES)]); own.delete("other");      // "other" = nothing recorded
+  assert.ok(own.size >= 8);
+  own.forEach(t => {
+    assert.ok(!["active", "pending", "done", "failed"].includes(t), `${t} is a quest's`);
+    assert.match(css, new RegExp(`\\.tone-${t}\\b[^{]*\\{--tone:var\\(`), `.tone-${t}`);
+    assert.ok(icons.includes(t), `an icon for ${t}`);
+  });
+  // A victory, a defeat, a withdrawal and a fight cut short never look alike.
+  assert.equal(new Set(["victory", "defeat", "retreat", "interrupted", "inconclusive"].map(r => RESULTS[r])).size, 5);
+});
+
+// Every stylesheet, the Taller's included, as rules (sharedCss() has only what is loaded at start).
+const sheets = fs.readdirSync(path.join(ROOT, "css")).map(f => ({ f, src: readText(`css/${f}`).replace(/\/\*[\s\S]*?\*\//g, "") }));
+const every = sheets.flatMap(({ f, src }) => [...src.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map(m => ({ f, sel: m[1].trim(), body: m[2] })));
+
+test("12 · what lies over the page is stacked by one ladder of tokens", () => {
+  const z = n => { const m = css.match(new RegExp(`--z-${n}:(\\d+);`)); assert.ok(m, `--z-${n}`); return +m[1]; };
+  const ladder = ["bar", "welcome", "sheet", "dialog", "search", "skip"].map(z);
+  // A sheet is one step over its own backdrop, so nothing else may take that step.
+  ladder.slice(1).forEach((v, i) => assert.ok(v > ladder[i], `${ladder} rises`));
+  assert.ok(z("dialog") > z("sheet") + 1 && z("skip") < 10000, "under Driver.js's own layer");
+  const user = { ".cc-top": "bar", ".cc-bottom": "bar", ".cc-welcome": "welcome", ".cc-sheet-back": "sheet", ".cc-overlay": "dialog", ".cc-sov": "search", ".cc-skip": "skip" };
+  for (const [sel, n] of Object.entries(user)) assert.ok(every.some(r => r.sel === sel && r.body.includes(`z-index:var(--z-${n})`)), `${sel} takes --z-${n}`);
+  every.forEach(r => [...r.body.matchAll(/(?:^|;)\s*z-index:\s*(-?\d+)/g)].forEach(m => assert.ok(+m[1] < 15, `${r.f} ${r.sel}: ${m[1]} is a layer over the page; use a --z-* token`)));
+});
+
+test("13 · one look for each state: chosen, disabled, pressed, dangerous", () => {
+  const line = "box-shadow:inset 0 -2px 0 var(--gilt)";
+  for (const sel of [".cc-seg button.is-on", ".cc-lang button.is-on"]) assert.ok(every.some(r => r.sel === sel && r.body.includes(line)), `${sel} has the gold line`);
+  // Disabled is said once, for every control: half opacity.
+  every.filter(r => /:disabled/.test(r.sel) && /opacity/.test(r.body)).forEach(r => { assert.equal(r.f, "base.css", `${r.sel} in ${r.f}`); assert.match(r.body, /opacity:\.5;cursor:not-allowed;/); });
+  // A finger gets its answer from :active: whatever changes under the pointer changes when it is pressed too.
+  const pressed = every.filter(r => r.sel.includes(":active")).map(r => r.sel).join(" , ");
+  for (const c of ["cc-tab", "cc-bn", "cc-iconbtn", "cc-btn", "cc-seg button", "cc-lang button", "cc-chip", "cc-pcchip", "cc-linkbtn", "cc-act", "cc-sheet-item", "cc-hit", "cc-mapbtn", "cc-zbtn", "cc-partyrow", "cc-gchip", "cc-cal-cell", "cc-tl-row", "cc-tl-tab", "cc-mx-item"])
+    assert.match(pressed, new RegExp(`\\.${c}(?![\\w-])`), `.${c} answers when pressed`);
+  const danger = every.find(r => r.sel === ".cc-btn.is-danger");
+  assert.ok(danger && /background:transparent/.test(danger.body), "what deletes is never solid gold");
+});
+
+test("14 · the campaign's status colours and the interface's own notices do not lend each other their names", () => {
+  // --st-* is what the data records; the Taller speaks about a draft, so it takes the plain --danger, --warning, --success.
+  // (.cc-tl-plot is a plot of the session, active or completed: the campaign's own state.)
+  every.filter(r => r.f === "taller.css" && !/^\.cc-tl-plot(\.done)?$/.test(r.sel)).forEach(r => assert.doesNotMatch(r.body, /var\(--(st|ev)-/, r.sel));
+  every.filter(r => r.sel.startsWith(".cc-banner") || r.sel.startsWith(".cc-offline")).forEach(r => assert.doesNotMatch(r.body, /--st-/, r.sel));
+});
+
+// One selector's declarations, wherever they are written (a list of selectors counts for each of them).
+const bodies = sel => every.filter(r => r.sel.split(/,(?![^(]*\))/).some(s => s.trim() === sel)).map(r => r.body);
+const says = (sel, re, why) => assert.ok(bodies(sel).some(b => re.test(b)), `${sel}: ${why}`);
+
+test("15 · the offline note has a row of its own, so it never lies over a button; the welcome stays inside the page", () => {
+  const areas = bodies(".cc-app").map(b => (b.match(/grid-template:([^;]+)/) || [])[1]).find(Boolean) || "";
+  assert.deepEqual([...areas.matchAll(/"(\w+)"/g)].map(m => m[1]), ["top", "page", "note", "bar"]);
+  for (const [sel, area] of [[".cc-top", "top"], [".cc-body", "page"], [".cc-offline", "note"], [".cc-bottom", "bar"], [".cc-welcome", "page"]]) says(sel, new RegExp(`grid-area:${area}(;|$)`), `in the row «${area}»`);
+  bodies(".cc-offline").forEach(b => assert.doesNotMatch(b, /position:|z-index:/, "the note is not a layer"));
+  bodies(".cc-welcome").forEach(b => assert.doesNotMatch(b, /position:fixed|--h-bottom/, "the welcome is placed in the page, not in the window"));
+  // The map's zoom hint gives way to an open card, which may reach the plate's foot.
+  says(".cc-mapwrap.has-popup .cc-zlabel", /display:none/, "gives way to a card");
+});
+
+test("16 · what touches the window's edges keeps clear of the notch and the home strip", () => {
+  const edges = { ".cc-mx-sheet": ["left", "right", "bottom"], ".cc-offline": ["left", "right", "bottom"], ".cc-top": ["left", "right"], ".cc-zoom": ["right"], ".cc-page": ["left", "right"] };
+  for (const [sel, sides] of Object.entries(edges)) for (const s of sides) says(sel, new RegExp(`env\\(safe-area-inset-${s}\\)`), `safe on the ${s}`);
+  // …and no width of the window takes it back: a later rule may move them up, never set a bare side.
+  for (const sel of [".cc-mx-sheet", ".cc-mapwrap.is-editing .cc-zoom", ".cc-zoom"]) bodies(sel).forEach(b => assert.doesNotMatch(b, /(?:^|;)\s*(?:left|right):\d/, `${sel}: a bare side`));
+});
+
+test("17 · with the system's own colours (forced-colors) what is chosen still looks chosen", () => {
+  const forced = sheets.flatMap(({ f, src }) => [...src.matchAll(/@media \(forced-colors:active\)\{((?:[^{}]*\{[^{}]*\})*)[^{}]*\}/g)].map(m => ({ f, src: m[1] })));
+  const pair = forced.flatMap(b => [...b.src.matchAll(/([^{}]+)\{([^{}]*)\}/g)]).filter(m => /background:Highlight\b/.test(m[2]) && /color:HighlightText/.test(m[2])).map(m => m[1]).join(" , ");
+  assert.match(pair, /button\[aria-pressed=true\]/, "whatever says it with aria-pressed");
+  // Every other class that says it needs its own line there. Left out: a tab of the top bar (two lines under it, which the
+  // system keeps), a count, and the ones that are buttons with aria-pressed already.
+  const chosen = new Set(every.flatMap(r => [...r.sel.matchAll(/\.(cc-[\w-]+)(?:\.ghost)?\.(is-on|is-active)(?![\w-])/g)].filter(() => /background|box-shadow/.test(r.body) && !/::/.test(r.sel)).map(m => `${m[1]}.${m[2]}`)));
+  assert.ok(chosen.size > 5, "found the chosen looks");
+  [...chosen].filter(c => !/^cc-(pcchip|gchip|favbtn|mk-n|tab)\./.test(c)).forEach(c => assert.ok(pair.includes("." + c), `.${c} in the forced-colors rule`));
+  assert.match(pair, /\.cc-cal-cell\.is-sel/, "the calendar's chosen day");
+});
+
+test("18 · «Sesión N» as a label has one look: 600 in the body's ink, on one line", () => {
+  says(".cc-sess", /white-space:nowrap;font-weight:600;font-variant-numeric:lining-nums;color:var\(--body\)/, "the label");
+  // Its two other names: at the head of a session's events in an arc or a battle, and on the calendar's folds.
+  says(".cc-beats-h", /font-size:var\(--fs-sec\);font-weight:600;color:var\(--body\)/, "as the Chronicle's band (15 px)");
+  says(".cc-cal-sess .cc-cal-sl", /color:var\(--body\)/, "on a fold");
+  assert.match(css, /\.cc-sesshead\{[^}]*font-size:var\(--fs-sec\)/, "the Chronicle's band");
+});
+
+test("19 · notes and lines of help stop at 80 characters, whatever the page's width", () => {
+  for (const sel of [".cc-graph-hint", ".cc-lore-foot", ".cc-cal-kinds", ".cc-hint>span", ".cc-bt-card .cc-cmeta", ".cc-now-src", ".cc-cal-wrote>p", ".cc-mini-cap>span", ".cc-relrow-b .cc-row-sub"]) says(sel, /(?:^|;)max-width:var\(--m-card\)/, "a line of --m-card");
+  says(".cc-plot-npcs li", /max-width:calc\(var\(--m-card\) \+ 14px\)/, "beside its mark");
+  says(".cc-cal-cgs", /padding-right:max\(0px,100% - var\(--m-card\)\)/, "in a row that wraps");
+});
+
+test("20 · a link alone in its line takes 44 px on a touch screen without making that line taller", () => {
+  says(".cc-byline:not(.is-marked)>.cc-a", /position:relative;z-index:1;margin-block:calc\(-1\*var\(--tap-pad\)\)/, "its room lies over the lines beside it");
+  says(".cc-plot-npcs li:has(>.cc-a)", /min-height:44px/, "a whole row for one link");
+  says(".cc-plot-npcs li>.cc-a::after", /position:absolute;inset:0/, "the row answers for its link");
+});
+
+test("21 · every colour, size or space a page asks for exists: a name nobody defines draws nothing, in silence", () => {
+  const scripts = ["index.html", ...fs.readdirSync(path.join(ROOT, "js")).map(f => `js/${f}`)].map(f => ({ f, src: readText(f).replace(/\/\*[\s\S]*?\*\/|(^|\s)\/\/.*$/gm, "") }));
+  const all = [...sheets, ...scripts], defined = new Set();
+  // `--x:` in a stylesheet or an inline style, `"--x": …` in a style object.
+  all.forEach(({ src }) => [...src.matchAll(/(?:^|[\s{;"'`(,])(--[a-z][\w-]*)["']?\s*:(?!["']--)/g)].forEach(m => defined.add(m[1])));
+  all.forEach(({ f, src }) => [...src.matchAll(/var\((--[a-z][\w-]*)\s*([,)])/g)].forEach(m => assert.ok(defined.has(m[1]) || m[2] === ",", `${f}: ${m[1]} is not defined`)));
+  // The name is written whole inside var(): one put together on the way could not be checked.
+  scripts.forEach(({ f, src }) => assert.doesNotMatch(src, /var\(\$\{/, `${f}: var(\${…})`));
 });

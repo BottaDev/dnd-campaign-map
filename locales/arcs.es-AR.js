@@ -5,12 +5,13 @@
     arcs: {
       // La sección (js/chronicle-arcs-view.js): listado, buscador propio, panel de filtros (estado, tipo, personaje) y orden.
       title: "Arcos narrativos",
-      sub: "Cómo evoluciona cada historia, más allá de una misión · Activos: {active} de {count}.",
+      sub: "Activos: {active} de {count}",
       empty: "Aún no hay arcos narrativos registrados.",
-      findPlaceholder: "Buscar arcos por nombre o contenido…",
-      findShort: "Nombre o contenido…",
+      findPlaceholder: "Nombre o contenido…",
+      findShort: "Buscar un arco…",
       findAria: "Buscar arcos narrativos",
       found: { one: "{shown} de {count} arco", other: "{shown} de {count} arcos" },
+      show: { one: "Ver {count} arco", other: "Ver {count} arcos" },
       shown: { one: "{count} arco a la vista", other: "{count} arcos a la vista" },
       none: "No encontramos arcos que coincidan con tu búsqueda.",
       noneFiltered: "Ningún arco coincide con los filtros elegidos.",

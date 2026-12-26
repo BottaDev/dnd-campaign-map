@@ -228,8 +228,8 @@ test("12 · every place a word can be found has a label in both languages", () =
   assert.equal(e("quests.found", { shown: 4, count: 20 }), "4 of 20 quests");
   assert.equal(t("sessions.none"), "No encontramos sesiones que coincidan con tu búsqueda.");
   assert.equal(t("quests.none"), "No encontramos misiones que coincidan con tu búsqueda.");
-  assert.equal(t("sessions.findPlaceholder"), "Buscar sesiones por número, título o contenido…");
-  assert.equal(t("quests.findPlaceholder"), "Buscar misiones por nombre o contenido…");
+  assert.equal(t("sessions.findPlaceholder"), "Número, título o texto…");
+  assert.equal(t("quests.findPlaceholder"), "Nombre o contenido…");
   assert.equal(t("characters.found", { shown: 3, count: 42 }), "3 de 42 personajes");
   assert.equal(e("characters.found", { shown: 1, count: 42 }), "1 of 42 characters");
   assert.equal(t("characters.none"), "No encontramos personajes que coincidan con tu búsqueda.");
@@ -285,17 +285,17 @@ test("14 · index.html: one search field per section, the same markup and behavi
 
 test("15 · index.html: header → search → order/status → list, as asked", () => {
   const sessions = between("<!-- ═══ SESSIONS", "<!-- ═══ QUESTS");
-  const order = ["cc-sechead", "sl.find.inputRef", "t.sessions.orderAria", "sl.items", "sl.none"].map(s => sessions.indexOf(s));
+  const order = ["cc-sechead", "sl.find.inputRef", "sl.inBar", "sl.underBar", "sl.items", "sl.none"].map(s => sessions.indexOf(s));
   assert.ok(order.every((x, i) => x >= 0 && (!i || x > order[i - 1])), `Sessions: ${order}`);
   const quests = between("<!-- ═══ QUESTS", "<!-- ═══ CHARACTERS");
-  const qorder = ["cc-sechead", "ql.find.inputRef", "cc-statusbar", "cc-quests-status", "ql.groups", "ql.none"].map(s => quests.indexOf(s));
+  const qorder = ["cc-sechead", "ql.find.inputRef", "ql.inBar", "ql.underBar", "cc-quests-status", "ql.groups", "ql.none"].map(s => quests.indexOf(s));
   assert.ok(qorder.every((x, i) => x >= 0 && (!i || x > qorder[i - 1])), `Quests: ${qorder}`);
-  // The quest list's headings stay right above their cards (h2 + list), as before.
-  assert.match(quests, /<h2 class="\{\{ grp\.cls \}\}">[^\n]*\n\s*<div class="cc-list">/);
+  // The quest list's headings stay right above their cards: the status, then (for the active ones) whose they are.
+  assert.match(quests, /<h2 class="\{\{ grp\.cls \}\}">[^\n]*\n\s*<div class="\{\{ grp\.colsCls \}\}">\s*<sc-for list="\{\{ grp\.cols \}\}" as="col">\s*<div class="cc-qcol">\s*<sc-if value="\{\{ col\.label \}\}"><h3[^\n]*\n\s*<div class="cc-list">/);
 });
 
 test("16 · index.html: status AND words; the tabs keep their counts; the words never stored", () => {
-  assert.ok(html.includes("m.quests.filter(q=>q.status===st&&found(q))"), "a quest shows when it has the status AND holds the words");
+  assert.ok(html.includes("m.quests.filter(q=>q.status===st&&found(q)).filter(theirs)"), "a quest shows when it has the status AND holds the words");
   assert.ok(html.includes("count:m.quests.filter(q=>q.status===st).length"), "the tabs still count every quest of their status");
   assert.ok(html.includes('onClick:()=>this.setState({questStatus:tb.key})'), "changing the status does not touch the words");
   assert.ok(html.includes('onAllStatuses:()=>this.setState({questStatus:"all"})'), "…and seeing every status keeps them too");

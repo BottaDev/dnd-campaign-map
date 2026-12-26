@@ -1,4 +1,4 @@
-/* Chronicle arcs — styles. Only the Grimorio tokens of index.html (.cc-app custom properties); selectors scoped under
+/* Chronicle arcs — styles. Only the Grimorio's tokens (css/tokens.css); selectors scoped under
    .cc-; no new colours (tests/extensions.test.js scans this file). Everything else reuses the page's own plates:
    .cc-qcard (cards), .cc-filters (the panel), .cc-seg, .cc-select, .cc-beats (the timeline), .cc-relrow, .cc-chip. */
 
@@ -9,47 +9,47 @@
   .cc-arcs-filters .cc-fgrid{grid-template-columns:repeat(auto-fit,minmax(min(100%,130px),1fr));}
   .cc-arcs-filters .cc-field:last-child{grid-column:1/-1;}
   .cc-arcs-filters .cc-select{padding:0 26px 0 10px;}
+  .cc-sheet-b.cc-arcs-filters .cc-fgrid{grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));}     /* at 320 one under the other: two would cut «Suspendido (1)» */
 }
 .cc-arcs .cc-results{margin-bottom:12px;}
 
 /* A card's second line: the kind of arc and its protagonists' seals and names. */
-.cc-arc-who{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;font-family:var(--font-ui);font-size:13.5px;line-height:1.35;color:var(--muted);}
-.cc-arc-scope{font-weight:600;letter-spacing:.02em;}
-.cc-arc-prot{display:inline-flex;align-items:center;gap:6px;color:var(--body2);}
+.cc-arc-who{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;font-size:var(--fs-fine);line-height:1.35;color:var(--muted);}
+.cc-arc-scope{font-weight:600;}
+.cc-arc-prot{display:inline-flex;align-items:center;gap:6px;color:var(--body);}
 .cc-arc-prot .cc-seal{flex:none;}
 
 /* An arc's page. */
 .cc-arc .cc-kick .cc-badge{margin-left:2px;}
 .cc-arc-prots{margin:14px 0 4px;}
-.cc-arc-fine{margin:6px 0 0;font-size:14px;}
+.cc-arc-fine{margin:6px 0 0;font-size:var(--fs-meta);}
 .cc-arc-open li{align-items:flex-start;}
 .cc-arc-open-b{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;min-width:0;}
-.cc-arc-refs{display:flex;flex-wrap:wrap;gap:2px 12px;flex-basis:100%;font-family:var(--font-ui);font-size:14px;}
+.cc-arc-refs{display:flex;flex-wrap:wrap;gap:2px 12px;flex-basis:100%;font-size:var(--fs-meta);}
 .cc-arc-sec .cc-plot-k{margin-top:16px;}
-.cc-arc-more{margin-top:12px;}
 .cc-arc .cc-arc-facts{margin-top:22px;}
 /* The timeline: plain steps stay quiet; revelations, conflicts and decisions are named in bold beside a full dot; a
-   turning point stands on a plate of its own, with a gilt diamond on the line. The word always says it too. An event's
+   turning point stands on a plate of its own, with a diamond on the line, in its family's ivory. The word always says it too. An event's
    summary (used when the arc has no note for it) stays short; a note fits whole. */
 .cc-arc-tl .cc-beat-n{display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden;}
-.cc-arc-tl .cc-beat-k{font-weight:700;color:var(--body2);}
+.cc-arc-tl .cc-beat-k{font-weight:700;color:var(--body);}
 .cc-arc-tl .cc-beat[data-role=step]::before{background:var(--elev);box-shadow:inset 0 0 0 2px var(--muted);}
 .cc-arc-tl .cc-beat[data-role=step] .cc-beat-k{font-weight:400;color:var(--muted);}
-.cc-arc-tl .cc-beat[data-role=step] .cc-beat-t{font-size:17px;font-weight:500;color:var(--body2);}
+.cc-arc-tl .cc-beat[data-role=step] .cc-beat-t{font-size:var(--fs-body);font-weight:500;color:var(--body);}
 .cc-arc-tl .cc-beat[data-role=turning]{margin:14px 0 16px;}
-.cc-arc-tl .cc-beat[data-role=turning]::before{left:-23px;top:20px;width:13px;height:13px;border-radius:2px;background:var(--gilt);transform:rotate(45deg);}
-.cc-arc-tl .cc-beat[data-role=turning] .cc-beat-a{padding:12px 14px;border-color:var(--gilt-dim);border-left:3px solid var(--gilt);background:var(--card-bg);}
+.cc-arc-tl .cc-beat[data-role=turning]::before{left:-23px;top:20px;width:13px;height:13px;border-radius:2px;background:var(--ev-turning);transform:rotate(45deg);}
+.cc-arc-tl .cc-beat[data-role=turning] .cc-beat-a{padding:12px 14px;border-color:var(--line);border-left:3px solid var(--ev-turning);background:var(--card-bg);}
 .cc-arc-tl .cc-beat[data-role=turning] .cc-beat-a.is-sel{background:var(--card-bg-sel);}
-.cc-arc-tl .cc-beat[data-role=turning] .cc-beat-k,.cc-arc-tl .cc-beat[data-role=turning] .cc-beat-k .cc-ico{color:var(--gilt);}
-.cc-arc-tl .cc-beat[data-role=turning] .cc-beat-t{font-size:20px;}
+.cc-arc-tl .cc-beat[data-role=turning] .cc-beat-k,.cc-arc-tl .cc-beat[data-role=turning] .cc-beat-k .cc-ico{color:var(--ev-turning);}
+.cc-arc-tl .cc-beat[data-role=turning] .cc-beat-t{font-size:var(--fs-read);}
 
 /* The latest moment has a line of its own under the count. */
-.cc-arc .cc-arc-last{display:flex;align-items:center;width:fit-content;max-width:100%;}
+.cc-arc .cc-byline .cc-arc-last{display:flex;align-items:center;width:fit-content;max-width:100%;}
 /* Phones: the links that stand alone take a finger (44 px) and look the same — the extra room lies over the plain text
    around them (`position` puts the link on top), never over another link; an open item's moments stack in lines of 44 px. */
-@media (max-width:719px){
-  .cc-arc .cc-arc-last,.cc-arc .cc-fact dd>.cc-a,.cc-arc .cc-note-k a,.cc-arc .cc-where-t .cc-a,.cc-arc .cc-arc-refs .cc-a{position:relative;min-height:44px;padding-block:0;}
-  .cc-arc .cc-arc-last{margin-bottom:-10px;}
+@media (max-width:719px),(pointer:coarse){
+  .cc-arc .cc-fact dd>.cc-a,.cc-arc .cc-note-k a,.cc-arc .cc-where-t .cc-a,.cc-arc .cc-arc-refs .cc-a{position:relative;min-height:44px;padding-block:0;}
+  .cc-arc .cc-fact dd>.cc-a:only-of-type{padding-block:var(--tap-pad);}
   .cc-arc .cc-fact dd>.cc-a,.cc-arc .cc-note-k a,.cc-arc .cc-where-t .cc-a{display:inline-flex;align-items:center;margin-block:-10px;}
   .cc-arc .cc-arc-refs{gap:0 16px;margin-block:-10px;}
   .cc-arc .cc-arc-refs .cc-a{display:inline-flex;align-items:center;}

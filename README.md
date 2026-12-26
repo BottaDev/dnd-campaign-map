@@ -168,7 +168,7 @@ Más detalles en [docs/architecture.md](docs/architecture.md).
 | [Modelo de datos](docs/data-model.md) | Los archivos JSON, identificadores, vínculos, traducciones y reglas de validación. |
 | [Plantilla del registro de sesión](docs/session-log-template.md) | El formato del registro de cada sesión del DM y dónde va cada parte en la crónica. |
 | [Sistema del mapa](docs/map-system.md) | Coordenadas, marcadores, recorridos, zoom, editor cartográfico y sugerencias de posición. |
-| [Sistema de diseño Grimorio](docs/design-system.md) | Concepto, tokens, paleta, tipografías, superficies, estados, íconos y accesibilidad. |
+| [Sistema de diseño Grimorio](docs/DESIGN_SYSTEM.md) | Concepto, tokens, paleta, tipografías, superficies, estados, íconos y accesibilidad. |
 | [Desarrollo](docs/development.md) | Requisitos, comandos, pruebas, validación, incorporación de borradores, despliegue y problemas frecuentes. |
 | [CLAUDE.md](CLAUDE.md) | Notas de trabajo para Claude Code. |
 
@@ -195,5 +195,5 @@ La guía del Taller está en español, como la interfaz que usa el DM; la docume
 - El mapa de Exandria (`assets/exandria-map*.jpeg`) y los retratos de `assets/` no tienen una licencia declarada en este repositorio; sus derechos pertenecen a sus autores.
 - Los resúmenes del lore canónico son textos originales con enlaces a la [Critical Role Wiki](https://criticalrole.fandom.com/wiki/Critical_Role_Wiki) y a la [Forgotten Realms Wiki](https://forgottenrealms.fandom.com/wiki/Main_Page), wikis comunitarias cuyo texto se publica bajo CC BY-SA; no se copia texto ni imágenes de ellas.
 - [Driver.js](https://driverjs.com/) 1.8.0, © Kamran Ahmed, licencia MIT, incluido sin cambios en `vendor/driver.js/` junto con su licencia. React 18 (MIT) se carga desde unpkg.
-- Tipografías Cormorant Garamond, Cormorant SC, Crimson Pro y Source Sans 3, servidas por Google Fonts bajo la SIL Open Font License.
+- Tipografías Cormorant Garamond y Source Sans 3, servidas por Google Fonts bajo la SIL Open Font License.
 - **Licencia del proyecto:** el repositorio no incluye un archivo de licencia, así que no se concede ningún permiso explícito para reutilizar su código ni su contenido.

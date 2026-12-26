@@ -4,14 +4,15 @@
 (function (root, register) {
   const dict = {
     battles: {
-      sub: { one: "{count} battle recorded — who fought, what turned it and how it ended.", other: "{count} battles recorded — who fought, what turned it and how it ended." },
+      sub: { one: "{count} battle recorded", other: "{count} battles recorded" },
       empty: "No battles have been recorded yet.",
-      findPlaceholder: "Find a battle, a fighter or a place…",
+      findPlaceholder: "Name, fighter or place…",
       findShort: "Name, place…",
       findAria: "Find a battle",
       found: { one: "{shown} of {count} battle", other: "{shown} of {count} battles" },
       none: "No battle matches.",
       noneFiltered: "The filters leave out every battle.",
+      show: { one: "Show {count} battle", other: "Show {count} battles" },
       filters: "Filters",
       filtersAria: "Filters for the battles",
       filtersOn: { one: "{count} on", other: "{count} on" },

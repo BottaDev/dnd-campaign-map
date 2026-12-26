@@ -114,13 +114,18 @@
     // What is still owed as of the current date, whatever the filters and whether or not its day is known.
     const open = Cal.openCommitments(m);
     const undated = events.filter(e => e.when && e.when.from == null);
-    return h("div", { className: "cc-cal", "data-cal-view": view },
-      h("div", { className: "cc-cal-bar" }, now, h("div", { className: "cc-cal-tools" }, seg, today)),
-      party, filterNote,
+    const month = idx.size && view === "month" ? monthView(ctx) : null;
+    // Two rows before the days. On a phone and in a low window the first is the page's own bar and holds the Chronicle's
+    // filters, search included; on a phone the month carries its own arrows, as the heading of its grid.
+    const tools = h("div", { className: "cc-cal-tools" }, seg, today), filters = ui.sheets ? ui.filtersButton() : null;
+    const bars = [h("div", { key: "bar", className: filters ? "cc-toolbar cc-cal-bar" : "cc-cal-bar" }, month && !ui.isMobile ? month.nav : null, tools, filters),
+      ui.isMobile ? h("div", { key: "line", className: "cc-cal-line" }, party, now) : h("div", { key: "line", className: "cc-cal-line" }, now, party)];
+    return h("div", { className: "cc-cal", "data-cal-view": view }, bars, filterNote, ui.isMobile && month ? month.nav : null,
+      !events.length && filtered ? h("div", { className: "cc-empty" }, t("calendar.filteredAll")) : null,
+      !idx.size ? h("div", { className: "cc-empty" }, t("calendar.noDated")) : month ? month.grid : agendaView(ctx),
       open.length ? h("details", { className: "cc-disc cc-cal-open" }, h("summary", null, ui.statusIcon("pending"), t("calendar.openH", { count: open.length })),
         h("div", { className: "cc-disc-b" }, commitmentRows(ui, open.map(c => c.id)))) : null,
-      !events.length && filtered ? h("div", { className: "cc-empty" }, t("calendar.filteredAll")) : null,
-      !idx.size ? h("div", { className: "cc-empty" }, t("calendar.noDated")) : view === "month" ? monthView(ctx) : agendaView(ctx),
+      month ? month.rest : null,
       undated.length ? h("details", { className: "cc-disc cc-cal-undated" },
         h("summary", null, ui.icon("calendar"), t("calendar.undated", { count: undated.length })),
         h("div", { className: "cc-disc-b cc-evlist" }, undated.map(ev => ui.eventCard(ev, { key: ev.id })))) : null,
@@ -218,6 +223,7 @@
   // (with Shift ±a year), Enter/Space select (the button's own click); nothing leads beyond the days the calendar can
   // key. Until the definition is confirmed its months are only a frame: heading and cells name campaign days, and one
   // note says which month the canon calendar would call it.
+  // Gives its three parts: the month's own controls (for the view's bar), the grid, and what follows it.
   function monthView(c) {
     const { ui, h, t, m, def, idx, sel, cur, parsed, arg, filtered } = c, local = ui.local, sure = def.confirmed;
     const anchor = sel != null ? sel : cur != null ? cur : m.calendar.first;
@@ -281,19 +287,19 @@
       const mid = first + Math.floor(days.length / 2), best = Cal.resolveDay(def, all.reduce((a, b) => (Math.abs(b - mid) < Math.abs(a - mid) ? b : a)));
       return Cal.monthGrid(def, best.year, best.month);
     })();
-    return h("div", { className: "cc-cal-month" },
-      h("div", { "data-reveal": (parsed && !chosenHere) || undefined },
-        h("div", { className: "cc-cal-mhead" },
-          nav("py", g.prevYear, t("calendar.prevYear"), "«"), nav("pm", g.prev, t("calendar.prevMonth"), ui.icon("back")),
-          h("h2", { className: "cc-cal-mh", id: hid, "aria-live": "polite" }, titleOf(g)),
-          nav("nm", g.next, t("calendar.nextMonth"), ui.icon("next")), nav("ny", g.nextYear, t("calendar.nextYear"), "»")),
+    return {
+      nav: h("div", { className: "cc-cal-mhead" },
+        nav("py", g.prevYear, t("calendar.prevYear"), "«"), nav("pm", g.prev, t("calendar.prevMonth"), ui.icon("back")),
+        h("h2", { className: "cc-cal-mh", id: hid, "aria-live": "polite" }, titleOf(g)),
+        nav("nm", g.next, t("calendar.nextMonth"), ui.icon("next")), nav("ny", g.nextYear, t("calendar.nextYear"), "»")),
+      grid: h("div", { className: "cc-cal-month", "data-reveal": (parsed && !chosenHere) || undefined },
         sure ? null : h("p", { className: "cc-cal-note is-provisional", role: "note" }, ui.icon("warn"), h("span", null, t("calendar.provisional", { month: `${g.name} ${g.year}` }))),
         h("div", { role: "grid", className: "cc-cal-grid", "aria-labelledby": hid, "aria-describedby": `${hid}-k` }, rows)),
-      h("p", { className: "cc-cal-note cc-cal-legend" }, sentence([t(filtered ? "calendar.legendFiltered" : "calendar.legend"), t("calendar.legendFuture")])),
+      rest: h("div", { className: "cc-cal-month" }, h("p", { className: "cc-cal-note cc-cal-legend" }, sentence([t(filtered ? "calendar.legendFiltered" : "calendar.legend"), t("calendar.legendFuture")])),
       h("p", { id: `${hid}-k`, className: "cc-cal-keys" }, dotted(t("calendar.gridKeys"))),
       near ? h("div", { className: "cc-empty" }, t("calendar.emptyMonth", { month: titleOf(g) }), " ",
         h("button", { type: "button", className: "cc-linkbtn", onClick: () => show(near, null) }, t("calendar.goMonth", { month: titleOf(near) }))) : null,
-      inMonth(sel) ? dayPanel(c, sel, idx.get(sel) || NOTHING) : h("p", { className: "cc-muted cc-cal-pick" }, t("calendar.pickDay")));
+      inMonth(sel) ? dayPanel(c, sel, idx.get(sel) || NOTHING) : h("p", { className: "cc-muted cc-cal-pick" }, t("calendar.pickDay"))) };
   }
 
   // ── The commitment page ─────────────────────────────────────────────────
@@ -314,7 +320,7 @@
     const people = c.personIds.filter(pid => !named.includes(pid)).map(person);
     const anchor = st.due.day != null ? st.due.day : set && set.when.from;
     const el = h("article", { className: "cc-commit" },
-      h("div", { className: "cc-kick" }, ui.icon("calendar"), h("span", null, t("kinds.commitment")), h("span", { className: "cc-dot" }),
+      h("div", { className: "cc-kick" }, ui.icon("calendar"), h("span", { className: "cc-kick-k" }, t("kinds.commitment")), h("span", { className: "cc-dot cc-kick-k" }),
         h("span", null, dueLine(ui, st))),
       h("h1", { className: "cc-doc-h", tabIndex: -1, ref: ui.headRef }, c.title),
       h("div", { className: "cc-cal-status" }, ui.badge(st.tone, st.label), st.computed ? h("span", { className: "cc-cal-sub" }, st.leftText) : null),

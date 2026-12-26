@@ -1,0 +1,119 @@
+/* «Grimorio», the one dark theme: every colour, size, space and surface as a token on .cc-app,.cc-tour, the event
+   families (.ev-*) and the status tones (.tone-*). Loaded first; no other stylesheet writes a colour or a font size of
+   its own (tests/design.test.js 10). When to use each: docs/DESIGN_SYSTEM.md.
+   A bound archive: warm-black pages with a gilt fillet, leather only on the covers (the bars and the controls over the
+   map), a crimson reading ribbon for what is open or saved (always beside a label or an icon), wax seals on the map.
+   Gold has three uses: what you can press, what is current, and one ornament (the fillet and the ✦ of a heading).
+   .cc-tour is the tour's card (Driver.js appends it to <body>, outside .cc-app): same tokens. */
+
+/* Until the web fonts arrive, a system font drawn at their width and line height, so nothing moves when they do. */
+@font-face{font-family:'Source Sans Fallback';font-weight:400 500;src:local('Arial'),local('Roboto');size-adjust:92.3%;ascent-override:110.5%;descent-override:43.3%;line-gap-override:0%;}
+@font-face{font-family:'Source Sans Fallback';font-weight:600 700;src:local('Arial Bold'),local('Arial-BoldMT'),local('Roboto Bold');size-adjust:88.1%;ascent-override:115.8%;descent-override:45.4%;line-gap-override:0%;}
+@font-face{font-family:'Cormorant Fallback';font-weight:700;src:local('Times New Roman Bold'),local('TimesNewRomanPS-BoldMT');size-adjust:91.2%;ascent-override:100.9%;descent-override:31.8%;line-gap-override:0%;}
+
+.cc-app,.cc-tour{color-scheme:dark;
+  /* ── Surfaces, darkest to lightest: desk < field < page < card < hover < raised ── */
+  --desk:#0e0d0c; --app-bg:radial-gradient(90% 60% at 50% 30%,#171412,#0e0d0c);   /* what the book lies on */
+  --input-bg:#0f0e0c;
+  --page:#171412; --page-r:#1a1715;                                   /* list page · reading page, a shade lighter */
+  --card-bg:#211f1b; --card-bg-hover:#282521; --card-bg-quiet:#1b1916; /* a plate · under the pointer · one that is closed */
+  --elev:#2d2a25; --card-bg-sel:var(--elev);                          /* raised: the open card, the current option */
+  --popup:#24211d;                                                    /* menus, popups, dialogs */
+  --wash:rgba(242,237,228,.05);                                       /* a faint light over any surface */
+  --scrim:rgba(6,5,4,.68);                                            /* behind a dialog */
+  --label-bg:rgba(14,13,12,.88); --vignette:rgba(14,13,12,.72); --well:rgba(14,13,12,.4);   /* names over the map | its shaded edge | controls on leather */
+  /* Texture, for large still surfaces only; the veil keeps it under the text */
+  --paper:url("../assets/textures/paper.webp"); --leather:url("../assets/textures/leather.webp");
+  --page-veil:linear-gradient(rgba(23,20,18,.72),rgba(23,20,18,.72)); --popup-veil:linear-gradient(rgba(36,33,29,.72),rgba(36,33,29,.72));
+  --page-bg:var(--page-veil),var(--paper),var(--page); --panel-bg:var(--page-veil),var(--paper),var(--page-r);
+  --popup-bg:var(--popup-veil),var(--paper),var(--popup);
+  --bar-bg:var(--leather),#1b1513; --float-bg:var(--leather),#1b1513;
+  --sticky-bg:var(--page-bg); --sticky-bg-r:var(--panel-bg);          /* a bar stuck over a page: the page itself, opaque */
+
+  /* ── Ink: three strengths, all 4.5:1 or more on every surface above ── */
+  --title:#f2ede4; --body:#d9d1c4; --muted:#b5ada0; --link:#f2ede4;   /* a link inside text: the brightest ink over a gold underline */
+
+  /* ── Lines ── */
+  --line:#38332c; --line-faint:rgba(56,51,44,.6);                     /* rules and the edge of a plate: never the only sign of a control */
+  --control-border:#5b5143;                                           /* a button that also has words or an icon */
+  --input-border:#7b705f;                                             /* what says "write here": 3:1 */
+
+  /* ── Gold: press, current, one ornament ── */
+  --gilt:#cba65d; --on-accent:#16110a;
+  --gilt-dim:#80693c;                                                 /* a secondary button's edge, a link's underline: 3:1 */
+  --gilt-pale:#e4cd9a;                                                /* a letter or a number inside a medallion */
+  --gilt-line:rgba(203,166,93,.5); --gilt-hair:rgba(203,166,93,.18); --gilt-wash:rgba(203,166,93,.14);
+  --hair:linear-gradient(var(--gilt-hair),var(--gilt-hair));          /* a page's inner fillet, drawn as background layers */
+  --mark-bg:rgba(203,166,93,.3);                                      /* a word the search found */
+  --card-border:var(--line); --card-border-hover:var(--gilt-dim); --card-border-sel:rgba(203,166,93,.7);
+  --popup-border:var(--gilt-line);
+
+  /* ── The reading ribbon: what is open or saved. Under no text; as text, --ribbon-text ── */
+  --ribbon:#b8404c; --ribbon-text:#e5848c;
+
+  /* ── States that exist in the data. Always with an icon and a word ── */
+  --success:#93b283; --warning:#e2935c; --danger:#e28b88; --info:#8aa7c7;
+  --st-active:var(--info); --st-pending:var(--warning); --st-done:var(--success); --st-failed:var(--danger);
+
+  /* ── Kinds of event (EVENT_TYPES[type].family): an icon and a card's edge, never a filled surface ── */
+  --ev-conflict:#cc8273; --ev-social:#82a6cd; --ev-arcane:#a993d4; --ev-vision:#c3b3e0;
+  --ev-discovery:#6fb3a4; --ev-journey:#98b072; --ev-turning:#eadcc0; --ev-neutral:#a68d6b;
+  --lore:#97b4c6;                                                     /* canon lore: the published worlds, beside the campaign's */
+
+  /* ── The map's seals: pins of dark leather, clusters of crimson wax ── */
+  --pin-bg:#1b1513; --wax:radial-gradient(circle at 35% 30%,#b54350,#842530); --count-bg:#a5333e; --wax-ink:#f7eedc;
+  --pin-halo:rgba(184,64,76,.28); --mount:rgba(27,21,19,.92); --map-filter:sepia(.12) brightness(.88) contrast(1.05);
+
+  /* ── Depth ── */
+  --frame-in:inset 0 0 0 5px var(--popup),inset 0 0 0 6px var(--gilt-hair);              /* a gilt mount inside a 1px --popup-border */
+  --frame:inset 0 0 0 1px var(--gilt-line),inset 0 0 0 6px var(--popup),inset 0 0 0 7px var(--gilt-hair);   /* the same with no border */
+  --card-shadow:0 1px 3px rgba(0,0,0,.25); --card-shadow-hover:0 4px 12px rgba(0,0,0,.35); --card-shadow-sel:0 8px 24px rgba(0,0,0,.45);
+  --float-shadow:0 8px 18px rgba(0,0,0,.5); --popup-shadow:0 18px 44px rgba(0,0,0,.55); --sheet-shadow:0 -20px 50px rgba(0,0,0,.5); --dialog-shadow:0 30px 70px rgba(0,0,0,.6);
+  --page-shadow:0 20px 50px rgba(0,0,0,.5); --gutter-shadow:rgba(0,0,0,.75);
+  --bar-shadow:inset 0 -4px 0 -3px var(--gilt-line),0 6px 20px rgba(0,0,0,.5);
+  --ribbon-shadow:drop-shadow(0 2px 2px rgba(0,0,0,.4)); --seal-shadow:0 2px 6px rgba(0,0,0,.3);
+  --bottom-shadow:inset 0 4px 0 -3px var(--gilt-line),0 -8px 18px rgba(0,0,0,.4); --pin-shadow:0 3px 8px rgba(0,0,0,.6); --pin-pulse:rgba(184,64,76,.55);
+  --selection:rgba(203,166,93,.35);
+
+  /* ── Type: two families. Cormorant for titles, never in a paragraph, never under 21px; Source Sans 3 for the rest ── */
+  --font-display:'Cormorant Garamond','Cormorant Fallback',Georgia,serif;
+  --font-ui:'Source Sans 3','Source Sans Fallback',system-ui,sans-serif;
+  --fs-page:38px; --fs-sect:24px; --fs-card:21px;                     /* titles: page or entry · block · narrative card */
+  --fs-read:18px; --fs-body:16px; --fs-sec:15px; --fs-meta:14px; --fs-fine:13px;
+  --fs-map:12px;                                                      /* captions and counters on the map only */
+  --ls-caps:.06em;                                                    /* the brand's small line, ES / EN; everything else 0 */
+  --m-read:58ch; --m-card:61ch;                                       /* a line of story: 70 characters · of a card: 80 */
+
+  /* ── Space: 4 / 8, and what is touched ── */
+  --sp-1:4px; --sp-2:8px; --sp-3:12px; --sp-4:16px; --sp-5:24px; --sp-6:32px; --sp-7:48px;
+  --ctl:40px; --tap:36px;                                             /* a button's or field's height · the least any target takes */
+  --tap-pad:calc((44px - 1lh)/2 + .5px);                               /* the padding that takes a link alone in its line to 44px, whatever the line's height */
+  --h-top:64px; --h-bottom:0px;                                       /* the two leather bars */
+  --w-page:900px; --w-mid:1060px; --w-wide:1160px; --w-read:800px;    /* a page's content, by section */
+  --page-x:44px;                                                      /* a page's side margin */
+  --r-sm:4px; --r-page:6px;
+
+  /* ── Layers over the page, lowest to highest; the guided tour (Driver.js) lies over them all. Inside a page, the map or the
+     graph, small numbers of their own (under 15) ── */
+  --z-bar:20; --z-welcome:46; --z-sheet:50; --z-dialog:60; --z-search:70; --z-skip:80;
+
+  /* ── Drawn marks, painted in the text's colour through a mask ── */
+  --fold:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 6 8 10.5 12.5 6'/%3E%3C/svg%3E");
+}
+/* Phones: a full-width page, smaller titles, the bottom bar. */
+@media (max-width:719px){ .cc-app,.cc-tour{--fs-page:30px;--fs-sect:22px;--fs-read:17px;--h-top:54px;--h-bottom:60px;--page-x:16px;} }
+/* A finger: every control on its own answers on 44px. */
+@media (pointer:coarse),(max-width:719px){ .cc-app,.cc-tour{--ctl:44px;--tap:44px;} }
+/* A low window (a phone on its side, a page at 400 %): the bars and the titles give the room to the text. */
+@media (max-height:480px){ .cc-app,.cc-tour{--fs-page:28px;--h-top:48px;} }
+@media (max-height:480px) and (max-width:719px){ .cc-app,.cc-tour{--h-bottom:44px;} }
+/* Saving data (when the browser says so) and the smallest phones: flat pages and bars, no texture files. */
+@media (prefers-reduced-data:reduce),(max-width:359px){ .cc-app,.cc-tour{--paper:none;--leather:none;} }
+
+.ev-conflict{--ev:var(--ev-conflict);} .ev-social{--ev:var(--ev-social);} .ev-arcane{--ev:var(--ev-arcane);} .ev-vision{--ev:var(--ev-vision);}
+.ev-discovery{--ev:var(--ev-discovery);} .ev-journey{--ev:var(--ev-journey);} .ev-turning{--ev:var(--ev-turning);} .ev-neutral{--ev:var(--ev-neutral);}
+/* Quests, arcs, commitments */
+.tone-active{--tone:var(--st-active);} .tone-pending{--tone:var(--st-pending);} .tone-done{--tone:var(--st-done);} .tone-failed{--tone:var(--st-failed);} .tone-other{--tone:var(--muted);}
+/* How a battle ended, and how each person came out of it */
+.tone-victory,.tone-survived{--tone:var(--success);} .tone-defeat,.tone-died{--tone:var(--danger);} .tone-retreat,.tone-captured{--tone:var(--warning);}
+.tone-interrupted,.tone-escaped{--tone:var(--info);} .tone-undecided,.tone-ambiguous{--tone:var(--muted);}

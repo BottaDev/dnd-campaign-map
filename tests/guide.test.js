@@ -5,7 +5,7 @@
 "use strict";
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { Model, I18N, readText } = require("./helpers");
+const { Model, I18N, readText, sharedCss } = require("./helpers");
 
 const html = readText("index.html");
 const mount = html.slice(html.indexOf("componentDidMount(){"), html.indexOf("componentDidUpdate(){"));
@@ -44,12 +44,13 @@ test("2 · first visit: a welcome to the tour appears by itself on the home and 
   // Non-modal: a labelled dialog without a backdrop, focus taken once only when nothing else has it.
   assert.match(html, /<section class="cc-welcome" role="dialog" aria-modal="false" aria-labelledby="cc-welcome-h" aria-describedby="cc-welcome-d" tabIndex="-1" ref="\{\{ welcomeRef \}\}">/);
   assert.match(html, /if\(el&&!this\._welcomeFocused\)\{ this\._welcomeFocused=true; const a=document\.activeElement; if\(!a\|\|a===document\.body\) el\.focus\(\{preventScroll:true\}\); \}/);
-  assert.ok(!/cc-welcome[^{]*\{[^}]*inset:0/.test(html), "no full-screen layer");
+  assert.ok(!/cc-welcome[^{]*\{[^}]*inset:0/.test(sharedCss()), "no full-screen layer");
   assert.match(html, /onClick="\{\{ wc\.onStart \}\}">\{\{ t\.tour\.inviteGo \}\}/, "“Comenzar recorrido” starts the tour");
   assert.match(html, /onClick="\{\{ wc\.onLater \}\}" aria-label="\{\{ t\.tour\.inviteNoAria \}\}">\{\{ t\.tour\.inviteNo \}\}/, "“Ahora no” dismisses it");
   assert.match(html, /e\.key==="Escape"&&this\._welcomeEl&&this\._welcomeEl\.isConnected&&this\._welcomeEl\.contains\(document\.activeElement\)\)\{ e\.preventDefault\(\); return this\.dismissInvite\(\); \}/, "Esc inside it = “Ahora no”");
-  // Phones: above the bottom bar, inside the screen; desktop: a corner card.
-  assert.match(html, /\.cc-welcome\{left:max\(12px,env\(safe-area-inset-left\)\);right:max\(12px,env\(safe-area-inset-right\)\);width:auto;bottom:calc\(70px \+ env\(safe-area-inset-bottom\)\)/);
+  // In the page's own area: above the phones' bar and the offline note, never over them; inside the screen. Desktop: a corner card.
+  assert.match(sharedCss(), /\.cc-welcome\{grid-area:page;position:absolute;/);
+  assert.match(sharedCss(), /\.cc-welcome\{left:max\(12px,env\(safe-area-inset-left\)\);right:max\(12px,env\(safe-area-inset-right\)\);width:auto;bottom:10px;max-height:calc\(100% - 22px\)/);
   for (const code of ["es-AR", "en"]) {
     const t = I18N.createTranslator(code);
     ["inviteKicker", "inviteTour", "inviteGo", "inviteNo", "inviteNoAria", "inviteLater", "inviteLaterPhone"].forEach(k => assert.ok(t(`tour.${k}`), `${code} tour.${k}`));
@@ -62,11 +63,12 @@ test("2 · first visit: a welcome to the tour appears by itself on the home and 
   assert.deepEqual([es("tour.inviteGo"), es("tour.inviteNo"), es("tour.inviteSteps", { count: 8 })], ["Comenzar recorrido", "Ahora no", "8 pasos"]);
   // The old inline introduction is gone (one welcome, not two explaining the same thing).
   for (const gone of ["cc-intro", "cc-invite", "c.intro", "onStartTour", "onDismissInvite"]) assert.ok(!html.includes(gone), gone);
-  // The tagline under the heading (desktop) and the quiet "How does it work?" link stay.
-  assert.match(html, /<h1 class="cc-sec-h">\{\{ t\.chronicle\.title \}\}<\/h1>\s*<p class="cc-sec-sub">\{\{ t\.chronicle\.introH \}\}<\/p>/);
-  // The help is reachable from the top bar, the Chronicle, the More sheet (phones) and the map.
+  // The band says how many events there are (announced); the tagline closes the list, with the endnote.
+  assert.match(html, /<h1 class="cc-sec-h">\{\{ t\.chronicle\.title \}\}<\/h1>\s*<p class="cc-sec-sub"><span class="cc-results-t" aria-live="polite">\{\{ c\.resultsText \}\}<\/span><\/p>/);
+  assert.ok(html.includes('sampleNote:`${t("chronicle.introH")} ${t("chronicle.endnote",{n:lastSess})}`'));
+  // The help is reachable from the top bar, the More sheet (phones) and the map; the welcome gives the focus to whichever shows.
+  assert.match(html, /_helpWay\(\)\{ return this\._shown\("\.cc-top \[data-tour=help\]"\)\|\|this\._shown\("\.cc-bottom \[data-more\]"\)/);
   assert.match(html, /class="cc-iconbtn" onClick="\{\{ onOpenHelp \}\}"/);
-  assert.match(html, /class="cc-linkbtn cc-qa-help" onClick="\{\{ onOpenHelp \}\}"/);
   assert.match(html, /class="cc-sheet-item" onClick="\{\{ onOpenHelp \}\}"/);
   assert.match(html, /class="cc-sheet-item" onClick="\{\{ onOpenGlossary \}\}"/);
   assert.match(html, /class="cc-mapbtn cc-maphelp" onClick="\{\{ mp\.onTour \}\}"/);
@@ -74,15 +76,18 @@ test("2 · first visit: a welcome to the tour appears by itself on the home and 
   for (const gone of ["GUIDE_STEPS", "_mapSketch", "guideTry", "cc-guide-ill", "chronicle-tutorial-seen\";"]) assert.ok(!html.includes(gone), gone);
 });
 
-test("3 · quick actions: catch up (the real latest recap) and find anything", () => {
-  assert.match(html, /<a class="cc-qa-i cc-latest" href="\{\{ recapEntry\.href \}\}"/);
-  assert.match(html, /<button class="cc-qa-i" onClick="\{\{ onOpenSearch \}\}" aria-haspopup="dialog">/);
-  for (const code of ["es-AR", "en"]) ["qaRecap", "qaSearch", "qaSearchSub", "qaHelp", "qaHelpAria", "introH"].forEach(k => assert.ok(I18N.dicts[code].chronicle[k], `${code} chronicle.${k}`));
+test("3 · catching up: one link to the real latest recap; the search and the help are the bar's", () => {
+  const chronicle = html.slice(html.indexOf("═══ CHRONICLE ═══"), html.indexOf("═══ SESSIONS"));
+  assert.equal((chronicle.match(/<a class="cc-latest" href="\{\{ recapEntry\.href \}\}"/g) || []).length, 1);
+  assert.ok(!chronicle.includes("onOpenSearch") && !chronicle.includes("onOpenHelp"), "nothing the bar already offers");
+  assert.match(html, /cc-searchbtn" onClick="\{\{ onOpenSearch \}\}"/, "the search is in the bar");
+  for (const code of ["es-AR", "en"]) ["introH"].forEach(k => assert.ok(I18N.dicts[code].chronicle[k], `${code} chronicle.${k}`));
   assert.equal(I18N.createTranslator("es-AR")("chronicle.introH"), "Nuestra historia, en un solo lugar.");
 });
 
 test("4 · contextual help only where it is needed: filters, the recap's source, the map, the lore", () => {
-  assert.match(html, /<div class="cc-filters cc-scroll" id="cc-filters">\s*<p class="cc-hint">\{\{ icons\.help \}\}<span>\{\{ t\.chronicle\.filtersHint \}\}<\/span><\/p>/);
+  const panel = html.slice(html.indexOf("  _chronBar(c){"), html.indexOf("  _buildSessions("));
+  assert.match(panel, /h\("p",\{key:"hint",className:"cc-hint"\},ICONS\.help,h\("span",null,t\("chronicle\.filtersHint"\)\)\)/);
   assert.match(html, /<p class="cc-hint">\{\{ icons\.help \}\}<span>\{\{ rc\.source \}\}<\/span><\/p>/);
   assert.match(html, /source:t\(rc\.curated\?"recap\.sourceCurated":"recap\.source",\{n:s\.no\}\)/);
   for (const code of ["es-AR", "en"]) {

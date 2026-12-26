@@ -122,7 +122,7 @@ test("1 · a battle spans events and sessions: moments in story order, sides wit
   assert.equal(b.sides[1].ownLabel, false);
   assert.equal(b.sides[2].neutral, true);
   assert.equal(b.moments.find(x => x.eventId === "j15c").certainty, "suspected");
-  assert.deepEqual(b.outcomes, [{ side: "party", result: "victory", tone: "done", note: "Two of three bound.", evidence: "o15" }]);
+  assert.deepEqual(b.outcomes, [{ side: "party", result: "victory", tone: "victory", note: "Two of three bound.", evidence: "o15" }]);
   assert.deepEqual(b.eventConsequences, [{ eventId: "a15", text: "The gunslinger is tied up" }], "the events' own consequences, with their source");
   assert.deepEqual(b.rewards[0].personIds, ["ereldra"]);
   assert.deepEqual(m.battles.map(x => x.id), ["siege-below", "fight-in-the-glade", "a-skirmish"], "story order, event-less last");
@@ -529,6 +529,13 @@ test("16 · every label the vocabularies need exists in both languages; the view
   // An undated battle, in the words the DM approved.
   assert.equal(es("battles.undated", { bound: es("battles.atLatest", { day: es("days.one", { n: 32 }) }) }), "Fecha desconocida · a más tardar el Día 32");
   assert.equal(en("battles.undated", { bound: en("battles.atLatest", { day: en("days.one", { n: 32 }) }) }), "Date unknown · Day 32 at the latest");
+});
+
+test("16b · every result has an icon of its own: «Inconcluso» and «Ambiguo» differ in more than the word", () => {
+  const src = readText("index.html"), at = src.indexOf("const STATUS_ICON_SHAPES"), shapes = new Function(`${src.slice(at, src.indexOf("\n};", at) + 3)} return STATUS_ICON_SHAPES;`)();
+  const drawn = Object.keys(B.RESULTS).map(r => { assert.ok(shapes[B.RESULTS[r]], r); return JSON.stringify(shapes[B.RESULTS[r]]); });
+  assert.equal(drawn.length, 6);
+  assert.equal(new Set(drawn).size, drawn.length);
 });
 
 test("17 · the shipped data (D8/D9): one hunt for Elías, the dragon at Kraghammer; both languages; no battles.* issue", () => {

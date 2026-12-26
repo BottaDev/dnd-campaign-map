@@ -48,6 +48,7 @@
   const mapVisible = c => c.route.section === "map" && (!c.route.kind || c.route.kind === "at" || c.isWide);
   const MAP = { ok: mapVisible, go: () => "#/map" };
   const fillExample = (api, c) => { if (!c.search.q.trim() && c.example.personName) api.act("searchQ", c.example.personName); };
+  const evIds = el => (el.getAttribute("data-ev") || "").split(" ").filter(Boolean);
   // The map is on screen with no marker on it at all (filters hide every event): nothing to wait for.
   const noMarker = $ => { const vp = $(".cc-vp"); return !!vp && !vp.querySelectorAll(".cc-marker").length; };
 
@@ -57,7 +58,7 @@
     target: ($, c, env) => env.marker(c), settle: 3, timeout: 4000,          // after the lazy map has laid out and centred
     none: noMarker,
     side: "bottom", interactive: true,
-    remember: el => ({ pin: (el.getAttribute("data-ev") || "").split(" ").filter(Boolean) }),
+    remember: el => ({ pin: evIds(el) }),
     done: c => !!c.mapPopup,
     perform: api => api.act("mapPopup", true) };
   // The card a marker opens. A list (several events) can be used — choosing one shows its card; a
@@ -75,13 +76,13 @@
       side: c => (c.isMobile ? "top" : "bottom"), align: "center" },
     // ② The Chronicle: the first day (or session) on screen when it fits, else its first card
     chronicle: { screen: HOME, ui: CALM,
-      target: ($, c, env) => env.compact(env.inView(".cc-group"), env.inView(".cc-evlist .cc-card")) || $(".cc-empty") || $(".cc-chead"),
+      target: ($, c, env) => env.compact(env.inView(".cc-group"), env.inView(".cc-evlist .cc-card")) || $(".cc-empty") || $(".cc-sechead"),
       text: (c, el) => (is(el, ".cc-group, .cc-card") ? "chronicle" : "chronicleNone"), variants: ["chronicle", "chronicleNone"],
       side: "bottom" },
     // ③ Sessions: always explained — a real session as the example, the heading while there is none
     sessions: { screen: list("sessions"), ui: CALM,
       target: ($, c, env) => env.inView(".cc-list .cc-scard") || $(".cc-sechead"),
-      text: (c, el) => (is(el, ".cc-scard") ? "sessions" : "sessionsNone"), variants: ["sessions", "sessionsNone"],
+      text: (c, el) => (is(el, ".cc-scard") ? (c.isMobile ? "sessionsPhone" : "sessions") : "sessionsNone"), variants: ["sessions", "sessionsPhone", "sessionsNone"],
       side: "bottom" },
     // ④ Quests: grouped by status; the status filter is the real control and can be used
     quests: { screen: list("quests"), ui: CALM,
@@ -95,8 +96,8 @@
       fallback: { target: $ => $(".cc-vp"), text: "popupNone" } },
     // ⑦ The search: the magnifier in the top bar, on every screen (its own tour shows it in use)
     find: { screen: HOME, ui: CALM,
-      target: $ => $(".cc-top .cc-searchbtn"),
-      text: c => (c.isMobile ? "findPhone" : "find"), variants: ["find", "findPhone"], side: "bottom", align: "end" },
+      target: ($, c) => $(c.isMobile ? ".cc-bottom [data-search]" : ".cc-top .cc-searchbtn"),
+      text: c => (c.isMobile ? "findPhone" : "find"), variants: ["find", "findPhone"], side: c => (c.isMobile ? "top" : "bottom"), align: c => (c.isMobile ? "center" : "end") },
     // ⑧ Help, last — so it is what stays: "?" in the top bar; on phones More → Help (the sheet opens)
     help: { final: true, more: true, screen: HOME, ui: { search: false, more: c => !!c.isMobile },
       target: ($, c) => $(c.isMobile ? ".cc-sheet [data-tour=help]" : ".cc-top [data-tour=help]"),
@@ -119,14 +120,15 @@
       perform: api => api.act("mapPanel", true) },
     partyRows: { screen: MAP, ui: { more: false, mapPanel: true },
       target: ($, c, env) => env.compact($("[data-tour=party-rows]"), $(".cc-mappanel .cc-partyrow")),
-      text: "partyRows", side: c => (c.isMobile ? "bottom" : "right"), interactive: true },
+      text: "partyRows", side: c => (c.isMobile ? "top" : "right"), interactive: true },
     zoom: { screen: MAP, ui: { more: false, mapPanel: false, mapPopup: false },
       target: $ => $(".cc-zoom"), text: "zoom", side: "top", align: "start", interactive: true },
     doneMap: { final: true, more: true, text: "doneMap", ui: { more: false, mapPanel: false } },
 
     // ── The search tour: open it, type, see the real results, open one and follow its links ──
     search: { ui: CALM,
-      target: $ => $(".cc-searchbtn"), text: "search", side: "bottom", align: "end", interactive: true,
+      target: ($, c) => $(c.isMobile ? ".cc-bottom [data-search]" : ".cc-top .cc-searchbtn"),
+      text: c => (c.isMobile ? "searchPhone" : "search"), variants: ["search", "searchPhone"], side: c => (c.isMobile ? "top" : "bottom"), align: c => (c.isMobile ? "center" : "end"), interactive: true,
       reset: run => { run.searchedAway = false; },
       done: c => c.search.open,
       perform: api => api.act("search", true) },
@@ -423,6 +425,8 @@
       run.step = step; run.el = el || null; run.fallback = !!fb; run.ready = false; run.settled = false;
       if (!o.follow) { run.mem = { hash: c.hash }; run.repairs = 0; }
       if (el && step.remember && !fb) Object.assign(run, step.remember(el));
+      const marks = !fb && is(el, ".cc-marker") ? evIds(el) : null;                    // the marker pointed at, by its events
+      run.marks = marks && o.follow && run.marks && marks.includes(run.marks[0]) ? run.marks : marks;
       const keep = !!val(step.keepFocus, c), quiet = o.follow || keep;
       // Siguiente / Finalizar, Anterior from the second step on, "Omitir tutorial" until the last one.
       const buttons = ["next"].concat(step.final ? [] : ["close"], idx > 0 ? ["previous"] : []);
@@ -574,7 +578,7 @@
     function start(tourId) {
       if (!TOURS[tourId] || typeof makeDriver !== "function") return false;
       if (run) stop("restart", { silent: true });
-      run = { id: tourId, step: null, el: null, mem: {}, busy: false, ready: false, settled: false, pin: null, searchedAway: false, saved: new Map() };
+      run = { id: tourId, step: null, el: null, mem: {}, busy: false, ready: false, settled: false, pin: null, marks: null, searchedAway: false, saved: new Map() };
       ensure();
       doc.addEventListener("scroll", onScroll, true);
       win.addEventListener("resize", onViewport);
@@ -618,6 +622,11 @@
       // The screen changed under the step (rare: the highlighted element can only do the step's own
       // action, or the layout crossed a breakpoint): set it up again — a few times at most, never a loop.
       if (!run.fallback && !satisfied(step, c) && (run.repairs = (run.repairs || 0) + 1) <= 6) return show(i, 1, { follow: true });
+      // The map was laid out again (a phone turned): the marker pointed at may be drawn by another element now.
+      if (run.marks && !(shown(run.el) && evIds(run.el).includes(run.marks[0]))) {
+        const el = [...doc.querySelectorAll(".cc-marker")].find(m => shown(m) && evIds(m).includes(run.marks[0]));
+        if (el) return render(step, el, { follow: true });
+      }
       if (step.target && !run.fallback && !shown(run.el)) {
         const el = step.target($, c, env);
         if (el) return render(step, el, { follow: true });
@@ -647,6 +656,7 @@
     }
 
     return { start, stop, next, prev, sync, rerender, refresh,
+      marker: () => (run && run.marks) || null,                // the events of the map marker a step points at: the map keeps it on screen
       isActive: () => !!run, tourId: () => (run ? run.id : null), stepId: () => (run && run.step ? run.step.id : null) };
   }
 

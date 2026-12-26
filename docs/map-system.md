@@ -64,14 +64,16 @@ A place in `locations.json` may carry its **own position**: `xp`, `yp` and `mapP
 ## Markers and groups
 
 1. **One spot per exact coordinate** (`groupSpots`): events at exactly the same `xp`/`yp` share one pin with a count badge; tapping it lists them, in chronological order.
-2. **Zoom-dependent groups** (`clusterSpots`): spots closer than a tap target on screen merge, pair by pair (closest first), until no two markers would overlap. The threshold is **42 px on phones** (viewports under 720 px) and **32 px with a mouse**. A group is drawn at the centroid of its spots — display only, no coordinate is changed and every event ends up in exactly one marker.
+2. **Zoom-dependent groups** (`clusterSpots`): spots closer than a tap target on screen merge, pair by pair (closest first), until no two markers would overlap. The threshold is **42 px on touch screens and phones** (`(pointer: coarse)` or under 720 px) and **32 px with a mouse**. A group is drawn at the centroid of its spots — display only, no coordinate is changed and every event ends up in exactly one marker.
 3. Groups depend on the zoom only, not on panning, and the zoom is quantised to eighths of a doubling (`_markers`), so a pinch does not re-cluster on every frame. They are recomputed for the zoom level and the active filters.
 
-How they look (see [Design system › Map marks](design-system.md#map-marks)): a pin is a leather drop with a gilt edge around the party member's portrait (or the party's shared seal), turning gold when its card is open; a group is a round crimson wax seal with its count — deliberately not a pin, so it never reads as one place. Pins are 38 px and groups 50 px on phones; 32 px and 42 px with a mouse. Captions (*Sesión 8*) are small capitals on a dark label, counter-scaled like the markers so they keep their size while zooming.
+How they look (see [Design system › Map marks](DESIGN_SYSTEM.md#map-marks)): a pin is a leather drop with a gilt edge around the party member's portrait (or the party's shared seal), turning gold when its card is open; a group is a round crimson wax seal with its count — deliberately not a pin, so it never reads as one place. Pins are 38 px and groups 46–50 px on touch screens and phones; 32 px and 38–42 px with a mouse. Captions (*Sesión 8*) are small capitals on a dark label, counter-scaled like the markers so they keep their size while zooming.
 
 - Tapping a group lists every event with its day and session. **Zoom in to separate** (`separationScale`) zooms until the places split — or as far as the map goes when they are too close to ever split on that screen.
 - In an event's popup, ‹ › step through the other events of the same pin or group and **See all** returns to the list; *Read entry* opens the event, *Session log* the session.
 - Popups always stay on screen: shifted sideways near the edges (`clampShift`), opened on the side with room, kept below the map's top bar, and placed again once their real height is measured. `closePopup()` closes them from ✕ and `Esc`; opened with the keyboard they take the focus and give it back to their marker.
+- In a window up to 480 px high (a phone on its side) the card is a column at the map's right edge, with its own scroll, and the marker is centred in what is left: every control is reachable without moving the map.
+- On touch screens **Back** closes the card, then the map's panel, before it leaves the map. The panel is a sheet at the bottom of the map (at most 48 % of it) and a column at its left edge in low windows.
 
 ## Routes
 
@@ -93,14 +95,16 @@ Styling: each character has their own colour (`color` in `characters.json`) and 
 
 `MapViewport` (in `index.html`) holds the viewport maths and gestures:
 
-- At zoom 1 the map is exactly as wide as the viewport; zoom ranges from 1 to **6** (`MIN`/`MAX`). The view is `{ scale, x, y }`: a CSS translate and scale of the world element.
+- At zoom 1 the map is exactly as wide as the viewport; zoom ranges from 1 to **6** (`MIN`/`MAX`). The view is `{ scale, x, y }` (plus the box it was made in, `w` and `h`): a CSS translate and scale of the world element.
 - **Wheel**: ×1.18 per notch around the pointer. **Drag** with the mouse or one finger. **Pinch** with two fingers. Buttons: *Zoom in*, *Zoom out*, *Reset view*.
 - `clamp()` keeps the map covering the viewport (no empty bands); on tall phone screens `_coverScale()` raises the minimum zoom so the map fills the height.
+- **Another box** (a phone turned, a window resized, an entry opened beside the map, the offline note): `fit()` keeps what was at the centre there, as big on screen as the zoom's limits allow, and a map that filled its box fills the new one. The arithmetic is `ChronicleMap.refit`: a view carries the box it was made in and, once refitted, the view it comes from, so turning back gives the first view exactly. `_refit` also keeps the marker in use — the open card's, the one a tour points at, or the one the map editor is placing — on screen. A card taller than the map's box takes its height and scrolls.
 - `center(view, point, minScale)` centres a point; `_centerSoon` retries centring until the layout settles unless the visitor has already interacted.
 - Touches and wheel events that start inside `[data-nopan]` (popups, the panel) are ignored so lists keep their own scrolling; touches on `[data-nodrag]` (the marker being placed in the editor) are ignored for panning while the wheel still zooms there.
+- The viewport never scrolls: if the browser scrolls it to show a focused marker, the scroll becomes a pan. On a phone the map's controls keep clear of the notch (`env(safe-area-inset-*)`).
 - The map only mounts on the `map` route; `MapViewport` is attached through the `vpRef` callback ref.
 
-**Full-resolution image.** The page first shows the 2400 px preview. The 15 MB map is fetched (with `new Image()`) only once the map is zoomed in far enough that the preview would look soft: `viewport width × scale × devicePixelRatio > 2600`. The service worker never stores it, so offline the map shows the preview.
+**Full-resolution image.** The page first shows the 2400 px preview. The 15 MB map is fetched (with `new Image()`) only once the map is zoomed in far enough that the preview would look soft: `viewport width × scale × devicePixelRatio > 2600`. On touch screens it also waits until the reader zooms in, and it is never fetched while the browser asks to save data. The service worker never stores it, so offline the map shows the preview.
 
 ## Map URLs
 

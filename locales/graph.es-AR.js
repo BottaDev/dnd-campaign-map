@@ -45,6 +45,7 @@
       state: { past: "terminó", strained: "se resintió", refuted: "se descartó", suspected: "sin confirmar" },
       certainty: { all: "Todas", confirmed: "Confirmadas", suspected: "Sospechadas" },
       filter: {
+        show: "Ver el grafo",
         categories: "Tipo de entidad",
         types: "Tipo de relación",
         certainty: "Certeza",

@@ -1014,6 +1014,15 @@
   // inside a day or session the entries keep their recorded narrative order (day → session →
   // `order` → file order), so a day still reads from its first scene to its last. Events with
   // no campaign day form one "undated" group, always listed last.
+  // A day also comes divided by the sessions that told it (`parts`: [{ no, events }]), and those do follow the chosen
+  // order: what was played last is what "latest first" promises, however many sessions one day took. Inside each session
+  // the entries keep their recorded order; `events` is still the whole day as recorded.
+  function sessionParts(events, order) {
+    const parts = new Map();
+    events.forEach(ev => { if (!parts.has(ev.session)) parts.set(ev.session, { no: ev.session, events: [] }); parts.get(ev.session).events.push(ev); });
+    return [...parts.values()].sort((a, b) => (order === "desc" ? b.no - a.no : a.no - b.no));
+  }
+
   function chronicleGroups(events, { groupBy = "day", order = DEFAULT_ORDER.chronicle } = {}) {
     const groups = [], byKey = new Map();
     events.forEach(ev => {
@@ -1021,6 +1030,7 @@
       if (!byKey.has(key)) { const g = { key, events: [] }; byKey.set(key, g); groups.push(g); }
       byKey.get(key).events.push(ev);
     });
+    if (groupBy !== "session") groups.forEach(g => { g.parts = sessionParts(g.events, order); });
     if (order !== "desc") return groups;
     const undated = groups.filter(g => g.key === "d?");
     return [...groups.filter(g => g.key !== "d?").reverse(), ...undated];

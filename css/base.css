@@ -1,0 +1,520 @@
+/* What every section shares: the shell and its bars, pages and headings, buttons, fields, chips, cards, rows, badges, folds,
+   dialogs. One version of each, with its states: at rest, under the pointer, with the focus, pressed, chosen, disabled. */
+html,body{height:100%;margin:0;background:#0e0d0c;color-scheme:dark;}
+*{box-sizing:border-box;}
+::selection{background:var(--selection);}
+@keyframes chr-pulse{0%,100%{box-shadow:var(--pin-shadow),0 0 0 0 var(--pin-pulse)}50%{box-shadow:var(--pin-shadow),0 0 0 9px transparent}}
+@keyframes chr-pop{0%{opacity:0}100%{opacity:1}}
+@keyframes cc-up{0%{transform:translateY(24px);opacity:0}100%{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;}}
+@media (prefers-reduced-motion:reduce){ .cc-app ::before,.cc-app ::after,.cc-tour ::before,.cc-tour ::after{animation:none!important;transition:none!important;} }     /* what is drawn, which * does not reach: the folds' marks */
+
+/* ── Shell ── the bar, the page, the offline note and the phones' bar, one under the other: none lies over another */
+.cc-app{position:fixed;inset:0;display:grid;grid-template:"top" auto "page" minmax(0,1fr) "note" auto "bar" auto/minmax(0,1fr);font-family:var(--font-ui);font-size:var(--fs-body);line-height:1.4;font-synthesis:none;font-variant-numeric:lining-nums;color:var(--title);background:var(--app-bg);overflow:hidden;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%;}
+:where(.cc-app) a{color:inherit;text-decoration:none;}
+:where(.cc-app) button{border:0;background:none;font:inherit;color:inherit;}
+:where(.cc-app) summary{list-style:none;cursor:pointer;}
+:where(.cc-app) summary::-webkit-details-marker{display:none;}
+.cc-app :focus-visible{outline:2px solid var(--gilt);outline-offset:2px;}
+/* What Tab reaches stops clear of the bar stuck over the list or the entry, never behind it. The bar's own controls keep
+   out of it: they are always in view, and a margin would scroll the page under them. */
+.cc-main :focus-visible:not(.cc-toolbar *),.cc-detail :focus-visible:not(.cc-docbar *){scroll-margin-top:76px;}
+.cc-ico{width:20px;height:20px;flex:none;display:block;}
+.cc-flex{flex:1;min-width:0;}
+.cc-scroll{scrollbar-color:var(--control-border) transparent;}
+.cc-scroll::-webkit-scrollbar{width:11px;}
+.cc-scroll::-webkit-scrollbar-track{background:transparent;}
+.cc-scroll::-webkit-scrollbar-thumb{background:var(--control-border);border-radius:8px;border:3px solid var(--page);}
+.cc-sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;}
+
+/* The first Tab stop: out of sight until it has the focus */
+.cc-skip{position:fixed;left:max(12px,env(safe-area-inset-left));top:calc(8px + env(safe-area-inset-top));z-index:var(--z-skip);}
+.cc-skip:not(:focus){clip:rect(0 0 0 0);width:1px;height:1px;min-height:0;padding:0;border:0;overflow:hidden;}
+.cc-main:focus{outline:none;}
+
+/* ── Top bar: the leather cover, a gilt rule below it; the current tab is underlined with a double gilt fillet ── */
+.cc-top{grid-area:top;position:relative;z-index:var(--z-bar);display:flex;align-items:center;gap:16px;min-height:calc(var(--h-top) + env(safe-area-inset-top));padding:env(safe-area-inset-top) max(20px,env(safe-area-inset-right)) 0 max(20px,env(safe-area-inset-left));background:var(--bar-bg);box-shadow:var(--bar-shadow);}
+.cc-brand{display:flex;flex-direction:column;justify-content:center;min-height:var(--tap);line-height:1;min-width:0;flex:none;padding:2px 4px;}
+.cc-brand-k{font-size:var(--fs-fine);font-weight:600;letter-spacing:var(--ls-caps);line-height:1;color:var(--muted);}
+.cc-brand-t{font-family:var(--font-display);font-weight:700;font-size:var(--fs-sect);line-height:1;color:var(--title);margin-top:2px;}
+@media (min-width:1360px){ .cc-brand{width:190px;} }
+/* The bar holds a fixed number of tabs (SECTIONS.tab): any other section lies in «Más», so new records never push a button off screen. */
+.cc-tabs{flex:1;display:flex;justify-content:center;gap:2px;min-width:0;}
+.cc-tabs-in{display:flex;gap:2px;min-width:0;overflow:hidden;}
+.cc-tab:focus-visible,.cc-bn:focus-visible{outline-offset:-2px;}          /* the bar clips what sticks out of it */
+.cc-tab{position:relative;display:inline-flex;align-items:center;gap:8px;min-width:var(--tap);height:44px;padding:0 14px;border-radius:var(--r-sm);font-size:var(--fs-sec);font-weight:500;color:var(--muted);white-space:nowrap;transition:background .15s ease,color .15s ease;}
+.cc-tab:hover,.cc-tab-more.is-open{color:var(--title);background:var(--wash);}
+.cc-tab.is-on{color:var(--title);font-weight:600;}
+.cc-tab.is-on .cc-ico{color:var(--gilt);}
+.cc-tab.is-on::after{content:"";position:absolute;left:14px;right:14px;bottom:2px;height:3px;border-top:1px solid var(--gilt);border-bottom:1px solid var(--gilt-line);}
+.cc-tab .cc-ico{width:18px;height:18px;}
+.cc-tab-more{border:0;background:none;cursor:pointer;}
+.cc-moretab{position:relative;flex:none;min-width:var(--tap);}
+.cc-menu-back{position:fixed;inset:0;z-index:-1;}            /* over the page, under the bar: another tab still takes one click */
+.cc-menu{position:absolute;top:calc(100% + 12px);right:0;min-width:232px;padding:8px;background:var(--popup-bg);border-radius:var(--r-sm);box-shadow:var(--frame),var(--popup-shadow);animation:chr-pop .15s ease both;}
+.cc-menu-i{display:flex;align-items:center;gap:12px;min-height:44px;padding:4px 12px;border-radius:var(--r-sm);font-size:var(--fs-sec);font-weight:500;color:var(--title);transition:background .15s ease;}
+.cc-menu-i:hover{background:var(--card-bg-hover);}
+.cc-menu-i .cc-ico{color:var(--muted);}
+.cc-menu-i:hover .cc-ico,.cc-menu-i.is-on .cc-ico{color:var(--gilt);}
+.cc-menu-i.is-on{background:var(--elev);font-weight:600;}
+.cc-actions{display:flex;gap:8px;flex:none;}
+.cc-iconbtn{width:44px;height:44px;flex:none;display:inline-flex;align-items:center;justify-content:center;border-radius:var(--r-sm);border:1px solid var(--control-border);background:transparent;color:var(--body);cursor:pointer;font-family:var(--font-ui);font-size:var(--fs-body);font-weight:600;line-height:1;transition:border-color .15s ease,color .15s ease,background .15s ease;}
+.cc-iconbtn:hover{border-color:var(--gilt-dim);color:var(--title);}
+.cc-top .cc-iconbtn{background:var(--well);}
+.cc-iconbtn.sm{width:var(--ctl);height:var(--ctl);}
+.cc-iconbtn .cc-ico{width:19px;height:19px;}
+@media (max-width:1240px){ .cc-tab{padding:0 11px;} .cc-tab.is-on::after{left:11px;right:11px;} }
+/* Up to here the names do not fit beside their icons: they go under them, never away (a touch screen has no hover to name an icon). */
+@media (max-width:1160px){
+  .cc-tab{flex-direction:column;justify-content:center;gap:3px;height:52px;padding:0 9px;font-size:var(--fs-fine);line-height:1.1;}
+  .cc-tab.is-on::after{left:9px;right:9px;bottom:1px;}
+}
+@media (max-width:899px){          /* the tabs share whatever room is left: the widest targets that fit */
+  .cc-tabs,.cc-tabs-in{gap:0;} .cc-tabs-in{flex:6 1 auto;} .cc-moretab{flex:1 0 auto;} .cc-tab{flex:1 1 auto;padding:0 4px;} .cc-tab-more{width:100%;} .cc-tab.is-on::after{left:4px;right:4px;}
+}
+@media (max-width:820px){ .cc-top{gap:8px;padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right));} .cc-brand-t{font-size:var(--fs-card);} .cc-actions{gap:4px;} }
+@media (min-width:720px) and (max-width:767px){ .cc-tab{padding:0 2px;} .cc-brand-k{display:none;} }
+
+/* ── Pages ──
+   Phones: one full-bleed page (the list, or the open entry). From 720px the list is a single page centred on the warm-black
+   desk, as wide as its section needs (.is-mid, .is-wide); from 1024px an open entry turns it into an open book — the list on
+   the left page, the entry on the right one, the gutter drawn by inner shadows. The gilt fillet inside each page is drawn
+   with background layers (--hair), so it stays put while a page scrolls; a bar stuck over the page stops short of it.
+   A page is the named container `page` and an open entry `entry`: what lies on them asks for *their* width
+   (@container page (min-width:760px)), not the window's — the same list is narrow beside an entry. */
+.cc-body{grid-area:page;position:relative;min-height:0;display:grid;grid-template-columns:minmax(0,1fr);}
+.cc-main{position:relative;min-width:0;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;}
+.cc-main.is-map{overflow:hidden;}
+.cc-detail{display:none;position:relative;min-width:0;min-height:0;overflow-y:auto;overflow-x:hidden;background:var(--panel-bg);overscroll-behavior:contain;}
+.cc-body.has-detail .cc-detail{display:block;}
+.cc-page{--w:var(--w-page);position:relative;container:page/inline-size;margin:0 auto;padding:12px max(var(--page-x),env(safe-area-inset-right)) 32px max(var(--page-x),env(safe-area-inset-left));}
+.cc-page.is-mid{--w:var(--w-mid);} .cc-page.is-wide{--w:var(--w-wide);}
+@media (max-width:719px){ .cc-main:not(.is-map){background:var(--page-bg);} }
+@media (min-width:720px){
+  .cc-page{width:min(calc(var(--w) + 2*var(--page-x)),calc(100% - 40px));margin:20px auto 24px;padding:24px var(--page-x) 44px;border-radius:var(--r-page);box-shadow:var(--page-shadow);
+    background:var(--hair) 9px 9px/calc(100% - 18px) 1px no-repeat,var(--hair) 9px calc(100% - 9px)/calc(100% - 18px) 1px no-repeat,
+      var(--hair) 9px 9px/1px calc(100% - 18px) no-repeat,var(--hair) calc(100% - 9px) 9px/1px calc(100% - 18px) no-repeat,var(--page-bg);}
+}
+@media (min-width:1024px){
+  .cc-body.has-detail{grid-template-columns:minmax(0,1fr) clamp(420px,42vw,620px);}
+  .cc-body.has-detail:not(.is-map){padding:20px 20px 24px;}
+  .cc-body.has-detail:not(.is-map) .cc-main{scrollbar-width:thin;border-radius:var(--r-page) 0 0 var(--r-page);box-shadow:inset -34px 0 40px -30px var(--gutter-shadow),var(--page-shadow);
+    background:var(--hair) 9px 9px/calc(100% - 23px) 1px no-repeat,var(--hair) 9px calc(100% - 9px)/calc(100% - 23px) 1px no-repeat,var(--hair) 9px 9px/1px calc(100% - 18px) no-repeat,var(--page-bg);}
+  .cc-body.has-detail:not(.is-map) .cc-page{width:auto;max-width:calc(var(--w) + 2*var(--page-x));margin:0 auto;border-radius:0;box-shadow:none;background:none;}
+  .cc-detail{scrollbar-width:thin;border-radius:0 var(--r-page) var(--r-page) 0;box-shadow:inset 34px 0 40px -30px var(--gutter-shadow),var(--page-shadow);
+    background:var(--hair) 14px 9px/calc(100% - 23px) 1px no-repeat,var(--hair) 14px calc(100% - 9px)/calc(100% - 23px) 1px no-repeat,var(--hair) calc(100% - 9px) 9px/1px calc(100% - 18px) no-repeat,var(--panel-bg);}
+  .cc-body.is-map .cc-detail{border-radius:0;}
+  /* The top line of the fillet stays over what scrolls: a strip of the page, as wide as the page, that the bars stick under */
+  .cc-body.has-detail:not(.is-map) .cc-main::before,.cc-detail::before{content:"";position:sticky;top:0;z-index:7;display:block;height:10px;margin-bottom:-10px;pointer-events:none;}
+  .cc-body.has-detail:not(.is-map) .cc-main::before{background:var(--hair) 9px 9px/calc(100% - 23px) 1px no-repeat,var(--page-bg);}
+  .cc-detail::before{background:var(--hair) 14px 9px/calc(100% - 23px) 1px no-repeat,var(--panel-bg);}
+  .cc-body.has-detail:not(.is-map) .cc-toolbar{top:10px;}
+}
+@media (min-width:1500px){ .cc-body.has-detail:not(.is-map){grid-template-columns:minmax(0,1fr) clamp(720px,42vw,800px);} }     /* room for the entry's full measure; the map keeps its own */
+@media (max-width:1023px){ .cc-body.has-detail .cc-main{display:none;} .cc-wide-only{display:none!important;} }
+
+/* ── Bottom navigation (phones): leather, a gilt rule on top; the current section hangs the reading ribbon ── */
+.cc-bottom{display:none;}
+@media (max-width:719px){
+  .cc-tabs{display:none;}
+  .cc-top{gap:10px;padding:env(safe-area-inset-top) max(16px,env(safe-area-inset-right)) 0 max(16px,env(safe-area-inset-left));}
+  .cc-brand{margin:0 auto 0 -4px;padding-block:4px;}
+  .cc-bottom{grid-area:bar;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);position:relative;z-index:var(--z-bar);background:var(--bar-bg);box-shadow:var(--bottom-shadow);padding:0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);}
+}
+.cc-bn{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:var(--h-bottom);padding:10px 2px 6px;border:0;background:none;color:var(--muted);font-size:var(--fs-fine);font-weight:500;line-height:1.2;cursor:pointer;}
+.cc-bn .cc-ico{width:23px;height:23px;margin-top:4px;}
+.cc-bn:hover,.cc-bn.is-on{color:var(--title);}
+.cc-bn.is-on{font-weight:600;}
+.cc-bn.is-on .cc-ico{color:var(--gilt);}
+.cc-bn.is-on::before{content:"";position:absolute;top:0;left:50%;margin-left:-7px;width:14px;height:14px;background:var(--ribbon);clip-path:polygon(0 0,100% 0,100% 100%,50% 75%,0 100%);}
+
+/* ── Section header: one band — the title, a useful fact beside it, the section's controls at the end ──
+   The fact is plain words, or an element: <span class="cc-sec-facts"> holding .cc-sec-fact (said large, beside the title) and
+   .cc-sec-note (quiet; .is-end at the far side). Where they do not fit, the notes go under both. */
+.cc-sechead{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 24px;margin:0 0 12px;}
+.cc-sec-h{margin:0;font-family:var(--font-display);font-weight:700;font-size:var(--fs-page);line-height:1.15;color:var(--title);}
+.cc-sec-sub{flex:0 1 auto;min-width:0;margin:0;font-size:var(--fs-sec);line-height:1.4;color:var(--muted);}
+.cc-sec-sub:has(>.cc-sec-facts),.cc-sec-facts{display:contents;}
+.cc-sec-fact{position:relative;font-size:var(--fs-card);font-weight:600;line-height:1.3;color:var(--title);}
+.cc-sec-note{font-size:var(--fs-meta);line-height:1.4;color:var(--muted);}
+.cc-sec-note.is-end,.cc-sechead>:is(.cc-seg,.cc-btn,.cc-latest,.cc-iconbtn){margin-left:auto;}
+.cc-sechead>:is(.cc-seg,.cc-btn,.cc-latest,.cc-iconbtn){align-self:center;}
+.cc-sechead>:is(.cc-seg,.cc-btn,.cc-latest,.cc-iconbtn)~:is(.cc-seg,.cc-btn,.cc-iconbtn){margin-left:0;}
+h1.cc-kicker{margin:0;font-size:var(--fs-sec);font-weight:600;line-height:1.4;color:var(--muted);}
+h1.cc-kicker a{display:inline-flex;align-items:center;min-height:var(--tap);} h1.cc-kicker a:hover{color:var(--title);}     /* the Taller's inner pages: their one h1 */
+@media (min-width:1024px){ .cc-body.has-detail:not(.is-map) .cc-sechead>:not(h1,:has(>.cc-sec-facts)){display:none;} }  /* beside an open entry, the title and its fact */
+@media (max-width:719px){
+  .cc-sechead{gap:0 12px;margin:0 0 8px;}
+  .cc-sec-h{line-height:1;}
+  .cc-sec-sub{max-width:100%;font-size:var(--fs-fine);line-height:1.3;}
+  .cc-sec-note{font-size:var(--fs-fine);line-height:1.3;} .cc-sec-note.is-end{margin-left:0;}
+}
+@container page (max-width:319px){ .cc-sec-fact{font-size:var(--fs-read);} }
+
+/* ── Headings inside a page ── a block (gilt ✦, the ornament), and a part of a block (.cc-h3) */
+.cc-h2{position:relative;display:flex;flex-wrap:wrap;padding-left:19px;align-items:baseline;gap:0 12px;margin:32px 0 8px;font-family:var(--font-display);font-size:var(--fs-sect);font-weight:700;line-height:1.25;color:var(--title);}
+/* the mark, or the icon in its place, holds to the first line however long the heading is */
+.cc-h2::before{content:"\2726";content:"\2726" / "";position:absolute;left:0;top:0;font-family:var(--font-ui);font-size:var(--fs-fine);line-height:calc(var(--fs-sect)*1.25);color:var(--gilt);}
+.cc-h2:has(>.cc-ico){padding-left:30px;} .cc-h2:has(>.cc-ico)::before{display:none;}
+.cc-h2>.cc-ico{position:absolute;left:0;top:calc((var(--fs-sect)*1.25 - 20px)/2);width:20px;height:20px;color:var(--tone,var(--muted));}
+.cc-h2 .n{font-family:var(--font-ui);font-size:var(--fs-meta);font-weight:400;line-height:1.4;color:var(--muted);}
+.cc-beats-h,.cc-fact dd>.cc-a{position:relative;z-index:1;}     /* their taller target lies over a heading beside them, not under it */
+.cc-h3{margin:20px 0 8px;font-size:var(--fs-body);font-weight:600;line-height:1.3;color:var(--title);}
+.cc-muted{color:var(--muted);font-size:var(--fs-body);line-height:1.45;}
+.cc-a{color:var(--link);text-decoration:underline!important;text-decoration-color:var(--gilt-dim)!important;text-underline-offset:3px;}
+.cc-a:hover{text-decoration-color:var(--gilt)!important;}
+.cc-strong{color:var(--title);}
+/* The one field label, whatever it names: a form's field, a fact, a line of a card. Never gold: it cannot be pressed. */
+.cc-flabel,.cc-fact dt,.cc-note-k,.cc-why-k,.cc-where-k,.cc-plot-k,.cc-pn-k,.cc-welcome-k,.cc-quick-k{font-size:var(--fs-fine);font-weight:600;line-height:1.35;color:var(--muted);}
+.cc-flabel{display:block;margin-bottom:4px;}
+/* "Sesión N", the same everywhere: never broken in two */
+/* "Sesión N" as a label (over a title, at the head of its events, on a fold): its line's size, one weight, one colour */
+.cc-sess{white-space:nowrap;font-weight:600;font-variant-numeric:lining-nums;color:var(--body);}
+
+/* ── Badge: a recorded state — icon + word in its colour, a faint tint behind ── */
+.cc-badge{display:inline-flex;align-items:center;gap:5px;padding:2px 8px;border-radius:var(--r-sm);border:1px solid color-mix(in srgb,var(--tone,var(--muted)) 45%,transparent);background:color-mix(in srgb,var(--tone,var(--muted)) 12%,transparent);font-size:var(--fs-fine);font-weight:600;line-height:1.35;color:var(--tone,var(--muted));white-space:nowrap;}
+.cc-badge .cc-ico{width:15px;height:15px;}
+a.cc-badge:hover{border-color:var(--tone,var(--muted));}
+/* A recorded deadline: the mark and its words. Late: the date has passed in the campaign's calendar. */
+.cc-due{display:flex;align-items:flex-start;gap:8px;font-size:var(--fs-sec);font-weight:600;line-height:1.4;color:var(--warning);}
+.cc-due .cc-ico{width:18px;height:18px;margin-top:1px;}
+.cc-due.is-late{color:var(--danger);}
+.cc-due.is-undated{font-weight:400;color:var(--muted);}
+.cc-due b{font-weight:600;color:var(--title);}
+
+/* ── Buttons: flat (never textured), 4px corners — pills only for people. One gold button per view: the main action ── */
+.cc-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:var(--ctl);padding:0 16px;border-radius:var(--r-sm);border:1px solid var(--gilt);background:var(--gilt);color:var(--on-accent);font-size:var(--fs-meta);font-weight:700;line-height:1.2;cursor:pointer;white-space:nowrap;transition:filter .15s ease,border-color .15s ease,background .15s ease;}
+.cc-btn:hover{filter:brightness(1.08);}
+.cc-btn:active{filter:brightness(.92);}
+.cc-btn .cc-ico{width:18px;height:18px;}
+.cc-btn.ghost{background:transparent;border-color:var(--gilt-dim);color:var(--title);font-weight:600;}
+.cc-btn.ghost:hover{border-color:var(--gilt);filter:none;}
+.cc-btn.ghost:active{background:var(--elev);filter:none;}
+.cc-btn.ghost .cc-ico{color:var(--gilt);}
+.cc-btn.ghost.is-on{background:var(--elev);border-color:var(--gilt);color:var(--title);}
+/* What discards or deletes: never gold, whether or not it is the dialog's main answer */
+.cc-btn.is-danger{background:transparent;border-color:color-mix(in srgb,var(--danger) 65%,transparent);color:var(--danger);font-weight:600;}
+.cc-btn.is-danger:hover{border-color:var(--danger);filter:none;}
+.cc-btn.is-danger:active{background:var(--elev);filter:none;}
+.cc-btn.is-danger .cc-ico{color:var(--danger);}
+:is(.cc-btn,.cc-iconbtn,.cc-linkbtn,.cc-act):is(:disabled,[aria-disabled=true]){opacity:.5;cursor:not-allowed;filter:none;text-decoration:none;}
+.cc-count{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:22px;padding:0 6px;border-radius:999px;background:var(--gilt);color:var(--on-accent);font-size:var(--fs-fine);font-weight:700;line-height:1;}
+.cc-btnrow{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 8px;}
+/* Words that act: gold because they can be pressed */
+.cc-linkbtn,.cc-act{display:inline-flex;align-items:center;gap:8px;min-height:var(--tap);border:0;background:none;color:var(--gilt);font-family:var(--font-ui);font-size:var(--fs-meta);font-weight:600;line-height:1.3;cursor:pointer;}
+.cc-linkbtn{padding:4px 6px;}
+.cc-act{padding:0 2px;}
+.cc-linkbtn:focus-visible,.cc-act:focus-visible{border-radius:var(--r-sm);}
+.cc-linkbtn:hover,.cc-act:hover{text-decoration:underline;text-underline-offset:3px;}
+.cc-act .cc-ico{width:18px;height:18px;}
+.cc-actrow{display:flex;flex-wrap:wrap;gap:4px 16px;margin:-8px 0 12px;}
+
+/* ── Fields ── */
+.cc-search{position:relative;flex:1;min-width:0;display:flex;align-items:center;}
+.cc-search-ico{position:absolute;left:12px;color:var(--muted);pointer-events:none;}
+.cc-input,.cc-select{width:100%;height:44px;border:1px solid var(--input-border);border-radius:var(--r-sm);font-family:var(--font-ui);font-size:var(--fs-body);color:var(--title);background:var(--input-bg);outline:none;-webkit-appearance:none;appearance:none;transition:border-color .15s ease,box-shadow .15s ease;}
+.cc-input{padding:0 14px;}
+.cc-input:hover,.cc-select:hover{border-color:var(--muted);}
+.cc-input:focus,.cc-select:focus{border-color:var(--gilt);box-shadow:0 0 0 3px var(--gilt-hair);}
+.cc-input::placeholder{color:var(--muted);opacity:1;}
+.cc-input:placeholder-shown{text-overflow:ellipsis;}
+.cc-input:disabled,.cc-select:disabled{opacity:.5;cursor:not-allowed;}
+.cc-search .cc-input{padding:0 44px 0 42px;}
+.cc-search .cc-input:placeholder-shown{padding-right:14px;}      /* no ✕ while empty: the hint gets its room */
+.cc-input[type=search]::-webkit-search-cancel-button{display:none;}
+.cc-input::-webkit-calendar-picker-indicator{filter:invert(.8) sepia(.4);}
+.cc-search-x{position:absolute;right:0;width:44px;height:44px;border:0;border-radius:var(--r-sm);background:none;color:var(--muted);cursor:pointer;font-size:var(--fs-sec);}
+.cc-search-x:hover{color:var(--title);}
+/* A found word, wherever a search shows it (titles, the line saying why an entry appeared): a faint gilt
+   underlay and the brightest ink — a mark, never a bright yellow, readable on every card. */
+:where(.cc-app) mark{padding:0 1px;border-radius:2px;background:var(--mark-bg);color:var(--title);}
+.cc-select{padding:0 34px 0 12px;cursor:pointer;}
+.cc-select option{background:var(--popup);color:var(--title);}
+.cc-selwrap{position:relative;display:block;}
+.cc-date{padding:0 10px;}
+/* Two or more ways of seeing the same thing: a switch, an order. The current one is raised, brighter and underlined. */
+.cc-seg{display:inline-flex;border:0;outline:1px solid var(--control-border);outline-offset:-1px;border-radius:var(--r-sm);overflow:hidden;background:transparent;}     /* the edge is an outline: the whole height is the buttons' */
+.cc-seg button{display:inline-flex;align-items:center;gap:6px;justify-content:center;min-width:var(--tap);min-height:var(--ctl);padding:0 12px;border:0;background:transparent;color:var(--muted);font-size:var(--fs-meta);font-weight:500;line-height:1.2;cursor:pointer;white-space:nowrap;transition:background .15s ease,color .15s ease;}
+.cc-seg button:hover{color:var(--title);background:var(--wash);}
+.cc-seg button:focus-visible{outline-offset:-3px;}
+.cc-seg button:only-child{color:var(--body);}
+.cc-seg button+button{border-left:1px solid var(--control-border);}
+.cc-seg button.is-on{background:var(--elev);color:var(--title);font-weight:600;box-shadow:inset 0 -2px 0 var(--gilt);}
+.cc-seg .cc-ico{width:17px;height:17px;}
+
+/* ── Chips: a person or a place, always a link ── */
+.cc-chips{display:flex;flex-wrap:wrap;gap:8px;}
+.cc-chip{display:inline-flex;align-items:center;gap:8px;min-height:44px;max-width:100%;padding:4px 14px 4px 4px;border-radius:999px;border:1px solid var(--line);background:var(--card-bg);color:var(--title);font-size:var(--fs-sec);font-weight:500;line-height:1.2;transition:border-color .15s ease,background .15s ease;}
+.cc-chip:hover{border-color:var(--gilt-dim);background:var(--card-bg-hover);}
+.cc-chip.plain{padding-left:14px;}
+.cc-chip-l{min-width:0;overflow:hidden;text-overflow:ellipsis;}
+.cc-chip-sub{font-size:var(--fs-fine);font-weight:400;color:var(--muted);white-space:nowrap;}
+/* A person's chip stacks the name over what they are (role, kind, or what they did here); a long role ends in "…" */
+.cc-chip-b{display:flex;flex-direction:column;min-width:0;}
+.cc-chip-b .cc-chip-sub{overflow:hidden;text-overflow:ellipsis;}
+/* Place chips (sessions, quests, people, a place's own places): square like a card, the kind's icon before the name */
+.cc-chip.is-place{padding-left:12px;gap:8px;border-radius:var(--r-sm);}
+.cc-chip-ico{flex:none;display:inline-flex;color:var(--muted);}
+.cc-chip:hover .cc-chip-ico{color:var(--gilt);}
+.cc-chip-ico .cc-ico{width:17px;height:17px;}
+.cc-chip-ico.is-planar,.cc-hitico.is-planar{color:var(--ev-arcane);}
+/* Portraits ring in gold; a sealless person or group shows its initial in a raised medallion */
+.cc-seal{flex:none;display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;overflow:hidden;background-size:cover;background-position:center;border:1.5px solid var(--gilt);box-shadow:var(--seal-shadow);font-weight:600;font-size:var(--fs-body);line-height:1;color:var(--gilt-pale);}
+.cc-seal.mono{background-color:var(--elev);border-color:var(--gilt-dim);}
+.cc-seal.sm{width:24px;height:24px;font-size:var(--fs-fine);}
+.cc-seal.md{width:44px;height:44px;font-size:var(--fs-read);}
+.cc-seal.lg{width:72px;height:72px;font-family:var(--font-display);font-weight:700;font-size:var(--fs-page);border-width:2px;}
+.cc-seal.is-party{background-image:url("../assets/icon-bund-der-vier.png");background-color:var(--pin-bg);}
+/* Whose it is: somebody's own, the party's, or only named with others */
+.cc-own{display:inline-flex;align-items:center;flex-wrap:wrap;gap:4px 6px;min-width:0;font-size:var(--fs-meta);line-height:1.35;color:var(--muted);}
+.cc-own.is-personal{font-weight:600;color:var(--body);}
+/* A choice of people (filters): pressed or not */
+.cc-pcchips{display:flex;flex-wrap:wrap;gap:8px;}
+.cc-pcchip{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:4px 14px 4px 5px;border-radius:999px;border:1px solid var(--control-border);background:var(--card-bg);color:var(--body);cursor:pointer;font-size:var(--fs-meta);font-weight:500;line-height:1.2;transition:border-color .15s ease,background .15s ease,color .15s ease;}
+.cc-pcchip:hover{border-color:var(--gilt-dim);color:var(--title);}
+.cc-pcchip.is-on{border-color:var(--gilt);background:var(--elev);color:var(--title);font-weight:600;}
+
+/* Event-type icon in a list row: the icon alone, in its family colour (the label sits beside it) */
+.cc-evico{flex:none;display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:var(--r-sm);color:var(--ev,var(--ev-neutral));background:var(--wash);}
+.cc-evico .cc-ico{width:19px;height:19px;}
+.cc-evico.sm{width:26px;height:26px;}
+.cc-evico.sm .cc-ico{width:17px;height:17px;}
+/* "Kind" line: icon in the family colour + the type in quiet text (+ day/session when the header doesn't say it) */
+.cc-kind{display:flex;align-items:center;gap:6px;min-width:0;font-size:var(--fs-fine);line-height:1.35;color:var(--muted);}
+.cc-kind .cc-ico{width:17px;height:17px;color:var(--ev,var(--ev-neutral));}
+.cc-kind-l{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+/* A quiet "opens" chevron on cards (gold on hover and on the open one) */
+.cc-go{position:absolute;right:12px;top:50%;transform:translateY(-50%);color:var(--muted);transition:color .15s ease;}
+.cc-go .cc-ico,.cc-chev .cc-ico{width:18px;height:18px;}
+.cc-chev{flex:none;color:var(--muted);}
+.cc-app :is(a,button):hover>.cc-chev{color:var(--gilt);}
+
+/* ── A section's tools: search, filters, order. The bar sticks on the page's own colour and stops short of its fillet ── */
+.cc-toolbar{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 -8px 8px;padding:8px;background:var(--sticky-bg);border-bottom:1px solid var(--line-faint);}
+@media (max-width:719px){ .cc-toolbar{margin:0 calc(-1*var(--page-x));padding:8px var(--page-x);} .cc-hide-xs{display:none;} }
+@media (max-height:480px){ .cc-toolbar{position:static;} }      /* a low window: the text keeps the room */
+.cc-searchrow{display:flex;gap:8px;align-items:center;}
+.cc-toolbar .cc-btn.ghost{min-height:44px;border-color:var(--control-border);}
+.cc-toolbar .cc-btn.ghost:hover{border-color:var(--gilt-dim);}
+.cc-toolbar .cc-btn.ghost.is-on{border-color:var(--gilt);}
+.cc-filters{margin-top:8px;padding:16px;border-radius:var(--r-sm);border:1px solid var(--popup-border);background:var(--popup-bg);box-shadow:var(--popup-shadow);max-height:min(70vh,640px);overflow-y:auto;overscroll-behavior:contain;}
+.cc-fsec{margin-bottom:12px;}
+.cc-fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;}
+.cc-fgrid2{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.cc-field{display:block;min-width:0;}
+.cc-factions{display:flex;justify-content:flex-end;gap:8px;margin-top:16px;flex-wrap:wrap;}
+/* What the list is narrowed to: each one is a button that takes itself away */
+.cc-actives{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px;align-items:center;}
+.cc-active{display:inline-flex;align-items:center;gap:6px;min-height:var(--ctl);max-width:100%;padding:0 4px 0 12px;border-radius:var(--r-sm);border:1px solid var(--control-border);background:var(--card-bg);color:var(--title);font-size:var(--fs-meta);cursor:pointer;transition:border-color .15s ease;}
+.cc-active:hover{border-color:var(--gilt-dim);}
+.cc-active-l{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.cc-active-x{flex:none;display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:var(--r-sm);color:var(--muted);font-size:var(--fs-fine);}
+.cc-active:hover .cc-active-x{color:var(--title);}
+/* Count + grouping/order: scrolls away with the page, so the sticky bar stays one row tall */
+.cc-results{display:flex;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap;}
+.cc-results-t{font-size:var(--fs-meta);color:var(--muted);}
+/* Phones: the count on its own short line, both controls together on the next */
+@media (max-width:719px){ .cc-seg button{padding:0 10px;} .cc-results-t{flex-basis:100%;} }
+
+/* ── Nothing here: what is missing, in words, and the way out when there is one ── */
+.cc-empty{text-align:center;padding:24px 16px;margin-top:16px;color:var(--muted);font-size:var(--fs-body);border:1px dashed var(--control-border);border-radius:var(--r-sm);}
+.cc-empty-hint{margin:0 0 8px;font-size:var(--fs-sec);}
+.cc-notfound{padding:48px 8px;text-align:center;} .cc-notfound .cc-btnrow{justify-content:center;}
+
+/* ── The plate: every card and panel that lies on a page ──
+   .is-press = the whole of it leads somewhere; .is-open = its fold is open; .is-sel = the open entry (raised, a gilt edge
+   and the reading ribbon hanging over its top edge). The event, session, quest and person cards are plates. */
+.cc-plate{padding:12px 16px;}
+.cc-plate,.cc-card,.cc-scard,.cc-qcard,.cc-pcard,.cc-row{position:relative;border-radius:var(--r-sm);border:1px solid var(--card-border);background:var(--card-bg);box-shadow:var(--card-shadow);transition:border-color .15s ease,background .15s ease,box-shadow .15s ease;}
+.cc-plate.is-press:hover,.cc-card:hover,.cc-scard:hover,.cc-qcard:hover,.cc-pcard:hover{border-color:var(--card-border-hover);background:var(--card-bg-hover);box-shadow:var(--card-shadow-hover);}
+.cc-plate.is-press:active,.cc-card:active,.cc-scard:active,.cc-qcard:active,.cc-pcard:active,.cc-row:active,.cc-plate.is-open{background:var(--elev);}
+:is(.cc-card,.cc-scard,.cc-qcard):hover .cc-go,:is(.cc-card,.cc-scard,.cc-qcard).is-sel .cc-go{color:var(--gilt);}
+.cc-plate.is-sel,.cc-card.is-sel,.cc-scard.is-sel,.cc-qcard.is-sel,.cc-pcard.is-sel,.cc-row.is-sel{border-color:var(--card-border-sel);background:var(--card-bg-sel);box-shadow:var(--card-shadow-sel);}
+/* The ribbon is drawn with borders, not a clip, so it can cast its small shadow. */
+.cc-plate.is-sel::after,.cc-card.is-sel::after,.cc-scard.is-sel::after,.cc-qcard.is-sel::after,.cc-pcard.is-sel::after,.cc-row.is-sel::after{content:"";position:absolute;top:-3px;right:46px;width:0;height:32px;border:8px solid var(--ribbon);border-top:0;border-bottom-color:transparent;filter:var(--ribbon-shadow);pointer-events:none;}
+.cc-pcard.is-sel::after,.cc-plate.is-sel::after{right:18px;}
+.cc-qcard.is-sel::after{right:13px;}   /* over the chevron, clear of the status badge */
+.cc-row.is-sel::after{right:14px;height:20px;border-width:0 6px 6px;}
+/* A line inside a plate or a list that leads to one page: the words, and something quiet or a chevron at the end */
+.cc-linkrow{display:flex;align-items:center;gap:12px;min-height:var(--tap);padding:4px 0;line-height:1.3;color:var(--body);transition:color .15s ease;}
+.cc-linkrow:hover,.cc-linkrow:active{color:var(--title);}
+.cc-linkrow:hover .cc-linkrow-t{text-decoration:underline;text-decoration-color:var(--gilt);text-underline-offset:3px;}
+.cc-linkrow+.cc-linkrow{border-top:1px solid var(--line);}
+
+/* Event card: ① kind (icon + type) ② title and two lines of summary ③ a quiet chevron.
+   The family colour marks the left edge and the icon only. */
+.cc-card{display:block;padding:12px 40px 12px 20px;cursor:pointer;}
+.cc-card::before,.cc-qcard::before{content:"";position:absolute;left:-1px;top:12px;bottom:12px;width:3px;}
+.cc-card::before{background:var(--ev,var(--ev-neutral));}
+.cc-qcard::before{background:var(--tone,var(--muted));}
+.cc-card .cc-kind{margin-bottom:4px;}
+.cc-card-t,.cc-ctitle{display:block;font-size:var(--fs-read);font-weight:600;line-height:1.25;color:var(--title);overflow-wrap:break-word;}
+.cc-card-t{margin-bottom:4px;font-family:var(--font-display);font-size:var(--fs-card);font-weight:700;line-height:1.12;}
+.cc-card-s,.cc-ctext{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;max-width:var(--m-card);font-size:var(--fs-body);line-height:1.45;color:var(--body);}
+/* ── Lists: sessions, quests, people, places — the same plates ── */
+.cc-list{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;}
+.cc-scard,.cc-qcard,.cc-pcard,.cc-row{display:flex;gap:12px;padding:12px 16px;}
+.cc-scard{align-items:flex-start;gap:16px;padding-right:40px;}
+.cc-scard-no{flex:none;display:flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:50%;background:var(--elev);border:1px solid var(--gilt-dim);color:var(--gilt-pale);font-family:var(--font-display);font-size:var(--fs-card);font-weight:700;line-height:1;font-variant-numeric:lining-nums;}
+.cc-cbody{display:flex;flex-direction:column;gap:4px;min-width:0;flex:1;}
+.cc-cmeta,.cc-row-sub{font-size:var(--fs-meta);line-height:1.4;color:var(--muted);}
+.cc-qcard{flex-direction:column;gap:4px;padding:12px 40px 12px 20px;}
+/* The title, and its status badge on the right — under the title on the narrowest phones, which leave the title too little room */
+.cc-qcard-h{display:flex;flex-wrap:wrap;align-items:flex-start;gap:4px 10px;}
+.cc-qcard-h .cc-ctitle{flex:1 1 0;min-width:0;}
+.cc-qcard-h .cc-badge{flex:none;margin-top:1px;}
+@media (max-width:359px){ .cc-qcard-h .cc-ctitle{flex-basis:100%;} }
+/* What is closed steps back: a darker plate, quieter text (still well above 4.5:1). Only quests and arcs: a battle's
+   result is not a closed task (.tone-victory and the rest never dim). */
+.cc-qcard:is(.tone-done,.tone-failed){background:var(--card-bg-quiet);box-shadow:none;}
+.cc-qcard:is(.tone-done,.tone-failed) .cc-ctitle{color:var(--body);}
+.cc-qcard:is(.tone-done,.tone-failed) .cc-ctext{color:var(--muted);}
+.cc-qcard:is(.tone-done,.tone-failed):hover{background:var(--card-bg-hover);}
+.cc-qcard:is(.tone-done,.tone-failed).is-sel{background:var(--card-bg-sel);}
+@media (max-width:719px){ .cc-card,.cc-qcard{padding:12px 32px 12px 16px;} .cc-scard{gap:12px;padding:12px 32px 12px 12px;} .cc-go{right:8px;} }
+/* While searching, a card's own line says where the words were found: a quiet label, then the words in their sentence, marked. */
+.cc-why-k::after{content:"\00B7";content:"\00B7" / "";margin:0 .4em;font-weight:400;}
+/* A row: a name and a quiet line, no plate until it is touched or open */
+.cc-row{align-items:center;padding:6px 8px;min-height:52px;border-color:transparent;background:none;box-shadow:none;}
+.cc-row:hover{background:var(--card-bg-hover);}
+.cc-row .cc-ctitle{font-size:var(--fs-body);}
+.cc-row .cc-cbody{gap:0;}
+.cc-row-sub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+/* Related rows (events, quests, relations): one list, rules between, a hover tint */
+.cc-rows{display:grid;grid-template-columns:minmax(0,1fr);}
+.cc-rows>*+*{border-top:1px solid var(--line);}
+.cc-evrow,.cc-relrow{display:flex;gap:12px;align-items:center;min-height:48px;padding:8px 4px;transition:background .15s ease;}
+.cc-evrow{align-items:flex-start;}
+.cc-evrow:hover,.cc-relrow:hover{background:var(--card-bg-hover);}
+.cc-evrow:active,.cc-relrow:active,.cc-evrow.is-sel{background:var(--card-bg-sel);}
+.cc-evrow .cc-evico{margin-top:1px;}
+.cc-evrow-b,.cc-relrow-b{display:flex;flex-direction:column;gap:2px;min-width:0;}
+.cc-evrow-m,.cc-relkind{font-size:var(--fs-fine);line-height:1.4;color:var(--muted);}
+.cc-evrow-t{font-size:var(--fs-body);font-weight:600;color:var(--title);line-height:1.3;overflow-wrap:break-word;}
+.cc-evrow-s{font-size:var(--fs-sec);line-height:1.45;color:var(--body);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;max-width:var(--m-card);}
+.cc-relrow-b .cc-row-sub{white-space:normal;max-width:var(--m-card);}
+.cc-relkind{flex:0 1 auto;max-width:42%;text-align:right;}
+
+/* The campaign features' shared pieces (docs/plans/SHARED_ARCHITECTURE.md §8): the blocks at the end of an entry, and the
+   event-reference timeline (arcs, battles). */
+.cc-xblocks{margin-top:8px;}
+.cc-beats,.cc-beats-l{list-style:none;margin:0;padding:0;}
+.cc-beats-s{margin:0 0 16px;}
+.cc-beats-h{display:inline-flex;align-items:center;min-height:var(--tap);font-size:var(--fs-sec);font-weight:600;color:var(--body);}     /* as .cc-sess heads the Chronicle's */
+.cc-beats-h:hover{color:var(--title);}
+.cc-beats-l{margin-left:6px;padding-left:16px;border-left:1px solid var(--line);}
+.cc-beat{position:relative;margin:0 0 8px;}
+.cc-beat::before{content:"";position:absolute;left:-21px;top:16px;width:9px;height:9px;border-radius:50%;background:var(--ev,var(--gilt-dim));}
+.cc-beat-a{display:block;padding:8px 12px;border:1px solid transparent;border-radius:var(--r-sm);color:var(--body);transition:border-color .15s ease,background .15s ease;}
+.cc-beat-a:hover{border-color:var(--line);background:var(--card-bg-hover);}
+.cc-beat-a.is-sel{border-color:var(--card-border-sel);background:var(--card-bg-sel);}
+.cc-beat.is-suspected .cc-beat-a{border-style:dashed;border-color:var(--control-border);}
+.cc-beat-k{display:flex;align-items:center;gap:6px;font-size:var(--fs-fine);color:var(--muted);}
+.cc-beat-k .cc-ico{flex:none;width:16px;height:16px;color:var(--ev,var(--muted));}
+.cc-beat-t{display:block;margin:2px 0;font-size:var(--fs-body);font-weight:600;line-height:1.3;color:var(--title);}
+.cc-beat-n{display:block;max-width:var(--m-card);font-size:var(--fs-sec);line-height:1.5;color:var(--body);}
+/* Facts: a quiet definition list with rules, not a stack of boxes */
+.cc-facts{display:grid;margin:0 0 16px;padding:0;}
+.cc-fact{display:flex;gap:16px;align-items:baseline;padding:8px 0;border-bottom:1px solid var(--line);}
+.cc-fact:first-child{padding-top:2px;}
+.cc-fact dt{flex:none;width:112px;}
+.cc-fact dd{margin:0;min-width:0;max-width:var(--m-card);font-size:var(--fs-body);line-height:1.45;color:var(--body);}
+.cc-fact .sub{display:block;margin-top:2px;font-size:var(--fs-meta);color:var(--muted);}
+@media (max-width:480px){ .cc-fact{flex-direction:column;gap:2px;} .cc-fact dt{width:auto;} }
+.cc-bullets{display:grid;gap:8px;margin:0;padding:0;list-style:none;}
+.cc-bullets li{display:flex;gap:10px;max-width:var(--m-card);font-size:var(--fs-body);line-height:1.5;color:var(--body);}
+.cc-bullets li::before{content:"";flex:none;width:5px;height:5px;margin-top:.6em;transform:rotate(45deg);background:var(--muted);}
+.cc-note{padding:2px 0 2px 14px;border-left:2px solid var(--gilt-dim);}
+.cc-rows>.cc-note{border-top:0;margin-top:16px;}
+.cc-rows>.cc-note:first-child{margin-top:0;}
+.cc-note-k{margin-bottom:4px;}
+.cc-note-k a{color:var(--link);text-decoration:underline;text-decoration-color:var(--gilt-dim);text-underline-offset:3px;}
+.cc-note-k a:hover{text-decoration-color:var(--gilt);}
+.cc-note-t{max-width:var(--m-card);font-size:var(--fs-body);line-height:1.5;color:var(--body);}
+.cc-note-r{font-size:var(--fs-fine);color:var(--muted);margin-top:4px;}
+
+/* ── Folds: one mark everywhere ── the drawn chevron: down when open, towards the text's end when closed. It is painted in
+   the text's colour (--fold through a mask), quiet at rest, gold under the pointer. Every <summary> gets it at its end
+   (one that places its own .cc-caret does not). */
+.cc-caret,.cc-tab-caret,.cc-selwrap::after,.cc-app summary:not(:has(.cc-caret))::after{content:"";flex:none;display:inline-block;width:20px;height:20px;font-size:0;background:currentColor;-webkit-mask:var(--fold) center/16px 16px no-repeat;mask:var(--fold) center/16px 16px no-repeat;color:var(--muted);transition:transform .2s ease,color .15s ease;}
+@media (forced-colors:active){ .cc-caret,.cc-tab-caret,.cc-selwrap::after,.cc-app summary::after{forced-color-adjust:none;background:CanvasText;} }
+.cc-selwrap::after{position:absolute;right:10px;top:50%;margin-top:-10px;pointer-events:none;}
+.cc-tab-caret{width:14px;height:14px;margin-left:-4px;-webkit-mask-size:12px;mask-size:12px;}
+.cc-tab-more.is-open .cc-tab-caret{transform:rotate(180deg);}
+@media (max-width:1160px){ .cc-tab-caret{position:absolute;top:10px;left:calc(50% + 11px);margin:0;} }
+.cc-app :is(details:not([open])>summary,[aria-expanded=false])>.cc-caret,.cc-app details:not([open])>summary::after{transform:rotate(-90deg);}
+.cc-app :is(summary,button):hover>.cc-caret,.cc-app summary:hover:not(:has(.cc-caret))::after{color:var(--gilt);}
+/* A disclosure: a rule, its title, the mark at the end — secondary material stays one tap away */
+.cc-disc{margin-top:24px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);}
+.cc-disc+.cc-disc{margin-top:0;border-top:0;}
+.cc-disc>summary{display:flex;align-items:center;gap:10px;min-height:48px;padding:4px;font-size:var(--fs-body);font-weight:600;line-height:1.3;color:var(--body);transition:color .15s ease;}
+.cc-disc>summary:hover,.cc-disc[open]>summary{color:var(--title);}
+.cc-disc>summary::after{margin-left:auto;}
+.cc-disc>summary>.cc-ico{width:19px;height:19px;color:var(--muted);}
+.cc-disc>summary .n{font-size:var(--fs-meta);font-weight:400;color:var(--muted);}
+.cc-disc-t{min-width:0;}
+.cc-disc-s{font-size:var(--fs-meta);font-weight:400;line-height:1.4;color:var(--muted);}
+.cc-disc-b{padding:4px 4px 16px;}
+/* Without its rules: .is-block when the summary is a block's own heading (.cc-h2), .is-plain inside something else; and as a
+   plate (.cc-disc.cc-plate) */
+.cc-disc:is(.is-block,.is-plain){margin:0;border:0;}
+.cc-disc.cc-plate{margin:0;border:1px solid var(--card-border);}
+.cc-disc:is(.is-block,.is-plain,.cc-plate)>summary{min-height:44px;padding:0;}
+.cc-disc.is-block>summary>.cc-h2{flex:1;min-width:0;margin:0;}
+/* A session in a list of folds: its number, its title, the mark. The heading that holds a fold's button adds nothing. */
+.cc-disc.is-sess>summary{min-height:44px;gap:0 10px;}
+.cc-disc.is-sess>summary .cc-disc-t{flex:1 1 0;}
+.cc-foldh{margin:0;font:inherit;}
+
+/* ── Dialogs: paper in a gilt mount over a dimmed page ── */
+.cc-overlay{position:fixed;inset:0;z-index:var(--z-dialog);display:flex;align-items:center;justify-content:center;padding:max(16px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom));background:var(--scrim);animation:chr-pop .2s ease both;}
+.cc-modal{position:relative;width:min(580px,100%);max-height:100%;overflow-y:auto;overscroll-behavior:contain;background:var(--popup-bg);border:1px solid var(--popup-border);border-radius:var(--r-sm);padding:24px;box-shadow:var(--frame-in),var(--dialog-shadow);}
+/* The ✕ of a panel, a sheet or a dialog: no edge until it is pointed at (in an entry's bar it is one more control, with its own) */
+:is(.cc-sheet-h,.cc-help-top,.cc-mp-h,.cc-mx-h) .cc-iconbtn{border-color:transparent;}
+:is(.cc-sheet-h,.cc-help-top,.cc-mp-h,.cc-mx-h) .cc-iconbtn:hover{border-color:var(--gilt-dim);}
+/* A one-line hint where combining controls is not obvious (filters, recap) */
+.cc-hint{display:flex;gap:8px;margin:0 0 12px;font-size:var(--fs-meta);line-height:1.45;color:var(--muted);}
+.cc-hint>.cc-ico{width:17px;height:17px;margin-top:1px;} .cc-hint>span{max-width:var(--m-card);}
+.cc-favbtn.is-on{border-color:var(--ribbon);color:var(--ribbon-text);}
+.cc-iconbtn.is-on,.cc-top .cc-iconbtn.is-on{border-color:var(--ribbon);background:var(--elev);color:var(--ribbon-text);}
+.cc-favbtn.is-on .cc-ico,.cc-iconbtn.is-on .cc-ico{fill:currentColor;}
+/* Offline: a strip of its own under the page (over the phones' bar) that can be put away. It takes its room, so it covers nothing. */
+.cc-offline{grid-area:note;display:flex;align-items:center;justify-content:center;gap:8px;padding:4px max(6px,env(safe-area-inset-right)) max(4px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));border-top:1px solid var(--popup-border);background:var(--popup-bg);font-size:var(--fs-meta);line-height:1.4;color:var(--body);}
+.cc-offline .cc-linkbtn{min-height:var(--ctl);}
+@media (max-width:719px){ .cc-offline{padding-bottom:4px;} }     /* the bar below has the phone's own strip */
+@media (max-height:480px){ .cc-offline{padding-block:0;} }
+.cc-banner{width:min(720px,calc(100% - 32px));margin:16px auto;padding:12px 16px;border-radius:var(--r-sm);border:1px solid var(--danger);color:var(--title);background:color-mix(in srgb,var(--danger) 12%,transparent);font-size:var(--fs-body);}
+.cc-loading{padding:80px 20px;text-align:center;font-size:var(--fs-read);color:var(--muted);}
+
+/* ── Language switch (ES / EN): a small segmented control, visible on phones too ── */
+.cc-lang{display:inline-flex;flex:none;height:44px;border:1px solid var(--control-border);border-radius:var(--r-sm);overflow:hidden;background:var(--well);}
+.cc-lang button{min-width:42px;padding:0 12px;border:0;background:transparent;color:var(--muted);font-size:var(--fs-fine);font-weight:600;letter-spacing:var(--ls-caps);cursor:pointer;transition:background .15s ease,color .15s ease;}
+.cc-lang button.is-on{background:var(--elev);color:var(--title);box-shadow:inset 0 -2px 0 var(--gilt);}
+.cc-lang button:not(.is-on):hover{color:var(--title);}
+.cc-lang button:focus-visible{outline-offset:-3px;}
+@media (max-width:719px),(pointer:coarse){ .cc-lang{height:46px;} .cc-lang button{min-width:44px;padding:0 9px;} }
+
+/* ── Pressed ── a finger has no hover: this is the answer it gets, so every control gives it. What has a body is raised,
+   words that act turn ivory, solid gold darkens. Each stylesheet says it for its own pieces. */
+.cc-app :is(.cc-tab,.cc-bn,.cc-menu-i,.cc-iconbtn,.cc-seg button,.cc-lang button,.cc-chip,.cc-pcchip,.cc-active,.cc-search-x,.cc-beat-a,.cc-row,a.cc-badge):active:not(:disabled,[aria-disabled=true]){background:var(--elev);}
+.cc-app :is(.cc-linkbtn,.cc-act):active:not(:disabled,[aria-disabled=true]){color:var(--title);}
+
+/* ── Forced colours (Windows' contrast themes) ── the system drops fills and shadows, which is all that tells a chosen
+   control from the ones beside it: there it takes the system's own pair for what is selected. Anything that says it is
+   chosen with aria-pressed has it without a rule of its own; a stylesheet adds only what says it in another way. (A
+   traveller hidden from the map has a dashed edge, which stays.) !important: it goes over every other look they have. */
+@media (forced-colors:active){
+  .cc-app :is(button[aria-pressed=true]:not(.cc-partyrow),.cc-btn.is-on,.cc-iconbtn.is-on,.cc-bn.is-on,.cc-menu-i.is-on,.cc-sheet-item.is-on,.cc-hit.is-active){forced-color-adjust:none;border-color:Highlight!important;background:Highlight!important;color:HighlightText!important;}
+  .cc-app :is(button[aria-pressed=true]:not(.cc-partyrow),.cc-btn.is-on,.cc-iconbtn.is-on,.cc-bn.is-on,.cc-menu-i.is-on,.cc-sheet-item.is-on,.cc-hit.is-active) :is(span,mark,.cc-ico){background-color:transparent!important;color:inherit!important;}
+  .cc-bn.is-on::before{background:HighlightText;}
+}
+
+/* ── A low window: a phone on its side, a page at 400 % ── every bar on one short line, the lists' tools scroll away */
+@media (max-height:480px){
+  .cc-brand-k{display:none;}
+  .cc-tab{height:44px;}
+  .cc-page{padding-top:8px;}
+  .cc-sechead{margin-bottom:8px;}
+  .cc-bn{flex-direction:row;gap:6px;padding:0 4px;} .cc-bn .cc-ico{width:19px;height:19px;margin:0;} .cc-bn.is-on::before{left:8px;margin:0;width:10px;height:11px;}
+}
+@media (max-height:480px) and (max-width:479px){ .cc-bn{flex-direction:column;gap:1px;padding:3px 2px 1px;} .cc-bn .cc-ico{width:18px;height:18px;} }     /* five names in a line need a phone on its side */

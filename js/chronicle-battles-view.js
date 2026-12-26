@@ -56,9 +56,11 @@
   const sessionsText = (ui, b) => (b.sessionNos.length > 1 ? ui.t("common.sessionsList", { list: b.sessionNos.join(", ") })
     : B.sessionsOf(b).map(no => sessionName(ui, b, no)).join(", "));
   // Facts on a line that may wrap: a battle's names are long, and ui.metaLine keeps each one unbroken.
+  // A day or a session keeps its number beside it: "Día 40", "sesión 8".
+  const whole = text => text && String(text).replace(/(\p{L}) (?=\d)/gu, "$1\u00a0");
   const facts = parts => parts.filter(Boolean).join(" · ");
   const placesText = (ui, b) => b.placeIds.map(id => ui.model.placeById.get(id).name).join(", ");
-  const metaOf = (ui, b) => facts([scaleText(ui, b), whenText(ui, b), sessionsText(ui, b), placesText(ui, b)]);
+  const metaOf = (ui, b) => facts([scaleText(ui, b), whole(whenText(ui, b)), whole(sessionsText(ui, b)), placesText(ui, b)]);
   // What the records say of a person after the battle: the situation the DM recorded, else (or if newer) where they are last
   // named — for whoever did not simply survive it; the party's own story is told everywhere.
   function afterOf(ui, b, p) {
@@ -106,42 +108,52 @@
       h("span", { className: "cc-selwrap" }, h("select", { className: "cc-select", name: `battles-${key}`, value: f[key], onChange: e => set({ [key]: e.target.value }) }, ui.options(list, tb(ui, any)))));
     // The button goes with the filters it clears: the focus moves to the one that opens them.
     const clearFilters = cls => h("button", { type: "button", className: cls, onClick: e => { e.currentTarget.closest(".cc-bt-page").querySelector("[aria-controls=cc-bt-filters]").focus(); set(NO_FILTERS); } }, tb(ui, "clearFilters"));
+    const orderBtn = (key, label, title) => h("button", { key, type: "button", className: f.order === key ? "is-on" : "", "aria-pressed": f.order === key ? "true" : "false", title,
+      onClick: () => { if (f.order !== key) ui.setLocal({ order: key }); } }, label);
+    const sort = h("div", { className: "cc-seg cc-lt", role: "group", "aria-label": tb(ui, "orderAria") },
+      orderBtn("asc", tb(ui, "oldest"), tb(ui, "oldestTitle")), orderBtn("desc", tb(ui, "latest"), tb(ui, "latestTitle")));
+    // The panel under the bar; as a sheet where there is no room for it there (phones, low windows).
+    const panel = () => {
+      const close = () => ui.setLocal({ filtersOpen: false });
+      const fields = h("div", { key: "fields", className: "cc-fgrid" },
+        select("session", "anySession", opts.sessions.map(no => ({ value: String(no), label: ui.sessLabel(no) }))),
+        select("person", "anyPerson", people.map(p => ({ value: p.id, label: p.name }))),
+        select("place", "anyPlace", places.map(p => ({ value: p.id, label: p.name }))),
+        select("result", "anyResult", opts.results.map(r => ({ value: r, label: resultLabel(r) }))),
+        opts.scales.length > 1 ? select("scale", "anyScale", opts.scales.map(s => ({ value: s, label: tb(ui, `scale.${s}`) }))) : null);
+      if (ui.sheets) return ui.sheet({ id: "cc-bt-filters", cls: "cc-filters cc-bt-filters", title: tb(ui, "filters"), close, foot: [
+        h("button", { key: "clear", type: "button", className: "cc-btn ghost", onClick: () => set(NO_FILTERS) }, tb(ui, "clearFilters")),
+        h("button", { key: "show", type: "button", className: "cc-btn", onClick: close }, tb(ui, "show", { count: shown.length }))] }, fields);
+      ui.layer({ id: "filters", close });
+      return h("div", { className: "cc-filters cc-bt-filters", id: "cc-bt-filters" }, fields,
+        active ? h("div", { className: "cc-factions" }, clearFilters("cc-linkbtn")) : null);
+    };
     const toolbar = h("div", { className: "cc-toolbar" },
       h("div", { className: "cc-searchrow" },
         h("div", { className: "cc-search" },
           h("span", { className: "cc-search-ico" }, ui.icon("search")),
           h("input", { className: "cc-input", ref: find.inputRef, type: "search", value: query, onChange: find.onQuery, onKeyDown: find.onKey,
-            placeholder: tb(ui, ui.isMobile ? "findShort" : "findPlaceholder"), "aria-label": tb(ui, "findAria"),
+            placeholder: ui.isMobile || ui.route.kind ? tb(ui, "findShort") : ui.isWide ? tb(ui, "findPlaceholder") : t("find.short"), "aria-label": tb(ui, "findAria"),
             "aria-describedby": narrowing ? "cc-battles-status" : undefined, enterKeyHint: "search", autoComplete: "off", spellCheck: false }),
           query ? h("button", { type: "button", className: "cc-search-x", onClick: find.onClear, "aria-label": t("find.clear") }, "✕") : null),
+        ui.isMobile ? null : sort,
         h("button", { type: "button", className: "cc-btn ghost" + (open || active ? " is-on" : ""), onClick: () => ui.setLocal({ filtersOpen: !open }),
           "aria-expanded": open ? "true" : "false", "aria-controls": "cc-bt-filters", "aria-label": facts([tb(ui, "filtersAria"), active ? tb(ui, "filtersOn", { count: active }) : ""]) },
           ui.icon("filter"), h("span", { className: "cc-hide-xs" }, tb(ui, "filters")), active ? h("span", { className: "cc-count" }, String(active)) : null)),
-      open ? h("div", { className: "cc-filters cc-bt-filters", id: "cc-bt-filters" },
-        h("div", { className: "cc-fgrid" },
-          select("session", "anySession", opts.sessions.map(no => ({ value: String(no), label: ui.sessLabel(no) }))),
-          select("person", "anyPerson", people.map(p => ({ value: p.id, label: p.name }))),
-          select("place", "anyPlace", places.map(p => ({ value: p.id, label: p.name }))),
-          select("result", "anyResult", opts.results.map(r => ({ value: r, label: resultLabel(r) }))),
-          opts.scales.length > 1 ? select("scale", "anyScale", opts.scales.map(s => ({ value: s, label: tb(ui, `scale.${s}`) }))) : null),
-        active ? h("div", { className: "cc-factions" }, clearFilters("cc-linkbtn")) : null) : null);
-    const orderBtn = (key, label, title) => h("button", { key, type: "button", className: f.order === key ? "is-on" : "", "aria-pressed": f.order === key ? "true" : "false", title,
-      onClick: () => { if (f.order !== key) ui.setLocal({ order: key }); } }, label);
-    const results = h("div", { className: "cc-results" },
-      narrowing ? h("span", { className: "cc-results-t cc-bt-found" }, h("span", { id: "cc-battles-status" }, status), active && !open ? clearFilters("cc-linkbtn") : null) : null,
-      h("span", { className: "cc-flex" }),
-      h("div", { className: "cc-seg", role: "group", "aria-label": tb(ui, "orderAria") },
-        orderBtn("asc", tb(ui, "oldest"), tb(ui, "oldestTitle")), orderBtn("desc", tb(ui, "latest"), tb(ui, "latestTitle"))));
+      open ? panel() : null);
+    const results = narrowing ? h("div", { className: "cc-results" },
+      h("span", { className: "cc-results-t cc-bt-found" }, h("span", { id: "cc-battles-status" }, status), active && !open ? clearFilters("cc-linkbtn") : null)) : null;
 
     const card = b => {
-      const v = verdict(ui, b), pcs = b.pcIds.map(id => person(ui, id)), hit = found.hits.get(b.id);
+      const v = verdict(ui, b), pcs = b.pcIds.map(id => person(ui, id)), hit = found.hits.get(b.id), ids = ui.cardIds("battle", b.id), sums = `${ids.did}-foot`;
       const text = why(ui, hit, words) || (words ? ui.hl(b.summary, words) : b.summary);
-      return h("a", { className: `cc-qcard cc-bt-card tone-${v.tone}` + (b.scale === "minor" ? " is-minor" : "") + (ui.isOpen("battle", b.id) ? " is-sel" : ""), href: ui.href("battle", b.id), "aria-current": ui.curOf("battle", b.id), "data-battle": b.id },
-        h("span", { className: "cc-qcard-h" }, h("span", { className: "cc-ctitle" }, words ? ui.hl(b.title, words) : b.title), ui.badge(v.tone, v.label)),
-        b.summary || hit ? h("span", { className: "cc-ctext" }, text) : null,
+      // Named like the page's own cards: its title and how it ended; the rest describes it.
+      return h("a", { className: `cc-qcard cc-bt-card tone-${v.tone}` + (b.scale === "minor" ? " is-minor" : "") + (ui.isOpen("battle", b.id) ? " is-sel" : ""), href: ui.href("battle", b.id), "aria-current": ui.curOf("battle", b.id), "data-battle": b.id, "aria-labelledby": ids.lid, "aria-describedby": `${ids.did} ${sums}` },
+        h("span", { className: "cc-qcard-h" }, h("span", { className: "cc-ctitle", id: ids.tid }, words ? ui.hl(b.title, words) : b.title), ui.badge(v.tone, v.label, ids.kid)),
+        b.summary || hit ? h("span", { className: "cc-ctext", id: ids.did }, text) : null,
         h("span", { className: "cc-bt-foot" },
           pcs.length ? h("span", { className: "cc-bt-seals", "aria-hidden": "true" }, pcs.map(p => h("span", { key: p.id, className: ui.sealCls(p, "sm"), style: ui.seal(p) }, ui.mono(p)))) : null,
-          h("span", { className: "cc-cmeta" }, metaOf(ui, b), pcs.length ? h("span", { className: "cc-sr" }, ` · ${pcs.map(p => p.name).join(", ")}`) : null)),
+          h("span", { className: "cc-cmeta", id: sums }, metaOf(ui, b), pcs.length ? h("span", { className: "cc-sr" }, ` · ${pcs.map(p => p.name).join(", ")}`) : null)),
         h("span", { className: "cc-go" }, ui.icon("next")));
     };
     const none = shown.length ? null : h("div", { className: "cc-empty" },
@@ -149,7 +161,7 @@
       found.searching ? h("button", { type: "button", className: "cc-linkbtn", onClick: find.onClear }, t("find.clear")) : null, " ",
       active ? clearFilters("cc-linkbtn") : null, " ",
       found.searching ? h("button", { type: "button", className: "cc-linkbtn", onClick: () => ui.openSearch(query.trim()) }, t("find.searchAll")) : null);
-    return h("div", { className: "cc-page cc-bt-page" }, head, toolbar, results,
+    return h("div", { className: "cc-page is-mid cc-bt-page" }, head, toolbar, ui.isMobile ? sort : null, results,
       shown.length ? h("ul", { className: "cc-list cc-bt-list", role: "list" }, shown.map(b => h("li", { key: b.id }, card(b)))) : null, none);
   }
 
@@ -171,12 +183,13 @@
     const sessions = B.sessionsOf(b).map(no => h("a", { key: `s${no}`, className: "cc-a", href: ui.href("session", no) }, sessionName(ui, b, no)));
     const places = b.placeIds.map(pid => h("a", { key: pid, className: "cc-a", href: ui.href("place", pid) }, m.placeById.get(pid).name));
     const Cal = calendar(), s = span(b), calHref = Cal && b.when && b.when.from != null ? ui.viewHref("chronicle", "calendar", Cal.dateKey(b.when.from)) : null;
-    // The byline says when (the calendar's date and a link to its day when the calendar is loaded), at which sessions and where.
+    // The byline says when (the calendar's date and a link to its day when the calendar is loaded), at which sessions and where: three things, each after its mark.
     const dateLabel = Cal && s && typeof Cal.labelFor === "function" ? [...new Set([s.from, s.to])].map(d => Cal.labelFor(m, d, "date")).filter(Boolean).join(" – ") : "";
     const when = whenText(ui, b) + (dateLabel ? ` (${dateLabel})` : ""), boundId = !s && b.bound ? b.bound.before || b.bound.after : null;
-    const byline = dotted([calHref ? h("a", { key: "w", className: "cc-a", href: calHref, title: tb(ui, "calendar") }, when)
-      : boundId ? h("a", { key: "w", className: "cc-a", href: ui.href("event", boundId), title: said("evidence")(evOf(ui, boundId)) }, when) : h("span", { key: "w" }, when),
-      ...sessions, ...(places.length ? places : [h("span", { key: "np" }, tb(ui, "noPlace"))])], "by");
+    const byline = dotted([[[calHref ? h("a", { key: "w", className: "cc-a", href: calHref, title: tb(ui, "calendar") }, when)
+      : boundId ? h("a", { key: "w", className: "cc-a", href: ui.href("event", boundId), title: said("evidence")(evOf(ui, boundId)) }, when) : h("span", { key: "w" }, when)], "calendar"],
+      [sessions, "chronicle"], [places.length ? places : [h("span", { key: "np" }, tb(ui, "noPlace"))], "places"]]
+      .filter(([els]) => els.length).map(([els, icon]) => h("span", { key: icon, className: "cc-by" }, ui.icon(icon), dotted(els, icon))), "by");
 
     // How someone ended the battle: the tone's icon and the words (never colour alone).
     const fateEl = (fate, label, key) => h("span", { key, className: `cc-bt-fate tone-${B.FATE_TONES[fate] || "other"}` }, ui.statusIcon(B.FATE_TONES[fate] || "other"), h("span", null, label));
@@ -256,9 +269,9 @@
 
     // Keyed by battle: another battle's page starts with its folds closed.
     const el = h("article", { key: b.id, className: "cc-bt" },
-      h("div", { className: "cc-kick" }, ui.icon("battles"), h("span", null, scaleText(ui, b) || t("kinds.battle")), h("span", { className: "cc-dot" }), h("span", null, tb(ui, `status.${b.status}`))),
+      h("div", { className: "cc-kick" }, ui.icon("battles"), h("span", { className: "cc-kick-k" }, scaleText(ui, b) || t("kinds.battle")), h("span", { className: "cc-dot cc-kick-k" }), h("span", null, tb(ui, `status.${b.status}`))),
       h("h1", { className: "cc-doc-h", tabIndex: -1, ref: ui.headRef }, b.title),
-      h("p", { className: "cc-byline" }, byline),
+      h("p", { className: "cc-byline is-marked" }, byline),
       summary,
       b.summary ? h("p", { className: "cc-lead" }, b.summary) : null,
       // How it ended first — what changed, what was won —, then who fought and how it went.
@@ -283,19 +296,19 @@
     character: (ui, p) => block(ui, "character", B.forPerson(ui.model, p).map(b => {
       const at = B.sidesOf(b, p.id), { fate, participant } = B.fateOf(b, p.id);
       const { later, mention } = afterOf(ui, b, at.map(x => x.participant).filter(x => x.later).pop() || participant);
-      return row(ui, b, [line(ui, "s", facts([scaleText(ui, b), tb(ui, "sideIs", { side: at.map(x => x.side.label).join(" → ") }), fate === "unknown" ? "" : tb(ui, "inBattle", { fate: lower(tb(ui, `personal.${fate}`)) }), whenText(ui, b)])),
+      return row(ui, b, [line(ui, "s", facts([scaleText(ui, b), tb(ui, "sideIs", { side: at.map(x => x.side.label).join(" → ") }), fate === "unknown" ? "" : tb(ui, "inBattle", { fate: lower(tb(ui, `personal.${fate}`)) }), whole(whenText(ui, b))])),
         ...at.map(x => x.participant.note).filter(Boolean).map((note, i) => line(ui, `n${i}`, note)),
         later ? line(ui, "l", `${tb(ui, "then")} ${later.text} (${ui.sessLabel(later.session)})`) : null,
         mention ? line(ui, "m", tb(ui, "mention", { n: mention.session })) : null]);
     })),
-    event: (ui, ev) => block(ui, "event", B.forEvent(ui.model, ev).map(b => row(ui, b, facts([scaleText(ui, b), tb(ui, `role.${B.roleIn(b, ev.id)}`), sessionsText(ui, b)])))),
+    event: (ui, ev) => block(ui, "event", B.forEvent(ui.model, ev).map(b => row(ui, b, facts([scaleText(ui, b), tb(ui, `role.${B.roleIn(b, ev.id)}`), whole(sessionsText(ui, b))])))),
     session: (ui, s) => block(ui, "session", B.forSession(ui.model, s).map(b => row(ui, b, metaOf(ui, b)))),
     quest: (ui, q) => block(ui, "quest", B.forQuest(ui.model, q).map(b => row(ui, b, metaOf(ui, b)))),
     arc: (ui, a) => block(ui, "arc", B.forArc(ui.model, a).map(b => row(ui, b, metaOf(ui, b)))),
     // The battles fought anywhere inside the place too: those say where.
     place: (ui, pl) => block(ui, "place", B.forPlace(ui.model, pl).map(b => {
       const inside = b.placeIds.includes(pl.id) ? "" : b.placeIds.map(id => ui.model.placeById.get(id)).filter(x => x.ancestorIds.includes(pl.id)).map(x => x.name).join(", ");
-      return row(ui, b, facts([scaleText(ui, b), inside ? tb(ui, "inside", { place: inside }) : "", whenText(ui, b), sessionsText(ui, b)]));
+      return row(ui, b, facts([scaleText(ui, b), inside ? tb(ui, "inside", { place: inside }) : "", whole(whenText(ui, b)), whole(sessionsText(ui, b))]));
     })),
   };
 
@@ -310,7 +323,7 @@
   function searchRow(ui, kind, b) {
     if (kind !== "battle" || !b) return null;
     const v = verdict(ui, b);
-    return { title: b.title, sub: facts([v.label, scaleText(ui, b), whenText(ui, b), sessionsText(ui, b)]), icon: ui.statusIcon(v.tone), icoCls: `cc-hitico tone-${v.tone}` };
+    return { title: b.title, sub: facts([v.label, scaleText(ui, b), whole(whenText(ui, b)), whole(sessionsText(ui, b))]), icon: ui.statusIcon(v.tone), icoCls: `cc-hitico tone-${v.tone}` };
   }
 
   Views.register({

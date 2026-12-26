@@ -51,8 +51,8 @@ const eq = (a, b, msg) => assert(JSON.stringify(a) === JSON.stringify(b), `${msg
 
 // commitments: an array (the fixture), "404", or "empty". events: a changed copy of the campaign's. confirmed: the
 // calendar definition's state, when the check needs the one that is not shipped.
-async function open(viewport, hash, { commitments = COMMITMENTS, lang = "es-AR", filters = null, events: evs = null, confirmed = null } = {}) {
-  const ctx = await browser.newContext({ viewport, serviceWorkers: "block", ...(viewport.width < 720 ? { hasTouch: true, isMobile: true } : {}) });
+async function open(viewport, hash, { commitments = COMMITMENTS, lang = "es-AR", filters = null, events: evs = null, confirmed = null, touch = viewport.width < 720 } = {}) {
+  const ctx = await browser.newContext({ viewport, serviceWorkers: "block", ...(touch ? { hasTouch: true, isMobile: true } : {}) });
   await ctx.addInitScript(([lg, f]) => {
     try { localStorage.setItem("chronicle-tour-version", "3"); localStorage.setItem("chronicle-tour-invite", "dismissed");
       if (!localStorage.getItem("chronicle-lang")) localStorage.setItem("chronicle-lang", lg);
@@ -341,8 +341,8 @@ await check("desktop · deep links: a day, a month, an invalid key; back to the 
   await page.click(".cc-modes button:has-text('Cronología')");
   await page.waitForFunction(() => location.hash === "#/chronicle");
   await page.waitForSelector(".cc-group");
-  await page.click(".cc-results button:has-text('Sesión')"); await page.waitForSelector(".cc-group");
-  await page.click(".cc-results button:has-text('Día')"); await page.waitForSelector(".cc-group");
+  await page.click(".cc-lt button:has-text('Sesión')"); await page.waitForSelector(".cc-group");
+  await page.click(".cc-lt button:has-text('Día')"); await page.waitForSelector(".cc-group");
   eq(await page.locator(".cc-cal").count(), 0, "the timeline is back, untouched");
   await ctx.close();
 });
@@ -446,9 +446,9 @@ await check("a month's cell: number, count and marks never touch, the count read
   }
 });
 
-await check("phone · a commitment's page and its block on every entry: each link that stands alone has 44 px of its own", async () => {
-  for (const width of [375, 390]) {
-    const { ctx, page } = await open({ width, height: 812 }, "#/chronicle/calendar");
+await check("touch · a commitment's page and its block on every entry: each link that stands alone has 44 px of its own, on phones and tablets", async () => {
+  for (const [width, height] of [[375, 812], [390, 812], [768, 1024], [844, 390]]) {
+    const { ctx, page } = await open({ width, height }, "#/chronicle/calendar", { touch: true });
     for (const [hash, scope] of [["#/chronicle/commitment/fx-terms", ".cc-commit"], ["#/chronicle/commitment/fx-limbo", ".cc-commit"], [`#/chronicle/event/${SET.id}`, ".cc-cal-block"], ["#/characters/character/ereldra", ".cc-cal-block"]]) {
       await goto(page, hash); await page.waitForSelector(`${scope} a`); await page.waitForTimeout(100);
       eq(await page.$$eval(`${scope} a, ${scope} button`, as => as.filter(a => { a.scrollIntoView({ block: "center" }); const r = a.getClientRects()[0], x = r.left + Math.min(r.width / 2, 20), y = r.top + r.height / 2;
@@ -466,7 +466,7 @@ await check("commitments keep one order in every list: open ones, a day's deadli
   await page.click(".cc-cal-open summary");
   eq([await ids(".cc-cal-open"), await ids(".cc-cal-day")], [want, want], "the open ones and the day's deadlines");
   for (const h of ["#/characters/character/ereldra", "#/quests/quest/ashardalon"]) { await goto(page, h); await page.waitForSelector(".cc-detail .cc-cal-commits a"); eq(await ids(".cc-detail .cc-cal-commits"), [...want, "fx-done"], `${h}: what is settled last`); }
-  await goto(page, "#/now"); await page.click(".cc-now-due .is-group > summary"); await page.waitForSelector(".cc-now-due a[href*='/commitment/']");
+  await goto(page, "#/now"); await page.waitForSelector(".cc-now-due .is-group"); if (!await page.$eval(".cc-now-due .is-group", e => e.open)) await page.click(".cc-now-due .is-group > summary"); await page.waitForSelector(".cc-now-due a[href*='/commitment/']");
   eq(await ids(".cc-now-due"), want, "Now");
   await ctx.close();
 });

@@ -11,7 +11,7 @@
       today: "Fecha actual",
       todayTitle: "Ir a la fecha actual de la campaña",
       current: "Fecha actual de la campaña: {date}",
-      currentFrom: "al cierre de la sesión {n}",
+      currentFrom: "al cierre de la sesión\u00a0{n}",
       currentNone: "La campaña todavía no tiene acontecimientos con fecha.",
       narrative: "Fechas del mundo de la historia. Las noches de juego reales figuran como «jugada el…».",
       openH: "Compromisos abiertos ({count})",

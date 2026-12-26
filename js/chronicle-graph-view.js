@@ -398,14 +398,21 @@
     const factions = m.people.filter(p => has.factions.includes(p.id) || f.factions.includes(p.id));
     const certainty = has.certainty || f.certainty !== "all", party = has.party || f.party;
     const group = (label, kids) => h("div", { className: "cc-gfilter", role: "group", "aria-label": label }, h("p", { className: "cc-gpanel-k" }, label), h("div", { className: "cc-gchips" }, kids));
-    return h("div", { className: "cc-graph-filters", id: "cc-graph-filters" },
+    const close = () => ui.setLocal({ filtersOpen: false }), hidden = d.view.hidden && d.view.hidden.nodes;
+    const left = hidden ? h("span", { key: "left", className: "cc-results-t" }, t("graph.filter.hidden", { count: hidden })) : null;
+    const groups = [
       group(t("graph.filter.categories"), cats.map(k => chip("categories", k, t(`personCategory.${k}`)))),
       group(t("graph.filter.types"), types.map(k => chip("types", k, t(`graph.type.${k}`), has.types[k] || 0))),
       certainty ? group(t("graph.filter.certainty"), h("div", { className: "cc-seg" }, G.CERTAINTY_FILTERS.map(k => btn(h, { key: k, className: f.certainty === k ? "is-on" : "", "aria-pressed": f.certainty === k ? "true" : "false", onClick: () => set({ certainty: k }) }, t(`graph.certainty.${k}`))))) : null,
       party ? group(t("graph.filter.whose"), btn(h, { className: "cc-gchip" + (f.party ? " is-on" : ""), "aria-pressed": f.party ? "true" : "false", onClick: () => set({ party: !f.party }) }, t("graph.filter.party"))) : null,
-      factions.length ? group(t("graph.filter.factions"), factions.map(p => chip("factions", p.id, p.name))) : null,
-      h("div", { className: "cc-gfilter-foot" },
-        d.view.hidden && d.view.hidden.nodes ? h("span", { className: "cc-results-t" }, t("graph.filter.hidden", { count: d.view.hidden.nodes })) : null,
+      factions.length ? group(t("graph.filter.factions"), factions.map(p => chip("factions", p.id, p.name))) : null];
+    // Under the bar; as a sheet where they would push the plate off the screen (phones, low windows).
+    if (ui.sheets) return ui.sheet({ id: "cc-graph-filters", cls: "cc-graph-filters", title: t("graph.filters"), close, foot: [
+      btn(h, { key: "clear", className: "cc-btn ghost", onClick: () => setFilters(ui, {}) }, t("graph.filter.clear")),
+      btn(h, { key: "show", className: "cc-btn", onClick: close }, t("graph.filter.show"))] }, ...groups, left);
+    ui.layer({ id: "filters", close });
+    return h("div", { className: "cc-graph-filters", id: "cc-graph-filters" }, ...groups,
+      h("div", { className: "cc-gfilter-foot" }, left,
         h("span", { className: "cc-flex" }),
         btn(h, { className: "cc-linkbtn", disabled: G.isDefault(f), onClick: () => setFilters(ui, {}) }, t("graph.filter.clear"))));
   }
@@ -494,18 +501,19 @@
     const fOpen = !!ui.local.filtersOpen, nf = G.activeFilterCount(f);
     const selEdge = sel && sel.kind === "edge" ? d.view.edges.find(e => e.id === sel.id) : null;
     const panel = sel ? (selEdge ? edgePanel(ui, c, selEdge) : nodeCard(ui, c, d, sel.id)) : null;
+    if (panel) ui.layer({ id: "card", card: true, close: () => close(ui, c) });
     const allHidden = d.view.nodes.length === 1 && d.base.nodes.length > 1;
     // What the page brings into view: the bar with the plate, or the plate alone while something else needs the room.
-    const plateOnly = !!panel || fOpen, reset = t("graph.resetView");
+    const plateOnly = !!panel || (fOpen && !ui.sheets), reset = t("graph.resetView");
     return h("div", { className: "cc-graph" + (ui.isMobile ? " is-phone" : "") },
       found && found.searching ? findStrip(ui, c, d, found) : null,
-      h("div", { "data-reveal": plateOnly ? undefined : "1" },
+      h("div", { "data-reveal": plateOnly ? undefined : "inside" },
         h("div", { className: "cc-graph-bar" }, picker(ui, c),
           btn(h, { className: "cc-btn ghost" + (fOpen ? " is-on" : ""), "aria-expanded": fOpen ? "true" : "false", "aria-controls": "cc-graph-filters", onClick: () => ui.setLocal({ filtersOpen: !fOpen }) },
             ui.icon("filter"), nf ? t("graph.filtersN", { count: nf }) : t("graph.filters")),
           btn(h, { className: "cc-btn ghost cc-graph-reset", "aria-label": reset, title: reset, onClick: () => { setFilters(ui, {}); patch(ui, c, { expanded: [], selected: null, focus: c }, () => { g.pose = null; settle(); }); } }, ui.icon("undo"), h("span", null, reset))),
         fOpen ? filtersPanel(ui, d, f) : null,
-        h("div", { className: "cc-graph-plate" + (docked ? " is-docked" : "") + (panel ? " has-panel" : ""), "data-reveal": plateOnly ? "1" : undefined },
+        h("div", { className: "cc-graph-plate" + (docked ? " is-docked" : "") + (panel ? " has-panel" : ""), "data-reveal": plateOnly ? "inside" : undefined },
           h("div", { className: "cc-graph-vp", ref: vpRef, "data-graph": c,
               onMouseDown: e => { g.down = { x: e.clientX, y: e.clientY }; if (e.button === 0 && !e.target.closest("[data-nopan]")) g.vp && g.vp.startDrag(e.clientX, e.clientY, cur => { if (g.el) g.el.style.cursor = cur; }); },
               onTouchStart: e => { const p = e.touches[0]; if (p) g.down = { x: p.clientX, y: p.clientY }; },

@@ -1,0 +1,164 @@
+/* The reading pane: an entry's own pieces (event, session, quest, character, place, recap, canon lore). */
+.cc-byline>.cc-a:only-of-type,.cc-fact dd>.cc-a:only-of-type{padding-block:var(--tap-pad);}     /* the only link there: a taller target, the same look */
+.cc-byline:not(.is-marked)>.cc-a{position:relative;z-index:1;margin-block:calc(-1*var(--tap-pad));}     /* over what is beside it, never in the line's height: every line steps the same */
+.cc-note-k a{padding-block:14px;}
+/* A finger: a link that stands alone in its line answers on 44px, and one that wraps does so in one piece */
+@media (max-width:719px),(pointer:coarse){
+  .cc-byline:not(.is-marked){margin-block:-6px 8px;}
+  .cc-byline:not(.is-marked):has(>.cc-a){margin-block:calc(var(--tap-pad) - 6px) calc(var(--tap-pad) + 8px);}     /* the target's room */
+  .cc-byline:not(.is-marked)>.cc-a,.cc-step-more .cc-a,.cc-help-foot .cc-a{display:inline-block;padding-block:var(--tap-pad);}
+  .cc-step-more{margin-bottom:0;} .cc-help-foot .cc-a{margin-block:calc(-1*var(--tap-pad));}
+}
+.cc-chip-b .cc-chip-sub{white-space:normal;}     /* a class is never cut: it takes a second line */
+/* ── The reading page ── */
+.cc-doc{container:entry/inline-size;margin:0 auto;padding:0 max(var(--page-x),env(safe-area-inset-right)) 48px max(var(--page-x),env(safe-area-inset-left));}
+.cc-docbar{position:sticky;top:0;z-index:6;display:flex;align-items:center;gap:8px;margin:0 -8px 4px;padding:8px;background:var(--sticky-bg-r);border-bottom:1px solid var(--line-faint);}     /* stops short of the page's fillet */
+@media (max-height:480px){ .cc-docbar{position:static;} }
+/* Tablets: the open entry is a single page of its own, like the list */
+@media (min-width:720px) and (max-width:1023px){
+  .cc-detail{background:none;}
+  .cc-doc{width:min(calc(var(--w-read) + 2*var(--page-x)),calc(100% - 40px));margin:20px auto 24px;padding:16px var(--page-x) 44px;border-radius:var(--r-page);box-shadow:var(--page-shadow);
+    background:var(--hair) 9px 9px/calc(100% - 18px) 1px no-repeat,var(--hair) 9px calc(100% - 9px)/calc(100% - 18px) 1px no-repeat,
+      var(--hair) 9px 9px/1px calc(100% - 18px) no-repeat,var(--hair) calc(100% - 9px) 9px/1px calc(100% - 18px) no-repeat,var(--panel-bg);}
+}
+@media (min-width:1024px){ .cc-doc{padding:10px 40px 44px 44px;} .cc-docbar{top:10px;} }     /* under the fillet's top line (.cc-detail::before) */
+/* A narrow right page (1024–1279px: 430–537px wide): tighter margins and an icon-only "Mapa", so every control of the bar fits */
+@media (min-width:1024px) and (max-width:1279px){
+  .cc-doc{padding:10px 28px 44px 32px;}
+  .cc-docbar{gap:6px;}
+  .cc-docmap{width:44px;padding:0;justify-content:center;}
+  .cc-docmap span{display:none;}
+}
+.cc-back{display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:0 14px 0 8px;border-radius:var(--r-sm);border:1px solid var(--control-border);background:transparent;color:var(--title);font-size:var(--fs-meta);font-weight:600;cursor:pointer;transition:border-color .15s ease;}
+.cc-back:hover{border-color:var(--gilt-dim);}
+.cc-back:active{background:var(--elev);}
+.cc-docbar .cc-iconbtn.sm{width:44px;height:44px;}
+.cc-docmap{flex:none;padding:0 12px 0 10px;gap:6px;}
+.cc-docmap .cc-ico{width:18px;height:18px;color:var(--gilt);}
+@media (max-width:719px){ .cc-doc{padding-bottom:36px;} .cc-docbar{margin:0 calc(-1*var(--page-x)) 4px;padding:6px var(--page-x);gap:6px;} }
+@media (max-width:359px){ .cc-docbar{gap:4px;} .cc-back{padding-right:10px;} }
+/* Phones: an open entry has one bar, its own (the brand's gives it the room) */
+@media (max-width:719px){
+  .cc-app.has-entry>.cc-top{display:none;}
+  .cc-docbar{padding-top:calc(6px + env(safe-area-inset-top));}
+}
+/* Document header: one kind line, the title, one byline — then the story */
+.cc-kick{display:flex;align-items:center;gap:6px 8px;flex-wrap:wrap;margin-top:22px;font-size:var(--fs-fine);line-height:1.4;color:var(--muted);}
+.cc-kick>.cc-ico{width:19px;height:19px;color:var(--ev,var(--muted));}
+.cc-dot{width:3px;height:3px;border-radius:50%;background:var(--muted);flex:none;}
+.cc-app .cc-doc-h:focus,.cc-app .cc-doc-h:focus-visible{outline:none;}
+.cc-doc-h{font-family:var(--font-display);font-weight:700;font-size:var(--fs-page);line-height:1.06;color:var(--title);margin:6px 0 8px;outline:none;overflow-wrap:break-word;}
+.cc-byline{margin:0 0 18px;font-size:var(--fs-meta);line-height:1.55;color:var(--muted);}
+/* When, at which session, where: things of a different kind, each after its own mark, so links side by side never read as
+   one sentence. What is a link says so with its underline; on phones each answers on 44px. */
+.cc-byline.is-marked{display:flex;flex-wrap:wrap;gap:4px 24px;} .cc-byline.is-marked>.cc-sep{display:none;}
+.cc-by{position:relative;display:inline-flex;flex-wrap:wrap;align-items:center;min-width:0;max-width:100%;padding-left:24px;}
+.cc-by>.cc-ico{position:absolute;left:0;top:calc((1lh - 18px)/2);width:18px;height:18px;color:var(--muted);}
+@media (max-width:719px),(pointer:coarse){
+  .cc-byline.is-marked{margin:-8px 0 4px;row-gap:0;line-height:1.4;}
+  .cc-by{column-gap:14px;min-height:44px;} .cc-by>.cc-ico{top:13px;} .cc-by>.cc-sep{display:none;}
+  .cc-by .cc-a{position:relative;z-index:1;display:inline-block;min-width:44px;padding-block:var(--tap-pad);}
+}
+.cc-sep{padding:0 .4em;color:var(--muted);}
+/* Phones: a short fact shares the line with its label; a long one goes under it */
+@media (max-width:480px){ .cc-doc .cc-fact{flex-flow:row wrap;gap:2px 12px;} .cc-doc .cc-fact:has(dd>.cc-a){padding-block:10px;} .cc-doc .cc-actrow{row-gap:0;} }
+.cc-lead{font-size:var(--fs-read);line-height:1.6;color:var(--body);margin:20px 0 10px;max-width:var(--m-read);}
+.cc-prose{font-size:var(--fs-read);line-height:1.6;color:var(--body);white-space:pre-line;max-width:var(--m-read);}
+/* The illuminated initial of an event's story: a gilt-framed capital drawn from data-initial and hidden
+   from screen readers (alt text ""); the paragraph keeps its whole text, its own first letter is only
+   made invisible. Browsers without alt text for generated content get a plain gilt drop cap. */
+.cc-lead.drop::first-letter{font-family:var(--font-display);font-weight:700;font-size:var(--fs-page);float:left;line-height:.86;margin:5px 9px 0 0;color:var(--gilt);}
+@supports (content:"x" / ""){
+  .cc-lead.drop{display:flow-root;}
+  .cc-lead.drop::before{content:attr(data-initial) / "";float:left;display:flex;align-items:center;justify-content:center;box-sizing:border-box;width:52px;height:52px;margin:3px 14px 0 0;border:1px solid var(--gilt);box-shadow:inset 0 0 0 3px var(--page-r),inset 0 0 0 4px var(--gilt-line);background:var(--elev);font:700 var(--fs-page)/1 var(--font-display);color:var(--gilt);}
+  .cc-lead.drop::first-letter{float:none;margin:0;font-size:0;}
+}
+@media (max-width:719px){ .cc-lead.drop::before{width:48px;height:48px;} }
+/* Canon lore: background from the published worlds — folded away, below our own story, in its own cool tone */
+.cc-lore{margin-top:30px;border-top-color:color-mix(in srgb,var(--lore) 35%,transparent);}
+.cc-lore>summary{padding:8px 4px;color:var(--lore);}
+.cc-lore>summary .cc-ico{color:var(--lore);}
+.cc-lore>summary::after{color:var(--lore);}
+.cc-lore-h{display:flex;flex-direction:column;gap:2px;min-width:0;}
+.cc-lore-hint{font-weight:400;font-size:var(--fs-fine);line-height:1.35;color:var(--muted);}
+.cc-lore-p{font-size:var(--fs-body);line-height:1.55;color:var(--body);margin:2px 0 12px;max-width:var(--m-card);}
+.cc-lore-note{font-size:var(--fs-fine);color:var(--muted);margin:-6px 0 12px;}
+.cc-lore .cc-facts{margin-bottom:14px;}
+.cc-lore-refs{display:grid;gap:8px;}
+.cc-extlink{display:flex;align-items:center;gap:12px;min-height:52px;padding:8px 14px;border-radius:var(--r-sm);border:1px solid color-mix(in srgb,var(--lore) 30%,transparent);background:var(--card-bg);transition:border-color .15s ease,background .15s ease;}
+.cc-extlink:hover{border-color:var(--lore);background:var(--card-bg-hover);}
+.cc-extlink:active{background:var(--elev);}
+.cc-extlink-b{display:flex;flex-direction:column;gap:1px;min-width:0;flex:1;}
+.cc-extlink-t{font-size:var(--fs-body);font-weight:600;line-height:1.3;color:var(--title);overflow-wrap:anywhere;}
+.cc-extlink-s{font-size:var(--fs-fine);color:var(--muted);}
+.cc-extlink .cc-ico{width:18px;height:18px;color:var(--lore);}
+.cc-lore-warn{display:flex;gap:8px;margin:10px 0 0;font-size:var(--fs-meta);line-height:1.45;color:var(--body);}
+.cc-lore-warn::before{content:"\26A0\FE0E";flex:none;color:var(--warning);}
+.cc-lore-foot{max-width:var(--m-card);margin:12px 0 0;font-size:var(--fs-fine);line-height:1.5;color:var(--muted);}
+/* Session-log plots: a ruled paragraph (open thread = active, closed = done); NPC lists and notes fold away */
+.cc-plot{position:relative;padding:2px 0 2px 16px;border-left:2px solid var(--st-active);}
+.cc-plot+.cc-plot{margin-top:20px;}
+.cc-plot.done{border-left-color:var(--st-done);}
+.cc-plot-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:5px;}
+.cc-plot-n{font-size:var(--fs-read);font-weight:600;color:var(--title);}
+.cc-plot-h a.cc-badge{position:relative;}
+.cc-plot-h a.cc-badge::after{content:"";position:absolute;inset:-11px -6px;}   /* 44px touch target around the small badge */
+.cc-plot-q{max-width:var(--m-card);font-size:var(--fs-body);line-height:1.5;color:var(--body);margin:0 0 4px;}
+.cc-plot-more>summary{display:inline-flex;align-items:center;gap:6px;min-height:44px;font-size:var(--fs-meta);font-weight:600;color:var(--gilt);}
+.cc-plot-k{margin:6px 0 5px;}
+.cc-plot-npcs{display:grid;gap:5px;margin:0 0 6px;padding:0;list-style:none;}
+.cc-plot-npcs li{position:relative;max-width:calc(var(--m-card) + 14px);padding-left:14px;font-size:var(--fs-body);line-height:1.45;color:var(--body);}
+.cc-plot-npcs li::before{content:"";position:absolute;left:0;top:9px;width:5px;height:5px;background:var(--muted);border-radius:50%;}
+/* A finger: a note that names an entry leads there from the whole of its row (::after over it), 44px tall at least */
+@media (max-width:719px),(pointer:coarse){
+  .cc-plot-npcs{gap:0;}
+  .cc-plot-npcs li{padding-block:4px;} .cc-plot-npcs li:has(>.cc-a){min-height:44px;align-content:center;}
+  .cc-plot-npcs li>.cc-a::after{content:"";position:absolute;inset:0;}
+  .cc-plot-npcs li::before{position:static;display:inline-block;margin:0 9px 3px -14px;}     /* in the first line, wherever the row puts it */
+}
+/* A session's Global Notes: achievements as facts; allies and enemies as rows ruled in their tone (one label each) */
+h3.cc-plot-k{margin:18px 0 6px;}
+.cc-achv .cc-fact dt{width:150px;}
+.cc-ties{display:grid;gap:10px;margin:0 0 8px;padding:0;list-style:none;}
+.cc-tie{display:flex;flex-direction:column;gap:2px;padding:2px 0 2px 14px;border-left:2px solid var(--tone);}
+.cc-tie-n{font-size:var(--fs-body);font-weight:600;color:var(--title);}
+.cc-tie-m{font-size:var(--fs-fine);color:var(--muted);}
+.cc-tie-x{font-size:var(--fs-body);line-height:1.45;color:var(--body);}
+/* A quest's story: a fold per session (.cc-disc.is-sess), the latest first and open */
+.cc-steps .cc-rows{margin-bottom:12px;}
+.cc-step-more{margin:0 0 12px;}
+.cc-prevnext{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:30px;padding-top:18px;border-top:1px solid var(--line);}
+.cc-pn{display:flex;flex-direction:column;gap:3px;min-height:58px;padding:10px 13px;border-radius:var(--r-sm);border:1px solid var(--line);background:var(--card-bg);min-width:0;transition:border-color .15s ease,background .15s ease;}
+.cc-pn:hover{border-color:var(--card-border-hover);background:var(--card-bg-hover);}
+.cc-pn:active{background:var(--elev);}
+.cc-pn.next{text-align:right;grid-column:2;}
+.cc-pn-t{font-size:var(--fs-body);font-weight:600;color:var(--title);line-height:1.25;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;}
+@media (max-width:359px){ .cc-pn-t{-webkit-line-clamp:none;} }     /* two names side by side: whole, in as many lines as they need */
+.cc-phead{display:flex;align-items:center;gap:16px;margin:16px 0 14px;}
+.cc-phead .cc-doc-h{margin:4px 0 0;}
+.cc-phead .cc-kick{margin-top:0;}
+.cc-psub{font-size:var(--fs-meta);line-height:1.4;color:var(--muted);}
+/* A place's location: its recorded parents, each a link one level up, and the place itself last */
+.cc-crumbs{margin:18px 0 0;}
+.cc-crumbs ol{display:flex;flex-wrap:wrap;align-items:center;margin:0;padding:0;list-style:none;font-size:var(--fs-fine);line-height:1.3;}
+.cc-crumbs li{display:inline-flex;align-items:center;min-width:0;}
+.cc-crumbs li:not(:last-child)::after{content:"\203A";content:"\203A" / "";padding:0 7px 0 6px;font-size:var(--fs-body);color:var(--gilt-dim);}   /* stays with its step when the path wraps */
+.cc-crumb{display:inline-flex;align-items:center;gap:6px;min-height:var(--tap);min-width:0;color:var(--link);}
+a.cc-crumb>span{text-decoration:underline;text-decoration-color:var(--gilt-dim);text-underline-offset:3px;}
+a.cc-crumb:hover>span{text-decoration-color:var(--gilt);}
+.cc-crumb .cc-ico{width:16px;height:16px;color:var(--muted);}
+.cc-crumbs.is-planar .cc-ico{color:var(--ev-arcane);}
+.cc-crumb.is-here{color:var(--body);}
+.cc-crumbs+.cc-kick{margin-top:6px;}
+@media (max-width:719px){ .cc-crumbs{margin-top:10px;} .cc-crumbs ol{row-gap:2px;} }
+/* "Previously on…": where the party was left, set apart like a margin note */
+.cc-where{margin:2px 0 18px;padding:2px 0 2px 14px;border-left:2px solid var(--gilt-dim);}
+.cc-where-k{margin-bottom:3px;}
+.cc-where-t{max-width:var(--m-card);margin:0;font-size:var(--fs-body);line-height:1.55;color:var(--body);}
+.cc-plot-q.clamp{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;}
+@media (max-width:419px){ .cc-docmap{width:44px;padding:0;justify-content:center;} .cc-docmap span{display:none;} }
+/* A long entry's index: its blocks, one tap away. A block's own quiet line under its heading. */
+.cc-idx{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px;}
+.cc-idx-i{display:inline-flex;align-items:center;gap:6px;min-height:var(--ctl);padding:0 12px;border:1px solid var(--control-border);border-radius:var(--r-sm);font-size:var(--fs-meta);font-weight:500;color:var(--title);cursor:pointer;transition:border-color .15s ease;}
+.cc-idx-i:hover{border-color:var(--gilt-dim);} .cc-idx-i:active{background:var(--elev);} .cc-idx-i .n{color:var(--muted);}
+.cc-blocksub{margin:-4px 0 8px;font-size:var(--fs-meta);line-height:1.4;color:var(--muted);}

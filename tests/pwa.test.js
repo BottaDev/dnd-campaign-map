@@ -45,6 +45,9 @@ test("4 · every precached file exists, and everything the page loads at start i
   pre.filter(f => f !== "./").forEach(f => assert.ok(fs.existsSync(path.join(ROOT, f)), `precached file missing: ${f}`));
   const scripts = [...html.matchAll(/<script src="\.\/([^"]+)"/g)].map(m => m[1]);
   scripts.forEach(s => assert.ok(pre.includes(s), `script ${s} is precached`));
+  const styles = [...html.matchAll(/<link rel="stylesheet" href="\.\/([^"]+)"/g)].map(m => m[1]);
+  assert.ok(styles.length >= 12, "the shared stylesheets, Driver.js's and the features'");
+  styles.forEach(s => assert.ok(pre.includes(s), `stylesheet ${s} is precached`));
   ["characters", "routes", "events", "sessions", "quests", "npcs", "locations", "lore"].forEach(n => assert.ok(pre.includes(`data/${n}.json`), n));
   assert.ok(pre.includes("data/i18n/es-AR.json"));
   loadRealData().characters.forEach(c => { if (c.sealImg) assert.ok(pre.includes(c.sealImg), `portrait ${c.sealImg}`); });

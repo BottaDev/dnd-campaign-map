@@ -23,7 +23,7 @@
   }
   const langOf = (arc, field) => (arc.enOnly.includes(field) ? "en" : undefined);
   const roleLabels = ui => Object.fromEntries(Object.keys(A.BEAT_ROLES).map(k => [k, ui.t(`arcs.role.${k}`)]));
-  const badge = (ui, arc) => ui.badge(arc.statusTone, arc.statusLabel);
+  const badge = (ui, arc, id) => ui.badge(arc.statusTone, arc.statusLabel, id);
   // An arc as a row (the quest rows' markup): title, a second line, its status badge.
   const arcRow = (ui, arc, sub) => ui.relRow({ key: arc.id, href: ui.href("arc", arc.id), title: arc.title, sub,
     badge: arc.statusLabel, badgeCls: `cc-badge tone-${arc.statusTone}`, badgeIcon: ui.statusIcon(arc.statusTone) });
@@ -68,42 +68,52 @@
     const people = [...new Set(all.flatMap(a => [...a.protagonistIds, ...a.participantIds]))].map(id => m.personById.get(id))
       .sort((a, b) => (a.kind === "pc" ? 0 : 1) - (b.kind === "pc" ? 0 : 1) || ui.cmp(a.name, b.name));
     const link = (label, onClick) => h("button", { className: "cc-linkbtn", type: "button", onClick }, label);
+    const order = (key, label) => h("button", { key, type: "button", className: loc.sort === key ? "is-on" : "", "aria-pressed": loc.sort === key ? "true" : "false",
+      onClick: () => { if (loc.sort !== key) set({ sort: key }); } }, label);
+    const sort = h("div", { className: "cc-seg cc-lt cc-arcs-sort", role: "group", "aria-label": t("arcs.sortAria") }, order("updated", t("arcs.sortUpdated")), order("start", t("arcs.sortStart")));
+    // The panel under the bar; as a sheet where there is no room for it there (phones, low windows).
+    const panel = () => {
+      const close = () => ui.setLocal({ filtersOpen: false });
+      const fields = h("div", { key: "fields", className: "cc-fgrid" },
+        select("status", t("arcs.all"), counted(A.ARC_STATUS, "status", "status")),
+        select("scope", t("arcs.all"), counted(A.ARC_SCOPES, "scope", "scope")),
+        select("person", t("arcs.anyone"), people.map(p => h("option", { key: p.id, value: p.id }, p.name))));
+      if (ui.sheets) return ui.sheet({ id: "cc-arcs-filters", cls: "cc-filters cc-arcs-filters", title: t("chronicle.filters"), close, foot: [
+        h("button", { key: "clear", type: "button", className: "cc-btn ghost", onClick: () => set(NO_FILTERS) }, t("chronicle.clearFilters")),
+        h("button", { key: "show", type: "button", className: "cc-btn", onClick: close }, t("arcs.show", { count: shown.length }))] }, fields);
+      ui.layer({ id: "filters", close });
+      return h("div", { className: "cc-filters cc-arcs-filters", id: "cc-arcs-filters" }, fields,
+        active ? h("div", { className: "cc-factions" }, link(t("chronicle.clearFilters"), clear)) : null);
+    };
     const toolbar = h("div", { className: "cc-toolbar" },
       h("div", { className: "cc-searchrow" },
         h("div", { className: "cc-search" },
           h("span", { className: "cc-search-ico" }, ui.icon("search")),
           h("input", { className: "cc-input", ref: find.inputRef, type: "search", value: query, onChange: find.onQuery, onKeyDown: find.onKey,
-            placeholder: t(ui.isMobile ? "arcs.findShort" : "arcs.findPlaceholder"), "aria-label": t("arcs.findAria"),
+            placeholder: t(ui.isMobile || ui.route.kind ? "arcs.findShort" : ui.isWide ? "arcs.findPlaceholder" : "find.short"), "aria-label": t("arcs.findAria"),
             "aria-describedby": status ? "cc-arcs-status" : undefined, enterKeyHint: "search", autoComplete: "off", spellCheck: false }),
           query ? h("button", { className: "cc-search-x", type: "button", onClick: find.onClear, "aria-label": t("find.clear") }, "✕") : null),
+        ui.isMobile ? null : sort,
         h("button", { type: "button", className: "cc-btn ghost" + (open || active ? " is-on" : ""), onClick: () => ui.setLocal({ filtersOpen: !open }),
           "aria-expanded": open ? "true" : "false", "aria-controls": "cc-arcs-filters", "aria-label": active ? t("chronicle.filtersActive", { count: active }) : t("chronicle.filters") },
           ui.icon("filter"), h("span", { className: "cc-hide-xs" }, t("chronicle.filters")), active ? h("span", { className: "cc-count" }, String(active)) : null)),
-      open ? h("div", { className: "cc-filters cc-arcs-filters", id: "cc-arcs-filters" },
-        h("div", { className: "cc-fgrid" },
-          select("status", t("arcs.all"), counted(A.ARC_STATUS, "status", "status")),
-          select("scope", t("arcs.all"), counted(A.ARC_SCOPES, "scope", "scope")),
-          select("person", t("arcs.anyone"), people.map(p => h("option", { key: p.id, value: p.id }, p.name)))),
-        active ? h("div", { className: "cc-factions" }, link(t("chronicle.clearFilters"), clear)) : null) : null);
-    const order = (key, label) => h("button", { key, type: "button", className: loc.sort === key ? "is-on" : "", "aria-pressed": loc.sort === key ? "true" : "false",
-      onClick: () => { if (loc.sort !== key) set({ sort: key }); } }, label);
-    const results = h("div", { className: "cc-results" },
-      status ? h("span", { className: "cc-results-t", id: "cc-arcs-status" }, status) : null, h("span", { className: "cc-flex" }),
-      h("div", { className: "cc-seg cc-arcs-sort", role: "group", "aria-label": t("arcs.sortAria") }, order("updated", t("arcs.sortUpdated")), order("start", t("arcs.sortStart"))));
+      open ? panel() : null);
+    const results = status ? h("div", { className: "cc-results" }, h("span", { className: "cc-results-t", id: "cc-arcs-status" }, status)) : null;
 
     const card = arc => {
       const hit = r.hits.get(arc.id), role = loc.person ? A.roleOf(arc, loc.person) : null;
       const prots = arc.protagonistIds.map(id => m.personById.get(id));
-      const reason = why(ui, hit, words);
+      const reason = why(ui, hit, words), ids = ui.cardIds("arc", arc.id), who = `${ids.did}-who`, sums = `${ids.did}-foot`;
       const foot = ui.metaLine([sessionsText(ui, arc.sessionNos), t("arcs.beats", { count: arc.beats.length }),
         arc.lastUpdate ? t("arcs.updated", { n: arc.lastUpdate.session }) : "", role ? t(`arcs.${role}`) : ""]);
-      return h("a", { key: arc.id, href: ui.href("arc", arc.id), "aria-current": ui.curOf("arc", arc.id),
+      // Named like the page's own cards: its title and its state; the rest describes it.
+      return h("a", { key: arc.id, href: ui.href("arc", arc.id), "aria-current": ui.curOf("arc", arc.id), "aria-labelledby": ids.lid, "aria-describedby": [who, ids.did, sums].join(" "),
         className: `cc-qcard cc-arccard tone-${arc.statusTone}` + (ui.isOpen("arc", arc.id) ? " is-sel" : "") },
-        h("span", { className: "cc-qcard-h" }, h("span", { className: "cc-ctitle" }, words ? ui.hl(arc.title, words) : arc.title), badge(ui, arc)),
-        arc.scopeLabel || prots.length ? h("span", { className: "cc-arc-who" }, arc.scopeLabel ? h("span", { className: "cc-arc-scope" }, arc.scopeLabel) : null,
+        h("span", { className: "cc-qcard-h" }, h("span", { className: "cc-ctitle", id: ids.tid }, words ? ui.hl(arc.title, words) : arc.title), badge(ui, arc, ids.kid)),
+        arc.scopeLabel || prots.length ? h("span", { className: "cc-arc-who", id: who }, arc.scopeLabel ? h("span", { className: "cc-arc-scope" }, arc.scopeLabel) : null,
           ...prots.map(p => h("span", { key: p.id, className: "cc-arc-prot" }, h("span", { className: ui.sealCls(p, "sm"), style: ui.seal(p), "aria-hidden": "true" }, ui.mono(p)), p.name))) : null,
-        h("span", { className: "cc-ctext", lang: reason ? undefined : langOf(arc, "summary") }, reason || (words ? ui.hl(arc.summary, words) : arc.summary)),
-        foot ? h("span", { className: "cc-cmeta" }, foot) : null,
+        h("span", { className: "cc-ctext", id: ids.did, lang: reason ? undefined : langOf(arc, "summary") }, reason || (words ? ui.hl(arc.summary, words) : arc.summary)),
+        foot ? h("span", { className: "cc-cmeta", id: sums }, foot) : null,
         h("span", { className: "cc-go" }, ui.icon("next")));
     };
 
@@ -113,7 +123,7 @@
       active ? link(t("chronicle.clearFilters"), clear) : null, " ",
       r.searching ? link(t("find.searchAll"), () => ui.openSearch(query.trim())) : null);
 
-    return h("div", { className: "cc-page cc-arcs" }, head, toolbar, results,
+    return h("div", { className: "cc-page is-mid cc-arcs" }, head, toolbar, ui.isMobile ? sort : null, results,
       shown.length ? h("div", { className: "cc-list" }, shown.map(card)) : null, none);
   }
 
@@ -146,7 +156,8 @@
     const ev = x => m.eventById.get(x), person = x => m.personById.get(x);
     const sep = key => h("span", { key, className: "cc-sep" }, "·");
 
-    const kick = h("div", { className: "cc-kick" }, ui.icon("arcs"), h("span", null, [t("kinds.arc"), arc.scopeLabel].filter(Boolean).join(" · ")), badge(ui, arc));
+    const kick = h("div", { className: "cc-kick" }, ui.icon("arcs"), h("span", { className: "cc-kick-k" }, t("kinds.arc")),
+      arc.scopeLabel ? [h("span", { key: "d", className: "cc-dot cc-kick-k" }), h("span", { key: "s" }, arc.scopeLabel)] : null, badge(ui, arc));
     const title = h("h1", { className: "cc-doc-h", tabIndex: -1, ref: ui.headRef }, arc.title);
     // What happened last, one tap away: the arc's latest moment (its event, not the whole session), named by its title.
     const last = arc.lastUpdate && ev(arc.lastUpdate.eventId);

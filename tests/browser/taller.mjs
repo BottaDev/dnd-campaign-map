@@ -268,6 +268,56 @@ await check("map editor · a marker on the map chooses what to place; places get
   await ph.ctx.close();
 });
 
+// What a finger would hit at five points of each control, once its own panel is scrolled to it: the ones something else covers.
+const covered = (page, sel) => page.$$eval(sel, els => els.filter(e => e.checkVisibility() && e.getClientRects().length).map(e => {
+  e.scrollIntoView({ block: "nearest" });
+  const r = e.getBoundingClientRect(), at = [[.5, .5], [.1, .2], [.9, .2], [.1, .8], [.9, .8]].map(([x, y]) => document.elementFromPoint(r.left + r.width * x, r.top + r.height * y));
+  return at.every(x => x && (x === e || e.contains(x))) ? "" : (e.getAttribute("aria-label") || e.textContent).trim();
+}).filter(Boolean));
+await check("map editor · without connection the note covers no button and can be put away, on phones and tablets, in both languages", async () => {
+  for (const [width, height, lang] of [[320, 568, "es-AR"], [390, 844, "es-AR"], [390, 844, "en"], [768, 1024, "es-AR"], [844, 390, "en"]]) {
+    const at = `${width}×${height}, ${lang}`, { ctx, page } = await open({ viewport: { width, height }, hasTouch: true, isMobile: width !== 768 }, "#/taller");
+    await page.evaluate(l => localStorage.setItem("chronicle-lang", l), lang); await page.reload();
+    await page.waitForSelector(".cc-tl-tab");
+    await page.evaluate(() => { Object.defineProperty(navigator, "onLine", { configurable: true, get: () => false }); dispatchEvent(new Event("offline")); location.hash = "#/map/edit/s11_04"; });
+    await editorReady(page, true);
+    eq(await page.locator(".cc-offline").count(), 1, `${at}: the note is there`);
+    assert(await page.locator(".cc-mx-foot .cc-btn,.cc-mx-mini button").count() >= 2, `${at}: the editor's buttons`);
+    eq(await covered(page, ".cc-mx-foot .cc-btn,.cc-mx-mini button,.cc-offline button,.cc-bottom a,.cc-bottom button"), [], `${at}: nothing is covered`);
+    await page.locator(".cc-offline button").click();
+    eq([await page.locator(".cc-offline").count(), await covered(page, ".cc-mx-foot .cc-btn,.cc-mx-mini button,.cc-bottom a,.cc-bottom button")], [0, []], `${at}: put away`);
+    await ctx.close();
+  }
+});
+await check("map editor · the marker being placed stays on screen when the phone is turned, and turning back changes nothing", async () => {
+  const { ctx, page } = await open({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }, "#/taller");
+  const mark = () => page.evaluate(() => { const r = document.querySelector(".cc-editpin").getBoundingClientRect(), v = document.querySelector(".cc-vp").getBoundingClientRect(), x = r.x + r.width / 2, y = r.y + r.height / 2, t = document.elementFromPoint(x, y); return { x, y, seen: x > v.left && x < v.right && y > v.top && y < v.bottom && !!t && !!t.closest(".cc-editpin") }; });
+  for (const [id, zooms] of [["s11_04", 0], ["s1_02", 2]]) {
+    await page.evaluate(h => { location.hash = h; }, `#/map/edit/${id}`); await editorReady(page, true); await page.waitForTimeout(700);
+    for (let i = 0; i < zooms; i++) await page.locator(".cc-zoom .cc-zbtn").first().tap();
+    await page.waitForTimeout(200);
+    const a = await mark(); assert(a.seen, `${id}: on screen to begin with`);
+    await page.setViewportSize({ width: 844, height: 390 }); await page.waitForTimeout(700);
+    eq((await mark()).seen, true, `${id}: on its side`);
+    await page.setViewportSize({ width: 390, height: 844 }); await page.waitForTimeout(700);
+    const b = await mark(); assert(Math.hypot(a.x - b.x, a.y - b.y) < 2, `${id}: back where it was (${Math.round(b.x - a.x)}, ${Math.round(b.y - a.y)})`);
+  }
+  await ctx.close();
+});
+await check("map editor · on a phone on its side its sheet and the zoom keep clear of the notch", async () => {
+  for (const [width, height] of [[844, 390], [667, 375]]) {
+    const { ctx, page } = await open({ viewport: { width, height }, hasTouch: true, isMobile: true }, "#/taller"), notch = { top: 0, left: 47, right: 47, bottom: 21 };
+    await (await ctx.newCDPSession(page)).send("Emulation.setSafeAreaInsetsOverride", { insets: notch });
+    for (const [hash, target] of [["#/map/edit", false], ["#/map/edit/s11_04", true]]) {
+      await page.evaluate(h => { location.hash = h; }, hash); await editorReady(page, target);
+      const out = await page.evaluate(n => [...document.querySelectorAll(".cc-mx-sheet,.cc-zoom .cc-zbtn")].filter(e => e.checkVisibility()).map(e => { const r = e.getBoundingClientRect(); return [e.className, Math.round(r.left - n.left), Math.round(innerWidth - n.right - r.right), Math.round(innerHeight - n.bottom - r.bottom)]; }).filter(x => x.slice(1).some(v => v < 0)), notch);
+      assert(await page.isVisible(".cc-mx-sheet"), `${width}×${height}: the sheet`);
+      eq(out, [], `${width}×${height}, ${hash}: [what, left, right, bottom] inside the unsafe strip`);
+    }
+    await ctx.close();
+  }
+});
+
 // ── Taller ──────────────────────────────────────────────────────────────────
 await check("taller · the whole path: a test session, two events, a party member, a quest, a position — saved, reloaded, exported, valid", async () => {
   const { ctx, page } = await open(LAPTOP, "#/taller");
@@ -604,7 +654,8 @@ await check("taller · an event an arc, a battle, a commitment or a relation use
   for (const [opts, lang] of [[DESKTOP, "ES"], [PHONE, "EN"]]) {
     const { ctx, page } = await open(opts, "#/taller/event/s17_13");
     await page.waitForSelector(".cc-tl details");
-    if (lang === "EN") { await page.click(".cc-lang button:has-text('EN')"); await page.waitForSelector("button:has-text('Delete event')", { state: "attached" }); }
+    if (lang === "EN") { await page.click("[data-more=sheet]"); await page.click(".cc-lang button:has-text('EN')"); await page.click(".cc-sheet-h button");    // on phones the language is inside «Más»
+      await page.waitForSelector("button:has-text('Delete event')", { state: "attached" }); }
     await page.evaluate(() => document.querySelectorAll(".cc-tl details").forEach(d => { d.open = true; }));
     await page.click(lang === "ES" ? "button:has-text('Eliminar acontecimiento')" : "button:has-text('Delete event')");
     const text = (await page.textContent("[data-dialog=taller]")).replace(/\u00a0/g, " "), es = dataJson("i18n/es-AR.json"), arc = published("arcs.json").find(a => a.beats.some(b => b.eventId === "s17_13"));

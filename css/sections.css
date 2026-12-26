@@ -1,0 +1,229 @@
+/* The base sections' own pieces: Chronicle, Sessions, Quests, Characters, Places, Saved. */
+/* ── A list's bar: one row — what to look for, whose, how it is ordered, the filters (their panel under it) ── */
+.cc-toolbar>.cc-search,.cc-toolbar>.cc-searchrow{flex:1 1 260px;min-width:0;}
+@media (min-width:720px){ @container page (max-width:589px){ .cc-searchrow{flex-wrap:wrap;} .cc-searchrow>.cc-search{flex:1 0 100%;} .cc-searchrow>.cc-btn{margin-left:auto;} } }     /* beside an entry on a small screen: the field on its own row, its hint whole; the controls together under it */
+/* A bar of two rows covers more: what is reached with the keyboard stops under it, never behind it */
+@media (min-width:720px){ :is(.cc-body.has-detail:not(.is-map) .cc-main,.cc-main:has(.cc-toolbar .cc-statusbar)) :focus-visible:not(.cc-toolbar *){scroll-margin-top:126px;} }
+.cc-toolbar>.cc-filters{flex:1 0 100%;min-width:0;margin-top:0;}
+.cc-toolbar .cc-seg button{min-height:44px;}
+.cc-lt{flex:none;}
+.cc-lt:not(.cc-seg){display:flex;gap:8px;}
+.cc-whose{flex:0 0 168px;}
+/* Phones: only the search row stays while the list scrolls; its order, status or folds lie under it, across the page */
+@media (max-width:719px){
+  .cc-toolbar{flex-wrap:nowrap;margin-bottom:4px;}
+  .cc-toolbar>.cc-search,.cc-toolbar>.cc-searchrow{flex-basis:100px;}
+  .cc-whose{flex-basis:128px;} .cc-whose .cc-select{padding:0 22px 0 10px;} .cc-whose::after{right:6px;}
+  .cc-page>.cc-seg{display:flex;margin:0 0 12px;} .cc-page>.cc-seg button{flex:1;justify-content:center;}
+  .cc-filters>.cc-lt{flex-wrap:wrap;margin-bottom:12px;}
+}
+@media (max-width:359px){ .cc-toolbar{gap:6px;padding-block:4px;} .cc-toolbar .cc-search .cc-input:placeholder-shown{padding:0 4px 0 34px;} .cc-toolbar .cc-search-ico{left:9px;} .cc-whose{flex-basis:124px;} .cc-whose .cc-select{padding:0 20px 0 8px;} }
+/* The band of a section with controls, on phones: the title over its fact, the controls beside both, the icon alone */
+@media (max-width:719px){
+  .cc-sechead:has(>.cc-seg){display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:0 8px;}
+  .cc-sechead:has(>.cc-seg)>:is(h1,p){grid-column:1;} .cc-sechead:has(>.cc-seg)>p{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}     /* one line whatever the filters leave: nothing moves under the finger */
+  .cc-sechead>.cc-latest{grid-area:1/2/3;} .cc-sechead>.cc-seg{grid-area:1/3/3;}
+  .cc-modes button>span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;}
+  .cc-modes button{justify-content:center;width:44px;padding:0;}
+}
+/* The latest session's recap: one quiet link. In the band of a narrow page, its mark alone (its name is in the label and
+   the tooltip); on phones, where nothing is pointed at, its mark and one word. */
+.cc-latest{display:flex;align-items:center;gap:8px;min-width:0;max-width:100%;min-height:44px;color:var(--title);}
+.cc-latest .cc-ico{width:18px;height:18px;color:var(--gilt);}
+.cc-latest-k{flex:none;font-size:var(--fs-meta);font-weight:600;color:var(--gilt);}
+.cc-latest-t{min-width:0;font-size:var(--fs-meta);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.cc-latest-t i{font-style:normal;color:var(--muted);}
+.cc-latest-s{display:none;}
+.cc-latest:hover .cc-latest-t{text-decoration:underline;text-decoration-color:var(--gilt);text-underline-offset:3px;}
+@container page (max-width:719px){
+  .cc-sechead>.cc-latest{justify-content:center;width:44px;border:1px solid var(--control-border);border-radius:var(--r-sm);} .cc-sechead>.cc-latest:hover{border-color:var(--gilt-dim);} .cc-sechead>.cc-latest:active{background:var(--elev);}
+  .cc-sechead>.cc-latest>span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;}
+}
+/* A finger has no tooltip: where only the icon would fit, the word goes with it */
+@media (pointer:coarse),(max-width:719px){ @container page (max-width:719px){
+  .cc-sechead>.cc-latest{width:auto;gap:6px;padding:0 12px 0 10px;} .cc-sechead>.cc-latest>:is(.cc-latest-k,.cc-latest-t){display:none;}
+  .cc-sechead>.cc-latest>.cc-latest-s{display:block;position:static;width:auto;height:auto;clip:auto;font-size:var(--fs-meta);font-weight:600;}
+} }
+/* The smallest: the word alone, and the fact under it all, whole */
+@media (max-width:359px){
+  .cc-sechead>.cc-latest{padding:0 10px;} .cc-sechead>.cc-latest>.cc-ico{display:none;}
+  .cc-sechead:has(>.cc-seg)>.cc-sec-sub{grid-column:1/-1;} .cc-sechead>.cc-latest{grid-area:1/2;} .cc-sechead>.cc-seg{grid-area:1/3;}
+}
+
+/* ── Chronicle ── */
+/* Its filters in one compact panel where there is room: the party, five lists in a row, the two periods side by side */
+@media (min-width:720px){
+  .cc-filters.is-chron{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px;}
+  .cc-filters.is-chron>*{margin:0!important;}
+  .cc-filters.is-chron>:is(.cc-fgrid,.is-party){grid-column:1/-1;}
+  .cc-filters.is-chron>.is-party{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;} .cc-filters.is-chron>.is-party>.cc-flabel{margin:0;}
+  .cc-filters.is-chron>.cc-hint{order:8;align-self:center;} .cc-filters.is-chron>.cc-factions{order:9;align-self:end;}
+}
+/* A finger's fields are larger: two by two, «Desde el comienzo» would be cut */
+@media (pointer:coarse) and (min-width:720px) and (max-width:1023px){ .cc-filters.is-chron>.cc-fsec{grid-column:1/-1;} }
+@media (pointer:coarse){ @container page (max-width:719px){ .cc-filters.is-chron>.cc-fsec{grid-column:1/-1;} } }
+@container page (min-width:760px){ .cc-filters.is-chron .cc-fgrid{grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;} .cc-filters.is-chron .cc-fgrid .cc-select{padding:0 28px 0 10px;} }
+.cc-quick{margin:12px 0 4px;padding-bottom:12px;border-bottom:1px solid var(--line-faint);}
+.cc-quick-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px;}
+.cc-quick-k{min-width:70px;}
+
+/* A day (or a session) opens like a chapter: its name, the date and the sessions beside it, a rule to the count and the
+   fold's mark at the end. A day told in several sessions is divided by them, a step quieter. */
+.cc-group{content-visibility:auto;contain-intrinsic-size:auto 600px;}
+.cc-ghead,.cc-sesshead{position:relative;display:flex;align-items:center;gap:0 12px;width:100%;min-height:44px;padding:4px 0;text-align:left;cursor:pointer;}
+.cc-ghead{margin:12px 0 4px;}
+.cc-glabel{flex:none;font-family:var(--font-display);font-size:var(--fs-sect);font-weight:700;line-height:1.1;color:var(--title);}
+.cc-gsub{min-width:0;font-size:var(--fs-meta);line-height:1.35;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.cc-gline{flex:1;min-width:12px;height:1px;background:var(--line);}
+.cc-gcount,.cc-sesshead-n{flex:none;font-size:var(--fs-meta);color:var(--muted);}
+.cc-ghead>.cc-caret,.cc-sesshead>.cc-caret{margin-left:-4px;}
+.cc-glatest{color:var(--ribbon-text);}
+.cc-part+.cc-part{margin-top:12px;}
+.cc-sesshead{margin:0 0 4px;font-size:var(--fs-sec);line-height:1.35;color:var(--body);}
+.cc-sesshead .cc-disc-t{font-weight:600;color:var(--title);}
+.cc-sesshead .cc-disc-s{flex:1;min-width:0;font-size:var(--fs-meta);color:var(--muted);}
+@media (max-width:719px){
+  .cc-ghead,.cc-sesshead{flex-wrap:wrap;padding-right:52px;}
+  .cc-ghead{margin:0;} .cc-gline{display:none;} .cc-gsub{white-space:normal;font-size:var(--fs-fine);}
+  .cc-sesshead .cc-disc-s{flex-basis:100%;font-size:var(--fs-fine);}
+  .cc-gcount,.cc-sesshead-n{position:absolute;top:50%;right:24px;transform:translateY(-50%);}
+  .cc-ghead>.cc-caret,.cc-sesshead>.cc-caret{position:absolute;top:calc(50% - 10px);right:0;}
+}
+.cc-evlist{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;}
+.cc-endnote{text-align:center;padding:20px 0 4px;color:var(--muted);font-size:var(--fs-fine);}
+
+/* ── Sessions ── the latest one on top, set apart, with its recap; a dashed rule for the sessions without a record */
+.cc-lastsess{margin:0 0 12px;}
+.cc-lastsess.has-last{padding:12px 16px 4px;border:1px solid var(--gilt-dim);border-radius:var(--r-sm);background:var(--card-bg);box-shadow:var(--card-shadow);transition:background .15s ease;}
+.cc-lastsess.has-last:has(.cc-lastsess-a:hover){background:var(--card-bg-hover);}
+.cc-lastsess-a{display:flex;flex-direction:column;gap:4px;color:var(--body);} .cc-lastsess-a .cc-flabel{margin:0;}
+.cc-gap{display:flex;align-items:center;gap:12px;padding:4px 8px;color:var(--muted);font-size:var(--fs-fine);}
+.cc-gap::before,.cc-gap::after{content:"";flex:1;height:1px;background:repeating-linear-gradient(90deg,var(--control-border) 0 6px,transparent 6px 11px);}
+
+/* ── Quests ── their status, each with its count; the active ones in two columns: the party's, and each member's */
+.cc-statusbar{display:flex;flex:none;gap:4px;}
+.cc-statusbar .cc-btn{padding:0 12px;gap:6px;font-weight:500;border-color:var(--control-border);}
+.cc-statusbar .cc-btn:hover{border-color:var(--gilt-dim);}
+.cc-statusbar .cc-btn.is-on{font-weight:600;border-color:var(--gilt);}
+.cc-statusbar .cc-btn .cc-ico{width:17px;height:17px;color:var(--tone,currentColor);}
+.cc-statusbar .cc-count{min-width:20px;height:20px;background:var(--elev);color:var(--body);}
+.cc-statusbar .is-on .cc-count{background:var(--gilt);color:var(--on-accent);}
+.cc-page>.cc-statusbar{margin:0 0 8px;}
+@media (max-width:719px){
+  .cc-page>.cc-statusbar .cc-btn{flex:1 1 auto;min-width:44px;min-height:44px;padding:0 6px;}
+  .cc-page>.cc-statusbar .cc-ico{display:none;}
+}
+.cc-page>.cc-h2{margin-top:20px;}
+@media (max-width:719px){ .cc-page>.cc-h2{margin-top:12px;} }
+.cc-qcol>.cc-h3{margin-top:12px;} .cc-h3 .n{font-size:var(--fs-meta);font-weight:400;color:var(--muted);}
+@media (max-height:480px){ .cc-ghead{margin:0;} .cc-page>.cc-h2{margin-top:8px;} .cc-qcols>.cc-qcol>.cc-h3{margin:4px 0;} }     /* a low window: the list comes first */
+@container page (min-width:760px){ .cc-qcols.is-two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 24px;} .cc-qcols.is-two>.cc-qcol>.cc-h3{margin-top:4px;} }
+.cc-dues{display:grid;gap:4px;margin-top:4px;}
+.cc-due-i{display:list-item;margin-left:1.1em;list-style:"\2013\00A0\00A0";}     /* several things due at once: the deadline said once, then each of them */
+
+/* ── Characters ── the four of them: two by two, in one row where they fit */
+.cc-party{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;}
+@container page (min-width:960px){ .cc-party{grid-template-columns:repeat(4,minmax(0,1fr));} }
+.cc-pcard{align-items:center;padding:12px 16px;}
+.cc-pcard .cc-seal{width:64px;height:64px;border-width:2px;border-color:var(--pc-color,var(--gilt));}  /* the ring keeps the member's route colour */
+.cc-pcard .cc-row-sub{white-space:normal;}
+@media (max-width:719px){ .cc-pcard{gap:10px;padding:10px;} .cc-pcard .cc-seal{width:48px;height:48px;} }
+@container page (max-width:329px){ .cc-pcard{flex-direction:column;gap:8px;text-align:center;} }
+/* NPC rows: a plain list with hairlines instead of a grid of boxes */
+.cc-people{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));column-gap:20px;}
+.cc-people .cc-row{border-bottom:1px solid var(--line-faint);border-radius:0;}
+.cc-people .cc-row.is-sel{border-radius:var(--r-sm);border-bottom-color:var(--card-border-sel);}
+/* ── Places: the atlas index ──
+   Nested lists, one row per place: the fold caret (only where places lie inside), the kind's icon, the name
+   — larger the higher it sits —, the kind in quiet text ("· 3 lugares" while folded) and, like an index's
+   page references, dotted leaders to the number of events recorded there or inside; then the map action.
+   Hairline guides in a faint gilt run from each open caret to its places' elbows; the way down to the open
+   place is drawn a shade brighter. The open place is raised, gilt-edged and hangs the ribbon, like every
+   open entry. No plates, no texture: the page is the atlas. */
+.cc-atlas{--ind:28px;--tw:30px;--elbow:22px;--tline:var(--gilt-hair);--tpath:var(--gilt-dim);}
+.cc-atlas-tools{display:flex;flex:none;justify-content:flex-end;gap:0 4px;}
+.cc-atlas-tools .cc-linkbtn{min-height:44px;gap:6px;}
+.cc-atlas-tools .cc-linkbtn .cc-ico{width:16px;height:16px;}
+.cc-atlas-grp>.cc-h2{margin:16px 0 4px;}
+.cc-atlas-grp.is-planes>.cc-h2>.cc-ico{color:var(--ev-arcane);}
+.cc-atlas-note{margin:-2px 0 8px;font-size:var(--fs-fine);line-height:1.4;color:var(--muted);}
+.cc-tree,.cc-tree-sub{list-style:none;margin:0;padding:0;}
+.cc-tree-sub{padding-left:var(--ind);}
+.cc-tree-sub[hidden]{display:none;}
+.cc-tree>.cc-node+.cc-node{margin-top:4px;}
+.cc-node{position:relative;}
+.cc-node-row{position:relative;display:flex;align-items:flex-start;min-height:44px;border:1px solid transparent;border-radius:var(--r-sm);transition:background .15s ease,border-color .15s ease;}
+.cc-node-row:hover{background:var(--card-bg-hover);}
+.cc-node-row:has(>.cc-node-a:active){background:var(--elev);}
+.cc-twisty{position:relative;flex:none;display:inline-flex;align-items:center;justify-content:center;width:var(--tw);height:42px;padding:0;border:0;border-radius:var(--r-sm);background:none;color:var(--muted);cursor:pointer;transition:color .15s ease;}
+.cc-twisty::after{content:"";position:absolute;top:-1px;bottom:-1px;left:-8px;right:0;}            /* a wider target, out into the indent */
+.cc-twisty:hover,.cc-node-row.is-path>.cc-twisty{color:var(--gilt);}
+.cc-twisty .cc-ico{width:16px;height:16px;transition:transform .15s ease;}
+.cc-twisty[aria-expanded=true] .cc-ico{transform:rotate(90deg);}
+.cc-twisty.none{cursor:default;}
+.cc-twisty.none::after{display:none;}
+.cc-node-a{flex:1;min-width:0;display:flex;align-items:flex-start;gap:9px;min-height:42px;padding:10px 4px 9px 2px;border-radius:var(--r-sm);}
+.cc-node-ico{flex:none;display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;color:var(--muted);transition:color .15s ease;}
+.cc-node-a:hover .cc-node-ico,.cc-node-row.is-sel .cc-node-ico{color:var(--gilt);}
+.cc-node-ico .cc-ico{width:19px;height:19px;}
+.cc-node-row.is-planar .cc-node-ico{color:var(--ev-arcane);}
+.cc-node-b{flex:0 1 auto;min-width:0;display:flex;flex-wrap:wrap;align-items:baseline;column-gap:10px;}
+.cc-node-n{min-width:0;font-size:var(--fs-body);font-weight:600;line-height:22px;color:var(--title);overflow-wrap:break-word;}
+.cc-node-k{font-size:var(--fs-fine);line-height:22px;color:var(--muted);white-space:nowrap;}
+.cc-node-lead{flex:1 1 auto;min-width:14px;height:15px;margin:0 2px;border-bottom:1px dotted var(--control-border);}
+.cc-node-ev{flex:none;display:inline-flex;align-items:center;gap:5px;height:22px;font-size:var(--fs-fine);font-weight:600;font-variant-numeric:tabular-nums;color:var(--body);}
+.cc-node-ev .cc-ico{width:15px;height:15px;color:var(--muted);}
+.cc-node-map{flex:none;display:inline-flex;align-items:center;justify-content:center;width:44px;height:42px;border-radius:var(--r-sm);color:var(--muted);transition:color .15s ease,background .15s ease;}
+.cc-node-map:hover,.cc-node-row.is-sel .cc-node-map{color:var(--gilt);}
+.cc-node-map:hover{background:var(--wash);}
+.cc-node-map:active,.cc-twisty:active{background:var(--elev);}
+.cc-node-map .cc-ico{width:19px;height:19px;}
+.cc-node-map.none{visibility:hidden;}
+/* Levels: the top of each branch heavier and roomier; the deepest places quieter and compact */
+.cc-node.d0>.cc-node-row{min-height:50px;}
+.cc-node.d0>.cc-node-row>.cc-twisty,.cc-node.d0>.cc-node-row>.cc-node-map{height:48px;}
+.cc-node.d0>.cc-node-row .cc-node-a{padding-top:12px;}
+.cc-node.d0>.cc-node-row .cc-node-n{font-size:var(--fs-read);line-height:24px;}
+.cc-node.d0>.cc-node-row .cc-node-ico{height:24px;}
+.cc-node.d0>.cc-node-row .cc-node-ico .cc-ico{width:21px;height:21px;}
+.cc-node.d0>.cc-node-row .cc-node-lead{height:17px;}
+.cc-node.d0>.cc-node-row .cc-node-ev{height:24px;}
+.cc-node.d2>.cc-node-row .cc-node-n,.cc-node.d3>.cc-node-row .cc-node-n{font-size:var(--fs-body);font-weight:500;color:var(--body);}
+.cc-node.d2>.cc-node-row .cc-node-ico .cc-ico,.cc-node.d3>.cc-node-row .cc-node-ico .cc-ico{width:17px;height:17px;}
+/* Guides: a stem under an open caret, a line down past its places, an elbow into each */
+.cc-node.is-open>.cc-node-row::before{content:"";position:absolute;left:calc(var(--tw) / 2);top:31px;bottom:-1px;width:1px;background:var(--tline);pointer-events:none;}
+.cc-node.d0.is-open>.cc-node-row::before{top:34px;}
+.cc-tree-sub>.cc-node::before,.cc-tree-sub>.cc-node::after{content:"";position:absolute;left:calc(var(--tw) / 2 + 1px - var(--ind));background:var(--tline);pointer-events:none;}
+.cc-tree-sub>.cc-node::before{top:0;bottom:0;width:1px;}
+.cc-tree-sub>.cc-node:last-child::before{bottom:auto;height:var(--elbow);}
+.cc-tree-sub>.cc-node::after{top:var(--elbow);height:1px;width:calc(var(--ind) - 5px);}
+.cc-tree-sub>.cc-node.is-leaf::after{width:calc(var(--ind) + var(--tw) / 2 - 3px);}
+/* …and the way down to the open place, a shade brighter */
+.cc-node.is-open>.cc-node-row.is-path::before,.cc-tree-sub>.cc-node.is-pathline::before,.cc-tree-sub>.cc-node.is-pathnode::after{background:var(--tpath);}
+.cc-tree-sub>.cc-node.is-pathnode::before{background:linear-gradient(var(--tpath),var(--tpath)) 0 0/1px var(--elbow) no-repeat,var(--tline);}
+/* The open place */
+.cc-node-row.is-sel{border-color:var(--card-border-sel);background:var(--card-bg-sel);box-shadow:var(--card-shadow-sel);}
+.cc-atlas .cc-node-row.is-sel .cc-node-n{color:var(--title);}
+.cc-node-row.is-sel::after{content:"";position:absolute;top:-3px;right:16px;width:0;height:15px;border:6px solid var(--ribbon);border-top:0;border-bottom-color:transparent;filter:var(--ribbon-shadow);pointer-events:none;}   /* over the map action, clear of the count */
+/* While searching: the places found, and the places around them only as context */
+.cc-atlas .cc-node-row.is-ctx .cc-node-n{color:var(--muted);font-weight:500;}
+.cc-node-row.is-ctx .cc-node-ico{opacity:.55;}
+@media (max-width:719px){
+  .cc-atlas{--ind:17px;--tw:28px;}
+  .cc-twisty::after{left:-16px;}
+  .cc-node-b{flex-direction:column;align-items:flex-start;}               /* the kind under the name */
+  .cc-node-k{line-height:18px;white-space:normal;}
+  .cc-node-lead{display:none;}
+  .cc-node-a{gap:8px;padding-right:2px;}
+  .cc-node-ev{margin-left:auto;padding-left:8px;}
+  .cc-node-row.is-sel::after{right:15px;}
+}
+/* The smallest phones: the names get the room — the count stays on each place's page */
+@media (max-width:359px){ .cc-atlas{--ind:14px;} .cc-node-ev{display:none;} }
+/* Saved: favourites and history (rows like the search results). A favourite is marked with the ribbon's crimson. */
+.cc-hits{display:grid;grid-template-columns:minmax(0,1fr);}
+.cc-savedrow{display:flex;align-items:center;gap:4px;border-bottom:1px solid var(--line-faint);}
+.cc-savedrow .cc-hit{flex:1;min-width:0;}
+@media (min-width:720px) and (pointer:coarse){ .cc-twisty::after{left:-14px;} }
+@media (max-width:719px),(pointer:coarse){ .cc-node-map{height:44px;} .cc-node-a{min-height:44px;} }
+

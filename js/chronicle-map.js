@@ -127,6 +127,20 @@
     return need < maxScale ? { scale: Math.min(maxScale, Math.max(need * 1.15, scale * 1.2)), full: true } : { scale: maxScale, full: false };
   }
 
+  // A view of the map (scale and offset, in px of its box; at scale 1 the map is as wide as the box) once that box is
+  // `w` × `h`: a phone turned, a window resized, an entry opened beside the map. What was at the centre stays there, as
+  // big on screen as the zoom's limits allow; a map that filled its box (`ar` = its height / width) fills this one too.
+  // A view knows the box it was made in (w, h) and, refitted, the view it comes `from`: every box is worked out from
+  // that one, and its own box gives it back as it was, so turning never drifts.
+  function refit(view, w, h, { min, max, ar }) {
+    if (!view.w || (view.w === w && view.h === h)) return view;
+    const o = view.from || view;
+    if (o.w === w && o.h === h) return o;
+    const full = o.scale * o.w * ar >= o.h - 1 ? h / (w * ar) : 0;
+    const scale = Math.min(max, Math.max(min, full, o.scale * o.w / w)), k = scale * w / (o.scale * o.w);
+    return { scale, x: w / 2 - (o.w / 2 - o.x) * k, y: h / 2 - (o.h / 2 - o.y) * k, w, h, from: o };
+  }
+
   // Horizontal shift (screen px) that keeps a popup of `width` centred on `anchorX` inside [margin, viewportW - margin].
   function clampShift(anchorX, width, viewportW, margin) {
     margin = margin == null ? 8 : margin;
@@ -137,5 +151,22 @@
     return 0;
   }
 
-  return { routeLayers, groupSpots, clusterSpots, separationScale, screenDist, clampShift, validPoint };
+  // Which captions to leave out so that none covers a neighbour. Each marker, in screen px at the current zoom:
+  // { x, y, r (its body's radius), n (its events), selected, caption: { w, h, top } | null } — the caption hangs centred,
+  // `top` px below the marker's centre. The selected marker's caption is placed first, then those of the most events;
+  // one that would touch another marker's body or a caption already placed is hidden. Returns the hidden indexes.
+  function captionsToHide(marks, gap) {
+    const pad = gap == null ? 2 : gap, hidden = new Set(), placed = [];
+    const boxOf = m => ({ l: m.x - m.caption.w / 2 - pad, r: m.x + m.caption.w / 2 + pad, t: m.y + m.caption.top, b: m.y + m.caption.top + m.caption.h + pad });
+    const meets = (a, b) => a.l < b.r && b.l < a.r && a.t < b.b && b.t < a.b;
+    marks.map((m, i) => ({ m, i })).filter(x => x.m.caption)
+      .sort((a, b) => (b.m.selected ? 1 : 0) - (a.m.selected ? 1 : 0) || b.m.n - a.m.n || a.i - b.i)
+      .forEach(({ m, i }) => {
+        const box = boxOf(m), body = o => ({ l: o.x - o.r, r: o.x + o.r, t: o.y - o.r, b: o.y + o.r });
+        if (marks.some((o, j) => j !== i && meets(box, body(o))) || placed.some(p => meets(box, p))) hidden.add(i); else placed.push(box);
+      });
+    return hidden;
+  }
+
+  return { routeLayers, groupSpots, clusterSpots, separationScale, screenDist, refit, clampShift, captionsToHide, validPoint };
 });

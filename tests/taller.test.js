@@ -104,6 +104,10 @@ test("5 · loaded only when needed, kept offline after first use, never precache
   assert.match(html, /if\(r\.section==="taller"\|\|isMapEdit\(r\)\) this\._taller\(\);/, "a route change loads it");
   const pre = /const PRECACHE = \[([\s\S]*?)\];/.exec(sw)[1];
   assert.ok(!/chronicle-editor|chronicle-taller|taller\./.test(pre), "not precached");
+  // Its stylesheet arrives with it, before it is drawn.
+  assert.ok(!head.includes("css/taller.css"), "no <link> for its styles either");
+  assert.match(html, /const TALLER_STYLE = "css\/taller\.css";/);
+  assert.match(html, /\.then\(\(\)=>styled\)\.then\(\(\)=>this\.setState\(\{tlReady:true\}\)\)/, "drawn once its styles are in");
   assert.match(sw, /return event\.respondWith\(networkFirst\(req\)\);/, "network first stores them on first use");
   assert.match(html, /addEventListener\("beforeunload",this\._onBeforeUnload\)/, "closing the page asks while work is not safely stored");
 });

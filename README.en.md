@@ -170,7 +170,7 @@ More in [docs/architecture.md](docs/architecture.md).
 | [Data model](docs/data-model.md) | The JSON files, ids, links, translations and validation rules. |
 | [Session log template](docs/session-log-template.md) | The DM's session log format and where each of its parts goes in the chronicle. |
 | [Map system](docs/map-system.md) | Coordinates, markers, routes, zoom, the map editor and position suggestions. |
-| [Grimorio design system](docs/design-system.md) | Concept, tokens, palette, typography, surfaces, states, icons and accessibility. |
+| [Grimorio design system](docs/DESIGN_SYSTEM.md) | Concept, tokens, palette, typography, surfaces, states, icons and accessibility. |
 | [Development](docs/development.md) | Requirements, commands, tests, validation, incorporating drafts, deployment and troubleshooting. |
 | [CLAUDE.md](CLAUDE.md) | Working notes for Claude Code. |
 
@@ -195,5 +195,5 @@ More in [docs/architecture.md](docs/architecture.md).
 - The map of Exandria (`assets/exandria-map*.jpeg`) and the portraits in `assets/` have no licence declared in this repository; their rights belong to their authors.
 - The canon lore summaries are original texts linking to the [Critical Role Wiki](https://criticalrole.fandom.com/wiki/Critical_Role_Wiki) and the [Forgotten Realms Wiki](https://forgottenrealms.fandom.com/wiki/Main_Page), community wikis whose text is published under CC BY-SA; no text or images are copied from them.
 - [Driver.js](https://driverjs.com/) 1.8.0, © Kamran Ahmed, MIT licence, included unchanged in `vendor/driver.js/` with its licence. React 18 (MIT) loads from unpkg.
-- Fonts Cormorant Garamond, Cormorant SC, Crimson Pro and Source Sans 3, served by Google Fonts under the SIL Open Font License.
+- Fonts Cormorant Garamond and Source Sans 3, served by Google Fonts under the SIL Open Font License.
 - **Project licence:** the repository includes no licence file, so no explicit permission is granted to reuse its code or content.

@@ -18,12 +18,13 @@
   "use strict";
 
   // ── Vocabularies (labels: locales/battles.<code>.js) ───────────────────────
-  // Status and results map onto the page's existing tones (tone-* / --st-*): never a colour of their own.
+  // Each result has a tone of its own (.tone-*, css/tokens.css) with its icon (STATUS_ICON_SHAPES): a victory is not a task
+  // done, nor a retreat one pending. The colours are the four states' (--success, --danger, --warning, --info).
   const STATUS = { ongoing: "active", finished: "done", unknown: "other" };
   // How much of a fight it was, as recorded: a battle unless the record says a skirmish. Never derived from who won, who
   // fought or how long its text is.
   const SCALES = ["major", "minor"];
-  const RESULTS = { victory: "done", defeat: "failed", retreat: "pending", interrupted: "pending", inconclusive: "other", ambiguous: "other" };
+  const RESULTS = { victory: "victory", defeat: "defeat", retreat: "retreat", interrupted: "interrupted", inconclusive: "undecided", ambiguous: "ambiguous" };
   const INVOLVEMENT = ["confirmed", "indirect", "unknown"];
   const PERSONAL_OUTCOMES = ["survived", "defeated", "dead", "captured", "escaped", "unknown"];
   // prelude / aftermath are context around the fight: shown, but they do not date or place it.
@@ -31,8 +32,8 @@
   const CORE_ROLES = MOMENT_ROLES.filter(r => r !== "prelude" && r !== "aftermath");
   const CERTAINTY = (Model && Model.CERTAINTY) || ["confirmed", "suspected"];
   // How a person ended the battle, in the order a summary tells it: their recorded outcome, else "left" (a recorded
-  // `leftAt` with no outcome), else "unknown". The tones are the page's own.
-  const FATE_TONES = { survived: "done", dead: "failed", captured: "pending", defeated: "failed", escaped: "pending", left: "other", unknown: "other" };
+  // `leftAt` with no outcome), else "unknown". Each with its own tone and icon.
+  const FATE_TONES = { survived: "survived", dead: "died", captured: "captured", defeated: "defeat", escaped: "escaped", left: "other", unknown: "other" };
   const FATE_ORDER = Object.keys(FATE_TONES);
   // The fields a record may hold: anything else (hp, initiative…) is outside the battle log's scope.
   const FIELDS = {

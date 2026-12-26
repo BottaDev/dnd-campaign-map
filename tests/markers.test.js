@@ -77,6 +77,38 @@ test("6 · invalid or missing coordinates never break the map", () => {
   assert.ok(m.issues.some(i => /incomplete map coordinates/.test(i.msg)));
 });
 
+test("captions: none over a neighbour's body or another caption; the selected marker keeps its own", () => {
+  const cap = (w = 60) => ({ w, h: 18, top: 24 }), hide = marks => [...MapL.captionsToHide(marks)];
+  const a = { x: 100, y: 100, r: 19, n: 1, caption: cap() };
+  assert.deepEqual(hide([a, { x: 400, y: 100, r: 19, n: 1, caption: cap() }]), [], "far apart, both stay");
+  assert.deepEqual(hide([a, { x: 110, y: 140, r: 19, n: 3, caption: cap() }]), [0], "it would cover the marker below");
+  assert.deepEqual(hide([a, { x: 150, y: 100, r: 19, n: 5, caption: cap() }]), [0], "two captions that touch: the marker with more events keeps its own");
+  assert.deepEqual(hide([{ ...a, selected: true }, { x: 150, y: 100, r: 19, n: 5, caption: cap() }]), [1], "…unless the other one is selected");
+  assert.deepEqual(hide([a, { x: 100, y: 125, r: 19, n: 1, caption: null }]), [0], "a marker without a caption still counts as a neighbour");
+  assert.deepEqual(hide([]), []);
+});
+
+test("a map whose box changes size keeps what was at its centre, as big as the zoom allows; its first box gives the same view back", () => {
+  const ar = 5400 / 8100, Z = { min: 1, max: 6, ar }, centre = v => [(v.w / 2 - v.x) / (v.w * v.scale), (v.h / 2 - v.y) / (v.w * v.scale * ar)], near = (a, b) => a.every((n, i) => Math.abs(n - b[i]) < 1e-9);
+  const tall = { scale: 5.4, x: -800, y: -400, w: 390, h: 720 }, wide = MapL.refit(tall, 844, 334, Z);
+  assert.ok(near(centre(wide), centre(tall)), "the same point at the centre");
+  assert.ok(Math.abs(wide.scale * 844 - 5.4 * 390) < 1e-9, "as big on screen: the zoom is relative to the box's width");
+  assert.deepEqual([wide.w, wide.h, wide.from], [844, 334, tall]);
+  assert.equal(MapL.refit(wide, 390, 720, Z), tall, "turned back: the very same view");
+  let v = tall; for (const [w, h] of [[844, 334], [1366, 648], [320, 444], [844, 334], [390, 720]]) v = MapL.refit(v, w, h, Z);
+  assert.equal(v, tall, "however many sizes in between");
+  assert.equal(MapL.refit(wide, 844, 334, Z), wide, "the same box: nothing to do");
+  // A limit of the zoom on the way costs nothing on the way back.
+  const close = { scale: 5, x: -2000, y: -900, w: 844, h: 334 }, small = MapL.refit(close, 390, 720, Z);
+  assert.equal(small.scale, 6); assert.ok(near(centre(small), centre(close)));
+  assert.equal(MapL.refit(small, 844, 334, Z), close);
+  // A map that filled its box fills the next one; one the reader zoomed out until it did not is left so.
+  assert.ok(MapL.refit({ scale: 2.57, x: -300, y: 0, w: 390, h: 667 }, 390, 720, Z).scale * 390 * ar >= 720 - 1e-9, "no empty strip where there was none");
+  assert.equal(MapL.refit({ scale: 1, x: 0, y: 230, w: 390, h: 720 }, 390, 667, Z).scale, 1);
+  const first = { scale: 1, x: 0, y: 0 };
+  assert.equal(MapL.refit(first, 390, 720, Z), first, "a view made in no box yet");
+});
+
 test("popups stay inside the viewport horizontally", () => {
   assert.equal(MapL.clampShift(187, 280, 375, 10), 0);
   assert.equal(MapL.clampShift(20, 280, 375, 10), 130);         // near the left edge → pushed right

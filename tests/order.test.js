@@ -48,6 +48,26 @@ test("4 · Chronicle latest first: newest day on top, each day still in narrativ
   assert.equal(flat(desc).length, m.events.length, "nothing lost or duplicated");
 });
 
+test("4b · a day told in several sessions is divided by them, in the chosen order; inside each one the recorded order", () => {
+  const m = buildFrozen("es-AR"), nos = g => g.parts.map(p => p.no), ci = evs => evs.map(e => e.chronoIndex);
+  for (const order of ["asc", "desc"]) {
+    const groups = Model.chronicleGroups(m.events, { groupBy: "day", order });
+    groups.forEach(g => {
+      assert.deepEqual(nos(g), nos(g).slice().sort((a, b) => (order === "desc" ? b - a : a - b)), `${order} ${g.key}: sessions by number`);
+      assert.deepEqual(ids(g.parts.flatMap(p => p.events)).sort(), ids(g.events).sort(), `${g.key}: nothing lost or repeated`);
+      g.parts.forEach(p => {
+        assert.ok(p.events.length && p.events.every(e => e.session === p.no), `${g.key} · session ${p.no}`);
+        assert.deepEqual(ci(p.events), ci(p.events).slice().sort((a, b) => a - b), `${g.key} · session ${p.no}: recorded order`);
+      });
+    });
+  }
+  const last = Math.max(...m.sessions.map(s => s.no)), top = Model.chronicleGroups(m.events, { order: "desc" })[0];
+  assert.equal(top.parts[0].no, last, "latest first starts with the latest session, however many one day took");
+  assert.ok(top.parts.length > 1, "the campaign has such a day");
+  assert.ok(Model.chronicleGroups(m.events, { groupBy: "session" }).every(g => !g.parts), "grouped by session there is nothing to divide");
+  assert.deepEqual(Model.chronicleGroups([], {}), []);
+});
+
 test("5 · grouped by session: latest session first, numeric (10 after 8, 12 first)", () => {
   const m = buildFrozen("en");
   const desc = Model.chronicleGroups(m.events, { groupBy: "session", order: "desc" });

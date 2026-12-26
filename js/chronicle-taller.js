@@ -596,9 +596,9 @@
       const body = r.kind && r.kind !== "tab" ? recordForm(r.kind, r.id) : tabBody(tab);
       return h("div", { className: "cc-page cc-tl" },
         tab === "home" && !(r.kind && r.kind !== "tab") ? h("div", { className: "cc-sechead", key: "head" },
-          h("p", { className: "cc-kicker" }, t("app.docTitle")), h("h1", { className: "cc-sec-h", tabIndex: -1, ref: headRef }, t("taller.title")),
-          h("p", { className: "cc-sec-sub" }, t("taller.sub")), h("div", { className: "cc-orn", "aria-hidden": "true" }, h("i"), h("i"), h("i")))
-          : h("h1", { className: "cc-kicker", key: "kick", style: { textAlign: "center", margin: "4px 0 12px" } }, h("a", { href: "#/taller" }, t("taller.title"))),
+          h("h1", { className: "cc-sec-h", tabIndex: -1, ref: headRef }, t("taller.title")),
+          h("p", { className: "cc-sec-sub" }, t("taller.sub")))
+          : h("h1", { className: "cc-kicker", key: "kick", style: { margin: "4px 0 12px" } }, h("a", { href: "#/taller" }, t("taller.title"))),
         statusBar(),
         tabsNav(tab),
         notices(),

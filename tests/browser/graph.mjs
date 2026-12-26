@@ -119,6 +119,23 @@ await check("switch · List | Graph in the Characters toolbar; the URL follows; 
   await ctx.close();
 });
 
+await check("opening · the title and the List | Graph switch are on screen, from the list or by a link; a new centre chosen inside brings the graph into view", async () => {
+  for (const [width, height, touch] of [[1366, 768], [1024, 768], [320, 568, true], [844, 390, true], [667, 375, true]]) for (const how of ["list", "link"]) {
+    const { ctx, page } = await open({ ...(touch ? PHONE : DESKTOP), viewport: { width, height } }, how === "list" ? "#/characters" : "#/characters/graph/strahd", { fixtures: false }), at = `${width}×${height} ${how}`;
+    if (how === "list") await page.click(".cc-main .cc-modes button:has-text('Grafo')");
+    await page.waitForSelector(".cc-graph-svg"); await page.waitForTimeout(500);
+    const seen = await page.evaluate(() => { const under = document.querySelector(".cc-top").getBoundingClientRect().bottom, R = q => [...document.querySelectorAll(q)].find(e => e.getClientRects().length).getBoundingClientRect(); return [document.querySelector(".cc-main").scrollTop, ...[".cc-main h1", ".cc-main .cc-modes"].map(q => R(q).top >= under - 1 && R(q).bottom <= innerHeight)]; });
+    eq(seen, [0, true, true], `${at}: scroll, title, switch`);
+    if (height >= 768) assert(await page.evaluate(() => document.querySelector(".cc-graph-plate").getBoundingClientRect().bottom <= document.querySelector(".cc-main").getBoundingClientRect().bottom), `${at}: the whole plate on the first screen`);
+    if (how === "link") {
+      await page.selectOption(".cc-graph-bar select", "ereldra"); await page.waitForSelector("[data-graph=ereldra]"); await page.waitForTimeout(500);
+      const plate = await page.evaluate(() => { const p = document.querySelector(".cc-graph-plate").getBoundingClientRect(), m = document.querySelector(".cc-main").getBoundingClientRect(); return [Math.round(p.bottom - m.bottom), Math.round(p.height), Math.round(m.height)]; });
+      assert(plate[0] <= 0 || plate[1] > plate[2] - 120, `${at}: the graph after a new centre: ${plate}`);
+    }
+    await ctx.close();
+  }
+});
+
 await check("deep link · a centre by id: arrows on directed relations, dashed suspected ones, edges between the people shown", async () => {
   const { ctx, page } = await open(DESKTOP, "#/characters/graph/ereldra");
   eq((await nodeIds(page))[0], "ereldra", "centre");
@@ -576,8 +593,9 @@ await check("touch · on a phone every name and button that stands alone answers
     await page.evaluate(() => document.querySelectorAll(".cc-graph details").forEach(d => { d.open = true; }));
     eq(await small(page, ".cc-graph a, .cc-graph button, .cc-graph summary"), [], `${width}: the graph's page, unfolded`);
     await page.click(".cc-graph-bar button:has-text('Filtros')");
-    eq(await small(page, ".cc-graph-filters button"), [], `${width}: the filters`);
-    await page.click(".cc-graph-bar button:has-text('Filtros')");
+    await page.waitForTimeout(300);                                           // the sheet has come up
+    eq(await small(page, ".cc-sheet button"), [], `${width}: the filters, a sheet with its two buttons`);
+    await page.click(".cc-sheet-h button"); await page.waitForSelector(".cc-sheet", { state: "detached" });
     await page.evaluate(() => document.querySelector("[data-node='ashardalon']").dispatchEvent(new MouseEvent("click", { bubbles: true })));
     await page.waitForSelector(".cc-graph-panel");
     eq(await small(page, ".cc-graph-panel a, .cc-graph-panel button"), [], `${width}: a person's card`);

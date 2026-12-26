@@ -5,12 +5,13 @@
     arcs: {
       // The section (js/chronicle-arcs-view.js): the list, its own search, its filters panel (status, kind, character) and the order.
       title: "Narrative arcs",
-      sub: "How each story moves on, beyond any one quest · Active: {active} of {count}.",
+      sub: "Active: {active} of {count}",
       empty: "No narrative arcs have been recorded yet.",
-      findPlaceholder: "Search arcs by name or content…",
-      findShort: "Name or content…",
+      findPlaceholder: "Name or content…",
+      findShort: "Search the arcs…",
       findAria: "Search narrative arcs",
       found: { one: "{shown} of {count} arc", other: "{shown} of {count} arcs" },
+      show: { one: "Show {count} arc", other: "Show {count} arcs" },
       shown: { one: "{count} arc shown", other: "{count} arcs shown" },
       none: "No arcs match your search.",
       noneFiltered: "No arc matches the chosen filters.",

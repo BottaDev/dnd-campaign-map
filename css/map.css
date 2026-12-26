@@ -1,0 +1,163 @@
+/* The map: the plate, its controls, the panel, the markers' captions and the popups. */
+/* ── Mini-map: a framed plate of the map around the event, the event a crimson seal-pin ──
+   The JS gives only the event's position (--x/--y, % of the map); the crop is computed here: 16:9 by
+   default, 250px tall from 720px wide (container query units keep the pin exact at any width). */
+.cc-minimap{--z:3.2;--mh:250px;--l:clamp(calc(100% - var(--z) * 100%),calc(50% - var(--x) * var(--z) * 1%),0%);
+  --t:clamp(calc(100% - var(--z) * 118.52%),calc(50% - var(--y) * var(--z) * 1.1852%),0%);--dy:calc(var(--y) * var(--z) * 1.1852%);
+  position:relative;display:block;aspect-ratio:16/9;border-radius:var(--r-sm);overflow:hidden;background:var(--desk);box-shadow:inset 0 0 0 1px var(--gilt-line);}
+@media (min-width:720px){ @supports (width:1cqw){
+  .cc-minimap{container-type:inline-size;aspect-ratio:auto;height:var(--mh);--t:clamp(calc(var(--mh) - var(--z) * 66.667cqw),calc(var(--mh) / 2 - var(--y) * var(--z) * .66667cqw),0px);--dy:calc(var(--y) * var(--z) * .66667cqw);}
+} }
+/* A place's plate: lower (2:1 on phones, 180px from 720px), never opened by itself — a link to the full map */
+.cc-minimap.is-place{--mh:180px;}
+@media (max-width:719px){ .cc-minimap.is-place{aspect-ratio:2/1;--t:clamp(calc(100% - var(--z) * 133.33%),calc(50% - var(--y) * var(--z) * 1.3333%),0%);--dy:calc(var(--y) * var(--z) * 1.3333%);} }
+.cc-placemap{margin:2px 0 8px;}
+.cc-minimap img{position:absolute;left:var(--l);top:var(--t);width:calc(var(--z) * 100%);max-width:none;height:auto;display:block;filter:var(--map-filter);user-select:none;-webkit-user-drag:none;}
+.cc-minimap::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:radial-gradient(110% 100% at 50% 50%,transparent 40%,var(--vignette));outline:1px solid var(--gilt-hair);outline-offset:-7px;}
+a.cc-minimap:hover::after{outline-color:var(--gilt-line);}
+.cc-minipin{position:absolute;z-index:2;left:calc(var(--l) + var(--x) * var(--z) * 1%);top:calc(var(--t) + var(--dy));width:24px;height:24px;transform:translate(-50%,-50%) rotate(-45deg);border-radius:50% 50% 50% 0;background:var(--ribbon);border:2px solid var(--gilt);box-shadow:var(--float-shadow);animation:chr-pulse 1.8s ease-in-out infinite;}
+.cc-mini-cap{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:10px;font-size:var(--fs-fine);color:var(--muted);} .cc-mini-cap>span{max-width:var(--m-card);}
+
+/* ── Full map ── a plate in a dark mount: gilt lines and a diamond at each corner, drawn around the
+   viewport so the frame never covers a marker (a 4px mount without diamonds on phones). */
+.cc-mapwrap{position:absolute;inset:0;background:var(--desk);}
+.cc-mapwrap::before{content:"";position:absolute;inset:12px;border-radius:var(--r-sm);pointer-events:none;box-shadow:inset 0 0 0 10px var(--mount),inset 0 0 0 11px var(--gilt-line),inset 0 0 0 15px color-mix(in srgb,var(--mount) 38%,transparent),inset 0 0 0 16px var(--gilt-hair),0 0 0 1px var(--gilt-dim),var(--dialog-shadow);}
+.cc-mapwrap::after{--d:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='13' height='13'%3E%3Cpath d='M6.5 0 13 6.5 6.5 13 0 6.5z' fill='%23cba65d'/%3E%3C/svg%3E");
+  content:"";position:absolute;inset:12px;pointer-events:none;background:var(--d) left 4px top 4px/13px no-repeat,var(--d) right 4px top 4px/13px no-repeat,var(--d) left 4px bottom 4px/13px no-repeat,var(--d) right 4px bottom 4px/13px no-repeat;}
+.cc-vp{position:absolute;inset:28px;overflow:hidden;cursor:grab;user-select:none;-webkit-user-select:none;touch-action:none;background:var(--desk);}
+@media (max-width:719px){
+  .cc-mapwrap::before{inset:0;border-radius:0;box-shadow:inset 0 0 0 3px var(--mount),inset 0 0 0 4px var(--gilt-line);}
+  .cc-mapwrap::after{display:none;}
+  .cc-vp{inset:4px;}
+}
+.cc-map-img{display:block;width:100%;height:auto;-webkit-user-drag:none;user-select:none;pointer-events:none;filter:var(--map-filter);}
+.cc-map-hi{position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;-webkit-user-drag:none;filter:var(--map-filter);animation:chr-pop .5s ease both;}
+.cc-routes{position:absolute;inset:0;pointer-events:none;}
+.cc-vignette{position:absolute;inset:0;pointer-events:none;background:radial-gradient(120% 105% at 50% 50%,transparent 50%,var(--vignette));}
+.cc-mapbar{position:absolute;top:36px;left:max(36px,env(safe-area-inset-left));right:max(36px,env(safe-area-inset-right));z-index:12;display:flex;align-items:flex-start;gap:8px;pointer-events:none;}
+.cc-mapbar>*{pointer-events:auto;}
+@media (max-width:719px){ .cc-mapbar{top:12px;left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));} .cc-mapbar>.cc-maphelp{flex:none;} }
+/* Controls over the map: leather, a dim gilt edge (bright when open), gold icons */
+.cc-mapbtn{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0 14px;border-radius:var(--r-sm);border:1px solid var(--gilt-dim);background:var(--float-bg);color:var(--title);font-size:var(--fs-meta);font-weight:600;cursor:pointer;box-shadow:var(--float-shadow);white-space:nowrap;transition:border-color .15s ease;}
+.cc-mapbtn:hover,.cc-mapbtn[aria-expanded=true]{border-color:var(--gilt);}
+.cc-mapbtn:active{background:var(--elev);}
+.cc-mapbtn .cc-ico{width:18px;height:18px;color:var(--gilt);}
+.cc-zoom{position:absolute;right:max(36px,env(safe-area-inset-right));bottom:36px;z-index:12;display:flex;flex-direction:row-reverse;align-items:flex-end;gap:10px;pointer-events:none;}     /* opposite the panel, which never covers it; between its buttons the map answers */
+.cc-zoom>:not(.cc-zlabel){pointer-events:auto;}
+@media (max-width:719px){ .cc-zoom{right:max(12px,env(safe-area-inset-right));bottom:12px;} }
+.cc-zoomgrp{display:flex;flex-direction:column;border-radius:var(--r-sm);overflow:hidden;border:1px solid var(--gilt-dim);box-shadow:var(--float-shadow);}
+.cc-zbtn{width:44px;height:44px;border:none;background:var(--float-bg);color:var(--title);font-size:var(--fs-card);font-weight:500;line-height:1;cursor:pointer;transition:color .15s ease;}
+.cc-zbtn:hover{color:var(--gilt);}
+.cc-zbtn:active{background:var(--elev);}
+.cc-zoomgrp .cc-zbtn+.cc-zbtn{border-top:1px solid var(--gilt-dim);}
+.cc-zbtn.solo{border-radius:var(--r-sm);border:1px solid var(--gilt-dim);box-shadow:var(--float-shadow);font-size:var(--fs-body);}
+.cc-zbtn.solo:hover{border-color:var(--gilt);}
+.cc-zlabel{margin-bottom:10px;padding:3px 9px;border-radius:var(--r-sm);background:var(--label-bg);font-size:var(--fs-map);color:var(--title);pointer-events:none;}
+@media (max-width:420px),(max-height:480px){ .cc-zlabel{display:none;} }     /* there it would lie on the markers */
+.cc-mapwrap.has-popup .cc-zlabel{display:none;}     /* a card may reach the plate's foot: the words give it the room */
+.cc-mappanel{position:absolute;top:90px;left:max(36px,env(safe-area-inset-left));z-index:13;width:min(322px,calc(100% - 72px));max-height:calc(100% - 184px);overflow-y:auto;padding:16px;border-radius:var(--r-sm);border:1px solid var(--popup-border);background:var(--page-bg);box-shadow:var(--popup-shadow);animation:chr-pop .15s ease both;}
+/* On a phone a sheet over the lower half at most: the journeys it lights up are seen above it */
+@media (max-width:719px){ .cc-mappanel{top:auto;left:0;right:0;bottom:0;width:auto;max-height:48%;padding:0 max(16px,env(safe-area-inset-right)) 16px max(16px,env(safe-area-inset-left));border-width:1px 0 0;border-radius:var(--r-page) var(--r-page) 0 0;} .cc-mapwrap.has-panel .cc-zoom{display:none;} }
+@media (max-width:719px),(max-height:480px){ .cc-mappanel>.cc-mp-h:first-child{position:sticky;top:0;z-index:1;margin:0 -8px 6px 0;padding:4px 0;background:var(--page);} }
+.cc-mp-h{display:flex;align-items:center;gap:8px;margin-bottom:10px;font-family:var(--font-display);font-size:var(--fs-card);font-weight:700;line-height:1.2;color:var(--title);}
+.cc-mp-h::before{content:"\2726";content:"\2726" / "";font-family:var(--font-ui);font-size:var(--fs-fine);color:var(--gilt);}
+.cc-partyrow{display:flex;align-items:center;gap:11px;width:100%;min-height:52px;padding:7px 10px;margin-bottom:6px;border-radius:var(--r-sm);cursor:pointer;text-align:left;border:1px solid var(--line);background:var(--card-bg);transition:border-color .15s ease,background .15s ease;}
+.cc-partyrow:hover{border-color:var(--gilt-dim);background:var(--card-bg-hover);}
+.cc-partyrow .cc-seal{border-width:2px;}
+/* Hidden from the map: the row stays readable — dashed, its portrait and line dimmed, its name quieter */
+.cc-partyrow.is-off{background:transparent;border-style:dashed;}
+.cc-partyrow.is-off .cc-seal,.cc-partyrow.is-off .cc-swatch{opacity:.45;filter:grayscale(.7);}
+.cc-partyrow.is-off .cc-partyrow-n{color:var(--muted);}
+.cc-partyrow:active{background:var(--elev);}
+.cc-partyrow-n{font-size:var(--fs-body);font-weight:600;color:var(--title);line-height:1.15;}
+.cc-partyrow-r{font-size:var(--fs-fine);color:var(--muted);line-height:1.25;}
+.cc-check{display:flex;align-items:center;gap:10px;min-height:44px;font-size:var(--fs-meta);color:var(--body);cursor:pointer;}
+.cc-check:hover{color:var(--title);}
+.cc-check input{width:20px;height:20px;accent-color:var(--gilt);}
+/* The cards' own plane, over the markers and moving with the map (index.html places it) */
+.cc-cards{position:absolute;top:0;left:0;aspect-ratio:3/2;transform-origin:0 0;will-change:transform;pointer-events:none;}
+.cc-cards>.cc-popup{pointer-events:auto;}
+/* Marker popups: paper in a gilt mount; the selected event's popup hangs the ribbon (left of its ✕) */
+.cc-popup{padding:16px 18px;border-radius:var(--r-sm);background:var(--popup-bg);box-shadow:var(--frame),var(--dialog-shadow);}
+.cc-popup.is-entry::after{content:"";position:absolute;top:-3px;right:58px;width:0;height:28px;border:7px solid var(--ribbon);border-top:0;border-bottom-color:transparent;filter:var(--ribbon-shadow);pointer-events:none;}
+.cc-popup.is-entry .cc-popup-meta>span:not(.cc-evico){flex:1;min-width:0;padding-right:28px;}
+.cc-popup-meta{display:flex;align-items:center;gap:7px;margin-bottom:6px;font-size:var(--fs-fine);line-height:1.3;color:var(--muted);}
+.cc-popup-meta .cc-evico{width:22px;height:22px;background:none;}
+.cc-popup-meta .cc-evico .cc-ico{width:16px;height:16px;}
+.cc-popup-x{flex:none;width:44px;height:44px;margin:-11px -13px -11px auto;border:none;border-radius:var(--r-sm);background:none;cursor:pointer;color:var(--muted);font-size:var(--fs-sec);line-height:1;padding:0;}
+.cc-popup-x:hover{color:var(--title);}
+.cc-popup-x:active{background:var(--elev);}
+.cc-popup-t{font-family:var(--font-display);font-size:var(--fs-card);font-weight:700;color:var(--title);line-height:1.12;margin-bottom:6px;}
+.cc-popup-s{font-size:var(--fs-sec);line-height:1.45;color:var(--body);display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;}
+.cc-popup-a{display:flex;gap:6px;margin-top:12px;flex-wrap:wrap;}
+.cc-popup-a .cc-btn{flex:1 1 auto;padding:0 11px;font-size:var(--fs-fine);}
+.cc-popup-n{margin-top:7px;font-size:var(--fs-fine);color:var(--muted);}
+.cc-marker:focus-visible{outline:2px solid var(--title);outline-offset:2px;}
+/* A finger: a pin (38px, a drop) answers on a circle of 46px around it; the drawing stays, and a seal beside it goes first. */
+@media (pointer:coarse),(max-width:719px){ .cc-marker[data-kind=pin]::before{content:"";position:absolute;inset:-6px;border-radius:50%;} }
+
+/* ── Map: route legend + grouped-marker list ── */
+.cc-swatch{flex:none;display:inline-flex;align-items:center;margin-left:auto;}
+.cc-swatch svg{display:block;}
+.cc-legend-row{display:flex;align-items:center;gap:10px;min-height:36px;font-size:var(--fs-fine);line-height:1.35;color:var(--body);}
+.cc-legend-row .cc-swatch{margin-left:0;}
+.cc-mp-note{margin:4px 0 6px;padding-top:10px;border-top:1px solid var(--line);font-size:var(--fs-fine);line-height:1.45;color:var(--muted);}
+.cc-plist{display:grid;max-height:300px;overflow-y:auto;overscroll-behavior:contain;margin:0 -6px;-webkit-overflow-scrolling:touch;}
+.cc-plist-i{display:flex;align-items:flex-start;gap:10px;width:100%;min-height:48px;padding:7px 6px;border:0;border-top:1px solid var(--line-faint);background:none;text-align:left;cursor:pointer;border-radius:0;transition:background .15s ease;}
+.cc-plist-i:first-child{border-top:0;}
+.cc-plist-i:hover{background:var(--card-bg-hover);}
+.cc-plist-i:active{background:var(--elev);}
+.cc-plist-i .cc-evico{margin-top:2px;}
+.cc-plist-b{display:flex;flex-direction:column;gap:1px;min-width:0;}
+.cc-plist-m{font-size:var(--fs-fine);color:var(--muted);line-height:1.3;}
+.cc-plist-t{font-size:var(--fs-body);font-weight:600;color:var(--title);line-height:1.25;}
+.cc-popup-nav{display:flex;align-items:center;gap:4px;margin-top:8px;padding-top:6px;border-top:1px solid var(--line);}
+.cc-popup-nav .cc-popup-n{margin:0;}
+.cc-popup-nav .cc-linkbtn{padding:4px;font-size:var(--fs-fine);}
+.cc-popup-step{width:var(--tap);height:var(--tap);border:1px solid var(--control-border);border-radius:var(--r-sm);background:transparent;color:var(--gilt);font-size:var(--fs-read);line-height:1;cursor:pointer;padding:0;transition:border-color .15s ease;}
+.cc-popup-step:hover{border-color:var(--gilt-dim);}
+.cc-popup-step:active{background:var(--elev);}
+@media (max-width:719px) and (min-height:481px){ .cc-mapwrap.has-popup .cc-zoom{display:none;} }   /* the popup needs the whole phone screen */
+/* A low window (a phone on its side): the map to the edges, and a marker's card or the party's panel in a column of its
+   own; the controls stay beside it. Only the card's text scrolls: what it offers is always in view. */
+@media (max-height:480px){
+  .cc-mapwrap{--col:min(340px,50%);--edge:max(8px,env(safe-area-inset-right));}
+  .cc-mapwrap::before{inset:0;border-radius:0;box-shadow:inset 0 0 0 3px var(--mount),inset 0 0 0 4px var(--gilt-line);} .cc-mapwrap::after{display:none;}
+  .cc-vp{inset:4px;}
+  .cc-mapbar{top:12px;left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));}
+  .cc-zoom{right:max(12px,env(safe-area-inset-right));bottom:12px;}
+  .cc-mapwrap.has-popup :is(.cc-mapbar,.cc-zoom){right:calc(var(--col) + var(--edge) + 8px);} .cc-mapwrap.has-popup .cc-mapbar{flex-wrap:wrap;}     /* with «Volver» the three may not fit beside the card */
+  .cc-cards.is-docked{right:0;bottom:0;aspect-ratio:auto;z-index:11;will-change:auto;}
+  .cc-cards.is-docked>.cc-popup{position:absolute;top:8px;right:var(--edge);display:flex;flex-direction:column;width:var(--col);max-height:calc(100% - 16px);padding:12px 16px;cursor:default;animation:chr-pop .18s ease both;}
+  .cc-cards.is-docked .cc-popup-meta{margin-bottom:2px;}
+  .cc-cards.is-docked .cc-popup-s{display:block;-webkit-line-clamp:none;flex:0 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;}
+  .cc-cards.is-docked .cc-plist{flex:0 1 auto;min-height:0;max-height:none;}
+  .cc-cards.is-docked .cc-popup-a{margin-top:8px;} .cc-cards.is-docked .cc-popup-nav{margin-top:6px;padding-top:4px;}
+  .cc-mappanel{top:8px;bottom:8px;left:max(8px,env(safe-area-inset-left));right:auto;width:var(--col);max-height:none;padding:0 14px 12px;border-width:1px;border-radius:var(--r-sm);}
+}
+@media (max-height:480px) and (min-width:720px){     /* no bar under the map: the phone's own strip is */
+  .cc-zoom{bottom:max(12px,calc(env(safe-area-inset-bottom) + 4px));} .cc-mappanel{bottom:max(8px,env(safe-area-inset-bottom));}
+  .cc-cards.is-docked>.cc-popup{max-height:calc(100% - 12px - max(4px,env(safe-area-inset-bottom)));}
+}
+@media (max-height:480px) and (max-width:479px){ .cc-mapwrap{--col:calc(100% - 2*var(--edge));} .cc-mapwrap.has-popup :is(.cc-mapbar,.cc-zoom){display:none;} }     /* no column to spare: the card, or the panel, takes the map until it is closed */
+@media (max-height:340px),(max-height:480px) and (max-width:479px){ .cc-cards.is-docked>.cc-popup{overflow:hidden auto;overscroll-behavior:contain;} .cc-cards.is-docked .cc-popup-s{flex:none;overflow:visible;} }     /* no room for both: the whole card scrolls */
+@media (max-width:719px){ .cc-maphelp{width:44px;padding:0;justify-content:center;} .cc-maphelp span{display:none;} }
+
+/* ── A place's own position on the map (opened from its page, no event pin there): a gilt lozenge and its name ── */
+.cc-placemark{position:absolute;z-index:5;display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none;transform-origin:50% 50%;}
+.cc-placemark-d{width:18px;height:18px;transform:rotate(45deg);border:2px solid var(--gilt);background:var(--vignette);box-shadow:0 0 0 4px var(--gilt-wash),var(--float-shadow);}
+.cc-placemark-l{padding:2px 8px;border-radius:var(--r-sm);background:var(--label-bg);font-size:var(--fs-map);font-weight:600;color:var(--title);white-space:nowrap;}
+
+/* The map editor's badge (what this map is now: not a button, so neither its edge nor its icon is gold) and its loading
+   line: shown before the Taller's own styles arrive. */
+.cc-mx-badge{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 12px;border-radius:var(--r-sm);background:var(--label-bg);color:var(--title);font-size:var(--fs-fine);font-weight:600;pointer-events:none;}
+.cc-mx-badge .cc-ico{width:18px;height:18px;color:var(--muted);}
+@media (max-width:719px){ .cc-mx-badge span{display:none;} .cc-mx-badge{width:44px;justify-content:center;padding:0;} }
+.cc-mx-loading{position:absolute;left:50%;top:84px;z-index:12;transform:translateX(-50%);margin:0;padding:8px 14px;border-radius:var(--r-sm);background:var(--label-bg);font-size:var(--fs-meta);color:var(--body);}
+
+/* Under and on the markers: "Session N" and how many events share the place (index.html sets where and how big). */
+.cc-mk-cap{position:absolute;padding:2px 8px;pointer-events:none;white-space:nowrap;font-size:var(--fs-map);font-weight:600;line-height:1.3;color:var(--title);background:var(--label-bg);border-radius:var(--r-sm);transform-origin:50% 0;}
+.cc-mk-cap:empty{display:none;}     /* its words would lie on another marker: the card says them */
+.cc-mk-n{position:absolute;min-width:20px;height:20px;padding:0 5px;border-radius:999px;background:var(--count-bg);color:var(--wax-ink);border:1.5px solid var(--gilt);font-size:var(--fs-map);font-weight:700;line-height:17px;text-align:center;pointer-events:none;box-shadow:var(--card-shadow);}
+.cc-mk-n.is-on{background:var(--pin-bg);}
+.cc-mk-n.is-key{min-width:19px;height:19px;line-height:16px;pointer-events:auto;box-shadow:none;}     /* in the glossary */

@@ -5,7 +5,7 @@
 > a contract on its own: a change request goes to the TL with the reason and the alternative considered.
 >
 > Specs: `docs/plans/specs/*.md`. Base: `main` @ `35c4ef3`. Project conventions: `CLAUDE.md`, `docs/architecture.md`,
-> `docs/data-model.md`, `docs/design-system.md`.
+> `docs/data-model.md`, `docs/DESIGN_SYSTEM.md`.
 
 ## 0. What already exists and must be reused
 
@@ -228,7 +228,7 @@ ChronicleViews.register({
 | `relations[]` in `data/characters.json`, `data/npcs.json` | graph engineer | feature branch, after D10 |
 | `events.json`, `sessions.json`, `quests.json`, `locations.json`, `routes.json` | nobody in phases 4–6 | — |
 | `js/chronicle-editor.js`, `js/chronicle-taller.js` | nobody in phases 4–6 (they keep new relation fields intact — graph tests it) | — |
-| `docs/data-model.md`, `docs/features.md`, `docs/architecture.md`, `docs/design-system.md`, `README*.md`, `CLAUDE.md` | TL at integration, from each engineer's `docs/<feature>.md` | phase 6 |
+| `docs/data-model.md`, `docs/features.md`, `docs/architecture.md`, `docs/DESIGN_SYSTEM.md`, `README*.md`, `CLAUDE.md` | TL at integration, from each engineer's `docs/<feature>.md` | phase 6 |
 
 ## 11. Change log v0 → v1 (contract change requests)
 
@@ -294,7 +294,7 @@ the same modules through `tools/feature-modules.js` (`FEATURES`, `FEATURE_MODULE
 
 **Facade additions** (beyond §7): `id`, `MapL`, `I18N`, `lang`, `route`, `mode` (the current section's `{id,arg}` or
 null), `setLocal(patch | fn, cb)`, `chip(vm)` (personChip/placeChip markup), `relRow(vm)` (questRow markup),
-`evRowEl(vm)`, `badge(tone, label)`, `action(href, icon, label)`, `beats(refs, {roles, groupBySession, suspected})`; `suspected` = the words of its mark when «sin confirmar» is not enough
+`evRowEl(vm)`, `badge(tone, label, id)`, `cardIds(kind, id)` (a card's name and description for a screen reader), `action(href, icon, label)`, `beats(refs, {roles, groupBySession, suspected})`; `suspected` = the words of its mark when «sin confirmar» is not enough
 (`.cc-beat ev-<family>`, `is-suspected` dashed; groups link to their session), `eventCard(ev, {meta, summary, key})`,
 `seal(p)` returns a style **object** (for `h()`), `viewHref(section, mode, arg)`.
 
@@ -338,7 +338,8 @@ section never adds a tab.
 *Page.*
 - A view marks the chosen thing of a mode with `data-reveal` (one element); the page brings it into view, clear of the
   sticky bar, when the mode's argument changes (`#/chronicle/calendar/d0032`). Same argument again (Back from an entry)
-  = the scroll the reader left. `ui.reveal()` does it on demand (a choice kept in `ui.local`); call it after the render
+  = the scroll the reader left. `data-reveal="inside"`: only for an argument changed in the view itself, never when it has
+  just been opened (the graph: its title and switch stay on screen). `ui.reveal()` does it on demand (a choice kept in `ui.local`); call it after the render
   (`ui.setLocal(patch, () => ui.reveal())`).
 - Each `.cc-beat` of `ui.beats` carries `data-role` (the reference's role), so a stylesheet can treat a prelude or an
   outcome differently.

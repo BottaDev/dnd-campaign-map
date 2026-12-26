@@ -194,10 +194,14 @@ Performance (Node, test 14): 300 people / 600 relations, build + ego + filters +
   view fits everybody (up to 1.35 px per unit); where that would be too small to read (a small phone) it starts readable
   (0.8): whole across or down where it fits, around the centre where it does not. Filters lay the graph out anew, so they
   drop the saved poses. The page's `data-reveal` is the bar with the plate, or the plate alone while a card or the filters
-  are open: another centre, or a card opened on a phone, brings it into view.
+  are open: another centre chosen in the graph, or a card opened on a phone, brings it into view. It is marked `inside`:
+  opening the graph scrolls nothing, so its title and the *Lista / Grafo* switch are on screen, and from 768 px of height
+  the whole plate is too (`100vh` less the page over it, never under 420 px).
 - On a phone the bar is one row (the centre, *Filtros*, the reset as an icon with its name for assistive technology), so
-  the centre, the filters and the whole graph are on the first screen at 375 × 812. In a window lower than 420 px the card
-  lies under the plate, in the page, instead of over it.
+  the centre, the filters and the whole graph are on the first screen at 375 × 812. In a low window the plate leaves at
+  least 76 px of the page free, so a finger can scroll past it; lower than 420 px the card lies under the plate, in the
+  page, instead of over it. The filters open in a sheet (`ui.sheet`), so the plate keeps its place under them; on a touch
+  screen Back closes them, and the card (`ui.layer`), before leaving the graph.
 - **Words on the lines**: one person's ties at a time — the centre's at rest, the chosen person's, or only the chosen tie —
   with, under the kind, what became of it. A suspected tie between two others keeps its “?”. Once something is chosen,
   everything it does not touch recedes. Line = certainty (dashed only when suspected, dotted when ruled out) and weight
@@ -235,5 +239,5 @@ most connected person (Sorfon).
 
 1. *(Decided in `SHARED_ARCHITECTURE.md` v1.4: feature stylesheets use no texture tokens; `tests/extensions.test.js` #10 enforces it.)* **Token values with relative `url()`** (`--paper`, hence `--popup-bg`, `--page-bg`, `--panel-bg`, `--bar-bg`,
    `--float-bg`) resolve against the stylesheet that uses them: from `css/*.css` they request `css/assets/…` (404). The
-   graph uses `--popup-top`; an absolute or root-relative path in the tokens (or a note in §12) would let feature CSS use
+   graph uses `--popup`; an absolute or root-relative path in the tokens (or a note in §12) would let feature CSS use
    the textured surfaces.

@@ -4,14 +4,15 @@
 (function (root, register) {
   const dict = {
     battles: {
-      sub: { one: "{count} enfrentamiento registrado: quién luchó, qué lo decidió y cómo terminó.", other: "{count} enfrentamientos registrados: quién luchó, qué los decidió y cómo terminaron." },
+      sub: { one: "{count} enfrentamiento registrado", other: "{count} enfrentamientos registrados" },
       empty: "Todavía no hay enfrentamientos registrados.",
-      findPlaceholder: "Buscá un enfrentamiento, un combatiente o un lugar…",
+      findPlaceholder: "Nombre, combatiente o lugar…",
       findShort: "Nombre, lugar…",
       findAria: "Buscar un enfrentamiento",
       found: { one: "{shown} de {count} enfrentamiento", other: "{shown} de {count} enfrentamientos" },
       none: "Ningún enfrentamiento coincide.",
       noneFiltered: "Los filtros dejan afuera todos los enfrentamientos.",
+      show: { one: "Ver {count} enfrentamiento", other: "Ver {count} enfrentamientos" },
       filters: "Filtros",
       filtersAria: "Filtros de los enfrentamientos",
       filtersOn: { one: "{count} activo", other: "{count} activos" },

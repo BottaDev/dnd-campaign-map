@@ -128,7 +128,8 @@
   }
 
   // ── Whose quest is it ──────────────────────────────────────────────────────
-  // Taking part in an event of a quest does not make it one's own. The first that applies:
+  // Taking part in an event of a quest does not make it one's own. The other sections read it through peer("now"). The first
+  // that applies:
   //   personal    recorded as its protagonist, else the only party member the quest names
   //   group       the quest names the whole party
   //   direct      named with some others
@@ -142,6 +143,13 @@
     const evs = quest.eventIds.map(id => model.eventById.get(id)).filter(e => e && e.characterIds.includes(pcId));
     if (!evs.length) return null;
     return evs.some(e => party.some(id => !e.characterIds.includes(id))) ? "secondary" : "incidental";
+  }
+  // Said once for the whole quest, whatever its status: `personal` = somebody's own goal (whoever else it names), `group` =
+  // the whole party's, `named` = it names some of them and records nobody's as its own; null = it names no member.
+  function questOwner(model, quest) {
+    const roles = partyOf(model).map(p => [p.id, questRole(model, quest, p.id)]);
+    const found = [["personal", "personal"], ["group", "group"], ["direct", "named"]].find(([role]) => roles.some(r => r[1] === role));
+    return found ? { kind: found[1], ids: roles.filter(r => r[1] === found[0]).map(r => r[0]) } : null;
   }
 
   // The one party member a line of the log names (by name or alias, whole words), or null: nobody, or several.
@@ -262,8 +270,8 @@
   // There is something to show as soon as one session is recorded.
   const has = model => { const n = nowOf(model); return !!n && n.through != null; };
 
-  const extension = { id: "now", order: 50, build, validate };
+  const extension = { id: "now", order: 50, build, validate, api: { questRole, questOwner } };
   if (Model && typeof Model.use === "function") Model.use(extension);
 
-  return { extension, nowOf, has, membersOf, groupState, questRole, namedAlone };
+  return { extension, nowOf, has, membersOf, groupState, questRole, questOwner, namedAlone };
 });

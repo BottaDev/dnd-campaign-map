@@ -109,7 +109,7 @@ A real record:
 |---|---|
 | `id`, `session` | Required (validator error without them). `session` must have an entry in `sessions.json` (warning otherwise; the Taller refuses it). |
 | `title`, `summary` | Expected on every event — they are what the Chronicle card shows. The Taller requires both. |
-| `type` | One of `encounter`, `conversation`, `revelation`, `vision` (divine vision), `dream`, `decision`, `discovery`, `combat`, `quest` (quest milestone), `travel`, `planar` (another plane), `downtime` (rest & rites). Each has its own icon and colour family ([design system](design-system.md#kinds-of-event)). Missing or unknown types show as a generic "Event" (unknown = warning). |
+| `type` | One of `encounter`, `conversation`, `revelation`, `vision` (divine vision), `dream`, `decision`, `discovery`, `combat`, `quest` (quest milestone), `travel`, `planar` (another plane), `downtime` (rest & rites). Each has its own icon and colour family ([design system](DESIGN_SYSTEM.md#kinds-of-event)). Missing or unknown types show as a generic "Event" (unknown = warning). |
 | `xp` / `yp` | Map position in **percent** of the map image (0–100), both or neither ([map system](map-system.md#coordinate-system)). Leave both out for events with no place on the map (a dream, a vision, another plane): they appear in the Chronicle and never create a pin. |
 | `locationId` | The most precise known place (`locations.json`). Filtering by a place includes everything inside it. |
 | `characterIds` | Party members only; NPCs, deities and factions go in `npcIds`. An NPC id in `characterIds` is a validator warning and a Taller error. |

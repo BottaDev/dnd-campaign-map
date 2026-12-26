@@ -131,8 +131,9 @@ Codes added beyond the plan: `unknown-certainty`, `duplicate-participant`, `no-s
   once the data holds both — visit state in `ui.local`, a count on the button, *Borrar filtros*), *Antiguos / Recientes
   primero*. The count names what the list is narrowed to ("1 de 2 enfrentamientos · Ayante"); with the panel folded, *Borrar
   filtros* stands beside it. Cards reuse
-  `.cc-qcard` with the verdict's tone: ongoing → `active`, victory → `done`, defeat → `failed`, retreat/interrupted →
-  `pending`, inconclusive/ambiguous/none → `other`; the badge always names the side, first: "El grupo: victoria",
+  `.cc-qcard` with the verdict's tone: ongoing → `active`, inconclusive → `undecided`, none → `other`, and every
+  other result its own name (`victory`, `defeat`, `retreat`, `interrupted`, `ambiguous`), each with its icon; fates have theirs too (`survived`, `died`,
+  `captured`, `escaped`), never a quest's: a victory is not a finished task and its card does not dim. The badge always names the side, first: "El grupo: victoria",
   "Haftifaflmorhen: retirada" — a bare "Retirada" on the dragon's card read as the party's.
 - A skirmish says *Escaramuza* on its card (with a lesser title), its page's kicker, its rows and its search result; a battle
   needs no word.
@@ -141,7 +142,7 @@ Codes added beyond the plan: `unknown-certainty`, `duplicate-participant`, `no-s
   session it was fought in — on the card, the page (linked to the event that bounds it, never to a calendar day), the rows
   and the search result.
 - `#/<section>/battle/<id>`, in this order:
-  - kicker, title, byline (days — linked to `#/chronicle/calendar/<dateKey>` with the calendar's `labelFor` date when it is
+  - kicker, title, byline — when, at which sessions and where, each after its own mark (`.cc-by`) — (days — linked to `#/chronicle/calendar/<dateKey>` with the calendar's `labelFor` date when it is
     loaded — sessions, places);
   - the **summary** (`.cc-bt-sum`, a `dl`): *Resultado* (every recorded outcome, its note and evidence), *Participantes
     conocidos*, *Al terminar el combate* (`tally`, a line per side: survivors counted, everyone else named; for an ongoing

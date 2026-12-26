@@ -1,0 +1,388 @@
+# Design system — Grimorio
+
+The visual language of Crónica de Exandria: one dark theme, the *Grimorio*, designed as a bound archive that is comfortable to consult. This guide lets you build a new screen that matches the others without asking. The source of truth is `css/tokens.css` (every value) and `css/base.css` (every shared component); the tests guard the rules marked ✓.
+
+← [Back to the README](../README.md) · Related: [Architecture](architecture.md) · [Map system](map-system.md)
+
+**Contents:** [Concept](#concept) · [Where the styles live](#where-the-styles-live) · [Colour](#colour) · [Typography](#typography) · [Space, sizes and layout](#space-sizes-and-layout) · [Surfaces and textures](#surfaces-and-textures) · [Components](#components) · [States](#states) · [Navigation](#navigation) · [Icons](#icons) · [Kinds of event](#kinds-of-event) · [Map marks](#map-marks) · [Accessibility](#accessibility) · [Do and don't](#do-and-dont) · [Adding something](#adding-something)
+
+![The Chronicle as an open book: the list on the left page, an event on the right one](images/chronicle-desktop.webp)
+
+## Concept
+
+- **One dark theme**, no light mode and no toggle ✓. Warm-black pages with a thin gilt fillet lie on a darker desk.
+- **The story has the display letter; the tools have the plain one.** Titles are in Cormorant Garamond. Everything you read or use is in Source Sans 3.
+- **Gold has three uses**: what you can press, what is current, and one ornament (the fillet and the ✦ of a block's heading). A label, a date or a count is never gold.
+- **A crimson reading ribbon marks state**, never decoration: what is open or saved ✓, always next to a label or an icon.
+- **Leather only on the covers**: the top bar, the phones' bottom bar and the controls floating over the map ✓. Paper on pages and dialogs. Flat colour on everything you touch ✓.
+- **Map markers are seals**: leather pins, crimson wax for groups.
+- The page is painted dark before any script runs (`color-scheme: dark`, `theme-color`, an inline style in `<head>`); an old `chronicle-theme` preference is ignored and deleted ✓.
+
+## Where the styles live
+
+Plain stylesheets, no build step, linked from `index.html` in this order ✓:
+
+| File | Holds |
+|---|---|
+| `css/tokens.css` | every colour, size, space and surface, as custom properties on `.cc-app,.cc-tour`; the event families (`.ev-*`) and the status tones (`.tone-*`) |
+| `css/base.css` | what every section shares: the shell and its bars, pages and headings, buttons, fields, chips, cards, rows, badges, folds, dialogs |
+| `css/sections.css` | the section lists: Chronicle, Sessions, Quests, Characters, Places, Saved |
+| `css/entry.css` | the page of an entry (the reading pane) |
+| `css/map.css` | the map, its controls, panel, popups and marks |
+| `css/overlays.css` | sheets, search, help, glossary, welcome, the tours' card |
+| `css/calendar.css`, `arcs.css`, `battles.css`, `graph.css`, `now.css` | one per campaign feature; every selector starts with `.cc-` ✓ |
+| `css/taller.css` | the Taller del Cronista and the map editor; loaded only when they open ✓ |
+
+**Only `tokens.css` writes a colour, a font size or a letter-spacing** ✓ (`tests/design.test.js` 10). The one exception for sizes is the relationship graph, whose words are drawn inside an SVG with a scale of its own.
+
+## Colour
+
+### Surfaces
+
+From darkest to lightest: desk < field < page < card < hover < raised.
+
+| Token | Value | Use |
+|---|---|---|
+| `--desk`, `--app-bg` | `#0e0d0c` | what the book lies on |
+| `--input-bg` | `#0f0e0c` | where you write |
+| `--page` / `--page-r` | `#171412` / `#1a1715` | a list's page / the reading page, a shade lighter |
+| `--card-bg` | `#211f1b` | cards and plates |
+| `--card-bg-hover` | `#282521` | the same under the pointer |
+| `--card-bg-quiet` | `#1b1916` | what is closed: a completed or failed quest |
+| `--popup` | `#24211d` | menus, popups, dialogs |
+| `--elev` | `#2d2a25` | raised: the open card, the current option |
+| `--wash` | 5 % ivory | a faint light over any surface |
+
+Textured versions for large, still surfaces: [Surfaces and textures](#surfaces-and-textures).
+
+### Text and gold
+
+Contrast ratios (WCAG 2), computed from the token values:
+
+| Token | Value | Use | On `--page` | On `--card-bg` | On `--elev` |
+|---|---|---|---:|---:|---:|
+| `--title` | `#f2ede4` | titles, names, the current option | 15.7 | 14.1 | 12.3 |
+| `--link` | `#f2ede4` | a link inside text: brightest ink over a gold underline (`.cc-a`) | 15.7 | 14.1 | 12.3 |
+| `--body` | `#d9d1c4` | everything you read | 12.1 | 10.9 | 9.4 |
+| `--muted` | `#b5ada0` | labels, dates, counts, hints | 8.3 | 7.4 | 6.4 |
+| `--gilt` | `#cba65d` | words and icons that can be pressed; what is current | 8.0 | 7.2 | 6.2 |
+| `--gilt-pale` | `#e4cd9a` | a letter or number inside a medallion | 11.8 | 10.6 | 9.2 |
+| `--ribbon-text` | `#e5848c` | the ribbon's colour when it has to be text | 7.0 | 6.3 | 5.5 |
+| `--on-accent` | `#16110a` | words on solid gold | 8.2 on `--gilt` | | |
+
+### Lines and edges
+
+| Token | Value | Use | On `--page` | On `--card-bg` |
+|---|---|---|---:|---:|
+| `--input-border` | `#7b705f` | a field: the edge says "write here" | 3.8 | 3.4 |
+| `--gilt-dim` | `#80693c` | a secondary button, a link's underline, a card under the pointer | 3.5 | 3.1 |
+| `--control-border` | `#5b5143` | a control that also has words or an icon | 2.4 | 2.1 |
+| `--line` | `#38332c` | rules, a plate's edge: never the only sign of a control | 1.5 | 1.3 |
+| `--ribbon` | `#b8404c` | the ribbon: a shape, never under text | 3.4 | 3.0 |
+
+Also `--gilt-line` (50 %), `--gilt-hair` (18 %, the fillet) and `--gilt-wash` (14 %); `--mark-bg` under a word the search found; `--card-border`, `-hover` and `-sel`.
+
+### States of the campaign
+
+Only states recorded in the data. Each one always has its icon and its word ✓.
+
+| Token | Value | On `--card-bg` | On its own badge | Quests, arcs, commitments (`.tone-*`) | Battles (`.tone-*`) | People after a battle (`.tone-*`) |
+|---|---|---:|---:|---|---|---|
+| `--info` | `#8aa7c7` | 6.6 | 5.4 | `active` | `interrupted` | `escaped` |
+| `--warning` | `#e2935c` | 6.7 | 5.5 | `pending` | `retreat` | `captured` |
+| `--success` | `#93b283` | 7.0 | 5.6 | `done` | `victory` | `survived` |
+| `--danger` | `#e28b88` | 6.5 | 5.3 | `failed` | `defeat` | `died`, `defeat` (defeated) |
+| `--muted` | `#b5ada0` | 7.4 | 5.9 | `other` | `undecided` (inconclusive), `ambiguous` | `other` |
+
+"In progress" is blue and not gold, because gold already means "you can press this". A battle's result has its own tones and icons ✓: a victory is not a finished task, so its card never dims, and a retreat is not a pending one.
+
+**The interface's own notices** use the same four inks through `--warning`, `--danger`, `--success` and `--info`, never through `--st-*` or a `.tone-*`: a page that failed to load, a field with an error, the Taller's draft saved or not, a marker moved and not yet confirmed. They too always have an icon and words. What only says how certain something is (an approximate position, a suspected tie) is a dashed edge, not a colour.
+
+### How far apart the tones are
+
+ΔE2000 between tones that can sit side by side; under 10 they are easy to confuse.
+
+| Pair | ΔE | |
+|---|---:|---|
+| gold / in progress | 40.0 | |
+| gold / pending | 13.9 | |
+| gold / turning point | 17.5 | |
+| pending / failed | 17.3 | |
+| done / failed | 41.8 | |
+| danger / conflict | 6.5 | a state against a kind of event: told apart by icon and word |
+| success / journey | 4.4 | the same |
+| information / social | 2.1 | the same |
+| danger / ribbon text | 3.8 | the ribbon's text is only used for "the latest" and saved entries |
+
+The close pairs are why **colour is never the only cue**.
+
+## Typography
+
+Two families ✓, loaded from Google Fonts in the weights in use: Cormorant Garamond 700; Source Sans 3 400, 500, 600 and 700. Until they arrive, `tokens.css` draws a system font at their width and line height (`size-adjust`, `ascent-override`), so little moves when they do.
+
+| Token | Size (phones) | Family | Use |
+|---|---|---|---|
+| `--fs-page` | 38 (30) | display | the title of a section or an entry |
+| `--fs-sect` | 24 (22) | display | a block's heading, a day |
+| `--fs-card` | 21 | display | the title of a narrative card, a popup |
+| `--fs-read` | 18 (17) | ui | the story: an entry's prose, a functional card's title |
+| `--fs-body` | 16 | ui | cards, facts, rows, fields |
+| `--fs-sec` | 15 | ui | secondary text |
+| `--fs-meta` | 14 | ui | dates, counts, buttons |
+| `--fs-fine` | 13 | ui | field labels, notes |
+| `--fs-map` | 12 | ui | captions and counters on the map, nowhere else |
+
+- Nothing under 13 px except the map's captions and counters ✓. What is read is 16 px or more ✓.
+- `--font-display` (Cormorant Garamond 700) is for titles only: never in a paragraph, never under 21 px, except a single letter or number in a small medallion. Its figures are lining ones (*Día 40*, not old-style).
+- `--font-ui` (Source Sans 3) is everything else. No small capitals ✓ and no italics as decoration. One letter-spacing, `--ls-caps` (.06em), for the brand's small line and ES / EN ✓.
+- **Card titles.** A card of the story (an event) has its title in Cormorant 21 px (`.cc-card-t`). A card you consult (a quest, a session, a battle, an arc, a person) has it in Source Sans 600 (`.cc-ctitle`), because it shares its line with badges, seals and dates.
+- **Measure.** Prose stops at `--m-read` (58ch, about 70 characters), a card's text at `--m-card` (61ch, at most 80). A note, a hint or a line of help takes `--m-card` too, however wide its page: give it to the text itself, so what lies beside it keeps its place. So does a row of data that can run past it, as on a battle's card, over a group of commitments or under a related entry's title; a short one in a list has no limit of its own. On Now, from 760 px, the column is the limit (some 90 characters): a line more would leave its two columns ending apart.
+
+**The illuminated initial.** An event's summary opens with a gilt-framed capital, drawn by CSS (`.cc-lead.drop::before`, `content: attr(data-initial) / ""`) with empty alternative text; the paragraph's own first letter is only made invisible, so the text stays whole for screen readers, search and copying ✓. The box appears only when the text starts with a letter; browsers without alternative text for generated content get a plain gilt drop cap.
+
+## Space, sizes and layout
+
+| Tokens | Values | Use |
+|---|---|---|
+| `--sp-1` … `--sp-7` | 4 · 8 · 12 · 16 · 24 · 32 · 48 px | the scale for gaps and padding. Start from it; about four in ten of today's values lie between two steps (6, 10, 14, 18 and 20 px mostly), adjusted by eye inside a component |
+| `--ctl` | 40 px; 44 px on touch and phones | the height of a button |
+| `--tap` | 36 px; 44 px on touch and phones | the least any target takes |
+| `--tap-pad` | from the line's height | the padding that takes a link alone in its line to 44 px. Give that link `position:relative; z-index:1`, so a heading beside it does not cover part of the target, and the same amount as a negative `margin-block`, so its line is no taller than the others |
+| `--h-top` | 64 px; 54 on phones; 48 in a low window | the top bar (a phone's entry has none) |
+| `--h-bottom` | 60 px on phones, 44 in a low window, else 0 | the bottom bar |
+| `--w-page` · `--w-mid` · `--w-wide` · `--w-read` | 900 · 1060 · 1160 · 800 px | a page's content: `.cc-page`, `.is-mid`, `.is-wide`; an entry |
+| `--page-x` | 44 px; 16 on phones | a page's side margin |
+| `--r-sm` · `--r-page` | 4 · 6 px | corners: whatever lies on a page · the pages, the edge of a sheet. Full rounds (`999px`, `50%`) are for people, medallions and counters |
+
+| Window | Layout |
+|---|---|
+| < 720 px (phones) | The list, or the open entry, is one full-bleed page. The tabs become a bottom bar. An entry has one bar, its own (`.cc-docbar`, with **Back**): `.cc-app.has-entry` hides the top one. |
+| ≥ 720 px | The list is one page centred on the desk (`.cc-page`); an open entry below 1024 px is a page of its own (`.cc-doc`). |
+| ≥ 1024 px, entry open | **The open book** (`.cc-body.has-detail:not(.is-map)`): the list on the left page (`.cc-main`), the entry on the right one (`.cc-detail`). From 1500 px the entry takes 720 to 800 px, room for its full measure. |
+| Map | A plate in a dark mount drawn *around* the viewport, so the frame never covers a marker. `.is-map` keeps it full size beside an open entry. |
+| `pointer: coarse` | Targets of 44 px at any width. |
+| Height ≤ 480 px | A phone on its side, a page at 400 %: shorter bars and titles, the sticky bars scroll away, the filters open as a sheet, and the map's card is a column at the right edge (`.cc-cards.is-docked`). Under 480 px of width too, there is no column to spare: the card takes the map and scrolls, and the bottom bar keeps its names under the icons. |
+| < 360 px | Textures off; the atlas index hides its event counts. |
+
+**Lay out by the page's width, not the window's.** Beside an open entry a page is much narrower than the screen. `.cc-page` is a container named `page` and `.cc-doc` one named `entry`: write `@container page (min-width: 700px)`. Feature stylesheets may use `@media`, `@supports` and `@container` ✓.
+
+Nothing scrolls sideways at 320, 360, 390, 430, 768 or 1280 px (checked by `tests/browser/smoke.mjs`).
+
+**Layers.** What lies over the page has its place in one ladder, in `tokens.css` ✓; no other file writes a number for it:
+
+| Token | Value | What |
+|---|---:|---|
+| `--z-bar` | 20 | the top and bottom bars, with the *More ▾* menu |
+| `--z-welcome` | 46 | the first visit's card |
+| `--z-sheet` | 50 | a sheet, and its backdrop under it |
+| `--z-dialog` | 60 | a dialog: help, the Taller's questions |
+| `--z-search` | 70 | the universal search, which opens over any of them |
+| `--z-skip` | 80 | *Saltar al contenido*, while it has the focus |
+
+The guided tour is Driver.js's and lies over them all. Inside a page, the map or the graph, pieces are stacked with small numbers of their own, under 15 ✓.
+
+**What is always there has a row of its own.** `.cc-app` is a grid of four: `top` (the bar), `page`, `note` (the offline note, while it shows) and `bar` (the bottom bar). The page ends where the note begins ✓, so the note never covers a button and nothing has to know its height. What floats over the page only (the welcome) is placed inside the `page` area.
+
+**The screen's own edges** (a notch, the home strip). Whatever touches an edge of the window keeps clear of it with `max(<its margin>, env(safe-area-inset-<side>))` on that side ✓: bars, pages, sheets, the map's controls and card, the map editor's sheet.
+
+## Surfaces and textures
+
+Texture on large, still surfaces only; flat colour on everything you touch ✓.
+
+| Token | What it lays | Where |
+|---|---|---|
+| `--page-bg`, `--panel-bg`, `--popup-bg` | `assets/textures/paper.webp` under a 72 % veil | pages, the reading page, popups and dialogs |
+| `--sticky-bg`, `--sticky-bg-r` | the same page, opaque | a bar stuck over the list, over the entry |
+| `--bar-bg`, `--float-bg` | `assets/textures/leather.webp` over `#1b1513` | the bars, the controls over the map |
+
+Both are original tiles, small precached WebP files ✓ (rebuilt with `tools/make-textures.mjs`, see [Development](development.md#regenerating-assets)). When the browser asks to save data (`prefers-reduced-data`) and under 360 px, `--paper` and `--leather` become `none` and the same colours show flat ✓. **Feature stylesheets do not use the texture tokens** ✓: their pieces lie on a page that already has it.
+
+The fillets are background layers (`--hair`), so they stay put while a page scrolls. In the open book a strip of 10 px keeps the top line whole above the sticky bars.
+
+## Components
+
+One shared version of each, in `css/base.css` (sheets in `css/overlays.css`). Use the class; do not draw it again.
+
+### Headings and labels
+
+| Piece | Markup | Notes |
+|---|---|---|
+| Section header | `.cc-sechead` > `h1.cc-sec-h` + `.cc-sec-sub` | One band: 44 px high from 720 px up, 48 at most on phones. Controls (`.cc-seg`, `.cc-btn`) go at the end. Keep the subtitle under some 60 characters: on a phone a longer one takes a second line (it is never cut). Beside an open entry only the title and its fact stay. In a feature's view: `ui.sectionHead(title, sub)`. |
+| …with a fact and notes | inside `.cc-sec-sub`: `span.cc-sec-facts` > `.cc-sec-fact`, `.cc-sec-note`, `.cc-sec-note.is-end` | The fact is large, beside the title; on phones the notes go under both. |
+| Block heading | `h2.cc-h2`, with a count in `.n` | Cormorant with the ✦. An icon as its direct child takes the ✦'s place. The mark holds to the first line of a long title, in a left padding of its own: set margins on a heading, not padding. In an entry it stands 32 px under the block before and 8 over its own (24 on phones in a battle's page, the longest one). |
+| Part of a block | `h3.cc-h3` | Source Sans 600. |
+| Field label | `.cc-flabel`; `dt` in `.cc-fact`; `.cc-note-k`, `.cc-why-k`, `.cc-where-k`, `.cc-plot-k`, `.cc-pn-k`… | The one label style, whatever it names: add a new name to that rule in `base.css`. Never gold. |
+| "Sesión N" | see the right | Never broken in two, and one look for each use ✓. **A label** (over a title, at the head of its events, on a fold): `.cc-sess`, 600 in `--body` with lining figures, at the size of the line it is in; 15 px at the head of its events. **A link** to the session: a link's look (`.cc-a`), with the size and weight of its line. **Inside a sentence or a row of data**: it inherits everything. A button or a tile that leads to a session keeps the look of that button. |
+| Link in text | `a.cc-a` | Ivory over a gold underline. |
+| Found word | `mark` | Added by `ui.hl()` and `ui.marked()`. |
+
+### Actions
+
+| Piece | Class | Notes |
+|---|---|---|
+| Main button | `.cc-btn` | Solid gold: at most one per view. |
+| Secondary button | `.cc-btn.ghost`; chosen `.is-on` | |
+| Button that discards or deletes | `.cc-btn.is-danger` | Outlined in `--danger`, never solid gold ✓, even as a dialog's main answer. |
+| Icon button | `.cc-iconbtn` (44 px), `.sm`; saved `.is-on` | Needs `aria-label`, and the same words in `title` for the mouse. The ✕ of a panel, a sheet or a dialog has no edge until it is pointed at. |
+| Words that act | `.cc-act` (with an icon), `.cc-linkbtn` | Gold because they can be pressed. A row of them: `.cc-actrow`. |
+| Switch, order, view | `.cc-seg` > `button`; current `.is-on` | The current one is raised, brighter and has a gold line under it, and so has the language in **ES / EN** (`.cc-lang`) ✓; say it with `aria-pressed` too. A section's change of view (`.cc-modes`) goes at the end of its header, not among the tools. |
+| Count in a button | `.cc-count` | How many filters are on. |
+
+### Fields, search and filters
+
+| Piece | Class | Notes |
+|---|---|---|
+| Text field, list | `.cc-input`; `.cc-selwrap` > `.cc-select` | |
+| Search | `.cc-search` > `.cc-search-ico` + `.cc-input` + `.cc-search-x` | In a feature: `ui.findVm(key)`. |
+| Section tools | `.cc-toolbar` > `.cc-searchrow` | Sticks to the top of the page; not in a low window. |
+| Filters | `.cc-filters` > `.cc-fsec`, `.cc-fgrid` > `label.cc-field`, `.cc-factions` | The button that opens it has `aria-expanded` and `aria-controls`. The graph's (`.cc-graph-filters`) is the same panel in flat colour. |
+| What is on | `.cc-actives` > `button.cc-active` | Each one takes itself away. |
+| A choice of people | `.cc-pcchips` > `button.cc-pcchip`; chosen `.is-on` | Pills. |
+| A choice of anything else | `button.cc-gchip` (the graph); chosen `.is-on` | Square. |
+
+### Cards, plates and rows
+
+| Piece | Class | Notes |
+|---|---|---|
+| Plate | `.cc-plate`; `.is-press` when all of it leads somewhere; `.is-open` when its fold is open; `.is-sel` when it is the open entry | The base of every card and panel that lies on a page. |
+| Event card | `.cc-card.ev-<family>` | ① kind: icon and type (and the day or session only when the group header does not already say it) ② title and two lines of summary ③ a quiet chevron. The colour only tints the icon and the left edge. |
+| Session, quest, person | `.cc-scard`, `.cc-qcard.tone-<tone>`, `.cc-pcard` | |
+| Line that leads to a page | `.cc-linkrow` > `.cc-linkrow-t` | Inside a plate or a list, with rules between. |
+| Rows | `.cc-row` (people); `.cc-rows` > `.cc-evrow`, `.cc-relrow` | No plate until touched or open. |
+| Timeline | `.cc-beats` | Arcs and battles; built by `ui.beats`. |
+| Facts | `dl.cc-facts` > `.cc-fact` | |
+| List of points | `ul.cc-bullets` | |
+| Nothing here | `.cc-empty` | What is missing, in words, and the way out when there is one. |
+
+- **Quest cards** say whose the quest is on the right of the title (`.cc-own`: the party's seal, or the portrait and name of whoever it is about). The status is said by the heading of their group, with its icon and its word, so it never rests on the edge colour alone ✓ and no card repeats it.
+- **People chips** (`.cc-chip`) stack the name over a quieter line: what the person did there when the page says so (*gave the quest*), else their role, else what they are. A role too long for the chip ends in an ellipsis; a long name wraps. Pills are reserved for people; a place's chip is square (`.is-place`).
+- **Medallions**: `.cc-seal`, `.sm` 24, 34, `.md` 44, `.lg` 72 px; `.mono` shows an initial; `.is-party` is Bund Der Vier's seal. Whose something is: `.cc-own`, `.is-personal`.
+- **The atlas index** (Places) is rows, not cards: the fold mark, the kind's icon, the name, the kind in quiet text and, like an index's page references, dotted leaders to the number of events. Hairline guides run from each open mark down to its places; the way to the open place is drawn in `--gilt-dim`. On phones the kind goes under the name and the leaders go.
+
+### States and dates
+
+| Piece | Class | Notes |
+|---|---|---|
+| Badge | `.cc-badge.tone-<tone>` | Icon and word, always both: `ui.badge(tone, words)`. |
+| Deadline | `.cc-due`; passed `.is-late`; no known deadline `.is-undated` | An icon and the words. One without a known deadline is quiet: it does not press. |
+
+### Folds
+
+**One mark everywhere**: a chevron towards the end of the line when closed, down when open. The base draws it on every `<summary>`; for a button, add `<span class="cc-caret">` and `aria-expanded`.
+
+| Class | Use |
+|---|---|
+| `details.cc-disc` | A disclosure between two rules. |
+| `.cc-disc.is-block` | The summary is a block's heading (`.cc-h2`). |
+| `.cc-disc.is-plain` | Inside something else, no rules. |
+| `.cc-disc.cc-plate` | As a card. |
+| `.cc-disc-t`, `.cc-disc-s`, `.cc-disc-b` | The title, a quiet note beside it, what it holds. An icon that is a direct child of the summary is quiet; one inside a badge or a deadline keeps its colour. |
+
+### Over the page
+
+| Piece | Class | Notes |
+|---|---|---|
+| Dialog | `.cc-overlay` > `.cc-modal` | Paper in a gilt mount over a dimmed page. Keeps the focus inside and gives it back. |
+| Sheet | `.cc-sheet-back` + `.cc-sheet` (`role=dialog`) > `.cc-sheet-h` (its name and ✕), `.cc-sheet-b` (what it holds: only this scrolls), `.cc-sheet-f` (its buttons, always in view) | For a panel with no room in its place: *More* on phones, the filters on phones and in low windows. Inside: `.cc-sheet-grid` > `.cc-sheet-item` for places to go, `.cc-sheet-row` for a label and its control (it may sit in the foot, beside *Close*). In a feature's view: `ui.sheet(options, …)` when `ui.sheets` is true, the panel in its place otherwise. |
+| Menu | `.cc-menu` | Under *More ▾*, on wide screens. |
+| Tooltip | the browser's own, `title="…"` on the control | Only with a mouse, and never the only place something is said: the control has the same words as its `aria-label`, or shows them. |
+| Notes | `.cc-hint`, `.cc-banner` (something failed), `.cc-offline` | The offline note is a strip between the page and the bottom bar, not a layer: see *Layers*. |
+
+## States
+
+| State | Treatment |
+|---|---|
+| Rest | `--card-bg` with a hairline; 4 px corners. |
+| Hover | `--card-bg-hover`, a `--gilt-dim` edge, a gold chevron. |
+| Pressed | What has a body is raised (`--elev`); words that act turn ivory; the main button darkens. Every button, chip, tab and row has it ✓: it is the answer a finger gets, because the browser's own tap flash is off. A link in text and a fold only brighten, as under the pointer. |
+| Focus (keyboard) | A 2 px gold outline, 2 px away (inside the element where its box clips); ivory over the map. |
+| Current option | Raised (`--elev`), brighter and heavier, a gold line under it. With `forced-colors`, the system's pair for what is selected (`Highlight`, `HighlightText`) ✓. |
+| Open entry | Raised, gilt-edged, with the ribbon hanging from its top edge. |
+| Disabled | Half opacity and the "not allowed" cursor, from one rule in `base.css` ✓; the attribute says it too. |
+| Nothing here | `.cc-empty`: a dashed plate, quiet words and the way out. The Taller's lists use the same look (`.cc-tl-empty`). |
+| Loading | `.cc-loading`: one quiet line in the middle of the page, no spinner. |
+| Failed | `.cc-banner`, `.cc-tl-note.is-error`: a `--danger` edge over a faint wash of it, the words in ivory. A field: the edge, and an icon and the reason under it. |
+| Offline | `.cc-offline`: a strip under the page, which can be put away. |
+| Closed quest or arc | A darker plate and quieter text, still over 4.5:1. |
+
+## Navigation
+
+- **The bars hold a fixed number of tabs**: a section that appears with its first record goes under *More* and never pushes a control off screen.
+- **Desktop and tablet:** **Now**, **Chronicle**, **Sessions**, **Quests**, **Characters**, **Map** and **More ▾** in the top bar (`.cc-tab`). The current tab has a brighter name, a gold icon and a double gilt line. *More* opens a small menu with the other sections; while one of them is open it takes that section's name and icon. The search, **ES / EN** (a gold line under the current one), the favourites star and **?** sit on the right. Up to 1160 px each tab's name goes under its icon instead of beside it, never away: a touch screen has no hover to tell what an icon means.
+- **Phones (< 720 px):** a bottom bar (`.cc-bn`) with five fixed places: **Now**, **Chronicle**, **Search**, **Quests** and **More**. Search opens the universal search; *More* opens a sheet with the other sections, then Saved, Help and the glossary, then the language. The current section carries the ribbon. When it is one of *More*'s, *More* keeps its name and icon and carries the ribbon (`aria-current="true"`), and the sheet marks which one is open. The top bar holds only the brand.
+- **Back on a touch screen** closes an open sheet, panel or card before it leaves the section.
+- Each tab's tooltip says in one line what the section holds.
+
+## Icons
+
+Four inline-SVG sets in `index.html`, 24 px stroke paths in one style, `aria-hidden`, next to a text label:
+
+| Set | Covers |
+|---|---|
+| `ICON_SHAPES` | the interface (navigation, actions) |
+| `EVENT_ICON_SHAPES` | one per event type ✓ |
+| `STATUS_ICON_SHAPES` | one per tone ✓: `active`, `pending`, `done`, `failed`, `other`, `late` · battles: `victory` (a crown), `defeat` (a broken shield), `retreat`, `interrupted`, `undecided`, `ambiguous` (a path that forks) · people: `survived`, `died`, `captured`, `escaped` |
+| `PLACE_ICON_SHAPES` | one per kind of place + `place` for none/unknown, through `placeIcon()` ✓ |
+
+An icon that cannot be pressed is `--muted`, or its family's or tone's colour. Gold icons are inside something you can press.
+
+**Kinds of place** (other planes in the arcane violet `--ev-arcane`): continent → a globe and its lands · region → mountains · sea → waves · city → castle walls and gate · district → houses side by side · site → one building · plane → a spiral · no or unknown kind → a map marker.
+
+## Kinds of event
+
+Every event type has one icon, one label and a colour *family*. The colour says which kind of moment it is, the icon says exactly which type, and the label is always written beside it.
+
+| Family (token) | Colour | On `--card-bg` | Types → icon |
+|---|---|---:|---|
+| `conflict` (`--ev-conflict`) | `#cc8273` terracotta | 5.5 | combat → crossed swords |
+| `social` (`--ev-social`) | `#82a6cd` blue | 6.5 | encounter → a figure and "!" · conversation → speech bubbles |
+| `arcane` (`--ev-arcane`) | `#a993d4` violet | 6.1 | revelation → sparkles · planar (other plane) → a doorway holding a star |
+| `vision` (`--ev-vision`) | `#c3b3e0` soft violet | 8.5 | vision (divine vision) → radiant eye · dream → moon and star |
+| `discovery` (`--ev-discovery`) | `#6fb3a4` teal | 6.8 | discovery → compass |
+| `journey` (`--ev-journey`) | `#98b072` sage | 6.9 | travel (journey) → signpost · downtime (rest & rites) → campfire |
+| `turning` (`--ev-turning`) | `#eadcc0` ivory | 12.1 | decision → scales · quest (quest milestone) → the quest flag |
+| `neutral` (`--ev-neutral`) | `#a68d6b` parchment grey | 5.2 | other / unknown type → plain lozenge |
+
+The lowest text contrast of the whole palette is `--ev-neutral` on `--elev`: 4.5:1. The family lives in `EVENT_TYPES` (`js/chronicle-model.js`, exposed as `ev.typeFamily`). The same vocabulary is explained inside the app, in Help → **Icons & colours**, built from these very tables.
+
+## Map marks
+
+- **Pins** are leather drops (`--pin-bg`) with a gilt edge around the party member's portrait — or the party's shared seal (`assets/icon-bund-der-vier.png`) for events of several members — turning gold when their card is open. **Groups** are round crimson wax seals (`--wax`, `--wax-ink`: 4.7:1 or more across the seal) with their count; a pin's small counter is `--count-bg` (5.8:1).
+- **Captions** (*Sesión 8*) are 12 px words on a dark label, counter-scaled like the markers.
+- **Routes** keep each character's colour and dash pattern over an ivory casing; journeys travelled together are a dotted line of dark sealing wax. The map picture is slightly toned by `--map-filter`.
+- In the map editor, the marker being placed is a crimson pin with a gilt ring; its previous position a dashed ring joined by a thread; a suggestion a dotted ring captioned *Suggestion*.
+
+Details of the geometry in [Map system](map-system.md#markers-and-groups).
+
+## Accessibility
+
+- **Colour is never the only cue**: every event type, status and kind of place has an icon and a written label; the ribbon always sits next to a label or an icon.
+- **Contrast**: every text token is at least 4.5:1 on every surface, the raised one included; the edge of a field at least 3:1 on a page or a card.
+- **Focus**: visible on every control; dialogs keep the keyboard focus inside and give it back when they close; opening an entry from an overlay or with the keyboard focuses its heading (always, below 1024 px), and closing it with the keyboard returns the focus to its row. A control reached with `Tab` stops clear of the sticky bar (`scroll-margin-top`).
+- **Getting around**: *Saltar al contenido* is the first `Tab` stop (a button — an `#anchor` would be a route); every section has one `h1` (on the map it is only read aloud); the tab's title names the open entry or section. On the map, a marker says whether its card is open (`aria-expanded`), and a card opened with the keyboard takes the focus and gives it back to its marker.
+- **Names**: a control's accessible name contains the words it shows, so voice control can press it (checked in both languages by `tests/browser/smoke.mjs`).
+- **Touch**: controls that stand alone are 44 px on touch screens and phones, 8 px or more from the next one; a link inside a sentence or a row of data keeps the line's height. When a list's row holds one link, the whole row answers for it (`li:has(>.cc-a)` in the session notes): the rows are 44 px and the words need no more room.
+- **Screen readers**: icons are `aria-hidden` next to text; counts of section searches are announced once typing pauses; the illuminated initial keeps the paragraph whole; the Places tree uses disclosure buttons (`aria-expanded`, `aria-controls`) and links with `aria-current`, not ARIA tree roles without a tree's keyboard model.
+- **Motion**: `prefers-reduced-motion` turns animations and transitions off, the fold marks' included. **High contrast** (`forced-colors`): the system drops fills and shadows, so whatever is chosen (`aria-pressed`, `.is-on`, the search's current result, the calendar's chosen day) takes the system's own colours for a selection, from one rule in `base.css`; the fold marks take the system's text colour. A new way of showing what is chosen needs its line there ✓.
+- **Language**: `<html lang>` follows the chosen language; the Taller's text fields carry the `lang` of the language being written.
+
+## Do and don't
+
+| Do | Don't |
+|---|---|
+| Use a token for every colour, size and space. | Write a hex value, `rgba()` or a `px` font size outside `tokens.css` ✓. |
+| Make something gold because it can be pressed or is current. | Use gold for a label, a date or a decorative icon. |
+| Put an icon and a word on every state. | Say a state with the edge colour of a card alone. |
+| Use `.cc-disc` and let the base draw the mark. | Draw another arrow, or a "+". |
+| Give a quiet label (`.cc-flabel`) to a value. | Use small capitals or wide letter-spacing ✓. |
+| Lay out with `@container page`. | Assume the page is as wide as the window. |
+| Keep one solid gold button per view. | Put two main actions side by side. |
+| Keep the ribbon for what is open or saved ✓. | Use crimson for danger or for emphasis. |
+
+## Adding something
+
+- **An event type**: an entry in `EVENT_TYPES` with its `family` (reuse one; a new colour only for a genuinely new kind of moment), an icon in `EVENT_ICON_SHAPES`, its label in both `locales/*.js` under `eventType`. `npm test` fails if a type has no icon, a family has no token, or two types share a drawing.
+- **A kind of place**: an entry in `PLACE_KINDS` (`js/chronicle-model.js`), an icon in `PLACE_ICON_SHAPES` and its label under `placeKind`.
+- **A battle result or a fate**: `RESULTS` or `FATE_TONES` (`js/chronicle-battles.js`), a `.tone-*` rule in `tokens.css`, an icon in `STATUS_ICON_SHAPES`, its label in `locales/battles.*.js` ✓.
+- **A token**: in `css/tokens.css`, beside its family, with a comment saying when to use it, and its row here. Check a text colour against `--elev`, the lightest surface.
+- **A stylesheet loaded at start**: linked in `index.html` and listed in `PRECACHE` in `sw.js`, with a new `VERSION` ✓.

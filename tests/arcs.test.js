@@ -332,17 +332,18 @@ const all = (n, pred, out = []) => { if (n && typeof n === "object") { if (pred(
 function stubUi(model, locale, extra) {
   const t = translator(locale), href = (k, id) => `#/arcs/${k}/${id}`;
   return {
-    h: el, t, model, isMobile: false, local: {}, href, viewHref: (s, mo, a) => `#/${s}/${mo}/${a}`,
+    h: el, t, model, isMobile: false, route: { section: "arcs", kind: null, id: null }, local: {}, href, viewHref: (s, mo, a) => `#/${s}/${mo}/${a}`,
     sessLabel: n => t("common.session", { n }), dayText: ev => t("common.day", { n: ev.campaignDay }), title: ev => ev.title,
     metaLine: p => p.filter(Boolean).join(" · "), cmp: (a, b) => String(a).localeCompare(String(b)), isOpen: () => false, curOf: () => undefined,
-    badge: (tone, label) => el("span", { className: `cc-badge tone-${tone}` }, label), statusIcon: () => null, icon: () => null,
+    badge: (tone, label, id) => el("span", { className: `cc-badge tone-${tone}`, id }, label), statusIcon: () => null, icon: () => null,
     relRow: vm => el("a", { href: vm.href, className: "cc-relrow" }, vm.title, vm.sub ? el("span", null, " ", vm.sub) : null, vm.badge ? el("span", null, " ", vm.badge) : null),
     chip: vm => el("a", { href: vm.href, className: "cc-chip" }, vm.label, vm.sub ? ` (${vm.sub})` : ""),
     personChip: (p, sub) => ({ href: href("character", p.id), label: p.name, sub }), placeChip: pl => ({ href: href("place", pl.id), label: pl.name }),
     questRow: q => ({ href: href("quest", q.id), title: q.title, badge: q.statusLabel }),
     beats: (refs, o) => el("ol", { className: "cc-beats" }, refs.map(r => el("li", { "data-ev": r.eventId }, o.roles[r.role], r.certainty === "suspected" ? ` · ${o.suspected || t("common.suspected")}` : "", ": ", r.note))),
+    cardIds: (kind, id) => ({ tid: `cc-${kind}-${id}-t`, kid: `cc-${kind}-${id}-k`, did: `cc-${kind}-${id}-d`, lid: `cc-${kind}-${id}-t cc-${kind}-${id}-k` }),
     headRef: () => {}, sealCls: () => "cc-seal", seal: () => ({}), mono: () => "", hl: s => s, marked: s => s, excerpt: s => ({ text: s, ranges: [] }),
-    findVm: () => ({ query: "", inputRef() {}, onQuery() {}, onClear() {}, onKey() {} }), findMsg() {}, setLocal() {}, say() {}, openSearch() {},
+    findVm: () => ({ query: "", inputRef() {}, onQuery() {}, onClear() {}, onKey() {} }), findMsg() {}, setLocal() {}, say() {}, openSearch() {}, sheets: false, layer() {}, sheet() { return null; },
     options: (list, any) => [el("option", { value: "" }, any), ...list.map(o => el("option", { value: o.value }, o.label))],
     // The page's facade (index.html _makeUi): the section heading and the search's reason line.
     sectionHead: (title, sub) => el("div", { className: "cc-sechead" }, el("h1", { className: "cc-sec-h" }, title), sub ? el("p", { className: "cc-sec-sub" }, sub) : null),
@@ -365,11 +366,24 @@ test("16 · view: the section — a tab only with arcs, filters from the visit, 
   assert.deepEqual(cards(V.section.render(stubUi(m, "es-AR", { local: { status: "suspended" } }))), ["#/arcs/arc/mortis-past"]);
   assert.deepEqual(cards(V.section.render(stubUi(m, "es-AR", { local: { person: "caval", sort: "start" } }))), ["#/arcs/arc/world-thread", "#/arcs/arc/mortis-past"]);
   const page = V.section.render(stubUi(m, "es-AR"));
-  assert.match(text(page), /más allá de una misión · Activos: 1 de 3\./, "the statuses' own word");
+  assert.match(text(page), /Activos: 1 de 3/, "the statuses' own word");
   assert.match(text(page), /Sesiones 1–3 · 3 momentos · Actualizado en la sesión 3/);
   const none = V.section.render(stubUi(m, "es-AR", { local: { status: "abandoned" } }));
   assert.match(text(none), /Ningún arco coincide con los filtros elegidos\. ?Borrar filtros/);
   assert.match(text(V.section.render(stubUi(build(fixture()), "es-AR"))), /Aún no hay arcos narrativos registrados\./);
+});
+
+test("16a · view: a card is named by its title and its state; everything else it shows is its description", () => {
+  const m = build(fixture(ARCS()), "es-AR", { "es-AR": ES });
+  const cards = all(V.section.render(stubUi(m, "es-AR")), n => /cc-arccard/.test(n.props.className || ""));
+  assert.equal(cards.length, 3);
+  cards.forEach(card => {
+    const arc = m.arcById.get(card.props.href.split("/").pop()), byId = id => all(card, n => n.props.id === id)[0];
+    assert.equal(card.props["aria-labelledby"].split(" ").map(id => text(byId(id))).join(" "), `${arc.title} ${arc.statusLabel}`);
+    const said = card.props["aria-describedby"].split(" ").map(byId).filter(Boolean);
+    ["cc-arc-who", "cc-ctext", "cc-cmeta"].forEach(c => { const part = all(card, n => n.props.className === c)[0]; assert.ok(!part || said.includes(part), `${arc.id}: ${c} is read too`); });
+    assert.ok(said.length >= 2);
+  });
 });
 
 test("16b · view: the filters — folded until asked for; every status and kind with its count, those no arc has disabled; the active ones counted", () => {
@@ -392,6 +406,16 @@ test("16b · view: the filters — folded until asked for; every status and kind
   all(panel(clearing), x => x.type === "button")[0].props.onClick(event);
   assert.deepEqual(patch, { status: "", scope: "", person: "" }, "the panel stays open, the order is kept");
   assert.deepEqual([asked, focused], ["[aria-controls=cc-arcs-filters]", 1], "the focus goes to the button that opens them");
+  // On phones and in low windows the same fields go in a sheet, with their two buttons; Back closes either (ui.layer / ui.sheet).
+  let sheet = null, layer = null;
+  const local = { filtersOpen: true, person: "caval" }, more = { local, setLocal: p => { patch = p; } };
+  const phone = V.section.render(stubUi(m, "es-AR", { ...more, sheets: true, sheet: (o, ...kids) => { sheet = { o, kids }; return null; } }));
+  assert.equal(panel(phone), undefined, "nothing under the bar");
+  assert.deepEqual([sheet.o.id, sheet.o.title, sheet.o.foot.map(text)], ["cc-arcs-filters", "Filtros", ["Borrar filtros", "Ver 2 arcos"]]);
+  assert.deepEqual(sheet.kids.flatMap(k => all(k, x => x.type === "select")).map(s => s.props.name), ["arcs-status", "arcs-scope", "arcs-person"]);
+  sheet.o.close(); assert.deepEqual(patch, { filtersOpen: false });
+  sheet.o.foot[0].props.onClick(); assert.deepEqual(patch, { status: "", scope: "", person: "" });
+  V.section.render(stubUi(m, "es-AR", { ...more, layer: o => { layer = o; } })); layer.close(); assert.deepEqual(patch, { filtersOpen: false }, "on a tablet, its place in the page and Back");
 });
 
 test("16c · view: the sessions an arc really passes through; a session found by its number asks for no missing string", () => {

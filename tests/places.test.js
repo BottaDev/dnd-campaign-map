@@ -5,7 +5,7 @@
 "use strict";
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { Model, I18N, PCS, buildFrozen, readText } = require("./helpers");
+const { Model, I18N, PCS, buildFrozen, readText, sharedCss } = require("./helpers");
 
 // A small world: Continent › City › District › Site, a city with no parent, a plane holding a plane,
 // a place recorded without a kind and one with a kind the model does not know.
@@ -193,7 +193,7 @@ test("11 · the real campaign: every place once, the planes apart, the path to G
 
 // ── The tree in index.html: an accessible disclosure list ──────────────────
 const html = readText("index.html");
-const css = html.slice(html.indexOf("<style>\n"), html.indexOf("</style>\n</helmet>"));
+const css = sharedCss();
 const builder = html.slice(html.indexOf("_buildPlacesNow(selId){"), html.indexOf("\n  }\n", html.indexOf("_buildPlacesNow(selId){")));
 
 test("12 · index.html: carets are buttons (aria-expanded, aria-controls → the nested list), names are links, lists stay lists", () => {
@@ -205,8 +205,8 @@ test("12 · index.html: carets are buttons (aria-expanded, aria-controls → the
   assert.ok(!/role:"tree(item)?"|role="tree/.test(html), "no ARIA tree roles without a tree's keyboard model");
   assert.match(html, /<input class="cc-input" ref="\{\{ pll\.inputRef \}\}" type="search"[^>]*aria-label="\{\{ t\.places\.findAria \}\}"/);
   assert.match(html, /<span class="cc-results-t" id="cc-atlas-status" aria-live="polite">\{\{ pll\.status \}\}<\/span>/);
-  assert.match(html, /disabled="\{\{ pll\.allOpen \}\}">\{\{ icons\.unfold \}\}\{\{ t\.places\.expandAll \}\}/);
-  assert.match(html, /disabled="\{\{ pll\.allClosed \}\}">\{\{ icons\.fold \}\}\{\{ t\.places\.collapseAll \}\}/);
+  assert.match(html, /disabled:view\.allOpen,onClick:\(\)=>this\.setAllPlaces\(true\)\},ICONS\.unfold,t\("places\.expandAll"\)/);
+  assert.match(html, /disabled:view\.allClosed,onClick:\(\)=>this\.setAllPlaces\(false\)\},ICONS\.fold,t\("places\.collapseAll"\)/);
   // A place's page: the recorded path as a breadcrumb navigation, the place itself marked as the current location.
   assert.match(html, /<nav class="\{\{ pp\.crumbsCls \}\}" aria-label="\{\{ t\.place\.crumbsAria \}\}">/);
   assert.match(html, /<span class="cc-crumb is-here" aria-current="location">/);

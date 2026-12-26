@@ -7,7 +7,7 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("fs");
 const path = require("path");
-const { Model, I18N, ROOT, campaign, ev, loadRealData, loadContent, readText } = require("./helpers");
+const { Model, I18N, ROOT, campaign, ev, loadRealData, loadContent, readText, SHARED_CSS, TALLER_CSS } = require("./helpers");
 const { FEATURES, loadFeatures, baseView, EXTENSION_PROPS } = require("../tools/feature-modules.js");
 const Views = require("../js/chronicle-views.js");
 
@@ -149,6 +149,34 @@ test("7 · every feature file exists, is loaded at start and is precached; modul
     assert.ok(at(`locales/${f}.en.js`) < at("support.js"), "before the runtime");
   });
   assert.ok(at("js/chronicle-views.js") < at("support.js"));
+  // Styles: Driver.js's first, then the tokens, the shared sheets and one per zone, then the features', whose rules win ties.
+  const styles = loaded.filter(f => /\.css$/.test(f));
+  assert.deepEqual(styles, ["vendor/driver.js/driver.css", ...SHARED_CSS, ...FEATURES.map(f => `css/${f}.css`)], "the order of the stylesheets");
+});
+
+test("7b · the shared stylesheets: every rule scoped to the page, tokens declared in css/tokens.css only, pictures that exist", () => {
+  const inert = src => src.replace(/\/\*[\s\S]*?\*\//g, "");
+  const known = new Set([...inert(readText("css/tokens.css")).matchAll(/(--[\w-]+)\s*:/g)].map(m => m[1]));
+  [...SHARED_CSS, TALLER_CSS].forEach(file => {
+    const src = inert(readText(file));
+    assert.doesNotMatch(src, /@import/, `${file}: no chained stylesheet`);
+    [...src.matchAll(/url\((["']?)(?!data:|#)([^"')]+)\1\)/g)].forEach(m => {
+      assert.match(m[2], /^\.\.\/assets\//, `${file}: ${m[2]} is relative to css/`);
+      assert.ok(fs.existsSync(path.join(ROOT, "css", m[2])), `${file}: ${m[2]} exists`);
+    });
+    // Keyframes have no selectors to scope; @media, @supports and @container headers are dropped, the rules inside checked.
+    const rules = src.replace(/@keyframes[^{]*\{(?:[^{}]*\{[^{}]*\})*[^{}]*\}/g, "").replace(/@(media|supports|container)[^{]*\{/g, "");
+    rules.split("}").map(r => r.trim()).filter(r => r.includes("{")).forEach(r => {
+      const sel = r.slice(0, r.indexOf("{")).trim(); if (sel.startsWith("@")) return;
+      assert.match(sel, /\.(cc|ev|tone|driver)-|^(\*|html|body|#dc-root|:root|::selection)/, `${file}: "${sel}" is scoped`);
+    });
+  });
+  // Every token used exists: declared in tokens.css, beside its use as a rule's own variable, or set inline by index.html.
+  [...html.matchAll(/(--[\w-]+)\s*:/g)].forEach(m => known.add(m[1]));
+  [...SHARED_CSS, TALLER_CSS, ...FEATURES.map(f => `css/${f}.css`)].forEach(file => {
+    const src = inert(readText(file)), own = new Set([...src.matchAll(/(--[\w-]+)\s*:/g)].map(m => m[1]));
+    [...src.matchAll(/var\((--[\w-]+)(\s*,)?/g)].forEach(m => assert.ok(m[2] || known.has(m[1]) || own.has(m[1]), `${file}: ${m[1]} is not a token`));
+  });
 });
 
 test("8 · routes, kinds, modes, favourites, section searches and search icons know the new features", () => {
@@ -166,7 +194,17 @@ test("8 · routes, kinds, modes, favourites, section searches and search icons k
   assert.match(html, /<sc-if value="\{\{ md\.view \}\}">\{\{ md\.view \}\}<\/sc-if>/, "a mode replaces a section's list");
   assert.match(html, /<sc-if value="\{\{ v\.ext \}\}">\{\{ xs\.view \}\}<\/sc-if>/, "a feature's own section");
   assert.match(html, /<sc-if value="\{\{ d\.ext \}\}">\{\{ x\.view \}\}<\/sc-if>/, "a feature's own entry");
-  assert.match(html, /<sc-if value="\{\{ xb \}\}"><div class="cc-xblocks">\{\{ xb \}\}<\/div><\/sc-if>/, "blocks at the end of an entry");
+  // Each feature's block stands where the entry needs it (XB_PLACES); whatever has no place of its own still comes at the end.
+  const at = html.slice(html.indexOf("const XB_PLACES = {"), html.indexOf("\n};", html.indexOf("const XB_PLACES = {")));
+  const slots = new Set([...at.matchAll(/:"(\w+)"/g)].map(m => m[1]));
+  ["rest", ...slots].forEach(k => assert.match(html, new RegExp(`<sc-if value="\\{\\{ xb\\.${k} \\}\\}"><div class="cc-xblocks">\\{\\{ xb\\.${k} \\}\\}</div></sc-if>`), `the place «${k}» of the features' blocks`));
+  const page = k => html.slice(html.indexOf(`<sc-if value="{{ d.${k} }}">`), html.indexOf("\n        </sc-if>", html.indexOf(`<sc-if value="{{ d.${k} }}">`)));
+  ["event", "session", "quest", "character", "place"].forEach(k => {
+    const own = [...(at.match(new RegExp(`^  ${k}:\\{(.*)\\}`, "m")) || ["", ""])[1].matchAll(/:"(\w+)"/g)].map(m => m[1]);
+    assert.ok(own.length, `${k} places blocks`);
+    own.forEach(s => assert.ok(page(k).includes(`{{ xb.${s} }}`), `${k}: its page has the place «${s}»`));
+  });
+  assert.match(html, /const k=places\[x\.owner\]\|\|"rest"/, "a feature without a place is never left out");
   assert.ok((html.match(/\{\{ xa \}\}/g) || []).length >= 3, "actions on the event and character pages");
   const data = /const extFiles=M\.extensionFiles\?M\.extensionFiles\(\):\[\];/;
   assert.match(html, data, "the page fetches the features' files");
@@ -176,7 +214,9 @@ test("8b · contracts v1.5: a fixed bar with the rest under «Más», the chosen
   const html = readText("index.html"), at = html.indexOf("const SECTIONS = ["), block = html.slice(at, html.indexOf("\n];", at));
   const ids = flag => [...block.matchAll(/\{ id:"(\w+)",[^}]*\}/g)].filter(m => !flag || m[0].includes(`${flag}:true`)).map(m => m[1]);
   assert.deepEqual(ids("tab"), ["now", "chronicle", "sessions", "quests", "characters", "map"], "the bar");
-  assert.deepEqual(ids("primary"), ["now", "chronicle", "sessions", "quests"], "the phones' bar");
+  assert.deepEqual(ids("primary"), ["now", "chronicle", "quests"], "the phones' bar, with the search in the middle and «Más» at the end");
+  assert.match(html, /bottomNav\.splice\(bottomNav\.findIndex\(n=>n\.href==="#\/chronicle"\)\+1,0,\{ isSearch:true, label:t\("nav\.search"\)/);
+  assert.match(html, /bottomNav\.push\(\{ isMore:true, label:t\("nav\.more"\), icon:ICONS\.more, current:inSheet\?"true":undefined/, "«Más» never takes a section's name; it says the current one is in it");
   assert.deepEqual(ids().filter(s => !ids("tab").includes(s) && !ids("hidden").includes(s)), ["places", "arcs", "battles"], "under «Más»");
   assert.match(html, /"data-role":ref\.role\|\|undefined/, "beats carry their role");
   assert.match(html, /reveal:\(\)=>app\._reveal\(\)/, "ui.reveal()");
@@ -211,12 +251,12 @@ test("10 · feature files never read the device clock, never write HTML from str
   FEATURES.forEach(f => {
     const src = readText(`css/${f}.css`).replace(/\/\*[\s\S]*?\*\//g, "");
     assert.doesNotMatch(src, /#[0-9a-f]{3,8}\b|rgba?\(|hsla?\(/i, `css/${f}.css: colours only through the theme's custom properties`);
-    // Texture tokens hold url()s relative to index.html; from css/*.css they would resolve against css/ (a 404). The
-    // page's own surfaces (cc-page, cc-doc, popups) already carry them; feature sheets use the flat tokens (--popup-top…).
+    // Texture belongs to the large, still surfaces, and the page's own (cc-page, cc-doc, popups) already carry it: a
+    // feature's pieces are what lies on them, so its sheet uses the flat tokens (--popup, --card-bg…).
     assert.doesNotMatch(src, /var\(--(paper|leather|page-bg|panel-bg|popup-bg|bar-bg|float-bg)\b/, `css/${f}.css: no texture tokens in a feature stylesheet`);
-    // @media / @supports blocks are allowed: their headers are dropped and the rules inside are checked like any other.
-    const rules = src.replace(/@(media|supports)[^{]*\{/g, "");
-    assert.doesNotMatch(rules, /@(?!media|supports)[a-z-]+/i, `css/${f}.css: only @media / @supports blocks`);
+    // @media / @supports / @container blocks are allowed: their headers are dropped and the rules inside are checked like any other.
+    const rules = src.replace(/@(media|supports|container)[^{]*\{/g, "");
+    assert.doesNotMatch(rules, /@(?!media|supports|container)[a-z-]+/i, `css/${f}.css: only @media / @supports / @container blocks`);
     rules.split("}").map(r => r.trim()).filter(Boolean).forEach(r => r.split("{")[0].split(",").forEach(sel =>
       assert.match(sel.trim(), /^(\.cc-app|:where\(\.cc-app\)|\.cc-)/, `css/${f}.css: "${sel.trim()}" is scoped`)));
   });

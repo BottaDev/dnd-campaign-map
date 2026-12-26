@@ -1,121 +1,134 @@
-/* Chronicle calendar — styles. Only the Grimorio tokens of index.html (.cc-app custom properties); every selector starts
+/* Chronicle calendar — styles. Only the Grimorio's tokens (css/tokens.css); every selector starts
    with .cc-; no new colours (tests/extensions.test.js scans this file). Sizes adapt with clamp(); phones
    (<720px, the app's own break) drop the keyboard hint. The selection carries the ribbon (state), the
    campaign's current date a gilt ring; colour is never the only cue (labels and aria-labels say the same). */
-.cc-cal{margin-top:14px;}
-.cc-cal-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;}
-.cc-cal-now{display:flex;align-items:center;gap:8px;flex:1 1 260px;margin:0;font-family:var(--font-ui);font-size:14.5px;line-height:1.4;color:var(--body2);}
-.cc-cal-now .cc-ico{flex:none;width:18px;height:18px;color:var(--gilt);}
+.cc-cal{margin-top:8px;}
+/* Two rows before the days: the month and how it is seen; the current date and whose events */
+.cc-cal-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;}
+.cc-cal-line{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin-top:8px;}
+.cc-cal-now{display:flex;align-items:center;gap:8px;flex:1 1 260px;margin:0;font-size:var(--fs-meta);line-height:1.4;color:var(--body);}
+.cc-cal-now .cc-ico{flex:none;width:18px;height:18px;color:var(--muted);}
 .cc-cal-sub{color:var(--muted);}
-.cc-cal-now .cc-cal-sub{display:block;}
 .cc-cal-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
 .cc-cal-today{min-height:44px;}
-.cc-cal-today .cc-ico{width:17px;height:17px;}
 /* The party's chips (the Chronicle's own filter): four across on a phone, names whole */
-.cc-cal-party{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:10px;}
-.cc-cal-party>.cc-ico{flex:none;width:18px;height:18px;margin-right:2px;color:var(--gilt);}
+.cc-cal-party{display:flex;flex-wrap:wrap;align-items:center;gap:6px;}
+.cc-cal-party>.cc-ico{flex:none;width:18px;height:18px;margin-right:2px;color:var(--muted);}
 .cc-cal-filtered{display:flex;flex-wrap:wrap;align-items:center;gap:0 8px;margin-top:2px;}
-.cc-cal-kinds{margin-top:18px;}
-.cc-cal-note{margin:8px 0 0;font-family:var(--font-ui);font-size:13px;line-height:1.45;color:var(--muted);}
+.cc-cal-kinds{max-width:var(--m-card);margin-top:18px;}
+.cc-cal-note{margin:8px 0 0;font-size:var(--fs-fine);line-height:1.45;color:var(--muted);}
 .cc-cal-note.is-provisional{display:flex;gap:8px;align-items:flex-start;padding:8px 10px;border:1px dashed var(--control-border);border-radius:var(--r-sm);}
-.cc-cal-note.is-provisional .cc-ico{flex:none;width:16px;height:16px;margin-top:1px;color:var(--st-pending);}
+.cc-cal-note.is-provisional .cc-ico{flex:none;width:16px;height:16px;margin-top:1px;color:var(--warning);}
 
 /* Agenda: one row per recorded day; a run of days without a record is one quiet line */
 .cc-cal-agenda{list-style:none;margin:14px 0 0;padding:0;border-top:1px solid var(--line);}
 .cc-cal-row{border-bottom:1px solid var(--line-faint);}
 .cc-cal-dayl{position:relative;display:flex;align-items:center;flex-wrap:wrap;gap:4px 12px;min-height:52px;padding:8px 10px 8px 14px;color:var(--body);transition:background .15s ease;}
 .cc-cal-dayl:hover{background:var(--card-bg-hover);}
+.cc-cal-dayl:active{background:var(--elev);}
 .cc-cal-row.is-sel>.cc-cal-dayl{background:var(--elev);}
 .cc-cal-row.is-sel>.cc-cal-dayl::before,.cc-cal-row.is-sel>.cc-cal-gap::before{content:"";position:absolute;left:0;top:8px;bottom:8px;width:3px;background:var(--ribbon);}
-.cc-cal-dn{font-family:var(--font-display);font-size:22px;font-weight:700;line-height:1.1;color:var(--title);}
-.cc-cal-dl{font-family:var(--font-ui);font-size:13.5px;color:var(--muted);}
-.cc-cal-n{font-family:var(--font-ui);font-size:13px;font-weight:600;color:var(--body2);}
+.cc-cal-dn{font-family:var(--font-display);font-size:var(--fs-card);font-weight:700;line-height:1.1;color:var(--title);}
+.cc-cal-dl{font-size:var(--fs-fine);color:var(--muted);}
+.cc-cal-n{font-size:var(--fs-fine);font-weight:600;color:var(--body);}
 .cc-cal-n.is-zero{font-weight:400;color:var(--muted);}
-.cc-cal-curtag{padding:2px 8px;border:1px solid var(--gilt);border-radius:var(--r-sm);font-family:var(--font-ui);font-size:12px;font-weight:600;color:var(--gilt);}
-.cc-cal-mark{display:inline-flex;align-items:center;gap:5px;font-family:var(--font-ui);font-size:13px;font-weight:600;color:var(--tone);}
+.cc-cal-curtag{padding:2px 8px;border:1px solid var(--gilt);border-radius:var(--r-sm);font-size:var(--fs-fine);font-weight:600;color:var(--gilt);}
+.cc-cal-mark{display:inline-flex;align-items:center;gap:5px;font-size:var(--fs-fine);font-weight:600;color:var(--tone);}
 .cc-cal-mark .cc-ico{width:16px;height:16px;}
-.cc-cal-gap{position:relative;margin:0;padding:10px 14px;font-family:var(--font-ui);font-size:13px;font-style:italic;color:var(--muted);}
+.cc-cal-gap{position:relative;margin:0;padding:10px 14px;font-size:var(--fs-fine);color:var(--muted);}
 .cc-cal-row.is-sel>.cc-cal-gap{background:var(--elev);}
 
 /* The selected day */
 .cc-cal-day{padding:6px 4px 18px clamp(4px,2vw,14px);}
 .cc-cal-month .cc-cal-day{margin-top:18px;border-top:1px solid var(--line);}
-.cc-cal-dayh{margin:14px 0 6px;font-family:var(--font-display);font-size:26px;font-weight:700;line-height:1.15;color:var(--h1);}
+.cc-cal-dayh{margin:14px 0 6px;font-family:var(--font-display);font-size:var(--fs-sect);font-weight:700;line-height:1.15;color:var(--title);}
 /* What the logs wrote, where the date shown is the calendar's */
-.cc-cal-wrote{margin:0 0 8px;font-family:var(--font-ui);font-size:13.5px;line-height:1.45;color:var(--muted);}
+.cc-cal-wrote{margin:0 0 8px;font-size:var(--fs-fine);line-height:1.45;color:var(--muted);}
 .cc-cal-wrote+.cc-cal-wrote{margin-top:-6px;}
-.cc-cal-wrote>summary{display:flex;flex-wrap:wrap;align-items:center;gap:0 6px;min-height:44px;list-style:none;cursor:pointer;}
-.cc-cal-wrote>summary::-webkit-details-marker{display:none;}
-.cc-cal-wrote>p{margin:0 0 6px;max-width:62ch;}
+.cc-cal-wrote>summary{display:flex;flex-wrap:wrap;align-items:center;gap:0 6px;min-height:44px;}
+.cc-cal-wrote>p{margin:0 0 6px;max-width:var(--m-card);}
 .cc-cal-whyq{font-weight:600;color:var(--gilt);text-decoration:underline;text-underline-offset:3px;}
-.cc-cal-sess .cc-cal-sl{color:var(--section);}
-.cc-cal-st{font-family:var(--font-read);font-size:16px;font-weight:600;letter-spacing:0;color:var(--title);}
+.cc-cal-sess .cc-cal-sl{color:var(--body);}     /* as .cc-sess */
+.cc-cal-st{font-size:var(--fs-body);font-weight:600;color:var(--title);}
 .cc-cal-day .cc-cal-sess>summary{padding-top:8px;padding-bottom:8px;}
 .cc-cal-day .cc-cal-sess>summary>.cc-ico{flex:none;align-self:flex-start;margin-top:2px;}
 .cc-cal-sb{display:flex;flex-wrap:wrap;align-items:baseline;gap:1px 10px;flex:1 1 auto;min-width:0;}
 /* Where the folded session took place, and each scene's place and people once it is open */
-.cc-cal-where{flex:1 0 100%;font-family:var(--font-ui);font-size:13px;font-weight:400;line-height:1.4;letter-spacing:0;color:var(--muted);}
+.cc-cal-where{flex:1 0 100%;font-size:var(--fs-fine);font-weight:400;line-height:1.4;color:var(--muted);}
 .cc-cal-sess[open] .cc-cal-where{display:none;}
 .cc-cal-scene+.cc-cal-scene{margin-top:12px;}
-.cc-cal-sceneh{display:flex;gap:7px;margin:4px 0 6px;font-family:var(--font-ui);font-size:13.5px;font-weight:600;line-height:1.4;color:var(--body2);}
-.cc-cal-sceneico{flex:none;display:inline-flex;margin-top:1px;color:var(--gilt);}
+.cc-cal-sceneh{display:flex;gap:7px;margin:4px 0 6px;font-size:var(--fs-fine);font-weight:600;line-height:1.4;color:var(--body);}
+.cc-cal-sceneico{flex:none;display:inline-flex;margin-top:1px;color:var(--muted);}
 .cc-cal-sceneico .cc-ico{width:16px;height:16px;}
 .cc-cal-evs .cc-cal-ev{align-items:center;min-height:44px;padding:4px;border-top:1px solid var(--line-faint);}
 .cc-cal-evs .cc-cal-ev .cc-evico{margin-top:0;}
-.cc-cal-evk{flex:none;margin-left:auto;font-family:var(--font-ui);font-size:13px;color:var(--muted);}
-.cc-cal-h3{margin:18px 0 8px;font-family:var(--font-head);font-size:14px;font-weight:700;letter-spacing:.1em;color:var(--section);}
-.cc-cal-told{margin:12px 0 0;font-family:var(--font-ui);font-size:13.5px;color:var(--muted);}
+.cc-cal-evk{flex:none;margin-left:auto;font-size:var(--fs-fine);color:var(--muted);}
+.cc-cal-h3{margin:20px 0 8px;font-size:var(--fs-body);font-weight:600;line-height:1.3;color:var(--title);}
+.cc-cal-told{margin:12px 0 0;font-size:var(--fs-fine);color:var(--muted);}
 .cc-cal-block .cc-h2 .cc-ico{width:18px;height:18px;}
-.cc-cal-span{margin:0 0 8px;font-size:17px;color:var(--body2);}
-.cc-cal-status{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:4px 0 16px;font-family:var(--font-ui);font-size:13.5px;}
+.cc-cal-span{margin:0 0 8px;font-size:var(--fs-body);color:var(--body);}
+.cc-cal-status{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:4px 0 16px;font-size:var(--fs-fine);}
 .cc-cal-undated{margin-top:22px;}
-.cc-cal-open{margin-top:14px;}
+.cc-cal-open{margin-top:24px;}
 /* A commitment's line is a sentence: it wraps, and its badge stays whole beside it */
 .cc-cal-commits .cc-row-sub{white-space:normal;line-height:1.4;}
 .cc-cal-commits .cc-badge{flex:none;}
 /* Commitments that belong together: what they share once, above them */
 .cc-cal-cgh{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;padding:8px 4px 4px;}
-.cc-cal-cgt{flex:1 1 0;min-width:0;margin:0;font-family:var(--font-read);font-size:17.5px;font-weight:600;line-height:1.25;color:var(--title);}
-.cc-cal-cgs{flex:1 0 100%;margin:0;font-family:var(--font-ui);font-size:13px;line-height:1.4;color:var(--muted);}
+.cc-cal-cgt{flex:1 1 0;min-width:0;margin:0;font-size:var(--fs-body);font-weight:600;line-height:1.25;color:var(--title);}
+.cc-cal-cgs{flex:1 0 100%;margin:0;padding-right:max(0px,100% - var(--m-card));font-size:var(--fs-fine);line-height:1.4;color:var(--muted);}
 .cc-cal-cgroup .cc-relrow{min-height:44px;margin-left:8px;padding:5px 4px 5px 10px;border-left:1px solid var(--line);}
-.cc-cal-cgroup .cc-relrow .cc-evrow-t{font-size:16.5px;font-weight:500;}
+.cc-cal-cgroup .cc-relrow .cc-evrow-t{font-size:var(--fs-body);font-weight:500;}
 
 /* Month grid: rows of the definition's week length, no weekday names */
-.cc-cal-month{margin-top:16px;}
-.cc-cal-mhead{display:flex;align-items:center;justify-content:center;gap:4px;margin-bottom:10px;}
-.cc-cal-mh{flex:0 1 7em;min-width:0;margin:0 clamp(0px,1vw,6px);text-align:center;font-family:var(--font-display);font-size:clamp(22px,4vw,26px);font-weight:700;color:var(--h1);}
-.cc-cal-mhead .cc-iconbtn{min-width:44px;min-height:44px;font-size:18px;}
-.cc-cal-mhead .cc-iconbtn:disabled{opacity:.35;cursor:default;}
+.cc-cal-month{margin-top:8px;}
+.cc-cal-mhead{display:flex;align-items:center;justify-content:center;gap:4px;}
+.cc-cal-mh{flex:0 1 7em;min-width:0;margin:0 clamp(0px,1vw,6px);text-align:center;font-family:var(--font-display);font-size:var(--fs-sect);font-weight:700;color:var(--title);}
+.cc-cal-mhead .cc-iconbtn{min-width:44px;min-height:44px;}
 .cc-cal-month .cc-cal-note.is-provisional{margin:0 0 10px;}
 .cc-cal-grid{display:grid;gap:clamp(3px,.8vw,4px);}
 .cc-cal-week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:clamp(3px,.8vw,4px);}
 .cc-cal-gc{display:flex;}
-.cc-cal-cell{position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;width:100%;min-height:clamp(48px,10vw,58px);padding:4px 5px 7px;border:1px solid var(--line-faint);border-radius:var(--r-sm);background:transparent;color:var(--muted);font-family:var(--font-ui);cursor:pointer;transition:background .15s ease,border-color .15s ease;}
-.cc-cal-cell:hover{background:var(--card-bg-hover);border-color:var(--card-border-hover);}
+.cc-cal-cell{position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;width:100%;min-height:clamp(48px,10vw,58px);padding:4px 5px 7px;border:1px solid var(--line-faint);border-radius:var(--r-sm);background:transparent;color:var(--muted);cursor:pointer;transition:background .15s ease,border-color .15s ease;}
 .cc-cal-cell:focus-visible{outline:2px solid var(--gilt);outline-offset:2px;}
 .cc-cal-cell.is-has{background:var(--card-bg);border-color:var(--card-border);color:var(--title);}
 .cc-cal-cell.is-future{border-style:dashed;border-color:var(--control-border);}
+.cc-cal-cell:hover{background:var(--card-bg-hover);border-color:var(--card-border-hover);}
+.cc-cal-cell:active{background:var(--elev);}
 .cc-cal-cell.is-cur{box-shadow:inset 0 0 0 2px var(--gilt);}
 .cc-cal-cell.is-sel{background:var(--elev);border-color:var(--card-border-sel);}
 .cc-cal-cell.is-sel::before{content:"";position:absolute;left:-1px;top:6px;bottom:6px;width:3px;background:var(--ribbon);}
-.cc-cal-date{font-size:15px;font-weight:600;line-height:1;}
-.cc-cal-cn{align-self:flex-end;padding:0 5px;border-radius:var(--r-sm);background:var(--gilt-hair);font-size:12px;font-weight:700;text-align:center;color:var(--gilt);}
-.cc-cal-cell:hover .cc-cal-cn,.cc-cal-cell.is-sel .cc-cal-cn{background:var(--card-bg);}   /* gilt on gilt over a raised cell: 4.4:1 */
+/* Forced colours: the chosen day in the system's pair for it (as base.css does for a chosen control), today in a thick edge */
+@media (forced-colors:active){
+  .cc-cal-cell.is-cur{border-width:3px;}
+  .cc-cal-cell.is-sel,.cc-cal-row.is-sel>:is(.cc-cal-dayl,.cc-cal-gap){forced-color-adjust:none;border-color:Highlight;background:Highlight;color:HighlightText;}
+  .cc-cal-cell.is-sel.is-cur{border-color:HighlightText;outline:1px solid Highlight;}
+  .cc-app :is(.cc-cal-cell,.cc-cal-row).is-sel :is(.cc-cal-date,.cc-cal-cn,.cc-cal-dn,.cc-cal-dl,.cc-cal-n,.cc-cal-mark,.cc-cal-curtag){background:none;border-color:currentColor;color:HighlightText;}
+}
+.cc-cal-date{font-size:var(--fs-sec);font-weight:600;line-height:1;}
+.cc-cal-cn{align-self:flex-end;padding:0 5px;border-radius:var(--r-sm);background:var(--line);font-size:var(--fs-fine);font-weight:600;line-height:18px;text-align:center;color:var(--title);}
 .cc-cal-cell .cc-cal-cn.is-zero{background:none;font-weight:400;color:var(--muted);}
 .cc-cal-marks{position:absolute;top:4px;right:4px;display:flex;gap:2px;}
 .cc-cal-marks .cc-ico{width:14px;height:14px;}
 .cc-cal-bars{position:absolute;left:6px;right:6px;bottom:3px;height:2px;border-radius:1px;}
 .cc-cal-cell.is-told .cc-cal-bars{background:var(--gilt-dim);}
 .cc-cal-cell.is-span .cc-cal-bars{height:3px;background:var(--ev-journey);}
-.cc-cal-keys{margin:8px 0 0;font-family:var(--font-ui);font-size:12.5px;color:var(--muted);}
+.cc-cal-keys{margin:8px 0 0;font-size:var(--fs-fine);color:var(--muted);}
 .cc-cal-pick{margin-top:16px;}
+.cc-cal-views button{min-height:44px;}     /* as high as «Fecha actual» beside it */
+@media (pointer:coarse){ .cc-commit .cc-fact{min-height:44px;} }     /* two names one over the other: a full target each */
+/* Phones and low windows: the page's own bar, with the Chronicle's filters at its end */
+.cc-cal-bar.cc-toolbar{flex-wrap:nowrap;margin-bottom:0;} .cc-cal-bar.cc-toolbar .cc-cal-tools{flex-wrap:nowrap;margin-left:auto;} .cc-cal:has(>.cc-toolbar){margin-top:0;}
+@media (max-width:359px){ .cc-cal-bar.cc-toolbar .cc-ico{width:20px;} .cc-cal-bar.cc-toolbar .cc-cal-today>.cc-ico{display:none;} }
 @media (max-width:719px){
+  .cc-cal-bar.cc-toolbar .cc-cal-tools{flex:1;} .cc-cal-bar .cc-cal-views{flex:none;} .cc-cal-bar .cc-cal-today{flex:1 1 auto;padding:0 8px;}
+  .cc-cal-line{margin-top:4px;gap:4px 16px;} .cc-cal-party{flex:1 0 100%;}
   .cc-cal-cell{min-height:50px;}
   .cc-cal-cell::after{content:"";position:absolute;inset:-2.5px;}   /* half the gap on each side is the cell's too */
   .cc-cal-marks{flex-direction:column;top:3px;gap:1px;}
   .cc-cal-marks>:not(:only-child) .cc-ico{width:11px;height:11px;}
   .cc-cal-cn{line-height:14px;}
-  .cc-commit .cc-facts dd>.cc-a{position:relative;display:inline-block;min-width:44px;margin:-10px 0;padding:10px 0;}   /* 44 px to the finger, the same lines to the eye */
+  .cc-commit .cc-facts dd>.cc-a{position:relative;display:inline-block;min-width:44px;margin:-10px 0;padding:var(--tap-pad) 0;}   /* 44 px to the finger, the same lines to the eye */
   .cc-cal-keys{display:none;}
   .cc-cal-party .cc-pcchip{flex:1 1 0;justify-content:center;gap:0;padding:4px 6px;}
   .cc-cal-party .cc-pcchip .cc-seal{display:none;}

@@ -45,6 +45,7 @@
       state: { past: "ended", strained: "strained", refuted: "ruled out", suspected: "unconfirmed" },
       certainty: { all: "All", confirmed: "Confirmed", suspected: "Suspected" },
       filter: {
+        show: "Show the graph",
         categories: "Kind of entity",
         types: "Kind of relation",
         certainty: "Certainty",

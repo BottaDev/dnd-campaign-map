@@ -105,7 +105,7 @@ built in parallel; only C1 is pulled ahead because three consumers need its date
 - After each merge: full `npm test` + `npm run test:browser` on integration; cross-feature checks of what is now connected
   (e.g. battles' "Arcos" block once arcs are in).
 - Duplication sweep at the end: one span calculator (calendar), one timeline component, one search matcher, one badge.
-- Shared docs (`data-model.md`, `features.md`, `architecture.md`, `design-system.md`, `development.md`, READMEs, `CLAUDE.md`)
+- Shared docs (`data-model.md`, `features.md`, `architecture.md`, `DESIGN_SYSTEM.md`, `development.md`, READMEs, `CLAUDE.md`)
   updated by the TL from each `docs/<feature>.md`.
 - Nothing is pushed or merged into `main` without the user's approval.
 

@@ -8,7 +8,7 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("fs");
 const path = require("path");
-const { Model, I18N, ROOT, buildReal, readText } = require("./helpers");
+const { Model, I18N, ROOT, buildReal, readText, sharedCss } = require("./helpers");
 const Tour = require("../js/chronicle-tour.js");
 
 const html = readText("index.html");
@@ -80,7 +80,7 @@ test("3 · never skipped in silence: every step that depends on an element or an
     }
   }
   // Structural steps target what is always on screen, ending in the section's own heading.
-  assert.match(String(Tour.STEPS.chronicle.target), /\.cc-chead/);
+  assert.match(String(Tour.STEPS.chronicle.target), /\.cc-sechead/);
   assert.match(String(Tour.STEPS.sessions.target), /\.cc-sechead/);
   assert.match(String(Tour.STEPS.quests.target), /\.cc-sechead/);
 });
@@ -269,21 +269,21 @@ function harness({ isMobile = false, events = true, sessions = true, quests = tr
     empty: new El("empty", { is: [".cc-empty"] }), chead: new El("chead"), scard: new El("scard", { is: [".cc-scard"] }),
     sechead: new El("sechead", { is: [".cc-sechead"] }), statusbar: new El("statusbar", { is: [".cc-statusbar"] }),
     searchbtn: new El("searchbtn"), helpBtn: new El("help?"), sheetHelp: new El("More→Help"),
-    marker: new El("marker", { rect: [630, 400, 26, 26], attrs: { "data-ev": "s12_07", "data-kind": "pin" } }),
+    marker: new El("marker", { rect: [630, 400, 26, 26], is: [".cc-marker"], attrs: { "data-ev": "s12_07", "data-kind": "pin" } }), others: [],
     mapbar: new El("mapbar", { rect: [0, 60, 1280, 50] }), zoom: new El("zoom", { rect: [1200, 700, 60, 90] }), popupEl: new El("popup", { rect: [560, 430, 300, 160] }),
   };
   E.vp = new El("map", { rect: [0, 60, 1280, 740] });
   const page = () => {
     const sec = s.hash.split("/")[1], home = s.hash === "#/chronicle", onMap = sec === "map";
-    E.vp.q = { ".cc-marker": markers ? [E.marker] : [] };
+    E.vp.q = { ".cc-marker": markers ? [E.marker, ...E.others] : [] };
     return {
       ".cc-tabs": isMobile ? [] : [E.tabs], ".cc-bottom": isMobile ? [E.bottom] : [],
       ".cc-top .cc-searchbtn": [E.searchbtn], ".cc-searchbtn": [E.searchbtn],
       ".cc-top [data-tour=help]": isMobile ? [] : [E.helpBtn], ".cc-sheet [data-tour=help]": isMobile && s.more ? [E.sheetHelp] : [],
-      ...(home ? { ".cc-group": events ? [E.group] : [], ".cc-evlist .cc-card": events ? [E.card] : [], ".cc-empty": events ? [] : [E.empty], ".cc-chead": [E.chead] } : {}),
+      ...(home ? { ".cc-group": events ? [E.group] : [], ".cc-evlist .cc-card": events ? [E.card] : [], ".cc-empty": events ? [] : [E.empty], ".cc-sechead": [E.chead] } : {}),
       ...(sec === "sessions" ? { ".cc-list .cc-scard": sessions ? [E.scard] : [], ".cc-sechead": [E.sechead] } : {}),
       ...(sec === "quests" ? { ".cc-statusbar": [E.statusbar], ".cc-sechead": [E.sechead] } : {}),
-      ...(onMap ? { ".cc-vp": [E.vp], ".cc-mapbar": [E.mapbar], ".cc-zoom": [E.zoom], ".cc-vp [data-popup]": s.popup ? [E.popupEl] : [] } : {}),
+      ...(onMap ? { ".cc-vp": [E.vp], ".cc-marker": E.vp.q[".cc-marker"], ".cc-mapbar": [E.mapbar], ".cc-zoom": [E.zoom], ".cc-vp [data-popup]": s.popup ? [E.popupEl] : [] } : {}),
     };
   };
   const doc = {
@@ -384,6 +384,26 @@ test("12 · runtime: between screens the spotlight closes before the page change
   assert.deepEqual(h.ended[0], { id: "main", completed: false, reason: "close", step: "map" });
 });
 
+test("12b · runtime: the marker a step points at is known to the map by its events, and followed when the map redraws it elsewhere", async () => {
+  const h = harness();
+  await h.start(); assert.equal(h.runner.marker(), null, "no marker yet");
+  for (let i = 0; i < 4; i++) await h.next();
+  assert.deepEqual(h.runner.marker(), ["s12_07"]);
+  // The phone is turned: the markers are grouped again and the same element now draws another one.
+  const El = h.E.marker.constructor, other = new El("other", { rect: [300, 300, 26, 26], is: [".cc-marker"], attrs: { "data-ev": "s12_01 s12_07", "data-kind": "cluster" } });
+  h.E.others.push(other); h.E.marker.attrs["data-ev"] = "s1_01";
+  h.runner.sync();
+  await h.until(() => h.shown().slice(-1)[0].el === "other", "the marker that has the event now");
+  assert.equal(h.runner.marker()[0], "s12_07", "still the one it was, for the way back");
+  h.E.marker.attrs["data-ev"] = "s12_07"; other.attrs["data-ev"] = "s12_01";
+  h.runner.sync();
+  await h.until(() => h.shown().slice(-1)[0].el === "marker" && h.log[h.log.length - 1].skip !== undefined, "turned back");
+  await h.next();
+  assert.equal(h.runner.marker(), null, "the card's step points at no marker");
+  h.runner.stop("close");
+  assert.equal(h.runner.marker(), null);
+});
+
 test("13 · runtime: “Siguiente” does nothing until the step's popover is there (no flying through steps)", async () => {
   const h = harness({ deferPopover: true });
   h.runner.start("main");
@@ -470,7 +490,7 @@ test("15 · index.html: tours are optional, own one history entry, keep the visi
   assert.ok(fs.existsSync(path.join(ROOT, "vendor/driver.js/LICENSE")), "MIT licence kept with the copy");
   assert.match(fs.readFileSync(path.join(ROOT, "vendor/driver.js/driver.js.iife.js"), "utf8"), /this\.driver\.js=/, "the IIFE build (window.driver.js.driver)");
   // The tour's popover: progress on top with a bar, "Omitir tutorial" beside it, a ring on the highlighted control.
-  assert.match(html, /\.driver-popover\.cc-tour \.cc-tour-head\{/);
-  assert.match(html, /\.driver-popover\.cc-tour \.cc-tour-skip\{/);
-  assert.match(html, /\.driver-active \.driver-active-element:not\(\.cc-marker\):not\(#driver-dummy-element\)\{outline:2px solid/);
+  assert.match(sharedCss(), /\.driver-popover\.cc-tour \.cc-tour-head\{/);
+  assert.match(sharedCss(), /\.driver-popover\.cc-tour \.cc-tour-skip\{/);
+  assert.match(sharedCss(), /\.driver-active \.driver-active-element:not\(\.cc-marker\):not\(#driver-dummy-element\)\{outline:2px solid/);
 });

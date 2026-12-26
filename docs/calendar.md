@@ -116,6 +116,9 @@ badStatus,unknownRef,badDeadline,deadlineBeforeStart}`, `calendar.event.{badDay,
   chips** (`ui.partyChips()`): the Chronicle's own party filter, one tap away — never a second one. Under it, **Open
   commitments (n)**, folded; absent when there are none. Commitments that belong together stand under one heading
   (`groupCommitments`) that says once what they share, here and wherever a list of them is drawn.
+- On phones that is two rows: *Agenda · Month*, *Current date* and *Filters* (`ui.filtersButton()`: the Chronicle's sheet, its
+  search inside), then the party's chips; the month's own arrows are the heading of its grid. In a low window one row holds
+  the arrows, the views and the filters.
 - **Filters** — every filter of the Chronicle, its search box included, applies to the events and to every count: "34 of 66
   events" on a day, "4 of 17" on a session, 0 in a cell whose day has a record. **Deadlines and commitments are never
   filtered**: they are the whole party's, and one hidden by a filter forgotten since yesterday would be missed. While a

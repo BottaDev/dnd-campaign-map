@@ -140,7 +140,9 @@ await check("page · at every width each part takes the whole column: its headin
     await page.waitForTimeout(150);
     const parts = await page.$$eval(".cc-bt-part", ps => ps.map(p => {
       const box = p.getBoundingClientRect(), h = p.querySelector(".cc-h2").getBoundingClientRect(), rest = [...p.children].slice(1).map(e => e.getBoundingClientRect()).filter(r => r.height);
-      return { name: p.className, ok: Math.abs(h.left - box.left) < 2 && rest.every(r => r.top >= h.bottom - 1 && Math.abs(r.left - box.left) < 8), widest: Math.round(box.width - Math.max(...rest.map(r => r.width))) };
+      // Running text stops at the reading measure (its max-width): there it is as wide as it may be.
+      const full = [...p.children].slice(1).some(e => { const most = parseFloat(getComputedStyle(e).maxWidth); return most && Math.abs(e.getBoundingClientRect().width - most) < 1; });
+      return { name: p.className, ok: Math.abs(h.left - box.left) < 2 && rest.every(r => r.top >= h.bottom - 1 && Math.abs(r.left - box.left) < 8), widest: full ? 0 : Math.round(box.width - Math.max(...rest.map(r => r.width))) };
     }));
     assert(parts.length >= 3, "the parts were found");
     eq(parts.filter(p => !p.ok || p.widest > 8), [], `${width}px: parts that leave part of the column empty`);
@@ -229,7 +231,7 @@ await check("detail · beside the list at 1280: sides, moments grouped by sessio
   eq(hashOf(page), "#/battles/battle/fx-clearing", "route");
   assert(await page.isVisible(".cc-bt-card.is-sel"), "the list stays beside the page, the card marked");
   eq((await page.textContent(".cc-doc-h")).trim(), "Fixture: el claro", "title");
-  eq((await page.textContent(".cc-dockind")).trim(), "Enfrentamiento", "kind");
+  assert((await page.textContent(".cc-doc .cc-kick")).trim().startsWith("Enfrentamiento"), "kind, over the title");
   eq(await page.$$eval(".cc-bt-side-h > span:first-child", h => h.map(x => x.textContent)), ["Grupo de prueba", "Elías, Hungar (?), Eskeliga", "Ashardalon"], "sides");
   assert(await page.isVisible(".cc-bt-side.is-neutral .cc-badge:has-text('Neutral')"), "neutral side marked");
   const fungrim = await page.textContent(".cc-bt-p.is-uncertain");
@@ -511,7 +513,7 @@ await check("i18n · ES → EN keeps the open battle; labels and content change 
   await page.waitForFunction(() => document.documentElement.lang === "en");
   eq(hashOf(page), "#/battles/battle/fx-clearing", "route kept");
   eq((await page.textContent(".cc-doc-h")).trim(), "Fixture: the clearing", "English title");
-  eq((await page.textContent(".cc-dockind")).trim(), "Battle", "kind");
+  assert((await page.textContent(".cc-doc .cc-kick")).trim().startsWith("Battle"), "kind, over the title");
   assert(await page.isVisible(".cc-tabs .cc-tab-label:has-text('Battle Log')"), "tab");
   const text = await page.evaluate(() => document.querySelector(".cc-app").innerText);
   for (const w of ["Bandos", "Desarrollo", "Resultado", "Enfrentamiento", "Victoria", "Sesión"]) assert(!text.includes(w), `Spanish left: ${w}`);
@@ -574,6 +576,21 @@ await check("keyboard · Tab from the search field reaches the filters and the c
   await ctx.close();
 });
 
+await check("list · a screen reader hears a card's title and how it ended as its name, the rest as its description, both languages", async () => {
+  for (const lang of ["es-AR", "en"]) {
+    const { ctx, page } = await open(DESKTOP, "#/battles", { data: "real", lang });
+    await page.waitForSelector(".cc-bt-card");
+    const all = await page.$$eval("a.cc-bt-card", as => as.map(a => { const x = s => { const e = a.querySelector(s); return e ? e.textContent.trim().replace(/\s+/g, " ") : ""; };
+      return { name: `${x(".cc-ctitle")} ${x(".cc-badge")}`, text: x(".cc-ctext"), meta: x(".cc-cmeta"), said: (a.getAttribute("aria-describedby") || "").split(" ").map(id => { const e = document.getElementById(id); return e ? e.textContent.trim().replace(/\s+/g, " ") : ""; }).join(" | ") }; }));
+    assert(all.length > 1, "cards to read");
+    for (const c of all) {
+      eq(await page.getByRole("link", { name: c.name, exact: true }).count(), 1, `${lang}: a link called «${c.name}»`);
+      assert(c.text && c.said.includes(c.text) && c.said.includes(c.meta), `${lang} «${c.name}»: described by its text and its line: ${c.said}`);
+    }
+    await ctx.close();
+  }
+});
+
 // ── Phone ───────────────────────────────────────────────────────────────────
 await check("phone · 320 px: the list, the filters and the longest page fit; the field's hint and the order are whole", async () => {
   for (const lang of ["es-AR", "en"]) {
@@ -618,7 +635,7 @@ await check("phone · touch: every link and button of a battle's page gives 44 p
   for (const [width, data, ids] of [[375, "real", ["hunt-for-elias", "kraghammer-dragon"]], [320, "real", ["hunt-for-elias"]], [390, "more", ["fx-clearing", "fx-turncoat", "fx-undated"]]]) {
     const { ctx, page } = await open({ ...PHONE, viewport: { width, height: 812 } }, "#/battles", { data });
     await page.waitForSelector(".cc-bt-card");
-    const gap = () => page.evaluate(() => Math.round(document.querySelector(".cc-bt-list").getBoundingClientRect().top - document.querySelector(".cc-bt-page .cc-results").getBoundingClientRect().bottom));
+    const gap = () => page.evaluate(() => Math.round(document.querySelector(".cc-bt-list").getBoundingClientRect().top - document.querySelector(".cc-bt-page .cc-lt").getBoundingClientRect().bottom));
     assert(await gap() >= 12, `${width} px: the first card is ${await gap()} px from the order buttons`);
     for (const id of ids) {
       await go(page, `#/battles/battle/${id}`);
@@ -634,7 +651,7 @@ await check("phone · touch: every link and button of a battle's page gives 44 p
 
 await check("phone · 375 px: the section under More, the list and the page full width, sides stacked, filters fit", async () => {
   const { ctx, page } = await open(PHONE, "#/chronicle");
-  await page.tap(".cc-bottom button[aria-haspopup=true]");
+  await page.tap("[data-more=sheet]");
   await page.waitForSelector(".cc-sheet a[href='#/battles']");
   await page.tap(".cc-sheet a[href='#/battles']");
   await page.waitForSelector(".cc-bt-card");
@@ -643,7 +660,8 @@ await check("phone · 375 px: the section under More, the list and the page full
   await page.waitForSelector("#cc-bt-filters");
   await noOverflow(page);
   await page.screenshot({ path: path.join(OUT, "battles-phone-list.png") });
-  await page.click("button[aria-controls=cc-bt-filters]");
+  await page.click(".cc-sheet-f .cc-btn:last-child");                         // the filters are a sheet on phones; its last button shows what is left
+  await page.waitForSelector(".cc-sheet", { state: "detached" });
   await page.tap(".cc-bt-card[data-battle='fx-clearing']");
   await page.waitForSelector(".cc-bt .cc-doc-h");
   await noOverflow(page);
