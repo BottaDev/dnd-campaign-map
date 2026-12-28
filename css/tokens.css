@@ -13,7 +13,7 @@
 
 .cc-app,.cc-tour{color-scheme:dark;
   /* ── Surfaces, darkest to lightest: desk < field < page < card < hover < raised ── */
-  --desk:#0e0d0c; --app-bg:radial-gradient(90% 60% at 50% 30%,#171412,#0e0d0c);   /* what the book lies on */
+  --desk:#0e0d0c; --app-bg:radial-gradient(75% 520px at 50% 72px,#211a14,#0e0d0c);   /* what the book lies on: a lamp over the desk */
   --input-bg:#0f0e0c;
   --page:#171412; --page-r:#1a1715;                                   /* list page · reading page, a shade lighter */
   --card-bg:#211f1b; --card-bg-hover:#282521; --card-bg-quiet:#1b1916; /* a plate · under the pointer · one that is closed */
@@ -22,12 +22,21 @@
   --wash:rgba(242,237,228,.05);                                       /* a faint light over any surface */
   --scrim:rgba(6,5,4,.68);                                            /* behind a dialog */
   --label-bg:rgba(14,13,12,.88); --vignette:rgba(14,13,12,.72); --well:rgba(14,13,12,.4);   /* names over the map | its shaded edge | controls on leather */
+  /* A section made of pieces (.cc-page.is-desk): each has the surface of what it is — a panel holds a subject, a tile is
+     pressed, a well is detail inside either, embers are what has a deadline, the cover is the last volume of the log */
+  --sec:#1c1916; --sec-line:#3b342a; --sec-edge:inset 0 1px 0 rgba(255,242,214,.05);
+  --tile:#2a251f; --tile-h:#352e26; --tile-line:#574b39; --tile-line-h:#8b7345; --tile-light:linear-gradient(rgba(255,255,255,.035),transparent 45%);
+  --deep:#100e0c; --deep-line:#2f2921;
+  --ember:#f0a06a; --ember-pale:#ffd0a3; --ember-line:#8f4d2c; --ember-tile:#2c1e18; --ember-tile-h:#3a261c; --ember-tile-line:#7c4a30;
+  --ember-bg:radial-gradient(90% 130% at 0 0,#5a2c19,transparent 62%),radial-gradient(60% 120% at 100% 100%,#3a1f15,transparent 70%),#1f1613;
+  --cover-line:#6b3438; --cover-bg:linear-gradient(90deg,rgba(0,0,0,.45) 0 13px,rgba(255,255,255,.07) 14px,transparent 16px),radial-gradient(120% 90% at 70% 0,#4a2024,transparent 70%),#241416;
   /* Texture, for large still surfaces only; the veil keeps it under the text */
   --paper:url("../assets/textures/paper.webp"); --leather:url("../assets/textures/leather.webp");
   --page-veil:linear-gradient(rgba(23,20,18,.72),rgba(23,20,18,.72)); --popup-veil:linear-gradient(rgba(36,33,29,.72),rgba(36,33,29,.72));
   --page-bg:var(--page-veil),var(--paper),var(--page); --panel-bg:var(--page-veil),var(--paper),var(--page-r);
   --popup-bg:var(--popup-veil),var(--paper),var(--popup);
   --bar-bg:var(--leather),#1b1513; --float-bg:var(--leather),#1b1513;
+  --sec-veil:linear-gradient(rgba(28,25,22,.74),rgba(28,25,22,.74)); --sec-bg:var(--sec-veil),var(--paper),var(--sec);
   --sticky-bg:var(--page-bg); --sticky-bg-r:var(--panel-bg);          /* a bar stuck over a page: the page itself, opaque */
 
   /* ── Ink: three strengths, all 4.5:1 or more on every surface above ── */
@@ -66,6 +75,9 @@
   --ev-discovery:#6fb3a4; --ev-journey:#98b072; --ev-turning:#eadcc0; --ev-neutral:#a68d6b;
   --lore:#97b4c6;                                                     /* canon lore: the published worlds, beside the campaign's */
 
+  /* ── Who somebody is, by category: the frame of a figure and its emblem, the graph's node, the directory's tab ── */
+  --cat-party:var(--gilt); --cat-person:#e4cd9a; --cat-deity:#c3b3e0; --cat-creature:#7cc4b2; --cat-faction:#e0a283;
+
   /* ── The map's seals: pins of dark leather, clusters of crimson wax ── */
   --pin-bg:#1b1513; --wax:radial-gradient(circle at 35% 30%,#b54350,#842530); --count-bg:#a5333e; --wax-ink:#f7eedc;
   --pin-halo:rgba(184,64,76,.28); --mount:rgba(27,21,19,.92); --map-filter:sepia(.12) brightness(.88) contrast(1.05);
@@ -79,7 +91,11 @@
   --bar-shadow:inset 0 -4px 0 -3px var(--gilt-line),0 6px 20px rgba(0,0,0,.5);
   --ribbon-shadow:drop-shadow(0 2px 2px rgba(0,0,0,.4)); --seal-shadow:0 2px 6px rgba(0,0,0,.3);
   --bottom-shadow:inset 0 4px 0 -3px var(--gilt-line),0 -8px 18px rgba(0,0,0,.4); --pin-shadow:0 3px 8px rgba(0,0,0,.6); --pin-pulse:rgba(184,64,76,.55);
+  --panel-shadow:0 10px 26px rgba(0,0,0,.4); --tile-shadow:0 3px 8px rgba(0,0,0,.32); --tile-shadow-h:0 10px 20px rgba(0,0,0,.45); --well-shadow:inset 0 2px 8px rgba(0,0,0,.6); --fig-shadow:0 5px 12px rgba(0,0,0,.5);
   --selection:rgba(203,166,93,.35);
+
+  /* ── Movement: an answer to a touch, a change of state, a panel that comes in. Only opacity and transform; never a loop ── */
+  --mo-quick:.13s; --mo-state:.2s; --mo-panel:.26s; --ease:cubic-bezier(.2,.7,.2,1);
 
   /* ── Type: two families. Cormorant for titles, never in a paragraph, never under 21px; Source Sans 3 for the rest ── */
   --font-display:'Cormorant Garamond','Cormorant Fallback',Georgia,serif;
@@ -95,9 +111,10 @@
   --ctl:40px; --tap:36px;                                             /* a button's or field's height · the least any target takes */
   --tap-pad:calc((44px - 1lh)/2 + .5px);                               /* the padding that takes a link alone in its line to 44px, whatever the line's height */
   --h-top:64px; --h-bottom:0px;                                       /* the two leather bars */
-  --w-page:900px; --w-mid:1060px; --w-wide:1160px; --w-read:800px;    /* a page's content, by section */
+  --w-desk:1240px; --w-page:900px; --w-mid:1060px; --w-wide:1160px; --w-read:800px;    /* a page's content, by section */
   --page-x:44px;                                                      /* a page's side margin */
-  --r-sm:4px; --r-page:6px;
+  --r-sm:4px; --r-page:6px; --r-panel:8px;
+  --gap:22px;                                                         /* between the pieces of a section */
 
   /* ── Layers over the page, lowest to highest; the guided tour (Driver.js) lies over them all. Inside a page, the map or the
      graph, small numbers of their own (under 15) ── */
@@ -107,7 +124,7 @@
   --fold:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 6 8 10.5 12.5 6'/%3E%3C/svg%3E");
 }
 /* Phones: a full-width page, smaller titles, the bottom bar. */
-@media (max-width:719px){ .cc-app,.cc-tour{--fs-page:30px;--fs-sect:22px;--fs-read:17px;--h-top:54px;--h-bottom:60px;--page-x:16px;} }
+@media (max-width:719px){ .cc-app,.cc-tour{--fs-page:30px;--fs-sect:22px;--fs-read:17px;--h-top:54px;--h-bottom:60px;--page-x:16px;--gap:14px;} }
 /* A finger: every control on its own answers on 44px. */
 @media (pointer:coarse),(max-width:719px){ .cc-app,.cc-tour{--ctl:44px;--tap:44px;} }
 /* A low window (a phone on its side, a page at 400 %): the bars and the titles give the room to the text. */
@@ -123,6 +140,7 @@
 /* How a battle ended, and how each person came out of it */
 .tone-victory,.tone-survived{--tone:var(--success);} .tone-defeat,.tone-died{--tone:var(--danger);} .tone-retreat,.tone-captured{--tone:var(--warning);}
 .tone-interrupted,.tone-escaped{--tone:var(--info);} .tone-undecided,.tone-ambiguous{--tone:var(--muted);}
+.cat-party{--cat:var(--cat-party);} .cat-person{--cat:var(--cat-person);} .cat-deity{--cat:var(--cat-deity);} .cat-creature{--cat:var(--cat-creature);} .cat-faction{--cat:var(--cat-faction);}
 /* By what it means (--sem-*), for whatever is none of the above */
 .tone-danger{--tone:var(--sem-danger);} .tone-urgent{--tone:var(--sem-urgent);} .tone-good{--tone:var(--sem-good);} .tone-info{--tone:var(--sem-info);}
 .tone-magic{--tone:var(--sem-magic);} .tone-story{--tone:var(--sem-story);} .tone-unknown{--tone:var(--sem-unknown);}

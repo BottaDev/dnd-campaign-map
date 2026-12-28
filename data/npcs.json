@@ -650,6 +650,7 @@
     "aliases": ["Sarenrae, the Everlight"],
     "category": "deity",
     "race": "goddess",
+    "emblem": "phoenix",
     "relations": [
       {
         "id": "sorfon",
@@ -688,6 +689,7 @@
     "name": "The Raven Queen",
     "category": "deity",
     "race": "goddess",
+    "emblem": "feather",
     "relations": [
       {
         "id": "mortis",
@@ -714,6 +716,7 @@
     "aliases": ["Bahamut", "The Archon of Bahamut"],
     "category": "deity",
     "race": "dragon god",
+    "emblem": "dragon",
     "relations": [
       {
         "id": "cromulus",
@@ -738,6 +741,7 @@
     "aliases": ["Torog (?)", "Torog"],
     "category": "deity",
     "race": "Betrayer God",
+    "emblem": "hands",
     "relations": [
       {
         "id": "haftifaflmorhen",

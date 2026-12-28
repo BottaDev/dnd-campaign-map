@@ -1203,6 +1203,27 @@ const PLACE_ICONS = iconSet(Icons.PLACE_ICON_SHAPES,1.6);
 const PERSON_ICONS = iconSet(Icons.PERSON_ICON_SHAPES,1.6);
 const ICON_SETS = { ICON:ICONS, EVENT:EVENT_ICONS, STATUS:STATUS_ICONS, PLACE:PLACE_ICONS, PERSON:PERSON_ICONS };
 const iconOf = name => { const c=Icons.find(name); return c?ICON_SETS[c.set][c.key]:null; };
+// The codex's thematic drawings (Icons.EMBLEM_SHAPES, 48×48, two tones): what a page is about, at 28px and more. Decorative
+// like the icons: always beside its words. `mark` writes a number on it (the page of a book).
+const emblemOf = (name,o) => {
+  const ds=Icons.EMBLEM_SHAPES[name]; if(!ds) return null;
+  const x=o||{};
+  return h("svg",{key:x.key,className:"cc-em"+(x.cls?` ${x.cls}`:""),viewBox:"0 0 48 48",fill:"none",stroke:"none",strokeLinecap:"round",strokeLinejoin:"round","aria-hidden":"true",focusable:"false","data-emblem":name,style:x.size?{"--em":`${x.size}px`}:undefined},
+    ds.map((s,i)=>{
+      const [,how,w,d]=/^([xbsl])([\d.]*) (.+)$/.exec(s), line={stroke:"currentColor",strokeWidth:w||2.2};
+      return h("path",{key:i,d,...(how==="s"?{fill:"currentColor"}:how==="l"?line:{fill:"currentColor",fillOpacity:.24,...(how==="x"?line:null)})});
+    }),
+    x.mark?h("text",{className:"cc-em-mark",x:24,y:31,fontSize:12,textAnchor:"middle",fill:"currentColor"},x.mark):null);
+};
+// The frame of a person without a portrait, by category — the shapes of the relationship graph: a circle, a deity's double
+// ring with its four points, a creature's diamond, a faction's shield.
+const FRAMES = {
+  person:[["circle",{cx:32,cy:32,r:30}]],
+  deity:[["circle",{cx:32,cy:32,r:28}],["circle",{cx:32,cy:32,r:23.5,strokeWidth:1.2,fill:"none"}],["path",{d:"M32 0l2.6 4.4h-5.2zM32 64l-2.6-4.4h5.2zM0 32l4.4-2.6v5.2zM64 32l-4.4 2.6v-5.2z",fill:"currentColor",stroke:"none"}]],
+  creature:[["path",{d:"M32 1.5 62.5 32 32 62.5 1.5 32z"}]],
+  faction:[["path",{d:"M32 2 58 10.5V32c0 15.5-10.5 25.5-26 30C16.5 57.5 6 47.5 6 32V10.5z"}]],
+};
+const FRAME_ELS = Object.fromEntries(Object.entries(FRAMES).map(([k,xs])=>[k,h("svg",{className:"cc-fig-f",viewBox:"0 0 64 64",fill:"var(--fig-bg)",stroke:"currentColor",strokeWidth:2,strokeLinejoin:"round","aria-hidden":"true",focusable:"false"},xs.map(([tag,a],i)=>h(tag,{key:i,...a})))]));
 const PAGE_ICONS = { ...ICONS, effects:iconOf("active"), decision:iconOf("decision") };     // the template's `icons`: also what is in effect, and what was decided
 
 // ── Route line styles: one colour + dash pattern per party member (party order) ─
@@ -1399,6 +1420,8 @@ class Component extends DCLogic {
     this._findEls={}; this._findMsg={};
     this.findRefs = Object.fromEntries(Object.keys(FIND_STATE).map(k=>[k,el=>{ this._findEls[k]=el; }]));
     this.headRef   = el=>{ this._headEl=el; };
+    // The chosen tab, brought whole into a strip wider than its place (a phone's): only the strip moves, never the page.
+    this._tabInView = el=>{ const s=el&&el.parentElement; if(!s||s.scrollWidth<=s.clientWidth) return; const a=el.offsetLeft-28, b=el.offsetLeft+el.offsetWidth+28; if(a<s.scrollLeft) s.scrollLeft=a; else if(b>s.scrollLeft+s.clientWidth) s.scrollLeft=b-s.clientWidth; };
     this.helpHeadRef = el=>{ this._helpHead=el; };
     // The first-visit welcome takes the focus once, the first time it appears and only while nothing
     // else has it: keyboard and screen-reader visitors land in it (Tab → its buttons); nothing moves.
@@ -2167,6 +2190,15 @@ class Component extends DCLogic {
   cmp(a,b)        { return String(a).localeCompare(String(b),this.state.lang); }
   seal(p)         { return p&&p.sealImg?`background-image:url("${p.sealImg}");`:""; }
   sealCls(p,extra){ return "cc-seal"+(p&&!p.sealImg?` mono mono-${p.category}`:"")+(extra?" "+extra:""); }
+  // Somebody at the size of a figure: a party member's portrait; for anyone else, the frame of their category with their
+  // emblem in it — or, for a person, whose records name none, the initial. `mark` = an emblem over its edge (how they came
+  // out of a battle), with its tone. Always beside the name: hidden from a screen reader.
+  figureEl(p,o){
+    const x=o||{}, style={...(x.size?{"--fig":`${x.size}px`}:null)}, mark=x.mark?h("span",{className:`cc-fig-m tone-${x.tone||x.mark}`},emblemOf(x.mark)):null, key=x.key||p.id;
+    if(p.sealImg) return h("span",{key,className:"cc-fig is-portrait"+(x.cls?` ${x.cls}`:""),style,"aria-hidden":"true"},h("span",{className:"cc-fig-p",style:styleOf(this.seal(p))}),mark);
+    const cat=FRAMES[p.category]?p.category:"person", em=Icons.personEmblem(p);
+    return h("span",{key,className:`cc-fig cat-${cat}`+(x.cls?` ${x.cls}`:""),style,"aria-hidden":"true"},FRAME_ELS[cat],em==="person"?h("span",{className:"cc-fig-i"},this.mono(p)):emblemOf(em),mark);
+  }
   mono(p)         { return p&&!p.sealImg?((p.name.replace(/^(the|an?|el|la|los|las|un|una)\s+/i,"").match(/[A-Za-zÀ-ÿ]/)||["?"])[0].toUpperCase()):""; }
   // Every event is identified the same way everywhere (cards, rows, map popups): its type icon,
   // tinted by the type's family (.ev-<family> → --ev), next to the type label.
@@ -2240,6 +2272,9 @@ class Component extends DCLogic {
       fact:(icon,value,o)=>app.factEl(icon,value,o), facts:(list,id)=>app.factsEl(list,id), factOf:(name,params,o)=>app.factOf(name,params,o),
       dueFact:(st,o)=>app.dueFact(st,o), seals:(ids,size,o)=>app.sealsEl(ids,size,o),
       seal:p=>styleOf(app.seal(p)), sealCls:(p,x)=>app.sealCls(p,x), mono:p=>app.mono(p),
+      // The codex's emblems (ui.emblem("heart",{size:68})), of a person or a place, and somebody as a framed figure.
+      emblem:emblemOf, personEmblem:p=>Icons.personEmblem(p), placeEmblem:pl=>Icons.placeEmblem(pl), figure:(p,o)=>app.figureEl(p,o),
+      panelHead:(emblem,title,o)=>app.panelHeadEl(emblem,title,o), tabs:o=>app.tabsEl(o), tabPanel:(o,...kids)=>app.tabPanelEl(o,...kids),
       icon:iconOf, eventIcon:ev=>app.evIcon(ev), statusIcon:tone=>app.statusIcon(tone), placeIcon:pl=>app.placeIcon(pl), personIcon:p=>app.personIcon(p),
       // The page's own markup for what the helpers above describe (chips, rows, badges, event timelines).
       chip:vm=>app.chipEl(vm), relRow:vm=>app.relRowEl(vm), evRowEl:vm=>app.evRowEl(vm), badge:(tone,label,id)=>app.badgeEl(tone,label,id), cardIds:(kind,id,more)=>app.cardIds(kind,id,more),
@@ -2376,6 +2411,26 @@ class Component extends DCLogic {
       o.facts?h("span",{className:"cc-line-f",id:`${x.did}-f`},o.facts):null,
       o.why?h("span",{className:"cc-line-w",id:x.did},o.why):null);
   }
+  // The heading of a panel: the emblem of what it holds in a medallion, its title and how much there is. o = {n, nLabel (the
+  // number said whole), end (what goes at the end of the row), id, tag ("h2"), tone, figure (instead of the emblem)}.
+  panelHeadEl(emblem,title,o){
+    const x=o||{};
+    return h("div",{className:"cc-ph"+(x.tone?` tone-${x.tone}`:"")},x.figure||(emblem?h("span",{className:"cc-sig"},emblemOf(emblem)):null),
+      h(x.tag||"h2",{className:"cc-ph-t",id:x.id},title),
+      x.n!=null?h("span",{className:"cc-ph-n","aria-label":x.nLabel},x.n):null,x.end?h("span",{className:"cc-ph-e"},x.end):null);
+  }
+  // Tabs over one place: {id, label, on, pick(id), tabs:[{id, label, emblem, n, nLabel, href}], cls}. A tab with href is a link
+  // (it can be opened apart, and its address says which one is open); a plain click calls pick. One Tab stop: ←/→, Home and End
+  // move and choose, and the focus stays on the strip. Its panels: tabPanelEl({id, tab, on}, …), kept in the page, hidden.
+  tabsEl(o){
+    const at=o.tabs.findIndex(x=>x.id===o.on), pick=(x,el)=>{ if(x.id!==o.on) o.pick(x.id); if(el) requestAnimationFrame(()=>{ const b=document.getElementById(`${o.id}-t-${x.id}`); if(b) b.focus(); }); };
+    const keys=e=>{ const n=o.tabs.length, to={ArrowRight:(at+1)%n,ArrowLeft:(at-1+n)%n,Home:0,End:n-1}[e.key]; if(to==null||e.altKey||e.ctrlKey||e.metaKey) return; e.preventDefault(); e.stopPropagation(); pick(o.tabs[to],true); };
+    return h("div",{className:"cc-leaves"+(o.cls?` ${o.cls}`:""),role:"tablist","aria-label":o.label,onKeyDown:keys},o.tabs.map(x=>{ const on=x.id===o.on;
+      return h(x.href?"a":"button",{key:x.id,type:x.href?undefined:"button",href:x.href,id:`${o.id}-t-${x.id}`,role:"tab",className:"cc-leaf"+(on?" is-on":""),"aria-selected":on?"true":"false","aria-controls":`${o.id}-p-${x.id}`,tabIndex:on?0:-1,"data-tab":x.id,ref:on?this._tabInView:undefined,
+        onClick:e=>{ if(x.href&&(e.ctrlKey||e.metaKey||e.shiftKey||e.button)) return; e.preventDefault(); pick(x); }},
+        emblemOf(x.emblem),h("span",{className:"cc-leaf-l"},x.label),x.n!=null?h("span",{className:"cc-leaf-n","aria-label":x.nLabel},x.n):null); }));
+  }
+  tabPanelEl(o,...kids){ return h("div",{key:o.key||o.tab,className:"cc-leafp"+(o.cls?` ${o.cls}`:""),id:`${o.id}-p-${o.tab}`,role:"tabpanel","aria-labelledby":`${o.id}-t-${o.tab}`,hidden:!o.on,tabIndex:o.focusable?0:undefined},...kids); }
   // A status / result badge: the tone's icon and its label (never colour alone).
   badgeEl(tone,label,id){ return h("span",{className:`cc-badge tone-${tone||"other"}`,id},this.statusIcon(tone),label); }
   // An event-reference timeline — [{eventId, role?, note?, certainty?}] in their recorded order, grouped by session:

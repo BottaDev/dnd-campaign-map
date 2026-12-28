@@ -38,7 +38,7 @@ a.cc-minimap:hover::after{outline-color:var(--gilt-line);}
 .cc-mapbar>*{pointer-events:auto;}
 @media (max-width:719px){ .cc-mapbar{top:12px;left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));} .cc-mapbar>.cc-maphelp{flex:none;} }
 /* Controls over the map: leather, a dim gilt edge (bright when open), gold icons */
-.cc-mapbtn{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0 14px;border-radius:var(--r-sm);border:1px solid var(--gilt-dim);background:var(--float-bg);color:var(--title);font-size:var(--fs-meta);font-weight:600;cursor:pointer;box-shadow:var(--float-shadow);white-space:nowrap;transition:border-color .15s ease;}
+.cc-mapbtn{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0 14px;border-radius:var(--r-sm);border:1px solid var(--gilt-dim);background:var(--float-bg);color:var(--title);font-size:var(--fs-meta);font-weight:600;cursor:pointer;box-shadow:var(--float-shadow);white-space:nowrap;transition:border-color var(--mo-quick) ease;}
 .cc-mapbtn:hover,.cc-mapbtn[aria-expanded=true]{border-color:var(--gilt);}
 .cc-mapbtn:active{background:var(--elev);}
 .cc-mapbtn .cc-ico{width:18px;height:18px;color:var(--gilt);}
@@ -46,7 +46,7 @@ a.cc-minimap:hover::after{outline-color:var(--gilt-line);}
 .cc-zoom>:not(.cc-zlabel){pointer-events:auto;}
 @media (max-width:719px){ .cc-zoom{right:max(12px,env(safe-area-inset-right));bottom:12px;} }
 .cc-zoomgrp{display:flex;flex-direction:column;border-radius:var(--r-sm);overflow:hidden;border:1px solid var(--gilt-dim);box-shadow:var(--float-shadow);}
-.cc-zbtn{width:44px;height:44px;border:none;background:var(--float-bg);color:var(--title);font-size:var(--fs-card);font-weight:500;line-height:1;cursor:pointer;transition:color .15s ease;}
+.cc-zbtn{width:44px;height:44px;border:none;background:var(--float-bg);color:var(--title);font-size:var(--fs-card);font-weight:500;line-height:1;cursor:pointer;transition:color var(--mo-quick) ease;}
 .cc-zbtn:hover{color:var(--gilt);}
 .cc-zbtn:active{background:var(--elev);}
 .cc-zoomgrp .cc-zbtn+.cc-zbtn{border-top:1px solid var(--gilt-dim);}
@@ -55,13 +55,13 @@ a.cc-minimap:hover::after{outline-color:var(--gilt-line);}
 .cc-zlabel{margin-bottom:10px;padding:3px 9px;border-radius:var(--r-sm);background:var(--label-bg);font-size:var(--fs-map);color:var(--title);pointer-events:none;}
 @media (max-width:420px),(max-height:480px){ .cc-zlabel{display:none;} }     /* there it would lie on the markers */
 .cc-mapwrap.has-popup .cc-zlabel{display:none;}     /* a card may reach the plate's foot: the words give it the room */
-.cc-mappanel{position:absolute;top:90px;left:max(36px,env(safe-area-inset-left));z-index:13;width:min(322px,calc(100% - 72px));max-height:calc(100% - 184px);overflow-y:auto;padding:16px;border-radius:var(--r-sm);border:1px solid var(--popup-border);background:var(--page-bg);box-shadow:var(--popup-shadow);animation:chr-pop .15s ease both;}
+.cc-mappanel{position:absolute;top:90px;left:max(36px,env(safe-area-inset-left));z-index:13;width:min(322px,calc(100% - 72px));max-height:calc(100% - 184px);overflow-y:auto;padding:16px;border-radius:var(--r-sm);border:1px solid var(--popup-border);background:var(--page-bg);box-shadow:var(--popup-shadow);animation:chr-pop var(--mo-quick) ease both;}
 /* On a phone a sheet over the lower half at most: the journeys it lights up are seen above it */
 @media (max-width:719px){ .cc-mappanel{top:auto;left:0;right:0;bottom:0;width:auto;max-height:48%;padding:0 max(16px,env(safe-area-inset-right)) 16px max(16px,env(safe-area-inset-left));border-width:1px 0 0;border-radius:var(--r-page) var(--r-page) 0 0;} .cc-mapwrap.has-panel .cc-zoom{display:none;} }
 @media (max-width:719px),(max-height:480px){ .cc-mappanel>.cc-mp-h:first-child{position:sticky;top:0;z-index:1;margin:0 -8px 6px 0;padding:4px 0;background:var(--page);} }
 .cc-mp-h{display:flex;align-items:center;gap:8px;margin-bottom:10px;font-family:var(--font-display);font-size:var(--fs-card);font-weight:700;line-height:1.2;color:var(--title);}
 .cc-mp-h::before{content:"\2726";content:"\2726" / "";font-family:var(--font-ui);font-size:var(--fs-fine);color:var(--gilt);}
-.cc-partyrow{display:flex;align-items:center;gap:11px;width:100%;min-height:52px;padding:7px 10px;margin-bottom:6px;border-radius:var(--r-sm);cursor:pointer;text-align:left;border:1px solid var(--line);background:var(--card-bg);transition:border-color .15s ease,background .15s ease;}
+.cc-partyrow{display:flex;align-items:center;gap:11px;width:100%;min-height:52px;padding:7px 10px;margin-bottom:6px;border-radius:var(--r-sm);cursor:pointer;text-align:left;border:1px solid var(--line);background:var(--card-bg);transition:border-color var(--mo-quick) ease,background var(--mo-quick) ease;}
 .cc-partyrow:hover{border-color:var(--gilt-dim);background:var(--card-bg-hover);}
 .cc-partyrow .cc-seal{border-width:2px;}
 /* Hidden from the map: the row stays readable — dashed, its portrait and line dimmed, its name quieter */
@@ -103,7 +103,7 @@ a.cc-minimap:hover::after{outline-color:var(--gilt-line);}
 .cc-legend-row .cc-swatch{margin-left:0;}
 .cc-mp-note{margin:4px 0 6px;padding-top:10px;border-top:1px solid var(--line);font-size:var(--fs-fine);line-height:1.45;color:var(--muted);}
 .cc-plist{display:grid;max-height:300px;overflow-y:auto;overscroll-behavior:contain;margin:0 -6px;-webkit-overflow-scrolling:touch;}
-.cc-plist-i{display:flex;align-items:flex-start;gap:10px;width:100%;min-height:48px;padding:7px 6px;border:0;border-top:1px solid var(--line-faint);background:none;text-align:left;cursor:pointer;border-radius:0;transition:background .15s ease;}
+.cc-plist-i{display:flex;align-items:flex-start;gap:10px;width:100%;min-height:48px;padding:7px 6px;border:0;border-top:1px solid var(--line-faint);background:none;text-align:left;cursor:pointer;border-radius:0;transition:background var(--mo-quick) ease;}
 .cc-plist-i:first-child{border-top:0;}
 .cc-plist-i:hover{background:var(--card-bg-hover);}
 .cc-plist-i:active{background:var(--elev);}
@@ -114,7 +114,7 @@ a.cc-minimap:hover::after{outline-color:var(--gilt-line);}
 .cc-popup-nav{display:flex;align-items:center;gap:4px;margin-top:8px;padding-top:6px;border-top:1px solid var(--line);}
 .cc-popup-nav .cc-popup-n{margin:0;}
 .cc-popup-nav .cc-linkbtn{padding:4px;font-size:var(--fs-fine);}
-.cc-popup-step{width:var(--tap);height:var(--tap);border:1px solid var(--control-border);border-radius:var(--r-sm);background:transparent;color:var(--gilt);font-size:var(--fs-read);line-height:1;cursor:pointer;padding:0;transition:border-color .15s ease;}
+.cc-popup-step{width:var(--tap);height:var(--tap);border:1px solid var(--control-border);border-radius:var(--r-sm);background:transparent;color:var(--gilt);font-size:var(--fs-read);line-height:1;cursor:pointer;padding:0;transition:border-color var(--mo-quick) ease;}
 .cc-popup-step:hover{border-color:var(--gilt-dim);}
 .cc-popup-step:active{background:var(--elev);}
 @media (max-width:719px) and (min-height:481px){ .cc-mapwrap.has-popup .cc-zoom{display:none;} }   /* the popup needs the whole phone screen */

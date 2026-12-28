@@ -180,9 +180,9 @@
       "locationId", "xp", "yp", "characterIds", "npcIds", "questIds", "relatedEventIds"],
     session: ["dateLabel", "title", "playedOn", "startedHere", "endedHere", "partyAt", "ig", "effects", "activePlots", "completedPlots", "global", "recap"],
     quest: ["id", "title", "status", "giver", "giverId", "summary", "objectives", "sessions", "characterIds", "protagonistIds"],
-    place: ["id", "name", "aliases", "kind", "parentId", "xp", "yp", "mapPrecision"],
+    place: ["id", "name", "aliases", "kind", "emblem", "parentId", "xp", "yp", "mapPrecision"],
     character: ["id", "name", "role", "color", "sealImg", "aliases", "relations"],
-    npc: ["id", "name", "aliases", "category", "race", "role", "sealImg", "factionIds", "relations"],
+    npc: ["id", "name", "aliases", "category", "race", "role", "emblem", "sealImg", "factionIds", "relations"],
   };
   const ES_FIELDS = {
     event: ["title", "summary", "igLabel", "description", "consequences", "unresolved"],

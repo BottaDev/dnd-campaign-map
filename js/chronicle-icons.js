@@ -146,6 +146,84 @@
     crosshair:["M12 19.5a7.5 7.5 0 1 0 0-15 7.5 7.5 0 0 0 0 15z","M12 2.5v5","M12 16.5v5","M2.5 12h5","M16.5 12h5"],
   };
 
+  // ── Emblems: the codex's thematic drawings ──
+  // The second family, for what a page is about — a demand, a class, a deity, how somebody ended —, never for a control:
+  // 48×48, two tones of one colour (the ink and a wash of it), made to be read at 28px and more. They are the project's own.
+  // Each layer is "<how> <path>": x = a body (washed and outlined), b = only washed, s = solid, l = a line; a number after
+  // the letter is its width. index.html draws them (emblemOf / ui.emblem). A name that is also a concept says the same thing.
+  const EMBLEM_SHAPES = {
+    // What is owed
+    commitment: ["x M12 6h24c0 11-8.5 13-8.5 18S36 31 36 42H12c0-11 8.5-13 8.5-18S12 17 12 6z","s M9 4h30v4H9zM9 40h30v4H9z","s M15.5 40c1-5 5-7.5 8.5-8.5 3.5 1 7.5 3.5 8.5 8.5z","s M17 15h14c-1.5 4-5 5-7 7-2-2-5.5-3-7-7z"],   // an hourglass: something owed
+    heart: ["x M24 43C15 37 7 30 7 20.5 7 14.7 11.2 11 16 11c3.5 0 6.4 1.8 8 4.8C25.6 12.8 28.5 11 32 11c4.8 0 9 3.7 9 9.5C41 30 33 37 24 43z","s M22.4 2h3.2v6h4.4v3h-4.4l-.6 17L24 32l-1-4-.6-17H18V8h4.4z"],   // a heart and the dagger in it
+    gem: ["x M14 7h20l9 12-19 23L5 19z","s M17 19h14l-7 20z","l M5 19h38M14 7l3 12M34 7l-3 12M24 7v0"],   // a cut stone
+    page: ["x M11 4h18l9 9v31l-4.5-2.5L29 44l-5-2.5L19 44l-4-2.5L11 44z","s M29 4v9h9z"],   // a leaf torn out of a book; a number can be written on it (mark)
+    castle: ["x M6 44V20l2.5 2V17h3v3h3v-3h3v5h13v-5h3v3h3v-3h3v5l2.5-2v24z","s M19.5 44V34a4.5 4.5 0 0 1 9 0v10z","s M7 14 12.5 4 18 14zM30 14l5.5-10L41 14z","l2.6 M12.5 26v5M35.5 26v5"],   // two towers and their gate
+    forge: ["x M15 14h29v4c-7 .6-11 4-11 9v4h4v9H14v-9h4v-3c0-4-2.5-6-6-6-5 0-8.5-3-9-8z","s M15 14h29v4H15z","l2.4 M24 3v5M17 5l2 4M31 5l-2 4"],   // an anvil
+    axe: ["x M24 11C19 11 14 9 10 4 3 13 3 25 10 34c4-5 9-7 14-7 5 0 10 2 14 7 7-9 7-21 0-30-4 5-9 7-14 7z","s M22 3h4v42h-4z"],   // a two-bladed axe
+    // What is told
+    quest: ["x M12 6h27l-6 9 6 9H12z","s M8 4h4v40H8z","s M23 10l1.7 3.4 3.8.6-2.7 2.7.6 3.8-3.4-1.8-3.4 1.8.6-3.8-2.7-2.7 3.8-.6z"],   // a flag
+    arc: ["x M5 10c6.5-2 13-1.5 19 2.5C30 8.5 36.5 8 43 10v29c-6.5-2-13-1.5-19 2.5C18 37.5 11.5 37 5 39z","l M24 12.5v29","l1.8 M10 18c3-.6 6-.4 9 .8M10 25c3-.6 6-.4 9 .8M38 18c-3-.6-6-.4-9 .8","s M33 3h5v13l-2.5-2.5L33 16z"],   // an open book
+    session: ["x M12 5h28v32H12a4 4 0 0 0-4 4V9a4 4 0 0 1 4-4z","l M8 41a3.5 3.5 0 0 0 3.5 3.5H40V37","s M26 5h7v17l-3.5-3.5L26 22z"],   // a closed volume of the log
+    combat: ["s M5 4l3 .4 22.5 24-3 3L4.5 8.5zM43 4l-3 .4-22.5 24 3 3L43.5 8.5z","s M33 25.5l3 3-8.5 8.5-3-3zM15 25.5l-3 3 8.5 8.5 3-3z","l3.4 M31.5 33.5 40 42M16.5 33.5 8 42","s M40 39.5a3 3 0 1 1 0 6 3 3 0 0 1 0-6zM8 39.5a3 3 0 1 1 0 6 3 3 0 0 1 0-6z"],   // crossed swords
+    note: ["x M10 6h28v26c-5 1-8 4-9 10H10z","s M29 42c1-6 4-9 9-10z","l M16 14h16M16 20h16M16 26h9"],   // a note
+    rest: ["x M39 30A17 17 0 1 1 20 7a14 14 0 0 0 19 23z","s M35 7l1.5 4L40.5 12.5 36.5 14 35 18l-1.5-4-4-1.5 4-1.5z"],   // the moon
+    // Where
+    place: ["x M24 45S9 31 9 19a15 15 0 0 1 30 0c0 12-15 26-15 26z","s M24 13a6 6 0 1 1 0 12 6 6 0 0 1 0-12z"],   // a map marker
+    temple: ["x M5 19 24 6l19 13v3H5z","x M8 40h32v4H8z","s M10 24h4v14h-4zM18 24h4v14h-4zM26 24h4v14h-4zM34 24h4v14h-4z","s M24 10.5l1.5 3 3.2.4-2.3 2.2.6 3.2-3-1.5-3 1.5.6-3.2-2.3-2.2 3.2-.4z"],   // a temple's front
+    mountain: ["x M2 42 18 12l8 14 5-8 15 24z","s M18 12l6 10.5-3.5-1.5-2.5 3-3-3-3.5 2.5zM31 18l5 8-3-1-2 2-2.5-3-1.3-.5z"],   // a mountain
+    hammer: ["x M9 8h22l6 5v5l-6 3H9z","s M9 8h7v13H9z","s M20 21h6v23h-6z"],   // a smith's hammer
+    city: ["x M5 44V14h5v4h4v-4h5v4h10v-4h5v4h4v-4h5v30z","s M18.5 44V34a5.5 5.5 0 0 1 11 0v10z"],   // walls and a gate
+    sea: ["l3 M4 17c4 0 5-3.5 10-3.5S20 17 24 17s5-3.5 10-3.5S40 17 44 17M4 26c4 0 5-3.5 10-3.5S20 26 24 26s5-3.5 10-3.5S40 26 44 26M4 35c4 0 5-3.5 10-3.5S20 35 24 35s5-3.5 10-3.5S40 35 44 35"],   // waves
+    portal: ["x M24 5a19 19 0 1 1 0 38 19 19 0 0 1 0-38z","l3 M24 24a4 4 0 0 1 7 2.6c0 5-5 7.9-9.7 6.6C14 31 12 23.5 15 17.5 19 10.5 29 9.5 34.5 14.5","s M36 5l1.5 4 4 1.5-4 1.5L36 16l-1.5-4-4-1.5 4-1.5z"],   // a way to another plane
+    // Who, by category; then a party member's class
+    person: ["x M24 6a9 9 0 1 1 0 18 9 9 0 0 1 0-18z","x M6 43c1.5-9.5 8.5-15 18-15s16.5 5.5 18 15z"],   // somebody
+    deity: ["s M24 1l3.5 13.5L24 18l-3.5-3.5zM24 47l-3.5-13.5L24 30l3.5 3.5zM1 24l13.5-3.5L18 24l-3.5 3.5zM47 24l-13.5 3.5L30 24l3.5-3.5z","x M24 13a11 11 0 1 1 0 22 11 11 0 0 1 0-22z","l2.4 M9 9l5 5M39 9l-5 5M9 39l5-5M39 39l-5-5","s M24 19a5 5 0 1 1 0 10 5 5 0 0 1 0-10z"],   // an eight-pointed star
+    creature: ["x M24 22c6 0 11 5.5 11 11.5 0 4-2.6 6.5-6 6.5-2 0-3-1-5-1s-3 1-5 1c-3.4 0-6-2.5-6-6.5C13 27.5 18 22 24 22z","s M18.5 18.5c-3.3-.6-5-3.8-4.7-7.3L15 2.5l5.3 7c1.6 2.7 1 6.8-1.8 9zM29.5 18.5c3.3-.6 5-3.8 4.7-7.3L33 2.5l-5.3 7c-1.6 2.7-1 6.8 1.8 9zM10.5 27.5c-3-.2-5.3-2.7-5.7-5.9L4 13l6.5 5.5c2 2.3 2.2 6.5 0 9zM37.5 27.5c3-.2 5.3-2.7 5.7-5.9L44 13l-6.5 5.5c-2 2.3-2.2 6.5 0 9z"],   // a clawed paw: a creature of no kind recorded
+    faction: ["x M9 8h30v33L24 33 9 41z","s M6 4h36v4H6z","s M24 12l2.5 5.2 5.7.7-4.2 3.9 1.1 5.6-5.1-2.8-5.1 2.8 1.1-5.6-4.2-3.9 5.7-.7z"],   // a banner
+    sword: ["s M24 2l4 6v22h-8V8z","l1.2 M24 8v20","s M12 30h24v4H12z","s M22 34h4v8h-4z","s M24 40a3 3 0 1 1 0 6 3 3 0 0 1 0-6z"],
+    warlock: ["x M24 8a16 16 0 1 1 0 32 16 16 0 0 1 0-32z","s M24 3l2.5 6h-5zM24 45l-2.5-6h5zM3 24l6-2.5v5zM45 24l-6 2.5v-5zM9 9l6 2.5-3.5 3.5zM39 39l-6-2.5 3.5-3.5zM39 9l-2.5 6-3.5-3.5zM9 39l2.5-6 3.5 3.5z","s M24 14c5 4 7 7 7 10s-2 6-7 10c-5-4-7-7-7-10s2-6 7-10z"],   // a patron's eye
+    hat: ["x M24 3l9 31H15z","s M6 36c5-4 11-5 18-5s13 1 18 5c-5 3-11 4-18 4S11 39 6 36z","s M24 13l1.5 3.2 3.5.5-2.5 2.4.6 3.5-3.1-1.7-3.1 1.7.6-3.5-2.5-2.4 3.5-.5z"],   // a wizard's hat
+    crusader: ["x M24 4 40 9.5V23c0 10-6.6 17.4-16 21C14.6 40.4 8 33 8 23V9.5z","s M22 11h4v8h7v4h-7v13h-4V23h-7v-4h7z"],   // a shield and its cross
+    // Creatures and gods of a known kind
+    dragon: ["x M24 45c-4-3-9-8-9-15L6 26l3-8-5-8 11 3 4-9 5 7 5-7 4 9 11-3-5 8 3 8-9 4c0 7-5 12-9 15z","s M16 21l6 3-1 3.5-5-2zM32 21l-6 3 1 3.5 5-2z","l2 M21 37l1.5 1.5M27 37l-1.5 1.5"],
+    bat: ["x M24 14l3-4 2.5 5C34 11 40 11 46 14c-3 2-4 5-4 9-3-1.5-6-1-8 1.5-2.5-1-5 0-6.5 2.5L24 37l-3.5-10c-1.5-2.5-4-3.5-6.5-2.5C12 22 9 21.5 6 23c0-4-1-7-4-9 6-3 12-3 16.5 1l2.5-5z","s M20.5 17l3 1.5-1 2.5-2.5-1.5zM27.5 17l-3 1.5 1 2.5 2.5-1.5z"],   // a vampire
+    horse: ["x M24 5C13 5 7 13 7 22.5 7 31 10 38 13 43h7c-3-6-6-13-6-20 0-6 4-11 10-11s10 5 10 11c0 7-3 14-6 20h7c3-5 6-12 6-20.5C41 13 35 5 24 5z","s M10.5 19a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3zM37.5 19a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3zM12.5 30a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3zM35.5 30a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3zM16.5 9.5a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3zM31.5 9.5a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3z","s M11.5 41h10v3h-10zM26.5 41h10v3h-10z"],   // a horseshoe
+    hound: ["x M9 4l9 9h12l9-9 1 17-5 9-7 5-4 9-4-9-7-5-5-9z","s M9 4l9 9-8 7zM39 4l-9 9 8 7zM15.5 23l6 2.5-1 3-4.5-2zM32.5 23l-6 2.5 1 3 4.5-2zM20.5 35h7L24 40z"],
+    spirit: ["x M25 3c1 7 11 11 11 23 0 9-5 17-13 19 2-3 1-5-1-6-5-1-10-5-10-13 0-6 3-9 5-13 1 2 2 3 3 5 3-4 6-9 5-15z","s M19 24a2.6 3.4 0 1 1 0 6.8 2.6 3.4 0 0 1 0-6.8zM29 24a2.6 3.4 0 1 1 0 6.8 2.6 3.4 0 0 1 0-6.8z"],   // a will-o'-the-wisp
+    phoenix: ["x M24 20c-3-6-9-9-20-10 2 12 8 19 15 21l-4 13 9-6 9 6-4-13c7-2 13-9 15-21-11 1-17 4-20 10z","s M24 4c3 0 5 2 5 5l4 1.5-4 2c0 4-2 6-5 10-3-4-5-6-5-10 0-5 2-8.5 5-8.5zM24 26l3 7-3 6-3-6z","l1.8 M10 15c3 6 6 9 10 11M38 15c-3 6-6 9-10 11"],
+    feather: ["x M40 4c2 14-4 27-19 31l-7-1c-3-15 8-27 26-30z","l2.6 M31 14C22 22 14 31 8 44","l1.8 M22 24l-2-7M22 24l9 1M17 30l-3-6M17 30l8 1.5"],
+    hands: ["x M21 45V24l-3-8 1.5-9 2 7 1-11h3l1 11 2-7L30 16l-3 8v21z","x M8 45V33l-4-6 1-8 3 6V15h2.5l1.5 10 2.5-5L15 28l-2 6v11zM40 45V33l4-6-1-8-3 6V15h-2.5L36 25l-2.5-5L33 28l2 6v11z"],   // arms reaching up
+    // How a battle ended, and how each one came out of it
+    victory: ["x M7 36 4 14l11 8 9-14 9 14 11-8-3 22z","s M7 38h34v5H7z","s M24 22l3 5-3 5-3-5z","s M24 4a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5z"],   // a crown
+    defeat: ["x M24 4 40 9.5V23c0 10-6.6 17.4-16 21C14.6 40.4 8 33 8 23V9.5z","s M27 5l-6 12 7 6-6 12 2 9 1.5-9 6-12-7-6L31 7.5z"],   // a broken shield
+    retreat: ["l4 M41 38V28a11 11 0 0 0-11-11H10","s M18 6v22L5 17z"],   // turning back
+    survived: ["x M24 43C15 37 7 30 7 20.5 7 14.7 11.2 11 16 11c3.5 0 6.4 1.8 8 4.8 1.6-3 4.5-4.8 8-4.8 4.8 0 9 3.7 9 9.5C41 30 33 37 24 43z","l3.4 M15.5 25.5l6 6.5 11-13"],
+    died: ["x M24 5c-10 0-16 7-16 15.5 0 6 3 10 7 12.5v7h18v-7c4-2.5 7-6.5 7-12.5C40 12 34 5 24 5z","s M17 18a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9zM31 18a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9zM24 27l2.5 5h-5z","l1.8 M20 40v-4M24 40v-4M28 40v-4"],   // a skull
+    captured: ["x M9 21h30v23H9z","l3.6 M15 21v-5a9 9 0 0 1 18 0v5","s M24 28a3.5 3.5 0 0 1 2 6.4V39h-4v-4.6a3.5 3.5 0 0 1 2-6.4z"],   // a padlock
+    escaped: ["s M15 21c-4 0-6-4-6-9s2-8 6-8 6 3 6 8-2 9-6 9zM10.5 24.5h9c0 4-1.5 6-4.5 6s-4.5-2-4.5-6zM33 33c-4 0-6-4-6-9s2-8 6-8 6 3 6 8-2 9-6 9zM28.5 36.5h9c0 4-1.5 6-4.5 6s-4.5-2-4.5-6z"],   // footprints
+    unknown: ["x M24 4a20 20 0 1 1 0 40 20 20 0 0 1 0-40z","l3.6 M17.5 18.5a6.7 6.7 0 1 1 10 6c-2.5 1.6-3.5 2.8-3.5 5.5","s M24 33.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5z"],   // not recorded
+    // Ties
+    family: ["x M24 45V24","l3 M24 45V24M24 32c-6 0-9-3-9-8M24 28c6 0 9-3 9-8","s M24 4c5 3 7 7 7 10s-2 7-7 10c-5-3-7-7-7-10s2-7 7-10zM12 13c4 2 5 5 5 7s-1 4-4 6c-4-2-6-5-6-7s1-4 5-6zM36 9c4 2 5 5 5 7s-2 5-6 7c-3-2-4-4-4-6s1-6 5-8z"],   // a tree's branches
+    bond: ["l3.6 M20 28 28 20","l3.6 M22 14l5-5a8 8 0 0 1 12 12l-5 5M26 34l-5 5A8 8 0 0 1 9 27l5-5"],   // two links
+    pact: ["x M10 5h28v26H10z","s M24 24a9 9 0 1 1 0 18 9 9 0 0 1 0-18z","l M16 12h16M16 18h10","s M18 38l-2 8 5-2.5M30 38l2 8-5-2.5"],   // a sealed document
+    protection: ["x M24 4 40 9.5V23c0 10-6.6 17.4-16 21C14.6 40.4 8 33 8 23V9.5z","s M24 13c5 4 7 7 7 11 0 5-3 8-7 10-4-2-7-5-7-10 0-4 2-7 7-11z"],   // a shield and what it keeps
+  };
+  // The emblem of a person: the one their record names (`emblem`), a party member's class, a creature's race — words of the
+  // records in English, never a guess —, else their category's.
+  const CLASS_EMBLEMS = [[/fighter/i, "sword"], [/barbarian/i, "axe"], [/paladin/i, "crusader"], [/warlock/i, "warlock"], [/wizard|sorcerer/i, "hat"], [/cleric/i, "temple"], [/artificer/i, "hammer"]];
+  const RACE_EMBLEMS = [[/dragon/i, "dragon"], [/vampire/i, "bat"], [/horse/i, "horse"], [/\b(dog|hound|wolf)\b/i, "hound"], [/spirit|ghost/i, "spirit"]];
+  const has = (o, k) => typeof k === "string" && Object.prototype.hasOwnProperty.call(o, k);
+  const match = (table, words) => { let at = Infinity, key = null; table.forEach(([re, k]) => { const m = re.exec(words || ""); if (m && m.index < at) { at = m.index; key = k; } }); return key; };
+  function personEmblem(p) {
+    if (!p) return "person";
+    if (has(EMBLEM_SHAPES, p.emblem)) return p.emblem;
+    return (p.category === "party" ? match(CLASS_EMBLEMS, p.roleEn) : p.category === "creature" ? match(RACE_EMBLEMS, p.raceEn) : null)
+      || (has(EMBLEM_SHAPES, p.category) ? p.category : "person");
+  }
+  // The emblem of a place: the one its record names, else its kind's.
+  const PLACE_EMBLEMS = { city: "city", region: "mountain", sea: "sea", plane: "portal" };
+  const placeEmblem = p => p && has(EMBLEM_SHAPES, p.emblem) ? p.emblem : (p && PLACE_EMBLEMS[p.kindKey]) || "place";
+
   const SETS = { ICON: ICON_SHAPES, EVENT: EVENT_ICON_SHAPES, STATUS: STATUS_ICON_SHAPES, PLACE: PLACE_ICON_SHAPES, PERSON: PERSON_ICON_SHAPES };
 
   // concept → its drawing. Whatever the campaign holds is named here once, and only here; a control (search,
@@ -185,5 +263,6 @@
   }
   const shapeOf = name => { const c = find(name); return c ? SETS[c.set][c.key] : null; };
 
-  return { ICON_SHAPES, EVENT_ICON_SHAPES, STATUS_ICON_SHAPES, PLACE_ICON_SHAPES, PERSON_ICON_SHAPES, SETS, CONCEPTS, find, shapeOf };
+  return { ICON_SHAPES, EVENT_ICON_SHAPES, STATUS_ICON_SHAPES, PLACE_ICON_SHAPES, PERSON_ICON_SHAPES, SETS, CONCEPTS, find, shapeOf,
+    EMBLEM_SHAPES, CLASS_EMBLEMS, RACE_EMBLEMS, PLACE_EMBLEMS, personEmblem, placeEmblem };
 });

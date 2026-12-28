@@ -11,7 +11,7 @@
 .cc-help-h{margin:16px 0 4px;font-family:var(--font-display);font-size:var(--fs-sect);font-weight:700;line-height:1.1;color:var(--title);outline:none;}
 .cc-help-d{margin:0 0 4px;font-size:var(--fs-body);line-height:1.45;color:var(--body);}
 .cc-tours{display:grid;gap:8px;margin-top:12px;}
-.cc-tourrow{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;padding:9px 12px;border-radius:var(--r-sm);border:1px solid var(--line);background:var(--page-r);text-align:left;cursor:pointer;transition:border-color .15s ease,background .15s ease;}
+.cc-tourrow{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;padding:9px 12px;border-radius:var(--r-sm);border:1px solid var(--line);background:var(--page-r);text-align:left;cursor:pointer;transition:border-color var(--mo-quick) ease,background var(--mo-quick) ease;}
 .cc-tourrow:hover{border-color:var(--card-border-hover);background:var(--card-bg-hover);}
 .cc-tourrow:active{background:var(--elev);}
 .cc-tourrow.is-main{border-color:var(--gilt-dim);background:var(--elev);}
@@ -50,7 +50,7 @@
 .cc-gl-lore{width:22px;height:22px;color:var(--lore);}
 /* ── A sheet: a panel with no room in its place — «Más», the filters on phones and in low windows ──
    From the bottom edge, over the bars: its name and its ✕, what it holds (only this scrolls), its buttons always in view. */
-.cc-sheet-back{position:fixed;inset:0;z-index:var(--z-sheet);background:var(--scrim);animation:chr-pop .15s ease both;}
+.cc-sheet-back{position:fixed;inset:0;z-index:var(--z-sheet);background:var(--scrim);animation:chr-pop var(--mo-quick) ease both;}
 .cc-sheet{position:fixed;left:0;right:0;bottom:0;z-index:calc(var(--z-sheet) + 1);display:flex;flex-direction:column;max-width:720px;max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px - env(safe-area-inset-top));margin:0 auto;padding:0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);overflow:hidden;overscroll-behavior:contain;background:var(--popup-bg);border-radius:var(--r-page) var(--r-page) 0 0;box-shadow:var(--frame),var(--sheet-shadow);animation:cc-up .2s ease both;}
 .cc-app .cc-sheet:focus,.cc-app .cc-sheet:focus-visible{outline:none;}
 .cc-sheet-h{flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 8px 6px 18px;}
@@ -61,7 +61,7 @@
 .cc-sheet-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
 /* Five in it: three and two, no hole */
 .cc-sheet-grid:has(>:nth-child(5):last-child){grid-template-columns:repeat(6,1fr);} .cc-sheet-grid:has(>:nth-child(5):last-child)>*{grid-column:span 2;} .cc-sheet-grid:has(>:nth-child(5):last-child)>:nth-child(n+4){grid-column:span 3;}
-.cc-sheet-item{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:80px;padding:12px 4px;border-radius:var(--r-sm);border:1px solid var(--card-border);background:var(--card-bg);font-size:var(--fs-meta);font-weight:500;line-height:1.2;text-align:center;color:var(--title);cursor:pointer;transition:border-color .15s ease,background .15s ease;}
+.cc-sheet-item{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:80px;padding:12px 4px;border-radius:var(--r-sm);border:1px solid var(--card-border);background:var(--card-bg);font-size:var(--fs-meta);font-weight:500;line-height:1.2;text-align:center;color:var(--title);cursor:pointer;transition:border-color var(--mo-quick) ease,background var(--mo-quick) ease;}
 .cc-sheet-item:hover{border-color:var(--gilt-dim);background:var(--card-bg-hover);}
 .cc-sheet-item:active{background:var(--elev);}
 .cc-sheet-item .cc-ico{width:24px;height:24px;color:var(--gilt);}
@@ -117,7 +117,7 @@
    The popover is appended to <body>, so it carries its own font and the shared tokens (.cc-tour): paper in
    the same gilt mount as the dialogs. Top row: "Paso 3 de 8" + a thin gilt bar, "Omitir tutorial" on the
    right (Driver.js's close button); then the title, the text, and the buttons: Anterior · Siguiente / Finalizar. */
-.driver-popover.cc-tour{font-family:var(--font-ui);color:var(--body);background:var(--popup-bg);border:0;border-radius:var(--r-sm);padding:10px 18px 14px;min-width:0;font-synthesis:none;width:min(360px,calc(100vw - 24px));max-width:calc(100vw - 24px);box-shadow:var(--frame),var(--dialog-shadow);transition:opacity .15s ease;}
+.driver-popover.cc-tour{font-family:var(--font-ui);color:var(--body);background:var(--popup-bg);border:0;border-radius:var(--r-sm);padding:10px 18px 14px;min-width:0;font-synthesis:none;width:min(360px,calc(100vw - 24px));max-width:calc(100vw - 24px);box-shadow:var(--frame),var(--dialog-shadow);transition:opacity var(--mo-quick) ease;}
 .driver-popover.cc-tour .cc-tour-head{display:flex;align-items:center;gap:10px;min-height:36px;margin:0 0 4px;padding-right:122px;}
 .driver-popover.cc-tour .driver-popover-progress-text{flex:none;font-family:var(--font-ui);font-size:var(--fs-fine);font-weight:600;color:var(--muted);}
 .driver-popover.cc-tour .cc-tour-bar{flex:1 1 auto;min-width:24px;max-width:110px;height:4px;border-radius:2px;background:var(--line);overflow:hidden;}
@@ -183,14 +183,14 @@
 .cc-sintro{margin:12px 10px 6px;font-size:var(--fs-meta);line-height:1.45;color:var(--muted);}
 .cc-stries{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 10px 6px;}
 .cc-stries .cc-flabel{margin:0 4px 0 0;}
-.cc-stry{min-height:var(--tap);padding:0 13px;border-radius:var(--r-sm);border:1px solid var(--control-border);background:var(--card-bg);color:var(--title);font-size:var(--fs-meta);cursor:pointer;transition:border-color .15s ease;}
+.cc-stry{min-height:var(--tap);padding:0 13px;border-radius:var(--r-sm);border:1px solid var(--control-border);background:var(--card-bg);color:var(--title);font-size:var(--fs-meta);cursor:pointer;transition:border-color var(--mo-quick) ease;}
 .cc-stry:hover{border-color:var(--gilt-dim);}
 .cc-stry:active{background:var(--elev);}
 .cc-sgroup{margin-top:8px;}
 .cc-sgh{display:flex;align-items:center;gap:8px;padding:10px 10px 4px;font-size:var(--fs-meta);font-weight:600;color:var(--muted);}
 .cc-sgh .cc-ico{width:17px;height:17px;}
 .cc-sgh .n{font-size:var(--fs-fine);font-weight:500;color:var(--muted);}
-.cc-hit{display:flex;align-items:center;gap:12px;min-height:52px;padding:7px 10px;border-radius:var(--r-sm);color:var(--title);cursor:pointer;scroll-margin:8px;transition:background .15s ease;}
+.cc-hit{display:flex;align-items:center;gap:12px;min-height:52px;padding:7px 10px;border-radius:var(--r-sm);color:var(--title);cursor:pointer;scroll-margin:8px;transition:background var(--mo-quick) ease;}
 .cc-hit:hover{background:var(--card-bg-hover);}
 .cc-hit:active{background:var(--elev);}
 .cc-hit.is-active{background:var(--elev);box-shadow:inset 0 0 0 1px var(--card-border-sel);}

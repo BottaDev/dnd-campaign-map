@@ -24,7 +24,7 @@
 .cc-graph-filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));align-items:start;gap:8px 24px;margin:0 0 12px;padding:16px;border:1px solid var(--popup-border);border-radius:var(--r-sm);background:var(--popup);box-shadow:var(--popup-shadow);}
 .cc-sheet-b.cc-graph-filters{display:block;margin:0 7px;padding:4px 9px 12px;border:0;background:none;box-shadow:none;} .cc-sheet-b.cc-graph-filters>*+*{margin-top:12px;}
 .cc-gchips{display:flex;flex-wrap:wrap;gap:6px;}
-.cc-gchip{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 12px;border:1px solid var(--control-border);border-radius:var(--r-sm);background:transparent;color:var(--body);font-size:var(--fs-meta);cursor:pointer;transition:border-color .15s ease,background .15s ease,color .15s ease;}
+.cc-gchip{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 12px;border:1px solid var(--control-border);border-radius:var(--r-sm);background:transparent;color:var(--body);font-size:var(--fs-meta);cursor:pointer;transition:border-color var(--mo-quick) ease,background var(--mo-quick) ease,color var(--mo-quick) ease;}
 .cc-graph-find .cc-gchip{border-radius:999px;}     /* people */
 .cc-gchip:hover{border-color:var(--gilt-dim);color:var(--title);}
 .cc-gchip:active{background:var(--elev);}
@@ -70,9 +70,9 @@
 .cc-gn-shape{fill:var(--card-bg);stroke:var(--gilt-dim);stroke-width:2;}
 .cc-gn-inner{fill:none;stroke:var(--gilt-dim);stroke-width:1.5;}
 .cc-gn-rim{fill:none;stroke:var(--gilt);stroke-width:2;}
-.cc-gn.cat-deity .cc-gn-shape,.cc-gn.cat-deity .cc-gn-inner{stroke:var(--ev-vision);}
-.cc-gn.cat-creature .cc-gn-shape{stroke:var(--ev-discovery);}
-.cc-gn.cat-faction .cc-gn-shape{stroke:var(--ev-turning);}
+.cc-gn.cat-deity .cc-gn-shape,.cc-gn.cat-deity .cc-gn-inner{stroke:var(--cat-deity);}
+.cc-gn.cat-creature .cc-gn-shape{stroke:var(--cat-creature);}
+.cc-gn.cat-faction .cc-gn-shape{stroke:var(--cat-faction);}
 .cc-gn:hover .cc-gn-shape{stroke:var(--gilt);}
 .cc-gn.is-centre .cc-gn-shape{fill:var(--elev);stroke:var(--gilt);stroke-width:3;}
 .cc-gn.is-sel .cc-gn-shape,.cc-gn.is-sel .cc-gn-rim{stroke:var(--ribbon);stroke-width:3.5;}

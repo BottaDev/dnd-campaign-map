@@ -35,7 +35,7 @@
   .cc-docmap span{display:none;}
 }
 @media (min-width:720px) and (max-width:1023px) and (max-height:480px){ .cc-doc{margin-block:0 12px;padding-top:0;background:var(--panel-bg);} }     /* a low window: the sheet from edge to edge, like the list's */
-.cc-back{display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:0 14px 0 8px;border-radius:var(--r-sm);border:1px solid var(--control-border);background:transparent;color:var(--title);font-size:var(--fs-meta);font-weight:600;cursor:pointer;transition:border-color .15s ease;}
+.cc-back{display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:0 14px 0 8px;border-radius:var(--r-sm);border:1px solid var(--control-border);background:transparent;color:var(--title);font-size:var(--fs-meta);font-weight:600;cursor:pointer;transition:border-color var(--mo-quick) ease;}
 .cc-back:hover{border-color:var(--gilt-dim);}
 .cc-back:active{background:var(--elev);}
 .cc-docbar .cc-iconbtn.sm{width:44px;height:44px;}
@@ -95,7 +95,7 @@
 .cc-lore-note{font-size:var(--fs-fine);color:var(--muted);margin:-6px 0 12px;}
 .cc-lore .cc-defs{margin-bottom:14px;}
 .cc-lore-refs{display:grid;gap:8px;}
-.cc-extlink{display:flex;align-items:center;gap:12px;min-height:52px;padding:8px 14px;border-radius:var(--r-sm);border:1px solid color-mix(in srgb,var(--lore) 30%,transparent);background:var(--card-bg);transition:border-color .15s ease,background .15s ease;}
+.cc-extlink{display:flex;align-items:center;gap:12px;min-height:52px;padding:8px 14px;border-radius:var(--r-sm);border:1px solid color-mix(in srgb,var(--lore) 30%,transparent);background:var(--card-bg);transition:border-color var(--mo-quick) ease,background var(--mo-quick) ease;}
 .cc-extlink:hover{border-color:var(--lore);background:var(--card-bg-hover);}
 .cc-extlink:active{background:var(--elev);}
 .cc-extlink-b{display:flex;flex-direction:column;gap:1px;min-width:0;flex:1;}
@@ -150,7 +150,7 @@ h3.cc-plot-k{margin:18px 0 6px;}
 .cc-steps .cc-rows{margin-bottom:12px;}
 .cc-step-more{margin:0 0 12px;}
 .cc-prevnext{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:30px;padding-top:18px;border-top:1px solid var(--line);}
-.cc-pn{display:flex;flex-direction:column;gap:3px;min-height:58px;padding:10px 13px;border-radius:var(--r-sm);border:1px solid var(--line);background:var(--card-bg);min-width:0;transition:border-color .15s ease,background .15s ease;}
+.cc-pn{display:flex;flex-direction:column;gap:3px;min-height:58px;padding:10px 13px;border-radius:var(--r-sm);border:1px solid var(--line);background:var(--card-bg);min-width:0;transition:border-color var(--mo-quick) ease,background var(--mo-quick) ease;}
 .cc-pn:hover{border-color:var(--card-border-hover);background:var(--card-bg-hover);}
 .cc-pn:active{background:var(--elev);}
 .cc-pn.next{text-align:right;grid-column:2;}
@@ -181,7 +181,7 @@ a.cc-crumb:hover>span{text-decoration-color:var(--gilt);}
 .cc-sit dt{display:flex;align-items:center;gap:6px;} .cc-sit dt .cc-ico{flex:none;width:16px;height:16px;} .cc-sit-l{display:block;} .cc-sit-l+.cc-sit-l{margin-top:4px;}
 @media (pointer:coarse),(max-width:719px){ .cc-sit .cc-a{position:relative;display:inline-block;min-width:44px;margin:-10px 0;padding:var(--tap-pad) 0;} .cc-sit .sub>.cc-a{margin:-6px 0 -8px;} .cc-sit .cc-lead-more+.sub>.cc-a{margin-top:-2px;} }   /* 44 px to the finger, the same lines to the eye */
 .cc-idx{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px;}
-.cc-idx-i{display:inline-flex;align-items:center;gap:6px;min-height:var(--ctl);padding:0 12px;border:1px solid var(--control-border);border-radius:var(--r-sm);font-size:var(--fs-meta);font-weight:500;color:var(--title);cursor:pointer;transition:border-color .15s ease;}
+.cc-idx-i{display:inline-flex;align-items:center;gap:6px;min-height:var(--ctl);padding:0 12px;border:1px solid var(--control-border);border-radius:var(--r-sm);font-size:var(--fs-meta);font-weight:500;color:var(--title);cursor:pointer;transition:border-color var(--mo-quick) ease;}
 .cc-idx-i:hover{border-color:var(--gilt-dim);} .cc-idx-i:active{background:var(--elev);} .cc-idx-i .n{color:var(--muted);}
 /* A character's: the icon each block goes by and how many; the word beside it where there is room */
 .cc-idx.is-facts .cc-ico{flex:none;width:18px;height:18px;color:var(--muted);} .cc-idx.is-facts .n{font-variant-numeric:tabular-nums;color:var(--title);}

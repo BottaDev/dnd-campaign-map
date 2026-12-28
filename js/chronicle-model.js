@@ -13,9 +13,9 @@
 // files stay the source of truth: ids, links, name matching and ordering never
 // depend on a translation, and any missing translated text falls back to English.
 (function (root, factory) {
-  if (typeof module === "object" && module.exports) module.exports = factory();
-  else root.ChronicleModel = factory();
-})(typeof self !== "undefined" ? self : this, function () {
+  if (typeof module === "object" && module.exports) module.exports = factory(require("./chronicle-icons.js"));
+  else root.ChronicleModel = factory(root.ChronicleIcons);
+})(typeof self !== "undefined" ? self : this, function (Icons) {
   "use strict";
 
   // ── Vocabularies (English defaults; localized labels come from opts.t) ────
@@ -364,7 +364,7 @@
       const person = {
         ...p, kind, category,
         name: pickStr(tr, "name", nameEn), nameEn, aliases: pickArr(tr, "aliases", aliasesEn), aliasesEn,
-        role: pickStr(tr, "role", str(p.role)), race: pickStr(tr, "race", str(p.race)),
+        role: pickStr(tr, "role", str(p.role)), race: pickStr(tr, "race", str(p.race)), roleEn: str(p.role), raceEn: str(p.race),
         factionIds: arr(p.factionIds), ownRelations: arr(p.relations), ownRelationsTr: tr && sameLen(tr.relations, arr(p.relations)) ? tr.relations : null,
         relations: [], memberIds: [], eventIds: [], questIds: [], placeIds: [], sessionNos: [], notes: [],
       };
@@ -953,6 +953,8 @@
     Object.entries(legUse).forEach(([leg, ids]) => { if (ids.length < 2) warn(`routes.json: leg "${leg}" is only used by ${ids[0]} — shared legs need two or more characters`); });
     // Content translations: unknown ids and positional arrays that would fall back to English.
     Object.entries(o.translations || {}).forEach(([code, content]) => { if (content) checkTranslations(raw, content, code).forEach(i => issues.push(i)); });
+    // The emblem a person or a place names (presentation only) must be one of the codex's.
+    if (Icons) [...m.people, ...m.places].forEach(x => { if (x.emblem != null && !Object.prototype.hasOwnProperty.call(Icons.EMBLEM_SHAPES, x.emblem)) warn(`"${x.id}": unknown emblem "${x.emblem}" (its kind's is shown; see EMBLEM_SHAPES in js/chronicle-icons.js)`); });
     // Lore links to party members are allowed but unusual (player characters are our own creations).
     m.lore.forEach((x, id) => { const p = m.personById.get(id); if (p && p.kind === "pc") warn(`lore.json: "${id}" is a party member — lore is meant for entities from published canon (Exandria, other D&D worlds)`); });
     // The campaign features' own rules (their data files, references and vocabularies).

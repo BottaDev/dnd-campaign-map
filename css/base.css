@@ -6,6 +6,8 @@ html,body{height:100%;margin:0;background:#0e0d0c;color-scheme:dark;}
 @keyframes chr-pulse{0%,100%{box-shadow:var(--pin-shadow),0 0 0 0 var(--pin-pulse)}50%{box-shadow:var(--pin-shadow),0 0 0 9px transparent}}
 @keyframes chr-pop{0%{opacity:0}100%{opacity:1}}
 @keyframes cc-up{0%{transform:translateY(24px);opacity:0}100%{transform:none;opacity:1}}
+@keyframes cc-in{0%{transform:translateY(6px);opacity:0}100%{transform:none;opacity:1}}
+@keyframes cc-tap{40%{transform:scale(1.18)}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;}}
 @media (prefers-reduced-motion:reduce){ .cc-app ::before,.cc-app ::after,.cc-tour ::before,.cc-tour ::after{animation:none!important;transition:none!important;} }     /* what is drawn, which * does not reach: the folds' marks */
 
@@ -42,7 +44,7 @@ html,body{height:100%;margin:0;background:#0e0d0c;color-scheme:dark;}
 .cc-tabs{flex:1;display:flex;justify-content:center;gap:2px;min-width:0;}
 .cc-tabs-in{display:flex;gap:2px;min-width:0;overflow:hidden;}
 .cc-tab:focus-visible,.cc-bn:focus-visible{outline-offset:-2px;}          /* the bar clips what sticks out of it */
-.cc-tab{position:relative;display:inline-flex;align-items:center;gap:8px;min-width:var(--tap);height:44px;padding:0 14px;border-radius:var(--r-sm);font-size:var(--fs-sec);font-weight:500;color:var(--muted);white-space:nowrap;transition:background .15s ease,color .15s ease;}
+.cc-tab{position:relative;display:inline-flex;align-items:center;gap:8px;min-width:var(--tap);height:44px;padding:0 14px;border-radius:var(--r-sm);font-size:var(--fs-sec);font-weight:500;color:var(--muted);white-space:nowrap;transition:background var(--mo-quick) ease,color var(--mo-quick) ease;}
 .cc-tab:hover,.cc-tab-more.is-open{color:var(--title);background:var(--wash);}
 .cc-tab.is-on{color:var(--title);font-weight:600;}
 .cc-tab.is-on .cc-ico{color:var(--gilt);}
@@ -51,14 +53,14 @@ html,body{height:100%;margin:0;background:#0e0d0c;color-scheme:dark;}
 .cc-tab-more{border:0;background:none;cursor:pointer;}
 .cc-moretab{position:relative;flex:none;min-width:var(--tap);}
 .cc-menu-back{position:fixed;inset:0;z-index:-1;}            /* over the page, under the bar: another tab still takes one click */
-.cc-menu{position:absolute;top:calc(100% + 12px);right:0;min-width:232px;padding:8px;background:var(--popup-bg);border-radius:var(--r-sm);box-shadow:var(--frame),var(--popup-shadow);animation:chr-pop .15s ease both;}
-.cc-menu-i{display:flex;align-items:center;gap:12px;min-height:44px;padding:4px 12px;border-radius:var(--r-sm);font-size:var(--fs-sec);font-weight:500;color:var(--title);transition:background .15s ease;}
+.cc-menu{position:absolute;top:calc(100% + 12px);right:0;min-width:232px;padding:8px;background:var(--popup-bg);border-radius:var(--r-sm);box-shadow:var(--frame),var(--popup-shadow);animation:chr-pop var(--mo-quick) ease both;}
+.cc-menu-i{display:flex;align-items:center;gap:12px;min-height:44px;padding:4px 12px;border-radius:var(--r-sm);font-size:var(--fs-sec);font-weight:500;color:var(--title);transition:background var(--mo-quick) ease;}
 .cc-menu-i:hover{background:var(--card-bg-hover);}
 .cc-menu-i .cc-ico{color:var(--muted);}
 .cc-menu-i:hover .cc-ico,.cc-menu-i.is-on .cc-ico{color:var(--gilt);}
 .cc-menu-i.is-on{background:var(--elev);font-weight:600;}
 .cc-actions{display:flex;gap:8px;flex:none;}
-.cc-iconbtn{width:44px;height:44px;flex:none;display:inline-flex;align-items:center;justify-content:center;border-radius:var(--r-sm);border:1px solid var(--control-border);background:transparent;color:var(--body);cursor:pointer;font-family:var(--font-ui);font-size:var(--fs-body);font-weight:600;line-height:1;transition:border-color .15s ease,color .15s ease,background .15s ease;}
+.cc-iconbtn{width:44px;height:44px;flex:none;display:inline-flex;align-items:center;justify-content:center;border-radius:var(--r-sm);border:1px solid var(--control-border);background:transparent;color:var(--body);cursor:pointer;font-family:var(--font-ui);font-size:var(--fs-body);font-weight:600;line-height:1;transition:border-color var(--mo-quick) ease,color var(--mo-quick) ease,background var(--mo-quick) ease;}
 .cc-iconbtn:hover{border-color:var(--gilt-dim);color:var(--title);}
 .cc-top .cc-iconbtn{background:var(--well);}
 .cc-iconbtn.sm{width:var(--ctl);height:var(--ctl);}
@@ -91,11 +93,12 @@ html,body{height:100%;margin:0;background:#0e0d0c;color-scheme:dark;}
 .cc-body.has-detail .cc-detail{display:block;}
 .cc-page{--w:var(--w-page);position:relative;container:page/inline-size;margin:0 auto;padding:12px max(var(--page-x),env(safe-area-inset-right)) 32px max(var(--page-x),env(safe-area-inset-left));}
 .cc-page.is-mid{--w:var(--w-mid);} .cc-page.is-wide{--w:var(--w-wide);}
-@media (max-width:719px){ .cc-main:not(.is-map){background:var(--page-bg);} }
+@media (max-width:719px){ .cc-main:not(.is-map):not(:has(.cc-page.is-desk)){background:var(--page-bg);} }
 @media (min-width:720px){
   .cc-page{width:min(calc(var(--w) + 2*var(--page-x)),calc(100% - 40px));margin:20px auto 24px;padding:24px var(--page-x) 44px;border-radius:var(--r-page);box-shadow:var(--page-shadow);
     background:var(--hair) 9px 9px/calc(100% - 18px) 1px no-repeat,var(--hair) 9px calc(100% - 9px)/calc(100% - 18px) 1px no-repeat,
       var(--hair) 9px 9px/1px calc(100% - 18px) no-repeat,var(--hair) calc(100% - 9px) 9px/1px calc(100% - 18px) no-repeat,var(--page-bg);}
+  .cc-page.is-desk{width:min(var(--w),calc(100% - 48px));margin:0 auto;padding:26px 0 48px;border-radius:0;background:none;box-shadow:none;}
 }
 @media (min-width:1024px){
   .cc-body.has-detail{grid-template-columns:minmax(0,1fr) clamp(420px,42vw,620px);}
@@ -195,7 +198,7 @@ a.cc-badge:hover{border-color:var(--tone,var(--muted));}
 a.cc-fact{min-height:var(--tap);} a.cc-fact:hover .cc-fact-v{text-decoration:underline;text-decoration-color:var(--gilt);text-underline-offset:3px;}
 
 /* ── Buttons: flat (never textured), 4px corners — pills only for people. One gold button per view: the main action ── */
-.cc-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:var(--ctl);padding:0 16px;border-radius:var(--r-sm);border:1px solid var(--gilt);background:var(--gilt);color:var(--on-accent);font-size:var(--fs-meta);font-weight:700;line-height:1.2;cursor:pointer;white-space:nowrap;transition:filter .15s ease,border-color .15s ease,background .15s ease;}
+.cc-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:var(--ctl);padding:0 16px;border-radius:var(--r-sm);border:1px solid var(--gilt);background:var(--gilt);color:var(--on-accent);font-size:var(--fs-meta);font-weight:700;line-height:1.2;cursor:pointer;white-space:nowrap;transition:filter var(--mo-quick) ease,border-color var(--mo-quick) ease,background var(--mo-quick) ease;}
 .cc-btn:hover{filter:brightness(1.08);}
 .cc-btn:active{filter:brightness(.92);}
 .cc-btn .cc-ico{width:18px;height:18px;}
@@ -224,7 +227,7 @@ a.cc-fact{min-height:var(--tap);} a.cc-fact:hover .cc-fact-v{text-decoration:und
 /* ── Fields ── */
 .cc-search{position:relative;flex:1;min-width:0;display:flex;align-items:center;}
 .cc-search-ico{position:absolute;left:12px;color:var(--muted);pointer-events:none;}
-.cc-input,.cc-select{width:100%;height:44px;border:1px solid var(--input-border);border-radius:var(--r-sm);font-family:var(--font-ui);font-size:var(--fs-body);color:var(--title);background:var(--input-bg);outline:none;-webkit-appearance:none;appearance:none;transition:border-color .15s ease,box-shadow .15s ease;}
+.cc-input,.cc-select{width:100%;height:44px;border:1px solid var(--input-border);border-radius:var(--r-sm);font-family:var(--font-ui);font-size:var(--fs-body);color:var(--title);background:var(--input-bg);outline:none;-webkit-appearance:none;appearance:none;transition:border-color var(--mo-quick) ease,box-shadow var(--mo-quick) ease;}
 .cc-input{padding:0 14px;}
 .cc-input:hover,.cc-select:hover{border-color:var(--muted);}
 .cc-input:focus,.cc-select:focus{border-color:var(--gilt);box-shadow:0 0 0 3px var(--gilt-hair);}
@@ -246,7 +249,7 @@ a.cc-fact{min-height:var(--tap);} a.cc-fact:hover .cc-fact-v{text-decoration:und
 .cc-date{padding:0 10px;}
 /* Two or more ways of seeing the same thing: a switch, an order. The current one is raised, brighter and underlined. */
 .cc-seg{display:inline-flex;border:0;outline:1px solid var(--control-border);outline-offset:-1px;border-radius:var(--r-sm);overflow:hidden;background:transparent;}     /* the edge is an outline: the whole height is the buttons' */
-.cc-seg button{display:inline-flex;align-items:center;gap:6px;justify-content:center;min-width:var(--tap);min-height:var(--ctl);padding:0 12px;border:0;background:transparent;color:var(--muted);font-size:var(--fs-meta);font-weight:500;line-height:1.2;cursor:pointer;white-space:nowrap;transition:background .15s ease,color .15s ease;}
+.cc-seg button{display:inline-flex;align-items:center;gap:6px;justify-content:center;min-width:var(--tap);min-height:var(--ctl);padding:0 12px;border:0;background:transparent;color:var(--muted);font-size:var(--fs-meta);font-weight:500;line-height:1.2;cursor:pointer;white-space:nowrap;transition:background var(--mo-quick) ease,color var(--mo-quick) ease;}
 .cc-seg button:hover{color:var(--title);background:var(--wash);}
 .cc-seg button:focus-visible{outline-offset:-3px;}
 .cc-seg button:only-child{color:var(--body);}
@@ -256,7 +259,7 @@ a.cc-fact{min-height:var(--tap);} a.cc-fact:hover .cc-fact-v{text-decoration:und
 
 /* ── Chips: a person or a place, always a link ── */
 .cc-chips{display:flex;flex-wrap:wrap;gap:8px;}
-.cc-chip{display:inline-flex;align-items:center;gap:8px;min-height:44px;max-width:100%;padding:4px 14px 4px 4px;border-radius:999px;border:1px solid var(--line);background:var(--card-bg);color:var(--title);font-size:var(--fs-sec);font-weight:500;line-height:1.2;transition:border-color .15s ease,background .15s ease;}
+.cc-chip{display:inline-flex;align-items:center;gap:8px;min-height:44px;max-width:100%;padding:4px 14px 4px 4px;border-radius:999px;border:1px solid var(--line);background:var(--card-bg);color:var(--title);font-size:var(--fs-sec);font-weight:500;line-height:1.2;transition:border-color var(--mo-quick) ease,background var(--mo-quick) ease;}
 .cc-chip:hover{border-color:var(--gilt-dim);background:var(--card-bg-hover);}
 .cc-chip.plain{padding-left:14px;}
 .cc-chip-l{min-width:0;overflow:hidden;text-overflow:ellipsis;}
@@ -286,7 +289,7 @@ a.cc-fact{min-height:var(--tap);} a.cc-fact:hover .cc-fact-v{text-decoration:und
 .cc-line-own.is-many>.cc-seal{position:absolute;width:22px;height:22px;} .cc-line-own.is-many>.cc-seal:first-child{top:0;left:0;} .cc-line-own.is-many>.cc-seal:nth-child(2){right:0;bottom:0;} .cc-line-own.is-many>.cc-seal:nth-child(n+3){right:0;top:0;}
 /* A choice of people (filters): pressed or not */
 .cc-pcchips{display:flex;flex-wrap:wrap;gap:8px;}
-.cc-pcchip{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:4px 14px 4px 5px;border-radius:999px;border:1px solid var(--control-border);background:var(--card-bg);color:var(--body);cursor:pointer;font-size:var(--fs-meta);font-weight:500;line-height:1.2;transition:border-color .15s ease,background .15s ease,color .15s ease;}
+.cc-pcchip{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:4px 14px 4px 5px;border-radius:999px;border:1px solid var(--control-border);background:var(--card-bg);color:var(--body);cursor:pointer;font-size:var(--fs-meta);font-weight:500;line-height:1.2;transition:border-color var(--mo-quick) ease,background var(--mo-quick) ease,color var(--mo-quick) ease;}
 .cc-pcchip:hover{border-color:var(--gilt-dim);color:var(--title);}
 .cc-pcchip.is-on{border-color:var(--gilt);background:var(--elev);color:var(--title);font-weight:600;}
 
@@ -300,7 +303,7 @@ a.cc-fact{min-height:var(--tap);} a.cc-fact:hover .cc-fact-v{text-decoration:und
 .cc-kind .cc-ico{width:17px;height:17px;color:var(--ev,var(--ev-neutral));}
 .cc-kind-l{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 /* A quiet "opens" chevron on cards (gold on hover and on the open one) */
-.cc-go{position:absolute;right:12px;top:50%;transform:translateY(-50%);color:var(--muted);transition:color .15s ease;}
+.cc-go{position:absolute;right:12px;top:50%;transform:translateY(-50%);color:var(--muted);transition:color var(--mo-quick) ease;}
 .cc-go .cc-ico,.cc-chev .cc-ico{width:18px;height:18px;}
 .cc-chev{flex:none;color:var(--muted);}
 .cc-app :is(a,button):hover>.cc-chev{color:var(--gilt);}
@@ -321,7 +324,7 @@ a.cc-fact{min-height:var(--tap);} a.cc-fact:hover .cc-fact-v{text-decoration:und
 .cc-factions{display:flex;justify-content:flex-end;gap:8px;margin-top:16px;flex-wrap:wrap;}
 /* What the list is narrowed to: each one is a button that takes itself away */
 .cc-actives{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px;align-items:center;}
-.cc-active{display:inline-flex;align-items:center;gap:6px;min-height:var(--ctl);max-width:100%;padding:0 4px 0 12px;border-radius:var(--r-sm);border:1px solid var(--control-border);background:var(--card-bg);color:var(--title);font-size:var(--fs-meta);cursor:pointer;transition:border-color .15s ease;}
+.cc-active{display:inline-flex;align-items:center;gap:6px;min-height:var(--ctl);max-width:100%;padding:0 4px 0 12px;border-radius:var(--r-sm);border:1px solid var(--control-border);background:var(--card-bg);color:var(--title);font-size:var(--fs-meta);cursor:pointer;transition:border-color var(--mo-quick) ease;}
 .cc-active:hover{border-color:var(--gilt-dim);}
 .cc-active-l{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 .cc-active-x{flex:none;display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:var(--r-sm);color:var(--muted);font-size:var(--fs-fine);}
@@ -341,7 +344,7 @@ a.cc-fact{min-height:var(--tap);} a.cc-fact:hover .cc-fact-v{text-decoration:und
    .is-press = the whole of it leads somewhere; .is-open = its fold is open; .is-sel = the open entry (raised, a gilt edge
    and the reading ribbon hanging over its top edge). The event, session, quest and person cards are plates. */
 .cc-plate{padding:12px 16px;}
-.cc-plate,.cc-card,.cc-scard,.cc-qcard,.cc-pcard,.cc-row{position:relative;border-radius:var(--r-sm);border:1px solid var(--card-border);background:var(--card-bg);box-shadow:var(--card-shadow);transition:border-color .15s ease,background .15s ease,box-shadow .15s ease;}
+.cc-plate,.cc-card,.cc-scard,.cc-qcard,.cc-pcard,.cc-row{position:relative;border-radius:var(--r-sm);border:1px solid var(--card-border);background:var(--card-bg);box-shadow:var(--card-shadow);transition:border-color var(--mo-quick) ease,background var(--mo-quick) ease,box-shadow var(--mo-quick) ease;}
 .cc-plate.is-press:hover,.cc-card:hover,.cc-scard:hover,.cc-qcard:hover,.cc-pcard:hover{border-color:var(--card-border-hover);background:var(--card-bg-hover);box-shadow:var(--card-shadow-hover);}
 .cc-plate.is-press:active,.cc-card:active,.cc-scard:active,.cc-qcard:active,.cc-pcard:active,.cc-row:active,.cc-plate.is-open{background:var(--elev);}
 :is(.cc-card,.cc-scard,.cc-qcard):hover .cc-go,:is(.cc-card,.cc-scard,.cc-qcard).is-sel .cc-go{color:var(--gilt);}
@@ -352,10 +355,71 @@ a.cc-fact{min-height:var(--tap);} a.cc-fact:hover .cc-fact-v{text-decoration:und
 .cc-qcard.is-sel::after{right:13px;}   /* over the chevron, clear of the status badge */
 .cc-row.is-sel::after{right:14px;height:20px;border-width:0 6px 6px;}
 /* A line inside a plate or a list that leads to one page: the words, and something quiet or a chevron at the end */
-.cc-linkrow{display:flex;align-items:center;gap:12px;min-height:var(--tap);padding:4px 0;line-height:1.3;color:var(--body);transition:color .15s ease;}
+.cc-linkrow{display:flex;align-items:center;gap:12px;min-height:var(--tap);padding:4px 0;line-height:1.3;color:var(--body);transition:color var(--mo-quick) ease;}
 .cc-linkrow:hover,.cc-linkrow:active{color:var(--title);}
 .cc-linkrow:hover .cc-linkrow-t{text-decoration:underline;text-decoration-color:var(--gilt);text-underline-offset:3px;}
 .cc-linkrow+.cc-linkrow{border-top:1px solid var(--line);}
+
+/* ── The pieces of a section ──
+   A section of separate pieces lies straight on the desk (.cc-page.is-desk, no sheet under it): panels, each one subject with
+   its own heading (panelHead); inside them, tiles — what is pressed: raised, they answer to the pointer — and wells — detail,
+   sunk. One thing in a page may stand out: .is-featured hangs gilt corners on its panel; .is-ember is what has a deadline. */
+.cc-page.is-desk{--w:var(--w-desk);display:grid;grid-template-columns:minmax(0,1fr);gap:var(--gap);align-content:start;}
+.cc-page.is-desk>.cc-sechead{margin:0;}
+.cc-panel{position:relative;min-width:0;padding:20px 22px 22px;border:1px solid var(--sec-line);border-radius:var(--r-panel);background:var(--sec-bg);box-shadow:var(--sec-edge),var(--panel-shadow);}
+.cc-panel.is-flush{padding:0;overflow:hidden;}
+.cc-panel.is-featured::before{--o:var(--corner,var(--gilt-line));content:"";position:absolute;inset:6px;pointer-events:none;border-radius:var(--r-sm);
+  background:linear-gradient(var(--o),var(--o)) 0 0/22px 1px,linear-gradient(var(--o),var(--o)) 0 0/1px 22px,linear-gradient(var(--o),var(--o)) 100% 0/22px 1px,linear-gradient(var(--o),var(--o)) 100% 0/1px 22px,
+    linear-gradient(var(--o),var(--o)) 0 100%/22px 1px,linear-gradient(var(--o),var(--o)) 0 100%/1px 22px,linear-gradient(var(--o),var(--o)) 100% 100%/22px 1px,linear-gradient(var(--o),var(--o)) 100% 100%/1px 22px;background-repeat:no-repeat;}
+.cc-panel.is-ember{--corner:var(--ember);--tone:var(--ember);border-color:var(--ember-line);background:var(--ember-bg);}
+.cc-panel.is-ember .cc-tile{border-color:var(--ember-tile-line);background-color:var(--ember-tile);}
+.cc-panel.is-ember .cc-tile:hover{border-color:var(--ember);background-color:var(--ember-tile-h);}
+/* A panel's heading: the emblem of what it holds, sealed in a medallion; its title; how much there is */
+.cc-ph{display:flex;align-items:center;gap:13px;margin-bottom:16px;}
+.cc-sig{--em:26px;flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;color:var(--tone,var(--gilt-pale));background:radial-gradient(circle at 35% 25%,color-mix(in srgb,var(--tone,var(--gilt)) 34%,var(--sec)),var(--deep));box-shadow:0 0 0 1px color-mix(in srgb,var(--tone,var(--gilt)) 55%,transparent);}
+.cc-ph-t{margin:0;min-width:0;font-family:var(--font-display);font-size:var(--fs-sect);font-weight:700;line-height:1.1;color:var(--title);}
+.cc-ph-n{flex:none;font-size:var(--fs-sec);font-weight:600;color:var(--muted);}
+.cc-ph-e{margin-left:auto;display:flex;align-items:center;gap:8px;}
+.cc-tile{position:relative;display:flex;min-width:0;border:1px solid var(--tile-line);border-radius:var(--r-page);background:var(--tile-light),var(--tile);color:var(--body);text-align:inherit;cursor:pointer;box-shadow:var(--sec-edge),var(--tile-shadow);transition:transform var(--mo-state) var(--ease),border-color var(--mo-state) ease,background-color var(--mo-state) ease,box-shadow var(--mo-state) ease;}
+.cc-tile:hover{border-color:var(--tile-line-h);background-color:var(--tile-h);box-shadow:var(--sec-edge),var(--tile-shadow-h);}
+@media (hover:hover){ .cc-tile:hover{transform:translateY(-2px);} }
+.cc-tile:active{transform:scale(.985);background-color:var(--tile-h);transition-duration:.07s;}
+.cc-tile.is-sel{border-color:var(--card-border-sel);background-color:var(--tile-h);box-shadow:inset 3px 0 0 var(--ribbon),var(--tile-shadow);}
+.cc-well{padding:14px 16px;border-radius:var(--r-page);background:var(--deep);box-shadow:var(--well-shadow),0 0 0 1px var(--deep-line);}
+/* The thematic drawings (emblemOf): --em is their side, --cat or --tone their colour */
+.cc-em{flex:none;display:block;width:var(--em,40px);height:var(--em,40px);}
+.cc-em-mark{font-family:var(--font-display);font-weight:700;}
+/* Somebody as a figure (figureEl): the portrait in its gilt ring, or the frame of their category; --fig is its side */
+.cc-fig{--fig-bg:var(--deep);position:relative;flex:none;display:grid;place-items:center;width:var(--fig,64px);height:var(--fig,64px);color:var(--cat,var(--cat-person));}
+.cc-fig>*{grid-area:1/1;}
+.cc-fig-f{width:100%;height:100%;overflow:visible;}
+.cc-fig>.cc-em{--em:calc(var(--fig,64px)*.54);} .cc-fig.cat-creature>.cc-em{--em:calc(var(--fig,64px)*.46);} .cc-fig.cat-deity>.cc-em{--em:calc(var(--fig,64px)*.5);}
+.cc-fig-i{font-family:var(--font-display);font-size:calc(var(--fig,64px)*.5);font-weight:700;line-height:1;font-variant-numeric:lining-nums;}
+.cc-fig-p{width:100%;height:100%;border-radius:50%;background:var(--deep) center/cover;box-shadow:0 0 0 2px var(--deep),0 0 0 3px var(--gilt),var(--fig-shadow);transition:box-shadow var(--mo-state) ease;}
+.cc-fig-m{--em:62%;align-self:end;justify-self:end;display:grid;place-items:center;width:max(22px,calc(var(--fig,64px)*.4));height:max(22px,calc(var(--fig,64px)*.4));margin:0 -5px -3px 0;border-radius:50%;background:var(--deep);color:var(--tone,var(--muted));box-shadow:0 0 0 1.5px currentColor;}
+.cc-figs{flex:none;display:flex;} .cc-figs>.cc-fig+.cc-fig{margin-left:calc(var(--fig,64px)*-.26);}
+/* A few numbers of an entry, each its emblem and its figure in a dark lozenge; the words are for a screen reader and the pointer */
+.cc-pips{display:flex;flex-wrap:wrap;gap:7px;}
+.cc-pip{--em:17px;display:inline-flex;align-items:center;gap:5px;min-height:28px;padding:0 10px 0 7px;border-radius:999px;background:var(--deep);box-shadow:0 0 0 1px var(--tile-line);font-size:var(--fs-meta);font-weight:700;line-height:1;font-variant-numeric:lining-nums;color:var(--title);}
+.cc-pip .cc-em{color:var(--tone,var(--gilt));}
+
+/* ── Tabs over one place (tabsEl): the leaves of a tabbed book, the chosen one lit and underlined in gold ── */
+.cc-leaves{position:relative;display:flex;gap:4px;border-bottom:1px solid var(--tile-line);overflow-x:auto;overflow-y:hidden;scrollbar-width:none;overscroll-behavior-x:contain;}
+.cc-leaves::-webkit-scrollbar{display:none;}
+.cc-leaf{--em:24px;position:relative;flex:none;display:inline-flex;align-items:center;gap:9px;min-height:52px;padding:0 15px;border-radius:var(--r-page) var(--r-page) 0 0;font-size:var(--fs-body);font-weight:600;line-height:1.2;white-space:nowrap;color:var(--muted);cursor:pointer;transition:color var(--mo-quick) ease,background var(--mo-quick) ease;}
+.cc-leaf:hover,.cc-leaf:active{color:var(--title);background:var(--wash);}
+.cc-leaf:focus-visible{outline-offset:-3px;}
+.cc-leaf.is-on{color:var(--title);background:linear-gradient(var(--gilt-wash),transparent);}
+.cc-leaf.is-on>.cc-em{color:var(--gilt);}
+.cc-leaf::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--gilt);transform:scaleX(0);transition:transform var(--mo-state) var(--ease);}
+.cc-leaf.is-on::after{transform:none;}
+.cc-leaf-n{font-size:var(--fs-meta);font-variant-numeric:lining-nums;color:var(--muted);}
+.cc-leafp:not([hidden]){animation:cc-in var(--mo-state) var(--ease);}
+.cc-leafp:focus-visible{outline-offset:4px;}
+@media (max-width:719px){
+  .cc-panel{padding:15px 14px 16px;} .cc-ph{gap:11px;margin-bottom:12px;} .cc-sig{--em:22px;width:38px;height:38px;}
+  .cc-leaves{gap:0;} .cc-leaf{--em:22px;min-height:48px;padding:0 11px;gap:7px;font-size:var(--fs-sec);}
+}
 
 /* Event card: ① kind (icon + type) ② title and two lines of summary ③ a quiet chevron.
    The family colour marks the left edge and the icon only. */
@@ -405,7 +469,7 @@ a.cc-fact{min-height:var(--tap);} a.cc-fact:hover .cc-fact-v{text-decoration:und
 /* An entry in one line (lineEl), in every list's compact view: icon, title, what is at the end. A rule between them, no
    plate; what a search found goes under the title. The open one keeps the ribbon, as its left edge. */
 :is(.cc-list,.cc-evlist):has(>.cc-line){gap:0;}
-.cc-line{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:0 12px;min-height:46px;padding:7px 8px;color:var(--body);transition:background .15s ease;}
+.cc-line{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:0 12px;min-height:46px;padding:7px 8px;color:var(--body);transition:background var(--mo-quick) ease;}
 .cc-line+.cc-line{border-top:1px solid var(--line);}
 .cc-line:hover{background:var(--card-bg-hover);}
 .cc-line:active,.cc-line.is-sel{background:var(--card-bg-sel);}
@@ -421,7 +485,7 @@ a.cc-fact{min-height:var(--tap);} a.cc-fact:hover .cc-fact-v{text-decoration:und
 /* Related rows (events, quests, relations): one list, rules between, a hover tint */
 .cc-rows{display:grid;grid-template-columns:minmax(0,1fr);}
 .cc-rows>*+*{border-top:1px solid var(--line);}
-.cc-evrow,.cc-relrow{display:flex;gap:12px;align-items:center;min-height:48px;padding:8px 4px;transition:background .15s ease;}
+.cc-evrow,.cc-relrow{display:flex;gap:12px;align-items:center;min-height:48px;padding:8px 4px;transition:background var(--mo-quick) ease;}
 .cc-evrow{align-items:flex-start;}
 .cc-evrow:hover,.cc-relrow:hover{background:var(--card-bg-hover);}
 .cc-evrow:active,.cc-relrow:active,.cc-evrow.is-sel{background:var(--card-bg-sel);}
@@ -443,7 +507,7 @@ a.cc-fact{min-height:var(--tap);} a.cc-fact:hover .cc-fact-v{text-decoration:und
 .cc-beats-l{margin-left:6px;padding-left:16px;border-left:1px solid var(--line);}
 .cc-beat{position:relative;margin:0 0 8px;}
 .cc-beat::before{content:"";position:absolute;left:-21px;top:16px;width:9px;height:9px;border-radius:50%;background:var(--ev,var(--gilt-dim));}
-.cc-beat-a{display:block;padding:8px 12px;border:1px solid transparent;border-radius:var(--r-sm);color:var(--body);transition:border-color .15s ease,background .15s ease;}
+.cc-beat-a{display:block;padding:8px 12px;border:1px solid transparent;border-radius:var(--r-sm);color:var(--body);transition:border-color var(--mo-quick) ease,background var(--mo-quick) ease;}
 .cc-beat-a:hover{border-color:var(--line);background:var(--card-bg-hover);}
 .cc-beat-a.is-sel{border-color:var(--card-border-sel);background:var(--card-bg-sel);}
 .cc-beat.is-suspected .cc-beat-a{border-style:dashed;border-color:var(--control-border);}
@@ -474,7 +538,7 @@ a.cc-fact{min-height:var(--tap);} a.cc-fact:hover .cc-fact-v{text-decoration:und
 /* ── Folds: one mark everywhere ── the drawn chevron: down when open, towards the text's end when closed. It is painted in
    the text's colour (--fold through a mask), quiet at rest, gold under the pointer. Every <summary> gets it at its end
    (one that places its own .cc-caret does not). */
-.cc-caret,.cc-tab-caret,.cc-selwrap::after,.cc-app summary:not(:has(.cc-caret))::after{content:"";flex:none;display:inline-block;width:20px;height:20px;font-size:0;background:currentColor;-webkit-mask:var(--fold) center/16px 16px no-repeat;mask:var(--fold) center/16px 16px no-repeat;color:var(--muted);transition:transform .2s ease,color .15s ease;}
+.cc-caret,.cc-tab-caret,.cc-selwrap::after,.cc-app summary:not(:has(.cc-caret))::after{content:"";flex:none;display:inline-block;width:20px;height:20px;font-size:0;background:currentColor;-webkit-mask:var(--fold) center/16px 16px no-repeat;mask:var(--fold) center/16px 16px no-repeat;color:var(--muted);transition:transform var(--mo-state) ease,color var(--mo-quick) ease;}
 @media (forced-colors:active){ .cc-caret,.cc-tab-caret,.cc-selwrap::after,.cc-app summary::after{forced-color-adjust:none;background:CanvasText;} }
 .cc-selwrap::after{position:absolute;right:10px;top:50%;margin-top:-10px;pointer-events:none;}
 .cc-tab-caret{width:14px;height:14px;margin-left:-4px;-webkit-mask-size:12px;mask-size:12px;}
@@ -485,7 +549,7 @@ a.cc-fact{min-height:var(--tap);} a.cc-fact:hover .cc-fact-v{text-decoration:und
 /* A disclosure: a rule, its title, the mark at the end — secondary material stays one tap away */
 .cc-disc{margin-top:24px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);}
 .cc-disc+.cc-disc{margin-top:0;border-top:0;}
-.cc-disc>summary{display:flex;align-items:center;gap:10px;min-height:48px;padding:4px;font-size:var(--fs-body);font-weight:600;line-height:1.3;color:var(--body);transition:color .15s ease;}
+.cc-disc>summary{display:flex;align-items:center;gap:10px;min-height:48px;padding:4px;font-size:var(--fs-body);font-weight:600;line-height:1.3;color:var(--body);transition:color var(--mo-quick) ease;}
 .cc-disc>summary:hover,.cc-disc[open]>summary{color:var(--title);}
 .cc-disc>summary::after{margin-left:auto;}
 .cc-disc>summary>.cc-ico{width:19px;height:19px;color:var(--muted);}
@@ -526,7 +590,7 @@ a.cc-fact{min-height:var(--tap);} a.cc-fact:hover .cc-fact-v{text-decoration:und
 
 /* ── Language switch (ES / EN): a small segmented control, visible on phones too ── */
 .cc-lang{display:inline-flex;flex:none;height:44px;border:1px solid var(--control-border);border-radius:var(--r-sm);overflow:hidden;background:var(--well);}
-.cc-lang button{min-width:42px;padding:0 12px;border:0;background:transparent;color:var(--muted);font-size:var(--fs-fine);font-weight:600;letter-spacing:var(--ls-caps);cursor:pointer;transition:background .15s ease,color .15s ease;}
+.cc-lang button{min-width:42px;padding:0 12px;border:0;background:transparent;color:var(--muted);font-size:var(--fs-fine);font-weight:600;letter-spacing:var(--ls-caps);cursor:pointer;transition:background var(--mo-quick) ease,color var(--mo-quick) ease;}
 .cc-lang button.is-on{background:var(--elev);color:var(--title);box-shadow:inset 0 -2px 0 var(--gilt);}
 .cc-lang button:not(.is-on):hover{color:var(--title);}
 .cc-lang button:focus-visible{outline-offset:-3px;}
@@ -542,8 +606,8 @@ a.cc-fact{min-height:var(--tap);} a.cc-fact:hover .cc-fact-v{text-decoration:und
    chosen with aria-pressed has it without a rule of its own; a stylesheet adds only what says it in another way. (A
    traveller hidden from the map has a dashed edge, which stays.) !important: it goes over every other look they have. */
 @media (forced-colors:active){
-  .cc-app :is(button[aria-pressed=true]:not(.cc-partyrow),.cc-btn.is-on,.cc-iconbtn.is-on,.cc-bn.is-on,.cc-menu-i.is-on,.cc-sheet-item.is-on,.cc-hit.is-active){forced-color-adjust:none;border-color:Highlight!important;background:Highlight!important;color:HighlightText!important;}
-  .cc-app :is(button[aria-pressed=true]:not(.cc-partyrow),.cc-btn.is-on,.cc-iconbtn.is-on,.cc-bn.is-on,.cc-menu-i.is-on,.cc-sheet-item.is-on,.cc-hit.is-active) :is(span,mark,.cc-ico){background-color:transparent!important;color:inherit!important;}
+  .cc-app :is(button[aria-pressed=true]:not(.cc-partyrow),.cc-btn.is-on,.cc-iconbtn.is-on,.cc-bn.is-on,.cc-menu-i.is-on,.cc-sheet-item.is-on,.cc-hit.is-active,.cc-leaf.is-on){forced-color-adjust:none;border-color:Highlight!important;background:Highlight!important;color:HighlightText!important;}
+  .cc-app :is(button[aria-pressed=true]:not(.cc-partyrow),.cc-btn.is-on,.cc-iconbtn.is-on,.cc-bn.is-on,.cc-menu-i.is-on,.cc-sheet-item.is-on,.cc-hit.is-active,.cc-leaf.is-on) :is(span,mark,.cc-ico,.cc-em){background-color:transparent!important;color:inherit!important;}
   .cc-bn.is-on::before{background:HighlightText;}
 }
 

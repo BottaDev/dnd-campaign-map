@@ -168,7 +168,7 @@ test("7b · the shared stylesheets: every rule scoped to the page, tokens declar
     const rules = src.replace(/@keyframes[^{]*\{(?:[^{}]*\{[^{}]*\})*[^{}]*\}/g, "").replace(/@(media|supports|container)[^{]*\{/g, "");
     rules.split("}").map(r => r.trim()).filter(r => r.includes("{")).forEach(r => {
       const sel = r.slice(0, r.indexOf("{")).trim(); if (sel.startsWith("@")) return;
-      assert.match(sel, /\.(cc|ev|tone|driver)-|^(\*|html|body|#dc-root|:root|::selection)/, `${file}: "${sel}" is scoped`);
+      assert.match(sel, /\.(cc|ev|tone|cat|driver)-|^(\*|html|body|#dc-root|:root|::selection)/, `${file}: "${sel}" is scoped`);
     });
   });
   // Every token used exists: declared in tokens.css, beside its use as a rule's own variable, or set inline by index.html.

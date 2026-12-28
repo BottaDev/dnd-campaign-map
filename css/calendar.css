@@ -24,7 +24,7 @@
 /* Agenda: one row per recorded day; a run of days without a record is one quiet line */
 .cc-cal-agenda{list-style:none;margin:14px 0 0;padding:0;border-top:1px solid var(--line);}
 .cc-cal-row{border-bottom:1px solid var(--line-faint);}
-.cc-cal-dayl{position:relative;display:flex;align-items:center;flex-wrap:wrap;gap:4px 12px;min-height:52px;padding:8px 10px 8px 14px;color:var(--body);transition:background .15s ease;}
+.cc-cal-dayl{position:relative;display:flex;align-items:center;flex-wrap:wrap;gap:4px 12px;min-height:52px;padding:8px 10px 8px 14px;color:var(--body);transition:background var(--mo-quick) ease;}
 .cc-cal-dayl:hover{background:var(--card-bg-hover);}
 .cc-cal-dayl:active{background:var(--elev);}
 .cc-cal-row.is-sel>.cc-cal-dayl{background:var(--elev);}
@@ -106,7 +106,7 @@
 .cc-cal-grid{display:grid;gap:clamp(3px,.8vw,4px);}
 .cc-cal-week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:clamp(3px,.8vw,4px);}
 .cc-cal-gc{display:flex;}
-.cc-cal-cell{position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;width:100%;min-height:clamp(48px,10vw,58px);padding:4px 5px 7px;border:1px solid var(--line-faint);border-radius:var(--r-sm);background:transparent;color:var(--muted);cursor:pointer;transition:background .15s ease,border-color .15s ease;}
+.cc-cal-cell{position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;width:100%;min-height:clamp(48px,10vw,58px);padding:4px 5px 7px;border:1px solid var(--line-faint);border-radius:var(--r-sm);background:transparent;color:var(--muted);cursor:pointer;transition:background var(--mo-quick) ease,border-color var(--mo-quick) ease;}
 .cc-cal-cell:focus-visible{outline:2px solid var(--gilt);outline-offset:2px;}
 .cc-cal-cell.is-has{background:var(--card-bg);border-color:var(--card-border);color:var(--title);}
 .cc-cal-cell.is-future{border-style:dashed;border-color:var(--control-border);}

@@ -125,6 +125,29 @@ test("2 · every event family has a colour token and a class; every type belongs
   assert.equal(ev.eventById.get("b").typeFamily, "neutral", "unknown types fall back to the neutral family");
 });
 
+test("1g · the emblems, the codex's second family: drawings of their own, asked for by a name that exists, never a control's", () => {
+  const { EMBLEM_SHAPES, CLASS_EMBLEMS, RACE_EMBLEMS, PLACE_EMBLEMS, personEmblem, placeEmblem } = Icons, names = Object.keys(EMBLEM_SHAPES);
+  // Layers of the 48×48 box, each «how path»: a wash, a body, a solid or a line; no colour, no markup; no two alike.
+  names.forEach(n => EMBLEM_SHAPES[n].forEach(s => assert.match(s, /^[xbsl][\d.]* M[\d\sMmLlHhVvCcSsAaZz.,-]+$/, n)));
+  assert.equal(new Set(names.map(n => EMBLEM_SHAPES[n].join("|"))).size, names.length, "one drawing each");
+  // Whoever has no portrait has an emblem: by what the record names, a class or a race in its own words, else the category.
+  [...CLASS_EMBLEMS, ...RACE_EMBLEMS].forEach(([re, k]) => assert.ok(re instanceof RegExp && EMBLEM_SHAPES[k], k));
+  [...Object.values(PLACE_EMBLEMS), "place", ...Object.keys(Model.PERSON_CATEGORIES).filter(c => c !== "party")].forEach(k => assert.ok(EMBLEM_SHAPES[k], k));
+  Object.keys(PLACE_EMBLEMS).forEach(k => assert.ok(Model.PLACE_KINDS[k], k));
+  assert.deepEqual([{ category: "party", roleEn: "Wizard · Necromancy / Cleric" }, { category: "party", roleEn: "Something new" }, { category: "creature", raceEn: "blink dog" }, { category: "creature", raceEn: "" },
+    { category: "deity", raceEn: "dragon god" }, { category: "deity", emblem: "feather" }, { category: "person", emblem: "no-such" }, null].map(personEmblem), ["hat", "person", "hound", "creature", "deity", "feather", "person", "person"]);
+  assert.deepEqual([{ kindKey: "site" }, { kindKey: "city" }, { kindKey: "site", emblem: "temple" }, null].map(placeEmblem), ["place", "city", "temple", "place"]);
+  // The published records name only emblems there are; the frame of every category is drawn, with its colour.
+  ["npcs", "locations", "characters"].forEach(f => JSON.parse(readText(`data/${f}.json`)).forEach(x => assert.ok(x.emblem === undefined || EMBLEM_SHAPES[x.emblem], `${x.id}: ${x.emblem}`)));
+  const frames = html.slice(html.indexOf("const FRAMES = {"), html.indexOf("const FRAME_ELS"));
+  Object.keys(Model.PERSON_CATEGORIES).forEach(c => { assert.ok(css.includes(`.cat-${c}{--cat:var(--cat-${c});}`), c); if (c !== "party") assert.match(frames, new RegExp(`\\n  ${c}:`)); });
+  ["index.html", ...["calendar", "arcs", "battles", "graph", "now"].map(f => `js/chronicle-${f}-view.js`)].forEach(f =>
+    [...readText(f).matchAll(/\b(?:ui\.emblem|emblemOf|ui\.panelHead|panelHeadEl|emblem:)\s*\(?"(\w+)"/g)].forEach(m => assert.ok(EMBLEM_SHAPES[m[1]], `${f}: «${m[1]}»`)));
+  // An unknown one is said by the validator, and never an error.
+  const odd = Model.validateData({ characters: [], npcs: [{ id: "x", name: "X", emblem: "unicorn" }], locations: [], routes: {}, quests: [], sessions: {}, events: [] }).issues.filter(i => /emblem/.test(i.msg));
+  assert.deepEqual(odd.map(i => i.level), ["warn"]);
+});
+
 test("2b · a colour says what it means: names over the values there are, with no hue of their own", () => {
   const tokens = readText("css/tokens.css"), names = ["danger", "urgent", "good", "info", "magic", "story", "unknown"];
   assert.deepEqual([...tokens.matchAll(/(--sem-[\w-]+):([^;]+);/g)].map(m => [m[1].slice(6), m[2]]),

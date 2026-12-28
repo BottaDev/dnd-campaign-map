@@ -32,7 +32,7 @@
 .cc-tl-count{margin:0 0 8px;font-size:var(--fs-meta);color:var(--muted);}
 /* Lists of records: plates like the chronicle's cards; the state in words beside its colour */
 .cc-tl-rows{display:grid;gap:6px;}
-.cc-tl-row{position:relative;display:flex;align-items:center;gap:12px;min-height:58px;padding:8px 14px;border:1px solid var(--card-border);border-radius:var(--r-sm);background:var(--card-bg);color:var(--title);transition:border-color .15s ease,background .15s ease;}
+.cc-tl-row{position:relative;display:flex;align-items:center;gap:12px;min-height:58px;padding:8px 14px;border:1px solid var(--card-border);border-radius:var(--r-sm);background:var(--card-bg);color:var(--title);transition:border-color var(--mo-quick) ease,background var(--mo-quick) ease;}
 .cc-tl-row:hover{border-color:var(--card-border-hover);background:var(--card-bg-hover);}
 a.cc-tl-row:active{background:var(--elev);}
 a.cc-tl-row-t:hover{text-decoration:underline;text-decoration-color:var(--gilt);text-underline-offset:3px;}
@@ -107,7 +107,7 @@ a.cc-tl-row-t:hover{text-decoration:underline;text-decoration-color:var(--gilt);
 .cc-tl-flow li::before{content:counter(step);position:absolute;left:0;top:0;width:24px;height:24px;border-radius:50%;border:1px solid var(--gilt-dim);display:flex;align-items:center;justify-content:center;font-size:var(--fs-fine);font-weight:700;color:var(--muted);}
 .cc-tl-flow li.is-here::before{background:var(--gilt);color:var(--on-accent);border-color:var(--gilt);}
 .cc-tl-quick{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px;margin:0 0 18px;}
-.cc-qa-i{display:flex;align-items:center;gap:10px;min-width:0;min-height:58px;padding:8px 12px;border-radius:var(--r-sm);border:1px solid var(--control-border);background:var(--card-bg);color:var(--title);text-align:left;cursor:pointer;transition:border-color .15s ease,background .15s ease;}
+.cc-qa-i{display:flex;align-items:center;gap:10px;min-width:0;min-height:58px;padding:8px 12px;border-radius:var(--r-sm);border:1px solid var(--control-border);background:var(--card-bg);color:var(--title);text-align:left;cursor:pointer;transition:border-color var(--mo-quick) ease,background var(--mo-quick) ease;}
 .cc-qa-i:hover{border-color:var(--gilt-dim);background:var(--card-bg-hover);}
 .cc-qa-i:active{background:var(--elev);}
 .cc-qa-i>.cc-ico{width:22px;height:22px;color:var(--gilt);}
@@ -189,7 +189,7 @@ a.cc-tl-row-t:hover{text-decoration:underline;text-decoration-color:var(--gilt);
 .cc-mx-seg{display:flex;margin:0 0 10px;}
 .cc-mx-seg button{flex:1;justify-content:center;}
 .cc-mx-list{display:grid;gap:4px;margin:6px 0 10px;}
-.cc-mx-item{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;padding:6px 10px;border:1px solid var(--card-border);border-radius:var(--r-sm);background:var(--card-bg);text-align:left;cursor:pointer;color:var(--title);transition:border-color .15s ease,background .15s ease;}
+.cc-mx-item{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;padding:6px 10px;border:1px solid var(--card-border);border-radius:var(--r-sm);background:var(--card-bg);text-align:left;cursor:pointer;color:var(--title);transition:border-color var(--mo-quick) ease,background var(--mo-quick) ease;}
 .cc-mx-item:hover{border-color:var(--card-border-hover);background:var(--card-bg-hover);}
 .cc-mx-item:active{background:var(--elev);}
 .cc-mx-item.is-sel{border-color:var(--card-border-sel);background:var(--card-bg-sel);}
