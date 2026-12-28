@@ -170,7 +170,7 @@
       .map(c => ({ ...c, size: c.groups.flat().length })));
     const camp = c => {
       const em = c.place ? ui.placeEmblem(c.place) : "unknown", sure = !c.place || c.groups.flat().every(id => pcOf.get(id).place.confirmed);
-      const mark = [ui.emblem(em, { key: "e" }), h("span", { key: "n" }, sure ? null : h("small", null, t("now.lastPlace")), c.place ? c.place.name : t("now.group.missing", { n })), ui.emblem(em, { key: "w", cls: "cc-now-wm" })];
+      const mark = [ui.emblem(em, { key: "e" }), h("span", { key: "n" }, sure ? null : h("small", null, t("now.lastPlace")), c.place ? c.place.name : t("now.group.missing", { n })), h("span", { key: "w", className: "cc-now-wm", "aria-hidden": "true" }, ui.emblem(em))];
       return [h("li", { key: c.key, className: `cc-now-camp${c.size > 1 ? " is-many" : c.wide ? " is-wide" : ""}${c.groups.length > 1 && c.size > 2 ? " is-tall" : ""}`, "data-at": em, style: { "--n": Math.min(c.size, 4) } },
         h("h3", null, c.place ? h("a", { className: "cc-now-camp-h", href: ui.href("place", c.place.id) }, mark) : h("span", { className: "cc-now-camp-h" }, mark)),
         h("div", { className: "cc-now-in" }, c.groups.flatMap((ids, i) => [i ? h("span", { key: `a${i}`, className: "cc-now-apart" }, h("span", null, t(`now.group.apart${log}`))) : null,
