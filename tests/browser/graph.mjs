@@ -112,7 +112,7 @@ await check("switch · List | Graph in the Characters toolbar; the URL follows; 
   eq(ids[0], "sorfon", "default centre: the most connected");
   eq(ids.length, 10, "Sorfon and his nine direct relations");
   await page.screenshot({ path: path.join(OUT, "graph-desktop.png") });
-  await page.click(".cc-modes button:has-text('Lista')");
+  await page.click(".cc-modes button:has-text('Compacta')");
   await page.waitForSelector(".cc-pcard");
   eq(await hashOf(page), "#/characters", "back to the list");
   eq(await page.$$eval(".cc-pcard, .cc-row", ns => ns.length), before, "the same list");
@@ -243,7 +243,7 @@ await check("Back · the person's page and back: centre, expansion, zoom, select
   await page.waitForFunction(() => location.hash === "#/characters/graph/ereldra");
   eq((await nodeIds(page))[0], "ereldra", "previous centre");
   // The bare mode route returns to the centre used last.
-  await page.click(".cc-modes button:has-text('Lista')");
+  await page.click(".cc-modes button:has-text('Compacta')");
   await page.click(".cc-modes button:has-text('Grafo')");
   await page.waitForSelector(".cc-graph-svg");
   eq((await nodeIds(page))[0], "ereldra", "the last centre of this visit");

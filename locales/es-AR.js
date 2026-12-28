@@ -337,6 +337,22 @@
       // El buscador propio de la sección (index.html, _buildPeople); el plural sigue al total: "1 de 42 personajes".
       found: { one: "{shown} de {count} personaje", other: "{shown} de {count} personajes" },
       none: "No encontramos personajes que coincidan con tu búsqueda.",
+      // Los filtros (solo lo registrado: nunca dicen cómo está alguien hoy).
+      filters: "Filtros",
+      filtersAria: "Filtros de los personajes",
+      filtersOn: { one: "{count} filtro activo", other: "{count} filtros activos" },
+      clearFilters: "Quitar los filtros",
+      show: { one: "Ver {count} personaje", other: "Ver {count} personajes" },
+      noneFiltered: "Ningún personaje cumple con todos los filtros.",
+      filter: { kind: "Tipo", tie: "Vínculo con el grupo", fate: "Cómo terminó un combate", now: "En el presente" },
+      any: { kind: "Todos los tipos", tie: "Con vínculo o sin él", fate: "Cualquier desenlace", now: "En toda la crónica" },
+      tieAny: "Con alguien del grupo",
+      tieWith: "Con {name}",
+      tiedTo: "Vínculo con {names}",
+      now: { session: "En la última sesión ({n})", commitment: "En un compromiso abierto" },
+      inOpen: { one: "En {count} compromiso abierto", other: "En {count} compromisos abiertos" },
+      after: "después S{n}",
+      later: "Después, {session}",
     },
     places: {
       title: "Lugares",
@@ -438,6 +454,10 @@
       mentioned: "Mencionado",
       recordedAs: "Registrado como «{name}»",
       viewGraph: "Ver en el grafo de relaciones",
+      index: { commitments: "Compromisos", arcs: "Arcos", quests: "Misiones", relations: "Relaciones", combats: "Combates", events: "Apariciones" },
+      situation: "Al cierre de la sesión {n}",
+      at: "Lugar",
+      lastKnown: "Lo último registrado",
     },
     place: {
       crumbsAria: "Ubicación",

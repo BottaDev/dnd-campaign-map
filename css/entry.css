@@ -174,7 +174,15 @@ a.cc-crumb:hover>span{text-decoration-color:var(--gilt);}
 .cc-where-t{max-width:var(--m-card);margin:0;font-size:var(--fs-body);line-height:1.55;color:var(--body);}
 @media (max-width:419px){ .cc-docmap{width:44px;padding:0;justify-content:center;} .cc-docmap span{display:none;} }
 /* A long entry's index: its blocks, one tap away. A block's own quiet line under its heading. */
+.cc-sit dt{display:flex;align-items:center;gap:6px;} .cc-sit dt .cc-ico{flex:none;width:16px;height:16px;} .cc-sit-l{display:block;} .cc-sit-l+.cc-sit-l{margin-top:4px;}
+@media (pointer:coarse),(max-width:719px){ .cc-sit .cc-a{position:relative;display:inline-block;min-width:44px;margin:-10px 0;padding:var(--tap-pad) 0;} .cc-sit .sub>.cc-a{margin:-6px 0 -8px;} }   /* 44 px to the finger, the same lines to the eye */
 .cc-idx{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px;}
 .cc-idx-i{display:inline-flex;align-items:center;gap:6px;min-height:var(--ctl);padding:0 12px;border:1px solid var(--control-border);border-radius:var(--r-sm);font-size:var(--fs-meta);font-weight:500;color:var(--title);cursor:pointer;transition:border-color .15s ease;}
 .cc-idx-i:hover{border-color:var(--gilt-dim);} .cc-idx-i:active{background:var(--elev);} .cc-idx-i .n{color:var(--muted);}
+/* A character's: the icon each block goes by and how many; the word beside it where there is room */
+.cc-idx.is-facts .cc-ico{flex:none;width:18px;height:18px;color:var(--muted);} .cc-idx.is-facts .n{font-variant-numeric:tabular-nums;color:var(--title);}
+@media (max-width:719px){
+  .cc-idx.is-facts{gap:clamp(4px,calc((100vw - 300px)/10),8px);} .cc-idx.is-facts .cc-idx-i{position:relative;flex:1 1 auto;justify-content:center;gap:4px;min-width:44px;padding:0 2px;}
+  .cc-idx.is-facts .cc-idx-w{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;}
+}
 .cc-blocksub{margin:-4px 0 8px;font-size:var(--fs-meta);line-height:1.4;color:var(--muted);}

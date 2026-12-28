@@ -78,6 +78,8 @@ const hash = page => page.evaluate(() => location.hash);
 const histLen = page => page.evaluate(() => history.length);
 // Visible text with the page's non-breaking spaces (metaLine) read as plain ones.
 const text = async (page, sel) => (await page.textContent(sel)).replace(/\u00a0/g, " ");
+// The same without what only the eye gets (aria-hidden): a shortened fact as a screen reader says it, whole.
+const aloud = (page, sel) => page.$eval(sel, e => { const c = e.cloneNode(true); c.querySelectorAll("[aria-hidden=true]").forEach(x => x.remove()); return c.textContent.replace(/\s+/g, " ").trim(); });
 // A day's events, listed as cards or — a day with many — one line each.
 const cards = (page, scope) => page.locator(`${scope || ".cc-cal-day"} [data-ev]`).count();
 const folds = page => page.$$eval(".cc-cal-day details.cc-cal-sess", ds => ds.map(d => [d.open, +(d.querySelector(".cc-cal-sl").textContent.match(/\d+/) || [])[0]]));
@@ -115,7 +117,8 @@ await check("desktop · the mode switch opens the calendar on the current date: 
   eq((await folds(page)).map(f => f[1]), [...sessionsOn40].sort((a, b) => b - a), "the latest session first");
   const days = await page.$$eval(".cc-cal-row .cc-cal-dn", ds => ds.map(d => +d.textContent.match(/\d+/)[0]));
   eq(days, [...days].sort((a, b) => b - a), "newest day first");
-  assert((await text(page, ".cc-cal-day details.cc-cal-sess summary")).includes("jugada el"), "real date said as played");
+  assert(/Jugada el 10 dic 2026, 17 acontecimientos/.test(await aloud(page, ".cc-cal-day details.cc-cal-sess summary")), "real date said as played");
+  eq(await page.$eval(".cc-cal-day details.cc-cal-sess summary", s => [...s.querySelectorAll(".cc-fact-v")].map(f => f.textContent)), ["10 dic 2026", "17"], "and shown with its icon, in few characters");
   eq(await page.$$eval(".cc-cal-gap", g => g.map(x => x.textContent.replace(/\u00a0/g, " "))),
     ["Días 36–37: sin registro · Sesión 9 sin crónica", "Días 30–31: sin registro · Sesiones 3–7 sin crónica", "Días 27–28: sin registro · entre las sesiones 1 y 2"], "gaps, with what the session numbers tell");
   eq(await page.locator(".cc-results-t").count() > 0, true, "the Chronicle's toolbar stays");
@@ -205,7 +208,7 @@ await check("desktop · the agenda and the month grid agree on every day: events
   const { ctx, page } = await open(DESK, "#/chronicle/calendar");
   await agenda(page);
   const list = await page.$$eval(".cc-cal-dayl", rows => rows.map(r => ({ day: +r.querySelector(".cc-cal-dn").textContent.match(/\d+/)[0],
-    n: +((r.querySelector(".cc-cal-n:not(.is-zero)") || {}).textContent || "0").match(/\d+/)[0], marks: [...r.querySelectorAll(".cc-cal-mark")].map(k => k.textContent) })));
+    n: +((r.querySelector(".cc-cal-n:not(.is-zero) .cc-cal-short") || {}).textContent || "0"), marks: [...r.querySelectorAll(".cc-cal-mark .cc-sr")].map(k => k.textContent) })));
   eq(list.filter(x => x.n).map(x => [x.day, x.n]).reverse(), [...new Set(events.map(e => e.campaignDay))].sort((a, b) => a - b).map(d => [d, onDay(d).length]), "the agenda counts the campaign's events");
   eq(list.filter(x => x.marks.length).map(x => [x.day, x.marks]), [[41, ["1 plazo"]], [40, ["1 compromiso cerrado"]]], "the open deadline on its day; the settled one on the day it was settled, not on day 42");
   const cells = [];
@@ -223,9 +226,11 @@ await check("desktop · open commitments above the calendar, with or without a k
   const { ctx, page } = await open(DESK, "#/chronicle/calendar", { commitments: [...COMMITMENTS, { id: "fx-some", title: "Fixture: some day", status: "pending", deadline: { precision: "unknown" }, characterIds: ["ayante"] }] });
   eq(await page.textContent(".cc-cal-open summary"), "Compromisos abiertos (2)", "pending ones only: not the settled nor the unknown");
   await page.focus(".cc-cal-open summary"); await page.keyboard.press("Enter");
-  await page.waitForSelector(".cc-cal-open[open] .cc-relrow");
-  eq(await page.$$eval(".cc-cal-open .cc-relrow", as => as.map(a => a.getAttribute("href").split("/").pop())), ["fx-terms", "fx-some"], "the nearest deadline first");
-  assert((await text(page, ".cc-cal-open")).includes("Plazo: ≈ Día 41 · Vence al día siguiente; la hora no está registrada") && (await text(page, ".cc-cal-open")).includes("Sin plazo conocido"), "their words");
+  await page.waitForSelector(".cc-cal-open[open] .cc-cal-crow");
+  eq(await page.$$eval(".cc-cal-open .cc-cal-crow", as => as.map(a => a.getAttribute("href").split("/").pop())), ["fx-terms", "fx-some"], "the nearest deadline first");
+  const said = await aloud(page, ".cc-cal-open");
+  assert(said.includes("Plazo: ≈ Día 41 · Vence al día siguiente; la hora no está registrada") && said.includes("Sin plazo conocido"), `their words: ${said}`);
+  eq(await page.$$eval(".cc-cal-open .cc-cal-crow .cc-fact-v", fs => fs.map(f => f.textContent)), ["≈ Día 41 · hora no registrada", "Sin plazo"], "short on screen, with every doubt");
   await shot(page, "desktop-open");
   await ctx.close();
   const none = await open(DESK, "#/chronicle/calendar", { commitments: "empty" });
@@ -369,10 +374,11 @@ await check("the party's chips filter the calendar: counted day by day, shared w
     const at = await chip.boundingBox(); assert(at.height >= 44, "44 px");
     await chip.click(); await page.waitForSelector(".cc-cal-party button[aria-pressed=true]");
     eq((await chip.boundingBox()).y, at.y, "the chips do not move under the finger");
-    eq(await text(page, ".cc-cal-row.is-sel .cc-cal-n"), `${mine(CUR)} de ${onDay(CUR).length} acontecimientos`, "how many of the day's are shown");
-    eq(await text(page, '.cc-cal-row:has-text("Día 32") .cc-cal-n'), `${mine(32)} de ${onDay(32).length} acontecimientos`, "every day says so");
-    assert(/\d+ de \d+ acontecimientos/.test(await text(page, ".cc-cal-day details.cc-cal-sess summary")), "every session too");
-    eq([await page.textContent(".cc-cal-open summary"), await page.textContent('.cc-cal-row:has-text("Día 41") .cc-cal-mark')], ["Compromisos abiertos (1)", "1 plazo"], "what is owed is never filtered");
+    eq(await aloud(page, ".cc-cal-row.is-sel .cc-cal-n"), `${mine(CUR)} de ${onDay(CUR).length} acontecimientos`, "how many of the day's are shown");
+    eq(await page.textContent(".cc-cal-row.is-sel .cc-cal-n .cc-cal-short"), `${mine(CUR)}/${onDay(CUR).length}`, "in few characters on screen");
+    eq(await aloud(page, '.cc-cal-row:has-text("Día 32") .cc-cal-n'), `${mine(32)} de ${onDay(32).length} acontecimientos`, "every day says so");
+    assert(/\d+ de \d+ acontecimientos/.test(await aloud(page, ".cc-cal-day details.cc-cal-sess summary")), "every session too");
+    eq([await page.textContent(".cc-cal-open summary"), await aloud(page, '.cc-cal-row:has-text("Día 41") .cc-cal-mark')], ["Compromisos abiertos (1)", "1 plazo"], "what is owed is never filtered");
     assert((await page.textContent(".cc-cal-filtered")).startsWith("Los plazos y los compromisos no se filtran."), "and that is said");
     eq(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, "nothing sideways");
     await shot(page, `filtered-${size.width}`);
@@ -410,11 +416,11 @@ await check("commitments that belong together stand under one heading that says 
       { id: "fx-whose", title: "Fixture: whose, not recorded", status: "pending", characterIds: ["sorfon", "ayante", "mortis", "ereldra"], deadline: { precision: "unknown" } }] });
     await agenda(page); await page.click(".cc-cal-open summary");
     const g = page.locator(".cc-cal-open .cc-cal-cgroup");
-    eq([await g.count(), await g.getAttribute("aria-label"), await g.locator(".cc-badge").count(), await g.locator("a").count()], [1, "Lo que exige Ashardalon", 1, 2], "one heading, one state, two links");
-    eq(await text(page, ".cc-cal-open .cc-cal-cgroup .cc-cal-cgs"), "2 compromisos · Ereldra · Plazo: ≈ Día 41 · Vence al día siguiente; la hora no está registrada", "how many, whose, by when");
-    eq(await g.locator("a .cc-row-sub").count(), 0, "a row repeats none of it");
-    assert((await text(page, ".cc-cal-open .cc-cal-commits > a")).includes("Mortis · Sin plazo conocido"), "one on its own says all of it");
-    eq(await text(page, ".cc-cal-open .cc-cal-commits > a:has-text('whose') .cc-row-sub"), "No consta quién responde · Sin plazo conocido", "those it only names are not said to owe it: nobody is recorded, and that is said");
+    eq([await g.count(), await g.getAttribute("aria-label"), await g.locator(".cc-cal-cgh .cc-fact").count(), await g.locator("a").count()], [1, "Lo que exige Ashardalon", 1, 2], "one heading, one deadline, two links");
+    eq(await aloud(page, ".cc-cal-open .cc-cal-cgroup .cc-cal-cgh"), "Lo que exige AshardalonPlazo: ≈ Día 41 · Vence al día siguiente; la hora no está registradaResponsable: Ereldra", "by when and whose");
+    eq(await g.locator("a .cc-cal-crow-e").count(), 0, "a row repeats none of it");
+    assert(/Sin plazo conocidoResponsable: Mortis$/.test(await aloud(page, ".cc-cal-open .cc-cal-commits > a")), "one on its own says all of it");
+    eq(await aloud(page, ".cc-cal-open .cc-cal-commits > a:has-text('whose') .cc-cal-crow-e"), "Sin plazo conocidoNo consta quién responde", "those it only names are not said to owe it: nobody is recorded, and that is said");
     eq(await page.locator(".cc-cal-day .cc-cal-cgroup a").count(), 2, "the same group on its day");
     eq(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, "nothing sideways");
     eq(await page.$$eval(".cc-cal a, .cc-cal summary, .cc-cal button", es => es.filter(e => e.offsetHeight && e.offsetHeight < 44).length), 0, "44 px targets");
@@ -466,19 +472,19 @@ await check("commitments keep one order in every list: open ones, a day's deadli
   await page.click(".cc-cal-open summary");
   eq([await ids(".cc-cal-open"), await ids(".cc-cal-day")], [want, want], "the open ones and the day's deadlines");
   for (const h of ["#/characters/character/ereldra", "#/quests/quest/ashardalon"]) { await goto(page, h); await page.waitForSelector(".cc-detail .cc-cal-commits a"); eq(await ids(".cc-detail .cc-cal-commits"), [...want, "fx-done"], `${h}: what is settled last`); }
-  await goto(page, "#/now"); await page.waitForSelector(".cc-now-due .is-group"); if (!await page.$eval(".cc-now-due .is-group", e => e.open)) await page.click(".cc-now-due .is-group > summary"); await page.waitForSelector(".cc-now-due a[href*='/commitment/']");
-  eq(await ids(".cc-now-due"), want, "Now");
+  await goto(page, "#/now"); await page.waitForSelector(".cc-now-dated .cc-now-g"); await page.waitForSelector(".cc-now-dated a[href*='/commitment/']");
+  eq(await ids(".cc-now-dated"), want, "Now");
   await ctx.close();
 });
 
-await check("no line starts with the dot between two parts, at any width; the session behind the current date has its own line", async () => {
+await check("no line starts with the dot between two parts, at any width; the session behind the current date is its own fact", async () => {
   for (const width of [320, 375, 768, 1280, 1920]) {
     const { ctx, page } = await open({ width, height: 900 }, "#/chronicle/calendar");
     const starts = () => page.$$eval(".cc-cal, .cc-commit", bs => bs.flatMap(b => { const tw = document.createTreeWalker(b, NodeFilter.SHOW_TEXT), out = []; let last = null, n;
       while ((n = tw.nextNode())) { if (!n.parentElement.checkVisibility()) continue;
         for (let i = 0; i < n.data.length; i++) { if (/\s/.test(n.data[i])) continue; const g = document.createRange(); g.setStart(n, i); g.setEnd(n, i + 1); const r = g.getClientRects()[0]; if (!r || !r.width) continue;
           if (n.data[i] === "·" && (!last || r.top >= last.bottom - 2)) out.push(n.data.slice(Math.max(0, i - 20), i + 20)); last = r; } } return out; }));
-    eq(await text(page, ".cc-cal-now"), `Fecha actual de la campaña: Día ${CUR} · 11 Misuthar 867 al cierre de la sesión ${Math.max(...sessionsOn40)}`, "no dot between the two");
+    eq(await aloud(page, ".cc-cal-now"), `Fecha actual: Día ${CUR} · 11 Misuthar 867al cierre de la sesión ${Math.max(...sessionsOn40)}`, "no dot between the two");
     for (const h of ["#/chronicle/calendar", "#/chronicle/calendar/d0041", "#/chronicle/calendar/m0867-02", "#/chronicle/commitment/fx-terms"]) {
       await goto(page, h); await page.waitForTimeout(120); eq(await starts(), [], `${width} ${h}`);
       await page.$$eval(".cc-cal details", ds => ds.forEach(d => { d.open = true; })); await page.waitForTimeout(120); eq(await starts(), [], `${width} ${h}, unfolded`); }
@@ -491,7 +497,7 @@ await check("desktop · language switch keeps the day; English texts; month name
   await page.click(".cc-lang button:has-text('EN')");
   await page.waitForFunction(() => document.documentElement.lang === "en");
   eq(await hash(page), "#/chronicle/calendar/d0026", "route kept");
-  assert((await text(page, ".cc-cal-now")).includes("Campaign's current date: Day 40"), "English");
+  assert((await text(page, ".cc-cal-now")).includes("Current date: Day 40"), "English");
   eq(await page.locator(".cc-modes button[aria-pressed=true]").textContent(), "Calendar", "mode label");
   assert((await text(page, ".cc-cal-now")).includes("Day 40 · 11 Misuthar 867"), "the same date in English");
   eq(await text(page, ".cc-cal-dayh"), "Day 26 · 26 Horisal 867", "within Horisal the calendar and the logs agree");
@@ -511,8 +517,11 @@ await check("desktop · commitments (fixture): page, state, favourite and histor
   assert(facts.includes("Plazo≈ Día 41") && facts.includes("Vence al día siguiente; la hora no está registrada"), `no hours counted down: ${facts}`);
   assert(facts.includes("12 Misuthar 867") && facts.includes("Día 40 · 11 Misuthar 867"), `real dates: ${facts}`);
   eq(facts.split("registrado como «40 Horisal 867»").length - 1, 1, "what the logs wrote for day 40, once");
-  eq(await page.$$eval(".cc-detail .cc-def", fs => fs.slice(0, 2).map(f => [f.querySelector("dt").textContent, f.querySelector("dd a").getAttribute("href").split("/").pop()])),
-    [["Responsable", "ereldra"], ["Lo exige", "ashardalon"]], "who must keep it, who imposes it");
+  // At the top, each with its icon or portrait: how it stands, by when, who must keep it, who imposes it.
+  eq(await page.$$eval(".cc-detail .cc-cal-status>a", as => as.map(a => [a.querySelector(".cc-flabel").textContent, a.querySelector(".cc-fact-v").textContent, a.getAttribute("href").split("/").pop(), !!a.querySelector(".cc-seal")])),
+    [["Responsable", "Ereldra", "ereldra", true], ["Lo exige", "Ashardalon", "ashardalon", true]], "who must keep it, who imposes it");
+  eq([await text(page, ".cc-detail .cc-cal-status .cc-fact .cc-fact-v"), await aloud(page, ".cc-detail .cc-cal-status .cc-fact")], ["≈ Día 41 · hora no registrada", "Plazo: ≈ Día 41 · Vence al día siguiente; la hora no está registrada"], "the deadline in few words, whole for a screen reader");
+  eq(await page.$eval(".cc-detail .cc-commit", e => [".cc-doc-h", ".cc-cal-status", ".cc-defs"].map(q => e.querySelector(q)).every((x, i, all) => !i || !!(all[i - 1].compareDocumentPosition(x) & 4))), true, "the facts right under the name, their sources after");
   eq(await page.$$eval(".cc-detail .cc-commit .cc-chips a", as => as.map(a => a.getAttribute("href").split("/").pop())), ["pike"], "the chips are only who else is involved");
   await shot(page, "desktop-commitment");
   // Favourites and recently viewed keep commitment entries.
@@ -534,9 +543,9 @@ await check("desktop · commitments (fixture): page, state, favourite and histor
   await page.waitForFunction(() => /nobody knows/.test((document.querySelector(".cc-detail .cc-doc-h") || {}).textContent || ""));
   assert((await page.textContent(".cc-detail .cc-badge")).includes("Estado desconocido"), "an unknown status says so");
   assert((await page.textContent(".cc-detail .cc-defs")).includes("Sin plazo conocido"), "an unknown deadline too");
-  eq(await page.textContent(".cc-detail .cc-defs dd"), "No consta quién responde", "and that nobody is recorded as answering for it, in the list's words");
+  eq(await page.textContent(".cc-detail .cc-cal-status .cc-fact.tone-unknown:last-child"), "No consta quién responde", "and that nobody is recorded as answering for it, in the list's words");
   await goto(page, "#/chronicle/commitment/fx-limbo"); await page.waitForFunction(() => /soul moves on/.test((document.querySelector(".cc-detail .cc-doc-h") || {}).textContent || ""));
-  assert(!(await page.textContent(".cc-detail .cc-defs")).includes("No consta"), "settled, it no longer matters");
+  assert(!(await page.textContent(".cc-detail .cc-commit")).includes("No consta"), "settled, it no longer matters");
   await goto(page, "#/sessions/session/8");
   await page.waitForSelector(".cc-detail .cc-xblocks .cc-cal-span");     // its own block, wherever the page puts it
   eq(await text(page, ".cc-detail .cc-xblocks .cc-cal-span"), "Días 32–35 · 4 días", "a session's time in the story");
@@ -638,7 +647,7 @@ await check("phone 375 · a month link keeps the month when a day is chosen; ope
   assert(await chosenInView(page), "with the day in view");
   await page.tap(".cc-cal-open summary"); await page.waitForSelector(".cc-cal-open[open]");
   const sw = await page.evaluate(() => document.documentElement.scrollWidth); assert(sw <= 375, `no sideways scroll (${sw}px)`);
-  const cut = await page.$$eval(".cc-cal-open .cc-row-sub, .cc-cal-open .cc-badge", els => els.filter(e => e.scrollWidth > e.clientWidth + 1 || e.getBoundingClientRect().right > 375 - 8).map(e => e.textContent));
+  const cut = await page.$$eval(".cc-cal-open .cc-linkrow-t, .cc-cal-open .cc-fact, .cc-cal-open .cc-cal-sub", els => els.filter(e => e.scrollWidth > e.clientWidth + 1 || e.getBoundingClientRect().right > 375 - 8).map(e => e.textContent));
   eq(cut, [], "every word and badge of a commitment's row is on screen");
   await shot(page, "phone-open");
   await ctx.close();

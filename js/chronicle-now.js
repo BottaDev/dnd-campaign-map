@@ -259,6 +259,8 @@
       through, sessionTitle: logged ? logged.title : "",
       date: dateOf(model, cal),
       situation: logged && nonEmpty(logged.endedHere) ? { text: logged.endedHere, session: logged.no } : null,
+      // The last long rest, as the latest log gives it (words, not a date: nothing is computed from it).
+      rest: logged && nonEmpty(logged.igRest) ? { text: logged.igRest, session: logged.no } : null,
       group: groupState(model, members), party,
       commitments, deadlines, settled, objectives, quests, arcs: arcList, ongoing, fates, fateCounts,
       effects: effects.filter(e => !e.owner).map(e => e.text),
@@ -267,11 +269,70 @@
     return out;
   }
 
+  // ── The cast, as the Characters section lists and filters it ───────────────
+  // One record per character, gathered from the base model and the other features — nothing written on the people:
+  //   ties           the party members they have a recorded relation with (`labels` = what they are to that member, in the
+  //                  log's words; `suspected` when no tie between the two is confirmed; one that was refuted is no tie)
+  //   fates          how they ended each battle that records it, in story order; `later` = what was documented after it, so
+  //                  nobody reads an old outcome as how they are today
+  //   inLast         the latest session with a log names them: seen or mentioned, never "alive" nor "active"
+  //   commitmentIds  the open commitments that name them, whoever answers for it
+  const castCache = new WeakMap(), FATES = ["dead", "captured", "escaped", "defeated", "left", "survived"], CAST_FILTERS = ["kind", "tie", "fate", "now"];
+  function castOf(model) {
+    if (castCache.has(model)) return castCache.get(model);
+    const cal = peer("calendar"), battles = peer("battles"), pcs = partyOf(model), s = Model.latestSession(model), last = s && !s.isStub ? s : null;
+    const open = cal && typeof cal.openCommitments === "function" ? cal.openCommitments(model) : [];
+    const fought = battles && typeof battles.fateOf === "function" ? arr(model.battles) : [];
+    const edgesOf = (a, b) => arr(a.relationEdges).filter(e => e.otherId === b.id).map(e => model.graph && model.graph.edgeById.get(e.edgeId)).filter(e => e && e.origin === "relation");
+    const tie = (c, p) => {
+      const labels = c.relations.filter(r => r.id === p.id).map(r => r.label), edges = edgesOf(c, p), held = edges.filter(e => e.state !== "refuted");
+      return !labels.length || (edges.length && !held.length) ? null : { id: c.id, labels, suspected: held.length > 0 && held.every(e => e.certainty === "suspected") };
+    };
+    const fate = (b, p) => {
+      const f = battles.fateOf(b, p.id), ev = f && model.eventById.get(f.participant.evidence || b.eventIds[b.eventIds.length - 1]);
+      return f && FATES.includes(f.fate) ? { battleId: b.id, fate: f.fate, session: ev ? ev.session : null, later: f.participant.later || null } : null;
+    };
+    const people = model.people.map(p => ({
+      id: p.id, kind: p.kind === "pc" ? "party" : p.category,
+      ties: pcs.filter(c => c.id !== p.id).map(c => tie(c, p)).filter(Boolean),
+      fates: fought.filter(b => b.personIds.includes(p.id)).map(b => fate(b, p)).filter(Boolean).sort((a, b) => (a.session || 0) - (b.session || 0)),
+      inLast: !!last && (last.npcIds.includes(p.id) || last.characterIds.includes(p.id)),
+      commitmentIds: open.filter(c => c.personIds.includes(p.id)).map(c => c.id),
+    }));
+    const out = { through: last ? last.no : null, people, byId: new Map(people.map(x => [x.id, x])) };
+    castCache.set(model, out);
+    return out;
+  }
+  // The values one character answers to, per filter: what castFilter compares and castOptions counts.
+  const answers = {
+    kind: x => [x.kind],
+    tie: x => (x.ties.length ? ["any", ...x.ties.map(k => k.id)] : []),
+    fate: x => uniq(x.fates.map(f => f.fate)),
+    now: x => [x.inLast ? "session" : "", x.commitmentIds.length ? "commitment" : ""].filter(Boolean),
+  };
+  // Who meets every filter chosen ({ kind, tie, fate, now }: "" = any), among `ids` (a search's matches) when given.
+  function castFilter(model, filters, ids) {
+    const f = filters || {}, among = ids && new Set(ids);
+    return castOf(model).people.filter(x => (!among || among.has(x.id)) && CAST_FILTERS.every(k => !f[k] || answers[k](x).includes(f[k]))).map(x => x.id);
+  }
+  // What each filter offers with the others as they stand: only values that match somebody, each with how many (the one
+  // chosen stays in the list even when the others leave it nobody).
+  function castOptions(model, filters, ids) {
+    const f = filters || {}, cast = castOf(model);
+    const order = { kind: Object.keys(Model.PERSON_CATEGORIES).sort((a, b) => Model.PERSON_CATEGORIES[a].order - Model.PERSON_CATEGORIES[b].order), tie: ["any", ...partyOf(model).map(p => p.id)], fate: FATES, now: ["session", "commitment"] };
+    return Object.fromEntries(CAST_FILTERS.map(k => {
+      const rest = castFilter(model, { ...f, [k]: "" }, ids).map(id => answers[k](cast.byId.get(id)));
+      return [k, order[k].map(value => ({ value, count: rest.filter(a => a.includes(value)).length })).filter(o => o.count || o.value === f[k])];
+    }));
+  }
+  // A party member's record in the dashboard (what is their own), for whoever draws their card elsewhere.
+  const memberOf = (model, id) => { const n = nowOf(model); return (n && n.party.find(p => p.id === id)) || null; };
+
   // There is something to show as soon as one session is recorded.
   const has = model => { const n = nowOf(model); return !!n && n.through != null; };
 
-  const extension = { id: "now", order: 50, build, validate, api: { questRole, questOwner } };
+  const extension = { id: "now", order: 50, build, validate, api: { questRole, questOwner, memberOf, castOf, castFilter, castOptions } };
   if (Model && typeof Model.use === "function") Model.use(extension);
 
-  return { extension, nowOf, has, membersOf, groupState, questRole, questOwner, namedAlone };
+  return { extension, nowOf, has, membersOf, groupState, questRole, questOwner, namedAlone, memberOf, castOf, castFilter, castOptions };
 });

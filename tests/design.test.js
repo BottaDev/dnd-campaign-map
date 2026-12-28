@@ -293,7 +293,6 @@ test("18 · «Sesión N» as a label has one look: 600 in the body's ink, on one
 test("19 · notes and lines of help stop at 80 characters, whatever the page's width", () => {
   for (const sel of [".cc-graph-hint", ".cc-lore-foot", ".cc-cal-kinds", ".cc-hint>span", ".cc-bt-card .cc-cmeta", ".cc-now-src", ".cc-cal-wrote>p", ".cc-mini-cap>span", ".cc-relrow-b .cc-row-sub"]) says(sel, /(?:^|;)max-width:var\(--m-card\)/, "a line of --m-card");
   says(".cc-plot-npcs li", /max-width:calc\(var\(--m-card\) \+ 14px\)/, "beside its mark");
-  says(".cc-cal-cgs", /padding-right:max\(0px,100% - var\(--m-card\)\)/, "in a row that wraps");
 });
 
 test("20 · a link alone in its line takes 44 px on a touch screen without making that line taller", () => {

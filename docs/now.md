@@ -1,14 +1,14 @@
 # Dashboard «Ahora» / Now — technical notes
 
 Engineer-level detail of the campaign dashboard. Plans: `docs/plans/DASHBOARD_REFINEMENT.md` and, for how it looks
-now, `docs/plans/UI_UX_REDESIGN_PLAN.md`; its criteria (AC-20 to AC-27): `docs/qa/UI_UX_AUDIT.md`; contracts:
+now, `docs/plans/UX_IMPLEMENTATION_PLAN.md`; its criteria (AC-20 to AC-27): `docs/qa/UI_UX_AUDIT.md`; contracts:
 `docs/plans/SHARED_ARCHITECTURE.md` §12, v1.5 and v1.6. Where they differ, the code wins.
 
 ## Files
 
 | File | Role |
 |---|---|
-| `js/chronicle-now.js` | `ChronicleNow`: pure module, registered with `ChronicleModel.use` (`id:"now"`, `order:50`; hooks `build`, `validate`; `api`: `questRole`, `questOwner`) |
+| `js/chronicle-now.js` | `ChronicleNow`: pure module, registered with `ChronicleModel.use` (`id:"now"`, `order:50`; hooks `build`, `validate`; `api`: `questRole`, `questOwner`, `memberOf`, `castOf`, `castFilter`, `castOptions`) |
 | `js/chronicle-now-view.js` | `ChronicleViews.register`: the section `now` |
 | `locales/now.{en,es-AR}.js` | the `now` namespace (same keys in both; every key is used) |
 | `css/now.css` | `.cc-now-*`: only the arrangement, tokens only. The head, plates, folds, rows and deadlines are the shared pieces of `css/base.css` (`docs/DESIGN_SYSTEM.md`) |
@@ -53,13 +53,13 @@ place, is `unknown` for the group; their card still says when and where they wer
 | `several` | several places, none does | *Separados, en N lugares* |
 | `unknown` | nobody placed, or one place and somebody missing | *No consta dónde están todos* · nobody placed: *No consta dónde está el grupo* |
 
-Who is where is drawn, not told: each place is a heading, said once, over the cards of whoever is there. Several groups in
-one place are told apart beside its name and never said to be together: *por separado* by the log, *en escenas distintas* by
-their latest scenes; with a group of more than one, by name too (*Ereldra y Sorfon · Mortis, por separado*). Whoever the
-latest session does not place is under *Sin lugar registrado en la sesión N*, and their card says where they were last seen.
+Who is where is said on each member's card, under their name, and the cards of those in one place stand side by side. Several
+groups in one place are told apart there and never said to be together: *por separado* by the log, *en escenas distintas* by
+their latest scenes; a group of more than one, by name (*con Mortis*). Whoever the latest session does not place is said to be
+so before the last place known (*Sin lugar registrado en la sesión 18. Último lugar (Sesión 17): …*).
 
-`confirmed` = every placed member comes from `partyAt`. The line after the state says which it is (*Según sus últimas
-escenas* / *Como los deja el registro*); not confirmed, each place says *Último lugar* too.
+`confirmed` = every placed member comes from `partyAt`. Confirmed, the source of the state is only for screen readers (the
+head already names the session); not confirmed, a line says it (*Según sus últimas escenas*) and each place, *Último lugar*.
 
 ## Whose quest — `questRole(model, quest, pcId)`, `questOwner(model, quest)`
 
@@ -76,63 +76,65 @@ On a card a `direct` quest reads in one of two ways (`shared[].theirs`): *Compar
 
 ## The page, in order
 
-What is most urgent comes first, then how the party stands, then what happened, the longer lists last. Two rules keep it
-short: **a card carries what is a member's own, the blocks list the rest once**; and, with everything folded, **each place and
-each commitment is named once**.
+A situation panel: what is most urgent, how the party stands, what happened; the longer lists last and folded. Two rules keep
+it short: **a card carries what is a member's own, the blocks list the rest once**; and **what a line shortens is whole one
+step away** — opened in place, on the entry's page and in the accessible name.
 
-The head: the calendar's current date (day number first, linked to that day of the calendar; what the log recorded, when it
-differs) and through which session all of this holds.
+The head: the calendar's current date (day number first, linked to that day of the calendar), what the log wrote for it, quiet,
+when it differs, and the session all of this holds through.
 
-1. **Compromisos abiertos** — every open commitment (`deadlines`), overdue first, in the calendar's order and words. Those with
-   a recorded deadline are plates whose first line is the deadline, with its icon and every qualification it has; the rest
-   are a quiet list, *Sin plazo conocido*, also when nobody is recorded as answering for them (*No consta quién responde*).
-   What the latest session settled, in one line. No commitments = no block: it never says that there are none.
-2. **Bund Der Vier** — how the party stands, then a card each, by places. A card shut says how the member stands (the log's
-   active effects naming them **alone**, by name or alias; else their latest scene), what of theirs is late, and how much more
-   it holds (*5 compromisos · 3 misiones · 1 arco*). Open, all of it: those effects with their source; every commitment
-   (`responsibleIds`: being named in one is not owing it); their personal goals, the shared ones and those of somebody else
-   that name them; own arcs (as protagonist); and last their latest scene, which is already past.
-3. **Para recordar** — the active effects that name nobody, or several members: the party's own situation.
-4. **Última sesión** — its number and title, the closing line of its log, and where to read on: session, recap.
-5. **Objetivos registrados** — `objectives` of active quests, only when recorded (none is today).
-6. **Misiones del grupo**, latest update first · 7. **Historias abiertas**: active arcs that are no member's own.
-8. **Secuelas de combates** — battles under way, and captured or escaped people with a recorded situation since
+**The counters** — *Compromisos*, *Misiones*, *Arcos*, *Lugares*: an icon, a number and a word, each the way to what it counts,
+and each number what is found there: the open commitments (moves the focus to block 1), the active quests, the arcs under way,
+the places the map marks under the filters it shares with the Chronicle. One whose feature is absent, or that has none, is
+left out.
+
+1. **What has a deadline** (`deadlines`), overdue first, in the calendar's order: never folded. Each group is one block that says
+   once who demands it, the deadline in few words with every doubt (`ui.dueFact`: *≈ Día 41 · hora no registrada*) and, as
+   portraits, who answers for it; under it a row for each thing owed: its own icon (`c.icon`), its name, the link to its page.
+   They are records, not a to-do list: nothing can be ticked. *2 sin plazo conocido* leads to the folded rest, so the block adds
+   up to its counter. What the latest session settled, in one line. No commitments = no block: it never says that there are none.
+2. **Bund Der Vier** — how the party stands, then a card each: portrait, name, class (`M.classOf`), place, the first clause of
+   the log's active effect that names them **alone** (`M.firstClause`; else their latest scene), what of theirs is late, and how
+   much more it holds as counters. Open, all of it: those effects whole with their source; every commitment (`responsibleIds`:
+   being named in one is not owing it); their personal goals, the shared ones and those of somebody else that name them; own
+   arcs (as protagonist); the place and the latest scene.
+3. **Para recordar** — the last long rest as the log gives it (`rest`, from the session's `ig.rest`) and the active effects that
+   name nobody, or several members: the party's own situation, as recorded.
+4. **Última sesión** — its number, title, date played and events; how its log closes, on opening; the recap.
+5. **Sin plazo conocido** · 6. **Objetivos registrados** (`objectives` of active quests; none is today) · 7. **Misiones del grupo**,
+   latest update first · 8. **Historias abiertas**: active arcs that are no member's own.
+9. **Secuelas de combates** — battles under way, and captured or escaped people with a recorded situation since
    (`later`), linked to the event that tells it. A past result alone is history and stays in the battle log. Its heading says,
    folded too, what came of them (`fateCounts`), as documented: *2 cayeron en cautiverio, 1 escapó*.
 
 No list is cut short: each heading says how many it holds and all of them are there; quests and arcs end with a link to the
 whole section.
 
-The columns follow the page's width, not the screen's (`@container page`): from 760 px the undated stand beside the dated,
-and 3–4 beside 5–6; from 1100 px the four cards are one row. On a wide screen (`ui.isWide`), when both have something, 7
-goes on under 3–4 and 8 under 5–6 instead of opening a row of their own, so that a short list leaves no hole; there the
-order of the markup is each column read down, as it is seen.
+The columns follow the page's width, not the screen's (`@container page`): from 760 px blocks 3 and 4 stand side by side and
+5–9 in two columns; the cards go two by two from 480 px, and four in a row from 1000 px.
 
 ### Commitments that go together
 
 `deadlines` is `peer("calendar").groupCommitments` over the open commitments, late ones first — the only grouping there is; a
-calendar without it gives one row each. A group of several is a `<details>`. Folded, its deadline, its title (*Lo que exige
-Ashardalon*), how many, who answers for them and the title of each can be read as they are. Open, a row each, to its page,
-over who demands them and the event that set them. What is said of the group is only what all of them share: `ownerIds`
-always (whoever is recorded as responsible; nobody when nobody is), the deadline and the event when `sameDue` and `sourceId`
-say so; where they differ each says its own, folded or not, so a late one is never hidden. A group with a deadline on any of
-its commitments is with the dated ones; the commitments of a group with none are listed one by one with the undated.
+calendar without it gives one row each. What is said of the group is only what all of them share: `ownerIds` always (whoever is
+recorded as responsible; nobody when nobody is), the deadline when `sameDue` says so; where they differ each says its own, so a
+late one is never hidden. A group with a deadline on any of its commitments is with the dated ones; the commitments of a group
+with none are listed one by one with the undated.
 
 ### What can be pressed
 
 Everything is a target of 44 px or more on a phone, and none reaches into its neighbour's, except a link inside a sentence.
-A plate or a row that leads to one page is a link, all of it. A member's card is the button that opens the rest under it,
-all of it but the portrait and the name, which lead to the character.
+A row that leads to one page is a link, all of it. A member's card is the button that opens the rest under it, all of it but
+the portrait and the name, which lead to the character.
 
 ### What folds
 
 | What | At first |
 |---|---|
-| A group of commitments | open from 720 px; folded on phones, with every title in sight |
-| *Sin plazo conocido* | open from 720 px; folded on phones, with how many, unless nothing has a deadline |
-| Blocks 5–8 (their summary is the heading, with its count or, for battles, how each one ended) | open from 720 px, folded on phones |
-| A member's card | shut: how they stand, cut to what fits, and what more it holds |
-| The closing line, on phones, when longer than 130 characters | cut to three lines; its label is a button (`aria-expanded`) that opens all of it in place |
+| What has a deadline | never folded |
+| Blocks 5–9 (their summary is the heading, with its count or, for battles, how each one ended) | open from 720 px, folded on phones |
+| A member's card | shut: how they stand, in its first clause, and how much more it holds |
+| How the latest session ended | shut: its label is a button (`aria-expanded`) that opens it in place |
 
 What the reader opens or folds is kept for the visit in `ui.local.open` (by key), across entries, sections and languages.
 
@@ -140,12 +142,31 @@ What the reader opens or folds is kept for the visit in `ui.local.open` (by key)
 
 | Feature | Used | When it is missing |
 |---|---|---|
-| calendar | `currentDate`, `dateInfo` (else `labelFor`), `dateKey`, `openCommitments`, `groupCommitments`, `commitmentState` (`display`, `label`, `tone`, `dueText`, `leftText`), `settledIn`; its strings `calendar.dueUnknown`, `whoUnknown`, `groupCount`, `imposedBy`, `setBy` | the latest dated event's day; no commitments |
+| calendar | `currentDate`, `dateInfo` (else `labelFor`), `dateKey`, `openCommitments`, `groupCommitments`, `commitmentState` (`display`, `label`, `tone`, `dueText`, `leftText`), `settledIn`; a commitment's `icon`; its strings `calendar.dueUnknown`, `whoUnknown`, `imposedBy`, `responsible`, `recordedAs` | the latest dated event's day; no commitments |
 | arcs | `activeArcs`, `roleOf` | no arcs |
 | battles | `ongoing`, `pendingFates` (`later`, `mention`) | no block |
 
 The words for a deadline or a fate belong to those features (`calendar.*`, `battles.personal.*`, `battles.fate.*`): never re-worded here.
 They are whole sentences, so the rows join them with plain spaces and wrap (`ui.metaLine` would keep each in one piece).
+
+## The cast — `castOf`, `castFilter`, `castOptions`, `memberOf`
+
+What the Characters section lists and filters (`index.html`, `_buildPeople`) is gathered here, because it crosses features: one
+record per character, cached per model, nothing written on the people.
+
+| Field | What it is |
+|---|---|
+| `kind` | `party`, or the character's recorded category |
+| `ties[{id, labels, suspected}]` | the party members they have a recorded relation with, in the log's words; `suspected` when no tie between the two is confirmed; a refuted one is no tie |
+| `fates[{battleId, fate, session, later}]` | how they ended each battle that records it (`peer("battles").fateOf`), in story order; `later` = what was documented after it, always shown beside a death |
+| `inLast` | the latest session with a log names them. Never "alive" nor "active": nobody records that |
+| `commitmentIds` | the open commitments that name them |
+
+`castFilter(model, {kind, tie, fate, now}, ids?)` = who meets all of them, among a search's matches when given;
+`castOptions(model, filters, ids?)` = what each filter offers with the others as they stand: only values that match somebody,
+each with how many (the one chosen stays, to be taken back). `memberOf(model, id)` = a party member's record in `nowOf`, for
+their counters in Characters and the first block of their page. Without this feature Characters has its list and search, no
+filters.
 
 ## When a session is added
 
@@ -158,14 +179,15 @@ person appears in a later session, the row says so).
 
 `tests/now.test.js`: stand-in peers with and without the v1.5 and v1.6 additions; the real campaign (every effect once, every
 quest on a card or below, Ashardalon's demands one group); groups whose deadlines or sources differ; the group after
-each recorded session and every state on small fixtures; roles of the real active quests and whose each one is; each `now.*`
+each recorded session and every state on small fixtures; the cast, its filters and its options, with and without the other features; roles of the real active quests and whose each one is; each `now.*`
 code both ways; the Taller.
 
-`tests/browser/now.mjs`, on the tests' frozen campaign and on fixtures: order of the blocks and texts; the first screen; each
-place and commitment once when folded, and a link to everything it is made of when open; every width from 320 to 1920 px in
-both languages, open and shut (rows of cards, columns that end together, nothing wider than its page, 44 px targets measured
-as the area that really answers); few records and many deadlines; one feature not loaded; what folds and what opens in place;
-beside an entry; keyboard; `partyAt` and who is where at 320 px; a session without events.
+`tests/browser/now.mjs`, on the tests' frozen campaign and on fixtures: the order of the blocks, the counters against their
+destinations; the first screen; each dated commitment once, with its icon; every width from 320 to 1920 px in both languages,
+open and shut (rows of cards, nothing cut nor wider than its page, 44 px targets measured as the area that really answers, the
+height of the head, the counters and the cards); few records and many deadlines; one feature not loaded; what folds and what
+opens in place; beside an entry; keyboard; `partyAt` and who is where at 320 px; a session without events. The filters are
+tested on the page in `tests/browser/smoke.mjs` (*characters · filters*).
 
 The page's length is held in screens, as its criterion is written (AC-25): at most 2 on a computer and 2.3 on a phone, as it
-opens. Measured on the frozen campaign, in Spanish, on 2026-12-25: 1265 px at 1280×820 (1.5) and 1627 px at 375×812 (2.0).
+opens; and in words on a phone (at most 245 on the frozen campaign).

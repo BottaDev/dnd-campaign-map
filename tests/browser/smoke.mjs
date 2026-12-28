@@ -1090,7 +1090,13 @@ await check("characters · search: the same matches with a count; the reason on 
   eq(await page.getAttribute(charFind, "aria-describedby"), "cc-characters-status", "the field is described by its count");
   eq(await sub("mortis"), { label: "Alias", text: "Alias: Morgas", marks: ["Morgas"] }, "the reason, marked, on the card's own line");
   await typeIn(page, charFind, "nigromancia");
-  eq([await rows(), await sub("mortis")], [["mortis"], { label: "", text: "Mago · Escuela de Nigromancia / Clérigo · Dominio de la Muerte", marks: ["Nigromancia"] }], "the role the card already shows, just marked");
+  eq([await rows(), await sub("mortis")], [["mortis"], { label: "Rol", text: "Rol: Mago · Escuela de Nigromancia / Clérigo · Dominio de la Muerte", marks: ["Nigromancia"] }], "a compact card shows the class: the rest of the role is the reason");
+  await typeIn(page, charFind, "clérigo");
+  eq(await sub("mortis"), { label: "", text: "Mago / Clérigo", marks: ["Clérigo"] }, "the class the card already shows, just marked");
+  await page.click(".cc-modes button:has-text('Detallada')");
+  await typeIn(page, charFind, "nigromancia");
+  eq([await rows(), await sub("mortis")], [["mortis"], { label: "", text: "Mago · Escuela de Nigromancia / Clérigo · Dominio de la Muerte", marks: ["Nigromancia"] }], "detailed: the role the card already shows, just marked");
+  await page.click(".cc-modes button:has-text('Compacta')");
   await typeIn(page, charFind, "dampiro");
   eq([await rows(), await sub("locus")], [["locus"], { label: "", text: "dampiro", marks: ["dampiro"] }], "the kind the row already shows, just marked");
   await typeIn(page, charFind, "custodio");
@@ -1119,6 +1125,90 @@ await check("characters · search: the same matches with a count; the reason on 
   eq([await page.inputValue(enFind), await rows()], ["custodian", ["marco"]], "same words, same people");
   eq((await page.textContent("#cc-characters-status")).trim(), "1 of 55 characters", "English count");
   eq(await sub("marco"), { label: "Alias", text: "Alias: The custodian of Pelor's chapel", marks: ["custodian"] }, "English reason");
+  await ctx.close();
+});
+
+// The Characters' filters (what is recorded, never how anybody is today), with the words and in both densities.
+const cast = page => page.$$eval(".cc-main .cc-pcard, .cc-main .cc-row", as => as.map(a => a.getAttribute("href").split("/").pop()));
+const castWords = page => page.$eval("#cc-characters-status", e => e.textContent.replace(/\u00a0/g, " ").trim());
+await check("characters · filters: kind, tie with the party, how a battle ended, the present; combined with one another and with the words; counts that hold; kept for the visit", async () => {
+  const { ctx, page } = await open(DESKTOP, "#/characters");
+  const btn = "[aria-controls=cc-cast-filters]", pick = (k, v) => page.selectOption(`#cc-cast-filters [name=characters-${k}]`, v);
+  const offered = k => page.$$eval(`#cc-cast-filters [name=characters-${k}] option`, os => os.slice(1).map(o => o.textContent));
+  eq([await page.getAttribute(btn, "aria-expanded"), await page.locator("#cc-cast-filters").count()], ["false", 0], "folded");
+  await page.click(btn); await page.waitForSelector("#cc-cast-filters");
+  eq(await offered("kind"), ["El grupo (4)", "Personas (33)", "Deidades (5)", "Criaturas y espíritus (8)", "Facciones y órdenes (5)"], "each value with how many");
+  eq(await offered("fate"), ["Murió (2)", "Cayó en cautiverio (2)", "Escapó (1)", "Se retiró antes del final (1)", "Sobrevivió (6)"], "the battle log's words");
+  assert((await page.$$eval("#cc-cast-filters option", os => os.map(o => o.textContent))).every(x => !/\bviv[oa]\b|\bactiv[oa]\b/i.test(x)), "nobody is said to be alive or active");
+  await pick("fate", "dead");
+  eq([await cast(page), await castWords(page)], [["cassandra", "hungar"], "2 de 55 personajes · Murió"], "whoever died in a battle");
+  eq(await page.$eval('.cc-main a[href$="/cassandra"] .cc-fact-v', e => e.textContent), "Murió · S8, después S13", "never without what came later");
+  eq(await offered("kind"), ["Personas (2)"], "the others offer only what still matches somebody");
+  await pick("fate", "captured"); await pick("tie", "ereldra");
+  eq([await cast(page), await castWords(page)], [["elias", "eskliga"], "2 de 55 personajes · Con Ereldra · Cayó en cautiverio"], "one and the other");
+  await typeIn(page, charFind, "Elías");
+  eq(await cast(page), ["elias"], "and the words");
+  await typeIn(page, charFind, "Pike");
+  assert((await page.textContent(".cc-main")).includes("Ningún personaje cumple con todos los filtros."), "nobody: said plainly");
+  // Kept through an entry and the graph; only the filters are taken back, the focus on their button.
+  await typeIn(page, charFind, "");
+  await page.click('.cc-main a[href$="/elias"]'); await page.waitForSelector(".cc-detail .cc-doc-h"); await page.goBack(); await page.waitForTimeout(150);
+  eq(await cast(page), ["elias", "eskliga"], "kept after an entry");
+  await page.click(".cc-results .cc-linkbtn");
+  eq([(await cast(page)).length, await page.evaluate(() => document.activeElement.getAttribute("aria-controls"))], [55, "cc-cast-filters"], "everybody again");
+  await pick("now", "session");
+  const words = await page.$$eval(".cc-main .cc-cast .cc-fact-v", fs => [...new Set(fs.map(f => f.textContent))]);
+  eq(words, ["En la última sesión (17)"], "each row says what the filter looks for");
+  eq(await page.evaluate(() => Object.keys(sessionStorage).concat(Object.keys(localStorage)).filter(k => /cast/.test(k))), [], "never stored");
+  await ctx.close();
+  // On a phone, a sheet: Back closes it, the button says how many are on.
+  const ph = await open(PHONE, "#/characters");
+  await ph.page.tap(btn); await ph.page.waitForSelector(".cc-sheet #cc-cast-filters");
+  await ph.page.selectOption("[name=characters-tie]", "any");
+  eq((await ph.page.textContent(".cc-sheet-f .cc-btn:last-child")).trim(), "Ver 23 personajes", "what it leaves");
+  await ph.page.goBack(); await ph.page.waitForSelector(".cc-sheet", { state: "detached" });
+  eq([await ph.page.evaluate(() => location.hash), await ph.page.textContent(`${btn} .cc-count`), (await cast(ph.page)).length], ["#/characters", "1", 23], "Back closes the sheet and keeps the filter");
+  await ph.ctx.close();
+});
+
+await check("characters · compact and detailed: the same people in the same order; one quiet fact or everything recorded; a symbol per kind; doubts in sight; nothing cut, 320 to 1440", async () => {
+  for (const [w, height] of [[320, 640], [390, 844], [1440, 900]]) {
+    const { ctx, page } = await open({ viewport: { width: w, height } }, "#/characters"), at = `${w} px`;
+    const cut = () => page.$$eval(".cc-main .cc-ctitle, .cc-main .cc-row-sub, .cc-main .cc-cast-tie", es => es.filter(e => e.scrollWidth > e.clientWidth + 1 || e.scrollHeight > e.clientHeight + 2).map(e => e.textContent));
+    const wide = () => page.evaluate(() => document.documentElement.scrollWidth > innerWidth || document.querySelector(".cc-main").scrollWidth > document.querySelector(".cc-main").clientWidth);
+    const short = await cast(page);
+    eq([short.length, await cut(), await wide()], [55, [], false], `${at}: compact`);
+    eq(await page.$$eval(".cc-pcard", cs => cs.map(c => c.querySelector(".cc-row-sub").textContent)), ["Guerrero", "Bruja", "Mago / Clérigo", "Paladín"], `${at}: the class`);
+    assert((await page.textContent('.cc-main a[href$="/gerard-cousland"] .cc-cast-ties')).includes("Vínculo con Sorfon (?)"), `${at}: a suspected tie says so`);
+    eq(await page.$$eval('.cc-main a[href$="/pelor"] .cc-seal.mono, .cc-main a[href$="/la-toma"] .cc-seal.mono, .cc-main a[href$="/ashardalon"] .cc-seal.mono', es => es.map(e => !!e.querySelector("svg") && !e.textContent)), [true, true, true], `${at}: deity, creature, faction: a symbol`);
+    eq(await page.textContent('.cc-main a[href$="/pike"] .cc-seal'), "P", `${at}: a person, the initial`);
+    await page.click(".cc-density button:nth-child(2), .cc-modes button:nth-child(2)");
+    eq([await cast(page), await cut(), await wide()], [short, [], false], `${at}: detailed`);
+    assert((await page.textContent('.cc-main a[href$="/elira"], .cc-main a[href$="/sorfons-mother"]')).includes("Sorfon: Su madre"), `${at}: the tie in words`);
+    assert(/Murió · S8, después S13.*Después, Sesión 13: /.test((await page.textContent('.cc-main a[href$="/cassandra"]')).replace(/\u00a0/g, " ")), `${at}: what came later, whole`);
+    await ctx.close();
+  }
+});
+
+await check("characters · the page: an index whose numbers hold and take you there; where the records leave them, first; everything else under its icon", async () => {
+  const { ctx, page } = await open(DESKTOP, "#/characters/character/ereldra");
+  await page.waitForSelector(".cc-detail .cc-idx-i");
+  const idx = Object.fromEntries(await page.$$eval(".cc-detail .cc-idx-i", bs => bs.map(b => [b.querySelector(".cc-idx-w").textContent, +b.querySelector(".n").textContent])));
+  const listed = await page.evaluate(() => { const d = document.querySelector(".cc-detail"), q = s => d.querySelectorAll(s).length; return { Compromisos: q(".cc-cal-block .cc-cal-crow"), Apariciones: q(".cc-folds .cc-evrow"), Combates: q(".cc-bt-block .cc-rows>*"), Relaciones: q('[data-blk=relations]+.cc-rows>a') }; });
+  Object.entries(listed).forEach(([k, n]) => eq(idx[k], n, `${k}: as many as listed`));
+  const heads = await page.$$eval(".cc-detail .cc-doc .cc-h2", hs => hs.map(h => h.textContent.trim()));
+  eq(heads[0], "Al cierre de la sesión 17", "the latest log's word, first");
+  assert((await page.textContent(".cc-detail .cc-sit")).includes("Templo de Sarenrae") && await page.locator(".cc-detail .cc-sit a[href$='/session/17']").count() > 0, "the place, and the log that says so");
+  await page.click(".cc-detail .cc-idx-i:has-text('Relaciones')");
+  eq(await page.evaluate(() => document.activeElement.dataset.blk), "relations", "the focus goes with it");
+  // Somebody else: how a battle left them and what was documented later, each with its session; a deity has its symbol.
+  await page.evaluate(() => { location.hash = "#/characters/character/elias"; }); await page.waitForFunction(() => /Elías/.test(document.querySelector(".cc-detail .cc-doc-h").textContent));
+  const sit = (await page.textContent(".cc-detail .cc-sit")).replace(/\u00a0/g, " ");
+  assert(/Cayó en cautiverio.*Sesión 15.*Después, Sesión 16: /.test(sit), sit);
+  await page.evaluate(() => { location.hash = "#/characters/character/torog"; }); await page.waitForFunction(() => /Torog/.test(document.querySelector(".cc-detail .cc-doc-h").textContent));
+  eq(await page.locator(".cc-detail .cc-phead .cc-seal svg").count(), 1, "its symbol");
+  await page.evaluate(() => { location.hash = "#/chronicle/event/s17_13"; }); await page.waitForSelector('.cc-detail .cc-chip[href$="/torog"]');
+  eq(await page.locator('.cc-detail .cc-chip[href$="/torog"] .cc-seal svg').count(), 1, "the same symbol on every chip");
   await ctx.close();
 });
 
@@ -2572,7 +2662,7 @@ await check("scroll · each view of a section keeps its own: Chronicle ↔ calen
   const { ctx, page } = await open(DESKTOP, "#/chronicle");
   const top = () => page.evaluate(() => Math.round(document.querySelector(".cc-main").scrollTop));
   const scroll = async y => { await page.evaluate(y => { document.querySelector(".cc-main").scrollTop = y; }, y); await page.waitForTimeout(120); return top(); };
-  for (const [list, mode, deep, at] of [["#/chronicle", "calendar", 3000, 2], ["#/characters", "graph", 900, 1]]) {
+  for (const [list, mode, deep, at] of [["#/chronicle", "calendar", 3000, 2], ["#/characters", "graph", 900, 2]]) {
     await page.evaluate(h => { location.hash = h; }, list);
     await page.waitForFunction(h => location.hash === h && !!document.querySelector(".cc-modes"), list); await page.waitForTimeout(80);
     const y = await scroll(deep); assert(y > 400, `${list} is scrolled (${y})`);
@@ -2731,7 +2821,7 @@ await check("entries · every line under a title is as far from the next as the 
   }
 });
 await check("text · notes and help lines stop at 80 characters on wide screens", async () => {
-  const NOTES = ".cc-graph-hint,.cc-lore-foot,.cc-cal-kinds,.cc-cal-cgs,.cc-hint,.cc-bt-card .cc-cmeta,.cc-plot-npcs li,.cc-mini-cap>span,.cc-relrow-b .cc-row-sub", seen = new Set();
+  const NOTES = ".cc-graph-hint,.cc-lore-foot,.cc-cal-kinds,.cc-hint,.cc-bt-card .cc-cmeta,.cc-plot-npcs li,.cc-mini-cap>span,.cc-relrow-b .cc-row-sub", seen = new Set();
   for (const [width, height] of [[1366, 768], [1920, 1080]]) for (const lang of ["es-AR", "en"]) {
     const { ctx, page } = await open({ viewport: { width, height } }, "#/saved");
     await page.evaluate(l => localStorage.setItem("chronicle-lang", l), lang); await page.reload();

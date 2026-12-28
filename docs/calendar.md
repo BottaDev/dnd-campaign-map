@@ -13,7 +13,7 @@ Feature id `calendar`, order 10, file `commitments`, kind `commitment`. Why it i
 | `js/chronicle-calendar-view.js` | `ChronicleViews.register({id:"calendar"})`: the Chronicle's `calendar` mode, the `commitment` detail page, blocks on `event`/`character`/`quest`/`session`, the event action, the search row. `ui.*` only. |
 | `locales/calendar.{en,es-AR}.js` | Namespace `calendar`, identical keys. |
 | `css/calendar.css` | `.cc-cal*`, `.cc-commit`; Grimorio tokens only. |
-| `tests/calendar.test.js` | 23 unit tests (fixtures + the frozen campaign). |
+| `tests/calendar.test.js` | 25 unit tests (fixtures + the frozen campaign). |
 | `tests/browser/calendar.mjs` | 26 browser checks at 1280 to 320 px (run by `tests/browser/features.mjs`). |
 
 ## Which date a day shows
@@ -76,13 +76,16 @@ Feature id `calendar`, order 10, file `commitments`, kind `commitment`. Why it i
 
 `data/commitments.json`, an array, optional (404 = none). One thing owed = one record:
 
-`{id, title, summary?, status: pending|fulfilled|overdue|cancelled|unknown, responsibleIds?[], setBy?: {eventId?, day?, personId?},
+`{id, icon?, title, summary?, status: pending|fulfilled|overdue|cancelled|unknown, responsibleIds?[], setBy?: {eventId?, day?, personId?},
 deadline: {day | after:{amount, unit: day|hour}, precision: exact|approximate|unknown, text?}, resolution?: {eventId?, day?, note?},
 characterIds?[], npcIds?[], questIds?[], eventIds?[]}`
 
 - `responsibleIds` = who must keep it; `setBy.personId` = who imposes it; `characterIds` / `npcIds` = who else is
   involved. All may be characters or NPCs. `c.personIds` is their union: the reverse index `commitmentIds` (events, people,
   quests), the search and the people's pages follow it.
+- `icon` = what it is about, from the closed list `COMMITMENT_ICONS` (`heart`, `gem`, `page`, `castle`, `forge`, `axe`: concepts of
+  `js/chronicle-icons.js`); presentation only, always with the name beside it. `c.icon` is `null` without it or with any other
+  value, and the views draw the hourglass.
 - `status: "unknown"` = the sources do not say how it stands: neither open nor overdue.
 - **`commitmentState(model, c)`** → `{status, display, computed, tone, label, due, current, remaining, dueNow, dueText,
   leftText, dueShort, dueHint}`. A pending one past its latest possible day *shows* as overdue (`computed`); the record is never rewritten.
@@ -105,7 +108,7 @@ characterIds?[], npcIds?[], questIds?[], eventIds?[]}`
 
 **Validation codes** (all tested both ways): errors `calendar.notArray`, `calendar.commitment.{noId,duplicateId,noTitle,
 badStatus,unknownRef,badDeadline,deadlineBeforeStart}`, `calendar.event.{badDay,badDayEnd,badPrecision}`; warnings
-`calendar.commitment.{overdueNotMarked,overdueNotDue,resolvedWithoutEvent}`, `calendar.sessionIgUnparsed`,
+`calendar.commitment.{overdueNotMarked,overdueNotDue,resolvedWithoutEvent}`, `calendar.unknownIcon`, `calendar.sessionIgUnparsed`,
 `calendar.sessionIgReversed`, `calendar.eventOutsideSession`, `calendar.igDateMismatch`; translations
 `calendar.i18n.{unknown,noSource}`. Real data: 0 warnings.
 
@@ -118,6 +121,13 @@ badStatus,unknownRef,badDeadline,deadlineBeforeStart}`, `calendar.event.{badDay,
   chips** (`ui.partyChips()`): the Chronicle's own party filter, one tap away — never a second one. Under it, **Open
   commitments (n)**, folded; absent when there are none. Commitments that belong together stand under one heading
   (`groupCommitments`) that says once what they share, here and wherever a list of them is drawn.
+- **A commitment in a list** (`commitmentRows`): its icon and its name, whole; at the end, its deadline in few words
+  (`ui.dueFact`), how it stands unless it is simply pending, and who answers for it as portraits — *No consta quién responde*
+  in words. What a group shares is in its heading and in no row.
+- **Short on screen, whole when read out**: the agenda's days say their sessions and counts as an icon and a number (*S12–17*,
+  *66*; *34/66* while a filter hides some), and a folded session its real date and its events; the phrases (*Sesiones 12, …*,
+  *34 de 66 acontecimientos*, *Jugada el …*) are their accessible names and titles. The note under the calendar says what the two
+  kinds of date look like.
 - On phones that is two rows: *Agenda · Month*, *Current date* and *Filters* (`ui.filtersButton()`: the Chronicle's sheet, its
   search inside), then the party's chips; the month's own arrows are the heading of its grid. In a low window one row holds
   the arrows, the views and the filters.
@@ -140,9 +150,9 @@ badStatus,unknownRef,badDeadline,deadlineBeforeStart}`, `calendar.event.{badDay,
 - What a link or a button asks for is marked `data-reveal` and brought into view by `ui.reveal()`: the day in the agenda,
   the whole month for a link; a cell chosen in the grid moves nothing.
 - Blocks: event/character/quest → their commitments with state; session → "Days a–b · N days", its dates and *View on the
-  calendar*. Event action → *View on the calendar* on its day. Commitment page: status (+ computed note), who is
-  responsible, who imposes it, deadline with its precision and the source's own wording, time left, set by, settled, who
-  else, quests, events.
+  calendar*. Event action → *View on the calendar* on its day. Commitment page: at the top, each with its icon or
+  portrait, status (+ computed note), deadline, who is responsible, who imposes it; then its text; then where each fact comes
+  from — the deadline's date and the source's own wording, time left, set by, settled —, who else, quests, events.
 
 ## The content decisions
 
