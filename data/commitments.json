@@ -3,6 +3,7 @@
     "id": "ashardalon-white-stone",
     "icon": "gem",
     "title": "Deliver a sample of the white stone",
+    "short": "White stone",
     "summary": "Ashardalon wants a sample of the white stone beneath Whitestone. Ereldra took a great white stone that Torog made appear, the residuum her patron needs; no delivery is recorded.",
     "status": "pending",
     "responsibleIds": [
@@ -35,6 +36,7 @@
     "id": "ashardalon-page-666",
     "icon": "page",
     "title": "Deliver page 666 of Baba Yaga's book",
+    "short": "Page 666",
     "summary": "Ashardalon asked for page 666 of Baba Yaga's book. Ereldra holds a second, real one, while the first is still in the book; she said she would not give it to anyone, and Mortis did not believe her.",
     "status": "pending",
     "responsibleIds": [
@@ -69,6 +71,7 @@
     "id": "ashardalon-heart",
     "icon": "heart",
     "title": "Bring Ashardalon a heart",
+    "short": "A heart",
     "summary": "He asked for Fungrim's; Ereldra refused and offered Elías's, and it was left unclear which stands. Fungrim has a hole where his heart should be, and in her talk with Torog she would not have him die for it.",
     "status": "pending",
     "responsibleIds": [
@@ -102,6 +105,7 @@
     "id": "ashardalon-dis-castle",
     "icon": "castle",
     "title": "Find out how to get into the castle of the lord of Dis",
+    "short": "Castle of Dis",
     "summary": "Ashardalon wants Pike made to talk about her special bond with the lord of Dis, and to say how to get into his castle. Pike has spoken of Zerxus, who rules Dis by what Ereldra has heard; no way in is recorded.",
     "status": "pending",
     "responsibleIds": [
@@ -134,6 +138,7 @@
     "id": "torog-soul-forge",
     "icon": "forge",
     "title": "Get Torog into Ashardalon's Soul Forge",
+    "short": "The Soul Forge",
     "summary": "Ereldra's deal with the lord of secrets: she gets him into the Soul Forge, he frees her from her patron, and each goes their way. He promised her one window of opportunity, called by three knocks on the floor; no term is recorded.",
     "status": "pending",
     "responsibleIds": [
@@ -160,6 +165,7 @@
     "id": "axe-return",
     "icon": "axe",
     "title": "Return the Barûk-Kazad to Kraghammer",
+    "short": "The Barûk-Kazad",
     "summary": "A letter told the Council of Kraghammer that the party would call the axe to them as bait to draw Haftifaflmorhen away; its sender answered for it and promised its return. Ereldra has since called it to her hand and means to leave it in Kraghammer; no term, and no return since, are recorded.",
     "status": "pending",
     "setBy": {

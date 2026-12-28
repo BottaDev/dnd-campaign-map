@@ -533,7 +533,7 @@ await check("dates · day 40 is 11 Misuthar 867 on every page, in both languages
 // ── The home ────────────────────────────────────────────────────────────────
 await check("home · an empty or unknown address and the brand open Ahora; every old address still opens what it named; Back works", async () => {
   const { ctx, page } = await open(DESKTOP, "");
-  const at = () => page.evaluate(() => [document.querySelector(".cc-tab.is-on").getAttribute("href"), (document.querySelector(".cc-main .cc-sec-h") || {}).textContent]);
+  const at = () => page.evaluate(() => [document.querySelector(".cc-tab.is-on").getAttribute("href"), (document.querySelector(".cc-main :is(.cc-sec-h,.cc-now-h)") || {}).textContent]);
   await page.waitForSelector(".cc-now");
   eq(await at(), ["#/now", "Ahora"], "no address");
   for (const h of ["#/", "#/nope", "#/nope/event/s1_01"]) { await page.evaluate(x => { location.hash = x; }, h); await page.waitForTimeout(80); eq((await at())[0], "#/now", h); }
@@ -1251,7 +1251,7 @@ await check("characters · the page: an index whose numbers hold and take you th
 
 await check("characters · a member's numbers are the same in Now, on their card and on their page, where each block shows as many", async () => {
   const { ctx, page } = await open(DESKTOP, "#/now"), KEYS = { Compromisos: "compromiso", Misiones: "misi", Arcos: "arco" };
-  const of = (sel, words) => page.evaluate(([s, k]) => { const f = [...document.querySelectorAll(`${s} .cc-fact`)].map(x => (x.querySelector(".cc-sr") || x).textContent.trim()); return Object.fromEntries(Object.entries(k).map(([n, w]) => [n, +((f.find(x => x.includes(w)) || "0").match(/\d+/)[0])])); }, [sel, words]);
+  const of = (sel, words) => page.evaluate(([s, k]) => { const f = [...document.querySelectorAll(`${s} :is(.cc-fact,.cc-pip)`)].map(x => (x.querySelector(".cc-sr") || x).textContent.trim()); return Object.fromEntries(Object.entries(k).map(([n, w]) => [n, +((f.find(x => x.includes(w)) || "0").match(/\d+/)[0])])); }, [sel, words]);
   await page.waitForSelector(".cc-now-pc");
   const now = {}; for (const id of ["ayante", "ereldra", "mortis", "sorfon"]) now[id] = await of(`.cc-now-pc[data-pc=${id}] .cc-now-more`, KEYS);
   eq(now.ereldra, { Compromisos: 4, Misiones: 3, Arcos: 1 }, "in Now");

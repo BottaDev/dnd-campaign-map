@@ -308,6 +308,15 @@
     const same = (p ? p.text : wrote).toLowerCase() === computed.toLowerCase();
     return { day, date: def.confirmed ? computed : wrote, recorded: def.confirmed && !same ? wrote : "", provisional: def.confirmed || same ? "" : computed };
   }
+  // The campaign day of a date as a log wrote it ("39 Horisal 867 — the night before" → 39), by the logs' own table (igReader);
+  // null when it cannot be read.
+  const readDay = (model, text) => (calOf(model) ? calOf(model).read(text) : null);
+  // The month a day falls in, as the calendar draws it: { name, year, days (its length), date, first (the campaign day of its
+  // 1st) }; null without a confirmed calendar, whose dates are the only ones to show.
+  function monthAt(model, day) {
+    const def = calOf(model) && dateKey(day) && defOf(model), d = def && def.confirmed ? resolveDay(def, day) : null;
+    return d ? { name: d.monthName, year: d.year, days: def.months[d.month].days, date: d.date, first: day - d.date + 1 } : null;
+  }
   // Why the logs' wording of a day differs from its date: they went on counting past the month's last day ("40 Horisal
   // 867", and Horisal has 29) → { month, days }; null when they agree, or when that is not the reason.
   function recordedWhy(model, day) {
@@ -324,10 +333,10 @@
   }
 
   // ── Commitments (data/commitments.json) ──────────────────────────────────────
-  // [{ id, title, summary?, status, responsibleIds?, setBy?: {eventId?, day?, personId?},
+  // [{ id, title, short?, summary?, status, responsibleIds?, setBy?: {eventId?, day?, personId?},
   //    deadline: {day? | after?: {amount, unit}, precision, text?}, resolution?: {eventId?, day?, note?},
   //    characterIds?, npcIds?, questIds?, eventIds? }] — English; Spanish in data/i18n/es-AR.json → commitments[id]
-  // { title, summary, deadline: {text}, resolution: {note} }. One thing owed = one record. responsibleIds = who must
+  // { title, short, summary, deadline: {text}, resolution: {note} }. One thing owed = one record. responsibleIds = who must
   // keep it, setBy.personId = who imposes it (characters or NPCs); characterIds/npcIds = who else is involved.
   // Status as the DM recorded it ("unknown" = the sources do not say how it stands: neither open nor overdue); the tone
   // reuses the quests' (cancelled → other, contracts CCR-4).
@@ -336,6 +345,10 @@
   // What a commitment is about, drawn beside its name (the DM's decision): the only values `icon` may take, each a
   // drawing of js/chronicle-icons.js. Without one, or with any other: the hourglass.
   const COMMITMENT_ICONS = ["heart", "gem", "page", "castle", "forge", "axe"];
+  // Its name in few words, for a tile (the DM's); without one, longer than this, or not translated when the title is, the
+  // title. Presentation only: the title stays its name everywhere it is written whole.
+  const SHORT_MAX = 28;
+  const isShort = v => nonEmpty(v) && [...v.trim()].length <= SHORT_MAX;
   const UNITS = ["day", "hour"];
   const isDay = v => dateKey(v) != null;
   const isSettled = c => c.status === "fulfilled" || c.status === "cancelled";
@@ -489,6 +502,7 @@
       const titleEn = r.title.trim(), summaryEn = str(r.summary).trim(), textEn = str(dl.text).trim(), noteEn = str(rs.note).trim();
       const c = {
         id: r.id, title: ctx.pickStr(tr, "title", titleEn), titleEn,
+        short: isShort(r.short) && isShort(tr.short) ? tr.short.trim() : isShort(r.short) && !nonEmpty(tr.title) ? r.short.trim() : ctx.pickStr(tr, "title", titleEn),
         summary: summaryEn ? ctx.pickStr(tr, "summary", summaryEn) : "", summaryEn,
         status: str(r.status), icon: COMMITMENT_ICONS.includes(r.icon) ? r.icon : null,
         responsibleIds: known(r.responsibleIds, model.personById),
@@ -508,7 +522,7 @@
       const nested = (field, key, base) => [base, ...ctx.overlays.map(o => { const x = o && o.commitments && o.commitments[c.id]; return x && isObj(x[field]) ? x[field][key] : null; })];
       c.name = c.title; c.nameEn = titleEn;
       c.nameKeys = ctx.foldAll(ctx.variants("commitments", c.id, "title", titleEn));
-      c.searchText = ctx.fold([...ctx.variants("commitments", c.id, "title", titleEn), ...ctx.variants("commitments", c.id, "summary", summaryEn),
+      c.searchText = ctx.fold([...ctx.variants("commitments", c.id, "title", titleEn), ...ctx.variants("commitments", c.id, "short", str(r.short)), ...ctx.variants("commitments", c.id, "summary", summaryEn),
         ...nested("deadline", "text", textEn), ...nested("resolution", "note", noteEn), ...ctx.vocab(`calendar.status.${c.status}`, STATUS_EN[c.status] || c.status)]
         .filter(nonEmpty).join(" • "));
       const names = [...c.personIds.map(id => model.personById.get(id)), ...c.questIds.map(id => model.questById.get(id)),
@@ -538,6 +552,7 @@
       seen.add(r.id);
       if (!nonEmpty(r.title)) report("error", "calendar.commitment.noTitle", `${at}: a commitment needs a title (not shown without one)`);
       if (!STATUS[r.status]) report("error", "calendar.commitment.badStatus", `${at}: status must be one of ${Object.keys(STATUS).join(", ")}`);
+      if (r.short != null && !isShort(r.short)) report("error", "calendar.commitment.badShort", `${at}: short must be a text of ${SHORT_MAX} characters at most (the title is shown)`);
       if (r.icon != null && !COMMITMENT_ICONS.includes(r.icon)) report("warning", "calendar.unknownIcon", `${at}: icon "${r.icon}" is not one of ${COMMITMENT_ICONS.join(", ")} (shown with the hourglass)`);
       const unknown = (what, ids, has) => arr(ids).forEach(id => { if (!has(str(id))) report("error", "calendar.commitment.unknownRef", `${at}: unknown ${what} "${id}"`); });
       const sb = isObj(r.setBy) ? r.setBy : {}, rs = isObj(r.resolution) ? r.resolution : {};
@@ -580,7 +595,8 @@
     Object.keys(tr).forEach(id => {
       const r = src.get(id), t = isObj(tr[id]) ? tr[id] : {};
       if (!r) { report("warning", "calendar.i18n.unknown", `unknown commitment "${id}"`); return; }
-      [["summary", t.summary, r.summary], ["deadline.text", isObj(t.deadline) && t.deadline.text, isObj(r.deadline) && r.deadline.text],
+      if (nonEmpty(t.short) && !isShort(t.short)) report("warning", "calendar.i18n.longShort", `commitment "${id}": short is longer than ${SHORT_MAX} characters — the title is shown`);
+      [["summary", t.summary, r.summary], ["short", t.short, r.short], ["deadline.text", isObj(t.deadline) && t.deadline.text, isObj(r.deadline) && r.deadline.text],
         ["resolution.note", isObj(t.resolution) && t.resolution.note, isObj(r.resolution) && r.resolution.note]]
         .forEach(([k, mine, en]) => { if (nonEmpty(mine) && !nonEmpty(en)) report("warning", "calendar.i18n.noSource", `commitment "${id}": ${k} has no English source — it is never shown`); });
     });
@@ -600,7 +616,7 @@
       const ig = src && isObj(src.ig) ? src.ig : {};
       sessionSpans.set(s.no, sessionSpanOf(s, ig, read, model.eventById));
     });
-    const cal = { def, labelDays, sessionSpans, L: ctx.L };
+    const cal = { def, labelDays, sessionSpans, read, L: ctx.L };
     model.calendar = cal;
     cal.current = computeCurrent(model, sessionSpans);
     buildCommitments(model, raw, ctx);
@@ -668,13 +684,13 @@
     search: { kind: "commitment", entries: m => m.commitments || [], tie: c => c.titleEn,
       byNumber: (c, no, num) => (num && num.day ? c.dayNos.includes(no) : c.sessionNos.includes(no)) },
     // What other features may call, through ChronicleModel.peer("calendar") (contract v1.3): pure, signatures fixed.
-    api: { spanOf, dateKey, dateInfo, labelFor, currentDate, sessionSpan, dayIndex, commitmentState, openCommitments, groupCommitments, settledIn } };
+    api: { spanOf, dateKey, dateInfo, labelFor, readDay, monthAt, currentDate, sessionSpan, dayIndex, commitmentState, openCommitments, groupCommitments, settledIn } };
   if (Model && typeof Model.use === "function") Model.use(extension);
 
   return {
     extension, CALENDARS, ACTIVE, PRECISION,
     dateKey, monthKey, parseDateKey, yearLength, resolveDay, dayOf, monthGrid, parseIgDay, formatDate,
-    whenOf, spanOf, sessionSpan, currentDate, dayIndex, dayKind, dayScenes, agendaRows, dateInfo, recordedWhy, labelFor, dateMismatches,
-    STATUS, COMMITMENT_ICONS, commitmentState, orderCommitments, openCommitments, groupCommitments, settledIn, dueWhen,
+    whenOf, spanOf, sessionSpan, currentDate, dayIndex, dayKind, dayScenes, agendaRows, dateInfo, readDay, monthAt, recordedWhy, labelFor, dateMismatches,
+    STATUS, COMMITMENT_ICONS, SHORT_MAX, commitmentState, orderCommitments, openCommitments, groupCommitments, settledIn, dueWhen,
   };
 });
