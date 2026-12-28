@@ -81,7 +81,6 @@
 
 .cc-page>.cc-h2{margin-top:20px;}
 @media (max-width:719px){ .cc-page>.cc-h2{margin-top:12px;} }
-.cc-h3 .n{font-size:var(--fs-meta);font-weight:400;color:var(--muted);}
 @media (max-height:480px){ .cc-ghead{margin:0;} .cc-page>.cc-h2{margin-top:8px;} }     /* a low window: the list comes first */
 
 /* ── Characters ── the four of them: two by two, in one row where they fit */

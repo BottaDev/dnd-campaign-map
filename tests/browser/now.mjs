@@ -331,8 +331,9 @@ await check("now · a number opens exactly what it counts: whatever search and f
     eq(said.map(([x]) => +x.split(" ")[0]), [4, 14, arcs.length - 1, 16], `${at}: the numbers`);
     await press(1); await page.waitForSelector(".cc-main a[href*='/quest/']");
     eq([await page.inputValue(".cc-main .cc-search input"), await listed("quest"), hashOf(page)], ["", 14, "#/quests"], `${at}: the 14 in progress, no words left`);
-    await page.evaluate(() => { const b = [...document.querySelectorAll(".cc-main button")].find(x => /^Completadas?\b/.test(x.textContent.trim())); if (b) b.click(); });
-    if (!phone) { assert(await listed("quest") !== 14, `${at}: another status chosen`); await page.selectOption("[name=quests-whose]", { index: 1 }); }
+    await page.locator(".cc-qtabs [role=tab]", { hasText: "Completadas" })[phone ? "tap" : "click"](); await page.waitForTimeout(60);
+    assert(await listed("quest") !== 14, `${at}: another status chosen`);
+    if (!phone) await page.locator(".cc-who-b").first().click();
     eq(await now(), said, `${at}: the same numbers with a status and whose left on`);
     await press(1); await page.waitForTimeout(100);
     eq(await listed("quest"), 14, `${at}: and the 14 again`);

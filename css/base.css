@@ -165,7 +165,7 @@ h1.cc-kicker a{display:inline-flex;align-items:center;min-height:var(--tap);} h1
 }
 @container page (max-width:319px){ .cc-sec-fact{font-size:var(--fs-read);} }
 
-/* ── Headings inside a page ── a block (gilt ✦, the ornament), and a part of a block (.cc-h3) */
+/* ── Headings inside a page ── a block (gilt ✦, the ornament) */
 .cc-h2{position:relative;display:flex;flex-wrap:wrap;padding-left:19px;align-items:baseline;gap:0 12px;margin:32px 0 8px;font-family:var(--font-display);font-size:var(--fs-sect);font-weight:700;line-height:1.25;color:var(--title);}
 /* the mark, or the icon in its place, holds to the first line however long the heading is */
 .cc-h2::before{content:"\2726";content:"\2726" / "";position:absolute;left:0;top:0;font-family:var(--font-ui);font-size:var(--fs-fine);line-height:calc(var(--fs-sect)*1.25);color:var(--gilt);}
@@ -173,7 +173,6 @@ h1.cc-kicker a{display:inline-flex;align-items:center;min-height:var(--tap);} h1
 .cc-h2>.cc-ico{position:absolute;left:0;top:calc((var(--fs-sect)*1.25 - 20px)/2);width:20px;height:20px;color:var(--tone,var(--muted));}
 .cc-h2 .n{font-family:var(--font-ui);font-size:var(--fs-meta);font-weight:400;line-height:1.4;color:var(--muted);}
 .cc-beats-h,.cc-def dd>.cc-a{position:relative;z-index:1;}     /* their taller target lies over a heading beside them, not under it */
-.cc-h3{margin:20px 0 8px;font-size:var(--fs-body);font-weight:600;line-height:1.3;color:var(--title);}
 .cc-muted{color:var(--muted);font-size:var(--fs-body);line-height:1.45;}
 .cc-a{color:var(--link);text-decoration:underline!important;text-decoration-color:var(--gilt-dim)!important;text-underline-offset:3px;}
 .cc-a:hover{text-decoration-color:var(--gilt)!important;}

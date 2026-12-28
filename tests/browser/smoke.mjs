@@ -2470,7 +2470,7 @@ await check("quests · phones, upright and on their side: the tabs in sight, one
     const btn = page.locator(QFILTERS), state = async () => [await btn.getAttribute("aria-label"), await btn.getAttribute("aria-expanded"), await page.locator(".cc-sheet").count()];
     eq([await state(), await page.locator(".cc-page .cc-who").count(), await page.locator(".cc-qtabs [role=tab]").count()], [["Filtros", "false", 0], 0, 5], `${at}: the tabs and the button`);
     eq(await page.$$eval(".cc-qtabs [role=tab]", bs => bs.filter(b => { const r = b.getBoundingClientRect(); return r.width < 44 || r.height < 44; }).length), 0, `${at}: 44 px to press`);
-    await btn.tap(); await page.waitForSelector(".cc-sheet");
+    await btn.tap(); await page.waitForSelector(".cc-sheet"); await page.$eval(".cc-sheet", e => Promise.all(e.getAnimations({ subtree: true }).map(a => a.finished)));     // measured once it stands still
     eq(await page.$eval(".cc-sheet", e => [e.getAttribute("aria-label"), !!e.querySelector("[role=group][aria-label] [aria-pressed=true]"), e.querySelectorAll("select").length]), ["De quién es la misión", true, 0], `${at}: whose they are`);
     // Whose: a button each, the members with their portrait, a finger's size — Filtros → Mortis → Ver, three taps.
     const whose = page.getByRole("group", { name: "De quién es la misión" }), who = () => whose.locator("button").evaluateAll(bs => bs.map(b => [b.textContent.trim(), b.getAttribute("aria-pressed")]));

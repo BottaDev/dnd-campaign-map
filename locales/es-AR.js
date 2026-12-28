@@ -188,7 +188,6 @@
     },
     chronicle: {
       title: "Crónica",
-      latest: "Última",
       searchPlaceholder: "Buscar acontecimientos, personajes, lugares…",
       searchShort: "Buscar en la Crónica",
       searchAria: "Buscar en la crónica",

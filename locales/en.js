@@ -188,7 +188,6 @@
     },
     chronicle: {
       title: "Chronicle",
-      latest: "Latest",
       searchPlaceholder: "Search events, people, places…",
       searchShort: "Search the Chronicle",
       searchAria: "Search the chronicle",
