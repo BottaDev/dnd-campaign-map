@@ -718,7 +718,7 @@
             <span class="{{ p.sealCls }}" style="{{ p.seal }}">{{ p.mono }}</span>
             <div style="min-width:0;"><div class="cc-kick" style="margin-top:0;">{{ p.kindIcon }}<span class="cc-kick-k">{{ p.categoryLabel }}</span><sc-if value="{{ p.party }}"><span class="cc-dot cc-kick-k"></span><span>{{ p.party }}</span></sc-if></div><h1 class="cc-doc-h" tabIndex="-1" ref="{{ headRef }}">{{ p.name }}</h1><sc-if value="{{ p.role }}"><div class="cc-psub">{{ p.role }}</div></sc-if></div>
           </div>
-          <sc-if value="{{ p.hasIndex }}"><nav class="cc-idx is-facts" aria-label="{{ t.common.onThisPage }}"><sc-for list="{{ p.index }}" as="ix"><button class="cc-idx-i" title="{{ ix.label }}" onClick="{{ ix.go }}">{{ ix.icon }}<span class="cc-idx-w">{{ ix.label }}</span> <span class="n">{{ ix.count }}</span></button></sc-for></nav></sc-if>
+          <sc-if value="{{ p.hasIndex }}"><nav class="cc-idx is-facts" aria-label="{{ t.common.onThisPage }}"><sc-for list="{{ p.index }}" as="ix"><button class="cc-idx-i" title="{{ ix.full }}" aria-label="{{ ix.full }}" onClick="{{ ix.go }}">{{ ix.icon }}<span class="cc-idx-w">{{ ix.label }}</span> <span class="n">{{ ix.count }}</span></button></sc-for></nav></sc-if>
           <sc-if value="{{ p.situation }}">
             <h2 class="cc-h2">{{ p.ico.now }}{{ p.situationH }}</h2>
             {{ p.situation }}
@@ -754,12 +754,12 @@
           <sc-if value="{{ xb.graph }}"><div class="cc-xblocks">{{ xb.graph }}</div></sc-if>
           <div data-blk="combats" tabIndex="-1"><sc-if value="{{ xb.battles }}"><div class="cc-xblocks">{{ xb.battles }}</div></sc-if></div>
           <sc-if value="{{ p.hasEvents }}">
-            <h2 class="cc-h2" data-blk="events" tabIndex="-1">{{ p.ico.event }}{{ t.person.appearances }} <span class="n">{{ p.eventCount }}</span></h2>
+            <h2 class="cc-h2" data-blk="events" tabIndex="-1">{{ p.ico.event }}{{ p.eventsH }} <span class="n">{{ p.eventCount }}</span></h2>
             <sc-if value="{{ p.inSessions }}"><p class="cc-blocksub">{{ p.inSessions }}</p></sc-if>
             {{ p.events }}
           </sc-if>
           <sc-if value="{{ p.hasPlaces }}">
-            <h2 class="cc-h2">{{ p.ico.place }}{{ t.person.places }}</h2>
+            <h2 class="cc-h2">{{ p.ico.place }}{{ p.placesH }}</h2>
             <div class="cc-chips"><sc-for list="{{ p.places }}" as="it"><a class="cc-chip plain is-place" href="{{ it.href }}"><span class="{{ it.icoCls }}">{{ it.icon }}</span><span class="cc-chip-l">{{ it.label }}</span></a></sc-for></div>
           </sc-if>
           <sc-if value="{{ p.hasNotes }}">
@@ -2124,6 +2124,15 @@ class Component extends DCLogic {
     // The button pressed goes with the filters: the keyboard goes on from the search field.
     this.setState({filters,mapList:null},()=>{ if(this._byKey&&el&&!el.isConnected&&this.state.route.section==="chronicle") this.focusSearch(); });
   }
+  // An ordinary link (in a new tab, the section as it opens); a plain click also leaves the section as it was asked for. A
+  // feature's section says itself what its filters are (`filters` in its registration).
+  _linkTo(section,want){
+    return { href:routeHash({section}), onClick:e=>{ if(e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey) return;
+      this._scroll[section]=0; if(section==="map") return this.reset();
+      const own=Views.sectionOf(section), key=FIND_STATE[section];
+      this.setState(s=>({ ...(key?{[key]:""}:{}), ...(section==="quests"?{questStatus:"all",questWhose:"all",...(want&&want.status?{questStatus:want.status}:{})}:{}),
+        ...(own?{local:{...s.local,[own.owner]:{...s.local[own.owner],...own.filters,...want}}}:{}) })); } };
+  }
   filterBy(key,val)    { const filters={...M.EMPTY_FILTERS,pcs:[],[key]:val}; Prefs.setS("chronicle-filters",filters); this._scroll.chronicle=0; this.setState({filters,filtersOpen:false}); if(this._overlay) this._goFromOverlay("#/chronicle"); else this.navigate("#/chronicle"); }
   // A day or a session of the Chronicle: folded or not as it is on screen; until the reader touches it, its default stands.
   toggleGroup(key,isOpen){ this.setState(s=>({collapsedGroups:{...s.collapsedGroups,[key]:isOpen}})); }
@@ -2215,6 +2224,9 @@ class Component extends DCLogic {
       setLocal(patch,cb){ app.setState(s=>{ const cur=s.local[id]||{}; return { local:{...s.local,[id]:{...cur,...(typeof patch==="function"?patch(cur):patch)}} }; },cb); },
       href:(kind,ent)=>app.href(kind,ent),
       viewHref:(section,mode,arg)=>routeHash(mode?{section,mode,modeId:arg==null?null:String(arg)}:{section}),
+      // A link's props to a whole section, for a number that promises what is there: whatever search or filters were left in it
+      // are cleared, and only `want` is chosen ({status:"active"}).
+      linkTo:(section,want)=>app._linkTo(section,want),
       navigate:(hash,o)=>app.navigate(hash,o), say:msg=>app._say(msg), headRef:app.headRef,
       personChip:(p,sub)=>app.personChip(p,sub), placeChip:pl=>app.placeChip(pl), entityRow:(k,e,q)=>app.entityRow(k,e,q),
       evRow:ev=>app.evRow(ev), questRow:q=>app.questRow(q), eventCard:(ev,o)=>app.eventCard(ev,o),
@@ -2736,6 +2748,12 @@ class Component extends DCLogic {
       elsewhere:shown?inOthers:"", none:r.searching&&!shown, noneStatus:only, noneElsewhere:shown?"":inOthers,
       onAllStatuses:()=>this.setState({questStatus:"all"}), onSearchAll:()=>this.openSearch(this.state.questsQuery.trim()) };
   }
+  // What is a party member's own, in numbers: the same beside their name in Now, on their card and on their page. Null for
+  // anybody else (and without the Now feature).
+  _ownCounts(p){
+    const N=M.peer("now"), own=N&&N.memberOf?N.memberOf(this.model,p.id):null;
+    return own?{ commitments:own.commitmentIds.length, quests:own.goalIds.length+own.shared.reduce((n,k)=>n+k.questIds.length,0), arcs:own.arcIds.length }:null;
+  }
   _buildPeople(){
     const m=this.model, t=this.t, st=this.state, find=this._findVm("characters"), r=this._found("characters"), words=r.searching?find.query:"";
     // Who is shown: the same matches as ever (names, aliases, kind, role, in either language: M.findPeople) that also meet
@@ -2754,7 +2772,7 @@ class Component extends DCLogic {
     const fateEl=(x,after)=>{ const b=m.battleById.get(x.battleId), said=t(`battles.personal.${x.fate}`), later=x.later&&x.later.session!=null?x.later:null;
       return this.factEl({dead:"died",left:"unknown",defeated:"combat"}[x.fate]||x.fate,[said,x.session!=null?t("fact.session",{n:x.session}):""].filter(Boolean).join(" · ")+(later&&x.fate==="dead"?`, ${t("characters.after",{n:later.session})}`:""),
         { key:`${x.battleId}:${x.fate}`, tone:x.fate==="dead"?"danger":undefined, label:[`${said}: ${b.title}`,x.session!=null?this.sessLabel(x.session):"",later&&!after?`${t("characters.later",{session:this.sessLabel(later.session)})}: ${later.text}`:""].filter(Boolean).join(" · ") }); };
-    const nowEl=whole=>whole?this.factEl("session",t("characters.now.session",{n:cast.through})):this.factOf("session",{n:cast.through},{ label:t("characters.now.session",{n:cast.through}) }),
+    const nowEl=whole=>whole?this.factEl("session",t("characters.namedIn",{n:cast.through})):this.factOf("session",{n:cast.through},{ label:t("characters.namedIn",{n:cast.through}) }),
       dueEl=(n,whole)=>whole?this.factEl("commitment",t("characters.inOpen",{count:n})):this.factOf("commitments",{count:n},{ label:t("characters.inOpen",{count:n}) });
     // The one quiet fact of a compact row: what the filter in use looks for; else how a battle left them, their kind, …
     const raceOf=p=>[p.race,p.memberIds.length?t("common.members",{count:p.memberIds.length}):""].filter(Boolean).join(" · ");
@@ -2773,8 +2791,8 @@ class Component extends DCLogic {
     const shell=(p,cls,...kids)=>h("a",{key:p.id,className:cls+(this.isOpen("character",p.id)?" is-sel":""),href:this.href("character",p.id),"aria-current":this.curOf("character",p.id)},seal(p),...kids);
     const lines=(...xs)=>xs.map((x,i)=>x&&x.length!==0?h(Fragment,{key:i},x):null);
     // A party member: who, of what class, and how much is theirs (as in Now: what they answer for, their quests and arcs).
-    const member=p=>{ const x=rec(p), own=N&&N.memberOf?N.memberOf(m,p.id):null, role=compact?M.classOf(p):p.role||"", shown=line(p,role,role===p.role||said(role)?"role":"");
-      const holds=own?this.factsEl([["commitments",own.commitmentIds.length],["quests",own.goalIds.length+own.shared.reduce((n,k)=>n+k.questIds.length,0)],["arcs",own.arcIds.length]].map(([k,count])=>count?this.factOf(k,{count}):null)):null;
+    const member=p=>{ const x=rec(p), own=this._ownCounts(p), role=compact?M.classOf(p):p.role||"", shown=line(p,role,role===p.role||said(role)?"role":"");
+      const holds=own?this.factsEl(Object.entries(own).map(([k,count])=>count?this.factOf(k,{count}):null)):null;
       return h("a",{key:p.id,className:"cc-pcard"+(compact?"":" is-full")+(this.isOpen("character",p.id)?" is-sel":""),href:this.href("character",p.id),style:{"--pc-color":p.color||"#b58f3e"},"aria-current":this.curOf("character",p.id)},seal(p),
         h("span",{className:"cc-cbody"},h("span",{className:"cc-ctitle"},name(p)),shown?h("span",{className:"cc-row-sub"},shown):null,...lines(holds,compact?null:tieLines(x)),
           f.fate||f.now?this.factsEl(quiet(p,x)):null)); };
@@ -3258,11 +3276,11 @@ class Component extends DCLogic {
   // Where the records leave a character, before anything else on their page. A party member: the place and the state the
   // latest log gives them (the Now feature's own record, in its words); anybody else: how a battle left them and what was
   // documented after it. Always with the session that says so, and the last scene they are in.
-  _situationEl(p,last){
-    const m=this.model, t=this.t, N=M.peer("now"), own=N&&N.memberOf?N.memberOf(m,p.id):null, x=!own&&N&&N.castOf?N.castOf(m).byId.get(p.id):null, rows=[];
+  _situationEl(p){
+    const m=this.model, t=this.t, N=M.peer("now"), last=N&&N.lastOf?N.lastOf(m,p.id):null, own=N&&N.memberOf?N.memberOf(m,p.id):null, x=!own&&N&&N.castOf?N.castOf(m).byId.get(p.id):null, rows=[];
     const link=(kind,ent,label)=>h("a",{className:"cc-a",href:this.href(kind,ent.id)},label), sub=(...k)=>h("span",{className:"sub"},...k), sess=n=>this.sessLabel(n);
     const row=(key,icon,label,...dd)=>rows.push(h("div",{key,className:"cc-def"},h("dt",null,iconOf(icon),label),h("dd",null,...dd)));
-    const pl=own&&own.place?m.placeById.get(own.place.placeId):null, at=last&&last.locationId?m.placeById.get(last.locationId):null;
+    const pl=own&&own.place?m.placeById.get(own.place.placeId):null, at=last&&last.placeId?m.placeById.get(last.placeId):null;
     if(pl) row("place","place",t(own.place.confirmed?"person.at":"now.lastPlace"),link("place",pl,pl.name),own.place.confirmed?null:sub(sess(own.place.session)));
     if(own&&own.effects.length){ const n=N.castOf(m).through;
       // The latest first, whole; what is left of a long state folds, as a quest's story does.
@@ -3271,7 +3289,8 @@ class Component extends DCLogic {
     if(x) x.fates.forEach(k=>{ const b=m.battleById.get(k.battleId);
       row(`f:${k.battleId}`,{dead:"died",left:"unknown",defeated:"combat"}[k.fate]||k.fate,t(`battles.personal.${k.fate}`),link("battle",b,b.title),k.session!=null?sub(sess(k.session)):null,
         k.later?h("span",{className:"cc-sit-l"},k.later.session!=null?`${t("characters.later",{session:this.sessLabel(k.later.session)})}: `:"",k.later.text):null); });
-    if(last) row("scene","event",t("now.scene"),link("event",last,this.title(last)),sub(at&&(!pl||pl.id!==at.id)?`${at.name} · `:null,sess(last.session)," · ",this.dayText(last)));
+    // Whoever was there: their latest scene, with its place. Whoever an event only names: the last time it does, and no place.
+    if(last){ const ev=m.eventById.get(last.eventId); row("scene","event",t(last.present?"now.scene":"person.lastMention"),link("event",ev,this.title(ev)),sub(at&&(!pl||pl.id!==at.id)?`${at.name} · `:null,sess(ev.session)," · ",this.dayText(ev))); }
     return { title:own?t("person.situation",{n:N.castOf(m).through}):t("person.lastKnown"), el:rows.length?h("dl",{className:"cc-defs cc-sit"},rows):null };
   }
   _personVm(p){
@@ -3289,14 +3308,18 @@ class Component extends DCLogic {
     // Their quests: first the active ones that are their own (or, for anyone outside the party, the active ones); the rest —
     // the party's, those that only name them, the closed ones — in one fold. A handful is shown whole.
     const all=p.questIds.map(id=>m.questById.get(id)).sort((a,b)=>a.statusOrder-b.statusOrder||(b.lastSession||0)-(a.lastSession||0)), active=all.filter(q=>q.status==="active");
-    const ownerOf=q=>this.questOwner(q)||{ids:[]}, own=p.kind!=="pc"?active:active.filter(q=>ownerOf(q).kind!=="group"&&ownerOf(q).ids.includes(p.id)).sort((a,b)=>(ownerOf(b).kind==="personal")-(ownerOf(a).kind==="personal"));
-    const first=all.length<=4||!own.length?all:own, rest=all.filter(q=>!first.includes(q)), split=rest.length>0;
+    const N=M.peer("now"), theirs=N&&N.memberOf?N.memberOf(m,p.id):null;      // a member's own: their goals, then the ones that name them with others
+    const own=p.kind!=="pc"?active:theirs?[...theirs.goalIds,...theirs.shared.flatMap(x=>x.questIds)].map(id=>m.questById.get(id)):[];
+    const first=!own.length||(all.length<=4&&!theirs)?all:own, rest=all.filter(q=>!first.includes(q)), split=rest.length>0;
     const rows=(list,bare)=>h("div",{className:"cc-rows"},list.map(q=>this.relRowEl(bare?{...this.questRow(q),badge:""}:this.questRow(q))));
     const aliases=p.aliases.filter(a=>!same(a,p.name)).join(t("common.listSep"));
-    // How much there is of each thing on the page, each the way to its block.
-    const index=[["commitments",(p.commitmentIds||[]).length],["arcs",(p.arcIds||[]).length],["quests",all.length],["relations",relations.length],["combats",(p.battleIds||[]).length],["events",events.length]].filter(x=>x[1])
-      .map(([id,count])=>({ icon:iconOf(id==="relations"?"relation":FACT_ICON[id]), label:t(`person.index.${id}`), count:String(count), go:()=>this._goBlock(id) }));
-    const sit=this._situationEl(p,events[events.length-1]);
+    // The events of a party member are where they were; of anybody else, the ones that name them, there or not.
+    const word=id=>t(id==="events"?(p.kind==="pc"?"person.appearances":"person.mentions"):`person.index.${id}`);
+    // How much there is of each thing on the page, each the way to its block. Of a party member, what is their own: the same
+    // numbers as in Now and on their card (what only names them is said in words in each block).
+    const counts=this._ownCounts(p), index=[["commitments",counts?counts.commitments:(p.commitmentIds||[]).length],["arcs",counts?counts.arcs:(p.arcIds||[]).length],["quests",counts?counts.quests:all.length],["relations",relations.length],["combats",(p.battleIds||[]).length],["events",events.length]].filter(x=>x[1])
+      .map(([id,count])=>({ icon:iconOf(id==="relations"?"relation":FACT_ICON[id]), label:word(id), full:`${word(id)} ${count}`+(counts&&id in counts?`: ${t(`person.own.${id}`)}`:""), count:String(count), go:()=>this._goBlock(id) }));
+    const sit=this._situationEl(p);
     const sn=p.sessionNos, sessText=sn.length>3?t("person.appearsIn",{count:sn.length,n:sn[sn.length-1]}):sn.map(n=>this.sessLabel(n)).join(t("common.listSep"));
     return {
       name:p.name, role:p.role||"", categoryLabel:p.kind==="pc"?t("kinds.partyMember"):t(`personCategoryOne.${p.category}`), party:p.kind==="pc"?t("characters.partyName"):"",
@@ -3306,7 +3329,7 @@ class Component extends DCLogic {
       race:p.race?cap(p.race):"", aliases, sessText:events.length?"":sessText, inSessions:events.length?sessText:"", hasFacts:!!(p.race||aliases||(!events.length&&sessText)),
       canFilter:p.eventIds.length>0, onFilter:()=>p.kind==="pc"?this.filterBy("pcs",[p.id]):this.filterBy("npc",p.id),
       factions, hasFactions:factions.length>0, members, hasMembers:members.length>0,
-      relations, hasRelations:relations.length>0,
+      relations, hasRelations:relations.length>0, eventsH:word("events"), placesH:t(p.kind==="pc"?"person.places":"person.mentionPlaces"),
       hasQuests:all.length>0, questsH:t(!split?"person.quests":p.kind==="pc"?"person.ownQuests":"person.activeQuests"), quests:rows(first,split), otherQuests:split?rows(rest):null, otherCount:String(rest.length), otherKey:`oq:${p.id}`,
       events:this.eventsEl(events,`ap:${p.id}`), eventCount:events.length, hasEvents:events.length>0,
       places:p.placeIds.map(id=>this.placeChip(m.placeById.get(id))), hasPlaces:p.placeIds.length>0,

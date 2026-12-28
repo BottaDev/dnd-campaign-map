@@ -28,6 +28,7 @@
       openCount: { one: "{count} sin resolver", other: "{count} sin resolver" },
       protagonist: "Protagonista",
       participant: "Aparece",
+      alsoIn: { one: "Aparece en {count} arco más", other: "Aparece en {count} arcos más" },
       // La marca de un momento: duda de su vínculo con ESTE arco, nunca del acontecimiento.
       unsure: "vínculo con el arco sin confirmar",
       // La página de un arco.
@@ -41,7 +42,7 @@
       hypothesis: "Hipótesis",
       resolution: "Resolución",
       evolution: "Evolución",
-      alsoInvolved: "También aparecen",
+      alsoInvolved: "También nombra a",
       inBeats: { one: "en {count} momento", other: "en {count} momentos" },
       more: { one: "Ver 1 más", other: "Ver {count} más" },
       quests: "Misiones relacionadas",

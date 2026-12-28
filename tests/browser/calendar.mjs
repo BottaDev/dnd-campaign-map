@@ -417,10 +417,10 @@ await check("commitments that belong together stand under one heading that says 
     await agenda(page); await page.click(".cc-cal-open summary");
     const g = page.locator(".cc-cal-open .cc-cal-cgroup");
     eq([await g.count(), await g.getAttribute("aria-label"), await g.locator(".cc-cal-cgh .cc-fact").count(), await g.locator("a").count()], [1, "Lo que exige Ashardalon", 1, 2], "one heading, one deadline, two links");
-    eq(await aloud(page, ".cc-cal-open .cc-cal-cgroup .cc-cal-cgh"), "Lo que exige AshardalonPlazo: ≈ Día 41 · Vence al día siguiente; la hora no está registradaResponsable: Ereldra", "by when and whose");
+    eq(await aloud(page, ".cc-cal-open .cc-cal-cgroup .cc-cal-cgh"), "Lo que exige AshardalonPlazo: ≈ Día 41 · Vence al día siguiente; la hora no está registradaPendiente. Responsable: Ereldra", "by when, how it stands and whose");
     eq(await g.locator("a .cc-cal-crow-e").count(), 0, "a row repeats none of it");
-    assert(/Sin plazo conocidoResponsable: Mortis$/.test(await aloud(page, ".cc-cal-open .cc-cal-commits > a")), "one on its own says all of it");
-    eq(await aloud(page, ".cc-cal-open .cc-cal-commits > a:has-text('whose') .cc-cal-crow-e"), "Sin plazo conocidoNo consta quién responde", "those it only names are not said to owe it: nobody is recorded, and that is said");
+    assert(/Sin plazo conocidoPendiente\. Responsable: Mortis$/.test(await aloud(page, ".cc-cal-open .cc-cal-commits > a")), "one on its own says all of it");
+    eq(await aloud(page, ".cc-cal-open .cc-cal-commits > a:has-text('whose') .cc-cal-crow-e"), "Sin plazo conocidoPendiente. Responsable: No consta quién responde", "those it only names are not said to owe it: nobody is recorded, and that is said");
     eq(await page.locator(".cc-cal-day .cc-cal-cgroup a").count(), 2, "the same group on its day");
     eq(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, "nothing sideways");
     eq(await page.$$eval(".cc-cal a, .cc-cal summary, .cc-cal button", es => es.filter(e => e.offsetHeight && e.offsetHeight < 44).length), 0, "44 px targets");
@@ -543,7 +543,7 @@ await check("desktop · commitments (fixture): page, state, favourite and histor
   await page.waitForFunction(() => /nobody knows/.test((document.querySelector(".cc-detail .cc-doc-h") || {}).textContent || ""));
   assert((await page.textContent(".cc-detail .cc-badge")).includes("Estado desconocido"), "an unknown status says so");
   assert((await page.textContent(".cc-detail .cc-defs")).includes("Sin plazo conocido"), "an unknown deadline too");
-  eq(await page.textContent(".cc-detail .cc-cal-status .cc-fact.tone-unknown:last-child"), "No consta quién responde", "and that nobody is recorded as answering for it, in the list's words");
+  eq(await page.$eval(".cc-detail .cc-cal-status .cc-fact.tone-unknown:last-child", f => [f.querySelector(".cc-fact-v").textContent, f.querySelector(".cc-sr").textContent]), ["No consta quién responde", "Responsable: No consta quién responde"], "and that nobody is recorded as answering for it, in the list's words");
   await goto(page, "#/chronicle/commitment/fx-limbo"); await page.waitForFunction(() => /soul moves on/.test((document.querySelector(".cc-detail .cc-doc-h") || {}).textContent || ""));
   assert(!(await page.textContent(".cc-detail .cc-commit")).includes("No consta"), "settled, it no longer matters");
   await goto(page, "#/sessions/session/8");

@@ -53,12 +53,12 @@
 .cc-cal-wrote>p{margin:0 0 6px;max-width:var(--m-card);}
 .cc-cal-whyq{font-weight:600;color:var(--gilt);text-decoration:underline;text-underline-offset:3px;}
 .cc-cal-sess .cc-cal-sl{color:var(--body);}     /* as .cc-sess */
-.cc-cal-st{font-size:var(--fs-body);font-weight:600;color:var(--title);}
+.cc-cal-sl,.cc-cal-st,.cc-cal-sceneh>span{min-width:0;} .cc-cal-st{font-size:var(--fs-body);font-weight:600;color:var(--title);}
 .cc-cal-day .cc-cal-sess>summary{padding-top:8px;padding-bottom:8px;}
 .cc-cal-day .cc-cal-sess>summary>.cc-ico{flex:none;align-self:flex-start;margin-top:2px;}
 .cc-cal-sb{display:flex;flex-wrap:wrap;align-items:baseline;gap:1px 10px;flex:1 1 auto;min-width:0;}
 /* Where the folded session took place, and each scene's place and people once it is open */
-.cc-cal-where{flex:1 0 100%;font-size:var(--fs-fine);font-weight:400;line-height:1.4;color:var(--muted);}
+.cc-cal-where{flex:1 0 100%;min-width:0;font-size:var(--fs-fine);font-weight:400;line-height:1.4;color:var(--muted);}
 .cc-cal-sess[open] .cc-cal-where{display:none;}
 .cc-cal-sb .cc-facts{align-self:center;}
 .cc-cal-scene+.cc-cal-scene{margin-top:12px;}

@@ -83,8 +83,11 @@
       imposedBy: "Lo exige",
       setBy: "Se fijó",
       settled: "Se resolvió",
-      who: "Quiénes",
-      whoElse: "También involucrados",
+      who: "Personajes",
+      whoElse: "También nombra a",
+      // En la ficha de un personaje, aparte de lo que tiene a su cargo.
+      others: "Otros compromisos",
+      closed: "Resueltos",
       quests: "Misiones",
       events: "Acontecimientos",
       blockH: "Compromisos",

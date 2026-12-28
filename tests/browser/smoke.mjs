@@ -1184,7 +1184,8 @@ await check("characters · filters: kind, tie with the party, how a battle ended
   eq([(await cast(page)).length, await page.evaluate(() => document.activeElement.getAttribute("aria-controls"))], [55, "cc-cast-filters"], "everybody again");
   await pick("now", "session");
   const words = await page.$$eval(".cc-main .cc-cast .cc-fact-v", fs => [...new Set(fs.map(f => f.textContent))]);
-  eq(words, ["En la última sesión (17)"], "each row says what the filter looks for");
+  eq(words, ["Mención en la sesión 17"], "each row says what the filter looks for: that it names them, not that they were there");
+  eq(await offered("now"), ["Nombrados en la sesión 17, la última (19)", "Nombrados en un compromiso abierto (8)"], "and so do its options");
   eq(await page.evaluate(() => Object.keys(sessionStorage).concat(Object.keys(localStorage)).filter(k => /cast/.test(k))), [], "never stored");
   await ctx.close();
   // On a phone, a sheet: Back closes it, the button says how many are on.
@@ -1220,7 +1221,7 @@ await check("characters · the page: an index whose numbers hold and take you th
   const { ctx, page } = await open(DESKTOP, "#/characters/character/ereldra");
   await page.waitForSelector(".cc-detail .cc-idx-i");
   const idx = Object.fromEntries(await page.$$eval(".cc-detail .cc-idx-i", bs => bs.map(b => [b.querySelector(".cc-idx-w").textContent, +b.querySelector(".n").textContent])));
-  const listed = await page.evaluate(() => { const d = document.querySelector(".cc-detail"), q = s => d.querySelectorAll(s).length; return { Compromisos: q(".cc-cal-block .cc-cal-crow"), Apariciones: q(".cc-folds .cc-evrow"), Combates: q(".cc-bt-block .cc-rows>*"), Relaciones: q('[data-blk=relations]+.cc-rows>a') }; });
+  const listed = await page.evaluate(() => { const d = document.querySelector(".cc-detail"), q = s => d.querySelectorAll(s).length; return { Compromisos: [...d.querySelectorAll(".cc-cal-block .cc-cal-crow")].filter(e => !e.closest("details")).length, Misiones: d.querySelectorAll("[data-blk=quests] ~ .cc-rows")[0].children.length, Apariciones: q(".cc-folds .cc-evrow"), Combates: q(".cc-bt-block .cc-rows>*"), Relaciones: q('[data-blk=relations]+.cc-rows>a') }; });
   Object.entries(listed).forEach(([k, n]) => eq(idx[k], n, `${k}: as many as listed`));
   const heads = await page.$$eval(".cc-detail .cc-doc .cc-h2", hs => hs.map(h => h.textContent.trim()));
   eq(heads[0], "Al cierre de la sesión 17", "the latest log's word, first");
@@ -1233,8 +1234,34 @@ await check("characters · the page: an index whose numbers hold and take you th
   assert(/Cayó en cautiverio.*Sesión 15.*Después, Sesión 16: /.test(sit), sit);
   await page.evaluate(() => { location.hash = "#/characters/character/torog"; }); await page.waitForFunction(() => /Torog/.test(document.querySelector(".cc-detail .cc-doc-h").textContent));
   eq(await page.locator(".cc-detail .cc-phead .cc-seal svg").count(), 1, "its symbol");
+  // An event names whoever is not of the party; it does not say they were there: the last time it does, without a place.
+  for (const id of ["torog", "strahd", "pike"]) {
+    await page.evaluate(h => { location.hash = h; }, `#/characters/character/${id}`); await page.waitForFunction(x => location.hash.endsWith(x) && document.querySelector(`.cc-main a[href$="/${x}"][aria-current]`), id);
+    const row = await page.evaluate(() => { const d = [...document.querySelectorAll(".cc-detail .cc-sit .cc-def")].pop(), h = [...document.querySelectorAll(".cc-detail .cc-h2")].map(x => x.textContent.trim()); return [d.querySelector("dt").textContent.trim(), d.querySelector(".sub").textContent.replace(/\u00a0/g, " "), h.some(x => /^Apariciones/.test(x)), h.some(x => /^Menciones/.test(x))]; });
+    assert(row[0] === "Última mención" && /^Sesión \d+ · Día \d+$/.test(row[1]) && !row[2] && row[3], `${id}: ${JSON.stringify(row)}`);
+  }
   await page.evaluate(() => { location.hash = "#/chronicle/event/s17_13"; }); await page.waitForSelector('.cc-detail .cc-chip[href$="/torog"]');
   eq(await page.locator('.cc-detail .cc-chip[href$="/torog"] .cc-seal svg').count(), 1, "the same symbol on every chip");
+  await ctx.close();
+});
+
+await check("characters · a member's numbers are the same in Now, on their card and on their page, where each block shows as many", async () => {
+  const { ctx, page } = await open(DESKTOP, "#/now"), KEYS = { Compromisos: "compromiso", Misiones: "misi", Arcos: "arco" };
+  const of = (sel, words) => page.evaluate(([s, k]) => { const f = [...document.querySelectorAll(`${s} .cc-fact`)].map(x => (x.querySelector(".cc-sr") || x).textContent.trim()); return Object.fromEntries(Object.entries(k).map(([n, w]) => [n, +((f.find(x => x.includes(w)) || "0").match(/\d+/)[0])])); }, [sel, words]);
+  await page.waitForSelector(".cc-now-pc");
+  const now = {}; for (const id of ["ayante", "ereldra", "mortis", "sorfon"]) now[id] = await of(`.cc-now-pc[data-pc=${id}] .cc-now-more`, KEYS);
+  eq(now.ereldra, { Compromisos: 4, Misiones: 3, Arcos: 1 }, "in Now");
+  for (const id of Object.keys(now)) {
+    await page.evaluate(h => { location.hash = h; }, "#/characters"); await page.waitForSelector(".cc-pcard"); await page.waitForTimeout(80);
+    eq(await of(`.cc-pcard[href$="/${id}"]`, KEYS), now[id], `${id}: on the card`);
+    await page.evaluate(h => { location.hash = h; }, `#/characters/character/${id}`); await page.waitForSelector(`.cc-main a[href$="/${id}"][aria-current]`); await page.waitForTimeout(80);
+    const page1 = await page.evaluate(() => { const d = document.querySelector(".cc-detail"), idx = Object.fromEntries([...d.querySelectorAll(".cc-idx-i")].map(b => [b.querySelector(".cc-idx-w").textContent, [+b.querySelector(".n").textContent, b.getAttribute("aria-label")]])), out = s => [...d.querySelectorAll(s)].filter(e => !e.closest("details")).length;
+      return { idx, shown: { Compromisos: out(".cc-cal-block .cc-cal-crow"), Misiones: out("[data-blk=quests]+.cc-rows>*"), Arcos: out(".cc-arc-block .cc-relrow") } }; });
+    for (const [k, n] of Object.entries(now[id])) {
+      eq((page1.idx[k] || [0])[0], n, `${id}: ${k}, in the index`);
+      if (n) { eq(page1.shown[k], n, `${id}: ${k}, as many in sight in its block`); assert(new RegExp(`^${k} ${n}: `).test(page1.idx[k][1]), `${id}: whose, said: ${page1.idx[k][1]}`); }
+    }
+  }
   await ctx.close();
 });
 

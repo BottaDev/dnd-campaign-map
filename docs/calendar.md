@@ -122,8 +122,9 @@ badStatus,unknownRef,badDeadline,deadlineBeforeStart}`, `calendar.event.{badDay,
   commitments (n)**, folded; absent when there are none. Commitments that belong together stand under one heading
   (`groupCommitments`) that says once what they share, here and wherever a list of them is drawn.
 - **A commitment in a list** (`commitmentRows`): its icon and its name, whole; at the end, its deadline in few words
-  (`ui.dueFact`), how it stands unless it is simply pending, and who answers for it as portraits — *No consta quién responde*
-  in words. What a group shares is in its heading and in no row.
+  (`ui.dueFact`), how it stands — *Pendiente* on screen only in a list that mixes states, always for a screen reader — and who
+  answers for it as portraits — *No consta quién responde* in words. On a party member's page those they answer for come first,
+  as many as their number in Now says; the others that name them, and the settled ones, fold apart with their counts. What a group shares is in its heading and in no row.
 - **Short on screen, whole when read out**: the agenda's days say their sessions and counts as an icon and a number (*S12–17*,
   *66*; *34/66* while a filter hides some), and a folded session its real date and its events; the phrases (*Sesiones 12, …*,
   *34 de 66 acontecimientos*, *Jugada el …*) are their accessible names and titles. The note under the calendar says what the two

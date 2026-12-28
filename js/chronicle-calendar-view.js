@@ -50,14 +50,17 @@
   // What a commitment is about, beside its name: its own drawing, or the hourglass (Cal.COMMITMENT_ICONS).
   const about = c => c.icon || "commitment";
   // Whoever answers for it as portraits, named for a screen reader; while it is open, that nobody is recorded is said.
-  const owners = (ui, ids, display) => (ids.length ? ui.h("span", { key: "who", className: "cc-cal-who" }, ui.h("span", { className: "cc-sr" }, `${ui.t("calendar.responsible", { count: ids.length })}: `), ui.seals(ids, "sm"))
-    : whose(ui, ids, display) ? ui.h("span", { key: "who", className: "cc-cal-sub" }, whose(ui, ids, display)) : null);
+  const owners = (ui, ids, display) => { const label = ui.h("span", { key: "k", className: "cc-sr" }, `${ui.t("calendar.responsible", { count: ids.length || 1 })}: `);
+    return ids.length ? ui.h("span", { key: "who", className: "cc-cal-who" }, label, ui.seals(ids, "sm"))
+      : whose(ui, ids, display) ? ui.h("span", { key: "who", className: "cc-cal-sub" }, label, whose(ui, ids, display)) : null; };
   // A list of commitments, always in the calendar's one order (Cal.orderCommitments), those that belong together under one
   // heading (Cal.groupCommitments) that says once what they share: whose they are, the deadline, the state. A row then
-  // says only what is its own: what it is about and its name; at the end, its deadline, how it stands unless it is simply
-  // pending, and who answers for it. The deadline is short on screen and whole for a screen reader (ui.dueFact).
+  // says only what is its own: what it is about and its name; at the end, its deadline, how it stands and who answers for
+  // it. That one is simply pending is said on screen only in a list that mixes states, and always to a screen reader. The
+  // deadline is short on screen and whole for a screen reader (ui.dueFact).
   const commitmentRows = (ui, ids) => {
-    const h = ui.h, stands = (tone, label, display) => (display === "pending" ? null : ui.badge(tone, label));
+    const h = ui.h, mixed = new Set(ids.map(id => Cal.commitmentState(ui.model, ui.model.commitmentById.get(id)).label)).size > 1;
+    const stands = (tone, label, display) => (display === "pending" && !mixed ? h("span", { key: "st", className: "cc-sr" }, `${label}. `) : ui.badge(tone, label));
     const row = (c, g) => {
       const st = Cal.commitmentState(ui.model, c), end = [g && g.dueText ? null : ui.dueFact(st), g && g.allSame ? null : stands(st.tone, st.label, st.display), g ? null : owners(ui, c.responsibleIds, st.display)].filter(Boolean);
       return h("a", { key: c.id, className: "cc-linkrow cc-cal-crow", href: ui.href("commitment", c.id) }, h("span", { className: "cc-cal-what" }, ui.icon(about(c))), h("span", { className: "cc-linkrow-t" }, c.title),
@@ -73,6 +76,15 @@
   };
   const commitmentsBlock = (ui, ids) => !ids || !ids.length ? null
     : ui.h("section", { className: "cc-cal-block" }, ui.h("h2", { className: "cc-h2" }, ui.icon("commitment"), ui.t("calendar.blockH")), commitmentRows(ui, ids));
+  // On a character's page: a party member's own first (what they answer for and is still open: the number beside their name),
+  // then, folded and counted, those that only name them; what is settled, apart. Everybody else has none of their own.
+  const personBlock = (ui, p) => {
+    const ids = p.commitmentIds || [], open = Cal.openCommitments(ui.model).map(c => c.id), by = id => ui.model.commitmentById.get(id);
+    const own = p.kind === "pc" ? ids.filter(id => open.includes(id) && by(id).responsibleIds.includes(p.id)) : [], closed = ids.filter(id => ["fulfilled", "cancelled"].includes(by(id).status));
+    const [first, ...rest] = [["", own], ["others", ids.filter(id => !own.includes(id) && !closed.includes(id))], ["closed", closed]].filter(x => x[1].length);
+    return !first ? null : ui.h("section", { className: "cc-cal-block" }, ui.h("h2", { className: "cc-h2" }, ui.icon("commitment"), ui.t("calendar.blockH")), commitmentRows(ui, first[1]),
+      rest.map(([key, list]) => ui.h("details", { key: `${key}:${p.id}`, className: "cc-disc" }, ui.h("summary", null, ui.t(`calendar.${key}`), " ", ui.h("span", { className: "n" }, list.length)), ui.h("div", { className: "cc-disc-b" }, commitmentRows(ui, list)))));
+  };
   // What a day says of its commitments, in the agenda's row and the grid's cell: { cls, icon, text } per kind — deadlines
   // that fall on it, and commitments settled on it (never their old deadline).
   const dayMarks = (ui, x) => [["due", "pending", x.dueIds], ["done", x.doneIds.some(id => ui.model.commitmentById.get(id).status === "fulfilled") ? "done" : "other", x.doneIds]]
@@ -338,7 +350,7 @@
       h("div", { className: "cc-kick" }, ui.icon(about(c)), h("span", { className: "cc-kick-k" }, t("kinds.commitment"))),
       h("h1", { className: "cc-doc-h", tabIndex: -1, ref: ui.headRef }, c.title),
       h("div", { className: "cc-facts cc-cal-status" }, ui.badge(st.tone, st.label), ui.dueFact(st), ...who("resp", t("calendar.responsible", { count: c.responsibleIds.length }), c.responsibleIds),
-        !c.responsibleIds.length && nobody ? ui.fact("person", nobody, { tone: "unknown" }) : null, ...who("by", t("calendar.imposedBy"), c.setBy.personId ? [c.setBy.personId] : [])),
+        !c.responsibleIds.length && nobody ? ui.fact("person", nobody, { tone: "unknown", label: `${t("calendar.responsible", { count: 1 })}: ${nobody}` }) : null, ...who("by", t("calendar.imposedBy"), c.setBy.personId ? [c.setBy.personId] : [])),
       st.computed ? h("p", { className: "cc-cal-sub cc-cal-computed" }, st.leftText) : null,
       anchor != null ? h("div", { className: "cc-actrow" }, ui.action(calHref(ui, anchor), "calendar", t("calendar.viewOnCalendar"))) : null,
       c.summary ? h("p", { className: "cc-lead" }, c.summary) : null,
@@ -363,7 +375,7 @@
     details: { commitment: { render: renderCommitment } },
     blocks: {
       event: (ui, ev) => commitmentsBlock(ui, ev.commitmentIds),
-      character: (ui, p) => commitmentsBlock(ui, p.commitmentIds),
+      character: personBlock,
       quest: (ui, q) => commitmentsBlock(ui, q.commitmentIds),
       // A session's time in the story: "Days 32–35 · 4 days" and its dates, from its log (or its events).
       session: (ui, s) => {

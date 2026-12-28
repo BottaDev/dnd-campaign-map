@@ -83,8 +83,11 @@
       imposedBy: "Imposed by",
       setBy: "Set",
       settled: "Settled",
-      who: "Who",
-      whoElse: "Also involved",
+      who: "Characters",
+      whoElse: "Also names",
+      // On a character's page, apart from what they answer for.
+      others: "Other commitments",
+      closed: "Settled",
       quests: "Quests",
       events: "Events",
       blockH: "Commitments",
