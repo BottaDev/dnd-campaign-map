@@ -71,11 +71,12 @@ test("3 · the issue codes of js/chronicle-editor.js all have a message", () => 
 
 test("4 · routes: #/taller/… and the map editor never open the public reading pane, history or favourites", () => {
   const fn = html.slice(html.indexOf("function parseHash(hash){"), html.indexOf("const routeHash"));
-  const consts = ["SECTION_IDS", "KINDS", "MAP_KINDS", "TALLER_KINDS", "MODES"];
+  const consts = ["SECTION_IDS", "KINDS", "MAP_KINDS", "TALLER_KINDS", "MODES", "ENTRY_TABS"];
   const parseHash = new Function(...consts, `${fn}; return parseHash;`)(
     ["chronicle", "sessions", "quests", "characters", "places", "map", "saved", "taller"],
     { event: 1, session: 1, quest: 1, character: 1, place: 1, recap: 1 }, { at: 1, near: 1, edit: 1, editplace: 1 },
-    { tab: 1, session: 1, event: 1, quest: 1, character: 1, place: 1 }, { chronicle: { calendar: 1 }, characters: { graph: 1 } });
+    { tab: 1, session: 1, event: 1, quest: 1, character: 1, place: 1 }, { chronicle: { calendar: 1 }, characters: { graph: 1 } }, { character: ["quests"] });
+  assert.deepEqual(parseHash("#/taller/character/sorfon/quests"), { section: "taller", kind: "character", id: "sorfon" }, "a form has no tabs");
   assert.deepEqual(parseHash("#/taller"), { section: "taller", kind: null, id: null });
   assert.deepEqual(parseHash("#/taller/tab/draft"), { section: "taller", kind: "tab", id: "draft" });
   assert.deepEqual(parseHash("#/taller/event/s13_01"), { section: "taller", kind: "event", id: "s13_01" });

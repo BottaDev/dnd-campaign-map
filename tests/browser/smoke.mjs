@@ -1280,6 +1280,77 @@ await check("characters · a member's numbers are the same in Now, on their card
   await ctx.close();
 });
 
+await check("characters · categories: one at a time, by the mouse and the keyboard, kept for the visit and out of the address; an entry brings its own; a search looks in all of them, narrows and gives the place back", async () => {
+  const { ctx, page } = await open({ viewport: { width: 1440, height: 900 } }, "#/characters");
+  const on = async () => { const x = (await catTiles(page)).find(t => t.on); return [x.id, (await cast(page)).length === x.n]; }, top = y => page.evaluate(y => { const m = document.querySelector(".cc-main"); if (y != null) m.scrollTop = y; return Math.round(m.scrollTop); }, y);
+  eq(await on(), ["party", true], "the party first");
+  eq(await page.$$eval(".cc-cats [role=tab]", ts => ts.filter(t => t.tabIndex === 0).length), 1, "one stop for the keyboard");
+  await page.focus("#cc-cat-t-party");
+  for (const [key, id] of [["ArrowRight", "person"], ["End", "faction"], ["ArrowRight", "party"], ["ArrowLeft", "faction"], ["Home", "party"], ["ArrowRight", "person"]]) {
+    await page.keyboard.press(key); await page.waitForTimeout(60);
+    eq([await on(), await page.evaluate(() => document.activeElement.id)], [[id, true], `cc-cat-t-${id}`], `${key}: ${id}, the focus on it`);
+  }
+  // Another category starts at its top; an entry and back leave the list where it was; the address says nothing of it.
+  await top(700); await page.evaluate(() => document.querySelector("#cc-cat-t-creature").click()); await page.waitForTimeout(80);
+  assert(await top() < 300, `from its top: ${await top()}`);
+  eq(await page.evaluate(() => location.hash), "#/characters", "never in the address");
+  await page.click(".cc-face[href$='/ashardalon']"); await page.waitForSelector(".cc-detail .cc-doc-h");
+  await page.click(".cc-detail .cc-bond[href$='/ereldra']"); await page.waitForFunction(() => /Ereldra/.test(document.querySelector(".cc-detail .cc-doc-h").textContent));
+  eq([await on(), await page.locator(".cc-main .cc-face.is-sel[href$='/ereldra']").count()], [["party", true], 1], "whoever is open brings their category");
+  await page.evaluate(() => { location.hash = "#/quests"; }); await page.waitForSelector(".cc-qtabs, [data-q], .cc-list"); await page.evaluate(() => { location.hash = "#/characters"; }); await page.waitForSelector(".cc-cats");
+  eq(await on(), ["party", true], "kept on coming back"); await page.click("#cc-cat-t-person"); await top(600);
+  // The words look in every category.
+  await page.evaluate(() => { const i = document.querySelector('.cc-main .cc-toolbar input[type=search]'); i.focus({ preventScroll: true }); });
+  await page.keyboard.type("sar"); await page.waitForTimeout(200);
+  const tiles = await catTiles(page), all = tiles[0], found = await cast(page);
+  eq([all.id, all.on, all.n, tiles.slice(1).reduce((n, t) => n + t.n, 0)], ["all", true, found.length, found.length], "all of them, each tile with its count");
+  assert(tiles.filter(t => !t.off && t.id !== "all").length >= 2 && tiles.every(t => t.off === !t.n), "the ones with nothing cannot be chosen");
+  eq((await page.$$eval(".cc-dir-h .n", ns => ns.map(n => +n.textContent))), tiles.slice(1).filter(t => t.n).map(t => t.n), "grouped by category, each with its number");
+  await page.click("#cc-cat-t-deity"); await page.waitForTimeout(80);
+  const few = (await cast(page)).length; eq((await page.textContent(".cc-results .cc-linkbtn")).trim(), `Ver ${found.length - few} en otras categorías`, "narrowed: what stays out is said");
+  await page.click(".cc-results .cc-linkbtn"); await page.waitForTimeout(80);
+  eq([(await cast(page)).length, await page.evaluate(() => document.activeElement.id)], [found.length, "cc-cat-t-all"], "and one tap away, the focus on it");
+  await page.click("#cc-cat-t-deity"); await page.fill(charFind, "Pike"); await page.waitForTimeout(150);
+  eq((await cast(page)).includes("pike"), true, "a word the narrowed category does not hold is looked for in all of them, never an empty page");
+  await page.fill(charFind, ""); await page.waitForTimeout(150);
+  eq([await on(), await top()], [["person", true], 600], "cleared: the category and the place where the reader was");
+  await ctx.close();
+});
+
+await check("character · tabs: in the address without a step of their own; Back leaves the entry; what is not there is the summary; the keyboard; under the bar as it scrolls; a single thing needs no strip", async () => {
+  const { ctx, page } = await open({ viewport: { width: 1440, height: 900 } }, "#/characters");
+  const at = () => page.evaluate(() => [location.hash, (document.querySelector(".cc-doctabs [aria-selected=true]") || { dataset: {} }).dataset.tab]), S = "#/characters/character/sorfon";
+  await page.click(".cc-face[href$='/sorfon']"); await page.waitForSelector(".cc-doctabs");
+  const length = await page.evaluate(() => history.length);
+  await page.click(".cc-doctabs [data-tab=quests]"); await page.waitForSelector("#cc-entry-p-quests"); eq(await at(), [`${S}/quests`, "quests"], "in the address");
+  eq(await page.getAttribute("#cc-entry-p-quests", "aria-labelledby"), "cc-entry-t-quests", "its panel is named by it");
+  eq(await page.locator(".cc-main .cc-face.is-sel[aria-current][href$='/sorfon']").count(), 1, "the card stays marked");
+  for (const [key, tab] of [["ArrowRight", "relations"], ["End", "history"], ["ArrowRight", "summary"], ["ArrowLeft", "history"], ["Home", "summary"]]) {
+    await page.keyboard.press(key); await page.waitForTimeout(80);
+    eq([await at(), await page.evaluate(() => document.activeElement.dataset.tab)], [[tab === "summary" ? S : `${S}/${tab}`, tab], tab], `${key}: the focus stays in the strip`);
+  }
+  // Read further down, another tab starts right under the strip, which stays in sight.
+  await page.click(".cc-doctabs [data-tab=history]"); await page.waitForSelector("#cc-entry-p-history"); await page.evaluate(() => { document.querySelector(".cc-detail").scrollTop = 900; }); await page.waitForTimeout(100);
+  const place = () => page.evaluate(() => { const R = q => document.querySelector(q).getBoundingClientRect(), b = R(".cc-docbar"), s = R(".cc-doctabs"), p = R(".cc-prof"); return { stuck: Math.abs(s.top - b.bottom) <= 2, start: Math.round(p.top - s.bottom) }; });
+  assert((await place()).stuck, "stuck under the bar");
+  await page.click(".cc-doctabs [data-tab=quests]"); await page.waitForSelector("#cc-entry-p-quests"); await page.waitForTimeout(100);
+  const x = await place(); assert(x.stuck && x.start >= -1 && x.start < 40, `the panel from its top: ${JSON.stringify(x)}`);
+  eq(await page.evaluate(() => history.length), length, "no step in the history");
+  await page.goBack(); await page.waitForFunction(() => location.hash === "#/characters"); eq(await page.locator(".cc-detail .cc-doc-h").count(), 0, "Back leaves the entry");
+  // By a link: a tab; one that does not exist; one this person has nothing for.
+  for (const [id, tab, want] of [["elias", "relations", "relations"], ["elias", "nope", "summary"], ["la-toma", "battles", "summary"]]) {
+    await page.evaluate(h => { location.hash = h; }, `#/characters/character/${id}/${tab}`); await page.waitForTimeout(150);
+    eq((await at())[1], want, `${id}/${tab}`); assert((await page.textContent(".cc-detail .cc-prof")).trim().length > 20, "never an empty page");
+  }
+  // The same entry whatever its tab: one star, one line in what was seen.
+  await page.evaluate(() => { location.hash = "#/characters/character/elias/relations"; }); await page.waitForTimeout(200); await page.click(".cc-detail .cc-docbar [aria-pressed]"); await page.click(".cc-doctabs [data-tab=summary]"); await page.waitForTimeout(100);
+  eq(await page.getAttribute(".cc-detail .cc-docbar [aria-pressed]", "aria-pressed"), "true", "the star is the entry's");
+  // Only notes of a log: no strip, all of it on one page.
+  await page.evaluate(() => { location.hash = "#/characters/character/iron-fist"; }); await page.waitForFunction(() => /Hierro/.test(document.querySelector(".cc-detail .cc-doc-h").textContent));
+  eq([await page.locator(".cc-doctabs").count(), await page.locator(".cc-detail .cc-note").count()], [0, 1], "a single thing needs no strip");
+  await ctx.close();
+});
+
 for (const [w, h] of [[320, 640], [360, 740], [390, 844], [720, 1000], [768, 1024], [1024, 768], [1440, 900]]) {
   await check(`find · ${w}px: the Sessions, Quests and Characters fields fit with their hint, ✕ comfortable, no sideways scroll`, async () => {
     const phone = w < 720;

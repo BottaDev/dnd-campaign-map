@@ -1705,7 +1705,7 @@ class Component extends DCLogic {
     if(main&&listVisible&&r.section!=="map"&&opened) main.scrollTop=this._scroll[view]||0;
     const same=!!prev&&entryHash(prev)===entryHash(r);          // another tab of the open entry: read from its top, the strip where it was
     if(det&&r.kind&&!same) det.scrollTop=this._dscroll[routeHash(r)]||0;
-    else if(det&&same&&prev.tab!==r.tab) this._tabTop();
+    else if(det&&same&&prev.tab!==r.tab) this._tabTop(this._dscroll[routeHash(prev)]);
     requestAnimationFrame(()=>{ this._restoring=false; });
     if(prev&&isEntryRoute(r)&&(prev.kind!==r.kind||String(prev.id)!==String(r.id))) this._enter();
     // A mode opened at another argument (the calendar at a day): what its view marks as chosen comes into view. The same
@@ -1735,10 +1735,12 @@ class Component extends DCLogic {
       this._recentTimer=setTimeout(()=>{ if(entryHash(this.state.route)===hash&&this.lib.addRecent({kind:r.kind,id:String(r.id)})) this.setState(s=>({libRev:s.libRev+1})); },RECENT_DWELL);
     }
   }
-  // The panel of the tab just chosen starts right under the strip: when the page was read further down, it goes back up to there.
-  _tabTop(){
-    const det=this._detailEl, strip=det&&det.querySelector(".cc-doctabs"), body=det&&det.querySelector(".cc-prof"); if(!strip||!body) return;
-    const over=body.getBoundingClientRect().top-strip.getBoundingClientRect().bottom; if(over<0) det.scrollTop+=over;
+  // The panel of the tab just chosen starts right under the strip: when the page was read further down (`was`), it goes back up
+  // to there; the banner is not brought back.
+  _tabTop(was){
+    const det=this._detailEl, strip=det&&det.querySelector(".cc-doctabs"); if(!strip) return;
+    det.scrollTop=0; const at=strip.getBoundingClientRect().top-det.getBoundingClientRect().top-(parseFloat(getComputedStyle(strip).top)||0);
+    det.scrollTop=Math.min(was||0,Math.max(0,at));
   }
   // A tab of the open entry: it changes the entry's own address in place, so Back leaves the entry whatever was read of it.
   // From a link in a panel (`focus`), the focus goes to the tab: the link is gone with its panel.
