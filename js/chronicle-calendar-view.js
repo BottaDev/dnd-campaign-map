@@ -64,7 +64,7 @@
     const stands = (tone, label, display) => (display === "pending" && !mixed ? h("span", { key: "st", className: "cc-sr" }, `${label}. `) : ui.badge(tone, label));
     const row = (c, g) => {
       const st = Cal.commitmentState(ui.model, c), end = [g && g.dueText ? null : ui.dueFact(st), g && g.allSame ? null : stands(st.tone, st.label, st.display), g ? null : owners(ui, c.responsibleIds, st.display)].filter(Boolean);
-      if (tiles) return ui.tile({ key: c.id, href: ui.href("commitment", c.id), emblem: about(c), tone: st.display === "pending" ? "ember" : st.tone, title: c.title, cls: "cc-cal-crow" }, end.length ? h("span", { className: "cc-cal-crow-e" }, end) : null);
+      if (tiles) return ui.tile({ key: c.id, href: ui.href("commitment", c.id), emblem: about(c), tone: st.display === "pending" ? "ember" : st.tone, title: c.title, cls: "cc-cal-ctile" }, end.length ? h("span", { className: "cc-cal-ctile-e" }, end) : null);
       return h("a", { key: c.id, className: "cc-linkrow cc-cal-crow", href: ui.href("commitment", c.id) }, h("span", { className: "cc-cal-what" }, ui.icon(about(c))), h("span", { className: "cc-linkrow-t" }, c.title),
         end.length ? h("span", { className: "cc-cal-crow-e" }, end) : null);
     };

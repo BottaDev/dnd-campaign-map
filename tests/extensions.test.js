@@ -222,7 +222,7 @@ test("8b · contracts v1.5: a fixed bar with the rest under «Más», the chosen
   assert.match(html, /"data-role":ref\.role\|\|undefined/, "beats carry their role");
   assert.match(html, /reveal:\(\)=>app\._reveal\(\)/, "ui.reveal()");
   assert.match(html, /querySelector\("\[data-reveal\]"\)/);
-  assert.match(html, /<sc-if value="\{\{ r\.kind \}\}">/, "a relation's kind on the person's page");
+  assert.match(html, /className:"cc-relkind"\},kind\)/, "a relation's kind on the person's page");
 });
 
 test("9 · the shared locale keys exist in every language, and each feature's strings have the same keys everywhere", () => {

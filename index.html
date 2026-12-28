@@ -2932,7 +2932,7 @@ class Component extends DCLogic {
   // documented after a death stands beside it, and takes the alarm off it (`after` = it is told whole just below).
   fateEl(x,after){
     const t=this.t, b=this.model.battleById.get(x.battleId), said=t(`battles.personal.${x.fate}`), later=x.later&&x.later.session!=null?x.later:null, over=!!later&&x.fate==="dead";
-    return this.factEl(M.peer("battles").FATE_ICON[x.fate],[said,x.session!=null?t("fact.session",{n:x.session}):""].filter(Boolean).join(" · ")+(over?`, ${t("characters.after",{n:later.session})}`:""),
+    return this.factEl(M.peer("battles").FATE_ICON[x.fate],[said,x.session!=null?t("fact.session",{n:x.session}):""].filter(Boolean).join(" ·\u00a0")+(over?`, ${t("characters.after",{n:later.session})}`:""),
       { key:`${x.battleId}:${x.fate}`, cls:"cc-fate", tone:over||!LOUD_FATES.includes(x.fate)?undefined:M.peer("battles").FATE_ICON[x.fate], label:[`${said}: ${b.title}`,x.session!=null?this.sessLabel(x.session):"",later&&!after?`${t("characters.later",{session:this.sessLabel(later.session)})}: ${later.text}`:""].filter(Boolean).join(" · ") });
   }
   // The mark over the edge of somebody's figure: how the last battle that records it left them, when that is news and nothing
@@ -3429,7 +3429,7 @@ class Component extends DCLogic {
     p.factionIds.forEach(id=>{ const o=m.personById.get(id); chip(id," cat-faction",this.href("character",id),emblemOf(Icons.personEmblem(o)),o.name); });
     if(pl) chip("place","",this.href("place",pl.place.id),emblemOf(Icons.placeEmblem(pl.place)),pl.text,{title:t("person.placeFrom",{n:N.memberOf(m,p.id).place.session})});
     if(last){ const over=last.fate==="dead"&&last.later&&last.later.session!=null, icon=M.peer("battles").FATE_ICON[last.fate];
-      chip("fate",` is-fate tone-${over||!LOUD_FATES.includes(last.fate)?"unknown":icon}`,this.href("battle",last.battleId),emblemOf(icon),[t(`battles.personal.${last.fate}`),last.session!=null?t("fact.session",{n:last.session}):""].filter(Boolean).join(" · ")+(over?`, ${t("characters.after",{n:last.later.session})}`:""),{title:m.battleById.get(last.battleId).title}); }
+      chip("fate",` is-fate tone-${over||!LOUD_FATES.includes(last.fate)?"unknown":icon}`,this.href("battle",last.battleId),emblemOf(icon),[t(`battles.personal.${last.fate}`),last.session!=null?t("fact.session",{n:last.session}):""].filter(Boolean).join(" ·\u00a0")+(over?`, ${t("characters.after",{n:last.later.session})}`:""),{title:m.battleById.get(last.battleId).title}); }
     return this.entryHeadEl({ cls:`is-person cat-${cat}`, water:Icons.personEmblem(p), figure:this.figureEl(p,x?this._markOf(x):null), tint:pc&&p.color?p.color:`var(--cat-${cat})`, title:p.name,
       kick:pc?null:[t(`personCategoryOne.${p.category}`),p.race?cap(p.race):""].filter(Boolean).join(" · ") },
       p.role?h("p",{className:"cc-ehead-role"},emblemOf(Icons.personEmblem(p)),h("span",null,p.role)):null, chips.length?h("div",{className:"cc-hchips"},chips):null);
@@ -3476,7 +3476,7 @@ class Component extends DCLogic {
     // Their other names; and, for whom no event names, the sessions whose log does.
     const aliases=p.aliases.filter(z=>M.fold(z)!==M.fold(p.name)).join(t("common.listSep")), sn=p.sessionNos, facts=[
       aliases?[t("person.aka"),aliases]:null, p.eventIds.length||!sn.length||last?null:[t("person.appears"),sn.length>3?t("person.appearsIn",{count:sn.length,n:sn[sn.length-1]}):sn.map(n=>this.sessLabel(n)).join(t("common.listSep"))]].filter(Boolean);
-    if(facts.length) (b.length&&!a.length?a:b).push(h("dl",{key:"facts",className:"cc-defs cc-prof-s"},facts.map(([k,v])=>h("div",{key:k,className:"cc-def"},h("dt",null,k),h("dd",null,v)))));
+    if(facts.length) b.push(h("dl",{key:"facts",className:"cc-defs cc-prof-s"},facts.map(([k,v])=>h("div",{key:k,className:"cc-def"},h("dt",null,k),h("dd",null,v)))));
     return a.length||b.length?h("div",{className:"cc-prof-cols"+(a.length&&b.length?" is-two":"")},a.length?h("div",{key:"a",className:"cc-prof-col"},a):null,b.length?h("div",{key:"b",className:"cc-prof-col"},b):null):null;
   }
   // Who somebody is tied to, each once: the party's members first, then as recorded — no tie is recorded as more important
@@ -3504,11 +3504,11 @@ class Component extends DCLogic {
     const groups=G&&G.relationGroups?G.relationGroups(m,p.id):[{ id:"", ties:[...p.relations.map(rl=>({personId:rl.id,label:rl.label})),...[...p.factionIds,...p.memberIds].map(id=>({personId:id,label:"",group:true}))] }];
     const tile=(k,i)=>{ const o=m.personById.get(k.personId), e=k.edge, member=e?e.origin==="faction":k.group, doubt=!!e&&e.certainty==="suspected"&&e.state!=="refuted";
       const kind=!e||member?"":[e.type==="unknown"?"":t(`graph.type.${e.type}`),["past","strained","refuted"].includes(e.state)?t(`graph.state.${e.state}`):"",doubt?t("graph.state.suspected"):""].filter(Boolean).join(" · ");
-      return this.tileEl({ key:`${k.personId}:${i}`, href:this.href("character",o.id), figure:this.figureEl(o), title:o.name, cls:"cc-tie"+(e&&["past","refuted"].includes(e.state)?" is-past":""), data:{"data-tie":e?e.id:undefined} },
+      return this.tileEl({ key:`${k.personId}:${i}`, href:this.href("character",o.id), figure:this.figureEl(o), title:o.name, cls:"cc-ptie"+(e&&["past","refuted"].includes(e.state)?" is-past":""), data:{"data-tie":e?e.id:undefined} },
         h("span",{className:"cc-ptile-s"},member?t(p.memberIds.includes(o.id)&&!p.factionIds.includes(o.id)?"person.isMember":"person.belongs"):k.label),kind?h("span",{className:"cc-relkind"},kind):null); };
-    const graph=G&&Views.modesOf("characters").some(x=>x.id==="graph")?h("a",{className:"cc-btn",href:routeHash({section:"characters",mode:"graph",modeId:p.id})},iconOf("relation"),t("person.openGraph")):null;
+    const graph=G&&Views.modesOf("characters").some(x=>x.id==="graph")?h("a",{className:"cc-btn ghost",href:routeHash({section:"characters",mode:"graph",modeId:p.id})},iconOf("relation"),t("person.openGraph")):null;
     return h("div",{className:"cc-prof-p","data-blk":"relations"},this.panelHeadEl("bond",t("person.relationships"),{n:total,end:graph}),
-      groups.map(g=>h("section",{key:g.id||"all",className:"cc-prof-s","data-grp":g.id||undefined},g.id?h("h3",{className:"cc-prof-h"},emblemOf(TIE_EMBLEM[g.id]),h("span",null,t(`graph.group.${g.id}`))):null,h("div",{className:"cc-ptiles"},g.ties.map(tile)))));
+      h("div",{className:"cc-tiegrps"},groups.map(g=>h("section",{key:g.id||"all",className:"cc-prof-s","data-grp":g.id||undefined},g.id?h("h3",{className:"cc-prof-h"},emblemOf(TIE_EMBLEM[g.id]),h("span",null,t(`graph.group.${g.id}`))):null,h("div",{className:"cc-ptiles"},g.ties.map(tile))))));
   }
   // Their history: the events by session, where they happened, and what the session logs note of them.
   _personHistory(p){

@@ -146,36 +146,8 @@
 .cc-dues{display:grid;gap:4px;margin-top:4px;} .cc-dues>.cc-due{display:grid;justify-items:start;gap:2px;}
 .cc-dues .cc-due-i{display:list-item;margin-left:36px;font-weight:400;color:var(--body);list-style:"\2013\00A0\00A0";}     /* several things due at once: the deadline said once, then each of them */
 
-/* ── Characters ── the four of them: two by two, in one row where they fit */
-.cc-party{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;}
-@container page (min-width:960px){ .cc-party{grid-template-columns:repeat(4,minmax(0,1fr));} }
-.cc-pcard{align-items:center;padding:12px 16px;}
-.cc-pcard>.cc-seal{width:64px;height:64px;border-width:2px;border-color:var(--pc-color,var(--gilt));}  /* the ring keeps the member's route colour */
-.cc-pcard .cc-row-sub{white-space:normal;}
-.cc-pcard .cc-facts{gap:2px 12px;font-variant-numeric:tabular-nums;}
-@media (max-width:719px){ .cc-pcard{gap:10px;padding:10px;} .cc-pcard>.cc-seal{width:44px;height:44px;} .cc-pcard .cc-facts{gap:2px 9px;} .cc-pcard .cc-fact{gap:4px;} }
-@container page (max-width:329px){ .cc-party:not(.is-full) .cc-pcard{flex-direction:column;gap:8px;text-align:center;} .cc-party:not(.is-full) .cc-pcard .cc-facts{justify-content:center;} }
-/* … with what ties them to one another in words: one below the other, two by two where there is room */
-.cc-party.is-full{grid-template-columns:minmax(0,1fr);}
-@container page (min-width:760px){ .cc-party.is-full{grid-template-columns:minmax(0,1fr) minmax(0,1fr);} }
-.cc-pcard.is-full{align-items:flex-start;}
-/* NPC rows: a plain list with hairlines instead of a grid of boxes */
-.cc-people{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));column-gap:20px;}
-.cc-people .cc-row{border-bottom:1px solid var(--line-faint);border-radius:0;}
-.cc-people .cc-row.is-sel{border-radius:var(--r-sm);border-bottom-color:var(--card-border-sel);}
-/* A row says who they are, one fact the records give of them (whole: it wraps) and, at its end, the members they are tied to */
-.cc-cast{min-height:48px;padding:5px 8px;} .cc-cast .cc-row-sub{white-space:normal;} .cc-cast .cc-fact{color:inherit;}
-.cc-cast.is-sel::after{top:0;bottom:0;left:0;right:auto;height:auto;border-width:0 0 0 3px;border-color:var(--ribbon);filter:none;}   /* as on any line (.cc-line): clear of the portraits */
-.cc-cast .cc-fact.tone-danger{font-weight:400;color:var(--body);} .cc-seal.mono>.cc-ico{width:58%;height:58%;}
-.cc-cast-ties{flex:none;display:inline-flex;align-items:center;gap:4px;font-size:var(--fs-meta);color:var(--muted);}
+.cc-seal.mono>.cc-ico{width:58%;height:58%;}
 .cc-results.is-line .cc-results-t{flex-basis:auto;}     /* the count and the link that clears, side by side */
-.cc-filters.is-cast .cc-fgrid{grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));}
-/* Detailed: the ties in the logs' own words and everything else on record, line by line */
-.cc-people.is-full{grid-template-columns:minmax(0,1fr);}
-@container page (min-width:760px){ .cc-people.is-full{grid-template-columns:minmax(0,1fr) minmax(0,1fr);} }
-.cc-cast.is-full{align-items:flex-start;padding:10px 8px;} .cc-cast.is-full .cc-cbody{gap:3px;}
-.cc-cast-tie{display:flex;align-items:flex-start;gap:8px;font-size:var(--fs-meta);line-height:1.4;color:var(--body);}
-.cc-cast-tie .cc-seal{width:20px;height:20px;} .cc-cast-k{font-weight:600;}
 /* ── Places: the atlas index ──
    Nested lists, one row per place: the fold caret (only where places lie inside), the kind's icon, the name
    — larger the higher it sits —, the kind in quiet text ("· 3 lugares" while folded) and, like an index's

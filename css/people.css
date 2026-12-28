@@ -8,7 +8,7 @@
 .cc-cats>.cc-leaf:is(:hover,:active):not(:disabled){border-color:var(--tile-line-h);background-color:var(--tile-h);}
 .cc-cats>.cc-leaf.is-on{color:var(--title);border-color:var(--cat,var(--gilt));background:radial-gradient(90% 100% at 50% 0,color-mix(in srgb,var(--cat,var(--gilt)) 34%,transparent),transparent),var(--tile);}
 .cc-cats>.cc-leaf::after{border-radius:0 0 var(--r-page) var(--r-page);background:var(--cat,var(--gilt));}
-.cc-cats>.cc-leaf:disabled{cursor:default;box-shadow:none;background:none;border-color:var(--sec-line);color:var(--muted);} .cc-cats>.cc-leaf:disabled>:is(.cc-em,.cc-cats-seal){opacity:.45;}
+.cc-cats>.cc-leaf:disabled{box-shadow:none;background:none;border-color:var(--sec-line);}
 .cc-cats>.cc-leaf:focus-visible{outline-offset:2px;}
 .cc-cats-seal{flex:none;display:block;width:42px;height:42px;border-radius:50%;background:var(--deep) url("../assets/icon-bund-der-vier.png") center/cover;box-shadow:0 0 0 1px var(--gilt);}
 .cc-cats-all{display:flex;align-items:center;height:42px;color:var(--gilt-pale);} .cc-cats-all>.cc-em{--em:26px;margin:0 -3px;}
@@ -31,7 +31,9 @@
 .cc-face{--fig:72px;flex-direction:column;align-items:center;gap:8px;padding:18px 10px 14px;text-align:center;}
 .cc-face-b{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0;max-width:100%;}
 .cc-face .cc-ctitle{font-size:var(--fs-body);line-height:1.25;overflow-wrap:anywhere;}
-.cc-face .cc-row-sub{white-space:normal;line-height:1.35;} .cc-face .cc-fact{justify-content:center;align-items:flex-start;line-height:1.35;text-align:inherit;} .cc-face .cc-fact .cc-ico{margin-top:1px;}
+.cc-face .cc-row-sub{white-space:normal;line-height:1.35;} .cc-face .cc-fact{align-items:flex-start;line-height:1.35;text-align:inherit;} .cc-face .cc-fact .cc-ico{margin-top:1px;}
+/* centred, a line's emblem goes with its first word, however many lines it takes */
+.cc-app .cc-face:not(.is-full) :is(.cc-fact,.cc-face-at,.cc-row-sub){display:block;} .cc-face:not(.is-full) :is(.cc-fact,.cc-face-at,.cc-row-sub)>:is(.cc-ico,.cc-em){display:inline-block;margin:0 6px 0 0;vertical-align:-.22em;}
 .cc-fate{font-weight:600;} .cc-fate[class*="tone-"]{color:var(--tone);}
 .cc-cast-ties{display:inline-flex;align-items:center;gap:4px;margin-top:auto;font-size:var(--fs-meta);color:var(--muted);}
 .cc-cast-ties .cc-fig,.cc-cast-tie .cc-fig{--fig:28px;}
@@ -58,10 +60,10 @@
 .cc-face.is-full{--fig:64px;flex-direction:row;align-items:flex-start;gap:16px;padding:16px;text-align:left;} .cc-face.is-full .cc-face-b{flex:1;align-items:flex-start;gap:5px;}
 .cc-face.is-full :is(.cc-fact,.cc-row-sub,.cc-face-at,.cc-pips){justify-content:flex-start;}
 .cc-face.is-hero.is-full{--fig:104px;padding:22px;gap:20px;} .cc-face.is-hero.is-full::after{background:radial-gradient(70% 130% at 10% 20%,var(--tint,var(--gilt)),transparent 84%);}
-@container page (min-width:420px) and (max-width:719px){ .cc-face.is-hero:not(.is-full){--fig:84px;gap:9px;padding:18px 10px 16px;} .cc-face.is-hero:not(.is-full) .cc-face-b{gap:5px;} }
-.cc-cast-tie{display:flex;align-items:flex-start;gap:9px;font-size:var(--fs-sec);line-height:1.4;color:var(--body);} .cc-cast-tie>.cc-fig{margin-top:-2px;} .cc-cast-k{font-weight:600;}
+@container page (max-width:719px){ .cc-face.is-hero:not(.is-full){--fig:84px;gap:9px;padding:18px 10px 16px;} .cc-face.is-hero:not(.is-full) .cc-face-b{gap:5px;} }
+.cc-cast-tie{display:flex;align-items:flex-start;gap:9px;font-size:var(--fs-sec);line-height:1.4;color:var(--body);} .cc-cast-tie>.cc-fig{margin:-1px 0 1px 3px;} .cc-cast-k{font-weight:600;}
 @media (max-width:719px){
-  .cc-faces.is-party{gap:10px;} .cc-face.is-hero{--fig:92px;gap:10px;padding:20px 8px 16px;} .cc-face.is-hero .cc-ctitle{font-size:var(--fs-sect);}
+  .cc-faces.is-party{gap:10px;} .cc-face.is-hero,.cc-face.is-hero:not(.is-full){--fig:92px;gap:10px;padding:20px 8px 16px;} .cc-face.is-hero .cc-ctitle{font-size:var(--fs-sect);}
   .cc-face.is-hero .cc-row-sub{font-size:var(--fs-sec);} .cc-face.is-hero:not(.is-full) .cc-pips{gap:5px;} .cc-face.is-hero:not(.is-full) .cc-pip{padding:0 8px 0 5px;}
   .cc-face.is-hero.is-full{--fig:72px;padding:18px 16px;gap:14px;}
 }
@@ -72,8 +74,8 @@
 @media (min-width:1024px){ .cc-body.is-person:not(.is-map){grid-template-columns:minmax(0,1fr) clamp(560px,56vw,900px);} }
 
 /* The banner: their colour over the whole head, the portrait or the figure large, and in chips whose they are and where */
-.cc-ehead.is-person{--fig:128px;gap:26px;margin:14px 0 0;padding:26px 28px;border-color:color-mix(in srgb,var(--tint) 45%,var(--sec-line));background:var(--sec);}
-.cc-ehead.is-person::before{background:radial-gradient(85% 190% at 6% 0,var(--tint),transparent 80%),linear-gradient(90deg,color-mix(in srgb,var(--tint) 30%,transparent),transparent);opacity:.66;}
+.cc-ehead.is-person{--fig:128px;gap:26px;margin:14px 0 0;padding:26px 28px;border-color:color-mix(in srgb,var(--tint,var(--gilt)) 45%,var(--sec-line));background:var(--sec);}
+.cc-ehead.is-person::before{background:radial-gradient(85% 190% at 6% 0,var(--tint,var(--gilt)),transparent 80%),linear-gradient(90deg,color-mix(in srgb,var(--tint,var(--gilt)) 30%,transparent),transparent);opacity:.66;}
 .cc-ehead.is-person:not([style*="#"])::before{filter:none;opacity:.5;}     /* a category's own colour is light already */
 .cc-ehead.is-person:has(+.cc-doctabs){border-radius:var(--r-panel) var(--r-panel) 0 0;border-bottom:0;box-shadow:var(--sec-edge);}
 .cc-ehead.is-person:not(:has(+.cc-doctabs)){margin-bottom:22px;}
@@ -115,14 +117,17 @@
 @media (pointer:coarse){ .cc-say>summary{min-height:44px;} .cc-say-m{padding:var(--tap-pad) 0;margin-block:calc(-1*var(--tap-pad));} .cc-prof-src{padding:var(--tap-pad) 0;margin-bottom:calc(-1*var(--tap-pad) + 2px);} .cc-well>.cc-prof-src:first-child{margin-block:calc(-1*var(--tap-pad)) calc(6px - var(--tap-pad));} }
 
 /* What leads to a page of its own: its emblem or its figure, its name, and a line or two */
-.cc-ptiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:10px;} .cc-ptiles.is-one{grid-template-columns:minmax(0,1fr);}
+.cc-ptiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,262px),1fr));gap:10px;} .cc-ptiles.is-one{grid-template-columns:minmax(0,1fr);}
+/* Ties by what they mean: a group of one beside another, a larger one over the whole width */
+.cc-tiegrps{display:grid;grid-template-columns:minmax(0,1fr);gap:18px 10px;}
+@container entry (min-width:600px){ .cc-tiegrps{grid-template-columns:repeat(2,minmax(0,1fr));} .cc-tiegrps>.cc-prof-s:has(.cc-ptile+.cc-ptile){grid-column:1/-1;} .cc-tiegrps .cc-ptiles:has(.cc-ptile+.cc-ptile){grid-template-columns:repeat(2,minmax(0,1fr));} }
 .cc-ptile{--fig:46px;align-items:center;gap:13px;min-height:64px;padding:11px 14px;} .cc-ptile.tone-ember{--tone:var(--ember);}
 .cc-ptile-e{--em:30px;flex:none;display:grid;color:var(--tone,var(--gilt));} .cc-ptile-b{flex:1;display:grid;gap:3px;min-width:0;}
 .cc-ptile-t{font-size:var(--fs-body);font-weight:600;line-height:1.3;color:var(--title);overflow-wrap:anywhere;}
-.cc-ptile-s,.cc-ptile .cc-row-sub{font-size:var(--fs-meta);line-height:1.4;color:var(--muted);} .cc-tie .cc-ptile-s{color:var(--body);}
-.cc-ptile .cc-relkind{justify-self:start;} .cc-ptile.is-past .cc-fig{opacity:.6;}
-.cc-ptile .cc-cal-crow-e{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-start;gap:4px 12px;margin:0;}
-.cc-ptile .cc-fact.is-state .cc-ico{color:var(--tone);}
+.cc-ptile-s,.cc-ptile .cc-row-sub{font-size:var(--fs-meta);line-height:1.4;color:var(--muted);} .cc-ptie .cc-ptile-s{color:var(--body);}
+.cc-ptile .cc-relkind{justify-self:start;max-width:none;margin:0;text-align:left;} .cc-ptile.is-past .cc-fig{opacity:.6;}
+.cc-ptile .cc-fact.is-state .cc-ico{color:var(--tone);} .cc-ptile .cc-facts{font-size:var(--fs-meta);}
+.cc-ptile .cc-bt-line{font-size:var(--fs-sec);line-height:1.45;color:var(--body);}
 
 /* The people somebody is tied to, by their figures */
 .cc-bonds{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:12px 6px;}
