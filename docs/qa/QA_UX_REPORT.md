@@ -40,7 +40,7 @@ De las 12 metas del plan se cumplen 10. No se perdió ningún enlace ni ningún 
 **QA-16 · «Última mención» no mira los registros de sesión.**
 - **Pasos:** abrir `#/characters/character/allura`. En los dos idiomas.
 - **Se ve:** «Última mención: Descanso largo en la fortaleza · Sesión 2». Más abajo, la misma ficha dice «Menciones: Sesión 2, Sesión 10».
-- **Por qué pasa:** se busca solo en los acontecimientos (`lastOf`, en `js/chronicle-now.js`), y la sesión 10 nombra a Allura en una nota del registro.
+- **Por qué pasa:** se busca solo en los acontecimientos (`lastOf`, en `js/chronicle-now.js`), y la sesión 10 nombra a Allura solo en su registro, dentro de un hilo.
 - **Alcance:** hoy, solo Allura; se revisaron todas las fichas. Puede repetirse con cada sesión nueva.
 - **Sugerencia:** tener en cuenta el registro, o llamarlo «Último acontecimiento que la nombra».
 
