@@ -88,6 +88,8 @@ test("8 · on the page what changed and what is still open are told apart by the
   const html = readText("index.html");
   assert.match(html, /<sc-if value="\{\{ e\.hasConsequences \}\}">\s*<h2 class="cc-h2">\{\{ icons\.check \}\}\{\{ t\.event\.consequences \}\}<\/h2>/);
   assert.match(html, /<sc-if value="\{\{ e\.hasUnresolved \}\}">\s*<h2 class="cc-h2">\{\{ icons\.open \}\}\{\{ t\.event\.unresolved \}\}<\/h2>/);
-  assert.match(html, /const PAGE_ICONS = \{ \.\.\.ICONS, open:iconOf\("unknown"\)/, "the icon of what is not known or settled");
+  // What is open has one drawing, the same in the arcs and in the glossary: the page's own names never give it another.
+  assert.match(html, /const PAGE_ICONS = \{ \.\.\.ICONS, /); assert.ok(!/const PAGE_ICONS = \{[^}]*\bopen:/.test(html), "the icon of what is still open, as everywhere else");
+  const { shapeOf } = require("../js/chronicle-icons.js"); assert.notDeepEqual(shapeOf("open"), shapeOf("check"));
   assert.match(html, /<sc-if value="\{\{ s\.hasActive \}\}">\s*<h2 class="cc-h2" data-blk="active" tabIndex="-1">\{\{ icons\.open \}\}/, "a session's open threads too");
 });

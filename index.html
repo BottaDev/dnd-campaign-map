@@ -676,7 +676,7 @@
           <sc-if value="{{ xb.calendar }}"><div class="cc-xblocks">{{ xb.calendar }}</div></sc-if>
           {{ q.lead }}
           <sc-if value="{{ q.hasObjectives }}">
-            <h2 class="cc-h2">{{ icons.target }}{{ t.quest.objectives }}</h2>
+            <h2 class="cc-h2">{{ icons.objective }}{{ t.quest.objectives }}</h2>
             <ul class="cc-bullets"><sc-for list="{{ q.objectives }}" as="x"><li>{{ x }}</li></sc-for></ul>
           </sc-if>
           <!-- Session by session, the latest first and open: what is new comes before how it began. -->
@@ -995,6 +995,8 @@
           <p class="cc-gl-intro" style="margin-top:0;">{{ t.glossary.intro }}</p>
           <h3 class="cc-gl-h">{{ t.glossary.facts }}</h3>
           <div class="cc-gl-facts"><sc-for list="{{ gl.facts }}" as="fa"><div class="cc-gl-row"><span class="cc-gl-fact">{{ fa.icon }}</span><span>{{ fa.label }}</span></div></sc-for></div>
+          <h3 class="cc-gl-h">{{ t.glossary.controls }}</h3>
+          <div class="cc-gl-facts is-controls"><sc-for list="{{ gl.controls }}" as="fa"><div class="cc-gl-row"><span class="cc-gl-fact">{{ fa.icon }}</span><span>{{ fa.label }}</span></div></sc-for></div>
           <h3 class="cc-gl-h">{{ t.glossary.events }}</h3>
           <div class="cc-gl-fams">
             <sc-for list="{{ gl.families }}" as="fm">
@@ -1201,7 +1203,7 @@ const PLACE_ICONS = iconSet(Icons.PLACE_ICON_SHAPES,1.6);
 const PERSON_ICONS = iconSet(Icons.PERSON_ICON_SHAPES,1.6);
 const ICON_SETS = { ICON:ICONS, EVENT:EVENT_ICONS, STATUS:STATUS_ICONS, PLACE:PLACE_ICONS, PERSON:PERSON_ICONS };
 const iconOf = name => { const c=Icons.find(name); return c?ICON_SETS[c.set][c.key]:null; };
-const PAGE_ICONS = { ...ICONS, open:iconOf("unknown"), effects:iconOf("active"), decision:iconOf("decision") };     // the template's `icons`: also what is still open, in effect, decided
+const PAGE_ICONS = { ...ICONS, effects:iconOf("active"), decision:iconOf("decision") };     // the template's `icons`: also what is in effect, and what was decided
 
 // ── Route line styles: one colour + dash pattern per party member (party order) ─
 const ROUTE_DASHES = ["8 4", "2 4", "11 4 2 4", "5 3 1 3"];
@@ -1615,8 +1617,9 @@ class Component extends DCLogic {
   }
   // Switching language re-renders in place: same route, filters, scroll position and map view.
   setLang(code){
-    if(!I18N.isLocale(code)||code===this.state.lang) return;
-    I18N.saveLocale(safeStorage(),code);
+    if(!I18N.isLocale(code)) return;
+    I18N.saveLocale(safeStorage(),code);             // chosen, so saved: another tab may have saved the other one
+    if(code===this.state.lang) return;
     this.t=this._translator(code);
     if(this.raw) this.model=this._modelFor(code);
     this._memo={};
@@ -2133,17 +2136,18 @@ class Component extends DCLogic {
   filterBy(key,val)    { const filters={...M.EMPTY_FILTERS,pcs:[],[key]:val}; Prefs.setS("chronicle-filters",filters); this._scroll.chronicle=0; this.setState({filters,filtersOpen:false}); if(this._overlay) this._goFromOverlay("#/chronicle"); else this.navigate("#/chronicle"); }
   // A day or a session of the Chronicle: folded or not as it is on screen; until the reader touches it, its default stands.
   toggleGroup(key,isOpen){ this.setState(s=>({collapsedGroups:{...s.collapsedGroups,[key]:isOpen}})); }
-  // Grouping/order preferences: each control stores only its own explicit choice.
+  // Preferences: each control stores only its own explicit choice, and always — also the option already lit, since another
+  // tab may have stored a different one.
   savePref(patch)      { Prefs.set("chronicle-prefs",M.normalizePrefs({...M.normalizePrefs(Prefs.get("chronicle-prefs",null)),...patch})); }
   setGroupBy(groupBy)  { this.setState({groupBy}); this.savePref({groupBy}); }
   setChronicleOrder(desc){ this.setState({sortDesc:desc}); this.savePref({chronicleOrder:desc?"desc":"asc"}); }
   // One choice for every list. What was on screen stays where it was: the rows above it change their height.
   setView(v){
-    if(!M.VIEWS.includes(v)||v===this.state.density) return;
+    if(!M.VIEWS.includes(v)) return;
+    this.savePref({view:v}); if(v===this.state.density) return;
     const el=this._mainEl, rows=()=>el?[...el.querySelectorAll(":is(.cc-list,.cc-evlist)>a[href]")]:[], top=()=>el.getBoundingClientRect().top;
     const at=el&&el.scrollTop>0?rows().find(a=>a.getBoundingClientRect().bottom>top()+60):null, was=at?at.getBoundingClientRect().top:0, href=at&&at.getAttribute("href");
     this.setState({density:v},()=>{ const now=href&&rows().find(a=>a.getAttribute("href")===href); if(now) el.scrollTop+=now.getBoundingClientRect().top-was; });
-    this.savePref({view:v});
   }
   setSessionsOrder(desc) { this.setState({sessionsDesc:desc}); this.savePref({sessionsOrder:desc?"desc":"asc"}); }
 
@@ -2719,7 +2723,11 @@ class Component extends DCLogic {
     const status=narrowed?[t("quests.found",{shown,count:m.quests.length}),...(sheets?picks:[])].join(" · "):"", only=sel!=="all"?t("quests.noneStatus",{status:labelOf(sel)}):"";
     const inOthers=others>0?t("quests.inOthers",{count:others}):"";
     this._findMsg.quests=!r.searching?"":shown?status:[t("quests.none"),only].filter(Boolean).join(" ");
-    const whose=!known?null:h("span",{className:"cc-selwrap"+(sheets?"":" cc-whose")},h("select",{className:"cc-select",name:"quests-whose",value:pick==="all"?"":pick,"aria-label":t("quests.whoseAria"),onChange:e=>pickOnly({questWhose:e.target.value||"all"})},
+    // Whose: a list in the bar; in the sheet a button each, the members by their portrait.
+    const by=(k,cls,...kids)=>h("button",{key:k,type:"button",className:cls+(pick===k?" is-on":""),"aria-pressed":pick===k,onClick:()=>pickOnly({questWhose:k})},...kids);
+    const whose=!known?null:sheets?h("div",{role:"group","aria-label":t("quests.whoseAria")},
+      h("div",{className:"cc-statusbar"},[["all","all"],["group","whoseGroup"],["personal","whosePersonal"]].map(([k,s])=>by(k,"cc-btn ghost",t(`quests.${s}`)))),
+      h("div",{className:"cc-pcchips"},m.pcs.map(p=>by(p.id,"cc-pcchip",h("span",{className:this.sealCls(p),style:styleOf(this.seal(p)),"aria-hidden":"true"},this.mono(p)),p.name)))):h("span",{className:"cc-selwrap cc-whose"},h("select",{className:"cc-select",name:"quests-whose",value:pick==="all"?"":pick,"aria-label":t("quests.whoseAria"),onChange:e=>pickOnly({questWhose:e.target.value||"all"})},
       this.options([{value:"group",label:t("quests.whoseGroup")},{value:"personal",label:t("quests.whosePersonal")},...m.pcs.map(p=>({value:p.id,label:t("quests.whoseOf",{name:p.name})}))],t("quests.whoseAll"))));
     // Phones and low windows: one button beside the search, like the Chronicle's and the Characters', and both filters in its sheet.
     const open=sheets&&this.state.questsOpen, close=()=>this.setState({questsOpen:false});
@@ -3010,8 +3018,11 @@ class Component extends DCLogic {
       { sym:gap, text:t("glossary.mapGap") },
     ];
     // What the lists say with an icon and a number or a date (ui.fact): a finger has no tooltip, so each has its word here.
-    const facts=["commitment","deadline","quest","arc","combat","event","session","played","calendar","rest","place","character","open","relation","captured","escaped","died"].map(k=>({ icon:iconOf(k), label:t(`glossary.fact.${k}`) }));
-    return { families, statuses, map, facts, approx:t("common.dayApprox",{n:12}) };
+    const facts=["commitment","deadline","quest","arc","combat","event","session","played","calendar","rest","place","character","open","note","relation","captured","escaped","died","late"].map(k=>({ icon:iconOf(k), label:t(`glossary.fact.${k}`) }));
+    // The controls that say no word on a phone, by the name each one has in the page.
+    const controls=Object.entries({ compact:"view.compact", detailed:"view.detailed", calendar:"calendar.mode", graph:"graph.mode", filter:"chronicle.filters", target:"common.viewOnMap", search:"search.dialogAria", star:"saved.add", undo:"graph.resetView" })
+      .map(([k,s])=>({ icon:iconOf(k), label:t(s)+(M.VIEWS.includes(k)?`: ${t(`view.${k}Title`)}`:"") }));
+    return { families, statuses, map, facts, controls, approx:t("common.dayApprox",{n:12}) };
   }
 
   // ── Saved: favourites (newest first) + the last few entries opened ──────────
@@ -3197,7 +3208,7 @@ class Component extends DCLogic {
     const t=this.t, p=this.plotVm(plot), q=p.questHref&&this.model.questById.get(plot.questId);
     const who=p.npcs.map((n,i)=>h("li",{key:i},n.href?h("a",{className:"cc-a",href:n.href},n.name):h("span",{className:"cc-strong"},n.name),n.rest));
     return h("details",{key,className:`cc-disc is-thread tone-${p.closed?"done":"active"}`},
-      h("summary",null,this.statusIcon(p.closed?"done":"active"),h("span",{className:"cc-disc-t"},p.name),!brief&&p.hasNotes?this.factEl("page",String(p.notes.length),{label:p.notesLabel}):null),
+      h("summary",null,this.statusIcon(p.closed?"done":"active"),h("span",{className:"cc-disc-t"},p.name),!brief&&p.hasNotes?this.factEl("note",String(p.notes.length),{label:p.notesLabel}):null),
       h("div",{className:"cc-disc-b"},
         p.closed?h("p",{className:"cc-th-end"},h("span",{className:"cc-badge tone-done"},ICONS.check,p.closed)):null,
         p.qt?h("p",{className:"cc-plot-q"},p.qt):null,

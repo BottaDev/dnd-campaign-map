@@ -75,6 +75,43 @@ test("1e · the views ask for icons by a name that exists, and nobody draws one 
   assert.ok(!/ICON_SHAPES = \{/.test(html), "the drawings live in js/chronicle-icons.js");
 });
 
+test("1f · a drawing is used for its one meaning: where each of these may stand, by the words beside it", () => {
+  // concept → the words it goes with (a string's key, or the name of the text), in index.html and the features' views. An icon put
+  // beside other words is a second meaning: it needs its own concept — or, if the meaning is the same, its place on this list.
+  const USES = {
+    page: [],                                                                       // page 666: a commitment's own icon, named by the data alone
+    note: ["p.notesLabel"],
+    objective: ["quest.objectives"],
+    // Take the view there: the map to a place, the graph to a person, the calendar to the current day
+    target: ["common.map", "common.viewOnMap", "event.openFullMap", "places.onMap", "calendar.today", "graph.card.centreHere", "graph.find.centreOn", "graph.fit"],
+    open: ["event.unresolved", "session.unresolved", "recap.pending", "recap.fromEvents"],
+    recap: ["recap.entry", "recap.kicker"],
+    recent: ["saved.recent", "graph.history.title", "lastChange"],
+    layers: ["map.partyFilters"],
+    lore: ["lore.heading"],
+    legend: ["guide.tabGlossary", "modes.", "graph.legend.title", "graph.list.title"],      // marks or ties, each with its words
+    effects: ["session.effects", "recap.effects"],
+    decision: ["recap.decisions"],
+    commitment: ["fact.commitments", "characters.inOpen", "calendar.blockH", "calendar.openH"],
+  };
+  const files = ["index.html", ...["calendar", "arcs", "battles", "graph", "now"].map(f => `js/chronicle-${f}-view.js`)], seen = {}, wrong = [];
+  files.forEach(f => readText(f).split("\n").forEach((line, i) => {
+    if (/^\s*\/\/|^const (?:PAGE_ICONS|GROUP_ICON|FACT_ICON)\b/.test(line)) return;       // a comment; the tables of names, read below and in guide.test.js
+    [...line.matchAll(/\b(?:ICONS|icons)\.(\w+)|\b(?:ui\.icon|iconOf|ui\.fact|factEl)\("(\w+)"/g)].forEach(m => {
+      const name = m[1] || m[2]; if (!USES[name]) return;
+      // The words come right after it; a button that is its icon alone has them in its label, before.
+      const after = line.slice(m.index + m[0].length, m.index + m[0].length + 110), before = line.slice(Math.max(0, m.index - 260), m.index), named = /\b\w+\.\w*[a-z]\w*/i.test(after.replace(/\b(?:h|ui|this)\.\w+/g, ""));
+      (seen[name] = seen[name] || new Set()).add(f);
+      if (!USES[name].some(k => after.includes(k) || (!named && before.includes(k)))) wrong.push(`${f}:${i + 1} «${name}» beside ${after.trim().slice(0, 60)}`);
+    });
+  }));
+  assert.deepEqual(wrong, [], "an icon with a second meaning");
+  assert.deepEqual(Object.keys(USES).filter(k => !seen[k]), ["page"], "every other one is in use");
+  // Nobody asks for page 666's drawing under another name, and the concepts of the page's two tables keep off the list's single ones.
+  assert.deepEqual(Object.entries(Icons.CONCEPTS).filter(([, c]) => c.set === "ICON" && c.key === "page").map(([k]) => k), ["page"]);
+  const words = Object.values(USES).flat(); assert.equal(new Set(words).size, words.length, "one text, one icon");
+});
+
 test("2 · every event family has a colour token and a class; every type belongs to one", () => {
   const families = [...new Set(Object.values(Model.EVENT_TYPES).map(t => t.family))];
   assert.ok(families.length >= 5 && families.every(Boolean));

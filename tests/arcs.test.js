@@ -520,14 +520,20 @@ test("19 · view: blocks on other pages (null when nothing to show) and the sear
   const m = build(fixture(ARCS()), "es-AR", { "es-AR": ES }), ui = stubUi(m, "es-AR");
   const rows = n => (n ? all(n, x => x.props.className === "cc-relrow").map(x => text(x)) : null);
   assert.deepEqual(rows(V.blocks.character(ui, m.personById.get("sorfon"))),
-    ["El origen de Sorfon Protagonista · Activo · 2 sin resolver", "A World Thread Aparece · Resuelto", "The Past of Mortis Aparece · Suspendido · 1 sin resolver"], "the arc he leads first");
-  assert.deepEqual(rows(V.blocks.event(ui, m.eventById.get("e5"))), ["A World Thread Paso · Resuelto", "El origen de Sorfon Paso · vínculo con el arco sin confirmar · Activo"]);
+    ["El origen de Sorfon Protagonista · Activo · 2 sin resolver", "A World Thread Aparece · Resuelto · Mundo", "The Past of Mortis Aparece · Suspendido · 1 sin resolver"], "the arc he leads first");
+  assert.deepEqual(rows(V.blocks.event(ui, m.eventById.get("e5"))), ["A World Thread Paso · Resuelto · Mundo", "El origen de Sorfon Paso · vínculo con el arco sin confirmar · Activo"]);
   assert.deepEqual(rows(V.blocks.event(ui, m.eventById.get("e3"))), ["El origen de Sorfon Punto de inflexión · ActivoElige volver."]);
   assert.deepEqual(rows(V.blocks.quest(ui, m.questById.get("temple"))), ["El origen de Sorfon Activo · Sesiones 1–3 · 2 sin resolver"]);
   assert.equal(V.blocks.quest(ui, m.questById.get("fourteen")), null);
   assert.equal(V.blocks.character(ui, m.personById.get("ereldra")), null);
   assert.equal(rows(V.blocks.place(ui, m.placeById.get("vasselheim"))).length, 3);
   assert.deepEqual(rows(V.blocks.session(ui, m.sessionByNo.get(2))), ["El origen de Sorfon 1 momento · Activo", "The Past of Mortis 1 momento · Suspendido"]);
+  // What kind of arc it is: written when nobody leads it; otherwise in the state's whole wording, for whoever hears or points at it.
+  const states = n => all(n, x => /cc-arc-state/.test(x.props.className || "")).map(x => x.props.title);
+  assert.deepEqual(states(V.blocks.character(ui, m.personById.get("sorfon"))), ["Activo · Individual", undefined, "Suspendido · Individual"]);
+  [V.blocks.event(ui, m.eventById.get("e3")), V.blocks.quest(ui, m.questById.get("temple")), V.blocks.session(ui, m.sessionByNo.get(2))]
+    .forEach(n => assert.equal(states(n)[0], "Activo · Individual"));
+  assert.equal(states(V.blocks.place(ui, m.placeById.get("vasselheim"))).filter(Boolean).length, 2);
   assert.equal(V.searchRow(ui, "battle", {}), null);
   const row = V.searchRow(ui, "arc", m.arcById.get("sorfon-origin"));
   assert.deepEqual([row.title, row.sub, row.icoCls], ["El origen de Sorfon", "Activo · Individual · Sesiones 1–3", "cc-hitico tone-active"]);

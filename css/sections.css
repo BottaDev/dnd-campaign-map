@@ -24,23 +24,25 @@
   .cc-sechead:has(>.cc-seg)>:is(h1,p){grid-column:1;} .cc-sechead:has(>.cc-seg)>p{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}     /* one line whatever the filters leave: nothing moves under the finger */
   .cc-sechead>.cc-latest{grid-area:1/2/3;} .cc-sechead>.cc-seg{grid-area:1/3/3;}
 }
-/* How a section is seen (its modes, how much its lists say): on phones the icons alone, the word for a screen reader; so do
-   three of them in a page that is narrow */
+/* How a section is seen (its modes, how much its lists say): on phones the icons alone, the word for a screen reader (and in
+   the glossary, for whoever looks); from there up, always with their words */
 @media (max-width:719px){
   :is(.cc-modes,.cc-density) button>span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;}
   :is(.cc-modes,.cc-density) button{justify-content:center;width:44px;padding:0;}
 }
-@container page (max-width:719px){
-  .cc-modes:has(>button:nth-child(3)) button>span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;}
-  .cc-modes:has(>button:nth-child(3)) button{width:44px;padding:0;}
+/* A small tablet's band: the pieces closer together; the Chronicle's, which has three words and the recap, gives its fact a line of its own */
+@media (min-width:720px){
+  @container page (max-width:919px){ .cc-sechead:has(>.cc-latest){column-gap:16px;} }
+  @container page (max-width:775px){ .cc-sechead:has(>.cc-latest):has(>.cc-modes>button:nth-child(3)){display:grid;grid-template-columns:minmax(0,1fr) auto auto;column-gap:12px;} .cc-sechead:has(>.cc-latest):has(>.cc-modes>button:nth-child(3))>.cc-sec-sub{grid-area:2/1/3/-1;} }
+  @container page (max-width:619px){ .cc-sechead:has(>:is(.cc-latest,.cc-modes)){column-gap:12px;} .cc-sechead:has(>.cc-modes>button:nth-child(3)){display:grid;grid-template-columns:minmax(0,1fr) auto auto;} }
 }
 /* With three and the recap (the Chronicle), a phone's band has no room for the fact under the title: it goes under it all, whole */
 @media (max-width:719px){ .cc-sechead:has(>.cc-latest):has(>.cc-modes>button:nth-child(3))>.cc-sec-sub{grid-column:1/-1;} .cc-sechead:has(>.cc-latest):has(>.cc-modes>button:nth-child(3))>:is(.cc-latest,.cc-seg){grid-row:1;} }
-@media (max-width:379px){ .cc-sechead:has(>.cc-latest):has(>.cc-modes>button:nth-child(3)){column-gap:6px;} .cc-sechead:has(>.cc-modes>button:nth-child(3))>.cc-latest{padding:0 6px;} .cc-sechead:has(>.cc-modes>button:nth-child(3))>.cc-latest>.cc-ico{display:none;} }
+@media (max-width:399px){ .cc-sechead:has(>.cc-latest):has(>.cc-modes>button:nth-child(3)){column-gap:6px;} .cc-sechead:has(>.cc-modes>button:nth-child(3))>.cc-latest{padding:0 6px;} .cc-sechead:has(>.cc-modes>button:nth-child(3))>.cc-latest>.cc-ico{display:none;} }
 /* The smallest: nor for the recap, which stands at the end of the fact's line */
 @media (max-width:359px){ .cc-sechead:has(>.cc-latest):has(>.cc-modes>button:nth-child(3))>.cc-sec-sub{grid-area:2/1/3/3;} .cc-sechead:has(>.cc-latest):has(>.cc-modes>button:nth-child(3))>.cc-latest{grid-area:2/3;justify-self:end;margin-top:4px;padding:0 10px;} }
-/* The latest session's recap: one quiet link. In the band of a narrow page, its mark alone (its name is in the label and
-   the tooltip); on phones, where nothing is pointed at, its mark and one word. */
+/* The latest session's recap: one quiet link. In a narrower band, a button with its mark and one word (never the mark alone: a
+   finger has no tooltip); its name is whole in the label and the tooltip. */
 .cc-latest{display:flex;align-items:center;gap:8px;min-width:0;max-width:100%;min-height:44px;color:var(--title);}
 .cc-latest .cc-ico{width:18px;height:18px;color:var(--gilt);}
 .cc-latest-k{flex:none;font-size:var(--fs-meta);font-weight:600;color:var(--gilt);}
@@ -48,15 +50,10 @@
 .cc-latest-t i{font-style:normal;color:var(--muted);}
 .cc-latest-s{display:none;}
 .cc-latest:hover .cc-latest-t{text-decoration:underline;text-decoration-color:var(--gilt);text-underline-offset:3px;}
-@container page (max-width:719px){
-  .cc-sechead>.cc-latest{justify-content:center;width:44px;border:1px solid var(--control-border);border-radius:var(--r-sm);} .cc-sechead>.cc-latest:hover{border-color:var(--gilt-dim);} .cc-sechead>.cc-latest:active{background:var(--elev);}
-  .cc-sechead>.cc-latest>span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;}
+@container page (max-width:919px){
+  .cc-sechead>.cc-latest{gap:6px;min-height:var(--ctl);padding:0 12px 0 10px;border:1px solid var(--control-border);border-radius:var(--r-sm);} .cc-sechead>.cc-latest:hover{border-color:var(--gilt-dim);} .cc-sechead>.cc-latest:active{background:var(--elev);}
+  .cc-sechead>.cc-latest>:is(.cc-latest-k,.cc-latest-t){display:none;} .cc-sechead>.cc-latest>.cc-latest-s{display:block;font-size:var(--fs-meta);font-weight:600;}
 }
-/* A finger has no tooltip: where only the icon would fit, the word goes with it */
-@media (pointer:coarse),(max-width:719px){ @container page (max-width:719px){
-  .cc-sechead>.cc-latest{width:auto;gap:6px;padding:0 12px 0 10px;} .cc-sechead>.cc-latest>:is(.cc-latest-k,.cc-latest-t){display:none;}
-  .cc-sechead>.cc-latest>.cc-latest-s{display:block;position:static;width:auto;height:auto;clip:auto;font-size:var(--fs-meta);font-weight:600;}
-} }
 /* The smallest: the word alone, and the fact under it all, whole */
 @media (max-width:359px){
   .cc-sechead>.cc-latest{padding:0 10px;} .cc-sechead>.cc-latest>.cc-ico{display:none;}
@@ -138,7 +135,7 @@
 .cc-statusbar .is-on .cc-count{background:var(--gilt);color:var(--on-accent);}
 .cc-page>.cc-statusbar{margin:0 0 8px;}
 .cc-sheet-b .cc-statusbar{flex-wrap:wrap;gap:8px 4px;} .cc-sheet-b .cc-statusbar .cc-btn{flex:1 1 auto;min-height:44px;padding:0 6px;} .cc-sheet-b .cc-statusbar .cc-ico{display:none;}
-.cc-filters.is-quests{display:grid;gap:14px;} .cc-filters.is-quests .cc-flabel{display:block;margin-bottom:6px;}
+.cc-filters.is-quests{display:grid;gap:14px;} .cc-filters.is-quests .cc-flabel{display:block;margin-bottom:6px;} .cc-filters.is-quests .cc-pcchips{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));margin-top:8px;}
 .cc-page>.cc-h2{margin-top:20px;}
 @media (max-width:719px){ .cc-page>.cc-h2{margin-top:12px;} }
 .cc-qcol>.cc-h3{display:flex;align-items:center;gap:6px;margin-top:12px;} .cc-qcol>.cc-h3>.cc-ico{width:18px;height:18px;color:var(--muted);} .cc-h3 .n{font-size:var(--fs-meta);font-weight:400;color:var(--muted);}
