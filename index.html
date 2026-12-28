@@ -526,7 +526,7 @@
           <sc-if value="{{ fav.can }}"><button class="{{ fav.cls }}" onClick="{{ fav.onToggle }}" aria-pressed="{{ fav.on }}" title="{{ fav.label }}" aria-label="{{ fav.label }}">{{ icons.star }}</button></sc-if>
           <sc-if value="{{ d.prevHref }}"><a class="cc-iconbtn sm cc-docstep" href="{{ d.prevHref }}" title="{{ d.prevTitle }}" aria-label="{{ d.prevTitle }}">{{ icons.back }}</a></sc-if>
           <sc-if value="{{ d.nextHref }}"><a class="cc-iconbtn sm cc-docstep" href="{{ d.nextHref }}" title="{{ d.nextTitle }}" aria-label="{{ d.nextTitle }}">{{ icons.next }}</a></sc-if>
-          <button class="cc-iconbtn sm cc-wide-only" onClick="{{ d.onClose }}" title="{{ t.common.close }}" aria-label="{{ t.common.close }}" title="{{ t.common.close }}">✕</button>
+          <button class="cc-iconbtn sm cc-wide-only" onClick="{{ d.onClose }}" title="{{ t.common.close }}" aria-label="{{ t.common.close }}">✕</button>
         </div>
         <!-- The Taller's preview: this same page, drawn from the draft — its links stay put (nothing is published yet). -->
         <sc-if value="{{ d.previewNote }}"><p class="cc-preview-note" role="note">{{ icons.quill }}<span>{{ d.previewNote }}</span></p></sc-if>
@@ -958,7 +958,7 @@
       <div class="cc-modal cc-help cc-scroll" onClick="{{ stop }}" role="dialog" aria-modal="true" aria-label="{{ t.guide.dialogAria }}" data-dialog="help">
         <div class="cc-help-top">
           <span class="cc-help-k">{{ t.guide.kicker }}</span>
-          <button class="cc-iconbtn sm" onClick="{{ hp.onClose }}" title="{{ t.guide.closeAria }}" aria-label="{{ t.guide.closeAria }}" title="{{ t.guide.closeAria }}">✕</button>
+          <button class="cc-iconbtn sm" onClick="{{ hp.onClose }}" title="{{ t.guide.closeAria }}" aria-label="{{ t.guide.closeAria }}">✕</button>
         </div>
         <div class="cc-seg cc-help-tabs" role="group" aria-label="{{ t.guide.tabsAria }}">
           <button class="{{ hp.tabHelpCls }}" onClick="{{ hp.onTabHelp }}" aria-pressed="{{ hp.isHelp }}">{{ icons.help }}{{ t.guide.tabHelp }}</button>
