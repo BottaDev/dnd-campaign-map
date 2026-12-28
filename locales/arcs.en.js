@@ -28,6 +28,7 @@
       openCount: { one: "{count} unresolved", other: "{count} unresolved" },
       protagonist: "Protagonist",
       participant: "Appears",
+      alsoIn: { one: "Appears in {count} more arc", other: "Appears in {count} more arcs" },
       // A moment's mark: the doubt is about its link with THIS arc, never about the event.
       unsure: "link with this arc unconfirmed",
       // An arc's page.
@@ -41,7 +42,7 @@
       hypothesis: "Hypothesis",
       resolution: "Resolution",
       evolution: "How it unfolded",
-      alsoInvolved: "Also appear",
+      alsoInvolved: "Also names",
       inBeats: { one: "in {count} moment", other: "in {count} moments" },
       more: { one: "Show 1 more", other: "Show {count} more" },
       quests: "Related quests",

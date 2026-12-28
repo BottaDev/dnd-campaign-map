@@ -388,11 +388,28 @@ test("18 · castFilter and castOptions: combined, among a search's matches, only
   assert.deepEqual(O({}, ["pike"]).kind, [{ value: "person", count: 1 }], "among the search's matches");
 });
 
+test("18b · lastOf: a member was in the event and has its place; whoever an event only names never gets a place from it", () => {
+  const m = build(loadFrozenData());
+  m.people.forEach(p => { const x = N.lastOf(m, p.id);
+    if (!p.eventIds.length) return assert.equal(x, null, `${p.id}: no event`);
+    const e = m.eventById.get(p.eventIds[p.eventIds.length - 1]);
+    assert.deepEqual([x.eventId, x.session], [e.id, e.session], p.id);
+    if (p.kind === "pc") assert.deepEqual([x.present, x.placeId], [true, e.locationId || null], `${p.id}: there, with its place`);
+    else assert.deepEqual([x.present, x.placeId], [false, null], `${p.id}: named, no place`); });
+  assert.ok(m.people.some(p => p.kind !== "pc" && p.eventIds.length && m.eventById.get(p.eventIds[p.eventIds.length - 1]).locationId), "and some of those events have one");
+  assert.equal(N.lastOf(m, "nobody"), null);
+});
+
+test("18c · the map's number: one per position of every recorded event, whatever filter is on", () => {
+  const m = build(loadFrozenData());
+  assert.equal(N.nowOf(m).spots, new Set(m.events.filter(e => e.hasCoords).map(e => `${e.xp},${e.yp}`)).size); assert.equal(N.nowOf(m).spots, 16);
+});
+
 test("19 · the cast without the other features, and memberOf: the dashboard's own record", () => {
   const raw = loadFrozenData();
   const m = build(raw), n = N.nowOf(m);
   assert.equal(N.memberOf(m, "mortis"), n.party.find(p => p.id === "mortis")); assert.equal(N.memberOf(m, "pike"), null);
-  assert.deepEqual([Model.peer("now").castOf, Model.peer("now").castFilter, Model.peer("now").castOptions, Model.peer("now").memberOf], [N.castOf, N.castFilter, N.castOptions, N.memberOf]);
+  assert.deepEqual([Model.peer("now").castOf, Model.peer("now").castFilter, Model.peer("now").castOptions, Model.peer("now").memberOf, Model.peer("now").lastOf], [N.castOf, N.castFilter, N.castOptions, N.memberOf, N.lastOf]);
   // The last long rest is the log's own words, or nothing.
   assert.equal(n.rest ? n.rest.text : "", m.sessionByNo.get(n.through).igRest || "");
   withPeers({ calendar: {}, battles: {} }, () => { const bare = build(raw), x = N.castOf(bare).byId.get("elias");

@@ -50,7 +50,7 @@ place, is `unknown` for the group; their card still says when and where they wer
 | `together` | one group holds everyone | *Vistos juntos por última vez* · with `partyAt`: *Reunidos* |
 | `samePlace` | one place, separate groups | *Mismo lugar, escenas distintas; no consta que sigan juntos* · with `partyAt`: *Mismo lugar, en grupos separados* |
 | `partial` | several places, one holds more than half the party | *Separados en parte* |
-| `several` | several places, none does | *Separados, en N lugares* |
+| `several` | several places, none does | *Separados, en N lugares*; on screen *En N lugares*, whole for a screen reader and in its title |
 | `unknown` | nobody placed, or one place and somebody missing | *No consta dónde están todos* · nobody placed: *No consta dónde está el grupo* |
 
 Who is where is said on each member's card, under their name, and the cards of those in one place stand side by side. Several
@@ -83,17 +83,19 @@ step away** — opened in place, on the entry's page and in the accessible name.
 The head: the calendar's current date (day number first, linked to that day of the calendar), what the log wrote for it, quiet,
 when it differs, and the session all of this holds through.
 
-**The counters** — *Compromisos*, *Misiones*, *Arcos*, *Lugares*: an icon, a number and a word, each the way to what it counts,
-and each number what is found there: the open commitments (moves the focus to block 1), the active quests, the arcs under way,
-the places the map marks under the filters it shares with the Chronicle. One whose feature is absent, or that has none, is
-left out.
+**The counters** — *Compromisos*, *Misiones*, *Arcos*, *En el mapa*: an icon, a number and a word, each the way to exactly what it
+counts: the open commitments (moves the focus to block 1), the active quests, the arcs under way, the places marked on the map
+(`now.spots`, one per position: not the Places section's entries). No filter changes a number, and `ui.linkTo(section, want)`
+clears the search and the filters left at its destination; it is an ordinary link, so in a new tab nothing changes here. One
+whose feature is absent, or that has none, is left out. On a phone what the log wrote of the date goes with its link (title and
+screen reader).
 
 1. **What has a deadline** (`deadlines`), overdue first, in the calendar's order: never folded. Each group is one block that says
    once who demands it, the deadline in few words with every doubt (`ui.dueFact`: *≈ Día 41 · hora no registrada*) and, as
    portraits, who answers for it; under it a row for each thing owed: its own icon (`c.icon`), its name, the link to its page.
    They are records, not a to-do list: nothing can be ticked. What the latest session settled, in one line. No commitments = no
    block: it never says that there are none.
-2. **Sin plazo conocido** (`someday`) — the next line, with its count: the open commitments whose deadline is not recorded, so
+2. **Sin plazo** (`someday`; *Sin plazo conocido* for a screen reader) — the next line, with its count: the open commitments whose deadline is not recorded, so
    that both together add up to the counter. Said once, here: nothing above points to it. When none has a deadline they stand in
    block 1, unfolded.
 3. **Bund Der Vier** — how the party stands, then a card each: portrait, name, class (`M.classOf`), place, the first clause of
@@ -153,7 +155,7 @@ What the reader opens or folds is kept for the visit in `ui.local.open` (by key)
 The words for a deadline or a fate belong to those features (`calendar.*`, `battles.personal.*`, `battles.fate.*`): never re-worded here.
 They are whole sentences, so the rows join them with plain spaces and wrap (`ui.metaLine` would keep each in one piece).
 
-## The cast — `castOf`, `castFilter`, `castOptions`, `memberOf`
+## The cast — `castOf`, `castFilter`, `castOptions`, `memberOf`, `lastOf`
 
 What the Characters section lists and filters (`index.html`, `_buildPeople`) is gathered here, because it crosses features: one
 record per character, cached per model, nothing written on the people.
@@ -163,13 +165,16 @@ record per character, cached per model, nothing written on the people.
 | `kind` | `party`, or the character's recorded category |
 | `ties[{id, labels, suspected}]` | the party members they have a recorded relation with, in the log's words; `suspected` when no tie between the two is confirmed; a refuted one is no tie |
 | `fates[{battleId, fate, session, later}]` | how they ended each battle that records it (`peer("battles").fateOf`), in story order; `later` = what was documented after it, always shown beside a death |
-| `inLast` | the latest session with a log names them. Never "alive" nor "active": nobody records that |
+| `inLast` | the latest session with a log **names** them — an event's `npcIds` are everyone it names, there or not —: *Mención en la sesión 17*. Never "present", "alive" nor "active": nobody records that |
 | `commitmentIds` | the open commitments that name them |
 
 `castFilter(model, {kind, tie, fate, now}, ids?)` = who meets all of them, among a search's matches when given;
 `castOptions(model, filters, ids?)` = what each filter offers with the others as they stand: only values that match somebody,
 each with how many (the one chosen stays, to be taken back). `memberOf(model, id)` = a party member's record in `nowOf`, for
-their counters in Characters and the first block of their page. Without this feature Characters has its list and search, no
+their counters in Characters, the index of their page and its first block: one source, so the same number stands beside the same
+icon everywhere. `lastOf(model, id)` = the latest event that has somebody, `{eventId, session, present, placeId}`: a party member
+was there, and has its place (*Última escena*); anyone else is only named by it, and never gets a place from it (*Última
+mención*). Without this feature Characters has its list and search, no
 filters.
 
 ## When a session is added

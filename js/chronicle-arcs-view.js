@@ -267,22 +267,24 @@
   }
 
   // ── Blocks at the end of other pages: the arcs an entry belongs to (none → nothing), latest update first; beyond
-  // MORE_ARCS they fold. `first(arc)` = the ones that go before the others.
-  function block(ui, kind, ids, subOf, first) {
+  // MORE_ARCS they fold. `first(arc)` = the ones that go before the others. `own(arc)` = a party member's own (the number
+  // beside their name): those are the block, and the arcs that only name them are said in words where they fold.
+  function block(ui, kind, ids, subOf, first, own) {
     const { h, t } = ui, set = new Set(ids || []);
     if (!set.size) return null;
     const all = A.listArcs(ui.model, {}).filter(a => set.has(a.id));
     if (!all.length) return null;
-    const list = first ? [...all.filter(first), ...all.filter(a => !first(a))] : all, rest = list.slice(MORE_ARCS);
+    const list = first ? [...all.filter(first), ...all.filter(a => !first(a))] : all;
+    const mine = own ? list.filter(own) : [], lead = mine.length ? mine : list.slice(0, MORE_ARCS), rest = list.filter(a => !lead.includes(a));
     const rows = arcs => h("div", { className: "cc-rows" }, arcs.map(a => arcRow(ui, a, subOf(a))));
-    return h("div", { className: `cc-arc-block is-${kind}` }, heading(ui, t(`arcs.block.${kind}`), list.length, "arc"), rows(list.slice(0, MORE_ARCS)),
+    return h("div", { className: `cc-arc-block is-${kind}` }, heading(ui, t(`arcs.block.${kind}`), mine.length || list.length, "arc"), rows(lead),
       rest.length ? h("details", { key: `more:${list.map(a => a.id).join()}`, className: "cc-disc cc-arc-more" },
-        h("summary", null, t("arcs.more", { count: rest.length })), h("div", { className: "cc-disc-b" }, rows(rest))) : null);
+        h("summary", null, t(mine.length ? "arcs.alsoIn" : "arcs.more", { count: rest.length })), h("div", { className: "cc-disc-b" }, rows(rest))) : null);
   }
   const blocks = {
     // Protagonist or participant — never confused: the arcs this person leads go first.
     character: (ui, p) => { const role = a => A.roleOf(a, p.id);
-      return block(ui, "character", p.arcIds, a => ui.facts([roleFact(ui, a, p.id), stateFact(ui, a), openFact(ui, a)]), a => role(a) === "protagonist"); },
+      return block(ui, "character", p.arcIds, a => ui.facts([roleFact(ui, a, p.id), stateFact(ui, a), openFact(ui, a)]), a => role(a) === "protagonist", p.kind === "pc" ? a => a.status === "active" && role(a) === "protagonist" : null); },
     // The event's part in each arc: its role, whether its link with that arc is unconfirmed, and the arc's note.
     event: (ui, ev) => block(ui, "event", ev.arcIds, a => { const b = a.beats.find(x => x.eventId === ev.id);
       return [ui.facts([ui.fact(ROLE_ICON[b.role] || "event", roleText(ui, b), { key: "role" }), b.certainty === "suspected" ? ui.h("span", { key: "u" }, ui.t("arcs.unsure")) : null, stateFact(ui, a)]),
@@ -296,7 +298,7 @@
 
   Views.register({
     id: "arcs", order: 20,
-    section: { id: "arcs", has: m => arcsOf(m).length > 0, render: renderSection },
+    section: { id: "arcs", filters: NO_FILTERS, has: m => arcsOf(m).length > 0, render: renderSection },
     details: { arc: { render: renderDetail } },
     blocks,
     // The universal search, Saved and history: the arc's status (icon + label), kind and sessions.

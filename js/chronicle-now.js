@@ -264,9 +264,20 @@
       group: groupState(model, members), party,
       commitments, deadlines, settled, objectives, quests, arcs: arcList, ongoing, fates, fateCounts,
       effects: effects.filter(e => !e.owner).map(e => e.text),
+      // The markers of the whole map: one per exact position of a recorded event, whatever filter is on.
+      spots: new Set(model.events.filter(e => e.hasCoords).map(e => `${e.xp},${e.yp}`)).size,
     };
     cache.set(model, out);
     return out;
+  }
+
+  // The latest event that has somebody. Its characterIds were there; its npcIds are everyone it NAMES, there or not: whoever
+  // is only named gets no place from it (`placeId` null, `present` false), and no page says they were seen.
+  function lastOf(model, id) {
+    const p = model.personById.get(id), e = p ? p.eventIds.map(x => model.eventById.get(x)).filter(Boolean).pop() : null;
+    if (!e) return null;
+    const present = e.characterIds.includes(id);
+    return { eventId: e.id, session: e.session, present, placeId: present ? e.locationId || null : null };
   }
 
   // ── The cast, as the Characters section lists and filters it ───────────────
@@ -275,7 +286,7 @@
   //                  log's words; `suspected` when no tie between the two is confirmed; one that was refuted is no tie)
   //   fates          how they ended each battle that records it, in story order; `later` = what was documented after it, so
   //                  nobody reads an old outcome as how they are today
-  //   inLast         the latest session with a log names them: seen or mentioned, never "alive" nor "active"
+  //   inLast         the latest session with a log names them, there or not: never "seen", "alive" nor "active"
   //   commitmentIds  the open commitments that name them, whoever answers for it
   const castCache = new WeakMap(), FATES = ["dead", "captured", "escaped", "defeated", "left", "survived"], CAST_FILTERS = ["kind", "tie", "fate", "now"];
   function castOf(model) {
@@ -331,8 +342,8 @@
   // There is something to show as soon as one session is recorded.
   const has = model => { const n = nowOf(model); return !!n && n.through != null; };
 
-  const extension = { id: "now", order: 50, build, validate, api: { questRole, questOwner, memberOf, castOf, castFilter, castOptions } };
+  const extension = { id: "now", order: 50, build, validate, api: { questRole, questOwner, memberOf, lastOf, castOf, castFilter, castOptions } };
   if (Model && typeof Model.use === "function") Model.use(extension);
 
-  return { extension, nowOf, has, membersOf, groupState, questRole, questOwner, namedAlone, memberOf, castOf, castFilter, castOptions };
+  return { extension, nowOf, has, membersOf, groupState, questRole, questOwner, namedAlone, memberOf, lastOf, castOf, castFilter, castOptions };
 });

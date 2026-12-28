@@ -141,9 +141,9 @@ await check("now · desktop: the date and the four members' places on the first 
   assert(/^Día 40\b/.test(await text(page, ".cc-now .cc-sec-fact")), "the day number first");
   eq(await hrefs(page, ".cc-now .cc-sec-fact a"), ["#/chronicle/calendar/d0040"], "leading to that day of the calendar");
   eq([await hrefs(page, ".is-last .cc-linkrow"), await texts(page, ".is-last .cc-linkrow .cc-fact-v")], [[`#/now/session/${LAST}`], [`S${LAST}`, "10 dic 2026", String(json("data/events.json").filter(e => e.session === LAST).length), "39 Horisal 867"]], "the last session: its number, when it was played, how much it holds and the last long rest, the way to its log");
-  eq(await counts(page), [["14 misiones en curso", "#/quests"], ["16 lugares en el mapa", "#/map"]], "how much there is of what is recorded, and nothing about what is not");
+  eq(await counts(page), [["14 misiones en curso", "#/quests"], ["16 lugares marcados en el mapa", "#/map"]], "how much there is of what is recorded, and nothing about what is not");
   const group = await party(page);
-  assert(/^Separados, en 3 lugares/.test(group), `how they stand: ${group}`);
+  assert(/^En 3 lugaresSeparados, en 3 lugares/.test(group), `how they stand, short on screen and whole for a screen reader: ${group}`);
   eq(await placed(page), ["Ereldra: Último lugar: Templo de Sarenrae, con Mortis", "Mortis: Último lugar: Templo de Sarenrae, con Ereldra", "Ayante: Último lugar: La montaña sobre Vasselheim", "Sorfon: Último lugar: La forja de Tyr"], "who is where, Ereldra and Mortis in one scene; 'last', never 'is at'");
   assert(/últimas escenas, sesión 17/.test(group), "as last seen, not as a fact");
   eq(await inSight(page, [".cc-now .cc-sec-fact", ".cc-now-pc>.cc-plate"]), [true, true], "the date and the four cards without scrolling");
@@ -173,12 +173,12 @@ await check("now · as recorded: every block the campaign fills, on a computer a
     await page.waitForSelector(".cc-now .cc-now-pc");
     eq(await blocks(page), without("undated"), `${at}: the most urgent first`);
     const group = await party(page);
-    assert(/^(Separados, en 3 lugares|Split up, in 3 places)/.test(group) && !/últimas escenas|latest scenes/.test(group), `${at}: as the log leaves them, not as last seen: ${group}`);
+    assert(/^(En 3 lugaresSeparados, en 3 lugares|In 3 placesSplit up, in 3 places)/.test(group) && !/últimas escenas|latest scenes/.test(group), `${at}: as the log leaves them, not as last seen: ${group}`);
     eq(await placed(page), en ? ["Ereldra: Temple of Sarenrae, separately", "Mortis: Temple of Sarenrae, separately", "Ayante: The mountain above Vasselheim", "Sorfon: Tyr's forge"]
       : ["Ereldra: Templo de Sarenrae, por separado", "Mortis: Templo de Sarenrae, por separado", "Ayante: La montaña sobre Vasselheim", "Sorfon: La forja de Tyr"], `${at}: two in one place, that the log leaves as two groups; the others, each at their place`);
     // How much there is: each number, what its way leads to shows.
-    eq(await counts(page), en ? [["4 open commitments", "BUTTON"], ["14 quests in progress", "#/quests"], ["4 active arcs", "#/arcs"], ["16 places on the map", "#/map"]]
-      : [["4 compromisos abiertos", "BUTTON"], ["14 misiones en curso", "#/quests"], ["4 arcos activos", "#/arcs"], ["16 lugares en el mapa", "#/map"]], `${at}: the counters`);
+    eq(await counts(page), en ? [["4 open commitments", "BUTTON"], ["14 quests in progress", "#/quests"], ["4 active arcs", "#/arcs"], ["16 places marked on the map", "#/map"]]
+      : [["4 compromisos abiertos", "BUTTON"], ["14 misiones en curso", "#/quests"], ["4 arcos activos", "#/arcs"], ["16 lugares marcados en el mapa", "#/map"]], `${at}: the counters`);
     // The deadline first: with its icon, at 15 px or more (AC-22); in few words, in the calendar's own for a screen reader.
     const group1 = ".cc-now-dated>.cc-now-g", said = await page.evaluate(() => { const e = document.querySelector(".cc-now-dated .cc-fact"), s = getComputedStyle(e); return { size: parseFloat(s.fontSize), icon: !!e.querySelector("svg"), first: e.closest(".cc-now-g").textContent.startsWith(e.textContent), short: e.querySelector(".cc-fact-v").textContent, full: e.querySelector(".cc-sr").textContent }; });
     assert(said.size >= 15 && said.icon && said.first, `${at}: the deadline, with its icon, before anything else: ${JSON.stringify(said)}`);
@@ -291,7 +291,7 @@ await check("now · deadlines, arcs and battles: overdue first, each on its memb
   eq(await page.$$eval(".cc-now-dated>*", es => es.map(e => e.textContent.startsWith(e.querySelector(".cc-fact").textContent))), Array(4).fill(true), `the deadline before anything else: ${dated.join(" | ")}`);
   eq([shown.map(r => /[Vv]encido/.test(r)), await page.$$eval(".cc-now-dated>*", ds => ds.map(d => [d.classList.contains("is-late"), d.querySelector(".cc-fact").className.match(/tone-(\w+)/)[1]]))], [[true, false, false, false], [[true, "danger"], [false, "urgent"], [false, "urgent"], [false, "urgent"]]], "what is late says so, and is drawn so");
   assert(/Plazo: .*Día.* · \S.*Fixture: hours.*Ereldra$/.test(dated[2]), `the calendar's words, and whose it is: ${dated[2]}`);
-  eq([await text(page, ".is-undated summary"), undated], ["Compromisos: Sin plazo conocido1", ["Fixture: no dateNo consta quién responde"]], "what has no known deadline, apart; who answers for it is said to be unknown");
+  eq([await text(page, ".is-undated summary"), undated], ["Sin plazoCompromisos: Sin plazo conocido1", ["Fixture: no dateResponsable: No consta quién responde"]], "what has no known deadline, apart; who answers for it is said to be unknown");
   assert(!/undefined|null/.test(dated.join()) && dated.every(r => !/No consta/.test(r)), `and only there: ${dated.join(" | ")}`);
   const settled = await text(page, ".is-deadlines>.cc-now-src");
   assert(/^Resuelto en la sesión 17: Fixture: settled/.test(settled) && !/long ago/.test(settled), `settled in the latest session only: ${settled}`);
@@ -313,6 +313,68 @@ await check("now · deadlines, arcs and battles: overdue first, each on its memb
   eq([await outside(page), await fits(page)], [[], []], "nothing sticks out");
   await page.screenshot({ path: path.join(OUT, "now-full.png"), fullPage: true });
   await ctx.close();
+});
+
+await check("now · a number opens exactly what it counts: whatever search and filters were left there are cleared, and none changes the number", async () => {
+  const events = json("data/events.json"), arcs = json("data/arcs.json").map((a, i) => (i ? a : { ...a, status: "suspended" })), all = json("data/commitments.json");
+  const asRecorded = { sessions: json("data/sessions.json"), quests: json("data/quests.json"), battles: json("data/battles.json"), commitments: all, arcs };
+  for (const size of [DESKTOP, PHONE]) {
+    const { ctx, page } = await open(size, "#/quests", { data: asRecorded }), at = `${size.viewport.width} px`, phone = size === PHONE;
+    const go = h => page.evaluate(x => { location.hash = x; }, h), leave = async (sel, words) => { await page.fill(sel, words); await page.waitForTimeout(60); };
+    const press = i => page.locator(".cc-now-counts li>*").nth(i)[phone ? "tap" : "click"]();
+    const now = async () => { await go("#/now"); await page.waitForSelector(".cc-now-counts"); return counts(page); };
+    const listed = kind => page.evaluate(k => new Set([...document.querySelectorAll(`.cc-main a[href*='/${k}/']`)].map(a => a.getAttribute("href"))).size, kind);
+    // Left on in Quests: words that match nothing, a status and whose. In Arcs: words, a status. In the Chronicle, whose
+    // filters the map shares: somebody together with a type of event that leaves nothing.
+    await leave(".cc-main .cc-search input", "zzzz"); eq(await listed("quest"), 0, `${at}: nothing left in Quests`);
+    const said = await now();
+    eq(said.map(([x]) => +x.split(" ")[0]), [4, 14, arcs.length - 1, 16], `${at}: the numbers`);
+    await press(1); await page.waitForSelector(".cc-main a[href*='/quest/']");
+    eq([await page.inputValue(".cc-main .cc-search input"), await listed("quest"), hashOf(page)], ["", 14, "#/quests"], `${at}: the 14 in progress, no words left`);
+    await page.evaluate(() => { const b = [...document.querySelectorAll(".cc-main button")].find(x => /^Completadas?\b/.test(x.textContent.trim())); if (b) b.click(); });
+    if (!phone) { assert(await listed("quest") !== 14, `${at}: another status chosen`); await page.selectOption("[name=quests-whose]", { index: 1 }); }
+    eq(await now(), said, `${at}: the same numbers with a status and whose left on`);
+    await press(1); await page.waitForTimeout(100);
+    eq(await listed("quest"), 14, `${at}: and the 14 again`);
+    await go("#/arcs"); await page.waitForSelector(".cc-arcs .cc-search input"); await leave(".cc-arcs .cc-search input", "zzzz");
+    eq(await now(), said, `${at}: nor with words left in Arcs`);
+    await press(2); await page.waitForSelector(".cc-main a[href*='/arc/']");
+    eq([await page.inputValue(".cc-arcs .cc-search input"), await listed("arc")], ["", arcs.length - 1], `${at}: the active arcs alone`);
+    await page.evaluate(() => sessionStorage.setItem("chronicle-filters", JSON.stringify({ pcs: ["ayante"], text: "zzzz" })));
+    await page.reload(); await page.waitForSelector(".cc-page");
+    await go("#/chronicle"); await page.waitForTimeout(100); eq(await page.locator(".cc-main [data-ev]").count(), 0, `${at}: the Chronicle's filters leave nothing`);
+    eq(await now(), said, `${at}: and the map's number is the map's, not the filter's`);
+    await press(3); await page.waitForSelector(".cc-marker");
+    const ids = await page.$$eval(".cc-marker", bs => bs.flatMap(b => b.dataset.ev.split(" "))), by = new Map(events.map(e => [e.id, e]));
+    eq([new Set(ids.map(i => `${by.get(i).xp},${by.get(i).yp}`)).size, hashOf(page)], [16, "#/map"], `${at}: the 16 on the map`);
+    eq(JSON.parse(await page.evaluate(() => sessionStorage.getItem("chronicle-filters"))).pcs, [], `${at}: cleared for good, not only drawn so`);
+    await ctx.close();
+  }
+  // The links under the quests and the arcs keep the same promise; opened in another tab, nothing changes here.
+  const { ctx, page } = await open(DESKTOP, "#/quests", { data: asRecorded }), find = ".cc-main .cc-search input";
+  await page.fill(find, "zzzz"); await page.evaluate(() => { location.hash = "#/now"; }); await page.waitForSelector(".is-quests .cc-act");
+  await page.evaluate(() => { const a = document.querySelector(".is-quests .cc-act"); a.addEventListener("click", e => e.preventDefault(), { once: true }); a.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, ctrlKey: true, metaKey: true })); });
+  await page.evaluate(() => { location.hash = "#/quests"; }); await page.waitForSelector(find);
+  eq(await page.inputValue(find), "zzzz", "with a modifier, this tab stays as it was left");
+  await page.evaluate(() => { location.hash = "#/now"; }); await page.waitForSelector(".is-quests .cc-act"); await page.click(".is-quests .cc-act"); await page.waitForSelector(".cc-main a[href*='/quest/']");
+  eq(await page.inputValue(find), "", "«Ver las 14 misiones en curso» opens the 14");
+  await ctx.close();
+});
+
+await check("now · a word longer than its line wraps: on Ahora, a commitment, the cards of Characters and a member's page nothing pushes the page", async () => {
+  const W = "Donaudampfschifffahrtselektrizitätenhauptbetrieb", long = (list, ...keys) => list.map(x => ({ ...x, ...Object.fromEntries(keys.map(k => [k, `${W} ${x[k] || ""}`])) }));
+  const data = { commitments: long([...json("data/commitments.json"), ...REST], "title", "summary"), quests: long(json("data/quests.json"), "title"), arcs: long(json("data/arcs.json"), "title"),
+    characters: long(json("data/characters.json"), "name", "role"), npcs: long(json("data/npcs.json"), "name", "race"), locations: json("data/locations.json").map(l => ({ ...l, name: W })), events: long(json("data/events.json"), "title"),
+    sessions: { ...sessions, [LAST]: { ...sessions[LAST], title: W, endedHere: `${W} ${W}`, effects: [`${W}: ${W}`] } }, "i18n/es-AR": {} };
+  for (const w of [320, 390, 768, 1024, 1440]) {
+    const { ctx, page } = await open({ viewport: { width: w, height: 800 }, hasTouch: w < 1024, isMobile: w < 720 }, "#/now", { data });
+    await page.waitForSelector(".cc-now .cc-now-pc");
+    for (const hash of ["#/now", "#/characters", "#/characters/character/ereldra", "#/characters/character/elias", "#/chronicle/commitment/fx-forge", "#/chronicle/commitment/ashardalon-heart"]) {
+      await page.evaluate(h => { location.hash = h; }, hash); await page.waitForTimeout(120); await openAll(page);
+      eq([await fits(page), await page.evaluate(() => document.body.textContent.includes("Donaudampf"))], [[], true], `${w} px, ${hash}`);
+    }
+    await ctx.close();
+  }
 });
 
 await check("now · few records or many: a block with nothing is left out, with nothing said about it; many deadlines stay in order and in place", async () => {
@@ -438,9 +500,9 @@ await check("now · the log's own word on where everyone is: confirmed, and stil
   // the log leaves nowhere, who is not placed by us.
   const at = (locationId, ...characterIds) => ({ characterIds, locationId }), NARROW = { ...PHONE, viewport: { width: 320, height: 640 } };
   for (const [lang, log, state, lines] of [
-    ["es-AR", [at("emon", "ayante"), at("temple-of-sarenrae", "ereldra"), at("tyrs-forge", "mortis"), at("vasselheim-mountain", "sorfon")], /^Separados, en 4 lugares/, ["Ayante: Emon", "Ereldra: Templo de Sarenrae", "Mortis: La forja de Tyr", "Sorfon: La montaña sobre Vasselheim"]],
+    ["es-AR", [at("emon", "ayante"), at("temple-of-sarenrae", "ereldra"), at("tyrs-forge", "mortis"), at("vasselheim-mountain", "sorfon")], /^En 4 lugaresSeparados, en 4 lugares/, ["Ayante: Emon", "Ereldra: Templo de Sarenrae", "Mortis: La forja de Tyr", "Sorfon: La montaña sobre Vasselheim"]],
     ["en", [at("temple-of-sarenrae", "ereldra", "sorfon"), at("temple-of-sarenrae", "mortis"), at("tyrs-forge", "ayante")], /^Partly separated/, ["Ayante: Tyr's forge", "Ereldra: Temple of Sarenrae, with Sorfon", "Mortis: Temple of Sarenrae, separately", "Sorfon: Temple of Sarenrae, with Ereldra"]],
-    ["es-AR", [at("temple-of-sarenrae", "ereldra"), at("temple-of-sarenrae", "mortis"), at("tyrs-forge", "ayante")], /^Separados/, ["Ayante: La forja de Tyr", "Ereldra: Templo de Sarenrae, por separado", "Mortis: Templo de Sarenrae, por separado", "Sorfon: Sin lugar registrado en la sesión 18. Último lugar (Sesión 17): La forja de Tyr"]],
+    ["es-AR", [at("temple-of-sarenrae", "ereldra"), at("temple-of-sarenrae", "mortis"), at("tyrs-forge", "ayante")], /^En 2 lugaresSeparados, en 2 lugares/, ["Ayante: La forja de Tyr", "Ereldra: Templo de Sarenrae, por separado", "Mortis: Templo de Sarenrae, por separado", "Sorfon: Sin lugar registrado en la sesión 18. Último lugar (Sesión 17): La forja de Tyr"]],
     ["es-AR", [at("temple-of-sarenrae", "ereldra"), at("temple-of-sarenrae", "mortis")], /^No consta dónde están todos/, ["Ayante: Sin lugar registrado en la sesión 18. Último lugar (Sesión 17): La montaña sobre Vasselheim", "Ereldra: Templo de Sarenrae, por separado", "Mortis: Templo de Sarenrae, por separado", "Sorfon: Sin lugar registrado en la sesión 18. Último lugar (Sesión 17): La forja de Tyr"]]]) {
     const next = LAST + 1;       // a session without events yet: whoever its log does not place is nowhere
     ({ ctx, page } = await open(NARROW, "#/now", { lang, data: { sessions: { ...sessions, [next]: { title: "Fixture session", playedOn: "2027-01-02", endedHere: "Fixture: dawn.", effects: [], partyAt: log } } } }));
@@ -491,7 +553,7 @@ await check("now · the language switch keeps the route and translates the dashb
   eq(hashOf(page), "#/now", "route kept");
   await page.click(".is-last .cc-now-more");
   eq([await text(page, ".is-last .cc-now-more"), await text(page, "#cc-now-closing")], ["How it ended", nb(closing.en)], "the English log");
-  assert(/^Split up, in 3 places/.test(await party(page)), "the party in English");
+  assert(/^In 3 placesSplit up, in 3 places/.test(await party(page)), "the party in English");
   eq((await placed(page))[0], "Ereldra: Last place: Temple of Sarenrae, with Mortis", "and who is where");
   await openCards(page);
   Object.values(await cards(page)).forEach(c => assert(/Latest scene/.test(c) && /Personal goal/.test(c), `English labels: ${c}`));

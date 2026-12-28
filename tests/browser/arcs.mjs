@@ -123,7 +123,7 @@ await check("arcs · desktop: the tab, the list, the filters panel (status, kind
   await ctx.close();
 });
 
-await check("arcs · one status for all: the filter is still there, saying so; a person's page: the arcs they lead first, beyond three folded", async () => {
+await check("arcs · one status for all: the filter is still there, saying so; a person's page: the arcs they lead first, the others folded, in words", async () => {
   const beat = eventId => ({ eventId }), arc = (id, title, protagonistIds, beats) => ({ id, title, summary: "Fixture.", status: "active", scope: "individual", protagonistIds, beats: beats.map(beat) });
   const arcs = [arc("fx-own", "Led by Sorfon", ["sorfon"], ["s1_02"]), arc("fx-a", "Of Ayante", ["ayante"], ["s1_02", "s1_03"]), arc("fx-b", "Of Ayante too", ["ayante"], ["s1_03", "s2_01"]), arc("fx-c", "Of Mortis", ["mortis"], ["s2_01", "s2_04"])];
   const { ctx, page } = await open(DESKTOP, "#/arcs", { arcs });
@@ -134,10 +134,13 @@ await check("arcs · one status for all: the filter is still there, saying so; a
   await page.waitForSelector(".cc-arc-block");
   const titles = () => page.$$eval(".cc-arc-block .cc-relrow", els => els.filter(e => !e.closest("details:not([open])")).map(e => e.querySelector(".cc-evrow-t").textContent.trim()));
   const first = await titles();
-  eq([first.length, first[0]], [3, "Led by Sorfon"], "his own first, three shown");
-  assert(/^4$/.test((await page.textContent(".cc-arc-block .cc-h2 .n")).trim()), "the heading counts them all");
-  await page.click(".cc-arc-block summary:has-text('Ver 1 más')");
-  eq((await titles()).length, 4, "the rest, one tap away");
+  eq(first, ["Led by Sorfon"], "what is his own, and only that");
+  eq([(await page.textContent(".cc-arc-block .cc-h2 .n")).trim(), (await page.textContent(".cc-detail .cc-idx-i:has-text('Arcos') .n")).trim()], ["1", "1"], "the heading and the index count the same as Now: his own");
+  await page.click(".cc-arc-block summary:has-text('Aparece en 3 arcos más')");
+  eq((await titles()).length, 4, "those that only name him, said in words, one tap away");
+  // Nobody else has arcs of their own: as many as there are, three shown.
+  await page.evaluate(() => { location.hash = "#/characters/character/mortis"; }); await page.waitForFunction(() => /Mortis/.test(document.querySelector(".cc-detail .cc-doc-h").textContent));
+  eq((await titles()).slice(0, 1), ["Of Mortis"], "each member, their own");
   await ctx.close();
 });
 
@@ -181,7 +184,7 @@ await check("arcs · an arc beside the list: timeline, open items, links keep th
   assert(look[0][0] > look[1][0] && look[0][1] > look[1][1] && +look[0][2] > +look[1][2], `a turning point stands out from a step: ${JSON.stringify(look)}`);
   eq((await page.$$eval(".cc-arc-tl .cc-beat.is-suspected .cc-beat-k", els => els.map(e => e.textContent.replace(/\s+/g, " ").trim()))).map(s => s.split(" , ").pop().split(", ").pop()), ["vínculo con el arco sin confirmar"], "a marked beat: its link with the arc is in doubt, not the event");
   eq([await page.getAttribute(".cc-arc-last", "href"), (await page.textContent(".cc-arc-last")).trim()], ["#/arcs/event/s16_16", "Último momento (sesión 16): Vino y padres"], "what happened last, one click away");
-  assert(/También aparecen/.test(await page.textContent(".cc-arc-sec.is-people")), "whoever else its moments name");
+  assert(/También nombra a/.test(await page.textContent(".cc-arc-sec.is-people")), "whoever else its moments name");
   assert(/Punto\sde\sinflexión/.test(await page.textContent(".cc-arc-tl")) && /Nota de prueba sobre el padre\./.test(await page.textContent(".cc-arc-tl")), "role and note");
   assert(/Fixture hypothesis\.\s*Hipótesis/.test(await page.textContent(".cc-arc-sec.is-open")), "a hypothesis says so");
   assert(/Último momento registrado/.test(await page.textContent(".cc-arc-sec.is-situation")), "no invented situation");

@@ -48,32 +48,35 @@
     // The long lists: folded on a phone, where the icon of what they list, their heading and its note (how many, or what
     // came of them) stand for them.
     const fold = (key, icon, title, note, ...body) => h("section", { key, className: `cc-now-b is-${key}`, "aria-labelledby": `cc-now-${key}` }, disc(key, !ui.isMobile, "is-block", h2(key, title, note, icon), ...body));
-    const seeAll = (section, label) => h("a", { key: "all", className: "cc-act", href: ui.viewHref(section) }, label);
+    const seeAll = (to, label) => h("a", { key: "all", className: "cc-act", ...to }, label);
 
     // The head: the narrative date (its day on the calendar), through which session all of this holds, and what the logs
     // wrote for that day where it is another date.
     const d = now.date, Cal = root.ChronicleModel && root.ChronicleModel.peer("calendar");
     const day = d ? t(d.precision === "approximate" ? "common.dayApprox" : "common.day", { n: d.day }) : t("common.dateUnknown");
     const date = d && d.label ? [" ", h("span", { key: "d", className: "cc-now-date" }, d.label)] : null;
+    // On a phone those words stand with the date's link, whose page shows them.
+    const wrote = d && d.recorded ? t("calendar.recordedAs", { date: d.recorded }) : "", linked = d && Cal && typeof Cal.dateKey === "function", tucked = wrote && linked && ui.isMobile;
     const head = ui.sectionHead(t("now.title"), h("span", { className: "cc-sec-facts" },
-      h("span", { className: "cc-sec-fact" }, d && Cal && typeof Cal.dateKey === "function" ? h("a", { className: "cc-a", href: ui.viewHref("chronicle", "calendar", Cal.dateKey(d.day)) }, day, date) : [day, date]),
-      d && d.recorded ? h("span", { className: "cc-sec-note cc-now-wrote" }, t("calendar.recordedAs", { date: d.recorded })) : null,
+      h("span", { className: "cc-sec-fact" }, linked ? h("a", { className: "cc-a", href: ui.viewHref("chronicle", "calendar", Cal.dateKey(d.day)), title: tucked ? wrote : undefined }, day, date, tucked ? h("span", { className: "cc-sr" }, `, ${wrote}`) : null) : [day, date]),
+      wrote && !tucked ? h("span", { className: "cc-sec-note cc-now-wrote" }, wrote) : null,
       h("span", { className: "cc-sec-note is-end" }, ui.factOf("session", { n }, { label: t("now.through", { n }) }))));
 
-    // How much there is, each number the way to what it counts: the open commitments below, the active quests, the arcs
-    // under way and the map with its places (as many as it shows under the filters it shares with the Chronicle).
-    const spots = new Set(ui.filteredEvents().filter(e => e.hasCoords).map(e => `${e.xp},${e.yp}`)).size;
+    // How much there is, counted without any filter, each number the way to exactly what it counts (ui.linkTo clears what was
+    // left there): the open commitments below, the active quests, the arcs under way and the map with its markers.
+    const toQuests = ui.linkTo("quests", { status: "active" }), toArcs = ui.linkTo("arcs", m.arcs && m.arcs.some(x => x.status !== "active") ? { status: "active" } : null);
     const counter = (key, icon, count, go) => { const inner = [ui.icon(icon), h("b", { key: "n", "aria-hidden": "true" }, count), h("span", { key: "w", "aria-hidden": "true" }, t(`now.count.${key}`)), h("span", { key: "sr", className: "cc-sr" }, t(`now.count.${key}Full`, { count }))];
-      return count ? h("li", { key }, typeof go === "function" ? h("button", { type: "button", className: "cc-now-count", onClick: go }, inner) : h("a", { className: "cc-now-count", href: go }, inner)) : null; };
+      return count ? h("li", { key }, typeof go === "function" ? h("button", { type: "button", className: "cc-now-count", onClick: go }, inner) : h("a", { className: "cc-now-count", ...go }, inner)) : null; };
     const counters = h("nav", { key: "counters", className: "cc-now-counts", "aria-label": t("now.glance") }, h("ul", { role: "list" },
-      counter("commitments", "commitment", now.commitments.length, () => goTo("cc-now-deadlines")), counter("quests", "quest", now.quests.length, ui.viewHref("quests")),
-      counter("arcs", "arc", now.arcs.length, ui.viewHref("arcs")), counter("places", "place", spots, ui.viewHref("map"))));
+      counter("commitments", "commitment", now.commitments.length, () => goTo("cc-now-deadlines")), counter("quests", "quest", now.quests.length, toQuests),
+      counter("arcs", "arc", now.arcs.length, toArcs), counter("places", "map", now.spots, ui.linkTo("map"))));
 
     // 1 · What has a recorded deadline (or is recorded as overdue), never folded: the only urgency the records know. Each
     // group is one block — when, who demands it and who answers for it said once, and what is owed, each its own page.
     const byId = new Map(now.commitments.map(c => [c.id, c])), stateOf = id => byId.get(id).state, late = s => (s.display === "pending" ? "" : s.label);
     const what = id => h("span", { className: "cc-now-ico" }, ui.icon(m.commitmentById.get(id).icon || "commitment"));
-    const whose = (ids, size) => (ids.length ? h("span", { className: "cc-now-who" }, h("span", { className: "cc-sr" }, `${t("calendar.responsible", { count: ids.length })}: `), ui.seals(ids, size || "md")) : small(t("calendar.whoUnknown")));
+    const whose = (ids, size) => (ids.length ? h("span", { className: "cc-now-who" }, h("span", { className: "cc-sr" }, `${t("calendar.responsible", { count: ids.length })}: `), ui.seals(ids, size || "md"))
+      : h("span", { className: "cc-now-src" }, h("span", { className: "cc-sr" }, `${t("calendar.responsible", { count: 1 })}: `), t("calendar.whoUnknown")));
     // What is late says so in words too, where the deadline's own do not (one recorded as overdue with no known day).
     const dueOf = s => (s.dueText ? ui.dueFact(s) : late(s) ? ui.badge(s.tone, s.label) : ui.dueFact(s));
     const dueRow = (id, said) => row(id, ui.href("commitment", id), what(id), m.commitmentById.get(id).title, "", said ? null : dueOf(stateOf(id)));
@@ -96,6 +99,8 @@
     // words, … where it goes on) and how much more it holds; the whole card is the button that opens the rest, the name and
     // the portrait the way to the character.
     const g = now.group, pcOf = new Map(now.party.map(p => [p.id, p])), log = g.confirmed ? "Log" : "", onePlace = g.state === "together" || g.state === "samePlace";
+    // What is short on screen (each card says who was left apart) is whole for a screen reader and the mouse.
+    const inFew = (short, full) => h("span", { key: "f", title: full }, h("span", { "aria-hidden": "true" }, short), h("span", { className: "cc-sr" }, full));
     const stateText = !g.places.length ? t("now.group.nowhere") : t(`now.group.${g.state}${onePlace ? log : ""}`, { n: g.places.length });
     const old = no => (no != null && no !== n ? ` (${sess(no)})` : "");
     // With whom, of those left in one place as more than one group (all of them together: the heading says it).
@@ -131,7 +136,7 @@
     const order = [...g.places.flatMap(p => p.groups.flatMap(x => x.characterIds)), ...g.unknown];
     // Where it comes from: the log's own word needs no more on screen than the session in the head; anything less is said.
     const party = h("section", { key: "party", className: "cc-now-b is-party", "aria-labelledby": "cc-now-party" },
-      h("div", { className: "cc-now-bh" }, h2("party", t("characters.partyName"), stateText),
+      h("div", { className: "cc-now-bh" }, h2("party", t("characters.partyName"), g.state === "several" ? inFew(t("now.group.severalShort", { n: g.places.length }), stateText) : stateText),
         g.places.length ? h("p", { className: g.confirmed ? "cc-sr" : "cc-now-src" }, t(`now.group.src${log}`, { n })) : null),
       h("ul", { className: `cc-now-pcs${order.length === 4 ? " is-four" : ""}`, role: "list" }, order.map(card)));
 
@@ -150,7 +155,7 @@
 
     // Right under what has a deadline, what is owed with none known: how many, and one press away whose each is, or that
     // nobody is recorded as answering for it.
-    const someday = dated.length && undated.length ? fold("undated", "commitment", [h("span", { key: "sr", className: "cc-sr" }, `${t("calendar.blockH")}: `), t("calendar.dueUnknown")], undated.length, bare()) : null;
+    const someday = dated.length && undated.length ? fold("undated", "commitment", inFew(t("fact.noDeadline"), `${t("calendar.blockH")}: ${t("calendar.dueUnknown")}`), undated.length, bare()) : null;
 
     // 5 · What the active quests' records ask for, when they say it (never a next step of our own).
     const objectives = now.objectives.length ? fold("objectives", "quest", t("now.objectives"), now.objectives.length,
@@ -161,12 +166,12 @@
     const shared = now.quests.filter(x => !x.onCard), count = now.quests.length;
     const quests = fold("quests", "quest", t("now.quests"), shared.length,
       shared.length ? rows(...shared.map(x => row(x.id, ui.href("quest", x.id), ico("quest"), m.questById.get(x.id).title, "", updated(x.lastSession)))) : h("p", { className: "cc-now-src" }, t(count ? "now.onCards" : "now.noQuests")),
-      count ? seeAll("quests", t("now.allQuests", { count })) : null);
+      count ? seeAll(toQuests, t("now.allQuests", { count })) : null);
 
     // 7 · Open stories: the arcs under way that are no member's own (theirs are on their cards).
     const wide = now.arcs.filter(x => !x.onCard);
     const arcs = wide.length ? fold("arcs", "arc", t("now.arcs"), wide.length, rows(...wide.map(x => row(x.id, ui.href("arc", x.id), ico("arc"), m.arcById.get(x.id).title,
-      x.open ? t("now.openItems", { count: x.open }) : "", updated(x.lastUpdate && x.lastUpdate.session)))), seeAll("arcs", t("now.allArcs", { count: now.arcs.length }))) : null;
+      x.open ? t("now.openItems", { count: x.open }) : "", updated(x.lastUpdate && x.lastUpdate.session)))), seeAll(toArcs, t("now.allArcs", { count: now.arcs.length }))) : null;
 
     // 8 · What battles left open: those under way, and where someone captured or escaped stands since, with the event that
     // says it. Its heading counts them by how they ended, so that it can be read folded.
@@ -174,7 +179,7 @@
       ui.facts([now.ongoing.length ? ui.fact("combat", now.ongoing.length, { label: t("now.underWay", { n: now.ongoing.length }) }) : null, ...now.fateCounts.map(x => ui.fact(x.outcome, x.count, { label: t(`battles.fate.${x.outcome}`, { count: x.count }) }))]), rows(
       ...now.ongoing.map(id => row(id, ui.href("battle", id), ico("combat"), m.battleById.get(id).title, t("now.ongoing"))),
       ...now.fates.map(f => row(`${f.battleId}:${f.personId}`, ui.href("event", f.later.eventId), ico(f.outcome, f.outcome), `${nameOf(f.personId)} · ${t(`battles.personal.${f.outcome}`)}`,
-        parts([f.later.text, f.mention && f.mention.session > f.later.session ? t("now.mentioned", { n: f.mention.session }) : ""]), ui.factOf("seen", { n: f.later.session }))))) : null;
+        parts([f.later.text, f.mention && f.mention.session > f.later.session ? t("now.mentioned", { n: f.mention.session }) : ""]), ui.factOf("session", { n: f.later.session }))))) : null;
 
     // Side by side where both fit, in the order they are read; one alone takes the whole width.
     const pack = (key, cls, els) => { const have = els.filter(Boolean); return have.length ? h("div", { key, className: `${cls}${have.length > 1 ? " is-two" : ""}` }, ...have) : null; };

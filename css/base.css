@@ -85,6 +85,8 @@ html,body{height:100%;margin:0;background:#0e0d0c;color-scheme:dark;}
 .cc-body{grid-area:page;position:relative;min-height:0;display:grid;grid-template-columns:minmax(0,1fr);}
 .cc-main{position:relative;min-width:0;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;}
 .cc-main.is-map{overflow:hidden;}
+.cc-main,.cc-detail{overflow-wrap:break-word;}     /* a word longer than its line is cut there: it never pushes the page. In a row, its box also needs min-width:0 */
+:where(.cc-fact>span,.cc-ctitle,.cc-evrow-t,.cc-disc-t,.cc-linkrow,.cc-bullets>li>span,.cc-own>span,.cc-beats-h>span){min-width:0;} :where(.cc-act,.cc-a,.cc-beats-h,.cc-cbody,.cc-pcchip){max-width:100%;} :where(.cc-act,.cc-a){overflow-wrap:anywhere;} :where(.cc-defs,.cc-bullets){grid-template-columns:minmax(0,1fr);}
 .cc-detail{display:none;position:relative;min-width:0;min-height:0;overflow-y:auto;overflow-x:hidden;background:var(--panel-bg);overscroll-behavior:contain;}
 .cc-body.has-detail .cc-detail{display:block;}
 .cc-page{--w:var(--w-page);position:relative;container:page/inline-size;margin:0 auto;padding:12px max(var(--page-x),env(safe-area-inset-right)) 32px max(var(--page-x),env(safe-area-inset-left));}

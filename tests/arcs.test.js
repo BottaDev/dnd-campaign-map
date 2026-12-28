@@ -481,7 +481,7 @@ test("17 · view: an arc's page — pure of the visit state; timeline, open item
   assert.match(s, /Sin resolver 2/); assert.match(s, /Quiere volver con su madre\./); assert.match(s, /Gerard may be his kin\.Hipótesis/);
   assert.match(s, /Último momento registrado/, "no situation recorded: the latest moment, said as such");
   assert.match(s, /Back to the chapel · Sesión 3/);
-  assert.match(s, /También aparecen 3.*Sarenrae \(en 1 momento\)/, "whoever its moments name — not said to have taken part");
+  assert.match(s, /También nombra a 3.*Sarenrae \(en 1 momento\)/, "whoever its moments name — not said to have taken part");
   const last = all(page, n => /cc-arc-last/.test(n.props.className || ""))[0];
   assert.deepEqual([last.props.href, text(last)], ["#/arcs/event/e5", "Último momento (sesión 3): Back to the chapel"], "what happened last: its event, not the whole session");
   assert.match(s, /Misiones relacionadasThe Temple/);
