@@ -189,8 +189,8 @@ test("8 · routes, kinds, modes, favourites, section searches and search icons k
   assert.match(line("MODES"), /chronicle:\{ calendar:1 \}, characters:\{ graph:1 \}/);
   assert.match(line("FIND_STATE"), /arcs:"arcsQuery", battles:"battlesQuery"/);
   ["arcs", "battles", "now"].forEach(s => assert.match(html, new RegExp(`\\{ id:"${s}",\\s+icon:"${s}",\\s+view:true`), `section ${s}`));
-  const icons = html.slice(html.indexOf("const ICON_SHAPES = {"), html.indexOf("\n};", html.indexOf("const ICON_SHAPES = {")));
-  ["arcs", "battles", "calendar", "graph", "now"].forEach(k => assert.match(icons, new RegExp(`^\\s{2}${k}:\\s*\\[`, "m"), `icon ${k}`));
+  const { ICON_SHAPES } = require("../js/chronicle-icons.js");
+  ["arcs", "battles", "calendar", "graph", "now"].forEach(k => assert.ok(Array.isArray(ICON_SHAPES[k]) && ICON_SHAPES[k].length, `icon ${k}`));
   assert.match(html, /<sc-if value="\{\{ md\.view \}\}">\{\{ md\.view \}\}<\/sc-if>/, "a mode replaces a section's list");
   assert.match(html, /<sc-if value="\{\{ v\.ext \}\}">\{\{ xs\.view \}\}<\/sc-if>/, "a feature's own section");
   assert.match(html, /<sc-if value="\{\{ d\.ext \}\}">\{\{ x\.view \}\}<\/sc-if>/, "a feature's own entry");

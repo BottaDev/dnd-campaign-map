@@ -800,6 +800,20 @@
         ...list("consequences"), ...list("unresolved"), at("event", e.id, ["igLabel"]),
         part("event", e.id, `${e.typeLabel} — ${e.title}`, vocab(`eventType.${e.type}`, EVENT_TYPES[e.type].label))]];
     }));
+    // The Chronicle's own search (findEvents): exactly what its text filter matches (`searchText`), one part per text, so a
+    // line that shows no summary can say where the words are. Whoever, whatever quest and wherever it is linked to come by
+    // name first, then with the rest of what the filter knows about them (a role, a status, a kind).
+    const linked = (field, x, more) => [named(field, x), part(field, x.id, [x.name || x.title, ...more].filter(Boolean).join(" — "), [x.searchText])];
+    events.forEach(e => {
+      const at = textsOf("events", e.id, e.raw), sess = sessionByNo.get(e.session), list = k => arr(e.raw[k]).map((x, i) => at("event", e.id, [k, i]));
+      e.find = [at("title", null, ["title"]), at("summary", null, ["summary"]), at("event", e.id, ["description"]), ...list("consequences"), ...list("unresolved"),
+        part("type", null, e.typeLabel, vocab(`eventType.${e.type}`, EVENT_TYPES[e.type].label)), at("date", null, ["igLabel"]), part("date", null, e.igDate, [str(e.igDate)]),
+        ...[...e.characterIds, ...e.npcIds].flatMap(id => { const p = personById.get(id); return linked("person", p, [p.role, p.race]); }),
+        ...e.questIds.flatMap(id => { const q = questById.get(id); return linked("quest", q, [q.statusLabel, q.giver]); }),
+        ...(e.locationId ? within([e.locationId]) : []).flatMap(id => { const p = placeById.get(id); return linked("place", p, [p.kindLabel]); }),
+        part("session", e.session, sess ? sess.title : "", [sess ? sess.searchText : `session ${e.session}`])].filter(p => p.keys);
+      e.findText = e.find.map(p => p.keys).join("\n");
+    });
     const plotParts = new Map();                                   // questId → the session-log lines that carry it
     sessions.forEach(s => {
       const src = rawSessions[String(s.no)] || {}, at = textsOf("sessions", String(s.no), src);
@@ -993,6 +1007,9 @@
   // `sessionsDesc` were written along with any other preference, so they are dropped.
   const DEFAULT_ORDER = Object.freeze({ chronicle: "desc", sessions: "asc" });
   const isOrder = v => v === "asc" || v === "desc";
+  // How much every list says of an entry: a line (`compact`) or a card (`detailed`). One choice for all of them, stored
+  // like the orders above: only when the reader makes it.
+  const VIEWS = Object.freeze(["compact", "detailed"]), DEFAULT_VIEW = "compact";
 
   function normalizePrefs(stored) {
     const p = stored && typeof stored === "object" ? stored : {};
@@ -1001,6 +1018,7 @@
     if (isOrder(p.chronicleOrder)) out.chronicleOrder = p.chronicleOrder;
     if (isOrder(p.sessionsOrder)) out.sessionsOrder = p.sessionsOrder;
     else if (p.sessionsDesc === true) out.sessionsOrder = "desc";
+    if (VIEWS.includes(p.view)) out.view = p.view;
     return out;
   }
 
@@ -1208,6 +1226,10 @@
     return out;
   }
 
+  function findEvents(model, text) {
+    return findIn(model.events, e => e.id, text, null);
+  }
+
   function findSessions(model, text) {
     return findIn(model.sessions, s => s.no, text, (s, no) => (s.no === no ? { field: "number", ref: no, text: "" } : null));
   }
@@ -1241,6 +1263,45 @@
     }
     const cut = (a > 0 ? "…" : "") + s.slice(a, b).trim() + (b < s.length ? "…" : "");
     return { text: cut, ranges: highlightRanges(cut, query) };
+  }
+
+  // ── Shorter, never rewritten ──────────────────────────────────────────────
+  // The recorded text up to the end of its first clause: the first `.`, `;` or `:` that ends one. Whatever a list cannot
+  // hold whole is cut there and nowhere else, and `cut` says that there is more (on the entry's page, or a tap away).
+  // Not an end: inside brackets or an aside between dashes («(?)» stays where the log put it), in a number (3.5, 10:30), an
+  // abbreviation or an initial (Sr., J. R.), an ellipsis. The full stop stays; a colon or a semicolon, which announces what
+  // was cut, goes.
+  const ABBR = /^(sr|sra|srta|dr|dra|ud|uds|vd|vds|st|sta|sto|mr|mrs|ms|prof|cap|capt|cnel|gral|lt|sgt|vs|aprox|approx|ej|núm|nro|pág|vol|etc|jr)$/i;
+  function firstClause(text) {
+    const s = str(text).trim();
+    let depth = 0;
+    for (let i = 0; i < s.length; i++) {
+      const c = s[i];
+      if ("([{«“".includes(c)) { if (s.indexOf({ "(": ")", "[": "]", "{": "}", "«": "»", "“": "”" }[c], i) > 0) depth++; continue; }
+      if (")]}»”".includes(c)) { if (depth) depth--; continue; }
+      // An aside between dashes, closed before its sentence is: skipped whole. (A dash that nothing closes is only a pause.)
+      if ((c === "—" || c === "–") && /\s/.test(s[i - 1] || "") && !depth) {
+        const m = /^[—–][^\s—–](?:[^.—–]|\.(?=\S))*?[—–](?=[\s,.;:)]|$)|^[—–]\s(?:[^.—–]|\.(?=\S))*?\s[—–](?=\s)/.exec(s.slice(i));
+        if (m) i += m[0].length - 1;
+        continue;
+      }
+      if (depth || !".;:".includes(c)) continue;
+      if (c === "." && (s[i + 1] === "." || s[i - 1] === ".")) continue;
+      const end = /^[)\]}»”"'’]*/.exec(s.slice(i + 1))[0].length + i + 1, next = s.slice(end);
+      if (next && !/^\s/.test(next)) continue;
+      if (c === ".") {
+        const word = /[\p{L}.]*$/u.exec(s.slice(0, i))[0], after = next.trim();
+        if (/^\p{Lu}$/u.test(word) || /^(\p{L}\.)+\p{L}$/u.test(word) || (ABBR.test(word) && (!/^etc$/i.test(word) || /^\p{Ll}/u.test(after)))) { if (after) continue; }
+      }
+      return { text: c === "." ? s.slice(0, end) : s.slice(0, i) + s.slice(i + 1, end), cut: !!next.trim() };
+    }
+    return { text: s, cut: false };
+  }
+
+  // The class of a party member, from the role the sheet records («Mago · Escuela de Nigromancia / Clérigo · Dominio de la
+  // Muerte» → «Mago / Clérigo»); "" when there is no role.
+  function classOf(person) {
+    return uniq(str(person && person.role).split(/\s*\/\s*/).map(x => x.split("·")[0].trim()).filter(Boolean)).join(" / ");
   }
 
   // ── The Places index: a tree of recorded parentId links ───────────────────
@@ -1370,12 +1431,12 @@
     return { event: rich, person, mapEvent: mapped };
   }
 
-  return { build, validateData, filterEvents, search, searchAll, chronicleFilterFor, highlightRanges, findSessions, findQuests, findPeople, excerpt,
+  return { build, validateData, filterEvents, search, searchAll, chronicleFilterFor, highlightRanges, findEvents, findSessions, findQuests, findPeople, excerpt, firstClause, classOf,
     use, extensions, extensionFiles, peer, findIn, numberQuery, CERTAINTY, DATE_PRECISION,
     SEARCH_KINDS, resolveRef, latestSession, recapOf, guideExamples,
     placeIndex, placeOrder, placeTreeView, isPlaceOpen, revealPlace,
     activeFilterCount, matchesCharacters, selectedCharacterIds, toggleVisibleCharacter,
-    chronicleGroups, sessionListItems, normalizePrefs, sortOrders, DEFAULT_ORDER,
+    chronicleGroups, sessionListItems, normalizePrefs, sortOrders, DEFAULT_ORDER, VIEWS, DEFAULT_VIEW,
     checkTranslations, normalizeRoutes, normalizeLore, safeExternalUrl, fold, FILTER_PREDICATES, EMPTY_FILTERS, NO_CHARACTER, NO_ONE,
     EVENT_TYPES, QUEST_STATUS, PERSON_CATEGORIES, PLACE_KINDS, MAP_PRECISION, LORE_FACTS, fmtDate, parseDay, parseRecorded, splitIgLabel };
 });

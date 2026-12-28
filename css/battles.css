@@ -11,8 +11,6 @@
 .cc-bt-card.is-minor .cc-ctitle{font-size:var(--fs-body);}
 .cc-bt-card .cc-cmeta{max-width:var(--m-card);}
 .cc-bt-card .cc-bt-foot{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;margin-top:2px;}
-.cc-bt-seals{display:inline-flex;}
-.cc-bt-seals .cc-seal+.cc-seal{margin-left:-6px;}
 /* What the list is narrowed to, with the way out of it beside. */
 .cc-bt-found{display:flex;flex-wrap:wrap;align-items:center;gap:0 10px;}
 .cc-bt-page .cc-results{margin-bottom:12px;}
@@ -22,10 +20,10 @@
 @media (max-width:719px){ .cc-bt .cc-h2{margin-top:24px;} }
 /* The summary: who won, how many are known and how each side ended it, before anything else. */
 .cc-bt-sum{margin:-4px 0 0;padding:4px 14px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--card-bg);}
-.cc-bt-sum .cc-facts{margin:0;}
-.cc-bt-sum .cc-fact{gap:2px 14px;padding:8px 0;}
-.cc-bt-sum .cc-fact:first-child{padding-top:2px;}
-.cc-bt-sum .cc-fact:last-child{border-bottom:0;}
+.cc-bt-sum .cc-defs{margin:0;}
+.cc-bt-sum .cc-def{gap:2px 14px;padding:8px 0;}
+.cc-bt-sum .cc-def:first-child{padding-top:2px;}
+.cc-bt-sum .cc-def:last-child{border-bottom:0;}
 .cc-bt-sum .cc-bt-known{flex-direction:row;}
 .cc-bt-ends{display:grid;gap:5px;}
 .cc-bt-ends>li{line-height:1.4;}

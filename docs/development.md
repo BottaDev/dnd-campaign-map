@@ -80,7 +80,8 @@ npm run test:features # tests/browser/features.mjs only (FEATURES_ONLY=<regex> f
 | `tests/markers.test.js` | One pin per coordinate, zoom-dependent groups, popups kept on screen. |
 | `tests/i18n.test.js` | Languages: defaults, keys present in both dictionaries, content translation and fallback, bilingual search, dates. |
 | `tests/order.test.js` | Default orders and explicit preferences. |
-| `tests/design.test.js` | Visual contracts: icons, colour tokens, the single dark theme, textures, the ribbon, the illuminated initial. |
+| `tests/short.test.js` | Shorter, never rewritten: `firstClause`, `classOf`, and every fact's few words with their whole phrase. |
+| `tests/design.test.js` | Visual contracts: icons (one concept, one drawing), colour tokens, the single dark theme, textures, the ribbon, the illuminated initial. |
 | `tests/lore.test.js` | The canon lore layer. |
 | `tests/search.test.js` | The universal search. |
 | `tests/find.test.js` | The Sessions, Quests and Characters searches. |

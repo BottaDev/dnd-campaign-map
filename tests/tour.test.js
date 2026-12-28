@@ -53,7 +53,7 @@ test("2 · Sessions is always explained; every step adapts to what the campaign 
   assert.equal(S.sessions.text(ctx(), el(".cc-scard")), "sessions", "a real session as the example");
   assert.equal(S.sessions.text(ctx({ hasSessions: false }), el(".cc-sechead")), "sessionsNone", "the section explained, nothing invented");
   assert.equal(S.chronicle.text(ctx(), el(".cc-group")), "chronicle");
-  assert.equal(S.chronicle.text(ctx(), el(".cc-card")), "chronicle");
+  assert.equal(S.chronicle.text(ctx(), el("[data-ev]")), "chronicle");
   assert.equal(S.chronicle.text(ctx({ hasEvents: false }), el(".cc-empty")), "chronicleNone");
   assert.equal(S.quests.text(ctx(), el(".cc-statusbar")), "quests");
   assert.equal(S.quests.text(ctx({ hasQuests: false }), el(".cc-sechead")), "questsNone");
@@ -265,7 +265,7 @@ function harness({ isMobile = false, events = true, sessions = true, quests = tr
   const s = { hash: "#/chronicle", more: false, search: false, mapPanel: false, popup: null };
   const log = [], pending = [];
   const E = {
-    tabs: new El("tabs"), bottom: new El("bottom"), group: new El("group", { is: [".cc-group"] }), card: new El("card", { is: [".cc-card"] }),
+    tabs: new El("tabs"), bottom: new El("bottom"), group: new El("group", { is: [".cc-group"] }), card: new El("card", { is: ["[data-ev]"] }),
     empty: new El("empty", { is: [".cc-empty"] }), chead: new El("chead"), scard: new El("scard", { is: [".cc-scard"] }),
     sechead: new El("sechead", { is: [".cc-sechead"] }), statusbar: new El("statusbar", { is: [".cc-statusbar"] }),
     searchbtn: new El("searchbtn"), helpBtn: new El("help?"), sheetHelp: new El("More→Help"),
@@ -280,7 +280,7 @@ function harness({ isMobile = false, events = true, sessions = true, quests = tr
       ".cc-tabs": isMobile ? [] : [E.tabs], ".cc-bottom": isMobile ? [E.bottom] : [],
       ".cc-top .cc-searchbtn": [E.searchbtn], ".cc-searchbtn": [E.searchbtn],
       ".cc-top [data-tour=help]": isMobile ? [] : [E.helpBtn], ".cc-sheet [data-tour=help]": isMobile && s.more ? [E.sheetHelp] : [],
-      ...(home ? { ".cc-group": events ? [E.group] : [], ".cc-evlist .cc-card": events ? [E.card] : [], ".cc-empty": events ? [] : [E.empty], ".cc-sechead": [E.chead] } : {}),
+      ...(home ? { ".cc-group": events ? [E.group] : [], ".cc-evlist [data-ev]": events ? [E.card] : [], ".cc-empty": events ? [] : [E.empty], ".cc-sechead": [E.chead] } : {}),
       ...(sec === "sessions" ? { ".cc-list .cc-scard": sessions ? [E.scard] : [], ".cc-sechead": [E.sechead] } : {}),
       ...(sec === "quests" ? { ".cc-statusbar": [E.statusbar], ".cc-sechead": [E.sechead] } : {}),
       ...(onMap ? { ".cc-vp": [E.vp], ".cc-marker": E.vp.q[".cc-marker"], ".cc-mapbar": [E.mapbar], ".cc-zoom": [E.zoom], ".cc-vp [data-popup]": s.popup ? [E.popupEl] : [] } : {}),
@@ -330,7 +330,8 @@ function harness({ isMobile = false, events = true, sessions = true, quests = tr
   };
   const runner = Tour.createRunner({ driver, app, window: win });
   const shown = () => log.filter(x => x.title);
-  const until = async (fn, what) => { for (let i = 0; i < 400; i++) { if (fn()) return; await new Promise(r => setTimeout(r, 2)); } throw new Error(`timed out waiting for ${what}`); };
+  // Bounded by the time that passed, not by how many timers fired: a 2 ms timer takes that long on one system and 16 ms on another.
+  const until = async (fn, what) => { for (const end = Date.now() + 8000; Date.now() < end;) { if (fn()) return; await new Promise(r => setTimeout(r, 2)); } throw new Error(`timed out waiting for ${what}`); };
   // Waits for the next step's popover to be shown and its buttons usable.
   const next = async () => { const n = shown().length; runner.next(); await until(() => shown().length > n && log[log.length - 1].skip !== undefined, "the next popover"); return shown().slice(-1)[0]; };
   return { runner, log, s, E, shown, until, next, ended, pending, start: async id => { runner.start(id || "main"); await until(() => shown().length && log[log.length - 1].skip !== undefined, "the first popover"); return shown()[0]; } };

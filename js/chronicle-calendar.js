@@ -388,10 +388,27 @@
     return precision === "exact" ? L("calendar.remaining", n, { count: days }) : L("calendar.remainingApprox", `about ${n}`, { count: days });
   }
 
+  // The same in the few words a list has room for, beside the short deadline: "vence hoy", "queda 1 día"; only that the hour
+  // is not recorded where the deadline is counted in hours. The whole phrase stays in leftText, and says no less.
+  function hintWords(model, c, st) {
+    const L = textOf(model), dl = c.deadline;
+    if (st.computed) return L("calendar.short.overdue", "overdue");
+    if (!st.remaining) return "";
+    const { days, precision } = st.remaining;
+    if (dl.day == null && dl.after.unit === "hour" && days <= 1) {
+      const sure = dl.precision === "exact" && startOf(model, c.setBy).precision === "exact";
+      if (!st.dueNow || (sure && days)) return L("calendar.short.hour", "hour not recorded");
+      if (sure) return L("calendar.short.hourToday", "due today, hour not recorded");
+    }
+    if (st.dueNow) return precision === "exact" ? L("calendar.short.today", "due today") : L("calendar.short.now", "due about now");
+    const n = `${days} ${days === 1 ? "day" : "days"} left`;
+    return precision === "exact" ? L("calendar.short.left", n, { count: days }) : L("calendar.short.leftApprox", `≈ ${n}`, { count: days });
+  }
+
   // A commitment as of the campaign's current date: the recorded status, what to display (a pending one past its latest
   // possible day shows as overdue, flagged `computed`), the deadline window and the narrative time left — with
-  // dueText / leftText, the whole phrases every feature shows ("" when nothing can be said). Never the device clock:
-  // "today" is currentDate(model).
+  // dueText / leftText, the whole phrases every feature shows, and dueShort / dueHint, the same for a list ("≈ Día 41", "hora
+  // no registrada"): "" when nothing can be said. Never the device clock: "today" is currentDate(model).
   function commitmentState(model, c) {
     const due = dueOf(model, c), cur = currentDate(model), known = due.to != null && cur.day != null;
     const overdue = c.status === "pending" && known && due.to < cur.day;
@@ -404,9 +421,10 @@
       due, current: cur.day,
       remaining: open ? { days: due.to - cur.day, precision: worse(due.precision, cur.precision) } : null,
       dueNow: open && due.from <= cur.day && cur.day <= due.to,
-      dueText: when ? L("calendar.due", `Deadline: ${when}`, { when }) : "",
+      dueText: when ? L("calendar.due", `Deadline: ${when}`, { when }) : "", dueShort: when,
     };
     st.leftText = leftWords(model, c, st);
+    st.dueHint = hintWords(model, c, st);
     return st;
   }
   // The one order of any list of commitments: what is owed before what is settled, the soonest deadline first, those
@@ -427,8 +445,8 @@
   }
   // A list of commitments with the ones that belong together side by side: those one person demands of the same people,
   // else those of the one same quest. A group stands where its first one stood and keeps their order; a commitment on
-  // its own is a group of one, with `by` null. What a group says is only what all of its commitments share (dueText and
-  // leftText, "" when they differ); `display`, `label` and `tone` are those of the most pressing. Nothing is stored, and
+  // its own is a group of one, with `by` null. What a group says is only what all of its commitments share (dueText,
+  // leftText, dueShort and dueHint, "" when they differ); `display`, `label` and `tone` are those of the most pressing. Nothing is stored, and
   // every commitment keeps its own page, state and deadline.
   const PRESSING = ["overdue", "pending"];
   function groupCommitments(model, list) {
@@ -446,7 +464,7 @@
       const who = !one && by.kind === "character" ? model.personById.get(by.id).name : "";
       return { key, by: one ? null : by, items: items.map(x => x.c), responsibleIds: items[0].c.responsibleIds,
         title: one ? items[0].c.title : who ? L("calendar.groupBy", `What ${who} demands`, { who }) : model.questById.get(by.id).title,
-        display: top.display, label: top.label, tone: top.tone, dueText: same("dueText"), leftText: same("leftText") };
+        display: top.display, label: top.label, tone: top.tone, dueText: same("dueText"), leftText: same("leftText"), dueShort: same("dueShort"), dueHint: same("dueHint") };
     });
   }
   // The commitments settled in a session (fulfilled or cancelled by one of its events), in the story's order. A bare

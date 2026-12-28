@@ -67,7 +67,7 @@
     }));
   };
   const commitmentsBlock = (ui, ids) => !ids || !ids.length ? null
-    : ui.h("section", { className: "cc-cal-block" }, ui.h("h2", { className: "cc-h2" }, ui.icon("calendar"), ui.t("calendar.blockH")), commitmentRows(ui, ids));
+    : ui.h("section", { className: "cc-cal-block" }, ui.h("h2", { className: "cc-h2" }, ui.icon("commitment"), ui.t("calendar.blockH")), commitmentRows(ui, ids));
   // What a day says of its commitments, in the agenda's row and the grid's cell: { cls, icon, text } per kind — deadlines
   // that fall on it, and commitments settled on it (never their old deadline).
   const dayMarks = (ui, x) => [["due", "pending", x.dueIds], ["done", x.doneIds.some(id => ui.model.commitmentById.get(id).status === "fulfilled") ? "done" : "other", x.doneIds]]
@@ -123,11 +123,11 @@
     return h("div", { className: "cc-cal", "data-cal-view": view }, bars, filterNote, ui.isMobile && month ? month.nav : null,
       !events.length && filtered ? h("div", { className: "cc-empty" }, t("calendar.filteredAll")) : null,
       !idx.size ? h("div", { className: "cc-empty" }, t("calendar.noDated")) : month ? month.grid : agendaView(ctx),
-      open.length ? h("details", { className: "cc-disc cc-cal-open" }, h("summary", null, ui.statusIcon("pending"), t("calendar.openH", { count: open.length })),
+      open.length ? h("details", { className: "cc-disc cc-cal-open" }, h("summary", null, ui.icon("commitment"), t("calendar.openH", { count: open.length })),
         h("div", { className: "cc-disc-b" }, commitmentRows(ui, open.map(c => c.id)))) : null,
       month ? month.rest : null,
       undated.length ? h("details", { className: "cc-disc cc-cal-undated" },
-        h("summary", null, ui.icon("calendar"), t("calendar.undated", { count: undated.length })),
+        h("summary", null, ui.icon("event"), t("calendar.undated", { count: undated.length })),
         h("div", { className: "cc-disc-b cc-evlist" }, undated.map(ev => ui.eventCard(ev, { key: ev.id })))) : null,
       h("p", { className: "cc-cal-note cc-cal-kinds" }, t("calendar.narrative")));
   }
@@ -200,7 +200,7 @@
         return h("details", { key: `s${g.no}:${g.eventIds[0]}`, className: "cc-disc cc-cal-sess", open,
           // Kept for the visit, so Back from an event finds its session as the reader left it.
           onToggle: ev => { const now = ev.currentTarget.open; if (now !== open) ui.setLocal(l => ({ folds: { ...l.folds, [key]: now } })); } },
-          h("summary", null, ui.icon("sessions"), h("span", { className: "cc-cal-sb" },
+          h("summary", null, ui.icon("session"), h("span", { className: "cc-cal-sb" },
             h("span", { className: "cc-cal-sl" }, ui.sessLabel(g.no), s && s.title ? h("span", { className: "cc-cal-st" }, `\u00a0· ${s.title}`) : null), " ",
             h("span", { className: "n" }, ui.metaLine([s && s.playedOn ? ui.t("common.playedLower", { date: ui.fmtPlayed(s.playedOn) }) : "", eventsText(ui, g.eventIds.length, total)])),
             dense && places.length ? h("span", { className: "cc-cal-where" }, " ", sentence(places)) : null)),
@@ -308,7 +308,7 @@
     if (!c) return null;
     const st = Cal.commitmentState(m, c), ev = eid => (eid ? m.eventById.get(eid) : null);
     const set = ev(c.setBy.eventId), done = ev(c.resolution.eventId);
-    const fact = (k, dt, ...dd) => h("div", { key: k, className: "cc-fact" }, h("dt", null, dt), h("dd", null, ...dd));
+    const fact = (k, dt, ...dd) => h("div", { key: k, className: "cc-def" }, h("dt", null, dt), h("dd", null, ...dd));
     const sub = text => (text ? h("span", { className: "sub" }, text) : null);
     const evLink = (e, day) => e ? h("a", { className: "cc-a", href: ui.href("event", e.id) }, ui.title(e)) : day != null ? ui.t("common.day", { n: day }) : null;
     const dayOf = (e, day) => (day != null ? day : e ? e.when.from : null), said = new Set();
@@ -320,13 +320,13 @@
     const people = c.personIds.filter(pid => !named.includes(pid)).map(person);
     const anchor = st.due.day != null ? st.due.day : set && set.when.from;
     const el = h("article", { className: "cc-commit" },
-      h("div", { className: "cc-kick" }, ui.icon("calendar"), h("span", { className: "cc-kick-k" }, t("kinds.commitment")), h("span", { className: "cc-dot cc-kick-k" }),
+      h("div", { className: "cc-kick" }, ui.icon("commitment"), h("span", { className: "cc-kick-k" }, t("kinds.commitment")), h("span", { className: "cc-dot cc-kick-k" }),
         h("span", null, dueLine(ui, st))),
       h("h1", { className: "cc-doc-h", tabIndex: -1, ref: ui.headRef }, c.title),
       h("div", { className: "cc-cal-status" }, ui.badge(st.tone, st.label), st.computed ? h("span", { className: "cc-cal-sub" }, st.leftText) : null),
       anchor != null ? h("div", { className: "cc-actrow" }, ui.action(calHref(ui, anchor), "calendar", t("calendar.viewOnCalendar"))) : null,
       c.summary ? h("p", { className: "cc-lead" }, c.summary) : null,
-      h("dl", { className: "cc-facts" },
+      h("dl", { className: "cc-defs" },
         c.responsibleIds.length ? fact("resp", t("calendar.responsible", { count: c.responsibleIds.length }), ...names(c.responsibleIds))
           : whose(ui, [], st.display) ? fact("resp", t("calendar.responsible", { count: 1 }), whose(ui, [], st.display)) : null,
         c.setBy.personId ? fact("by", t("calendar.imposedBy"), ...names([c.setBy.personId])) : null,

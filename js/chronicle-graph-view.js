@@ -367,7 +367,7 @@
         h("div", { className: "cc-gpanel-hb" }, h("h3", { className: "cc-gpanel-t" }, p.name), h("span", { className: "cc-row-sub" }, kind)), closeBtn(ui, c)),
       toCentre.length ? h("div", { className: "cc-gpanel-sec" }, h("p", { className: "cc-gpanel-k" }, about(ui, "graph.card.toCentre", { name: m.personById.get(c) })), ties(toCentre)) : null,
       h("div", { className: "cc-gpanel-acts" },
-        h("a", { className: "cc-btn ghost", href: ui.href("character", id) }, ui.icon("characters"), t("graph.card.open")),
+        h("a", { className: "cc-btn ghost", href: ui.href("character", id) }, ui.icon("character"), t("graph.card.open")),
         id !== c ? btn(h, { className: "cc-btn ghost", onClick: () => goCentre(ui, id) }, ui.icon("target"), t("graph.card.centreHere")) : null,
         id !== c && n && (n.hiddenCount || n.expanded) ? btn(h, { className: "cc-btn ghost", "aria-expanded": n.expanded ? "true" : "false", onClick: () => setExpanded(ui, c, d, id, !n.expanded) },
           ui.icon(n.expanded ? "fold" : "unfold"), n.expanded ? t("graph.card.collapse") : `${t("graph.card.expand")} (+${n.hiddenCount})`) : null),
@@ -536,7 +536,7 @@
   // ── On a character's page ─────────────────────────────────────────────────
   // The link to the graph centred on them (only with relations to show).
   function action(ui, p) {
-    return p && (p.relationEdges || []).length ? ui.action(ui.viewHref(SECTION, MODE, p.id), "graph", ui.t("person.viewGraph")) : null;
+    return p && (p.relationEdges || []).length ? ui.action(ui.viewHref(SECTION, MODE, p.id), "relation", ui.t("person.viewGraph")) : null;
   }
   // What the page's own Relationships list (each relation with its words and kind) cannot say: where each one is recorded
   // and how it changed — those that changed first. Folded, and only for the recorded relations; nothing without any. A pure
@@ -547,7 +547,7 @@
     const all = (p.relationEdges || []).map(r => m.graph.edgeById.get(r.edgeId)).filter(e => e && recorded(e)), changed = all.filter(e => e.changes.length);
     if (!all.length) return null;
     const rows = [...changed, ...all.filter(e => !e.changes.length)];
-    return h("details", { key: `graph-${p.id}`, className: "cc-disc cc-gblock" }, h("summary", null, ui.icon("graph"), t("graph.block.title"), " ",
+    return h("details", { key: `graph-${p.id}`, className: "cc-disc cc-gblock" }, h("summary", null, ui.icon("relation"), t("graph.block.title"), " ",
       h("span", { className: "n" }, changed.length ? t("graph.block.changed", { count: changed.length }) : rows.length)),
       h("div", { className: "cc-disc-b" }, rows.map(e => {
         const o = m.personById.get(G.otherEnd(e, p.id)), turned = G.changesOf(e).some(x => x.before);

@@ -1,5 +1,5 @@
 /* The reading pane: an entry's own pieces (event, session, quest, character, place, recap, canon lore). */
-.cc-byline>.cc-a:only-of-type,.cc-fact dd>.cc-a:only-of-type{padding-block:var(--tap-pad);}     /* the only link there: a taller target, the same look */
+.cc-byline>.cc-a:only-of-type,.cc-def dd>.cc-a:only-of-type{padding-block:var(--tap-pad);}     /* the only link there: a taller target, the same look */
 .cc-byline:not(.is-marked)>.cc-a{position:relative;z-index:1;margin-block:calc(-1*var(--tap-pad));}     /* over what is beside it, never in the line's height: every line steps the same */
 .cc-note-k a{padding-block:14px;}
 /* A finger: a link that stands alone in its line answers on 44px, and one that wraps does so in one piece */
@@ -61,7 +61,7 @@
 }
 .cc-sep{padding:0 .4em;color:var(--muted);}
 /* Phones: a short fact shares the line with its label; a long one goes under it */
-@media (max-width:480px){ .cc-doc .cc-fact{flex-flow:row wrap;gap:2px 12px;} .cc-doc .cc-fact:has(dd>.cc-a){padding-block:10px;} .cc-doc .cc-actrow{row-gap:0;} }
+@media (max-width:480px){ .cc-doc .cc-def{flex-flow:row wrap;gap:2px 12px;} .cc-doc .cc-def:has(dd>.cc-a){padding-block:10px;} .cc-doc .cc-actrow{row-gap:0;} }
 .cc-lead{font-size:var(--fs-read);line-height:1.6;color:var(--body);margin:20px 0 10px;max-width:var(--m-read);}
 .cc-prose{font-size:var(--fs-read);line-height:1.6;color:var(--body);white-space:pre-line;max-width:var(--m-read);}
 /* The illuminated initial of an event's story: a gilt-framed capital drawn from data-initial and hidden
@@ -83,7 +83,7 @@
 .cc-lore-hint{font-weight:400;font-size:var(--fs-fine);line-height:1.35;color:var(--muted);}
 .cc-lore-p{font-size:var(--fs-body);line-height:1.55;color:var(--body);margin:2px 0 12px;max-width:var(--m-card);}
 .cc-lore-note{font-size:var(--fs-fine);color:var(--muted);margin:-6px 0 12px;}
-.cc-lore .cc-facts{margin-bottom:14px;}
+.cc-lore .cc-defs{margin-bottom:14px;}
 .cc-lore-refs{display:grid;gap:8px;}
 .cc-extlink{display:flex;align-items:center;gap:12px;min-height:52px;padding:8px 14px;border-radius:var(--r-sm);border:1px solid color-mix(in srgb,var(--lore) 30%,transparent);background:var(--card-bg);transition:border-color .15s ease,background .15s ease;}
 .cc-extlink:hover{border-color:var(--lore);background:var(--card-bg-hover);}
@@ -118,7 +118,7 @@
 }
 /* A session's Global Notes: achievements as facts; allies and enemies as rows ruled in their tone (one label each) */
 h3.cc-plot-k{margin:18px 0 6px;}
-.cc-achv .cc-fact dt{width:150px;}
+.cc-achv .cc-def dt{width:150px;}
 .cc-ties{display:grid;gap:10px;margin:0 0 8px;padding:0;list-style:none;}
 .cc-tie{display:flex;flex-direction:column;gap:2px;padding:2px 0 2px 14px;border-left:2px solid var(--tone);}
 .cc-tie-n{font-size:var(--fs-body);font-weight:600;color:var(--title);}

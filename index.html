@@ -33,6 +33,7 @@
 <link rel="stylesheet" href="./css/graph.css">
 <link rel="stylesheet" href="./css/now.css">
 <script>if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol))addEventListener("load",function(){navigator.serviceWorker.register("./sw.js").catch(function(e){console.warn("[chronicle] offline copy unavailable:",e&&e.message);});});</script>
+<script src="./js/chronicle-icons.js"></script>
 <script src="./js/chronicle-model.js"></script>
 <!-- The campaign features (docs/plans/SHARED_ARCHITECTURE.md): each pure module registers itself with ChronicleModel.use,
      each view with ChronicleViews.register; their strings extend the main locales below, their styles are scoped. -->
@@ -184,6 +185,7 @@
                   </sc-if>
                   <sc-if value="{{ pt.isOpen }}">
                   <div class="cc-evlist">
+                    <sc-if value="{{ pt.lines }}">{{ pt.lines }}</sc-if>
                     <sc-for list="{{ pt.events }}" as="ev">
                       <a class="{{ ev.cls }}" href="{{ ev.href }}" data-ev="{{ ev.id }}" aria-current="{{ ev.current }}" aria-labelledby="{{ ev.lid }}" aria-describedby="{{ ev.did }}">
                         <span class="cc-kind" id="{{ ev.kid }}">{{ ev.icon }}<span class="cc-kind-l">{{ ev.meta }}</span></span>
@@ -572,7 +574,7 @@
         <sc-if value="{{ d.event }}">
           <div class="{{ e.kickCls }}">{{ e.icon }}<span class="cc-kick-k">{{ t.kinds.event }}</span><span class="cc-dot cc-kick-k"></span><span>{{ e.typeLabel }}</span><span class="cc-dot"></span><span>{{ e.kickWhen }}</span></div>
           <h1 class="cc-doc-h" tabIndex="-1" ref="{{ headRef }}">{{ e.title }}</h1>
-          <p class="cc-byline is-marked"><span class="cc-by">{{ icons.chronicle }}<a class="cc-a" href="{{ e.sessionHref }}">{{ e.sessionLabel }}{{ e.sessionTitle }}</a></span><sc-if value="{{ e.place }}"><span class="cc-sep">·</span><span class="cc-by">{{ icons.places }}<a class="cc-a" href="{{ e.place.href }}">{{ e.place.name }}</a></span></sc-if><sc-if value="{{ e.placeOnly }}"><span class="cc-sep">·</span><span class="cc-by">{{ icons.places }}{{ e.placeOnly }}</span></sc-if></p>
+          <p class="cc-byline is-marked"><span class="cc-by">{{ icons.sessions }}<a class="cc-a" href="{{ e.sessionHref }}">{{ e.sessionLabel }}{{ e.sessionTitle }}</a></span><sc-if value="{{ e.place }}"><span class="cc-sep">·</span><span class="cc-by">{{ icons.places }}<a class="cc-a" href="{{ e.place.href }}">{{ e.place.name }}</a></span></sc-if><sc-if value="{{ e.placeOnly }}"><span class="cc-sep">·</span><span class="cc-by">{{ icons.places }}{{ e.placeOnly }}</span></sc-if></p>
           <sc-if value="{{ xa }}"><div class="cc-actrow">{{ xa }}</div></sc-if>
           <p class="{{ e.leadCls }}" data-initial="{{ e.initial }}">{{ e.summary }}</p>
           <sc-if value="{{ e.description }}"><div class="cc-prose">{{ e.description }}</div></sc-if>
@@ -610,10 +612,10 @@
           <details class="cc-disc" onToggle="{{ onPics }}">
             <summary>{{ icons.map }}{{ t.event.whereWhen }}</summary>
             <div class="cc-disc-b">
-              <dl class="cc-facts">
-                <div class="cc-fact"><dt>{{ t.event.inWorld }}</dt><dd>{{ e.worldWhen }}<sc-if value="{{ e.worldSub }}"><span class="sub">{{ e.worldSub }}</span></sc-if></dd></div>
-                <div class="cc-fact"><dt>{{ t.event.atTable }}</dt><dd><a class="cc-a" href="{{ e.sessionHref }}">{{ e.sessionLabel }}{{ e.sessionTitle }}</a><sc-if value="{{ e.playedText }}"><span class="sub">{{ e.playedText }}</span></sc-if></dd></div>
-                <sc-if value="{{ e.place }}"><div class="cc-fact"><dt>{{ t.event.where }}</dt><dd><a class="cc-a" href="{{ e.place.href }}">{{ e.place.name }}</a><sc-if value="{{ e.place.trail }}"><span class="sub">{{ e.place.trail }}</span></sc-if></dd></div></sc-if>
+              <dl class="cc-defs">
+                <div class="cc-def"><dt>{{ t.event.inWorld }}</dt><dd>{{ e.worldWhen }}<sc-if value="{{ e.worldSub }}"><span class="sub">{{ e.worldSub }}</span></sc-if></dd></div>
+                <div class="cc-def"><dt>{{ t.event.atTable }}</dt><dd><a class="cc-a" href="{{ e.sessionHref }}">{{ e.sessionLabel }}{{ e.sessionTitle }}</a><sc-if value="{{ e.playedText }}"><span class="sub">{{ e.playedText }}</span></sc-if></dd></div>
+                <sc-if value="{{ e.place }}"><div class="cc-def"><dt>{{ t.event.where }}</dt><dd><a class="cc-a" href="{{ e.place.href }}">{{ e.place.name }}</a><sc-if value="{{ e.place.trail }}"><span class="sub">{{ e.place.trail }}</span></sc-if></dd></div></sc-if>
               </dl>
               <sc-if value="{{ e.hasCoords }}">
                 <a class="cc-minimap" href="{{ e.mapHref }}" aria-label="{{ t.event.openMapAria }}" style="{{ e.mini.at }}">
@@ -648,10 +650,10 @@
           <div class="cc-actrow"><button class="cc-act" onClick="{{ s.onFilter }}">{{ icons.chronicle }}{{ t.common.showInChronicle }}</button></div>
           <sc-if value="{{ s.isStub }}"><p class="cc-muted">{{ t.session.noLog }}</p></sc-if>
           <sc-if value="{{ s.hasTime }}">
-            <dl class="cc-facts">
-              <sc-if value="{{ s.hasStart }}"><div class="cc-fact"><dt>{{ t.session.began }}</dt><dd>{{ s.startedHere }}<sc-if value="{{ s.igStart }}"><span class="sub">{{ s.igStart }}</span></sc-if></dd></div></sc-if>
-              <sc-if value="{{ s.hasEnd }}"><div class="cc-fact"><dt>{{ t.session.ended }}</dt><dd>{{ s.endedHere }}<sc-if value="{{ s.igEnd }}"><span class="sub">{{ s.igEnd }}</span></sc-if></dd></div></sc-if>
-              <sc-if value="{{ s.igRest }}"><div class="cc-fact"><dt>{{ t.session.lastRest }}</dt><dd>{{ s.igRest }}</dd></div></sc-if>
+            <dl class="cc-defs">
+              <sc-if value="{{ s.hasStart }}"><div class="cc-def"><dt>{{ t.session.began }}</dt><dd>{{ s.startedHere }}<sc-if value="{{ s.igStart }}"><span class="sub">{{ s.igStart }}</span></sc-if></dd></div></sc-if>
+              <sc-if value="{{ s.hasEnd }}"><div class="cc-def"><dt>{{ t.session.ended }}</dt><dd>{{ s.endedHere }}<sc-if value="{{ s.igEnd }}"><span class="sub">{{ s.igEnd }}</span></sc-if></dd></div></sc-if>
+              <sc-if value="{{ s.igRest }}"><div class="cc-def"><dt>{{ t.session.lastRest }}</dt><dd>{{ s.igRest }}</dd></div></sc-if>
             </dl>
           </sc-if>
           <sc-if value="{{ s.hasIndex }}">
@@ -708,7 +710,7 @@
             <h2 class="cc-h2" data-blk="global" tabIndex="-1">{{ t.session.global }}</h2>
             <sc-if value="{{ s.hasAchievements }}">
               <h3 class="cc-plot-k">{{ t.session.achievements }}</h3>
-              <dl class="cc-facts cc-achv"><sc-for list="{{ s.achievements }}" as="a"><div class="cc-fact"><dt>{{ a.title }}</dt><dd>{{ a.text }}</dd></div></sc-for></dl>
+              <dl class="cc-defs cc-achv"><sc-for list="{{ s.achievements }}" as="a"><div class="cc-def"><dt>{{ a.title }}</dt><dd>{{ a.text }}</dd></div></sc-for></dl>
             </sc-if>
             <sc-if value="{{ s.hasAllies }}">
               <h3 class="cc-plot-k">{{ t.session.allies }}</h3>
@@ -781,10 +783,10 @@
             <div style="min-width:0;"><div class="cc-kick" style="margin-top:0;"><span class="cc-kick-k">{{ p.categoryLabel }}</span><sc-if value="{{ p.party }}"><span class="cc-dot cc-kick-k"></span><span>{{ p.party }}</span></sc-if></div><h1 class="cc-doc-h" tabIndex="-1" ref="{{ headRef }}">{{ p.name }}</h1><sc-if value="{{ p.role }}"><div class="cc-psub">{{ p.role }}</div></sc-if></div>
           </div>
           <sc-if value="{{ p.hasFacts }}">
-            <dl class="cc-facts">
-              <sc-if value="{{ p.race }}"><div class="cc-fact"><dt>{{ t.person.kind }}</dt><dd>{{ p.race }}</dd></div></sc-if>
-              <sc-if value="{{ p.aliases }}"><div class="cc-fact"><dt>{{ t.person.aka }}</dt><dd>{{ p.aliases }}</dd></div></sc-if>
-              <sc-if value="{{ p.sessText }}"><div class="cc-fact"><dt>{{ t.person.appears }}</dt><dd>{{ p.sessText }}</dd></div></sc-if>
+            <dl class="cc-defs">
+              <sc-if value="{{ p.race }}"><div class="cc-def"><dt>{{ t.person.kind }}</dt><dd>{{ p.race }}</dd></div></sc-if>
+              <sc-if value="{{ p.aliases }}"><div class="cc-def"><dt>{{ t.person.aka }}</dt><dd>{{ p.aliases }}</dd></div></sc-if>
+              <sc-if value="{{ p.sessText }}"><div class="cc-def"><dt>{{ t.person.appears }}</dt><dd>{{ p.sessText }}</dd></div></sc-if>
             </dl>
           </sc-if>
           <sc-if value="{{ p.canFilter }}"><div class="cc-actrow" style="margin-top:-6px;"><button class="cc-act" onClick="{{ p.onFilter }}">{{ icons.chronicle }}{{ t.common.showInChronicle }}</button>{{ xa }}</div></sc-if>
@@ -939,7 +941,7 @@
               <sc-if value="{{ lo.summary }}"><p class="cc-lore-p" lang="{{ lo.summaryLang }}">{{ lo.summary }}</p></sc-if>
               <sc-if value="{{ lo.fallbackNote }}"><p class="cc-lore-note">{{ lo.fallbackNote }}</p></sc-if>
               <sc-if value="{{ lo.noSummary }}"><p class="cc-lore-note" style="margin-top:0;">{{ t.lore.noSummary }}</p></sc-if>
-              <sc-if value="{{ lo.hasFacts }}"><dl class="cc-facts"><sc-for list="{{ lo.facts }}" as="lf"><div class="cc-fact"><dt>{{ lf.label }}</dt><dd>{{ lf.value }}</dd></div></sc-for></dl></sc-if>
+              <sc-if value="{{ lo.hasFacts }}"><dl class="cc-defs"><sc-for list="{{ lo.facts }}" as="lf"><div class="cc-def"><dt>{{ lf.label }}</dt><dd>{{ lf.value }}</dd></div></sc-for></dl></sc-if>
               <div class="cc-lore-refs"><sc-for list="{{ lo.refs }}" as="r"><a class="cc-extlink" href="{{ r.url }}" target="_blank" rel="noopener noreferrer"><span class="cc-extlink-b"><span class="cc-extlink-t">{{ r.label }}</span><span class="cc-extlink-s">{{ r.sub }}</span></span>{{ icons.external }}<span class="cc-sr">{{ t.lore.newTab }}</span></a></sc-for></div>
               <sc-if value="{{ lo.spoiler }}"><p class="cc-lore-warn">{{ lo.spoiler }}</p></sc-if>
               <p class="cc-lore-foot">{{ lo.footnote }}</p>
@@ -1249,107 +1251,19 @@ const Prefs = {
 const safeStorage = ()=>{ try{ return window.localStorage; }catch(e){ return null; } };
 
 // ── Icons (inline SVG, inherit currentColor) ──────────────────────────────
-const ICON_SHAPES = {
-  chronicle:["M4 5.5c2.5-1 5.5-.9 8 1 2.5-1.9 5.5-2 8-1v13c-2.5-1-5.5-.9-8 1-2.5-1.9-5.5-2-8-1z","M12 6.5v13"],
-  sessions: ["M4.5 6.5h15v13h-15z","M4.5 10.5h15","M8.5 4v4","M15.5 4v4"],
-  quests:   ["M6 21V4","M6 4.5h11l-2.5 4 2.5 4H6"],
-  characters:["M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6z","M3.5 19.5c.8-3.2 3-5 5.5-5s4.7 1.8 5.5 5","M16.5 11.3a2.4 2.4 0 1 0 0-4.8","M16 14.4c2.3.3 3.9 1.9 4.5 4.6"],
-  places:   ["M12 21s-6.5-6.2-6.5-11a6.5 6.5 0 0 1 13 0c0 4.8-6.5 11-6.5 11z","M12 12.3a2.3 2.3 0 1 0 0-4.6 2.3 2.3 0 0 0 0 4.6z"],
-  map:      ["M3.5 6.5 9 4l6 2.5L20.5 4v13.5L15 20l-6-2.5-5.5 2.5z","M9 4v13.5","M15 6.5V20"],
-  more:     ["M6 12h.01","M12 12h.01","M18 12h.01"],
-  search:   ["M10.5 17a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13z","M15.5 15.5 20.5 20.5"],
-  filter:   ["M4 6.5h16","M7 12h10","M10 17.5h4"],
-  back:     ["M14.5 5.5 8 12l6.5 6.5"],
-  target:   ["M12 19.5a7.5 7.5 0 1 0 0-15 7.5 7.5 0 0 0 0 15z","M12 14.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z","M12 2.5v2","M12 19.5v2","M2.5 12h2","M19.5 12h2"],
-  pin:      ["M12 21s-6.5-6.2-6.5-11a6.5 6.5 0 0 1 13 0c0 4.8-6.5 11-6.5 11z"],
-  layers:   ["M12 4 3.5 8.5 12 13l8.5-4.5z","M3.5 12.5 12 17l8.5-4.5","M3.5 16.5 12 21l8.5-4.5"],
-  lore:     ["M12 20.5a8.5 8.5 0 1 0 0-17 8.5 8.5 0 0 0 0 17z","M3.5 12h17","M12 3.5c2.4 2.3 3.6 5.1 3.6 8.5s-1.2 6.2-3.6 8.5c-2.4-2.3-3.6-5.1-3.6-8.5s1.2-6.2 3.6-8.5z"],
-  external: ["M14 4.5h5.5V10","M19.5 4.5 11 13","M17.5 13.5v5a1 1 0 0 1-1 1h-11a1 1 0 0 1-1-1v-11a1 1 0 0 1 1-1h5"],
-  next:     ["M9.5 5.5 16 12l-6.5 6.5"],
-  sort:     ["M7.5 4.5v15","M4 8l3.5-3.5L11 8","M16.5 19.5v-15","M13 16l3.5 3.5L20 16"],
-  check:    ["M5 12.5l4.5 4.5L19 7.5"],
-  help:     ["M12 20.5a8.5 8.5 0 1 0 0-17 8.5 8.5 0 0 0 0 17z","M9.6 9.4a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.2-2.4 3.7","M12 16.8v.3"],
-  star:     ["M12 3.6l2.55 5.25 5.75.85-4.15 4.05.98 5.75L12 16.8l-5.13 2.7.98-5.75L3.7 9.7l5.75-.85z"],   // favourite (filled by CSS when on)
-  recent:   ["M12 20.5a8.5 8.5 0 1 0 0-17 8.5 8.5 0 0 0 0 17z","M12 7.5V12l3.2 2"],
-  legend:   ["M4 6.5h3","M10 6.5h10","M4 12h3","M10 12h10","M4 17.5h3","M10 17.5h10"],
-  recap:    ["M11.5 6 5.5 12l6 6","M18.5 6l-6 6 6 6"],
-  unfold:   ["M7.5 9 12 4.5 16.5 9","M7.5 15l4.5 4.5 4.5-4.5"],     // expand every branch
-  fold:     ["M7.5 4.5 12 9l4.5-4.5","M7.5 19.5 12 15l4.5 4.5"],    // collapse every branch
-  // The Taller del Cronista and the map editor
-  quill:    ["M19.5 3.5c-6 1-10.5 5.5-12.5 13l-1.5 4","M19.5 3.5c.5 5-2.5 9.5-8 11.5","M9.5 12.5h4.5"],
-  plus:     ["M12 5v14","M5 12h14"],
-  edit:     ["M4.5 19.5h4l10-10-4-4-10 10z","M13 7l4 4"],
-  copy:     ["M9 9h10.5v10.5H9z","M15 9V4.5H4.5V15H9"],
-  download: ["M12 4v11","M7.5 10.5 12 15l4.5-4.5","M5 19.5h14"],
-  upload:   ["M12 15V4","M7.5 8.5 12 4l4.5 4.5","M5 19.5h14"],
-  undo:     ["M9 7.5 4.5 12 9 16.5","M4.5 12H15a4.5 4.5 0 0 1 0 9h-2"],
-  trash:    ["M4.5 7h15","M9.5 7V4.5h5V7","M6.5 7l1 13h9l1-13"],
-  warn:     ["M12 4 2.5 20h19z","M12 10v4.5","M12 17.3v.2"],
-  crosshair:["M12 19.5a7.5 7.5 0 1 0 0-15 7.5 7.5 0 0 0 0 15z","M12 2.5v5","M12 16.5v5","M2.5 12h5","M16.5 12h5"],
-  // The campaign features (sections, modes and their kinds of entry)
-  arcs:     ["M3.5 18.5c2.5-8 5.5-12 8.5-12s6 4 8.5 12","M17.5 16.2l3 2.3 1.6-3.2","M12 6.5v-3"],                                   // an arc rising and falling
-  battles:  ["M12 3.5 19 6v5.5c0 4.3-2.9 7.6-7 9-4.1-1.4-7-4.7-7-9V6z","M12 8v8.5","M8.5 11.5h7"],                                    // a shield
-  calendar: ["M4.5 6.5h15v13h-15z","M4.5 10.5h15","M8.5 4v4","M15.5 4v4","M8.5 14h.01","M12 14h.01","M15.5 14h.01","M8.5 17h.01","M12 17h.01"],
-  graph:    ["M6 9a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z","M18 9a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z","M12 20.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z","M8.5 6.5h7","M7.3 8.8l3.5 6.6","M16.7 8.8l-3.5 6.6"],
-  now:      ["M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z","M12 3v2.5","M12 18.5V21","M3 12h2.5","M18.5 12H21","M5.6 5.6l1.8 1.8","M16.6 16.6l1.8 1.8","M5.6 18.4l1.8-1.8","M16.6 7.4l1.8-1.8"],   // the sun overhead
-};
-// Event types — exactly one icon per type of ChronicleModel.EVENT_TYPES, always shown with the
-// type's label and tinted with its family colour (--ev-<family>). Same 24px stroke style as above.
-const EVENT_ICON_SHAPES = {
-  combat:       ["M14.5 17.5 3 6V3h3l11.5 11.5","M13 19l6-6","M16 16l4 4","M19 21l2-2","M14.5 6.5 18 3h3v3l-3.5 3.5","M5 14l4 4","M7 17l-3 3","M3 19l2 2"],          // crossed swords
-  encounter:    ["M10 10.5a3.25 3.25 0 1 0 0-6.5 3.25 3.25 0 0 0 0 6.5z","M3.5 20c.6-3.7 3.2-6.2 6.5-6.2s5.9 2.5 6.5 6.2","M19.5 4.5V11","M19.5 14.3v.4"], // someone appears
-  conversation: ["M4.5 4h9a2 2 0 0 1 2 2v5.5a2 2 0 0 1-2 2H8.5L5 16.5v-3h-.5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z","M15.5 8.5h4a2 2 0 0 1 2 2V16a2 2 0 0 1-2 2H19v3l-3.5-3H11a2 2 0 0 1-2-2v-.5"], // speech bubbles
-  revelation:   ["M10 2.5c.6 4 2.9 6.4 7 7.5-4.1 1.1-6.4 3.5-7 7.5-.6-4-2.9-6.4-7-7.5 4.1-1.1 6.4-3.5 7-7.5z","M18.5 14.5c.3 1.6 1.2 2.6 2.8 3-1.6.4-2.5 1.4-2.8 3-.3-1.6-1.2-2.6-2.8-3 1.6-.4 2.5-1.4 2.8-3z","M19 3v3","M17.5 4.5h3"], // sparkles
-  vision:       ["M2.5 13.5s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6z","M12 16.25a2.75 2.75 0 1 0 0-5.5 2.75 2.75 0 0 0 0 5.5z","M12 2.5V5","M5.6 4.6l1.5 1.9","M18.4 4.6l-1.5 1.9"], // radiant eye
-  dream:        ["M19.5 14.6A7.8 7.8 0 1 1 9.4 4.5a6.3 6.3 0 0 0 10.1 10.1z","M17 3.5v3","M15.5 5h3"],                                                  // moon and star
-  decision:     ["M12 3.5v17","M8.5 20.5h7","M5 7h14","M5 7l-2.5 6.5","M5 7l2.5 6.5","M2.5 13.5h5a2.5 2.5 0 0 1-5 0z","M19 7l-2.5 6.5","M19 7l2.5 6.5","M16.5 13.5h5a2.5 2.5 0 0 1-5 0z"], // scales
-  discovery:    ["M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z","M15.8 8.2l-2.1 5.5-5.5 2.1 2.1-5.5z"],                                                         // compass
-  quest:        ["M6 21V4","M6 4.5h11l-2.5 4 2.5 4H6"],                                                                                                 // the quest flag (same concept as the Quests section)
-  travel:       ["M12 3v18","M12 5.5h6.5l2 2-2 2H12","M12 12H5.5l-2 2 2 2H12","M9.5 21h5"],                                                             // signpost
-  planar:       ["M5.5 20.5V10a6.5 6.5 0 0 1 13 0v10.5","M3.5 20.5h17","M12 9.5l1 2.5 2.5 1-2.5 1-1 2.5-1-2.5-2.5-1 2.5-1z"],                         // portal: a doorway holding a star
-  downtime:     ["M12 3c2.8 2.7 4.3 4.9 4.3 7.3a4.3 4.3 0 0 1-8.6 0c0-1.5.6-2.7 1.7-3.8.3 1.2 1 2 2 2.3-.5-2.2-.2-3.9.6-5.8z","M4.5 20.5l15-4","M19.5 20.5l-15-4"], // campfire
-  other:        ["M12 3.5 19 12l-7 8.5L5 12z","M12 13.2a1.2 1.2 0 1 0 0-2.4 1.2 1.2 0 0 0 0 2.4z"],                                                       // plain lozenge
-};
-// Quest status, by tone (ChronicleModel.QUEST_STATUS[status].tone) — always next to the status label.
-const STATUS_ICON_SHAPES = {
-  active:  ["M12 20.5a8.5 8.5 0 1 0 0-17 8.5 8.5 0 0 0 0 17z",{fill:"M12 7a5 5 0 0 1 0 10z"}],                      // half-filled: under way
-  pending: ["M7 3.5h10","M7 20.5h10","M8 3.5c0 4.5 4 5.5 4 8.5s-4 4-4 8.5","M16 3.5c0 4.5-4 5.5-4 8.5s4 4 4 8.5"],  // hourglass
-  done:    ["M12 20.5a8.5 8.5 0 1 0 0-17 8.5 8.5 0 0 0 0 17z","M8.3 12.4l2.5 2.5 5-5.4"],                          // check
-  failed:  ["M12 20.5a8.5 8.5 0 1 0 0-17 8.5 8.5 0 0 0 0 17z","M9.2 9.2l5.6 5.6","M14.8 9.2l-5.6 5.6"],             // cross
-  other:   ["M12 20.5a8.5 8.5 0 1 0 0-17 8.5 8.5 0 0 0 0 17z",{fill:"M12 13.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3z"}],
-  late:    ["M12 4 21 19.5H3z","M12 10v4.5",{fill:"M12 17.9a.9.9 0 1 0 0-1.8.9.9 0 0 0 0 1.8z"}],                   // warning triangle: past its deadline
-  // How a battle ended, and how each person came out of it: their own marks, never a quest's.
-  victory:     ["M4.5 17 3 7.5l5 4L12 5l4 6.5 5-4L19.5 17z","M4.5 20.5h15"],                                        // crown
-  defeat:      ["M12 20.5c-4.5-1.8-7-4.8-7-9V5.7l7-2.4 7 2.4v5.8c0 4.2-2.5 7.2-7 9z","M13 3.7l-2.6 5 3.2 2.9-2.4 4.6"], // broken shield
-  retreat:     ["M20 19v-4.5A5.5 5.5 0 0 0 14.5 9H4.5","M8.7 4.8 4.5 9l4.2 4.2"],                                   // turning back
-  interrupted: ["M12 20.5a8.5 8.5 0 1 0 0-17 8.5 8.5 0 0 0 0 17z","M10 9v6","M14 9v6"],                            // pause
-  undecided:   ["M12 20.5a8.5 8.5 0 1 0 0-17 8.5 8.5 0 0 0 0 17z","M8.3 12h7.4"],                                  // neither side
-  ambiguous:   ["M12 20.5v-6L5 7","M12 14.5 19 7","M4.5 11.5v-5h5","M19.5 11.5v-5h-5"],                            // a path that forks: it can be read two ways
-  survived:    ["M12 20S4.5 15.4 4.5 9.9A4.1 4.1 0 0 1 12 7.5a4.1 4.1 0 0 1 7.5 2.4C19.5 15.4 12 20 12 20z"],      // heart
-  died:        ["M12 3.5a7.5 7.5 0 0 0-4.3 13.6v3.4h8.6v-3.4A7.5 7.5 0 0 0 12 3.5z","M12 17.8v2.7",{fill:"M9.2 12.9a1.6 1.6 0 1 0 0-3.2 1.6 1.6 0 0 0 0 3.2zM14.8 12.9a1.6 1.6 0 1 0 0-3.2 1.6 1.6 0 0 0 0 3.2z"}], // skull
-  captured:    ["M4.5 4.5h15","M4.5 19.5h15","M7 4.5v15","M12 4.5v15","M17 4.5v15"],                                // bars
-  escaped:     ["M13 4H5.5v16H13","M10.5 12H21","M17 8l4 4-4 4"],                                                   // out of the door
-};
-// Kinds of place — one icon per ChronicleModel.PLACE_KINDS key, plus "place" for a place recorded without
-// a known kind (place.kindKey). Always beside the kind's label or the place's name; planes in the arcane colour.
-const PLACE_ICON_SHAPES = {
-  continent: ["M12 20.5a8.5 8.5 0 1 0 0-17 8.5 8.5 0 0 0 0 17z","M6.2 7.6c1.3.4 2.6 1.3 2.6 2.7 0 1.5-1.9 1.6-1.9 3.2 0 1.5 1.6 2 1.6 3.6","M14 4c-.5 1.4.4 2.6 1.8 2.8 1.3.2 2.2-.6 3.4 0","M20.3 13.6c-1.5-.3-2.8.5-3.2 1.8-.4 1.4.5 2.7.1 4"],   // a globe and its lands
-  region:    ["M2.5 19.5h19","M4 19.5 9.5 10l4 7","M11.5 19.5 15.5 13l4.5 6.5"],                                                                              // mountains
-  sea:       ["M2.5 8c1.5 0 2.3-1.5 4.75-1.5s3.25 1.5 4.75 1.5 2.3-1.5 4.75-1.5 3.25 1.5 4.75 1.5","M2.5 13c1.5 0 2.3-1.5 4.75-1.5s3.25 1.5 4.75 1.5 2.3-1.5 4.75-1.5 3.25 1.5 4.75 1.5","M2.5 18c1.5 0 2.3-1.5 4.75-1.5s3.25 1.5 4.75 1.5 2.3-1.5 4.75-1.5 3.25 1.5 4.75 1.5"], // waves
-  city:      ["M3.5 20.5V5.5h3.5v3h2.5v-3h5v3h2.5v-3h3.5v15h-6v-3.5a2.5 2.5 0 0 0-5 0v3.5z"],                                                              // castle walls and gate
-  district:  ["M3 20.5h18","M4 20.5V12l3.5-3 3.5 3v8.5","M11 20.5V9.5l4.5-3.5 4.5 3.5v11","M7.5 20.5v-3","M15.5 20.5v-3.5","M15.5 11.5v.01"],             // houses side by side
-  site:      ["M4 10.5 12 4l8 6.5","M5.5 9.3v11.2h13V9.3","M10 20.5v-4.5a2 2 0 0 1 4 0v4.5"],                                                            // one building
-  plane:     ["M12 11a2 2 0 0 1 4 0 4 4 0 0 1-8 0 6 6 0 0 1 12 0 8 8 0 0 1-16 0"],                                                                     // a spiral: another plane of existence
-  place:     ["M12 21s-6.5-6.2-6.5-11a6.5 6.5 0 0 1 13 0c0 4.8-6.5 11-6.5 11z","M12 12.3a2.3 2.3 0 1 0 0-4.6 2.3 2.3 0 0 0 0 4.6z"],                     // a map marker (no kind recorded)
-};
+// The drawings are data, in js/chronicle-icons.js, and so is which one stands for what (its CONCEPTS): iconOf("deadline").
+const Icons = window.ChronicleIcons;
 // Decorative: every icon is aria-hidden; its meaning is always also given as text (label, title or aria-label).
 const svgIcon = (ds,sw) => h("svg",{className:"cc-ico",viewBox:"0 0 24 24",fill:"none",stroke:"currentColor",strokeWidth:sw,strokeLinecap:"round",strokeLinejoin:"round","aria-hidden":"true",focusable:"false"},
   ds.map((d,i)=>typeof d==="string"?h("path",{key:i,d}):h("path",{key:i,d:d.fill,fill:"currentColor",stroke:"none"})));
 const iconSet = (shapes,sw) => Object.fromEntries(Object.entries(shapes).map(([k,ds])=>[k,svgIcon(ds,typeof sw==="function"?sw(k):sw)]));
-const ICONS = iconSet(ICON_SHAPES,k=>k==="more"?3:1.7);
-const EVENT_ICONS = iconSet(EVENT_ICON_SHAPES,1.6);
-const STATUS_ICONS = iconSet(STATUS_ICON_SHAPES,1.8);
-const PLACE_ICONS = iconSet(PLACE_ICON_SHAPES,1.6);
+const ICONS = iconSet(Icons.ICON_SHAPES,k=>k==="more"?3:1.7);
+const EVENT_ICONS = iconSet(Icons.EVENT_ICON_SHAPES,1.6);
+const STATUS_ICONS = iconSet(Icons.STATUS_ICON_SHAPES,1.8);
+const PLACE_ICONS = iconSet(Icons.PLACE_ICON_SHAPES,1.6);
+const PERSON_ICONS = iconSet(Icons.PERSON_ICON_SHAPES,1.6);
+const ICON_SETS = { ICON:ICONS, EVENT:EVENT_ICONS, STATUS:STATUS_ICONS, PLACE:PLACE_ICONS, PERSON:PERSON_ICONS };
+const iconOf = name => { const c=Icons.find(name); return c?ICON_SETS[c.set][c.key]:null; };
 
 // ── Route line styles: one colour + dash pattern per party member (party order) ─
 const ROUTE_DASHES = ["8 4", "2 4", "11 4 2 4", "5 3 1 3"];
@@ -1421,7 +1335,11 @@ const FIND_STATE = { sessions:"sessionsQuery", quests:"questsQuery", characters:
 const FIND_SAY = 900;                              // ms of quiet after typing before the new count is said aloud
 const RECENT_DWELL = 1200;                         // ms an entry stays open before it counts as viewed
 const IS_MAC = /Mac|iPhone|iPad/.test((navigator.platform||"")+(navigator.userAgent||""));
-const GROUP_ICON = { character:"characters", event:"chronicle", quest:"quests", place:"places", session:"sessions", recent:"recent", arc:"arcs", battle:"battles", commitment:"calendar" };
+// Each kind of entry (and the search's other groups) → its concept in js/chronicle-icons.js.
+const GROUP_ICON = { character:"character", event:"event", quest:"quest", place:"place", session:"session", recent:"recent", arc:"arc", battle:"combat", commitment:"commitment" };
+// The facts every list says the same way (locales › fact) → the concept whose icon each one carries.
+const FACT_ICON = { session:"session", updated:"session", seen:"session", played:"played", day:"calendar", noDeadline:"deadline", events:"event",
+  quests:"quest", commitments:"commitment", arcs:"arc", combats:"combat", places:"place", people:"character", members:"character", sessions:"session" };
 const Views = window.ChronicleViews || { list:()=>[], sectionOf:()=>null, modesOf:()=>[], detailOf:()=>null, blocksFor:()=>[], actionsFor:()=>[], searchRowsFor:()=>[] };
 const enc = s => encodeURIComponent(s);
 const HI_RES_MAP = "assets/exandria-map.jpeg";
@@ -1464,6 +1382,7 @@ class Component extends DCLogic {
       filters:{...M.EMPTY_FILTERS, pcs:[], ...(savedFilters&&typeof savedFilters==="object"?savedFilters:{})},
       filtersOpen:false,
       groupBy:prefs.groupBy==="session"?"session":"day",
+      density:prefs.view||M.DEFAULT_VIEW,            // every list: a line per entry or a card (`view` is the map's own)
       sortDesc:order.chronicle==="desc",             // Chronicle: latest first unless the user chose otherwise
       sessionsDesc:order.sessions==="desc",          // Sessions: oldest first unless the user chose otherwise
       collapsedGroups:{},
@@ -2259,6 +2178,14 @@ class Component extends DCLogic {
   savePref(patch)      { Prefs.set("chronicle-prefs",M.normalizePrefs({...M.normalizePrefs(Prefs.get("chronicle-prefs",null)),...patch})); }
   setGroupBy(groupBy)  { this.setState({groupBy}); this.savePref({groupBy}); }
   setChronicleOrder(desc){ this.setState({sortDesc:desc}); this.savePref({chronicleOrder:desc?"desc":"asc"}); }
+  // One choice for every list. What was on screen stays where it was: the rows above it change their height.
+  setView(v){
+    if(!M.VIEWS.includes(v)||v===this.state.density) return;
+    const el=this._mainEl, rows=()=>el?[...el.querySelectorAll(":is(.cc-list,.cc-evlist)>a[href]")]:[], top=()=>el.getBoundingClientRect().top;
+    const at=el&&el.scrollTop>0?rows().find(a=>a.getBoundingClientRect().bottom>top()+60):null, was=at?at.getBoundingClientRect().top:0, href=at&&at.getAttribute("href");
+    this.setState({density:v},()=>{ const now=href&&rows().find(a=>a.getAttribute("href")===href); if(now) el.scrollTop+=now.getBoundingClientRect().top-was; });
+    this.savePref({view:v});
+  }
   setSessionsOrder(desc) { this.setState({sessionsDesc:desc}); this.savePref({sessionsOrder:desc?"desc":"asc"}); }
 
   // ── Link + presentation helpers ───────────────────────────────────────────
@@ -2292,6 +2219,7 @@ class Component extends DCLogic {
   cardIds(kind,id,more){ const at=`cc-${kind}-${id}`; return { tid:`${at}-t`, kid:`${at}-k`, did:`${at}-d`, lid:[`${at}-t`,...(more||[`${at}-k`])].join(" ") }; }
   // A place is identified the same way everywhere (index, chips, search, its own page): its kind's icon
   // (arcane-tinted on other planes) beside its name or the kind's label.
+  personIcon(p)   { return PERSON_ICONS[p&&p.category]||PERSON_ICONS.person; }
   placeIcon(pl)   { return PLACE_ICONS[pl&&pl.kindKey]||PLACE_ICONS.place; }
   placeChip(pl)   { return { href:this.href("place",pl.id), label:pl.name, sub:pl.kindLabel, icon:this.placeIcon(pl), icoCls:"cc-chip-ico"+(pl.isPlanar?" is-planar":"") }; }
   evRow(ev)       { return { href:this.href("event",ev.id), title:this.title(ev), summary:ev.summary, when:`${ev.typeLabel} · ${this.dayText(ev)}`, session:ev.session, sessionLabel:this.sessLabel(ev.session),
@@ -2336,15 +2264,20 @@ class Component extends DCLogic {
       navigate:(hash,o)=>app.navigate(hash,o), say:msg=>app._say(msg), headRef:app.headRef,
       personChip:(p,sub)=>app.personChip(p,sub), placeChip:pl=>app.placeChip(pl), entityRow:(k,e,q)=>app.entityRow(k,e,q),
       evRow:ev=>app.evRow(ev), questRow:q=>app.questRow(q), eventCard:(ev,o)=>app.eventCard(ev,o),
-      hl:(text,q)=>app.hl(text,q), marked:(text,r)=>app.marked(text,r), excerpt:(text,q)=>M.excerpt(text,q), why:(hit,words,own,labelOf)=>app._why(hit,words,own,labelOf),
+      hl:(text,q)=>app.hl(text,q), marked:(text,r)=>app.marked(text,r), excerpt:(text,q)=>M.excerpt(text,q), why:(hit,words,own,labelOf,max)=>app._why(hit,words,own,labelOf,max),
       metaLine:parts=>app.metaLine(parts), dayText:ev=>app.dayText(ev), sessLabel:n=>app.sessLabel(n), title:ev=>app.title(ev),
       fmtPlayed:iso=>M.fmtDate(iso,app.t("date.monthsShort")), options:(l,a)=>app.options(l,a), cmp:(a,b)=>app.cmp(a,b),
       isOpen:(k,i)=>app.isOpen(k,i), curOf:(k,i)=>app.curOf(k,i), evFamily:ev=>app.evFamily(ev),
+      // How much the lists say: `view` = "compact" (a line per entry, line()) or "detailed" (a card), density() its switch.
+      get view(){ return app.state.density; }, density:()=>app._densityEl(), line:o=>app.lineEl(o),
+      // One fact with its icon, some side by side, the ones every list shares (locales › fact), a deadline, a stack of portraits.
+      fact:(icon,value,o)=>app.factEl(icon,value,o), facts:(list,id)=>app.factsEl(list,id), factOf:(name,params,o)=>app.factOf(name,params,o),
+      dueFact:(st,o)=>app.dueFact(st,o), seals:(ids,size,o)=>app.sealsEl(ids,size,o),
       seal:p=>styleOf(app.seal(p)), sealCls:(p,x)=>app.sealCls(p,x), mono:p=>app.mono(p),
-      icon:name=>ICONS[name]||null, eventIcon:ev=>app.evIcon(ev), statusIcon:tone=>app.statusIcon(tone), placeIcon:pl=>app.placeIcon(pl),
+      icon:iconOf, eventIcon:ev=>app.evIcon(ev), statusIcon:tone=>app.statusIcon(tone), placeIcon:pl=>app.placeIcon(pl), personIcon:p=>app.personIcon(p),
       // The page's own markup for what the helpers above describe (chips, rows, badges, event timelines).
       chip:vm=>app.chipEl(vm), relRow:vm=>app.relRowEl(vm), evRowEl:vm=>app.evRowEl(vm), badge:(tone,label,id)=>app.badgeEl(tone,label,id), cardIds:(kind,id,more)=>app.cardIds(kind,id,more),
-      beats:(refs,o)=>app.beatsEl(refs,o), action:(href,icon,label)=>h("a",{className:"cc-act",href},ICONS[icon]||null,label),
+      beats:(refs,o)=>app.beatsEl(refs,o), action:(href,icon,label)=>h("a",{className:"cc-act",href},iconOf(icon),label),
       // A feature section's heading, as the page's own sections draw it: the party's name, the title, a line under it.
       // The band every section opens with: its title, one fact (words or an element) and what goes at the end of the row.
       sectionHead:(title,sub,end)=>h("div",{className:"cc-sechead"},h("h1",{className:"cc-sec-h"},title),sub?h(typeof sub==="object"?"div":"p",{className:"cc-sec-sub"},sub):null,end||null),
@@ -2428,6 +2361,46 @@ class Component extends DCLogic {
       :who.map(p=>h("span",{key:p.id,className:this.sealCls(p,"sm"),"aria-hidden":"true",style:styleOf(this.seal(p))},this.mono(p)));
     return h("span",{className:`cc-own is-${o.kind}`,id},seals,h("span",{className:said?"cc-sr":undefined},this.t(`quests.own.${o.kind}`,{names})));
   }
+  // One fact of an entry: the icon of what it is about (a concept of js/chronicle-icons.js) and the few words a list has
+  // room for. `label` = the whole phrase, what a screen reader says and the mouse is told, when the words alone do not say it.
+  // tone = what its colour means (danger, urgent, good, info, magic, story, unknown: --sem-*) or a state's own (.tone-<it>);
+  // href makes it a link.
+  factEl(icon,value,o){
+    const x=o||{}, full=x.label&&x.label!==value?x.label:"";
+    return h(x.href?"a":"span",{key:x.key||icon,className:"cc-fact"+(x.tone?` tone-${x.tone}`:"")+(x.cls?` ${x.cls}`:""),href:x.href,title:full||undefined},
+      iconOf(icon),h("span",{className:"cc-fact-v","aria-hidden":full?"true":undefined},value),full?h("span",{className:"cc-sr"},full):null);
+  }
+  // Facts side by side: they wrap between them, never inside one; the room between them is what parts them (a pause, when read out).
+  factsEl(list,id){
+    const xs=(list||[]).filter(Boolean); if(!xs.length) return null;
+    return h("span",{className:"cc-facts",id},xs.map((x,i)=>i?h(Fragment,{key:`f${i}`},h("span",{className:"cc-sr"},", "),x):x));
+  }
+  // The facts every list says the same way (locales › fact): factOf("updated",{n:17}), factOf("events",{count:12}).
+  factOf(name,params,o){ return this.factEl(FACT_ICON[name],this.t(`fact.${name}`,params),{key:name,label:this.t(`fact.${name}Full`,params),...o}); }
+  // A commitment's deadline, from the calendar's commitmentState or a group of them: "≈ Día 41 · hora no registrada".
+  dueFact(st,o){
+    const late=st.display==="overdue", t=this.t;
+    if(!st.dueShort) return this.factOf("noDeadline",null,{tone:"unknown",...o});
+    return this.factEl(late?"late":"deadline",[st.dueShort,st.dueHint].filter(Boolean).join(" · "),{key:"due",tone:late?"danger":st.display==="pending"?"urgent":undefined,label:[st.dueText,st.leftText].filter(Boolean).join(" · "),...o});
+  }
+  // The people of something as their portraits, one over the edge of the other; their names for a screen reader and the
+  // mouse (quiet: the words beside it already give them).
+  sealsEl(ids,size,o){
+    const x=o||{}, ps=(ids||[]).map(id=>this.model.personById.get(id)).filter(Boolean), names=ps.map(p=>p.name).join(this.t("common.listSep")); if(!ps.length) return null;
+    return h("span",{className:"cc-seals",id:x.id,title:names,"aria-hidden":x.quiet?"true":undefined},
+      ps.map(p=>h("span",{key:p.id,className:this.sealCls(p,size||"sm"),style:styleOf(this.seal(p)),"aria-hidden":"true"},this.mono(p))),x.quiet?null:h("span",{className:"cc-sr"},names));
+  }
+  // An entry in one line, in every list's compact view: its icon, its title — whole, on two lines if need be —, and at the
+  // end what tells it from the others (portraits, facts). `kind` is the word the icon stands for, read with the title; `why`,
+  // the line a search adds. ids = cardIds(…): named by title and kind, described by the rest, like the cards.
+  lineEl(o){
+    const x=o.ids, by=[o.end?`${x.did}-e`:"",o.why?x.did:""].filter(Boolean).join(" ");
+    return h("a",{key:o.key||o.href,className:"cc-line"+(o.cls?` ${o.cls}`:"")+(o.open?" is-sel":""),href:o.href,"aria-current":o.current,"aria-labelledby":x.lid,"aria-describedby":by||undefined,...o.data},
+      h("span",{className:o.icoCls||"cc-evico"},o.icon),
+      h("span",{className:"cc-line-t"},h("span",{id:x.tid},o.title),o.kind?h("span",{className:"cc-sr",id:x.kid},o.kind):null),
+      o.end?h("span",{className:"cc-line-e",id:`${x.did}-e`},o.end):null,
+      o.why?h("span",{className:"cc-line-w",id:x.did},o.why):null);
+  }
   // A status / result badge: the tone's icon and its label (never colour alone).
   badgeEl(tone,label,id){ return h("span",{className:`cc-badge tone-${tone||"other"}`,id},this.statusIcon(tone),label); }
   // An event-reference timeline — [{eventId, role?, note?, certainty?}] in their recorded order, grouped by session:
@@ -2448,15 +2421,25 @@ class Component extends DCLogic {
       h("a",{className:"cc-beats-h",href:this.href("session",g.no)},this.sessLabel(g.no)),
       h("ol",{className:"cc-beats-l"},g.items.map(beat)))));
   }
+  // How much the lists say (setView): the two buttons, and the control a section puts in its band or bar. Icon and word; on
+  // phones the icon alone, its name for a screen reader and what it does in the title.
+  _densityBtns(live,then,of){
+    const t=this.t;
+    return M.VIEWS.map(v=>{ const on=live&&this.state.density===v;
+      return h("button",{key:v,type:"button",className:on?"is-on":"","aria-pressed":on?"true":"false",title:`${of||t(`view.${v}`)}: ${t(`view.${v}Title`)}`,onClick:()=>{ this.setView(v); if(then) then(); }},ICONS[v],h("span",null,t(`view.${v}`))); });
+  }
+  _densityEl(){ return h("div",{className:"cc-seg cc-density",role:"group","aria-label":this.t("view.aria")},this._densityBtns(true)); }
   // A base section's mode switch and current mode (MODES + the views that render them).
   _modeVm(section){
     const modes=Views.modesOf(section).filter(x=>MODES[section]&&MODES[section][x.id]);
     if(!modes.length) return { isList:true, sw:null, view:null };
     const cur=this.state.modes[section], md=cur?modes.find(x=>x.id===cur.id):null, t=this.t;
-    const btn=(key,label,icon,on,go)=>h("button",{key,type:"button",className:on?"is-on":"","aria-pressed":on?"true":"false",onClick:()=>{ if(!on) this.navigate(go); }},icon,h("span",null,label));
+    const btn=(key,label,icon,on,go)=>h("button",{key,type:"button",className:on?"is-on":"",title:label,"aria-pressed":on?"true":"false",onClick:()=>{ if(!on) this.navigate(go); }},icon,h("span",null,label));
+    // The Chronicle's list in its two densities stands beside its calendar: three ways of seeing the same events. Choosing a
+    // density from the calendar goes back to the timeline.
     const sw=h("div",{className:"cc-seg cc-modes",role:"group","aria-label":t("modes.aria")},
-      btn("list",t(`modes.${section}`),ICONS[section==="chronicle"?"chronicle":"legend"],!md,routeHash({section})),
-      ...modes.map(x=>btn(x.id,this._run(x.owner,"mode label",()=>x.label(this.ui(x.owner)))||x.id,ICONS[x.icon]||null,!!md&&md.id===x.id,routeHash({section,mode:x.id}))));
+      section==="chronicle"?this._densityBtns(!md,()=>{ if(md) this.navigate(routeHash({section})); },t("modes.chronicle")):btn("list",t(`modes.${section}`),ICONS.legend,!md,routeHash({section})),
+      ...modes.map(x=>btn(x.id,this._run(x.owner,"mode label",()=>x.label(this.ui(x.owner)))||x.id,iconOf(x.icon),!!md&&md.id===x.id,routeHash({section,mode:x.id}))));
     const view=md?this._run(md.owner,`mode ${md.id}`,()=>md.render(this.ui(md.owner),cur.arg)):null;
     return { isList:!md, sw, view };
   }
@@ -2484,6 +2467,7 @@ class Component extends DCLogic {
     // Latest first reverses the days/sessions; each one still reads in its recorded order.
     const groups=M.chronicleGroups(evs,{groupBy:st.groupBy,order:st.sortDesc?"desc":"asc"}).map(g=>({key:g.key,evs:g.events,parts:g.parts}));
     const lastNo=(M.latestSession(m)||{}).no, narrowed=M.activeFilterCount(f)>0||!!(f.text&&f.text.trim());
+    const words=st.density==="compact"&&f.text?f.text.trim():"", found=words?this._found("chronicle"):null;
     const vm=groups.map(g=>{
       const first=g.evs[0], isOpen=!st.collapsedGroups[g.key];
       let label, sub;
@@ -2503,14 +2487,20 @@ class Component extends DCLogic {
         meta:[ev.typeLabel, st.groupBy==="session"?this.dayText(ev):""].filter(Boolean).join(" · "),
         cls:`cc-card ${this.evFamily(ev)}`+(this.isOpen("event",ev.id)?" is-sel":""), current:this.curOf("event",ev.id), ...this.cardIds("ev",ev.id),
       });
+      // The same in one line (compact): the icon says the kind, the portraits who took part. By session, the day is said where
+      // it changes. In a search, the words in their sentence, unless the title already holds them.
+      const lines=list=>list.map((ev,i)=>{ const vm=card(ev), day=st.groupBy==="session"&&(!i||this.dayText(list[i-1])!==this.dayText(ev))?this.dayText(ev):"", seals=this.sealsEl(ev.characterIds);
+        return this.lineEl({ key:ev.id, href:vm.href, ids:vm, ...this.evIco(ev), kind:vm.meta, title:words?this.hl(vm.title,words):vm.title, open:this.isOpen("event",ev.id), current:vm.current, data:{"data-ev":ev.id},
+          end:day||seals?h(Fragment,null,day?h("span",{className:"cc-line-m","aria-hidden":"true"},day):null,seals):null, why:words?this._why(found.hits.get(ev.id),words,"summary",null,100):null }); });
+      const shown=list=>(st.density==="compact"?{ lines:lines(list), events:[] }:{ lines:null, events:list.map(card) });
       // A day told in several sessions is divided by them, in the chosen order: each one folds, and in a long day only the
       // first starts open (a search or a filter opens them all: what it found is never behind a fold).
       const multi=(g.parts||[]).length>1;
-      const parts=!isOpen?[]:!multi?[{ cls:"cc-part", isOpen:true, events:g.evs.map(card) }]:g.parts.map((pt,i)=>{
+      const parts=!isOpen?[]:!multi?[{ cls:"cc-part", isOpen:true, ...shown(g.evs) }]:g.parts.map((pt,i)=>{
         const s=m.sessionByNo.get(pt.no), key=`${g.key}:s${pt.no}`, own=st.collapsedGroups[key], ptOpen=own!=null?!own:narrowed||!i||g.evs.length<=FOLD_FROM;
         const n=t("common.events",{count:pt.events.length});
         return { cls:"cc-part is-sess"+(ptOpen?"":" is-closed"), label:this.sessLabel(pt.no), title:s&&s.title||"", sub:s&&s.playedLabel?t("common.playedLower",{date:s.playedLabel}):"",
-          latest:pt.no===lastNo?t("chronicle.latestGroup"):"", count:pt.events.length, countAria:n, isOpen:ptOpen, onToggle:()=>this.toggleGroup(key,ptOpen), events:ptOpen?pt.events.map(card):[] };
+          latest:pt.no===lastNo?t("chronicle.latestGroup"):"", count:pt.events.length, countAria:n, isOpen:ptOpen, onToggle:()=>this.toggleGroup(key,ptOpen), ...(ptOpen?shown(pt.events):{ events:[] }) };
       });
       // A day (or session) told entirely in the latest session says so — "· la última", in the ribbon's colour.
       const latest=lastNo!=null&&g.evs.every(e=>e.session===lastNo)?t("chronicle.latestGroup"):"";
@@ -2638,9 +2628,9 @@ class Component extends DCLogic {
   _barTools(el,wide){ const st=this.state, phone=st.isMobile||(!!wide&&st.isTouch&&!st.isWide); return { inBar:phone?null:el, underBar:phone?el:null }; }
   // What the Sessions, Quests or Characters search finds (M.findSessions / findQuests / findPeople), once per model and words.
   _found(key){
-    const q=this.state[FIND_STATE[key]], c=this._memo["find:"+key];
+    const q=key==="chronicle"?this.state.filters.text:this.state[FIND_STATE[key]], c=this._memo["find:"+key];
     if(c&&c.model===this.model&&c.q===q) return c.val;
-    const val=(key==="sessions"?M.findSessions:key==="quests"?M.findQuests:M.findPeople)(this.model,q);
+    const val=({ chronicle:M.findEvents, sessions:M.findSessions, quests:M.findQuests }[key]||M.findPeople)(this.model,q);
     this._memo["find:"+key]={model:this.model,q,val};
     return val;
   }
@@ -2648,9 +2638,10 @@ class Component extends DCLogic {
   // where they were found. Found in its title (or by its number) the card keeps its usual line; found in
   // that usual line (`own`: a session's opening, a quest's summary) the line needs no label.
   // labelOf(field): a feature's own label for its own fields (null/undefined = the page's find.field.* label).
-  _why(hit,words,own,labelOf){
+  // max: how much of the sentence, where the line is one of many (the compact lists).
+  _why(hit,words,own,labelOf,max){
     if(!hit||hit.field==="title"||hit.field==="number") return null;
-    const ex=M.excerpt(hit.text,words), bySession=hit.field==="session"||(hit.field==="plot"&&own==="summary");
+    const ex=M.excerpt(hit.text,words,max?{max,lead:24}:undefined), bySession=hit.field==="session"||(hit.field==="plot"&&own==="summary");
     const mine=labelOf?labelOf(hit.field):null;
     const label=hit.field===own?"":bySession?this.sessLabel(hit.ref):mine!=null?mine:this.t(`find.field.${hit.field}`);
     return h("span",null,label?h("span",{className:"cc-why-k"},label,h("span",{className:"cc-sr"},": ")):null,this.marked(ex.text,ex.ranges));
@@ -2706,7 +2697,7 @@ class Component extends DCLogic {
     const dueWords=({s})=>[s.display==="pending"?"":s.label,s.dueText||t("calendar.dueUnknown"),s.leftText].filter(Boolean).join(" · ");
     const dueEl=q=>{ const same=new Map(); owed(q).forEach(x=>{ const w=dueWords(x); same.set(w,[...(same.get(w)||[]),x]); });
       return same.size?h("span",{className:"cc-dues"},[...same].map(([w,xs])=>{ const s=xs[0].s, when=h("span",{className:"cc-due-w"},w);
-        return h("span",{key:xs[0].c.id,className:"cc-due"+(s.display==="overdue"?" is-late":s.dueText?"":" is-undated")},ICONS.calendar,
+        return h("span",{key:xs[0].c.id,className:"cc-due"+(s.display==="overdue"?" is-late":s.dueText?"":" is-undated")},iconOf("deadline"),
           xs.length===1?h("span",null,h("b",null,xs[0].c.title)," · ",when):h("span",null,when,xs.map(({c})=>h("b",{key:c.id,className:"cc-due-i"},c.title)))); })):null; };
     const card=(q,said)=>({ ...this.questRow(q), ...this.cardIds("qu",q.id,[`cc-qu-${q.id}-o`]), own:this.ownerEl(q,`cc-qu-${q.id}-o`,said), due:q.status==="active"?dueEl(q):null, title:words?this.hl(q.title,words):q.title, summary:this._why(r.hits.get(q.id),words,"summary")||(words?this.hl(q.summary,words):q.summary),
       cls:`cc-qcard tone-${q.statusTone}`+(this.isOpen("quest",q.id)?" is-sel":""), current:this.curOf("quest",q.id),
@@ -2803,7 +2794,7 @@ class Component extends DCLogic {
         h("span",{className:"cc-node-ico"},this.placeIcon(p)),
         h("span",{className:"cc-node-b"},h("span",{className:"cc-node-n"},q?this.hl(p.name,q):p.name),h("span",{className:"cc-node-k"},folded?`${p.kindLabel} · ${folded}`:p.kindLabel)),
         events?h("span",{className:"cc-node-lead","aria-hidden":"true"}):null,
-        events?h("span",{className:"cc-node-ev",title:evText},ICONS.chronicle,String(events)):null);
+        events?h("span",{className:"cc-node-ev",title:evText},iconOf("event"),String(events)):null);
       const map=mapHref?h("a",{className:"cc-node-map",href:mapHref,title:t("places.onMap",{name:p.name}),"aria-label":t("places.onMap",{name:p.name})},ICONS.target)
         :h("span",{className:"cc-node-map none","aria-hidden":"true"});
       return h("li",{key:n.id,className:`cc-node d${Math.min(n.depth,3)} ${branch?"is-branch":"is-leaf"}${n.expanded?" is-open":""}${line?` is-${line}`:""}`},
@@ -2858,7 +2849,7 @@ class Component extends DCLogic {
       // A campaign feature's kind (arc, battle, commitment): the first view that draws a row for it.
       const row=Views.searchRowsFor().reduce((got,x)=>got||this._run(x.owner,"search row",()=>x.fn(this.ui(x.owner),kind,ent,q)),null)||{};
       title=row.title||ent.name||ent.title||String(id); sub=row.sub||"";
-      ico={ icoCls:row.icoCls||"cc-hitico", icon:row.icon||ICONS[GROUP_ICON[kind]]||null };
+      ico={ icoCls:row.icoCls||"cc-hitico", icon:row.icon||iconOf(GROUP_ICON[kind]) };
     }
     return { kind, id:String(id), key:`${kind}:${id}`, href:this.href(kind,id), title, titleNode:this.hl(title,q), sub, icoStyle:"", ...ico, cls:"cc-hit" };
   }
@@ -2901,7 +2892,7 @@ class Component extends DCLogic {
     if(active>=0){ const o=options[active].opt; o.active=true; o.cls=`${o.baseCls} is-active`; }
     return {
       open:true, q, isEmpty:!trimmed, none:!!trimmed&&!total, noneText:t("search.none",{q:trimmed}), tries,
-      groups:groups.map((g,i)=>({ ...g, hid:`cc-sg-${i}`, icon:ICONS[GROUP_ICON[g.kind]], count:g.count||"" })),
+      groups:groups.map((g,i)=>({ ...g, hid:`cc-sg-${i}`, icon:iconOf(GROUP_ICON[g.kind]), count:g.count||"" })),
       hasRecent:!trimmed&&groups.length>0, expanded:options.length>0, activeId:active>=0?`cc-opt-${active}`:undefined,
       status:trimmed?(total?t("search.status",{count:total}):t("search.statusNone")):"",
       onInput:e=>this.setSearchQ(e.target.value), onKey:e=>this._searchKey(e),

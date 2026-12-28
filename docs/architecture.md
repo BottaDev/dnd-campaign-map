@@ -39,6 +39,7 @@ flowchart LR
 ```
 index.html               the app: template, styles and Component logic (a dc-runtime Design Component)
 support.js               generated dc-runtime bundle that loads React — do not edit
+js/chronicle-icons.js    every icon's drawing, and which one stands for what
 js/chronicle-model.js    data layer: normalisation, translations, links, filters, searches, validation
 js/chronicle-map.js      map geometry: route lines, pins per coordinate, zoom-dependent groups
 js/chronicle-library.js  favourites + recently viewed (localStorage)
@@ -81,7 +82,7 @@ docs/                    this documentation and its screenshots (docs/images/); 
 
 ## How the page starts
 
-1. `index.html` registers `sw.js` (on `http(s)` only), links the stylesheets in `<head>` (Driver.js's, then `css/{tokens,base,sections,entry,map,overlays}.css`, then the features' `css/<f>.css`) and loads the scripts, in order: `js/chronicle-model.js`, the features' pure modules (`js/chronicle-{calendar,arcs,battles,graph,now}.js`), `js/chronicle-views.js`, the features' views (`js/chronicle-<f>-view.js`), `js/chronicle-map.js`, `js/chronicle-library.js`, Driver.js, `js/chronicle-tour.js`, `js/i18n.js`, `locales/en.js`, `locales/es-AR.js`, the features' locales (`locales/<f>.<code>.js`) and finally `support.js`.
+1. `index.html` registers `sw.js` (on `http(s)` only), links the stylesheets in `<head>` (Driver.js's, then `css/{tokens,base,sections,entry,map,overlays}.css`, then the features' `css/<f>.css`) and loads the scripts, in order: `js/chronicle-icons.js`, `js/chronicle-model.js`, the features' pure modules (`js/chronicle-{calendar,arcs,battles,graph,now}.js`), `js/chronicle-views.js`, the features' views (`js/chronicle-<f>-view.js`), `js/chronicle-map.js`, `js/chronicle-library.js`, Driver.js, `js/chronicle-tour.js`, `js/i18n.js`, `locales/en.js`, `locales/es-AR.js`, the features' locales (`locales/<f>.<code>.js`) and finally `support.js`.
 2. `support.js` (the dc-runtime) loads React and ReactDOM 18.3.1 from unpkg, parses the `<x-dc>` template and the `<script type="text/x-dc">` logic block, and mounts the Component.
 3. `componentDidMount()` fetches the data: `characters`, `routes`, `events`, `sessions`, `quests` (required), `npcs`, `locations`, `lore` and the features' files (`ChronicleModel.extensionFiles()`: `commitments`, `arcs`, `battles`) (optional; a 404 means "none") and `data/i18n/es-AR.json` (always loaded, so search works in both languages).
 4. `this.model = this._modelFor(lang)` builds the linked model for the current language (one cached model per language), the features' `build` hooks included. Data-quality issues are logged to the console as warnings.
@@ -92,7 +93,8 @@ Locale files are scripts, not JSON, so even the first loading or error message i
 
 | Module | Global | Responsibility |
 |---|---|---|
-| `js/chronicle-model.js` | `ChronicleModel` | Pure data, no DOM. `build(raw, { locale, t, translations, searchTs })` normalises the files (legacy records included), overlays the translation for the locale (English fallback per field), builds the linked model (`events`, `sessions`, `quests`, `people`, `places` + `…ById` maps and reverse indexes, `routeById`, `issues`). Also: filters (`filterEvents`, `FILTER_PREDICATES`, the party filter), the universal search (`searchAll`) and the section searches (`findSessions`, `findQuests`, `findPeople`, `excerpt`), presentation order (`chronicleGroups`, `sessionListItems`, preferences), the places index (`placeIndex`, `placeTreeView`, `revealPlace`), the recap (`latestSession`, `recapOf`), lore (`normalizeLore`), `safeExternalUrl`, vocabularies (`EVENT_TYPES`, `QUEST_STATUS`, `PERSON_CATEGORIES`, `PLACE_KINDS`, `LORE_FACTS`), `validateData`, and the features' registry (`use`, `peer`, `extensions`, `extensionFiles`; `findIn`, `numberQuery`, `CERTAINTY`, `DATE_PRECISION` shared with them). **Relationship logic belongs here, not in `index.html`.** |
+| `js/chronicle-icons.js` | `ChronicleIcons` | Pure data: the five sets of drawings (`ICON_SHAPES`, `EVENT_ICON_SHAPES`, `STATUS_ICON_SHAPES`, `PLACE_ICON_SHAPES`, `PERSON_ICON_SHAPES`; `SETS`) and `CONCEPTS`, concept → `{set, key}`; `find(name)`, `shapeOf(name)` ([design system](DESIGN_SYSTEM.md#icons)). |
+| `js/chronicle-model.js` | `ChronicleModel` | Pure data, no DOM. `build(raw, { locale, t, translations, searchTs })` normalises the files (legacy records included), overlays the translation for the locale (English fallback per field), builds the linked model (`events`, `sessions`, `quests`, `people`, `places` + `…ById` maps and reverse indexes, `routeById`, `issues`). Also: filters (`filterEvents`, `FILTER_PREDICATES`, the party filter), the universal search (`searchAll`) and the section searches (`findSessions`, `findQuests`, `findPeople`, `excerpt`; `findEvents` = why the Chronicle's text filter shows each event), presentation order (`chronicleGroups`, `sessionListItems`, preferences), the places index (`placeIndex`, `placeTreeView`, `revealPlace`), the recap (`latestSession`, `recapOf`), shorter texts (`firstClause`, `classOf`), lore (`normalizeLore`), `safeExternalUrl`, vocabularies (`EVENT_TYPES`, `QUEST_STATUS`, `PERSON_CATEGORIES`, `PLACE_KINDS`, `LORE_FACTS`), `validateData`, and the features' registry (`use`, `peer`, `extensions`, `extensionFiles`; `findIn`, `numberQuery`, `CERTAINTY`, `DATE_PRECISION` shared with them). **Relationship logic belongs here, not in `index.html`.** |
 | `js/chronicle-map.js` | `ChronicleMap` | Map geometry, no DOM ([map system](map-system.md)). |
 | `js/chronicle-library.js` | `ChronicleLibrary` | Favourites (newest first) and recently viewed (20 kept, 5 shown, no consecutive duplicates) as `{kind, id}` references; corrupt data reads as empty; blocked or full storage falls back to memory. |
 | `js/chronicle-tour.js` | `ChronicleTour` | The guided tours ([below](#guided-tours)). |
@@ -154,7 +156,7 @@ Nothing personal leaves the browser. What is kept, and where:
 | Storage | Key | Content |
 |---|---|---|
 | `localStorage` | `chronicle-lang` | Interface language (`es-AR` by default, or `en`). |
-| `localStorage` | `chronicle-prefs` | Chronicle grouping and orders (`groupBy`, `chronicleOrder`, `sessionsOrder`), written only when the visitor picks them, so defaults are never frozen. |
+| `localStorage` | `chronicle-prefs` | Chronicle grouping and orders (`groupBy`, `chronicleOrder`, `sessionsOrder`) and how much every list says (`view`: `compact`, the default, or `detailed`; `state.density` in the page), written only when the visitor picks them, so defaults are never frozen. |
 | `localStorage` | `chronicle-favorites`, `chronicle-recent` | Favourites and recently viewed, stored as `{ v: 1, items }`. |
 | `localStorage` | `chronicle-tour-version`, `chronicle-tour-completed`, `chronicle-tour-invite` | Onboarding flags: the version they refer to (`3`), the completed tours (`["main","map","search"]`), the dismissed welcome (`dismissed`). |
 | `localStorage` | `chronicle-docs` | Legacy per-event title/summary overrides (`DocsStore`), still read if present; no current screen writes them. |

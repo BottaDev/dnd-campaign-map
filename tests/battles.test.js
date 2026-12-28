@@ -532,7 +532,7 @@ test("16 · every label the vocabularies need exists in both languages; the view
 });
 
 test("16b · every result has an icon of its own: «Inconcluso» and «Ambiguo» differ in more than the word", () => {
-  const src = readText("index.html"), at = src.indexOf("const STATUS_ICON_SHAPES"), shapes = new Function(`${src.slice(at, src.indexOf("\n};", at) + 3)} return STATUS_ICON_SHAPES;`)();
+  const shapes = require("../js/chronicle-icons.js").STATUS_ICON_SHAPES;
   const drawn = Object.keys(B.RESULTS).map(r => { assert.ok(shapes[B.RESULTS[r]], r); return JSON.stringify(shapes[B.RESULTS[r]]); });
   assert.equal(drawn.length, 6);
   assert.equal(new Set(drawn).size, drawn.length);

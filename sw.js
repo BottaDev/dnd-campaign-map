@@ -14,13 +14,13 @@
 // Favourites, history and preferences live in localStorage — never in these caches — so updates,
 // cache clean-ups and new versions never touch them. Bump VERSION when the precache list changes
 // (adding a file); old caches are deleted when the new worker activates.
-const VERSION = "2026-12-24.2";
+const VERSION = "2026-12-27.1";
 const SHELL = `chronicle-shell-${VERSION}`;
 const RUNTIME = `chronicle-runtime-${VERSION}`;
 
 const PRECACHE = [
   "./", "index.html", "support.js", "manifest.webmanifest",
-  "js/chronicle-model.js", "js/chronicle-map.js", "js/chronicle-library.js", "js/chronicle-tour.js", "js/i18n.js",
+  "js/chronicle-icons.js", "js/chronicle-model.js", "js/chronicle-map.js", "js/chronicle-library.js", "js/chronicle-tour.js", "js/i18n.js",
   // The campaign features (their data files — empty arrays until their records are approved — are listed below).
   "js/chronicle-calendar.js", "js/chronicle-arcs.js", "js/chronicle-battles.js", "js/chronicle-graph.js", "js/chronicle-now.js",
   "js/chronicle-views.js", "js/chronicle-calendar-view.js", "js/chronicle-arcs-view.js", "js/chronicle-battles-view.js",

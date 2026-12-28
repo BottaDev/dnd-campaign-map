@@ -309,3 +309,18 @@ test("17 · index.html: the guided tour sees the real lists and gives the search
   assert.ok(html.includes('this.setState({tourOn:id,moreOpen:false,filtersOpen:false,sessionsQuery:"",questsQuery:""});'), "set aside while it runs");
   assert.ok(html.includes("...(snap&&snap.finds) };"), "given back however it ends");
 });
+
+test("the Chronicle: findEvents finds exactly what its text filter shows, and says where the words are", () => {
+  [es, en].forEach(m => ["pelor", "sorfon", "paladin", "sesion 17", "kraghammer", "combate", "vision", "ashardalon", "templo", "bund", "xyzzy", "elias bosque", "completada", "867"].forEach(q => {
+    const shown = Model.filterEvents(m, { ...Model.EMPTY_FILTERS, text: q }).map(e => e.id).sort(), found = Model.findEvents(m, q);
+    assert.deepEqual([...found.hits.keys()].sort(), shown, `${m === es ? "es" : "en"} «${q}»`);
+    shown.forEach(id => { const h = found.hits.get(id); assert.ok(h.field && (h.field === "session" || h.text), `${q} · ${id}: a reason`); });
+  }));
+  // The words where this language holds them: the title first, then the summary, then what it is linked to.
+  const hit = (q, id) => Model.findEvents(es, q).hits.get(id);
+  es.events.forEach(e => assert.deepEqual(hit(e.title, e.id), { field: "title", ref: null, text: e.title }, e.id));
+  const withPelor = [...Model.findEvents(es, "pelor").hits.entries()];
+  assert.ok(withPelor.some(([, h]) => h.field === "summary") && withPelor.some(([, h]) => !["title", "summary"].includes(h.field)));
+  withPelor.filter(([, h]) => h.field !== "title").forEach(([id, h]) => assert.ok(Model.excerpt(h.text, "pelor").ranges.length, `${id}: the words are in the line`));
+  assert.equal(Model.findEvents(es, "").searching, false);
+});

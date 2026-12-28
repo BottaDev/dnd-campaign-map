@@ -167,7 +167,7 @@ await check("map editor · drag the marker by mouse; arrows nudge one screen pix
   const k = await pending(page);
   near(k.x, after.x + 2 * step.x, 0.011, "two steps right"); near(k.y, after.y + 10 * step.y, 0.011, "ten steps down");
   // Fields typed key by key: "42.5" lands as 42.5 (the field never reformats what is being typed).
-  await page.click("#cc-mx-x"); await page.keyboard.press("Control+A"); await page.keyboard.type("42.5");
+  await page.click("#cc-mx-x"); await page.keyboard.press("ControlOrMeta+A"); await page.keyboard.type("42.5");
   eq(await page.inputValue("#cc-mx-x"), "42.5", "the field shows what was typed");
   eq((await pending(page)).x, 42.5, "x typed key by key");
   await page.keyboard.press("Tab");
@@ -708,7 +708,7 @@ await check("taller · typing stays fluid: each key well under a frame budget on
   const { ctx, page } = await open(LAPTOP, "#/taller/event/s12_03");
   await page.waitForSelector("#tl-event-s12_03-summary-es", { timeout: 15000 });
   await page.click("#tl-event-s12_03-summary-es");
-  await page.keyboard.press("Control+End");
+  await page.keyboard.press(process.platform === "darwin" ? "Meta+ArrowDown" : "Control+End");
   const len0 = (await page.inputValue("#tl-event-s12_03-summary-es")).length;
   const t0 = Date.now();
   await page.keyboard.type(" Una frase agregada para medir.", { delay: 0 });

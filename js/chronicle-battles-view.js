@@ -71,7 +71,7 @@
   const row = (ui, b, sub) => { const v = verdict(ui, b);
     return ui.relRow({ key: b.id, href: ui.href("battle", b.id), title: b.title, sub, badge: v.label, badgeCls: `cc-badge tone-${v.tone}`, badgeIcon: ui.statusIcon(v.tone) }); };
   const block = (ui, kind, rows) => (rows.length ? ui.h("section", { className: "cc-bt-block" },
-    ui.h("h2", { className: "cc-h2" }, ui.icon("battles"), tb(ui, `block.${kind}`), ui.h("span", { className: "n" }, String(rows.length))),
+    ui.h("h2", { className: "cc-h2" }, ui.icon("combat"), tb(ui, `block.${kind}`), ui.h("span", { className: "n" }, String(rows.length))),
     ui.h("div", { className: "cc-rows" }, rows)) : null);
 
   // Why a card appeared in a search: this feature's own fields get its labels, the shared ones the page's (ui.why).
@@ -152,7 +152,7 @@
         h("span", { className: "cc-qcard-h" }, h("span", { className: "cc-ctitle", id: ids.tid }, words ? ui.hl(b.title, words) : b.title), ui.badge(v.tone, v.label, ids.kid)),
         b.summary || hit ? h("span", { className: "cc-ctext", id: ids.did }, text) : null,
         h("span", { className: "cc-bt-foot" },
-          pcs.length ? h("span", { className: "cc-bt-seals", "aria-hidden": "true" }, pcs.map(p => h("span", { key: p.id, className: ui.sealCls(p, "sm"), style: ui.seal(p) }, ui.mono(p)))) : null,
+          ui.seals(b.pcIds, "sm", { quiet: true }),
           h("span", { className: "cc-cmeta", id: sums }, metaOf(ui, b), pcs.length ? h("span", { className: "cc-sr" }, ` · ${pcs.map(p => p.name).join(", ")}`) : null)),
         h("span", { className: "cc-go" }, ui.icon("next")));
     };
@@ -188,7 +188,7 @@
     const when = whenText(ui, b) + (dateLabel ? ` (${dateLabel})` : ""), boundId = !s && b.bound ? b.bound.before || b.bound.after : null;
     const byline = dotted([[[calHref ? h("a", { key: "w", className: "cc-a", href: calHref, title: tb(ui, "calendar") }, when)
       : boundId ? h("a", { key: "w", className: "cc-a", href: ui.href("event", boundId), title: said("evidence")(evOf(ui, boundId)) }, when) : h("span", { key: "w" }, when)], "calendar"],
-      [sessions, "chronicle"], [places.length ? places : [h("span", { key: "np" }, tb(ui, "noPlace"))], "places"]]
+      [sessions, "session"], [places.length ? places : [h("span", { key: "np" }, tb(ui, "noPlace"))], "place"]]
       .filter(([els]) => els.length).map(([els, icon]) => h("span", { key: icon, className: "cc-by" }, ui.icon(icon), dotted(els, icon))), "by");
 
     // How someone ended the battle: the tone's icon and the words (never colour alone).
@@ -206,8 +206,8 @@
     });
     // An ongoing battle has ended for nobody yet: only what is recorded so far, if anything.
     const known = b.status !== "ongoing" || tally.sides.some(x => x.moved.length || x.fates.some(f => f.fate !== "unknown"));
-    const fact = (key, label, body) => h("div", { key, className: `cc-fact cc-bt-${key}` }, h("dt", null, label), h("dd", null, body));
-    const summary = h("section", { className: "cc-bt-sum", "aria-label": tb(ui, "summary") }, h("dl", { className: "cc-facts" },
+    const fact = (key, label, body) => h("div", { key, className: `cc-def cc-bt-${key}` }, h("dt", null, label), h("dd", null, body));
+    const summary = h("section", { className: "cc-bt-sum", "aria-label": tb(ui, "summary") }, h("dl", { className: "cc-defs" },
       fact("result", tb(ui, "outcome"), h("ul", { className: "cc-bt-outs", role: "list" }, outcomes)),
       tally.count ? fact("known", tb(ui, "known"), tb(ui, "inSides", { known: tally.count, count: b.sides.length })) : null,
       tally.count && known ? fact("ended", tb(ui, b.status === "ongoing" ? "soFar" : "atEnd"), h("ul", { className: "cc-bt-ends", role: "list" }, ended)) : null));
@@ -269,7 +269,7 @@
 
     // Keyed by battle: another battle's page starts with its folds closed.
     const el = h("article", { key: b.id, className: "cc-bt" },
-      h("div", { className: "cc-kick" }, ui.icon("battles"), h("span", { className: "cc-kick-k" }, scaleText(ui, b) || t("kinds.battle")), h("span", { className: "cc-dot cc-kick-k" }), h("span", null, tb(ui, `status.${b.status}`))),
+      h("div", { className: "cc-kick" }, ui.icon("combat"), h("span", { className: "cc-kick-k" }, scaleText(ui, b) || t("kinds.battle")), h("span", { className: "cc-dot cc-kick-k" }), h("span", null, tb(ui, `status.${b.status}`))),
       h("h1", { className: "cc-doc-h", tabIndex: -1, ref: ui.headRef }, b.title),
       h("p", { className: "cc-byline is-marked" }, byline),
       summary,
@@ -316,8 +316,8 @@
   // is, else to the list filtered by them — the section's own filter, so it is named, counted and cleared like any other.
   function theirBattles(ui, p) {
     const theirs = B.forPerson(ui.model, p), label = tb(ui, "seeTheirs", { count: theirs.length });
-    if (theirs.length < 2) return theirs.length ? ui.action(ui.href("battle", theirs[0].id), "battles", label) : null;
-    return ui.h("button", { type: "button", className: "cc-act", onClick: () => { ui.setFind("battles", ""); ui.setLocal({ ...NO_FILTERS, person: p.id, filtersOpen: false }); ui.navigate(ui.viewHref("battles")); } }, ui.icon("battles"), label);
+    if (theirs.length < 2) return theirs.length ? ui.action(ui.href("battle", theirs[0].id), "combat", label) : null;
+    return ui.h("button", { type: "button", className: "cc-act", onClick: () => { ui.setFind("battles", ""); ui.setLocal({ ...NO_FILTERS, person: p.id, filtersOpen: false }); ui.navigate(ui.viewHref("battles")); } }, ui.icon("combat"), label);
   }
 
   function searchRow(ui, kind, b) {

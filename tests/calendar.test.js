@@ -447,6 +447,44 @@ test("12b · the words every feature shows: dueText and leftText, in both langua
     [["Deadline: ≈ Day 41", "Due the next day; the hour is not recorded"], ["Deadline: Day 43", "3 days left"]]);
 });
 
+test("12b2 · the same for a list: dueShort and dueHint, in few words and never saying more than the whole phrases", () => {
+  const at = (locale, c, cur) => {
+    const m = cModel(locale, { commitments: [{ id: "x", title: "X", status: "pending", ...c }],
+      sessions: { ...C_SESSIONS, ...(cur ? { 16: { title: "Later", ig: { start: "40 Horisal 867", end: `${cur} Horisal 867` } } } : {}) } });
+    const st = Cal.commitmentState(m, m.commitments[0]); return [st.dueShort, st.dueHint];
+  };
+  const both = (c, cur) => [at("es-AR", c, cur), at("en", c, cur)];
+  const day = (n, precision = "exact") => ({ deadline: { day: n, precision } });
+  const hours = (n, precision = "exact") => ({ setBy: { eventId: "set2" }, deadline: { after: { amount: n, unit: "hour" }, precision } });
+  assert.deepEqual(both(day(43)), [["Día 43", "quedan 3 días"], ["Day 43", "3 days left"]]);
+  assert.deepEqual(both(day(41)), [["Día 41", "queda 1 día"], ["Day 41", "1 day left"]]);
+  assert.deepEqual(both(day(41, "approximate")), [["≈ Día 41", "queda ≈ 1 día"], ["≈ Day 41", "≈ 1 day left"]]);
+  assert.deepEqual(both(day(40)), [["Día 40", "vence hoy"], ["Day 40", "due today"]]);
+  assert.deepEqual(both(day(40, "approximate")), [["≈ Día 40", "vence por estos días"], ["≈ Day 40", "due about now"]]);
+  // Counted in hours, and no log gives the hour: that is what is said, never a countdown.
+  assert.deepEqual(both(hours(24)), [["≈ Día 41", "hora no registrada"], ["≈ Day 41", "hour not recorded"]]);
+  assert.deepEqual(both(hours(24, "approximate")), both(hours(24)));
+  assert.deepEqual(both(hours(2)), [["≈ Días 40–41", "hora no registrada"], ["≈ Days 40–41", "hour not recorded"]]);
+  assert.deepEqual(both(hours(24), 41), [["≈ Día 41", "vence hoy, hora no registrada"], ["≈ Day 41", "due today, hour not recorded"]]);
+  assert.deepEqual(both(hours(24, "approximate"), 41)[0][1], "vence por estos días");
+  assert.deepEqual(both(hours(72))[0][1], "quedan ≈ 3 días");
+  assert.deepEqual(both(hours(24), 42), [["≈ Día 41", "vencido"], ["≈ Day 41", "overdue"]]);
+  // Nothing to say: no known deadline; and no time left once it is settled or its status is unknown.
+  assert.deepEqual(both({ deadline: { precision: "unknown" } }), [["", ""], ["", ""]]);
+  assert.deepEqual(both({ ...day(43), status: "fulfilled", resolution: { eventId: "done1" } }), [["Día 43", ""], ["Day 43", ""]]);
+  assert.deepEqual(both({ ...day(35), status: "unknown" }), [["Día 35", ""], ["Day 35", ""]]);
+  // Without a translator (Node tools): the same English. A hint where, and only where, the whole phrase says something.
+  const bare = Model.build(cRaw({ commitments: [{ id: "x", title: "X", status: "pending", ...hours(24) }, { id: "y", title: "Y", status: "pending", ...day(43) }] }));
+  assert.deepEqual(bare.commitments.map(c => { const s = Cal.commitmentState(bare, c); return [s.dueShort, s.dueHint]; }), [["≈ Day 41", "hour not recorded"], ["Day 43", "3 days left"]]);
+  const real = realBuild("es-AR"), states = real.commitments.map(c => Cal.commitmentState(real, c));
+  states.forEach(s => { assert.equal(!!s.dueHint, !!s.leftText); assert.equal(s.dueText, s.dueShort ? `Plazo: ${s.dueShort}` : ""); });
+  // A group says them when all of its commitments share them.
+  const g = Cal.groupCommitments(real, Cal.openCommitments(real))[0], first = Cal.commitmentState(real, g.items[0]);
+  assert.deepEqual([g.dueShort, g.dueHint], [first.dueShort, first.dueHint]); assert.ok(g.items.length > 1 && g.dueShort);
+  const two = cModel("es-AR", { commitments: [{ id: "a", title: "A", status: "pending", setBy: { personId: "npc" }, ...day(41) }, { id: "b", title: "B", status: "pending", setBy: { personId: "npc" }, ...day(43) }] });
+  Cal.groupCommitments(two, Cal.openCommitments(two)).filter(x => x.items.length > 1).forEach(x => assert.deepEqual([x.dueShort, x.dueHint], ["", ""]));
+});
+
 test("12d · an overdue commitment stays open, whether it was recorded so or computed: the validator's own advice never hides it", () => {
   const list = status => [
     { id: "late", title: "Hand over the vestige", status, responsibleIds: ["ereldra"], questIds: ["q1"], deadline: { day: 35, precision: "exact" } },

@@ -66,6 +66,12 @@
       hourSoon: "Due today or the next day; the hour is not recorded",
       hourNext: "Due the next day; the hour is not recorded",
       hourNextApprox: "Due around the next day; the hour is not recorded",
+      // The same in a few words, for the lists: they follow the short deadline ("≈ Day 41 · hour not recorded").
+      short: {
+        overdue: "overdue", hour: "hour not recorded", hourToday: "due today, hour not recorded", today: "due today", now: "due about now",
+        left: { one: "{count} day left", other: "{count} days left" },
+        leftApprox: { one: "≈ {count} day left", other: "≈ {count} days left" },
+      },
       asOf: "counted from the current date, Day {n}",
       dueUnknown: "No known deadline",
       deadline: "Deadline",

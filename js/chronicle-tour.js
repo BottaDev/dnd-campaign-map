@@ -74,10 +74,10 @@
       target: ($, c) => $(c.isMobile ? ".cc-bottom" : ".cc-tabs"),
       text: c => (c.isMobile ? "sectionsPhone" : "sections"), variants: ["sections", "sectionsPhone"],
       side: c => (c.isMobile ? "top" : "bottom"), align: "center" },
-    // ② The Chronicle: the first day (or session) on screen when it fits, else its first card
+    // ② The Chronicle: the first day (or session) on screen when it fits, else its first event (a line or a card)
     chronicle: { screen: HOME, ui: CALM,
-      target: ($, c, env) => env.compact(env.inView(".cc-group"), env.inView(".cc-evlist .cc-card")) || $(".cc-empty") || $(".cc-sechead"),
-      text: (c, el) => (is(el, ".cc-group, .cc-card") ? "chronicle" : "chronicleNone"), variants: ["chronicle", "chronicleNone"],
+      target: ($, c, env) => env.compact(env.inView(".cc-group"), env.inView(".cc-evlist [data-ev]")) || $(".cc-empty") || $(".cc-sechead"),
+      text: (c, el) => (is(el, ".cc-group, [data-ev]") ? "chronicle" : "chronicleNone"), variants: ["chronicle", "chronicleNone"],
       side: "bottom" },
     // ③ Sessions: always explained — a real session as the example, the heading while there is none
     sessions: { screen: list("sessions"), ui: CALM,

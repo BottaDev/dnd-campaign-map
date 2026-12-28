@@ -7,31 +7,72 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs"), path = require("node:path");
 const { Model, I18N, ROOT, readText, sharedCss } = require("./helpers");
 
+const Icons = require("../js/chronicle-icons.js");
 const html = readText("index.html");
-const block = name => {
-  const start = html.indexOf(`const ${name} = {`);
-  assert.ok(start >= 0, `${name} is defined`);
-  return html.slice(start, html.indexOf("\n};", start));
-};
-const keysOf = src => [...src.matchAll(/^\s{2}(\w+):/gm)].map(m => m[1]);
+const drawn = shape => JSON.stringify(shape);
 const css = sharedCss();
 
 test("1 · every event type has its own icon (and no icon for a type that does not exist)", () => {
-  const icons = keysOf(block("EVENT_ICON_SHAPES"));
+  const icons = Object.keys(Icons.EVENT_ICON_SHAPES);
   assert.deepEqual(icons.slice().sort(), Object.keys(Model.EVENT_TYPES).sort());
-  // No two types share a drawing (the Quests section flag is shared on purpose with "quest milestone").
-  const shapes = icons.map(k => block("EVENT_ICON_SHAPES").split("\n").find(l => l.trim().startsWith(`${k}:`)).replace(/^\s*\w+:\s*/, "").replace(/\/\/.*$/, "").trim());
+  const shapes = icons.map(k => drawn(Icons.EVENT_ICON_SHAPES[k]));
   assert.equal(new Set(shapes).size, shapes.length, "each type is drawn differently");
 });
 
 test("1b · every kind of place has its own icon, plus a plain marker for a place without a known kind", () => {
-  const icons = keysOf(block("PLACE_ICON_SHAPES"));
+  const icons = Object.keys(Icons.PLACE_ICON_SHAPES);
   assert.deepEqual(icons.slice().sort(), [...Object.keys(Model.PLACE_KINDS), "place"].sort());
-  const shapes = icons.map(k => block("PLACE_ICON_SHAPES").split("\n").find(l => l.trim().startsWith(`${k}:`)).replace(/^\s*\w+:\s*/, "").replace(/\/\/.*$/, "").trim());
+  const shapes = icons.map(k => drawn(Icons.PLACE_ICON_SHAPES[k]));
   assert.equal(new Set(shapes).size, shapes.length, "each kind is drawn differently");
   assert.match(html, /placeIcon\(pl\)\s+\{ return PLACE_ICONS\[pl&&pl\.kindKey\]\|\|PLACE_ICONS\.place; \}/);
   // Other planes take the arcane family's colour (a token), as "other plane" events do; the rest is gilt.
   assert.match(css, /\.cc-node-row\.is-planar \.cc-node-ico\{color:var\(--ev-arcane\);\}/);
+});
+
+test("1c · so does every kind of person (the party's members have their portraits)", () => {
+  const icons = Object.keys(Icons.PERSON_ICON_SHAPES);
+  assert.deepEqual(["party", ...icons].sort(), Object.keys(Model.PERSON_CATEGORIES).sort());
+  assert.equal(new Set(icons.map(k => drawn(Icons.PERSON_ICON_SHAPES[k]))).size, icons.length, "each kind is drawn differently");
+  assert.match(html, /personIcon\(p\)\s+\{ return PERSON_ICONS\[p&&p\.category\]\|\|PERSON_ICONS\.person; \}/);
+});
+
+test("1d · one concept, one drawing; one drawing, one concept", () => {
+  const { CONCEPTS, SETS, shapeOf } = Icons;
+  // Every concept has its drawing, and the page asks for it by its name.
+  Object.entries(CONCEPTS).forEach(([name, c]) => {
+    assert.ok(SETS[c.set] && Array.isArray(SETS[c.set][c.key]) && SETS[c.set][c.key].length, `${name} → ${c.set}.${c.key}`);
+    assert.equal(shapeOf(name), SETS[c.set][c.key]);
+  });
+  const names = Object.keys(CONCEPTS), used = names.map(n => drawn(shapeOf(n)));
+  used.forEach((d, i) => assert.equal(used.indexOf(d), i, `${names[i]} is drawn like ${names[used.indexOf(d)]}`));
+  // A drawing in two sets is one concept seen from two places, the same array in both — and these are all of them.
+  const all = Object.entries(SETS).flatMap(([set, shapes]) => Object.entries(shapes).map(([key, shape]) => ({ at: `${set}.${key}`, shape, d: drawn(shape) })));
+  const twice = {};
+  all.forEach((x, i) => { const first = all.find(y => y.d === x.d); if (first !== all[i]) { assert.equal(x.shape, first.shape, `${x.at} copies ${first.at}`); twice[first.at] = x.at; } });
+  assert.deepEqual(twice, { "ICON.event": "EVENT.other", "ICON.quests": "EVENT.quest", "ICON.places": "PLACE.place", "ICON.battles": "EVENT.combat" });
+  // Whatever draws an event, a state, a place or a person is a concept: nothing there is without a name.
+  const named = new Set(used);
+  ["EVENT", "STATUS", "PLACE", "PERSON"].forEach(set => Object.entries(SETS[set]).forEach(([k, shape]) => assert.ok(named.has(drawn(shape)), `${set}.${k} is no concept`)));
+  // A name that is both a concept and a control's or a section's key is the same drawing.
+  names.filter(n => SETS.ICON[n]).forEach(n => assert.equal(shapeOf(n), SETS.ICON[n], n));
+  // Paths of the 24×24 box: pairs of numbers, no colour, no markup.
+  all.forEach(({ at, shape }) => shape.forEach(p => assert.match(typeof p === "string" ? p : p.fill, /^M[\d\sMmLlHhVvCcSsAaZz.,-]+$/, at)));
+});
+
+test("1e · the views ask for icons by a name that exists, and nobody draws one apart", () => {
+  const files = ["index.html", ...["calendar", "arcs", "battles", "graph", "now"].map(f => `js/chronicle-${f}-view.js`)];
+  files.forEach(f => {
+    const src = readText(f);
+    [...src.matchAll(/\b(?:ui\.icon|iconOf|ui\.fact|factEl)\("(\w+)"/g)].forEach(m => assert.ok(Icons.shapeOf(m[1]), `${f}: «${m[1]}»`));
+    [...src.matchAll(/\bICONS\.(\w+)/g)].forEach(m => assert.ok(m[1] === "map" || Icons.ICON_SHAPES[m[1]], `${f}: ICONS.${m[1]}`));
+    [...src.matchAll(/ui\.action\([^\n]*?, "(\w+)", /g)].forEach(m => assert.ok(Icons.shapeOf(m[1]), `${f}: action «${m[1]}»`));
+  });
+  const map = name => Function(`return {${html.match(new RegExp(`^const ${name} = \\{([^}]*)\\}`, "m"))[1]}}`)();
+  [map("GROUP_ICON"), map("FACT_ICON")].forEach(o => Object.values(o).forEach(c => assert.ok(Icons.CONCEPTS[c], `«${c}» is a concept`)));
+  // What was drawn two ways: a commitment (a calendar, an hourglass), a session (a calendar, a book).
+  assert.deepEqual(["commitment", "session", "battle", "arc"].map(k => map("GROUP_ICON")[k]), ["commitment", "session", "combat", "arc"]);
+  assert.equal(Icons.shapeOf("commitment"), Icons.STATUS_ICON_SHAPES.pending);
+  assert.ok(!/ICON_SHAPES = \{/.test(html), "the drawings live in js/chronicle-icons.js");
 });
 
 test("2 · every event family has a colour token and a class; every type belongs to one", () => {
@@ -47,9 +88,16 @@ test("2 · every event family has a colour token and a class; every type belongs
   assert.equal(ev.eventById.get("b").typeFamily, "neutral", "unknown types fall back to the neutral family");
 });
 
+test("2b · a colour says what it means: names over the values there are, with no hue of their own", () => {
+  const tokens = readText("css/tokens.css"), names = ["danger", "urgent", "good", "info", "magic", "story", "unknown"];
+  assert.deepEqual([...tokens.matchAll(/(--sem-[\w-]+):([^;]+);/g)].map(m => [m[1].slice(6), m[2]]),
+    [["danger", "var(--danger)"], ["urgent", "var(--warning)"], ["good", "var(--success)"], ["info", "var(--info)"], ["magic", "var(--ev-arcane)"], ["story", "var(--gilt-pale)"], ["unknown", "var(--muted)"]]);
+  names.forEach(n => assert.ok(tokens.includes(`.tone-${n}{--tone:var(--sem-${n});}`), `.tone-${n}`));
+});
+
 test("3 · every quest status tone has an icon, a token and a class (never colour alone)", () => {
   const tones = [...new Set(Object.values(Model.QUEST_STATUS).map(s => s.tone)), "other"];
-  const icons = keysOf(block("STATUS_ICON_SHAPES"));
+  const icons = Object.keys(Icons.STATUS_ICON_SHAPES);
   for (const t of tones) {
     assert.ok(icons.includes(t), `status icon for ${t}`);
     assert.match(css, new RegExp(`\\.tone-${t}\\{--tone:var\\(`), `.tone-${t}`);
@@ -154,7 +202,7 @@ test("10 · the design system: two families, ten sizes, one letter-spacing, and 
 });
 
 test("11 · how a battle ended, and how each person came out of it, have their own tones and icons, never a quest's", () => {
-  const { RESULTS, FATE_TONES } = require("../js/chronicle-battles.js"), icons = keysOf(block("STATUS_ICON_SHAPES"));
+  const { RESULTS, FATE_TONES } = require("../js/chronicle-battles.js"), icons = Object.keys(Icons.STATUS_ICON_SHAPES);
   const own = new Set([...Object.values(RESULTS), ...Object.values(FATE_TONES)]); own.delete("other");      // "other" = nothing recorded
   assert.ok(own.size >= 8);
   own.forEach(t => {

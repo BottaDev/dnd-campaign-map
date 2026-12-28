@@ -75,7 +75,7 @@ await check("arcs · no file (404) or an empty one: no tab, the empty state, the
     await page.click("[data-more=tab]");
     eq(await page.locator(".cc-menu-i", { hasText: "Arcos" }).count(), 0, `${JSON.stringify(arcs)}: not offered under «Más»`);
     await page.keyboard.press("Escape");
-    assert((await page.$$eval(".cc-gcount", ns => ns.reduce((s, n) => s + +n.textContent, 0))) > 50 && await page.locator(".cc-card").count() > 20, "the Chronicle still lists its events");
+    assert((await page.$$eval(".cc-gcount", ns => ns.reduce((s, n) => s + +n.textContent, 0))) > 50 && await page.locator(".cc-evlist [data-ev]").count() > 20, "the Chronicle still lists its events");
     await page.evaluate(() => { location.hash = "#/arcs"; });
     await page.waitForSelector(".cc-arcs .cc-empty");
     eq((await page.textContent(".cc-arcs .cc-empty")).trim(), "Aún no hay arcos narrativos registrados.", "empty state");

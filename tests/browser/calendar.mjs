@@ -338,7 +338,7 @@ await check("desktop · deep links: a day, a month, an invalid key; back to the 
     if (key === "m0866-01") await ctx.close();
   }
   await page.click('.cc-cal-cell[data-day="35"]'); await page.waitForFunction(() => location.hash === "#/chronicle/calendar/d0035");
-  await page.click(".cc-modes button:has-text('Cronología')");
+  await page.click(".cc-modes button:has-text('Compacta')");
   await page.waitForFunction(() => location.hash === "#/chronicle");
   await page.waitForSelector(".cc-group");
   await page.click(".cc-lt button:has-text('Sesión')"); await page.waitForSelector(".cc-group");
@@ -382,7 +382,7 @@ await check("the party's chips filter the calendar: counted day by day, shared w
     assert((await page.textContent(".cc-cal-day")).includes(`Los filtros ocultan otros ${onDay(CUR).length - mine(CUR)} acontecimientos de este día.`), "and its day says what is missing");
     assert((await page.textContent(".cc-cal-legend")).startsWith("Los números cuentan lo que muestran los filtros"), "the legend too");
     // The same filter as the timeline's.
-    await page.click(".cc-modes button:has-text('Cronología')"); await page.waitForSelector(".cc-group");
+    await page.click(".cc-modes button:has-text('Compacta')"); await page.waitForSelector(".cc-group");
     eq(await page.locator(".cc-actives .cc-active").allTextContents(), ["Ayante✕"], "the timeline has it");
     await page.click(".cc-modes button:has-text('Calendario')"); await page.waitForSelector(".cc-cal-party button[aria-pressed=true]");
     await page.click(".cc-cal-filtered button"); await page.waitForSelector(".cc-cal-filtered", { state: "detached" });
@@ -506,12 +506,12 @@ await check("desktop · commitments (fixture): page, state, favourite and histor
   await page.waitForSelector(".cc-detail .cc-doc-h");
   eq(await page.textContent(".cc-detail .cc-doc-h"), COMMITMENTS[0].title, "title");
   assert((await page.textContent(".cc-detail .cc-badge")).includes("Pendiente"), "status badge");
-  const facts = await page.textContent(".cc-detail .cc-facts");
+  const facts = await page.textContent(".cc-detail .cc-defs");
   assert(facts.includes("Según la fuente: «within 24 hours»"), "the source's wording");
   assert(facts.includes("Plazo≈ Día 41") && facts.includes("Vence al día siguiente; la hora no está registrada"), `no hours counted down: ${facts}`);
   assert(facts.includes("12 Misuthar 867") && facts.includes("Día 40 · 11 Misuthar 867"), `real dates: ${facts}`);
   eq(facts.split("registrado como «40 Horisal 867»").length - 1, 1, "what the logs wrote for day 40, once");
-  eq(await page.$$eval(".cc-detail .cc-fact", fs => fs.slice(0, 2).map(f => [f.querySelector("dt").textContent, f.querySelector("dd a").getAttribute("href").split("/").pop()])),
+  eq(await page.$$eval(".cc-detail .cc-def", fs => fs.slice(0, 2).map(f => [f.querySelector("dt").textContent, f.querySelector("dd a").getAttribute("href").split("/").pop()])),
     [["Responsable", "ereldra"], ["Lo exige", "ashardalon"]], "who must keep it, who imposes it");
   eq(await page.$$eval(".cc-detail .cc-commit .cc-chips a", as => as.map(a => a.getAttribute("href").split("/").pop())), ["pike"], "the chips are only who else is involved");
   await shot(page, "desktop-commitment");
@@ -533,10 +533,10 @@ await check("desktop · commitments (fixture): page, state, favourite and histor
   await goto(page, "#/chronicle/commitment/fx-lost");
   await page.waitForFunction(() => /nobody knows/.test((document.querySelector(".cc-detail .cc-doc-h") || {}).textContent || ""));
   assert((await page.textContent(".cc-detail .cc-badge")).includes("Estado desconocido"), "an unknown status says so");
-  assert((await page.textContent(".cc-detail .cc-facts")).includes("Sin plazo conocido"), "an unknown deadline too");
-  eq(await page.textContent(".cc-detail .cc-facts dd"), "No consta quién responde", "and that nobody is recorded as answering for it, in the list's words");
+  assert((await page.textContent(".cc-detail .cc-defs")).includes("Sin plazo conocido"), "an unknown deadline too");
+  eq(await page.textContent(".cc-detail .cc-defs dd"), "No consta quién responde", "and that nobody is recorded as answering for it, in the list's words");
   await goto(page, "#/chronicle/commitment/fx-limbo"); await page.waitForFunction(() => /soul moves on/.test((document.querySelector(".cc-detail .cc-doc-h") || {}).textContent || ""));
-  assert(!(await page.textContent(".cc-detail .cc-facts")).includes("No consta"), "settled, it no longer matters");
+  assert(!(await page.textContent(".cc-detail .cc-defs")).includes("No consta"), "settled, it no longer matters");
   await goto(page, "#/sessions/session/8");
   await page.waitForSelector(".cc-detail .cc-xblocks");
   assert((await text(page, ".cc-detail .cc-xblocks")).includes("Días 32–35 · 4 días"), "a session's time in the story");

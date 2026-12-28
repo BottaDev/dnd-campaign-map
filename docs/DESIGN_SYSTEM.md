@@ -24,7 +24,7 @@ Plain stylesheets, no build step, linked from `index.html` in this order ✓:
 
 | File | Holds |
 |---|---|
-| `css/tokens.css` | every colour, size, space and surface, as custom properties on `.cc-app,.cc-tour`; the event families (`.ev-*`) and the status tones (`.tone-*`) |
+| `css/tokens.css` | every colour, size, space and surface, as custom properties on `.cc-app,.cc-tour`; the event families (`.ev-*`), the status tones and the colours by meaning (`.tone-*`) |
 | `css/base.css` | what every section shares: the shell and its bars, pages and headings, buttons, fields, chips, cards, rows, badges, folds, dialogs |
 | `css/sections.css` | the section lists: Chronicle, Sessions, Quests, Characters, Places, Saved |
 | `css/entry.css` | the page of an entry (the reading pane) |
@@ -97,6 +97,20 @@ Only states recorded in the data. Each one always has its icon and its word ✓.
 "In progress" is blue and not gold, because gold already means "you can press this". A battle's result has its own tones and icons ✓: a victory is not a finished task, so its card never dims, and a retreat is not a pending one.
 
 **The interface's own notices** use the same four inks through `--warning`, `--danger`, `--success` and `--info`, never through `--st-*` or a `.tone-*`: a page that failed to load, a field with an error, the Taller's draft saved or not, a marker moved and not yet confirmed. They too always have an icon and words. What only says how certain something is (an approximate position, a suspected tie) is a dashed edge, not a colour.
+
+### Colours by meaning
+
+Names over the values above ✓, for whatever is neither a state nor a kind of event: mostly the icon of a [fact](#facts). They bring no hue of their own.
+
+| Token | Class | Is | Says |
+|---|---|---|---|
+| `--sem-danger` | `.tone-danger` | `--danger` | overdue, lost |
+| `--sem-urgent` | `.tone-urgent` | `--warning` | a deadline that runs |
+| `--sem-good` | `.tone-good` | `--success` | won, kept |
+| `--sem-info` | `.tone-info` | `--info` | worth knowing |
+| `--sem-magic` | `.tone-magic` | `--ev-arcane` | of the arcane |
+| `--sem-story` | `.tone-story` | `--gilt-pale` | the main thread. Never `--gilt`: gold is what can be pressed |
+| `--sem-unknown` | `.tone-unknown` | `--muted` | not recorded |
 
 ### How far apart the tones are
 
@@ -211,7 +225,7 @@ One shared version of each, in `css/base.css` (sheets in `css/overlays.css`). Us
 | …with a fact and notes | inside `.cc-sec-sub`: `span.cc-sec-facts` > `.cc-sec-fact`, `.cc-sec-note`, `.cc-sec-note.is-end` | The fact is large, beside the title; on phones the notes go under both. |
 | Block heading | `h2.cc-h2`, with a count in `.n` | Cormorant with the ✦. An icon as its direct child takes the ✦'s place. The mark holds to the first line of a long title, in a left padding of its own: set margins on a heading, not padding. In an entry it stands 32 px under the block before and 8 over its own (24 on phones in a battle's page, the longest one). |
 | Part of a block | `h3.cc-h3` | Source Sans 600. |
-| Field label | `.cc-flabel`; `dt` in `.cc-fact`; `.cc-note-k`, `.cc-why-k`, `.cc-where-k`, `.cc-plot-k`, `.cc-pn-k`… | The one label style, whatever it names: add a new name to that rule in `base.css`. Never gold. |
+| Field label | `.cc-flabel`; `dt` in `.cc-def`; `.cc-note-k`, `.cc-why-k`, `.cc-where-k`, `.cc-plot-k`, `.cc-pn-k`… | The one label style, whatever it names: add a new name to that rule in `base.css`. Never gold. |
 | "Sesión N" | see the right | Never broken in two, and one look for each use ✓. **A label** (over a title, at the head of its events, on a fold): `.cc-sess`, 600 in `--body` with lining figures, at the size of the line it is in; 15 px at the head of its events. **A link** to the session: a link's look (`.cc-a`), with the size and weight of its line. **Inside a sentence or a row of data**: it inherits everything. A button or a tile that leads to a session keeps the look of that button. |
 | Link in text | `a.cc-a` | Ivory over a gold underline. |
 | Found word | `mark` | Added by `ui.hl()` and `ui.marked()`. |
@@ -225,7 +239,8 @@ One shared version of each, in `css/base.css` (sheets in `css/overlays.css`). Us
 | Button that discards or deletes | `.cc-btn.is-danger` | Outlined in `--danger`, never solid gold ✓, even as a dialog's main answer. |
 | Icon button | `.cc-iconbtn` (44 px), `.sm`; saved `.is-on` | Needs `aria-label`, and the same words in `title` for the mouse. The ✕ of a panel, a sheet or a dialog has no edge until it is pointed at. |
 | Words that act | `.cc-act` (with an icon), `.cc-linkbtn` | Gold because they can be pressed. A row of them: `.cc-actrow`. |
-| Switch, order, view | `.cc-seg` > `button`; current `.is-on` | The current one is raised, brighter and has a gold line under it, and so has the language in **ES / EN** (`.cc-lang`) ✓; say it with `aria-pressed` too. A section's change of view (`.cc-modes`) goes at the end of its header, not among the tools. |
+| Switch, order, view | `.cc-seg` > `button`; current `.is-on` | The current one is raised, brighter and has a gold line under it, and so has the language in **ES / EN** (`.cc-lang`) ✓; say it with `aria-pressed` too. A section's change of view (`.cc-modes`) goes at the end of its header, not among the tools; on phones, and three of them in a narrow page, as icons alone, each with its name and `title`. |
+| How much a list says | `.cc-seg.cc-density`: `ui.density()` | [Compact or detailed](#compact-and-detailed). |
 | Count in a button | `.cc-count` | How many filters are on. |
 
 ### Fields, search and filters
@@ -246,18 +261,44 @@ One shared version of each, in `css/base.css` (sheets in `css/overlays.css`). Us
 |---|---|---|
 | Plate | `.cc-plate`; `.is-press` when all of it leads somewhere; `.is-open` when its fold is open; `.is-sel` when it is the open entry | The base of every card and panel that lies on a page. |
 | Event card | `.cc-card.ev-<family>` | ① kind: icon and type (and the day or session only when the group header does not already say it) ② title and two lines of summary ③ a quiet chevron. The colour only tints the icon and the left edge. |
+| Compact line | `a.cc-line` | An entry in one line: [Compact and detailed](#compact-and-detailed). |
 | Session, quest, person | `.cc-scard`, `.cc-qcard.tone-<tone>`, `.cc-pcard` | |
 | Line that leads to a page | `.cc-linkrow` > `.cc-linkrow-t` | Inside a plate or a list, with rules between. |
 | Rows | `.cc-row` (people); `.cc-rows` > `.cc-evrow`, `.cc-relrow` | No plate until touched or open. |
 | Timeline | `.cc-beats` | Arcs and battles; built by `ui.beats`. |
-| Facts | `dl.cc-facts` > `.cc-fact` | |
+| Definitions | `dl.cc-defs` > `.cc-def` | A label and its value, on an entry's page. |
 | List of points | `ul.cc-bullets` | |
 | Nothing here | `.cc-empty` | What is missing, in words, and the way out when there is one. |
 
 - **Quest cards** say whose the quest is on the right of the title (`.cc-own`: the party's seal, or the portrait and name of whoever it is about). The status is said by the heading of their group, with its icon and its word, so it never rests on the edge colour alone ✓ and no card repeats it.
 - **People chips** (`.cc-chip`) stack the name over a quieter line: what the person did there when the page says so (*gave the quest*), else their role, else what they are. A role too long for the chip ends in an ellipsis; a long name wraps. Pills are reserved for people; a place's chip is square (`.is-place`).
-- **Medallions**: `.cc-seal`, `.sm` 24, 34, `.md` 44, `.lg` 72 px; `.mono` shows an initial; `.is-party` is Bund Der Vier's seal. Whose something is: `.cc-own`, `.is-personal`.
+- **Medallions**: `.cc-seal`, `.sm` 24, 34, `.md` 44, `.lg` 72 px; `.mono` shows an initial; `.is-party` is Bund Der Vier's seal. Whose something is: `.cc-own`, `.is-personal`. Several people at once: `ui.seals(ids, size)` (`.cc-seals`), one over the edge of the other, with their names for a screen reader and the mouse; `{quiet: true}` when the words beside it already give them.
 - **The atlas index** (Places) is rows, not cards: the fold mark, the kind's icon, the name, the kind in quiet text and, like an index's page references, dotted leaders to the number of events. Hairline guides run from each open mark down to its places; the way to the open place is drawn in `--gilt-dim`. On phones the kind goes under the name and the leaders go.
+
+### Facts
+
+A fact is an icon and few words: *≈ Día 41 · hora no registrada*, *S17*, *3*. It is shown short and **said whole**: the full phrase is what a screen reader reads (`.cc-sr`) and the mouse finds (`title`).
+
+| Call | Gives |
+|---|---|
+| `ui.fact(icon, value, {label, tone, cls, href, key})` | `.cc-fact`: the icon, `.cc-fact-v` (the short value) and the whole phrase, `label`. `icon` is a [concept](#icons); `tone`, a colour by meaning, on the icon (on the words too for `danger` and `urgent`); `href` makes it a link. |
+| `ui.facts([…], id)` | `.cc-facts`: they wrap between them, never inside one, and room parts them, not dots. Empty ones are dropped. |
+| `ui.factOf(name, params, o)` | The facts every list says the same way, with their icon: `locales` › `fact.<name>` (short) and `fact.<name>Full` ✓. `session`, `updated`, `seen`, `sessions` · `played` · `day`, `noDeadline` · `events`, `quests`, `commitments`, `arcs`, `combats`, `places`, `people`, `members`. |
+| `ui.dueFact(st, o)` | A deadline, from the calendar's `commitmentState` or a group of them: `dueShort` and `dueHint`, whole in `dueText` and `leftText`. Overdue or running, it says so with its icon, its words and its colour. |
+
+- Every shortened phrase keeps its whole version. The log's doubts (*≈*, *(?)*, *no consta*) are never shortened away.
+- A text too long for a list is cut at a clause, never rewritten: `ChronicleModel.firstClause(text)` → `{text, cut}`; when it is `cut`, the rest is one press away.
+
+### Compact and detailed
+
+One choice for every list, *Compacta* (the default) or *Detallada*, kept in this browser (`chronicle-prefs.view`, written only when chosen ✓). In a view: `ui.view` says which, `ui.density()` draws the switch. In the Chronicle it shares the switch with the calendar: *Compacta · Detallada · Calendario*.
+
+**The compact line**, `ui.line({href, ids, icon, kind, title, end, why, open, current, data})`, is an `a.cc-line`: a tile with the icon (`.cc-evico`), the title, and at the end (`.cc-line-e`) what tells it from the others: portraits, facts.
+
+- 46 px high; a long title takes a second line, it is never cut.
+- `kind` is the word the icon stands for. It is not drawn, so it is read with the title; `ids` (`ui.cardIds(kind, id)`) names the line by both and describes it by the rest, like the cards.
+- While a search is on, `why` adds the line that holds the words (`.cc-line-w`): `ui.why(hit, words, own, labelOf, max)`.
+- The open one carries the ribbon. Lines are parted by a rule, not by plates.
 
 ### States and dates
 
@@ -315,14 +356,33 @@ One shared version of each, in `css/base.css` (sheets in `css/overlays.css`). Us
 
 ## Icons
 
-Four inline-SVG sets in `index.html`, 24 px stroke paths in one style, `aria-hidden`, next to a text label:
+Five sets of 24 px stroke paths in one style, drawn for this site, in `js/chronicle-icons.js` (`ChronicleIcons`, data only). They are drawn inline, `aria-hidden`, next to a text label or a hidden one:
 
 | Set | Covers |
 |---|---|
-| `ICON_SHAPES` | the interface (navigation, actions) |
+| `ICON_SHAPES` | the sections, the controls, and things: a heart, a page, a castle, a forge, an axe, a gem |
 | `EVENT_ICON_SHAPES` | one per event type ✓ |
-| `STATUS_ICON_SHAPES` | one per tone ✓: `active`, `pending`, `done`, `failed`, `other`, `late` · battles: `victory` (a crown), `defeat` (a broken shield), `retreat`, `interrupted`, `undecided`, `ambiguous` (a path that forks) · people: `survived`, `died`, `captured`, `escaped` |
+| `STATUS_ICON_SHAPES` | one per tone ✓: `active`, `pending`, `done`, `failed`, `other`, `late` · battles: `victory` (a crown), `defeat` (a broken shield), `retreat`, `interrupted`, `undecided`, `ambiguous` (a question mark) · people: `survived`, `died`, `captured` (a padlock), `escaped` (footprints) |
 | `PLACE_ICON_SHAPES` | one per kind of place + `place` for none/unknown, through `placeIcon()` ✓ |
+| `PERSON_ICON_SHAPES` | one per kind of person but the party's, whose members have their portraits, through `ui.personIcon(p)` ✓: `person`, `deity`, `creature`, `faction` (a banner) |
+
+**One concept, one drawing; one drawing, one concept** ✓. `CONCEPTS` is the single answer to "which icon is X": ask for it by its name, `ui.icon("commitment")`, `iconOf("commitment")` in `index.html`, never by the set.
+
+| Concept | Drawing | | Concept | Drawing |
+|---|---|---|---|---|
+| `now` | a sun | | `commitment` | an hourglass; it is also the state *pending* |
+| `chronicle` | a timeline | | `deadline` | a calendar with a clock |
+| `session` | a closed book with its ribbon | | `late` | a warning triangle |
+| `arc` | an open book | | `calendar` | a calendar |
+| `event` | a lozenge | | `played` | a twenty-sided die: a date at the table |
+| `quest` | a flag | | `combat` | crossed swords |
+| `character` | two figures | | `side` | a shield |
+| `place` | a map marker | | `relation` | linked points |
+| `map` | a folded map | | `recap`, `recent`, `favourite`, `lore` | arrows back, a clock, a star, a globe |
+
+And one per kind of event, state, result, fate, kind of place and kind of person, by its own name (`rest` is the event type `downtime`; `unknown`, the state `other`), and per thing a commitment can be about: `heart`, `gem`, `page`, `castle`, `forge`, `axe`.
+
+Four drawings are in two sets, the same array in both, because they are one concept seen from two places ✓: the quest flag (section and *quest milestone*), the swords (Battle Log and *combat*), the map marker (Places and a place of no known kind), the lozenge (events and one of no kind in particular). In the month grid a day's deadline is marked with the hourglass: the clock does not read at 12 px. The Taller's warning (`warn`) is a triangle of its own, for its notices only.
 
 An icon that cannot be pressed is `--muted`, or its family's or tone's colour. Gold icons are inside something you can press.
 
@@ -336,11 +396,11 @@ Every event type has one icon, one label and a colour *family*. The colour says 
 |---|---|---:|---|
 | `conflict` (`--ev-conflict`) | `#cc8273` terracotta | 5.5 | combat → crossed swords |
 | `social` (`--ev-social`) | `#82a6cd` blue | 6.5 | encounter → a figure and "!" · conversation → speech bubbles |
-| `arcane` (`--ev-arcane`) | `#a993d4` violet | 6.1 | revelation → sparkles · planar (other plane) → a doorway holding a star |
-| `vision` (`--ev-vision`) | `#c3b3e0` soft violet | 8.5 | vision (divine vision) → radiant eye · dream → moon and star |
+| `arcane` (`--ev-arcane`) | `#a993d4` violet | 6.1 | revelation → a scroll · planar (other plane) → a doorway holding a star |
+| `vision` (`--ev-vision`) | `#c3b3e0` soft violet | 8.5 | vision (divine vision) → radiant eye · dream → a moon behind a cloud |
 | `discovery` (`--ev-discovery`) | `#6fb3a4` teal | 6.8 | discovery → compass |
-| `journey` (`--ev-journey`) | `#98b072` sage | 6.9 | travel (journey) → signpost · downtime (rest & rites) → campfire |
-| `turning` (`--ev-turning`) | `#eadcc0` ivory | 12.1 | decision → scales · quest (quest milestone) → the quest flag |
+| `journey` (`--ev-journey`) | `#98b072` sage | 6.9 | travel (journey) → a road · downtime (rest & rites) → a moon |
+| `turning` (`--ev-turning`) | `#eadcc0` ivory | 12.1 | decision → a path that forks · quest (quest milestone) → the quest flag |
 | `neutral` (`--ev-neutral`) | `#a68d6b` parchment grey | 5.2 | other / unknown type → plain lozenge |
 
 The lowest text contrast of the whole palette is `--ev-neutral` on `--elev`: 4.5:1. The family lives in `EVENT_TYPES` (`js/chronicle-model.js`, exposed as `ev.typeFamily`). The same vocabulary is explained inside the app, in Help → **Icons & colours**, built from these very tables.
@@ -381,8 +441,9 @@ Details of the geometry in [Map system](map-system.md#markers-and-groups).
 
 ## Adding something
 
-- **An event type**: an entry in `EVENT_TYPES` with its `family` (reuse one; a new colour only for a genuinely new kind of moment), an icon in `EVENT_ICON_SHAPES`, its label in both `locales/*.js` under `eventType`. `npm test` fails if a type has no icon, a family has no token, or two types share a drawing.
-- **A kind of place**: an entry in `PLACE_KINDS` (`js/chronicle-model.js`), an icon in `PLACE_ICON_SHAPES` and its label under `placeKind`.
-- **A battle result or a fate**: `RESULTS` or `FATE_TONES` (`js/chronicle-battles.js`), a `.tone-*` rule in `tokens.css`, an icon in `STATUS_ICON_SHAPES`, its label in `locales/battles.*.js` ✓.
+- **An event type**: an entry in `EVENT_TYPES` with its `family` (reuse one; a new colour only for a genuinely new kind of moment), an icon in `EVENT_ICON_SHAPES` and its name in `CONCEPTS` (`js/chronicle-icons.js`), its label in both `locales/*.js` under `eventType`. `npm test` fails if a type has no icon, a family has no token, or two types share a drawing.
+- **A kind of place**: an entry in `PLACE_KINDS` (`js/chronicle-model.js`), an icon in `PLACE_ICON_SHAPES`, its name in `CONCEPTS` and its label under `placeKind`.
+- **A battle result or a fate**: `RESULTS` or `FATE_TONES` (`js/chronicle-battles.js`), a `.tone-*` rule in `tokens.css`, an icon in `STATUS_ICON_SHAPES` and its name in `CONCEPTS`, its label in `locales/battles.*.js` ✓.
+- **An icon**: a new drawing only for a new concept. Draw it in 24×24 with the strokes of the others, look at it at 16 px, and name it in `CONCEPTS` ✓.
 - **A token**: in `css/tokens.css`, beside its family, with a comment saying when to use it, and its row here. Check a text colour against `--elev`, the lightest surface.
 - **A stylesheet loaded at start**: linked in `index.html` and listed in `PRECACHE` in `sw.js`, with a new `VERSION` ✓.

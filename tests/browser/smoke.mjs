@@ -341,7 +341,7 @@ await check("layers · phone: Back closes «Más», the filters, the map's panel
   await page.goBack();
   await page.waitForFunction(() => location.hash === "#/sessions");
   eq(await page.locator(".cc-sheet").count(), 0, "no sheet on the way back");
-  await go("#/chronicle", ".cc-card");
+  await go("#/chronicle", ".cc-evlist [data-ev]");
   await opens("[aria-controls=cc-filters]", ".cc-sheet", "#/chronicle");
   // What was chosen in the sheet stays after Back.
   await page.tap("[aria-controls=cc-filters]");
@@ -495,8 +495,8 @@ await check("dates · day 40 is 11 Misuthar 867 on every page, in both languages
   const go = async (h, sel) => { await page.evaluate(x => { location.hash = x; }, h); await page.waitForSelector(sel, { state: "attached" }); await page.waitForTimeout(80); };
   for (const [lang, day, wrote] of [["ES", "Día 40", "registrado como «40 Horisal 867»"], ["EN", "Day 40", "recorded as “40 Horisal 867”"]]) {
     await page.click(`.cc-lang button:has-text("${lang}")`);
-    await go("#/chronicle/event/s17_17", ".cc-detail .cc-facts");
-    const facts = await text(".cc-detail .cc-facts");
+    await go("#/chronicle/event/s17_17", ".cc-detail .cc-defs");
+    const facts = await text(".cc-detail .cc-defs");
     assert(facts.includes(`${day} · 11 Misuthar 867`) && facts.includes(wrote), `${lang} event: ${facts}`);
     assert(/11 Misuthar 867/.test(await text(".cc-main .cc-group")), `${lang}: the Chronicle's day`);
     await go("#/sessions/session/10", ".cc-detail .cc-byline");
@@ -560,7 +560,7 @@ for (const [w, h] of [[320, 640], [360, 740], [390, 844], [430, 932], [768, 1024
     await page.click(".cc-help-tabs button:last-child");
     { const [a, b, c] = await inside(".cc-help"); assert(a <= b && c <= w, `glossary ${a}/${b}, page ${c}`); }
     await page.keyboard.press("Escape");
-    if (phone) await page.click("[data-more=sheet]");                         // on phones the language is inside «Más»
+    if (phone) { await page.click("[data-more=sheet]"); await page.$eval(".cc-sheet", el => Promise.all(el.getAnimations({ subtree: true }).map(a => a.finished))); }     // on phones the language is inside «Más», once the sheet has come up
     const lang = await page.locator(".cc-lang").boundingBox(), brand = await page.locator(".cc-brand").boundingBox();
     assert(lang && lang.width > 0 && lang.x >= 0 && lang.x + lang.width <= w && lang.y + lang.height <= h, "language switch visible");
     if (phone) await page.keyboard.press("Escape"); else assert(brand.x + brand.width <= lang.x, "brand and switch do not overlap");
@@ -670,7 +670,7 @@ for (const w of [320, 360, 390, 430]) {
       const d = document.querySelector(".cc-detail"), a = document.querySelector(".cc-extlink").getBoundingClientRect();
       return { sw: document.documentElement.scrollWidth, dsw: d.scrollWidth, dcw: d.clientWidth, a: { x: a.x, r: a.right, h: a.height },
         font: parseFloat(getComputedStyle(document.querySelector(".cc-lore-p")).fontSize),
-        warn: parseFloat(getComputedStyle(document.querySelector(".cc-lore-warn")).fontSize), facts: document.querySelectorAll(".cc-lore .cc-fact").length };
+        warn: parseFloat(getComputedStyle(document.querySelector(".cc-lore-warn")).fontSize), facts: document.querySelectorAll(".cc-lore .cc-def").length };
     });
     assert(m.sw <= w && m.dsw <= m.dcw, `horizontal scroll: page ${m.sw}, pane ${m.dsw}/${m.dcw}`);
     assert(m.a.h >= 44 && m.a.x >= 0 && m.a.r <= w, `link box ${JSON.stringify(m.a)}`);
@@ -1294,6 +1294,7 @@ await check("order · filters work with both orders (same entries, reversed days
 // ── Event cards: icon + label, three levels, compact ────────────────────────
 await check("cards · every event card has its type icon (family colour) and label; title outranks metadata; a card is named by its title and kind", async () => {
   const { ctx, page } = await open({ viewport: { width: 360, height: 740 }, hasTouch: true, isMobile: true }, "#/chronicle");
+  await page.click(".cc-modes button:has-text('Detallada')");
   for (let b; (b = await page.$(".cc-sesshead[aria-expanded=false]"));) await b.click();
   // A screen reader hears the title and the kind, not the whole card; the text is its description.
   eq(await page.$$eval("a.cc-card", as => as.filter(a => {
@@ -1317,6 +1318,70 @@ await check("cards · every event card has its type icon (family colour) and lab
   Object.entries(byFam).forEach(([f, cs]) => eq(cs.size, 1, `one colour for ${f}`));
   eq(new Set(Object.values(byFam).map(s => [...s][0])).size, Object.keys(byFam).length, "families have distinct colours");
   await page.screenshot({ path: path.join(OUT, "cards-360.png") });
+  await ctx.close();
+});
+
+// ── How much the lists say: the compact line (the default) and the three ways to see the Chronicle ──
+await check("density · the Chronicle opens compact: a line per event with its kind, its title and its people, named by title and kind", async () => {
+  for (const width of [320, 390, 1280]) {
+    const { ctx, page } = await open(width < 720 ? { viewport: { width, height: 780 }, hasTouch: true, isMobile: true } : DESKTOP, "#/chronicle");
+    for (let b; (b = await page.$(".cc-sesshead[aria-expanded=false]"));) await b.click();
+    const rows = await page.$$eval(".cc-evlist a.cc-line", as => as.map(a => {
+      const by = n => (a.getAttribute(n) || "").split(" ").map(id => document.getElementById(id)), svg = a.querySelector(".cc-evico svg"), t = a.querySelector(".cc-line-t"), kind = t.querySelector(".cc-sr"), box = a.getBoundingClientRect(), R = e => e.getBoundingClientRect();
+      const end = a.querySelector(".cc-line-e");
+      return { ev: a.dataset.ev, h: box.height, fam: [...a.querySelector(".cc-evico").classList].find(c => c.startsWith("ev-")), svg: svg.getAttribute("aria-hidden"), named: by("aria-labelledby").map(e => e && e.textContent).join("").trim(), kind: kind.textContent.trim(),
+        people: end ? [...end.querySelectorAll(".cc-sr")].map(e => e.textContent).join("") : "", said: by("aria-describedby").includes(end), lines: Math.round(R(t).height / parseFloat(getComputedStyle(t).lineHeight)), inside: [...a.querySelectorAll("*")].every(e => !e.getClientRects().length || e.classList.contains("cc-sr") || (R(e).left >= box.left - 1 && R(e).right <= box.right + 1)) };
+    }));
+    eq(rows.length, 97, `${width}: every event`);
+    for (const r of rows) {
+      assert(r.fam && r.svg === "true" && r.kind && r.named.includes(r.kind) && r.named.length > r.kind.length, `${width}: ${JSON.stringify(r)}`);
+      assert(!r.people || r.said, `${width}: its people are in its description ${JSON.stringify(r)}`);
+      assert(r.h >= 44 && r.h <= 46 + 22 * (r.lines - 1) + 6 && r.lines <= (width < 360 ? 3 : 2) && r.inside, `${width}: one line, two at most ${JSON.stringify(r)}`);
+    }
+    assert(rows.filter(r => r.people).length > 80, "the party's members, in words");
+    eq(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0, `${width}: no sideways scroll`);
+    // The title, the views and the recap of the band never lie on each other.
+    const over = await page.evaluate(() => { const hit = [];
+      const text = e => { const r = document.createRange(); r.selectNodeContents(e); return r.getBoundingClientRect(); };
+      const els = [...document.querySelector(".cc-sechead").children].filter(e => e.getClientRects().length).map(e => [e.className || e.tagName, text(e)]);
+      els.forEach(([n, x], i) => els.slice(i + 1).forEach(([m, y]) => { if (x.left < y.right - 1 && y.left < x.right - 1 && x.top < y.bottom - 1 && y.top < x.bottom - 1) hit.push(`${n} × ${m}`); })); return hit; });
+    eq(over, [], `${width}: the band`);
+    await page.screenshot({ path: path.join(OUT, `density-compact-${width}.png`) });
+    await ctx.close();
+  }
+});
+
+await check("density · Compacta · Detallada · Calendario: one switch, one choice kept; a density chosen from the calendar goes back to the timeline", async () => {
+  const { ctx, page } = await open(PHONE, "#/chronicle");
+  const sw = () => page.$$eval(".cc-modes button", bs => bs.map(b => [b.textContent.trim(), b.getAttribute("aria-pressed"), !!b.querySelector("svg"), !!b.title]));
+  const prefs = () => page.evaluate(() => JSON.parse(localStorage.getItem("chronicle-prefs") || "{}"));
+  eq(await sw(), [["Compacta", "true", true, true], ["Detallada", "false", true, true], ["Calendario", "false", true, true]], "compact unless the reader says otherwise");
+  eq((await prefs()).view, undefined, "a default is not a choice");
+  const small = await page.$$eval(".cc-modes button", bs => bs.map(b => b.getBoundingClientRect()).filter(r => r.width < 44 || r.height < 44).length); eq(small, 0, "44 px to press");
+  const evs = () => page.$$eval(".cc-evlist [data-ev]", as => as.map(a => a.dataset.ev)), compact = await evs();
+  await page.click(".cc-modes button:nth-child(2)"); await page.waitForSelector(".cc-evlist .cc-card");
+  eq([await page.locator(".cc-evlist .cc-line").count(), await evs(), (await prefs()).view], [0, compact, "detailed"], "the same events, as cards");
+  await page.click(".cc-modes button:nth-child(3)"); await page.waitForSelector(".cc-cal");
+  eq([page.url().split("#")[1], (await sw()).map(b => b[1])], ["/chronicle/calendar", ["false", "false", "true"]], "the calendar has no density pressed");
+  await page.click(".cc-modes button:nth-child(1)"); await page.waitForSelector(".cc-evlist .cc-line");
+  eq([page.url().split("#")[1], (await sw()).map(b => b[1]), (await prefs()).view], ["/chronicle", ["true", "false", "false"], "compact"], "back on the timeline, compact");
+  await page.click(".cc-modes button:nth-child(2)"); await page.waitForSelector(".cc-evlist .cc-card");
+  await page.reload(); await page.waitForSelector(".cc-evlist .cc-card");
+  eq((await sw()).map(b => b[1]), ["false", "true", "false"], "kept after a reload");
+  await page.evaluate(() => localStorage.setItem("chronicle-prefs", JSON.stringify({ view: "cards", groupBy: "session" }))); await page.reload(); await page.waitForSelector(".cc-evlist .cc-line");
+  eq((await sw()).map(b => b[1]), ["true", "false", "false"], "a value nobody could choose is compact");
+  await ctx.close();
+});
+
+await check("density · a compact line says why it was found, with the words marked; the open one is marked beside its entry", async () => {
+  const { ctx, page } = await open(DESKTOP, "#/chronicle");
+  eq(await page.locator(".cc-line-w").count(), 0, "nothing to explain without a search");
+  await page.fill(".cc-toolbar input[type=search]", "pelor"); await page.waitForFunction(() => document.querySelector(".cc-line-w mark"));
+  const rows = await page.$$eval(".cc-evlist .cc-line", as => as.map(a => ({ title: !!a.querySelector(".cc-line-t mark"), why: (a.querySelector(".cc-line-w") || {}).textContent || "", marks: a.querySelectorAll(".cc-line-w mark").length, said: (a.getAttribute("aria-describedby") || "").split(" ").includes((a.querySelector(".cc-line-w") || {}).id) })));
+  assert(rows.length > 5 && rows.every(r => r.title || (r.why && r.marks && r.said)), JSON.stringify(rows));
+  const first = page.locator(".cc-evlist .cc-line").first(), id = await first.getAttribute("data-ev"); await first.click();
+  await page.waitForSelector(".cc-detail h1");
+  eq(await page.$$eval(".cc-evlist .cc-line.is-sel", as => as.map(a => [a.dataset.ev, a.getAttribute("aria-current")])), [[id, "true"]], "the open one");
   await ctx.close();
 });
 
@@ -1454,7 +1519,7 @@ await check("onboarding · first visit: the welcome appears by itself once the c
   assert(w.box[2] <= 1280 && w.box[3] <= 820 && (w.box[2] - w.box[0]) * (w.box[3] - w.box[1]) < 1280 * 820 * 0.2, `a corner card, not a screen (${w.box})`);
   eq(await page.locator(".driver-popover, [data-dialog]").count(), 0, "no tour, no help opened by itself");
   // The page under it works: a card can be opened (the welcome waits on the home, so it steps aside).
-  await page.locator(".cc-card").first().click();
+  await page.locator(".cc-evlist [data-ev]").first().click();
   await page.waitForFunction(() => /^#\/chronicle\/event\//.test(location.hash));
   eq(await page.locator(".cc-welcome").count(), 0, "not over an open entry");
   await page.goBack();
@@ -1495,7 +1560,7 @@ await check("tour · the main tour: eight steps by real clicks and “Siguiente�
   await page.screenshot({ path: path.join(OUT, "tour-desktop-sections.png") });
   s = await tourStepNext(page);
   eq([s.title, s.progress, s.prev], ["La Crónica", "Paso 2 de 8", "Anterior"], "the Chronicle");
-  assert(/cc-group|cc-card/.test(s.active.cls), "a real day of the story");
+  assert(/cc-group|cc-card|cc-line/.test(s.active.cls), "a real day of the story");
   s = await tourStepNext(page);
   eq([s.title, s.hash, s.progress], ["Sesiones", "#/sessions", "Paso 3 de 8"], "Sessions — always explained");
   assert(/cc-scard/.test(s.active.cls), "a real session");
@@ -1539,7 +1604,7 @@ await check("tour · the main tour: eight steps by real clicks and “Siguiente�
   eq(await page.evaluate(() => document.activeElement.getAttribute("data-tour")), "help", "where the help is");
   eq(await page.locator(".cc-welcome").count(), 0, "the welcome does not come back");
   await page.reload();
-  await page.waitForSelector(".cc-card");
+  await page.waitForSelector(".cc-evlist [data-ev]");
   await page.waitForTimeout(400);
   eq(await page.locator(".cc-welcome, .driver-popover").count(), 0, "nor after a reload");
   await ctx.close();
@@ -1556,7 +1621,7 @@ await check("onboarding · “Ahora no”, Esc in the welcome and leaving the to
   eq(await page.evaluate(() => document.activeElement.getAttribute("data-tour")), "help", "the bar's “?”");
   eq((await page.textContent("div.cc-sr[aria-live]")).trim(), "Siempre a mano en Ayuda (?)", "said aloud where the tour stays");
   await page.reload();
-  await page.waitForSelector(".cc-card");
+  await page.waitForSelector(".cc-evlist [data-ev]");
   await page.waitForTimeout(400);
   eq(await page.locator(".cc-welcome").count(), 0, "not after a reload");
   await ctx.close();
@@ -1881,7 +1946,7 @@ await check("help · centre: three tours with “Hecho”, answers that fold, ev
   const page = await ctx.newPage();
   page.on("pageerror", e => errors.push(`help: ${e.message}`));
   await page.goto(BASE + "#/chronicle");
-  await page.waitForSelector(".cc-card");
+  await page.waitForSelector(".cc-evlist [data-ev]");
   await page.waitForTimeout(300);
   eq(await page.locator(".cc-welcome").count(), 0, "no welcome after the main tour");
   await page.tap("[data-more=sheet]");
@@ -2416,12 +2481,12 @@ await check("scroll · each view of a section keeps its own: Chronicle ↔ calen
   const { ctx, page } = await open(DESKTOP, "#/chronicle");
   const top = () => page.evaluate(() => Math.round(document.querySelector(".cc-main").scrollTop));
   const scroll = async y => { await page.evaluate(y => { document.querySelector(".cc-main").scrollTop = y; }, y); await page.waitForTimeout(120); return top(); };
-  for (const [list, mode, deep] of [["#/chronicle", "calendar", 3000], ["#/characters", "graph", 900]]) {
+  for (const [list, mode, deep, at] of [["#/chronicle", "calendar", 3000, 2], ["#/characters", "graph", 900, 1]]) {
     await page.evaluate(h => { location.hash = h; }, list);
     await page.waitForFunction(h => location.hash === h && !!document.querySelector(".cc-modes"), list); await page.waitForTimeout(80);
     const y = await scroll(deep); assert(y > 400, `${list} is scrolled (${y})`);
     // Pressed where it is (Playwright's own click would scroll up to it first).
-    await page.evaluate(() => document.querySelectorAll(".cc-modes button")[1].click());
+    await page.evaluate(at => document.querySelectorAll(".cc-modes button")[at].click(), at);
     await page.waitForFunction(m => location.hash.includes("/" + m), mode); await page.waitForTimeout(150);
     await scroll(200);
     await page.goBack(); await page.waitForFunction(h => location.hash === h, list); await page.waitForTimeout(150);

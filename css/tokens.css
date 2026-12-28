@@ -55,6 +55,12 @@
   --success:#93b283; --warning:#e2935c; --danger:#e28b88; --info:#8aa7c7;
   --st-active:var(--info); --st-pending:var(--warning); --st-done:var(--success); --st-failed:var(--danger);
 
+  /* ── What a colour means, whatever it is on: names over the values above and the arcane violet, no hue of their own. For a
+     small mark beside its words (a fact's icon, a badge): danger, what is running out, what went well, what is only told,
+     magic, the story itself, what is not recorded ── */
+  --sem-danger:var(--danger); --sem-urgent:var(--warning); --sem-good:var(--success); --sem-info:var(--info);
+  --sem-magic:var(--ev-arcane); --sem-story:var(--gilt-pale); --sem-unknown:var(--muted);
+
   /* ── Kinds of event (EVENT_TYPES[type].family): an icon and a card's edge, never a filled surface ── */
   --ev-conflict:#cc8273; --ev-social:#82a6cd; --ev-arcane:#a993d4; --ev-vision:#c3b3e0;
   --ev-discovery:#6fb3a4; --ev-journey:#98b072; --ev-turning:#eadcc0; --ev-neutral:#a68d6b;
@@ -117,3 +123,6 @@
 /* How a battle ended, and how each person came out of it */
 .tone-victory,.tone-survived{--tone:var(--success);} .tone-defeat,.tone-died{--tone:var(--danger);} .tone-retreat,.tone-captured{--tone:var(--warning);}
 .tone-interrupted,.tone-escaped{--tone:var(--info);} .tone-undecided,.tone-ambiguous{--tone:var(--muted);}
+/* By what it means (--sem-*), for whatever is none of the above */
+.tone-danger{--tone:var(--sem-danger);} .tone-urgent{--tone:var(--sem-urgent);} .tone-good{--tone:var(--sem-good);} .tone-info{--tone:var(--sem-info);}
+.tone-magic{--tone:var(--sem-magic);} .tone-story{--tone:var(--sem-story);} .tone-unknown{--tone:var(--sem-unknown);}

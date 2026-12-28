@@ -66,6 +66,12 @@
       hourSoon: "Vence hoy o al día siguiente; la hora no está registrada",
       hourNext: "Vence al día siguiente; la hora no está registrada",
       hourNextApprox: "Vence alrededor del día siguiente; la hora no está registrada",
+      // Lo mismo en pocas palabras, para las listas: siguen al plazo corto («≈ Día 41 · hora no registrada»).
+      short: {
+        overdue: "vencido", hour: "hora no registrada", hourToday: "vence hoy, hora no registrada", today: "vence hoy", now: "vence por estos días",
+        left: { one: "queda {count} día", other: "quedan {count} días" },
+        leftApprox: { one: "queda ≈ {count} día", other: "quedan ≈ {count} días" },
+      },
       asOf: "contado desde la fecha actual, Día {n}",
       dueUnknown: "Sin plazo conocido",
       deadline: "Plazo",

@@ -25,7 +25,7 @@
 
   // The Taller's sections (each a route) and where a record's form belongs.
   const TABS = [
-    { id: "home", icon: "quill" }, { id: "sessions", icon: "sessions" }, { id: "events", icon: "chronicle" },
+    { id: "home", icon: "quill" }, { id: "sessions", icon: "sessions" }, { id: "events", icon: "event" },
     { id: "quests", icon: "quests" }, { id: "characters", icon: "characters" }, { id: "places", icon: "places" },
     { id: "map", icon: "map" }, { id: "draft", icon: "download" },
   ];
@@ -687,7 +687,7 @@
         h("h2", { className: "cc-h2" }, t("taller.quickH")),
         h("div", { className: "cc-tl-quick" },
           qa(null, () => startNew("session"), "sessions", t("taller.new.session"), t("taller.qa.session")),
-          qa(null, () => startNew("event"), "chronicle", t("taller.new.event"), t("taller.qa.event")),
+          qa(null, () => startNew("event"), "event", t("taller.new.event"), t("taller.qa.event")),
           qa(null, () => startNew("quest"), "quests", t("taller.new.quest"), t("taller.qa.quest")),
           qa("#/map/edit", null, "crosshair", t("taller.qa.mapT"), t("taller.qa.map")),
           qa(tabHref("draft"), null, "download", t("taller.reviewExport"), t("taller.qa.export"))),

@@ -85,9 +85,11 @@ characterIds?[], npcIds?[], questIds?[], eventIds?[]}`
   quests), the search and the people's pages follow it.
 - `status: "unknown"` = the sources do not say how it stands: neither open nor overdue.
 - **`commitmentState(model, c)`** → `{status, display, computed, tone, label, due, current, remaining, dueNow, dueText,
-  leftText}`. A pending one past its latest possible day *shows* as overdue (`computed`); the record is never rewritten.
+  leftText, dueShort, dueHint}`. A pending one past its latest possible day *shows* as overdue (`computed`); the record is never rewritten.
   `dueText` ("Deadline: ≈ Day 41") and `leftText` ("about 1 day left") are whole phrases in the model's language, `""` when
-  nothing can be said: every feature shows these.
+  nothing can be said: every feature shows these. `dueShort` ("≈ Day 41") and `dueHint` ("1 day left", "due today",
+  "hour not recorded") are the same in few words, for a list (`ui.dueFact`), always with the whole phrases beside them for
+  a screen reader; `groupCommitments` carries the four, `""` where its commitments differ.
 - **Hours are never counted down**: no log records one. A deadline in hours falls on a window of days
   (`[start+⌊h/24⌋, start+⌈h/24⌉]`, approximate) and its words say that the hour is not recorded.
 - `openCommitments(model, {personId, questId})` = pending or overdue (recorded or computed: a missed deadline settles

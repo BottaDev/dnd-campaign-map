@@ -62,7 +62,7 @@
     const whose = ids => (ids.length ? names(ids) : t("calendar.whoUnknown"));
     const setAt = id => { const e = m.eventById.get(id); return e ? parts([ui.title(e), sess(e.session)]) : ""; };
     const dueText = s => s.dueText || t("calendar.dueUnknown");
-    const when = s => (s.dueText ? h("span", { className: `cc-due${s.display === "overdue" ? " is-late" : ""}` }, ui.statusIcon(s.display === "overdue" ? "late" : "pending"), h("span", null, parts([s.dueText, s.leftText]))) : null);
+    const when = s => (s.dueText ? h("span", { className: `cc-due${s.display === "overdue" ? " is-late" : ""}` }, ui.icon(s.display === "overdue" ? "late" : "deadline"), h("span", null, parts([s.dueText, s.leftText]))) : null);
     const badge = x => (late(x) ? ui.badge(x.tone, x.label) : null);
     const dueRow = (id, sub, said) => row(id, ui.href("commitment", id), m.commitmentById.get(id).title, sub, said ? null : badge(stateOf(id)));
     const titled = (title, note) => h("span", { className: "cc-ctitle" }, title, " ", h("span", { className: "n" }, note));
@@ -135,7 +135,7 @@
       end ? h("div", { className: `cc-now-end${cut && !isOpen("closing") ? " is-cut" : ""}` },
         cut ? toggle("closing", "cc-now-closing", t("now.closing")) : h("h3", { className: "cc-flabel" }, t("now.closing")), h("p", { id: "cc-now-closing" }, end)) : null,
       h("nav", { className: "cc-now-links", "aria-label": t("now.links") },
-        ui.action(ui.href("session", n), "sessions", t("now.link.session", { n })), ui.action(ui.href("recap", n), "recap", t("now.link.recap"))));
+        ui.action(ui.href("session", n), "session", t("now.link.session", { n })), ui.action(ui.href("recap", n), "recap", t("now.link.recap"))));
 
     // 5 · What the active quests' records ask for, when they say it (never a next step of our own).
     const objectives = now.objectives.length ? fold("objectives", t("now.objectives"), now.objectives.length,

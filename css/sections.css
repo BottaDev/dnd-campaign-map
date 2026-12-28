@@ -23,9 +23,22 @@
   .cc-sechead:has(>.cc-seg){display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:0 8px;}
   .cc-sechead:has(>.cc-seg)>:is(h1,p){grid-column:1;} .cc-sechead:has(>.cc-seg)>p{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}     /* one line whatever the filters leave: nothing moves under the finger */
   .cc-sechead>.cc-latest{grid-area:1/2/3;} .cc-sechead>.cc-seg{grid-area:1/3/3;}
-  .cc-modes button>span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;}
-  .cc-modes button{justify-content:center;width:44px;padding:0;}
 }
+/* How a section is seen (its modes, how much its lists say): on phones the icons alone, the word for a screen reader; so do
+   three of them in a page that is narrow */
+@media (max-width:719px){
+  :is(.cc-modes,.cc-density) button>span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;}
+  :is(.cc-modes,.cc-density) button{justify-content:center;width:44px;padding:0;}
+}
+@container page (max-width:719px){
+  .cc-modes:has(>button:nth-child(3)) button>span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;}
+  .cc-modes:has(>button:nth-child(3)) button{width:44px;padding:0;}
+}
+/* With three, a phone's band has no room for the fact beside the title: it goes under it all, whole */
+@media (max-width:719px){ .cc-sechead:has(>.cc-modes>button:nth-child(3))>.cc-sec-sub{grid-column:1/-1;} .cc-sechead:has(>.cc-modes>button:nth-child(3))>:is(.cc-latest,.cc-seg){grid-row:1;} }
+@media (max-width:379px){ .cc-sechead:has(>.cc-modes>button:nth-child(3)){column-gap:6px;} .cc-sechead:has(>.cc-modes>button:nth-child(3))>.cc-latest{padding:0 6px;} .cc-sechead:has(>.cc-modes>button:nth-child(3))>.cc-latest>.cc-ico{display:none;} }
+/* The smallest: nor for the recap, which stands at the end of the fact's line */
+@media (max-width:359px){ .cc-sechead:has(>.cc-modes>button:nth-child(3))>.cc-sec-sub{grid-area:2/1/3/3;} .cc-sechead:has(>.cc-modes>button:nth-child(3))>.cc-latest{grid-area:2/3;justify-self:end;margin-top:4px;} }
 /* The latest session's recap: one quiet link. In the band of a narrow page, its mark alone (its name is in the label and
    the tooltip); on phones, where nothing is pointed at, its mark and one word. */
 .cc-latest{display:flex;align-items:center;gap:8px;min-width:0;max-width:100%;min-height:44px;color:var(--title);}

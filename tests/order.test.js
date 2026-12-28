@@ -32,6 +32,16 @@ test("3 · legacy prefs: only a choice the user must have made survives", () => 
   assert.deepEqual(Model.normalizePrefs({ groupBy: "week" }), {});
 });
 
+test("3b · how much the lists say: one stored choice, compact until there is one, never frozen or guessed", () => {
+  assert.equal(Model.DEFAULT_VIEW, "compact");
+  assert.deepEqual([...Model.VIEWS], ["compact", "detailed"]);
+  assert.deepEqual(Model.normalizePrefs({ view: "detailed" }), { view: "detailed" });
+  assert.deepEqual(Model.normalizePrefs({ view: "compact", groupBy: "session" }), { view: "compact", groupBy: "session" });
+  assert.deepEqual(["cards", "", null, 1, { compact: 1 }].map(view => Model.normalizePrefs({ view })), [{}, {}, {}, {}, {}], "anything else is dropped");
+  assert.deepEqual(Model.normalizePrefs({ groupBy: "day" }), { groupBy: "day" }, "the default is never written for the reader");
+  assert.deepEqual(Model.sortOrders({ view: "detailed" }), { chronicle: "desc", sessions: "asc" }, "it orders nothing");
+});
+
 test("4 · Chronicle latest first: newest day on top, each day still in narrative order", () => {
   const m = buildFrozen("es-AR");
   const desc = Model.chronicleGroups(m.events, { groupBy: "day", order: "desc" });

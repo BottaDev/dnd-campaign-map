@@ -156,7 +156,7 @@
     const ev = x => m.eventById.get(x), person = x => m.personById.get(x);
     const sep = key => h("span", { key, className: "cc-sep" }, "·");
 
-    const kick = h("div", { className: "cc-kick" }, ui.icon("arcs"), h("span", { className: "cc-kick-k" }, t("kinds.arc")),
+    const kick = h("div", { className: "cc-kick" }, ui.icon("arc"), h("span", { className: "cc-kick-k" }, t("kinds.arc")),
       arc.scopeLabel ? [h("span", { key: "d", className: "cc-dot cc-kick-k" }), h("span", { key: "s" }, arc.scopeLabel)] : null, badge(ui, arc));
     const title = h("h1", { className: "cc-doc-h", tabIndex: -1, ref: ui.headRef }, arc.title);
     // What happened last, one tap away: the arc's latest moment (its event, not the whole session), named by its title.
@@ -201,10 +201,10 @@
       h("div", { className: "cc-chips" }, arc.placeIds.map(pid => ui.chip({ ...ui.placeChip(m.placeById.get(pid)), cls: "cc-chip plain", key: pid })))) : null;
 
     const d = A.dates(m, arc), span = spanOf(ui, arc, d.span);
-    const fact = (key, label, body) => (body ? h("div", { key, className: "cc-fact" }, h("dt", null, label), h("dd", null, body)) : null);
+    const fact = (key, label, body) => (body ? h("div", { key, className: "cc-def" }, h("dt", null, label), h("dd", null, body)) : null);
     const evFact = (key, label, e) => fact(key, label, e ? [h("a", { key: "a", className: "cc-a", href: ui.href("event", e.id) }, ui.title(e)),
       h("span", { key: "s", className: "sub" }, ui.metaLine([whenText(ui, e), ui.sessLabel(e.session)]))] : null);
-    const facts = d.first ? h("dl", { className: "cc-facts cc-arc-facts" }, evFact("f", t("arcs.first"), d.first),
+    const facts = d.first ? h("dl", { className: "cc-defs cc-arc-facts" }, evFact("f", t("arcs.first"), d.first),
       d.last && d.last !== d.first ? evFact("l", t("arcs.last"), d.last) : null, fact("w", t("arcs.span"), span)) : null;
 
     // Another arc's row says what ties the two: the moments they share (from the records), else its kind and sessions.
