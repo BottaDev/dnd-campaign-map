@@ -1,157 +1,127 @@
 # QA de la revisión visual
 
-> Etapa 5 · QA independiente, sin participación en el desarrollo. **Primera ronda**, 27-12-2026, sobre `c0c00b1`, comparado con lo publicado (`e039161`).
+> Etapa 5 · QA independiente, sin participación en el desarrollo. **Informe final**, 28-12-2026: segunda ronda, sobre `c6ae9da`, comparada con lo publicado (`e039161`).
 > Casos: [QA_TEST_CASES.md](QA_TEST_CASES.md). Metas: [plan, §9](../plans/UX_IMPLEMENTATION_PLAN.md#9-criterios-de-aceptación).
 
 ## 1. Resumen
 
-**La base está bien, pero faltan correcciones antes de publicar.** No hay fallas bloqueantes: los datos están intactos, no se perdió ningún enlace y todas las direcciones siguen funcionando. Hay 2 hallazgos altos, 6 medios y 6 bajos.
+**Se puede publicar.** No queda ningún hallazgo alto. Conviene corregir antes dos detalles medianos, porque son textos que dicen algo inexacto:
 
-Lo que hay que resolver primero:
+1. **«Sus misiones en curso» incluye misiones de otro** (QA-15). En la ficha de Mortis figura «La forja de almas», que es de Ereldra y que Mortis rechaza.
+2. **La «Última mención» de Allura no es la última** (QA-16). Dice sesión 2, pero la sesión 10 también la nombra.
 
-1. **La ficha de un personaje ubica en un lugar a gente que solo fue nombrada ahí** (QA-01). Strahd figura con «Última escena: Templo de Sarenrae».
-2. **«14 Misiones» y «6 Arcos», en Ahora, pueden abrir otra cosa** (QA-02), porque respetan el filtro o la búsqueda que quedó puesta.
-3. **Ahora supera las 230 palabras de la meta** (QA-07): tiene 246 en español y 233 en inglés.
+De los 14 hallazgos de la primera ronda, 13 están corregidos y uno mejoró sin llegar a la meta: Ahora tiene 241 palabras en español, 11 más que el límite. En inglés cumple.
 
-De las 12 metas del plan se cumplen 9. No se cumplen las palabras de Ahora, un ícono por concepto y los textos de las fichas.
+De las 12 metas del plan se cumplen 10. No se perdió ningún enlace ni ningún dato de la campaña.
 
-## 2. Entorno
+**Falta probarlo en un iPhone** (sección 7).
 
-- macOS, Chromium 136 con Playwright 1.52. Además, 15 pantallas en WebKit, el motor de Safari.
-- 320, 375, 390, 430, 768, 1024, 1440 y 1920 px, y 844 × 390. Español e inglés, vista compacta y detallada, mouse y tacto simulado.
-- La versión original y la nueva se sirvieron en paralelo y se midieron con los mismos scripts.
-- **Palabras:** las que se dibujan, sin lo plegado ni los textos para lectores de pantalla.
+## 2. Hallazgos abiertos
 
-## 3. Hallazgos
+| Id | Severidad | Qué |
+|---|---|---|
+| QA-15 | Media | «Sus misiones en curso» incluye misiones de otro miembro |
+| QA-16 | Media | «Última mención» no mira los registros de sesión |
+| QA-07 | Baja | Ahora tiene 241 palabras en español; la meta es 230 |
+| QA-17 | Baja | «Se retiró antes del final» tiene dos íconos distintos |
+| QA-18 | Baja | En la lista detallada de Personajes, un reloj de arena con un número y sin palabra |
 
-| Id | Severidad | Qué | Responsable sugerido |
-|---|---|---|---|
-| QA-01 | **Alta** | «Última escena» da un lugar a quien solo fue mencionado | Agent 2 |
-| QA-02 | **Alta** | Los contadores de Misiones y Arcos abren listas filtradas | Agent 2 |
-| QA-03 | Media | «Lugares» cambia con los filtros de la Crónica y Ahora no lo dice | Agent 2 |
-| QA-04 | Media | El mismo ícono da números distintos en Ahora y en la ficha | Agent 2 |
-| QA-05 | Media | Botones con solo un ícono en teléfono y tableta | Agent 4 |
-| QA-06 | Media | Textos que desaparecieron de las fichas | Agents 1 y 2 |
-| QA-07 | Media | Ahora supera el límite de palabras | Agent 2 |
-| QA-08 | Media | Un ícono con dos significados | Agents 1 y 3 |
-| QA-09 | Baja | En la ficha de un combate, los nombres quedan en una columna muy angosta | Agent 1 |
-| QA-10 | Baja | «Crónica» queda casi pegado a «Resumen» entre 380 y 388 px | Agent 3 |
-| QA-11 | Baja | «En la última sesión (17) (19)» | Agent 2 |
-| QA-12 | Baja | Filtrar misiones por persona lleva un toque más que antes | Agent 3 |
-| QA-13 | Baja | Dos pestañas pueden pisarse la vista elegida | Agent 1 |
-| QA-14 | Baja | Una palabra muy larga desborda Ahora a 320 px | Agent 2 |
+![Las misiones de Mortis en su ficha, las mismas en Ahora y la última mención de Allura](../images/ux-overhaul/qa-ronda2-telefono.jpg)
 
-![Misiones filtrada desde Ahora, Ahora sin «Lugares» y la ficha de Strahd](../images/ux-overhaul/qa-ronda1-telefono.jpg)
+*A 390 px. Izquierda y centro, QA-15: la ficha de Mortis da como suya «La forja de almas»; Ahora aclara que es un objetivo de Ereldra. Derecha, QA-16.*
 
-*A 390 px. Izquierda, QA-02: «14 Misiones» abre 7 completadas. Centro, QA-03: con un filtro sin resultados desaparece «Lugares». Derecha, QA-01: la última escena de Strahd.*
+**QA-15 · «Sus misiones en curso» incluye misiones de otro.**
+- **Pasos:** abrir `#/characters/character/mortis` y bajar a «Sus misiones en curso». También pasa con Ayante. En los dos idiomas.
+- **Se ve:** Mortis tiene 3, con «La forja de almas» (de Ereldra). Ayante tiene 2, con «El encargo de Pelor» (de Sorfon).
+- **Se espera:** 2 y 1, como en la versión publicada y como en Misiones al filtrar por «De Mortis» o «De Ayante».
+- **Por qué pasa:** al igualar los números de Ahora y de la ficha (QA-04), la ficha tomó también las misiones que solo nombran al personaje (`index.html`, línea 3311, con `memberOf`). Ahora sí las distingue, pero las suma en el mismo número.
+- **Sugerencia:** dejar fuera las ajenas en la ficha y en el número, o rotularlas «En un objetivo de Ereldra», como en Ahora.
 
-### Altas
+**QA-16 · «Última mención» no mira los registros de sesión.**
+- **Pasos:** abrir `#/characters/character/allura`. En los dos idiomas.
+- **Se ve:** «Última mención: Descanso largo en la fortaleza · Sesión 2». Más abajo, la misma ficha dice «Menciones: Sesión 2, Sesión 10».
+- **Por qué pasa:** se busca solo en los acontecimientos (`lastOf`, en `js/chronicle-now.js`), y la sesión 10 nombra a Allura solo en su registro, dentro de un hilo.
+- **Alcance:** hoy, solo Allura; se revisaron todas las fichas. Puede repetirse con cada sesión nueva.
+- **Sugerencia:** tener en cuenta el registro, o llamarlo «Último acontecimiento que la nombra».
 
-**QA-01 · «Última escena» da un lugar a quien solo fue mencionado.**
-- **Pasos:** abrir `#/characters/character/strahd`.
-- **Se ve:** «Última escena: Barovia no figura en ningún mapa · Templo de Sarenrae · Sesión 13».
-- **Se espera:** que no se afirme que estuvo ahí. En ese acontecimiento, Percy dice que nunca oyó hablar de Strahd.
-- **Por qué pasa:** se usa el último acontecimiento de `npcIds`, que reúne a todos los nombrados, presentes o no (`index.html`, línea 3263).
-- **Alcance:** el bloque aparece en unas 44 fichas y es un texto nuevo. Casos comprobados: Strahd, Sylas Briarwood, Haftifaflmorhen, Ashardalon, Baba Yaga, la Reina Cuervo, Torog, Percy, Ripley, Zerxus, Dargan, Elira y Sarenrae.
-- **Sugerencia:** llamarlo «Última mención» y quitar el lugar, salvo para los miembros del grupo.
+**QA-07 · Palabras de Ahora.** 241 en español y 227 en inglés. Eran 306 y 295 en la versión publicada, y 246 y 233 en la primera ronda.
 
-**QA-02 · Los contadores de Misiones y Arcos abren listas filtradas.**
-- **Pasos:** en Misiones, elegir «Completada»; volver a Ahora; tocar «14 Misiones».
-- **Se ve:** 7 misiones completadas. Con «briarwood» escrito en Arcos, «6 Arcos» abre 1.
-- **Se espera:** las 14 en curso y los 6 activos, como promete el contador. `docs/features.md` dice que cada contador lleva a lo que cuenta.
-- **Atenuante:** la lista avisa del filtro («7 de 21 misiones · Completada · Borrar filtros»).
+**QA-17 · Dos íconos para lo mismo.** «Se retiró antes del final» lleva un círculo con un punto en la ficha de Aldis y en Personajes, y una flecha de regreso en el combate (`index.html`, líneas 2773 y 3290; `js/chronicle-battles-view.js`, línea 26). Ya pasaba en la primera ronda y no se había visto.
 
-### Medias
+**QA-18 · Reloj de arena sin palabra.** En Personajes, vista detallada, Baba Yaga o Zerxus muestran el reloj y un «1». Significa «Mención en 1 compromiso abierto», pero el mismo ícono junto a un miembro del grupo cuenta los compromisos a su cargo. La vista compacta lo escribe completo, y el nombre accesible está bien.
 
-**QA-03 · «Lugares» cambia con los filtros de la Crónica.** El número sigue al mapa a propósito y coincide con sus marcadores. Pero Ahora no avisa que está filtrado: con «Elías» en la búsqueda de la Crónica dice 3, y sin resultados el contador desaparece. Además, cuenta puntos del mapa (16), mientras que la sección Lugares dice 33. Sugerencia: contar siempre sin filtros, o avisar que hay uno puesto.
+### Observaciones
 
-**QA-04 · El mismo ícono da números distintos.** En Ahora y en Personajes, Ereldra tiene 5 compromisos, 3 misiones y 1 arco. En su ficha, con los mismos íconos: 7, 18 y 6. Los primeros cuentan lo que es suyo; los segundos, todo lo que la nombra, incluso lo cumplido. Pasa lo mismo con el resto del grupo. Sugerencia: decir en la ficha qué se cuenta («la nombran 18»).
+No son fallas; son para que el DM las tenga en cuenta.
 
-**QA-05 · Botones con solo un ícono en pantallas táctiles.** En el teléfono, Compacta, Detallada, Calendario, Grafo y Filtros no muestran ninguna palabra, y «Íconos y colores» tampoco los explica. Entre 720 y 860 px, en español, el resumen de la Crónica es solo «, aunque sobra lugar; a 768 px, la misma vista tiene palabras en Misiones y no en Crónica ni en Personajes. La versión original ya usaba íconos solos para cambiar de vista; ahora hay más. Los nombres accesibles están bien.
+- **Dos formas de contar los días, en el teléfono.** Ahora dice «11 Misuthar 867» arriba y «39 Horisal 867» en el último descanso. En pantallas más anchas se ve la aclaración «registrado como «40 Horisal 867»»; en el teléfono quedó solo para lectores de pantalla.
+- **Una palabra distinta entre idiomas, en los datos.** El vínculo entre Ereldra y Mortis «se quebró» en español y *has cracked* (se agrietó) en inglés.
+- **Nombres larguísimos en Lugares.** Un lugar con una palabra de 36 letras desborda 41 px a 320 px. Pasa igual en la versión publicada y ningún nombre real se acerca.
 
-**QA-06 · Textos que desaparecieron de las fichas.** Se compararon 243 fichas. No se perdió ningún enlace, pero estos textos ya no están, ni siquiera para un lector de pantalla:
-- el tipo de arco, «Individual» o «Mundo», en las filas de arcos de personajes, lugares y misiones;
-- el estado «Pendiente» en las filas de compromisos de personajes, acontecimientos y misiones;
-- «Responsable» en el compromiso del hacha, que conserva «No consta quién responde».
+## 3. Los 14 hallazgos de la primera ronda
 
-En vista compacta, las fichas de sesión y de resumen muestran solo los títulos de los acontecimientos. Los textos vuelven con «Detallada», y así está documentado.
-
-**QA-07 · Ahora supera el límite de palabras.** 246 en español y 233 en inglés; la meta es 230. Antes eran 306.
-
-**QA-08 · Un ícono con dos significados.** La hoja (`page`) es la página 666 en los compromisos y la cantidad de notas en los hilos de una sesión (`index.html`, línea 3182). Conviene revisar también la mira (`target`), que hoy es «ver en el mapa», «centrar» y «Objetivos».
-
-### Bajas
-
-- **QA-09.** A 1024 px, la columna de nombres de un combate mide 88 px: «Cassandra de Rolo — "La vigilia por Cassandra"» ocupa cuatro renglones y «Haftifaflmorhen» toca el borde. Se acomoda desde unos 1180 px.
-- **QA-10.** Entre el título y el botón quedan 9 px en español y 5 en inglés a 380 px, y 13 y 9 a 384, un ancho común en Android. A 376 px hay unos 40.
-- **QA-11.** El filtro de Personajes muestra dos números entre paréntesis: la sesión y la cantidad.
-- **QA-12.** Para ver las misiones de Mortis en el teléfono hacen falta 4 toques; antes, 3.
-- **QA-13.** La vista elegida en una pestaña no llega a la otra. Si en la segunda se toca la opción ya marcada, no se guarda, y al recargar gana la primera.
-- **QA-14.** Con una palabra de 36 letras en un compromiso, Ahora desborda 22 px. No pasa con los datos actuales.
-
-![Resumen sin palabra a 768 px y ficha de combate a 1024 px](../images/ux-overhaul/qa-ronda1-tableta.jpg)
-
-*QA-05 a 768 px y QA-09 a 1024 px.*
-
-### Documentación
-
-`docs/features.md` ya no coincide en dos puntos: dice que el resumen es una línea debajo del título (es un botón al lado) y que cada contador lleva a lo que cuenta (QA-02).
+| Id | Severidad | Qué era | Estado | Qué se comprobó |
+|---|---|---|---|---|
+| QA-01 | Alta | «Última escena» daba un lugar a quien solo fue mencionado | **Corregido** | Las 51 fichas de fuera del grupo dicen «Última mención», sin lugar. Queda QA-16 |
+| QA-02 | Alta | Los contadores abrían listas filtradas | **Corregido** | Con búsquedas y filtros puestos en cada sección, abren 14 misiones, 6 arcos y el mapa completo |
+| QA-03 | Media | «Lugares» cambiaba con los filtros de la Crónica | **Corregido** | Siempre 16, «En el mapa», como los marcadores |
+| QA-04 | Media | Números distintos en Ahora y en la ficha | **Corregido** | Coinciden en los cuatro miembros. La corrección trajo QA-15 |
+| QA-05 | Media | Botones con solo un ícono | **Corregido** | Desde 720 px todos tienen palabra. En el teléfono siguen con ícono, por decisión, y la ayuda los explica |
+| QA-06 | Media | Textos perdidos en las fichas | **Corregido** | 243 fichas comparadas: volvieron el tipo de arco, «Pendiente» y «Responsable» |
+| QA-07 | Media | Ahora superaba las 230 palabras | **En parte** | 241 en español, 227 en inglés |
+| QA-08 | Media | Un ícono con dos significados | **Corregido** | La hoja y la mira tienen un solo sentido. Apareció QA-17, que es el caso inverso |
+| QA-09 | Baja | Nombres apretados en los combates | **Corregido** | A 1024 px tienen 340 px; antes, 88 |
+| QA-10 | Baja | «Crónica» pegado a «Resumen» | **Corregido** | 20 px o más, de 320 a 440 |
+| QA-11 | Baja | «En la última sesión (17) (19)» | **Corregido** | «Nombrados en la sesión 17, la última (19)» |
+| QA-12 | Baja | Un toque más para filtrar por persona | **Corregido** | 3 toques, como antes |
+| QA-13 | Baja | Dos pestañas se pisaban la vista | **Corregido** | Vale lo último que se tocó, también con el idioma |
+| QA-14 | Baja | Una palabra muy larga desbordaba Ahora | **Corregido** | Sin desborde en Ahora de 320 a 1440 px |
 
 ## 4. Criterios de aceptación
 
-Medidos con scripts propios, a 390 × 844 salvo aclaración, con la definición de palabras de la auditoría. Un solo número vale para los dos idiomas.
+Vueltos a medir en los dos idiomas, a 390 × 844 salvo aclaración. **Palabras:** las que se dibujan, sin lo plegado, las barras ni los textos para lectores de pantalla.
 
-| Qué | Antes | Meta | Ahora | Resultado |
-|---|---|---|---|---|
-| Crónica compacta: acontecimientos enteros en la primera pantalla | 3 | 10 o más | 10 | Cumple |
-| Crónica compacta: largo | 8,8 pantallas | 4 o menos | 3,7 | Cumple |
-| Misiones: tarjetas enteras · palabras | 3 · 752 | 6 o más · 220 o menos | 8 · 152 (en: 137) | Cumple |
-| Sesiones: tarjetas enteras · palabras | 3 · 371 | 6 o más · 150 o menos | 8 · 149 (en: 147) | Cumple, por una palabra |
-| Ahora: palabras en la página | 306 | 230 o menos | 246 (en: 233) | **No cumple** |
-| Ahora a 1440 × 900: palabras en la primera pantalla | 360 | 260 o menos | 253 (en: 239) | Cumple |
-| Textos cortados en vista compacta | todos | 0 | 0 | Cumple |
-| Controles de menos de 44 px | 27 en la sesión 17 | 0 | 0; a 320 px, la fecha de Ahora mide 43 | Cumple |
-| Íconos y conceptos cruzados | 7 | 0 | 1 seguro (QA-08) | **No cumple** |
-| Desborde horizontal · errores de consola | 0 · 0 | 0 · 0 | 0 · 0 | Cumple |
-| Textos y enlaces perdidos en las fichas | – | 0 | enlaces 0; textos, QA-06 | **No cumple** |
-| Peso de arranque comprimido | 771 KB | 5 % más como máximo | 803 KB (+4,2 %) | Cumple |
-
-Si el largo de la Crónica se cuenta sobre el área visible, sin las barras, da 4,3 pantallas. Quedan unos 6 KB antes del límite de peso.
+| Qué | Antes | Meta | Ronda 1 | Ahora | Resultado |
+|---|---|---|---|---|---|
+| Crónica compacta: acontecimientos enteros en la primera pantalla | 3 | 10 o más | 10 | 10 | Cumple |
+| Crónica compacta: largo en pantallas | 8,8 | 4 o menos | 3,7 | 3,7 | Cumple |
+| Misiones: tarjetas enteras · palabras | 3 · 752 | 6 o más · 220 o menos | 8 · 152 | 8 · 152 (en: 137) | Cumple |
+| Sesiones: tarjetas enteras · palabras | 3 · 371 | 6 o más · 150 o menos | 8 · 149 | 8 · 149 (en: 147) | Cumple, por una palabra |
+| Ahora: palabras en la página | 306 | 230 o menos | 246 (en: 233) | 241 (en: 227) | **No cumple en español** |
+| Ahora a 1440 × 900: palabras en la primera pantalla | 360 | 260 o menos | 253 | 253 (en: 238) | Cumple |
+| Textos cortados en vista compacta | todos | 0 | 0 | 0 | Cumple |
+| Controles táctiles de menos de 44 px | 27 en la sesión 17 | 0 | 0 | 0; a 320 px, la fecha de Ahora mide 43 | Cumple |
+| Íconos y conceptos cruzados | 7 | 0 | 1 | 1 (QA-17) | **No cumple** |
+| Desborde horizontal · errores de consola | 0 · 0 | 0 · 0 | 0 · 0 | 0 · 0 | Cumple |
+| Textos y enlaces perdidos en las fichas | – | 0 | textos, QA-06 | 0 | Cumple |
+| Peso de arranque comprimido | 771 KB | 5 % más como máximo | 803 KB | 806 KB (+4,5 %) | Cumple; quedan 4 KB |
 
 ## 5. Resultados por área
 
-- **Pruebas del proyecto:** todas pasan. 386 de unidad, 138 generales, 22 del Taller y 112 de secciones; el validador no da avisos.
-- **Datos:** solo cambiaron las seis líneas `icon`. Las dudas siguen a la vista.
-- **Funciones:** pasan direcciones, búsquedas, filtros recalculados aparte, hojas con «Atrás», mapa, favoritos y los tres recorridos.
-- **Fallas:** funciona sin conexión, con preferencias dañadas o bloqueadas y al actualizar desde la versión anterior. Si falta un archivo opcional, sigue. Si falta uno base, como el nuevo `chronicle-icons.js`, muestra un mensaje técnico, igual que antes con otros archivos.
-- **Accesibilidad:** teclado, foco, nombres, títulos, contraste del texto, zoom al 400 % y movimiento reducido, bien.
-- **Rendimiento:** con 4G lenta y procesador lento, el primer contenido tarda 12,8 s; antes, 12,1. Escribir en la búsqueda de la Crónica suma 121 ms de trabajo; antes, 56. No se nota al usarla.
+- **Datos.** Se leyeron en pantalla los textos de Ahora, de los compromisos y de los dos combates, en los dos idiomas, y se compararon con los registros. Fuera de QA-15 y QA-16, no hay presencias, estados ni vínculos inventados. «≈», «(?)», «No consta quién responde» y «sin desenlace registrado» siguen a la vista.
+- **Tamaños.** 35 páginas en 9 tamaños, de 320 a 1920 px y con el teléfono acostado, en los dos idiomas y las dos vistas, más todas las fichas a 320 px. Sin desborde ni errores.
+- **Contraste.** Íconos: 5,2 : 1 como mínimo, cuando se pide 3. Campos y listas desplegables: 3,7. El borde de los botones da 2,3 o menos; ya era así, está documentado y cada botón se reconoce por su ícono o su palabra.
+- **Direcciones.** Las 243 fichas abren con su dirección de siempre. Las que no existen muestran «Página no encontrada» o llevan a Ahora.
+- **Pruebas del proyecto.** Las corrió el Team Lead sobre esta misma versión y pasaron todas: 389, 141, 22 y 115. No se repitieron acá.
+- **De la primera ronda, sin repetir.** Teclado y foco, contraste del texto, zoom al 400 %, uso sin conexión, preferencias dañadas, recorridos guiados y rendimiento. Todo había pasado.
 
 ## 6. En la mesa, con el teléfono
 
-Diez preguntas, empezando en Ahora. «Palabras» son las que hay en la página antes de la respuesta.
+Toques necesarios desde Ahora, medidos en la primera ronda; el último se volvió a medir.
 
-| Pregunta | Toques antes → ahora | Palabras antes → ahora |
+| Pregunta | Antes | Ahora |
 |---|---|---|
-| ¿Qué debemos y para cuándo? | 0 → 0 | 44 → 31 |
-| ¿Quién quiere la página 666? | 2 → 1 | – → 20 |
-| ¿Qué pasó con Elías? | 3 → 3 | 76 → 52 |
-| ¿Dónde quedó Sorfon? | 0 → 0, hay que bajar | 265 → 153 |
-| ¿Qué pasó la última sesión? | 2 → 2 | 1 → 1 |
-| ¿Qué misiones tienen plazo? | 1 → 1 | 2.068 → 18 |
-| ¿Quién es Haftifaflmorhen? | 2 → 2 | 2 → 1 |
-| ¿Cuándo jugamos la sesión 16? | 2 → 2, hay que bajar | – → 133 |
-| ¿Qué quiere Torog? | 2 → 2 | 76 → 91 |
-| ¿Qué misiones son de Mortis? | 3 → 4 | 21 → 19 |
-
-La mayor mejora está en los plazos: antes había que pasar por toda la lista de Misiones. La sesión 16 quedó casi a la vista; antes estaba más de dos pantallas abajo.
-
-**Alguien nuevo, en inglés:** la bienvenida y los 8 pasos del recorrido se entienden y terminan bien. Lo único que no encuentra explicado son los íconos de QA-05.
+| ¿Qué debemos y para cuándo? | 0 | 0 |
+| ¿Quién quiere la página 666? | 2 | 1 |
+| ¿Dónde quedó Sorfon? | 0, hay que bajar | 0, hay que bajar |
+| ¿Qué misiones tienen plazo? | 1, tras pasar toda la lista | 1, es lo primero |
+| ¿Qué pasó con Elías? | 3 | 3 |
+| ¿Qué pasó la última sesión? | 2 | 2 |
+| ¿Quién es Haftifaflmorhen? | 2 | 2 |
+| ¿Qué misiones son de Mortis? | 3 | 3 |
 
 ## 7. Qué no se probó
 
-- **Un iPhone, ni siquiera simulado.** El simulador pide un permiso que solo se puede dar desde la conversación principal. Falta probar tacto, teclado en pantalla y gestos en Safari.
-- **Un lector de pantalla real.** Se revisaron nombres, títulos y estructura.
-- **El contraste de íconos y bordes.** Solo se midió el del texto.
-
-No se agregaron pruebas automáticas: las que detectarían QA-02 y QA-08 fallarían hoy, así que conviene sumarlas junto con las correcciones.
+- **Un iPhone, ni siquiera simulado.** Falta que el DM diga si quiere usar el simulador. Quedan pendientes el tacto real, el teclado en pantalla y los gestos de Safari.
+- **Safari en esta ronda.** Su motor no está instalado. En la primera se vieron 15 pantallas sin problemas, antes de las correcciones.
+- **Un lector de pantalla real.** Se revisaron los nombres y textos que recibiría.
