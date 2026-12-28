@@ -44,7 +44,7 @@ Los dos están en [js/chronicle-icons.js](../js/chronicle-icons.js), dibujados p
 | Bund Der Vier | Retrato en anillo | `--cat-party` |
 | Personas | Medallón | `--cat-person` |
 | Deidades | Rayos | `--cat-deity` |
-| Criaturas | Garra | `--cat-creature` |
+| Criaturas | Rombo | `--cat-creature` |
 | Facciones | Escudo | `--cat-faction` |
 
 `mark` pone un emblema chico sobre el borde (murió, cayó en cautiverio, escapó, sobrevivió). Forma, color **y** palabra: nunca solo color.
