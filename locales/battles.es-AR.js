@@ -36,6 +36,13 @@
       // Cómo terminó el combate para un bando y para cada persona: lo que pasó entonces, nunca su estado de hoy. Con verbos:
       // así ninguna etiqueta supone un género.
       resultFrom: "{side}: {result}",
+      // Cuando el registro llama así a ese bando (el nombre que le da la página), el resultado se lee de corrido.
+      party: "El grupo",
+      partyResult: { victory: "Victoria del grupo", defeat: "Derrota del grupo", retreat: "Retirada del grupo" },
+      parts: "Partes del enfrentamiento",
+      afterwards: "Qué se supo después",
+      vs: "vs",
+      whatEach: "Qué hizo cada quien",
       involvement: { confirmed: "Confirmada", indirect: "Participación indirecta", unknown: "Participación desconocida" },
       personal: { survived: "Sobrevivió", defeated: "Perdió", dead: "Murió", captured: "Cayó en cautiverio", escaped: "Escapó", left: "Se retiró antes del final", unknown: "Desenlace no registrado" },
       inBattle: "En el combate: {fate}",

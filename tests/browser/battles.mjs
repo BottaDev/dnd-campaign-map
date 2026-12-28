@@ -117,6 +117,9 @@ const texts = (page, sel, drop) => page.$$eval(sel, (els, d) => els.map(e => { c
 const seen = (page, sel) => texts(page, sel, ".cc-sr"), heard = (page, sel) => texts(page, sel, "[aria-hidden=true]");
 /** A line's or a row's facts, as they read: ["Grupo de prueba: victoria", "Día 40", …]. */
 const factsOf = (page, sel) => page.$$eval(`${sel} .cc-fact`, fs => fs.map(f => f.querySelector(".cc-fact-v").textContent.replace(/\s+/g, " ").trim()));
+/** A battle's page tells one part at a time: the tab that opens each. */
+const PARTS = ["outcome", "sides", "development", "consequences"];
+const tab = async (page, id) => { await page.click(`.cc-bt-tabs [data-tab=${id}]`); await page.waitForSelector(`.cc-bt-${id}:visible`); };
 const noErrors = page => eq(page.errors, [], "console errors / failed requests");
 const noOverflow = async page => { const w = await page.evaluate(() => [document.documentElement.scrollWidth, window.innerWidth]); assert(w[0] <= w[1], `page wider than the screen: ${w[0]} > ${w[1]}`); };
 
@@ -140,19 +143,22 @@ await check("empty · 404 and [] → no tab, #/battles says nothing is recorded,
 });
 
 // ── The page's width ────────────────────────────────────────────────────────
-await check("page · at every width each part takes the whole column: its heading above, the sides beside each other when they fit", async () => {
+await check("page · at every width each part takes the whole column, one under the other, its tab in sight whole; the sides face each other when they fit", async () => {
   const { ctx, page } = await open(DESKTOP, "#/battles/battle/hunt-for-elias", { data: "real" });
-  for (const [width, height, sideBySide] of [[375, 812, false], [768, 1024, true], [1366, 768, false], [1920, 1080, true]]) {
+  for (const [width, height, sideBySide] of [[375, 812, false], [768, 1024, true], [1366, 768, true], [1920, 1080, true]]) {
     await page.setViewportSize({ width, height });
     await page.waitForTimeout(150);
-    const parts = await page.$$eval(".cc-bt-part", ps => ps.map(p => {
-      const box = p.getBoundingClientRect(), h = p.querySelector(".cc-h2").getBoundingClientRect(), rest = [...p.children].slice(1).map(e => e.getBoundingClientRect()).filter(r => r.height);
-      // Running text stops at the reading measure (its max-width): there it is as wide as it may be.
-      const full = [...p.children].slice(1).some(e => { const most = parseFloat(getComputedStyle(e).maxWidth); return most && Math.abs(e.getBoundingClientRect().width - most) < 1; });
-      return { name: p.className, ok: Math.abs(h.left - box.left) < 2 && rest.every(r => r.top >= h.bottom - 1 && Math.abs(r.left - box.left) < 8), widest: full ? 0 : Math.round(box.width - Math.max(...rest.map(r => r.width))) };
-    }));
-    assert(parts.length >= 3, "the parts were found");
-    eq(parts.filter(p => !p.ok || p.widest > 8), [], `${width}px: parts that leave part of the column empty`);
+    for (const id of PARTS) {
+      await tab(page, id);
+      const parts = await page.$$eval(".cc-bt-part", ps => ps.filter(p => p.checkVisibility()).map(p => {
+        const box = p.getBoundingClientRect(), rest = [...p.children].map(e => e.getBoundingClientRect()).filter(r => r.height);
+        return { name: p.className, ok: rest.every((r, i) => Math.abs(r.left - box.left) < 8 && (!i || r.top >= rest[i - 1].bottom - 1)), widest: Math.round(box.width - Math.max(...rest.map(r => r.width))) };
+      }));
+      assert(parts.length >= 2 && parts.some(p => p.name.includes(`cc-bt-${id}`)), `${width}px: the part ${id} is on screen, with the links under it`);
+      eq(parts.filter(p => !p.ok || p.widest > 8), [], `${width}px, ${id}: parts that leave part of the column empty`);
+      eq(await page.$$eval(".cc-bt-tabs", ts => ts.map(t => t.scrollWidth - t.clientWidth)), [0], `${width}px: the four tabs fit`);
+    }
+    await tab(page, "sides");
     const tops = await page.$$eval(".cc-bt-side", ss => ss.map(s => Math.round(s.getBoundingClientRect().top)));
     eq(tops[0] === tops[1], sideBySide, `${width}px: the first two sides side by side`);
   }
@@ -171,8 +177,8 @@ await check("section · desktop: the tab, the cards in story order with their ve
   const verdicts = ["En curso", "Grupo de prueba: victoria", "Resultado no registrado"];
   eq(await page.$$eval(".cc-bt-card .cc-bt-line1", ls => ls.map(l => l.querySelector(".cc-fact .cc-fact-v").textContent.trim())), verdicts, "verdicts with their perspective, first on each line");
   await density(page, "detailed");
-  await page.waitForSelector(".cc-qcard.cc-bt-card");
-  eq([await cards(page), await page.$$eval(".cc-bt-card .cc-badge", bs => bs.map(b => b.textContent.trim()))], [["Fixture: the siege", "Fixture: el claro", "Fixture: an incomplete battle"], verdicts], "the same in detail, with their summaries");
+  await page.waitForSelector(".cc-bt-card.is-full");
+  eq([await cards(page), await page.$$eval(".cc-bt-card .cc-bt-res", bs => bs.map(b => b.textContent.trim()))], [["Fixture: the siege", "Fixture: el claro", "Fixture: an incomplete battle"], verdicts], "the same in detail, with their summaries");
   eq((await factsOf(page, ".cc-bt-card[data-battle='fx-clearing'] .cc-cmeta")).slice(0, 2), ["Día 40", "Sesiones 14, 15"], "meta line");
   await density(page, "compact");
   await page.click(".cc-seg button:has-text('Recientes primero')");
@@ -243,39 +249,51 @@ await check("detail · beside the list at 1280: sides, moments grouped by sessio
   assert(await page.isVisible(".cc-bt-card.is-sel"), "the list stays beside the page, the card marked");
   eq((await page.textContent(".cc-doc-h")).trim(), "Fixture: el claro", "title");
   assert((await page.textContent(".cc-doc .cc-kick")).trim().startsWith("Enfrentamiento"), "kind, over the title");
-  eq(await page.$$eval(".cc-bt-side-h > span:first-child", h => h.map(x => x.textContent)), ["Grupo de prueba", "Elías, Hungar (?), Eskeliga", "Ashardalon"], "sides");
-  assert(await page.isVisible(".cc-bt-side.is-neutral .cc-badge:has-text('Neutral')"), "neutral side marked");
-  const fungrim = await page.textContent(".cc-bt-p.is-uncertain");
-  assert(/Desenlace no registrado/.test(fungrim) && /Participación desconocida/.test(fungrim) && /Se sumó en «/.test(fungrim), `participant line: ${fungrim}`);
-  // The summary comes before the story: who won, how many are known, how each side ended it — nobody's outcome inferred.
-  eq(await page.$$eval(".cc-bt-sum > *", d => d.map(x => x.className)), ["cc-bt-outs", "cc-byline is-marked", "cc-bt-ended"], "the result; when, at which sessions and where; how everyone came out");
+  // The result before the story — its emblem, its words, whose it is, the event that tells it —, then when, at which sessions and where.
+  eq(await page.$$eval(".cc-bt > *", d => d.map(x => x.className.split(" ").slice(0, 2).join(" ")).slice(0, 3)), ["cc-ehead tone-victory", "cc-byline is-marked", "cc-leaves cc-bt-tabs"], "the result; when, at which sessions and where; the parts");
+  eq([(await page.textContent(".cc-bt-banner .cc-bt-outs .cc-bt-res")).trim(), await page.locator(".cc-bt-banner .cc-sig .cc-em").count(), await page.getAttribute(".cc-bt-banner .cc-bt-ev a", "href")], ["Grupo de prueba: victoria", 1, "#/battles/event/s15_07"], "outcome");
+  eq(await page.$$eval(".cc-bt-tabs [role=tab]", ts => ts.map(t => [t.dataset.tab, t.getAttribute("aria-selected")])), [["outcome", "true"], ["sides", "false"], ["development", "false"], ["consequences", "false"]], "how everyone came out of it first");
+  eq(await page.$$eval(".cc-bt-tabs [role=tab]", ts => ts.map(t => document.getElementById(t.getAttribute("aria-controls")).checkVisibility())), [true, false, false, false], "one part at a time, all of them on the page");
+  // By outcome: its emblem and how many, who — whose side they were on when it befell several — and the event that tells it; nobody's outcome inferred.
   eq((await page.textContent(".cc-bt-ended h2")).trim(), "Al terminar el combate", "said so");
-  assert(await page.evaluate(() => !!(document.querySelector(".cc-bt-sum").compareDocumentPosition(document.querySelector(".cc-bt .cc-lead")) & 4)), "the summary first");
-  eq([(await page.textContent(".cc-bt-known")).trim(), (await page.textContent(".cc-bt-sides .cc-h2 .n")).trim()], ["11 participantes conocidos", "3"], "known participants, and on how many sides");
-  // By outcome: its icon and how many, who — whose side they were on when it befell several — and the event that tells it.
+  eq((await page.textContent(".cc-bt-known")).trim(), "11 participantes conocidos", "known participants");
   const ends = await page.$$eval(".cc-bt-ends > li", l => l.map(x => [x.querySelector(".cc-bt-fate").textContent, !!x.querySelector(".cc-bt-fate svg"),
     ...[...x.querySelectorAll(".cc-bt-endl > li")].map(i => [(i.querySelector(".cc-bt-from") || { textContent: "" }).textContent.trim(), [...i.querySelectorAll(".cc-bt-name")].map(a => a.textContent).join(", "), i.querySelector(".cc-bt-ev a") ? "told" : ""].filter(Boolean).join(" "))]));
   eq(ends, [["1 murió", true, "Hungar (?) told"], ["2 cayeron en cautiverio", true, ...ends[1].slice(2)], ["1 se retiró antes del final", true, "Aldis (?) told"], ["1 sobrevivió", true, "Ereldra"],
     ["6 sin desenlace registrado", true, "Grupo de prueba: Sorfon, Ayante, Mortis, Locus, Fungrim (?)", "Ashardalon"]], "how everyone came out of it, nobody left out");
   assert(ends[1].slice(2).join(" ").startsWith("Elías") && /Eskeliga told$/.test(ends[1].slice(2).join(" ")), `the prisoners: ${ends[1]}`);
-  // What came of it before who fought and how it went.
-  eq(await page.$$eval(".cc-bt-part", ps => ps.map(p => /cc-bt-(\w+)/.exec(p.className.replace("cc-bt-part", ""))[1])), ["rewards", "sides", "development", "context", "quests"], "the outcome first");
-  // The party's own, then whoever fought beside them.
-  eq(await page.$$eval(".cc-bt-side:first-child .cc-bt-ppl", l => l.map(u => u.querySelectorAll(".cc-bt-p").length)), [4, 3], "party and company");
-  assert(await page.isVisible(".cc-bt-side:first-child .cc-plot-k:has-text('Junto al grupo en este combate')"), "said so");
+  eq(await page.$$eval(".cc-bt-end", l => l.map(x => x.querySelectorAll(".cc-bt-tok .cc-fig").length === x.querySelectorAll(".cc-bt-tok").length && x.querySelectorAll(".cc-fig-m").length)), [1, 2, 1, 0, 0], "a figure each; the mark on whoever did not simply survive it");
   // What happened later is told apart from how the battle ended: the recorded situation, or only where they are named.
-  const late = await page.textContent(".cc-bt-p:has(a[href$='/character/eskliga'])"), elias = await page.textContent(".cc-bt-p:has(a[href$='/character/elias'])");
-  assert(/Cayó en cautiverio/.test(late) && /Después: Fixture later situation\. \(Sesión 16\)/.test(late), `later: ${late}`);
+  const after = who => page.textContent(`.cc-bt-later:has(a[href$='/character/${who}'])`), late = await after("eskliga"), elias = await after("elias");
+  assert(/Fixture later situation\.Sesión 16/.test(late) && !/cautiverio/.test(late), `later: ${late}`);
   assert(await page.isVisible(".cc-bt-later a[href$='/event/s16_01']"), "with its event");
   assert(/Última mención: sesión 1[67]/.test(late), "a newer event names her");
-  assert(/Última mención: sesión \d+/.test(elias) && !/Después:/.test(elias), `only a mention: ${elias}`);
+  assert(/Última mención: sesión \d+/.test(elias) && !/situation/.test(elias), `only a mention: ${elias}`);
+  assert(await page.evaluate(() => !!(document.querySelector(".cc-bt-ends").compareDocumentPosition(document.querySelector(".cc-bt-laters")) & 4)), "after the outcomes, under a heading of its own");
+  assert(await page.isVisible(".cc-bt-outcome .cc-lead"), "what it was about");
+  // The sides: who fought beside whom and who joined or withdrew when; a side without a recorded result says so and no more.
+  await tab(page, "sides");
+  eq(await page.$$eval(".cc-bt-side-h > span:first-child", h => h.map(x => x.textContent)), ["Grupo de prueba", "Elías, Hungar (?), Eskeliga", "Ashardalon"], "sides");
+  eq(await page.$$eval(".cc-bt-side", s => s.map(x => [...x.querySelectorAll(".cc-bt-side-r")].map(r => r.textContent).join())), ["Victoria", "Resultado no registrado", ""], "each its own result: no defeat drawn from the other's victory, nothing for who is neutral");
+  assert(await page.isVisible(".cc-bt-side.is-neutral .cc-badge:has-text('Neutral')"), "neutral side marked");
+  const fungrim = await page.textContent(".cc-bt-p.is-uncertain");
+  assert(/Desenlace no registrado/.test(fungrim) && /Participación desconocida/.test(fungrim), `participant: ${fungrim}`);
+  assert(/Fungrim \(\?\) se sumó en «/.test(await page.textContent(".cc-bt-moves")) && /Aldis \(\?\) se retiró en «El claro»/.test(await page.textContent(".cc-bt-moves")), "who joined and who withdrew, and when");
+  assert(await page.isVisible(".cc-bt-told:has-text('Fixture participant note.')"), "what is told of them");
+  // The party's own, then whoever fought beside them.
+  eq(await page.$$eval(".cc-bt-sidegrid > .cc-bt-side:first-child .cc-bt-ppl", l => l.map(u => u.querySelectorAll(".cc-bt-p").length)), [4, 3], "party and company");
+  assert(await page.isVisible(".cc-bt-side:first-child .cc-plot-k:has-text('Junto al grupo en este combate')"), "said so");
+  await tab(page, "consequences");
+  assert(/Fixture reward\./.test(await page.textContent(".cc-bt-rewards")) && await page.isVisible(".cc-bt-rewards a[href$='/event/s15_08']:has-text('para Ereldra')"), "reward, whose, and its event");
+  await tab(page, "development");
+  assert(/Fixture context line\./.test(await page.textContent(".cc-bt-context")), "its context");
   eq(await page.$$eval(".cc-bt-development > .cc-beats > .cc-beats-s > .cc-beats-h", h => h.map(x => x.textContent)), ["Sesión 14", "Sesión 15"], "moments by session");
+  eq(await page.$$eval(".cc-bt-development > .cc-beats .cc-beat", l => l.map(x => x.querySelectorAll(".cc-beat-m svg").length)), Array(8).fill(1), "each with the emblem of what it was");
   assert(/Fixture moment note\./.test(await page.textContent(".cc-bt-development")), "a moment's note");
   assert(await page.isVisible(".cc-bt-development details summary:has-text('Después del combate')"), "aftermath folded");
   eq(await page.$$eval(".cc-bt-fold", f => f.map(x => x.open)), [false], "a short fight stays open; what came after is folded");
-  assert(await page.isVisible(".cc-bt-outs .cc-badge:has-text('Grupo de prueba: victoria')"), "outcome");
-  assert(/Fixture reward\./.test(await page.textContent(".cc-bt-rewards")), "reward");
   await page.screenshot({ path: path.join(OUT, "battles-desktop-detail.png") });
+  await tab(page, "sides");
   await page.click(".cc-bt-side a[href$='/character/hungar']");
   await page.waitForSelector(".cc-doc-h:has-text('Hungar')");
   eq(hashOf(page), "#/battles/character/hungar", "links keep the section");
@@ -283,6 +301,8 @@ await check("detail · beside the list at 1280: sides, moments grouped by sessio
   await page.goBack();
   await page.waitForSelector(".cc-bt .cc-doc-h");
   eq(hashOf(page), "#/battles/battle/fx-clearing", "Back returns to the battle");
+  assert(await page.isVisible(".cc-bt-sides"), "to the part that was open");
+  await tab(page, "development");
   await page.click(".cc-bt-development a[href$='/event/s15_04']");
   await page.waitForSelector(".cc-doc-h");
   eq(hashOf(page), "#/battles/event/s15_04", "a moment opens its event");
@@ -294,11 +314,12 @@ await check("detail · deep links to an incomplete and an ongoing battle; an unk
   const { ctx, page } = await open(DESKTOP, "#/battles/battle/fx-incomplete");
   await page.waitForSelector(".cc-bt .cc-doc-h");
   assert(await page.isVisible(".cc-bt-development .cc-muted:has-text('este enfrentamiento está incompleto')"), "no moments yet");
+  eq(await page.locator(".cc-bt [role=tab], .cc-bt [role=tabpanel]").count(), 0, "one part: no tabs");
   eq(nb(await page.textContent(".cc-bt .cc-byline")), "Fecha desconocida·Sin lugar registrado", "unknown date and place");
   eq(await page.$$eval(".cc-bt .cc-byline a", a => a.length), 0, "no calendar: no link");
   await go(page, "#/chronicle/battle/fx-siege");
   await page.waitForSelector(".cc-bt .cc-doc-h:has-text('Fixture: the siege')");
-  assert(await page.isVisible(".cc-bt-outs .cc-badge:has-text('En curso')"), "ongoing");
+  assert(await page.isVisible(".cc-bt-outs .cc-bt-res:has-text('En curso')"), "ongoing");
   eq(await page.$$eval(".cc-bt-ended", e => e.length), 0, "it has ended for nobody yet");
   await go(page, "#/battles/battle/nope");
   await page.waitForSelector(".cc-notfound");
@@ -385,7 +406,8 @@ await check("scale · a skirmish says so on its card, page, rows and search resu
   await page.click(".cc-bt-card[data-battle='fx-scuffle']");
   await page.waitForSelector(".cc-bt .cc-doc-h:has-text('scuffle')");
   assert(/^Escaramuza/.test((await page.textContent(".cc-bt .cc-kick")).trim()), "its page's kicker");
-  const imp = await page.textContent(".cc-bt-side:nth-of-type(2)");
+  await tab(page, "sides");
+  const imp = await page.textContent(".cc-bt-others .cc-bt-side");
   assert(/Fixture imp/.test(imp) && /Fixture side note\./.test(imp), `an opponent without a page: ${imp}`);
   await go(page, "#/chronicle/event/s10_04");
   await page.waitForSelector(".cc-bt-block");
@@ -451,6 +473,7 @@ await check("undated · placed by what bounds it in both orders, found by its pl
   await page.waitForSelector(".cc-bt .cc-doc-h:has-text('unrecorded')");
   eq(nb(await page.textContent(".cc-bt .cc-byline")), "Fecha desconocida · a más tardar el Día 32·Conocido por la sesión 8·Kraghammer", "its byline");
   eq(await page.$$eval(".cc-bt .cc-byline a", a => a.map(x => x.getAttribute("href").split("/").slice(-2).join("/"))), ["event/s8_01", "session/8", "place/kraghammer"], "what bounds it, not a day of the calendar");
+  await tab(page, "development");
   assert(await page.isVisible(".cc-bt-development .cc-muted:has-text('no hay momentos registrados')"), "says that the fight itself is not recorded");
   assert(await page.isVisible(".cc-bt-fold[open] a[href$='/event/s8_01']"), "what is known stays open");
   for (const [hash, title] of [["#/places/place/kraghammer", "Enfrentamientos acá"], ["#/sessions/session/8", "Enfrentamientos de la sesión"], ["#/quests/quest/cassandra", "Enfrentamientos de esta misión"]]) {
@@ -472,22 +495,26 @@ await check("sides · a change of side is told as one, counted once; a fold open
   await page.waitForSelector(".cc-bt .cc-doc-h");
   eq((await page.textContent(".cc-bt-known")).trim(), "2 participantes conocidos", "one person, once");
   eq(await page.$$eval(".cc-bt-ends > li", l => l.map(x => [x.querySelector(".cc-bt-fate").textContent, [...x.querySelectorAll(".cc-bt-name")].map(a => a.textContent).join(", ")])), [["1 perdió", "Fungrim (?)"], ["1 cambió de bando", "Fungrim (?)"], ["1 sobrevivió", "Ereldra"]], "how each came out of it, the change of side besides");
+  await tab(page, "sides");
   const both = await page.$$eval(".cc-bt-p:has(a[href$='/character/fungrim'])", l => l.map(x => x.textContent));
-  assert(/Pasó a Fixture side B en «/.test(both[0]) && !/Desenlace/.test(both[0]), `the side left: ${both[0]}`);
-  assert(/Perdió/.test(both[1]) && /Se sumó en «/.test(both[1]), `the side joined: ${both[1]}`);
+  const moves = await page.$$eval(".cc-bt-side", l => l.map(x => (x.querySelector(".cc-bt-moves") || x).textContent));
+  assert(/pasó a Fixture side B en «/.test(moves[0]) && /cambió de bando/.test(both[0]) && !/Desenlace/.test(both[0]), `the side left: ${both[0]} ${moves[0]}`);
+  assert(/Perdió/.test(both[1]) && /se sumó en «/.test(moves[1]), `the side joined: ${both[1]} ${moves[1]}`);
   eq(await page.$$eval(".cc-bt-ppl + .cc-plot-k", p => p.length), 1, "company only beside the party");
+  await tab(page, "development");
   await page.click(".cc-bt-fold > summary");
   eq(await page.$$eval(".cc-bt-fold", f => f.map(x => x.open)), [true], "opened");
   await page.click(".cc-bt-card[data-battle='fx-clearing']");
   await page.waitForSelector(".cc-bt .cc-doc-h:has-text('el claro')");
   eq(await page.$$eval(".cc-bt-fold", f => f.map(x => x.open)), [false], "closed on another battle");
+  assert(await page.isVisible(".cc-bt-outcome"), "which starts with its outcome");
   noErrors(page);
   await ctx.close();
 });
 
 // ── The real hunt: the longest page there is ────────────────────────────────
 const HUNT = dataJson("battles.json").find(b => b.id === "hunt-for-elias");
-await check("length · the hunt at 375 and 1280 px, both languages: the summary on the first screen, sessions folded, every moment there", async () => {
+await check("length · the hunt at 375 and 1280 px, both languages: its result and the first of its people on the first screen, sessions folded, every moment there", async () => {
   for (const [view, lang] of [[PHONE, "es-AR"], [PHONE, "en"], [DESKTOP, "es-AR"]]) {
     const { ctx, page } = await open(view, "#/battles/battle/hunt-for-elias", { data: "real", lang });
     await page.waitForSelector(".cc-bt .cc-doc-h");
@@ -495,11 +522,13 @@ await check("length · the hunt at 375 and 1280 px, both languages: the summary 
     await page.waitForTimeout(200);
     const at = `${view.viewport.width} px, ${lang}`;
     const m = await page.evaluate(() => { const bar = document.querySelector(".cc-bottom"), r = bar && bar.getBoundingClientRect();
-      return { height: Math.round(document.querySelector(".cc-bt").getBoundingClientRect().height), summary: Math.round(document.querySelector(".cc-bt-sum").getBoundingClientRect().bottom), fold: Math.round(r && r.height ? r.top : innerHeight) }; });
-    assert(m.summary <= m.fold, `${at}: the summary ends at ${m.summary}, the first screen at ${m.fold}`);
-    if (view === PHONE) assert(m.height <= 3700, `${at}: ${m.height} px long`);
+      return { height: Math.round(document.querySelector(".cc-bt").getBoundingClientRect().height), banner: Math.round(document.querySelector(".cc-bt-banner").getBoundingClientRect().bottom),
+        first: Math.round(document.querySelector(".cc-bt-ends .cc-bt-name").getBoundingClientRect().bottom), fold: Math.round(r && r.height ? r.top : innerHeight) }; });
+    assert(m.banner < m.first && m.first <= m.fold, `${at}: the result ends at ${m.banner}, the first name at ${m.first}, the first screen at ${m.fold}`);
+    if (view === PHONE) assert(m.height <= 2600, `${at}: ${m.height} px long`);
     await noOverflow(page);
     await page.screenshot({ path: path.join(OUT, `battles-hunt-${view.viewport.width}-${lang}.png`) });
+    await tab(page, "development");
     const folds = await page.$$eval(".cc-bt-fold", f => f.map(x => [x.open, Math.round(x.querySelector("summary").getBoundingClientRect().height)]));
     assert(folds.length === 5 && folds.every(([open, h]) => !open && h >= 44), `${at}: before, three sessions, after — closed, easy to tap: ${JSON.stringify(folds)}`);
     assert(/«El claro»|“The Clearing”/.test(await page.textContent(".cc-bt-development")), "a session's fold names what turned it");
@@ -513,9 +542,11 @@ await check("people · beside the list at 1024 px how each one came out of it ha
   for (const lang of ["es-AR", "en"]) for (const id of ["kraghammer-dragon", "hunt-for-elias"]) {
     const { ctx, page } = await open({ viewport: { width: 1024, height: 800 } }, `#/battles/battle/${id}`, { data: "real", lang });
     await page.waitForSelector(".cc-detail .cc-bt-end"); await page.evaluate(() => document.fonts.ready); await page.waitForTimeout(100);
-    const m = await page.evaluate(() => { const box = document.querySelector(".cc-detail .cc-bt-sum").getBoundingClientRect(), names = [...document.querySelectorAll(".cc-detail :is(.cc-bt-endl,.cc-bt-side) a[href*='/character/']")].filter(a => a.getClientRects().length);
-      return { n: names.length, broken: names.filter(a => a.getClientRects().length > 1 || a.getBoundingClientRect().height > 48).map(a => a.textContent), out: names.filter(a => a.getBoundingClientRect().right > box.right - 8).map(a => a.textContent), narrow: Math.round(Math.min(...[...document.querySelectorAll(".cc-detail .cc-bt-endl")].map(e => e.getBoundingClientRect().width / box.width)) * 100) }; });
-    assert(m.n > 2 && m.narrow > 80, `${id}, ${lang}: ${JSON.stringify(m)}`); eq([m.broken, m.out], [[], []], `${id}, ${lang}: names`);
+    const m = await page.evaluate(() => { const box = document.querySelector(".cc-detail .cc-bt-ends").getBoundingClientRect(), names = [...document.querySelectorAll(".cc-detail .cc-bt-endl .cc-bt-name")];
+      const words = n => { const r = document.createRange(); r.selectNodeContents(n); return [...r.getClientRects()]; };     // a name of one word in one line; none out of its tray
+      return { n: names.length, broken: names.filter(a => words(a).length > a.textContent.trim().split(/ (?!\()/).length).map(a => a.textContent), out: names.filter(a => words(a).some(r => r.right > a.closest(".cc-bt-end").getBoundingClientRect().right - 4)).map(a => a.textContent),
+        filled: [...new Set([...document.querySelectorAll(".cc-detail .cc-bt-end")].map(e => Math.round(e.getBoundingClientRect().top)))].every(top => { const row = [...document.querySelectorAll(".cc-detail .cc-bt-end")].map(e => e.getBoundingClientRect()).filter(r => Math.round(r.top) === top); return Math.abs(Math.max(...row.map(r => r.right)) - box.right) < 2; }) }; });
+    assert(m.n > 2 && m.filled, `${id}, ${lang}: ${JSON.stringify(m)}`); eq([m.broken, m.out], [[], []], `${id}, ${lang}: names`);
     noErrors(page); await ctx.close();
   }
 });
@@ -523,6 +554,10 @@ await check("people · beside the list at 1024 px how each one came out of it ha
 await check("keyboard · the folds open with Enter and Space, and their moments are reached with Tab", async () => {
   const { ctx, page } = await open(DESKTOP, "#/battles/battle/hunt-for-elias", { data: "real" });
   await page.waitForSelector(".cc-bt .cc-doc-h");
+  // The parts first: ←/→ move and choose, the focus stays on the strip.
+  await page.focus(".cc-bt-tabs [aria-selected=true]");
+  await page.keyboard.press("ArrowRight"); await page.keyboard.press("ArrowRight"); await page.waitForTimeout(60);
+  eq([await page.evaluate(() => document.activeElement.dataset.tab), await page.isVisible(".cc-bt-development")], ["development", true], "the arrows reach the story");
   const second = ".cc-bt-fold:nth-of-type(3)";
   await page.focus(`${second} > summary`);
   await page.keyboard.press("Enter");
@@ -552,7 +587,7 @@ await check("i18n · ES → EN keeps the open battle; labels and content change 
   const text = await page.evaluate(() => document.querySelector(".cc-app").innerText);
   for (const w of ["Bandos", "Desarrollo", "Resultado", "Enfrentamiento", "Victoria", "Sesión"]) assert(!text.includes(w), `Spanish left: ${w}`);
   assert(/Fixture party: victory/.test(text) && /2 were captured/.test(text), "outcome in English");
-  const taken = (await page.$$eval(".cc-bt-end", ls => ls.map(l => l.textContent))).find(s => /were captured/.test(s));
+  const taken = (await page.$$eval(".cc-bt-end", ls => ls.map(l => { const c = l.cloneNode(true); c.querySelectorAll("[aria-hidden=true]").forEach(x => x.remove()); return c.textContent; }))).find(s => /were captured/.test(s));
   assert(/2 were captured: .*Elías.*Eskeliga/.test(taken), `who: ${taken}`);
   await page.screenshot({ path: path.join(OUT, "battles-desktop-detail-en.png") });
   await page.click(".cc-lang button:has-text('ES')");
@@ -607,6 +642,7 @@ await check("keyboard · Tab from the search field reaches the filters and the c
   await page.keyboard.press("Enter");
   await page.waitForSelector(".cc-bt .cc-doc-h");
   eq(hashOf(page), "#/battles/battle/fx-siege", "opened by keyboard");
+  assert(await tabTo(() => document.activeElement.dataset.tab === "sides"), "the parts are reachable");
   assert(await tabTo(() => /\/character\/ashardalon$/.test(document.activeElement.getAttribute("href") || "")), "the page's links are reachable");
   noErrors(page);
   await ctx.close();
@@ -625,9 +661,9 @@ await check("list · a screen reader hears a card's title and how it ended as it
       assert((lang === "en" ? /day \d+/i : /día \d+/i).test(facts[i]), `${lang} «${name}»: when, in its description: ${facts[i]}`);
     }
     await density(page, "detailed");
-    await page.waitForSelector(".cc-qcard.cc-bt-card");
+    await page.waitForSelector(".cc-bt-card.is-full");
     const all = await page.$$eval("a.cc-bt-card", as => as.map(a => { const x = s => { const e = a.querySelector(s); return e ? e.textContent.trim().replace(/\s+/g, " ") : ""; };
-      return { name: `${x(".cc-ctitle")} ${x(".cc-badge")}`, text: x(".cc-ctext"), meta: x(".cc-cmeta"), said: (a.getAttribute("aria-describedby") || "").split(" ").map(id => { const e = document.getElementById(id); return e ? e.textContent.trim().replace(/\s+/g, " ") : ""; }).join(" | ") }; }));
+      return { name: `${x(".cc-ctitle")} ${x(".cc-bt-res")}`, text: x(".cc-ctext"), meta: x(".cc-cmeta"), said: (a.getAttribute("aria-describedby") || "").split(" ").map(id => { const e = document.getElementById(id); return e ? e.textContent.trim().replace(/\s+/g, " ") : ""; }).join(" | ") }; }));
     assert(all.length > 1, "cards to read");
     for (const c of all) {
       eq(await page.getByRole("link", { name: c.name, exact: true }).count(), 1, `${lang}: a link called «${c.name}»`);
@@ -662,8 +698,9 @@ await check("phone · 320 px: the list, the filters and the longest page fit; th
 
 await check("phone · touch: every link and button of a battle's page gives 44 px, none covers another's words; the list keeps its distance from the order", async () => {
   // What the finger really gets: from each target's first line, how far the same target answers up, down and sideways.
-  const small = page => page.evaluate(() => {
+  const small = page => page.evaluate(async () => {
     document.querySelectorAll(".cc-bt details").forEach(d => { d.open = true; });
+    await Promise.all(document.getAnimations().filter(a => a.effect.getComputedTiming().iterations < 9).map(a => a.finished.catch(() => {})));     // what opens comes in: measured once it is there
     const out = [];
     for (const e of document.querySelectorAll(".cc-bt a[href], .cc-bt summary, .cc-bt button")) {
       if (!e.checkVisibility()) continue;
@@ -687,8 +724,7 @@ await check("phone · touch: every link and button of a battle's page gives 44 p
       await go(page, `#/battles/battle/${id}`);
       await page.waitForSelector(".cc-bt .cc-doc-h");
       await page.evaluate(() => document.fonts.ready);
-      eq(await small(page), [], `${width} px, ${id}`);
-      await noOverflow(page);
+      for (const part of await page.$$eval(".cc-bt-tabs [role=tab]", ts => ts.map(t => t.dataset.tab))) { await tab(page, part); eq(await small(page), [], `${width} px, ${id}, ${part}`); await noOverflow(page); }
     }
     noErrors(page);
     await ctx.close();
@@ -711,6 +747,7 @@ await check("phone · 375 px: the section under More, the list and the page full
   await page.tap(".cc-bt-card[data-battle='fx-clearing']");
   await page.waitForSelector(".cc-bt .cc-doc-h");
   await noOverflow(page);
+  await tab(page, "sides");
   const xs = await page.$$eval(".cc-bt-side", s => s.map(x => Math.round(x.getBoundingClientRect().left)));
   assert(xs.length === 3 && xs.every(x => x === xs[0]), `sides stacked: ${xs}`);
   await page.screenshot({ path: path.join(OUT, "battles-phone-detail.png"), fullPage: true });
@@ -726,12 +763,13 @@ await check("list · compact: a line per battle, each result with its icon and i
     const { ctx, page } = await open(width < 720 ? { ...PHONE, viewport: { width, height: 812 } } : { viewport: { width, height: 820 } }, "#/battles", { lang, data: "minor" });
     await page.waitForSelector(".cc-line.cc-bt-card");
     const r = await page.evaluate(() => { const all = [...document.querySelectorAll(".cc-line.cc-bt-card")];
-      const cut = all.flatMap(a => [...a.querySelectorAll("*")].filter(e => { const s = getComputedStyle(e); return !e.closest(".cc-sr") && (s.textOverflow === "ellipsis" || s.webkitLineClamp !== "none" || (s.overflow === "hidden" && e.scrollWidth > e.clientWidth + 1 && !e.matches(".cc-seal"))); }).map(e => e.className));
+      const cut = all.flatMap(a => [...a.querySelectorAll("*")].filter(e => { const s = getComputedStyle(e); return !e.closest(".cc-sr") && (s.textOverflow === "ellipsis" || s.webkitLineClamp !== "none" || (s.overflow === "hidden" && e.scrollWidth > e.clientWidth + 1 && !e.matches(".cc-fig-p"))); }).map(e => e.className));
       return { n: all.length, cut, low: all.filter(a => a.getBoundingClientRect().height < 44).length,
-        out: all.flatMap(a => { const b = a.getBoundingClientRect(); return [...a.querySelectorAll(".cc-fact,.cc-seals,.cc-line-t")].filter(e => { const x = e.getBoundingClientRect(); return x.width && (x.right > b.right + 1 || x.left < b.left - 1); }).map(e => e.textContent); }),
+        out: all.flatMap(a => { const b = a.getBoundingClientRect(); return [...a.querySelectorAll(".cc-fact,.cc-figs,.cc-pip,.cc-line-t")].filter(e => { const x = e.getBoundingClientRect(); return x.width && (x.right > b.right + 1 || x.left < b.left - 1); }).map(e => e.textContent); }),
         bare: all.flatMap(a => [...a.querySelectorAll(".cc-fact")]).filter(f => !f.querySelector("svg") || !f.querySelector(".cc-fact-v").textContent.trim()).length,
-        seals: document.querySelectorAll(".cc-bt-card[data-battle=fx-clearing] .cc-bt-who .cc-seal").length }; });
-    eq([r.n, r.cut, r.low, r.out, r.bare, r.seals], [4, [], 0, [], 0, 4], `${lang} ${width}`);
+        seals: document.querySelectorAll(".cc-bt-card[data-battle=fx-clearing] .cc-bt-who .cc-fig").length,
+        ends: [...document.querySelectorAll(".cc-bt-card[data-battle=fx-clearing] .cc-pip")].map(p => p.querySelector("svg") && p.title === p.querySelector(".cc-sr").textContent.replace(/^, /, "") && p.querySelector("[aria-hidden=true]:not(svg)").textContent) }; });
+    eq([r.n, r.cut, r.low, r.out, r.bare, r.seals, r.ends], [4, [], 0, [], 0, 4, ["1", "2", "1", "1", "6"]], `${lang} ${width}`);
     await noOverflow(page);
     noErrors(page);
     await ctx.close();
@@ -741,9 +779,9 @@ await check("list · compact: a line per battle, each result with its icon and i
 await check("summary · by outcome, each person a link and each outcome the event that tells it, on a phone and in both languages", async () => {
   for (const lang of ["es-AR", "en"]) {
     const { ctx, page } = await open(PHONE, "#/battles/battle/hunt-for-elias", { data: "real", lang });
-    await page.waitForSelector(".cc-bt-sum");
+    await page.waitForSelector(".cc-bt-ends");
     const people = HUNT.sides.flatMap(s => s.participants.map(p => p.id));
-    eq((await page.$$eval(".cc-bt-ends .cc-bt-name", as => as.map(a => a.getAttribute("href").split("/").pop()))).sort(), [...people].sort(), `${lang}: everyone once`);
+    eq((await page.$$eval(".cc-bt-ends .cc-bt-tok", as => as.map(a => a.getAttribute("href").split("/").pop()))).sort(), [...people].sort(), `${lang}: everyone once`);
     const told = await page.$$eval(".cc-bt-ends .cc-bt-ev a", as => as.map(a => a.getAttribute("href").split("/").pop()));
     HUNT.sides.flatMap(s => s.participants).filter(p => p.evidence && !["survived", "unknown"].includes(p.outcome)).forEach(p => assert(told.includes(p.evidence), `${lang}: ${p.id}'s outcome leads to ${p.evidence}`));
     eq(await page.$$eval(".cc-bt-ends > li", ls => ls.filter(l => !l.querySelector(".cc-bt-fate svg") || !/^\d+ \S/.test(l.querySelector(".cc-bt-fate").textContent.trim())).length), 0, `${lang}: each outcome its icon, its count and its word`);

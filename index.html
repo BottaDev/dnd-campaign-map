@@ -2356,7 +2356,7 @@ class Component extends DCLogic {
   }
   // A quest row (questRow) or any title + badge row, as the event and character pages draw them.
   relRowEl(q){
-    return h("a",{key:q.key||q.href,className:"cc-relrow",href:q.href},h("span",{className:"cc-relrow-b"},h("span",{className:"cc-evrow-t"},q.title),q.sub?h("span",{className:"cc-row-sub"},q.sub):null),
+    return h("a",{key:q.key||q.href,className:"cc-relrow"+(q.emblem?` cc-tile${q.tone?` tone-${q.tone}`:""}`:""),href:q.href},q.emblem?h("span",{className:"cc-sig"},emblemOf(q.emblem)):null,h("span",{className:"cc-relrow-b"},h("span",{className:"cc-evrow-t"},q.title),q.sub?h("span",{className:"cc-row-sub"},q.sub):null),
       h("span",{className:"cc-flex"}),q.badge?h("span",{className:q.badgeCls},q.badgeIcon,q.badge):null);
   }
   // An event row (evRow), as the character page lists appearances.

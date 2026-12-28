@@ -1,128 +1,120 @@
 /* Chronicle battles — styles. Only the Grimorio's tokens (css/tokens.css); every selector starts
-   with .cc-; no new colours (tests/extensions.test.js scans this file). Mobile first: one column; the sides sit side by side
-   and the summary's names beside its facts when there is room (intrinsic layouts, no @media needed). Cards, chips, badges,
-   facts, folds, rows and the moments' timeline are the page's own components. */
-.cc-bt-list,.cc-bt-ppl,.cc-bt-outs,.cc-bt-ends{list-style:none;margin:0;padding:0;}
-.cc-bt-list>li{min-width:0;}
-/* A verdict names its side, so it can be long: it moves under the title rather than squeezing it. */
-.cc-bt-card .cc-qcard-h .cc-ctitle{flex:1 1 11em;}
-.cc-bt-card .cc-qcard-h .cc-badge{flex:0 1 auto;white-space:normal;}
-/* The warm orange is a deadline's: a withdrawal, a prisoner, keep the quiet ink beside their icon and their word. */
-.cc-bt-card.tone-retreat,.cc-bt-card .tone-retreat,.cc-bt .tone-retreat{--tone:var(--muted);}
-/* A skirmish: a lesser title, besides the word that says so. */
-.cc-bt-card.is-minor .cc-ctitle{font-size:var(--fs-body);}
-.cc-bt-card .cc-cmeta{max-width:var(--m-card);}
-/* Compact: a line per battle — the swords, its title and, under it, how it ended for each side, when and where —, the
-   party's own at the end. Where the page is wide the facts stand beside the title. */
-.cc-bt-list:has(>li>.cc-line){gap:0;} .cc-bt-list>li+li>.cc-line{border-top:1px solid var(--line);}
-.cc-bt-page .cc-line .cc-line-e{display:contents;}
-.cc-bt-page .cc-line .cc-line-t{align-self:end;}
-.cc-bt-page .cc-line>.cc-evico{grid-row:1/3;}
-.cc-bt-line1{grid-area:2/2/3/4;}
-.cc-bt-line1 .cc-facts{gap:2px 14px;} .cc-bt-line1 [aria-hidden]:has(>.cc-fact){display:contents;}
-.cc-bt-card .cc-cmeta .cc-facts{gap:2px 12px;}
-.cc-bt-line1 .cc-fact,.cc-bt-card .cc-cmeta .cc-fact{color:var(--muted);} .cc-bt-line1 .cc-fact:first-child{color:var(--body);}
-.cc-bt-who{grid-area:1/3;display:inline-flex;justify-content:flex-end;}
-@container page (min-width:760px){
-  .cc-bt-page .cc-line{grid-template-columns:auto minmax(0,1fr) auto minmax(58px,auto);min-height:52px;}
-  .cc-bt-page .cc-line .cc-line-t{align-self:center;}
-  .cc-bt-page .cc-line>.cc-evico{grid-row:1;}
-  .cc-bt-line1{grid-area:1/3;}
-  .cc-bt-who{grid-area:1/4;}
-  .cc-bt-line1 .cc-facts{gap:2px 20px;}
-}
-.cc-bt-card .cc-bt-foot{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;margin-top:2px;}
+   with .cc-; no new colours (tests/extensions.test.js scans this file). Mobile first; what lies side by side asks for the
+   page's width (@container page | entry). Tiles, wells, figures, emblems, pips, tabs, facts, folds, rows and the moments'
+   timeline are the page's own components. */
+.cc-bt-list,.cc-bt-ppl,.cc-bt-outs,.cc-bt-ends,.cc-bt-endl,.cc-bt-moves,.cc-bt-told,.cc-bt-tiles,.cc-bt-later-l{list-style:none;margin:0;padding:0;}
+.cc-bt-list{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;} .cc-bt-list>li{min-width:0;}
+.cc-bt-filters .cc-fgrid{grid-template-columns:repeat(auto-fill,minmax(180px,1fr));}
 /* What the list is narrowed to, with the way out of it beside. */
 .cc-bt-found{display:flex;flex-wrap:wrap;align-items:center;gap:0 10px;}
-.cc-bt-page .cc-results{margin-bottom:12px;}
-.cc-bt-filters .cc-fgrid{grid-template-columns:repeat(auto-fill,minmax(180px,1fr));}
 
-/* The longest entry of all: on phones its blocks stand a step closer than in the others, to keep it under some 3700 px. */
-@media (max-width:719px){ .cc-bt .cc-h2{margin-top:22px;} }
-/* The summary, before anything else: each side's result; when, where, in which sessions and how many; how everyone came out. */
-.cc-bt-sum{margin:10px 0 0;padding:12px 14px 6px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--card-bg);}
-.cc-bt-sum .cc-byline{margin:12px 0 0;color:var(--body);}
-.cc-bt-ended{margin-top:10px;padding-top:8px;border-top:1px solid var(--line);}
-.cc-bt-ended-h{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:2px 14px;margin-bottom:2px;}
-.cc-bt-ended-h>.cc-plot-k{margin:0;} .cc-bt-known{color:var(--muted);}
-/* An outcome: its icon and how many, then who, each with the event that tells it. */
-.cc-bt-end{display:grid;grid-template-columns:15em minmax(0,1fr);gap:0 12px;padding:6px 0;line-height:1.45;}
-.cc-bt-end+.cc-bt-end{border-top:1px solid var(--line);}
-.cc-bt-endl{display:grid;gap:4px;min-width:0;margin:0;padding:0;list-style:none;font-size:var(--fs-sec);}
-@container entry (max-width:499px){ .cc-bt-end{grid-template-columns:minmax(0,1fr);gap:2px;} .cc-bt-endl{padding-left:24px;} }     /* beside the list on a small screen: who, under how they ended, across the page */
-.cc-bt-from{color:var(--muted);}
-.cc-bt-end>.cc-bt-fate{font-size:var(--fs-sec);font-weight:600;color:var(--title);}
-.cc-bt-fate{display:inline-flex;align-items:flex-start;gap:7px;}
-.cc-bt-fate .cc-ico{flex:none;width:17px;height:1lh;color:var(--tone,var(--muted));}
-.cc-bt-p .cc-bt-fate{gap:5px;font-size:var(--fs-meta);color:var(--body);}
-.cc-bt-p .cc-bt-fate .cc-ico{width:15px;}
-/* Not .cc-bt-sides: that is the part around it (.cc-bt-<part>), which must stay a plain block. */
-.cc-bt-sidegrid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));}
-.cc-bt-side{min-width:0;padding:10px 14px 12px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--card-bg);}
+/* A battle in the list: lit from its emblem in the colour of its result, which the words always say. */
+.cc-bt-card{background:radial-gradient(420px 220% at 0 50%,color-mix(in srgb,var(--tone,var(--gilt)) 20%,transparent),transparent),var(--tile-light),var(--tile);}
+.cc-bt-card:hover{border-color:color-mix(in srgb,var(--tone,var(--gilt)) 60%,var(--tile-line));}
+.cc-bt-card .cc-fact{color:var(--body);}
+/* Compact: the emblem, the title over its facts, how many ended it each way, the party's own. */
+.cc-line.cc-bt-card{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:2px 14px;padding:12px 14px;border:1px solid var(--tile-line);}
+.cc-line.cc-bt-card.is-sel{border-color:var(--card-border-sel);} .cc-line.cc-bt-card.is-sel::before{content:none;}
+.cc-line.cc-bt-card>.cc-sig{grid-row:1/4;align-self:start;}
+.cc-bt-card .cc-line-t{align-self:end;} .cc-bt-card .cc-line-e{display:contents;}
+.cc-bt-line1 .cc-facts{gap:2px 14px;} .cc-bt-line1 [aria-hidden]:has(>.cc-fact){display:contents;} .cc-bt-line1 [aria-hidden]>.cc-fact{font-weight:600;color:var(--title);} .cc-bt-line1 [aria-hidden]>.cc-fact>.cc-ico{display:none;}     /* the emblem beside it says it */
+.cc-line.cc-bt-card :is(.cc-bt-line1,.cc-bt-pips,.cc-line-w){grid-column:2/4;} .cc-bt-pips{margin-top:7px;} .cc-bt-who{--fig:26px;grid-area:1/3;display:flex;}
+@container page (min-width:760px){
+  .cc-line.cc-bt-card{grid-template-columns:auto minmax(0,1fr) auto auto;gap:0 18px;padding-inline:16px;}
+  .cc-line.cc-bt-card>.cc-sig{grid-row:1/3;align-self:center;}
+  .cc-line.cc-bt-card .cc-bt-line1{grid-column:2;} .cc-line.cc-bt-card .cc-bt-pips{grid-area:1/3/3/4;align-self:center;margin:0;} .cc-bt-who{--fig:32px;grid-area:1/4/3/5;align-self:center;}
+}
+/* Detailed: the result large, what it was about in a clause, and everyone under how they ended it. */
+.cc-bt-card.is-full{flex-wrap:wrap;align-items:flex-start;gap:14px 20px;padding:18px;}
+.cc-bt-card-b{flex:1 1 0;min-width:0;display:grid;gap:5px;}
+.cc-bt-card.is-full .cc-ctitle{font-family:var(--font-display);font-size:var(--fs-sect);font-weight:700;line-height:1.1;color:var(--title);}
+.cc-bt-res{font-family:var(--font-display);font-size:var(--fs-card);font-weight:700;line-height:1.15;color:color-mix(in srgb,var(--tone,var(--muted)) 62%,var(--title));} .cc-bt-banner .cc-bt-res{font-size:var(--fs-sect);}
+.cc-bt-card.is-full.is-minor .cc-ctitle{font-family:inherit;font-size:var(--fs-read);}     /* a skirmish: a lesser title, besides the word that says so */
+.cc-bt-card .cc-cmeta{max-width:var(--m-card);} .cc-bt-card .cc-cmeta .cc-facts{gap:2px 14px;}
+.cc-bt-card.is-full .cc-ctext{max-width:var(--m-card);margin:2px 0 0;}
+.cc-bt-came{flex:1 1 100%;display:flex;flex-wrap:wrap;gap:12px 26px;padding-top:14px;border-top:1px solid color-mix(in srgb,var(--tone,var(--gilt)) 26%,var(--line));}
+.cc-bt-came-g{display:grid;gap:8px;align-content:start;justify-items:start;}
+.cc-bt-came-k{--em:18px;display:inline-flex;align-items:center;gap:7px;font-size:var(--fs-sec);font-weight:600;line-height:1.25;color:var(--title);} .cc-bt-came-k .cc-em{color:var(--tone,var(--muted));}
+@container page (min-width:980px){
+  .cc-bt-card.is-full{flex-wrap:nowrap;align-items:center;gap:26px;padding:24px 26px;}
+  .cc-bt-came{flex:0 1 44%;padding:0 0 0 26px;border-top:0;border-left:1px solid color-mix(in srgb,var(--tone,var(--gilt)) 26%,var(--line));}
+}
+
+/* ── A battle's page ── The banner: its emblem in the colour of its result, its name, and the result in words */
+.cc-bt-banner{margin-bottom:14px;}
+.cc-bt-outs{display:grid;gap:4px;}
+.cc-bt-out{--em:22px;display:flex;flex-wrap:wrap;align-items:center;gap:2px 14px;} .cc-bt-out>.cc-em{color:var(--tone);}
+.cc-bt-out+.cc-bt-out .cc-bt-res{font-family:inherit;font-size:var(--fs-body);font-weight:600;}
+.cc-bt-ev{font-size:var(--fs-meta);color:var(--muted);}
+.cc-bt>.cc-byline{margin:0 0 18px;color:var(--body);}
+.cc-bt-tabs{margin-bottom:18px;}
+.cc-bt-part>*+*{margin-top:18px;} .cc-bt-part .cc-plot-k{margin:0 0 10px;}
+@container entry (max-width:619px){     /* the four of them across the page: the emblem over its name */
+  .cc-bt-tabs{gap:0;} .cc-bt-tabs>.cc-leaf{--em:26px;flex:1 1 auto;flex-direction:column;justify-content:center;gap:4px;min-height:62px;padding:6px 4px;font-size:var(--fs-meta);} .cc-bt-tabs .cc-leaf-n{display:none;}
+}
+
+/* How each one came out of it: a board with a tray per outcome, as wide as those it holds; what is told of them later, apart */
+.cc-bt-ended-h{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:2px 14px;margin-bottom:10px;} .cc-bt-ended-h>.cc-plot-k{margin:0;} .cc-bt-known{color:var(--muted);}
+.cc-bt-ends{display:flex;flex-wrap:wrap;gap:10px;}
+.cc-bt-end{flex:1 1 min(100%,calc(var(--n)*82px + 44px));min-width:0;display:flex;flex-wrap:wrap;align-content:flex-start;gap:12px;padding:12px;border:1px solid color-mix(in srgb,var(--tone,var(--gilt-dim)) 42%,var(--sec-line));border-radius:var(--r-page);
+  background:radial-gradient(120% 100% at 0 0,color-mix(in srgb,var(--tone,transparent) 15%,transparent),transparent 72%),var(--sec);box-shadow:var(--sec-edge);}
+.cc-bt-fate{flex:1 1 128px;display:flex;align-items:center;gap:10px;min-width:0;font-size:var(--fs-sec);font-weight:600;line-height:1.2;color:var(--title);} .cc-bt-fate>.cc-sig{--em:21px;width:36px;height:36px;}
+.cc-bt-endl{flex:9 1 min(100%,calc(var(--n)*78px));min-width:0;display:flex;flex-wrap:wrap;gap:10px 14px;}
+.cc-bt-endl>li{flex:1 1 min(100%,calc(var(--n)*76px));min-width:0;max-width:calc(var(--n)*132px);display:grid;gap:4px;align-content:start;}
+.cc-bt-from{font-size:var(--fs-meta);color:var(--muted);}
+.cc-bt-toks,.cc-bt-ppl{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:10px 4px;} .cc-bt-toks{grid-template-columns:repeat(auto-fit,minmax(74px,1fr));}
+.cc-bt-end .cc-bt-ev{text-align:center;line-height:1.3;}
+.cc-bt-tok{--fig:54px;display:grid;justify-items:center;align-content:start;gap:7px;min-width:0;padding:4px 0;border-radius:var(--r-sm);text-align:center;color:var(--title);transition:background var(--mo-quick) ease;}
+.cc-bt-tok:hover{background:var(--wash);} .cc-bt-tok:active{background:var(--elev);}
+.cc-bt-name{max-width:100%;font-size:var(--fs-sec);font-weight:600;line-height:1.2;} .cc-bt-tok:hover .cc-bt-name{text-decoration:underline;text-decoration-color:var(--gilt);text-underline-offset:3px;}
+.cc-bt-later-l{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));}
+.cc-bt-later{display:flex;align-items:flex-start;gap:14px;padding:12px 14px;border-radius:var(--r-page);background:var(--deep);box-shadow:var(--well-shadow),0 0 0 1px var(--deep-line);}
+.cc-bt-later>div{min-width:0;} .cc-bt-later p{margin:2px 0;font-size:var(--fs-sec);line-height:1.45;color:var(--body);} .cc-bt-later-n{font-weight:600;color:var(--title);text-decoration-color:transparent;}
+.cc-bt-refs{display:flex;flex-wrap:wrap;align-items:center;gap:0 8px;font-size:var(--fs-meta);color:var(--muted);}
+
+/* The sides: the first against the others; whoever is neutral, under them */
+.cc-bt-sidegrid{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;} .cc-bt-others{display:grid;gap:12px;align-content:start;min-width:0;}
+.cc-bt-vs{display:grid;place-items:center;justify-self:center;width:44px;height:44px;margin:-6px 0;border-radius:50%;background:var(--deep);box-shadow:0 0 0 1px var(--gilt-line);font-family:var(--font-display);font-size:var(--fs-card);font-weight:700;line-height:1;color:var(--gilt-pale);}
+.cc-bt-side{min-width:0;padding:14px;border:1px solid var(--sec-line);border-radius:var(--r-page);background:var(--sec);box-shadow:var(--sec-edge);} .cc-bt-side>*+*{margin-top:10px;}
 .cc-bt-side.is-neutral{border-style:dashed;}
-.cc-bt-side-h{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;margin:0 0 6px;font-size:var(--fs-body);font-weight:600;line-height:1.3;color:var(--title);}
-.cc-bt-note{margin:0 0 6px;font-size:var(--fs-sec);line-height:1.45;color:var(--body);}
-/* People with nothing more to tell sit side by side; the others take the line their notes need. */
-.cc-bt-ppl{display:flex;flex-wrap:wrap;gap:6px 24px;}
-.cc-bt-p{min-width:0;}
-.cc-bt-p.is-told{flex:1 1 100%;}
-.cc-bt-side .cc-plot-k{margin:12px 0 6px;}
-/* One of them: the portrait and the name, how it ended for them, what tells it; a dashed portrait for whose part is uncertain. */
-.cc-bt-p{display:flex;flex-wrap:wrap;align-items:center;gap:0 12px;padding-left:32px;}
-.cc-bt-one{margin-left:-32px;position:relative;display:inline-flex;align-items:center;gap:8px;min-height:32px;font-size:var(--fs-body);font-weight:600;line-height:1.3;}
-.cc-bt-one .cc-a{color:var(--title);}
-.cc-bt-p.is-uncertain .cc-seal{border-style:dashed;}
-.cc-bt-pnote{flex:1 1 100%;margin:0;font-size:var(--fs-sec);line-height:1.4;color:var(--muted);}
-/* What proves it: one fact goes beside the chip when there is room, several take their own line. */
-.cc-bt-pfacts{flex:1 1 118px;margin-left:0;font-size:var(--fs-fine);line-height:1.55;}
-.cc-bt-pfacts:has(.cc-sep){flex-basis:100%;}
-.cc-bt-later{color:var(--body);}
-.cc-bt-later b{font-weight:600;}
-.cc-bt-later>:first-child .cc-a{white-space:nowrap;}     /* "Sesión N", never in two */
-.cc-bt-outs{display:grid;gap:8px;} .cc-bt-outs .cc-bt-dash{display:none;}
-.cc-bt-out{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;line-height:1.45;color:var(--body);}
-.cc-bt-out .cc-badge{white-space:normal;}
-/* The folds: a session's name and count, then what turned it. Turning points and the outcome stand out in the timeline by
-   their mark and their weight, besides the word that names them. */
-.cc-disc.cc-bt-fold>summary{min-height:48px;padding:7px 4px;}
-.cc-bt-fold-h .n{margin-left:6px;}
-.cc-bt-fold-h{display:grid;gap:2px;min-width:0;}
-.cc-bt-key{font-size:var(--fs-sec);font-weight:400;line-height:1.35;color:var(--body);}
-.cc-bt-development>.cc-disc:first-of-type{margin-top:0;}
-.cc-bt-fold .cc-beats:has(>.cc-beat){margin-left:6px;padding-left:16px;border-left:1px solid var(--line);}
-.cc-bt-development .cc-beat[data-role=turn]::before,.cc-bt-development .cc-beat[data-role=outcome]::before{left:-23px;top:14px;width:13px;height:13px;background:var(--ev-turning);box-shadow:0 0 0 3px var(--control-border);}
-.cc-bt-development .cc-beat[data-role=turn] .cc-beat-k,.cc-bt-development .cc-beat[data-role=outcome] .cc-beat-k{font-weight:700;color:var(--ev-turning);}
-.cc-bt-ev,.cc-bt-to{font-size:var(--fs-fine);color:var(--muted);}
-.cc-bt-block{margin-top:6px;}
-.cc-bt-block .cc-relrow-b{flex:1 1 100%;}
-.cc-bt-block .cc-row-sub{white-space:normal;}
-.cc-bt-line{display:block;}
+.cc-bt-side-h{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;margin:0;font-family:var(--font-display);font-size:var(--fs-card);font-weight:700;line-height:1.15;color:var(--title);} .cc-bt-side-h .cc-badge{font-family:var(--font-ui);}
+.cc-bt-side-r{--em:20px;display:flex;align-items:flex-start;gap:8px;margin:6px 0 0;font-size:var(--fs-sec);line-height:1.4;color:var(--body);} .cc-bt-side-r>.cc-em{color:var(--tone);} .cc-bt-side-r b{color:var(--title);} .cc-bt-side-r.is-none{color:var(--muted);}
+.cc-bt-side>.cc-bt-note{margin:8px 0 0;} .cc-bt-note{font-size:var(--fs-sec);line-height:1.45;color:var(--body);}
+.cc-bt-ppl{grid-template-columns:repeat(auto-fill,minmax(66px,1fr));} .cc-bt-ppl .cc-bt-tok{--fig:46px;} .cc-bt-p{min-width:0;} .cc-bt-side .cc-plot-k{margin:14px 0 0;}
+.cc-bt-p.is-uncertain .cc-fig{opacity:.75;} .cc-bt-inv{display:block;font-size:var(--fs-fine);line-height:1.25;text-align:center;color:var(--muted);}
+.cc-bt-moves,.cc-bt-told{display:grid;gap:8px;font-size:var(--fs-sec);line-height:1.4;color:var(--body);} .cc-bt-moves{padding-top:10px;border-top:1px solid var(--line);}
+.cc-bt-moves>li{--em:18px;display:flex;align-items:flex-start;gap:9px;} .cc-bt-moves .cc-em{color:var(--muted);} .cc-bt-side b{font-weight:600;color:var(--title);}
+@container entry (min-width:460px){
+  .cc-bt-sidegrid.is-vs{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px 28px;position:relative;} .cc-bt-sidegrid.is-vs>.is-neutral{grid-column:1/-1;}
+  .cc-bt-vs{position:absolute;z-index:1;left:50%;top:14px;margin:0 0 0 -22px;}
+}
 
-/* Phones: a link that stands alone gives the finger 44 px, and no two share a point. An entry that leads to one place is
-   its link whole (::after over it); a second link inside it keeps its own area above. */
+/* How it went: a session's fold says what turned it; in the timeline each moment wears the emblem of what it was */
+.cc-bt-context .cc-prose{margin:0;}
+.cc-bt-development>.cc-bt-fold{border:1px solid var(--sec-line);border-radius:var(--r-page);background:var(--sec);} .cc-bt-development>.cc-bt-fold:first-child{margin-top:0;} .cc-bt-development>.cc-bt-fold+.cc-bt-fold{margin-top:8px;border-top:1px solid var(--sec-line);}
+.cc-disc.cc-bt-fold>summary{min-height:56px;padding:10px 14px;} .cc-bt-fold>.cc-disc-b{padding:2px 12px 12px;}
+.cc-bt-fold-h{display:grid;gap:4px;min-width:0;} .cc-bt-fold-h .n{margin-left:6px;}
+.cc-bt-key{--em:18px;display:flex;align-items:flex-start;gap:8px;font-size:var(--fs-sec);font-weight:400;line-height:1.35;color:var(--body);} .cc-bt-key .cc-em{color:var(--gilt-pale);}
+.cc-bt-fold .cc-beats:has(>.cc-beat){margin-left:15px;padding-left:25px;border-left:1px solid var(--line);}
+.cc-bt-development .cc-beat[data-role=turn] .cc-beat-m,.cc-bt-development .cc-beat[data-role=outcome] .cc-beat-m{background:var(--elev);box-shadow:0 0 0 1px var(--gilt);color:var(--gilt);}
+.cc-bt-development .cc-beat[data-role=turn] .cc-beat-k,.cc-bt-development .cc-beat[data-role=outcome] .cc-beat-k{font-weight:700;color:var(--ev-turning);}
+
+/* What came of it: the record's words beside an emblem; the tile opens the event that tells it */
+.cc-bt-consequences>section+section{margin-top:22px;}
+.cc-bt-tiles{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));} .cc-bt-tiles>li{display:grid;min-width:0;}
+.cc-bt-tiles :is(.cc-tile,.cc-well){--em:30px;display:flex;align-items:flex-start;gap:14px;padding:14px;} .cc-bt-tiles .cc-em{color:var(--gilt-pale);}
+.cc-bt-tile-b{min-width:0;display:grid;gap:7px;font-size:var(--fs-body);line-height:1.45;color:var(--body);}
+.cc-bt-to{display:flex;align-items:center;gap:9px;font-size:var(--fs-sec);color:var(--title);} .cc-bt-src{font-size:var(--fs-meta);color:var(--muted);}
+
+/* On other pages: a battle as a row, and a line of it */
+.cc-bt-block{margin-top:6px;} .cc-bt-block .cc-row-sub{white-space:normal;} .cc-bt-line{display:block;}
+
+/* Phones: a link that stands alone gives the finger 44 px, and no two share a point. */
 @media (max-width:719px),(pointer:coarse){
-  .cc-bt-pfacts{display:flex;flex-wrap:wrap;gap:0 14px;margin-block:0 -6px;line-height:1.4;}
-  .cc-bt-pfacts>.cc-sep,.cc-bt-later>.cc-sep{display:none;}
-  .cc-bt-pfacts>span{display:flex;align-items:center;flex:1 1 118px;min-width:0;}
-  .cc-bt-pfacts .cc-a{position:relative;z-index:1;display:flex;align-items:center;width:100%;min-height:44px;}
-  .cc-bt-later{position:relative;min-height:44px;}
-  .cc-bt-later>:first-child .cc-a::after{content:"";position:absolute;inset:0;}
-  /* The summary: a row is as high as a finger, whatever it holds; what is no link takes no more than its words. */
-  .cc-bt-sum{margin-top:-4px;padding:2px 12px;}
-  .cc-bt-sum .cc-byline{align-items:center;margin:0;}
-  .cc-bt-outs{gap:0;} .cc-bt-out{align-items:center;gap:0 12px;min-height:44px;}
-  .cc-bt-ended{margin-top:0;padding-top:4px;} .cc-bt-ended-h{margin:0;} .cc-bt-known{font-size:var(--fs-fine);}
-  .cc-bt-end{display:flex;flex-wrap:wrap;align-items:center;gap:0 14px;padding:0;}
-  .cc-bt-endl,.cc-bt-endl>li{display:flex;flex-wrap:wrap;align-items:center;gap:0 14px;}
-  .cc-bt-endl{display:contents;}
-  .cc-bt-comma{display:none;}
-  .cc-bt-sum .cc-bt-ev{font-size:var(--fs-fine);} .cc-bt-sum .cc-bt-dash,.cc-bt-refs .cc-bt-dash{display:none;}
-  .cc-bt-sum .cc-bt-name,.cc-bt-ev .cc-a{position:relative;z-index:1;display:inline-flex;align-items:center;min-width:44px;min-height:44px;}
-  .cc-bt .cc-bullets>li:not(:has(.cc-bt-refs)){min-height:44px;} .cc-bt .cc-bullets .cc-bt-ev .cc-a{margin-block:-12px;}
-  .cc-bt-refs{display:flex;flex-wrap:wrap;gap:0 14px;align-items:center;margin-block:-4px;} .cc-bt-rewards li+li{margin-top:9px;}     /* a finger's room between one reward's links and the next one's */
-  .cc-bt-sidegrid{gap:8px;} .cc-bt-side{padding-block:8px;} .cc-bt-ppl{row-gap:8px;} .cc-bt-one{min-height:44px;margin-block:-4px;} .cc-bt-p.is-told .cc-bt-one{margin-block:0;}     /* clear of the links of its own notes */
-  .cc-bt-end>.cc-bt-fate{line-height:1.3;}
-  .cc-bt-to .cc-a{position:relative;z-index:1;margin-inline:-4px;padding:13px 4px;}
-  .cc-bt-later>:not(:first-child) .cc-a{position:relative;z-index:1;margin-top:4px;display:inline-flex;align-items:center;min-height:44px;}
+  .cc-bt .cc-h2{margin-top:22px;} .cc-bt-banner{margin-bottom:4px;} .cc-bt>.cc-byline{margin-bottom:8px;column-gap:18px;} .cc-by:has(>.cc-bt-short){column-gap:0;}
+  .cc-bt-ev .cc-a,.cc-bt-later .cc-a,.cc-bt-moves .cc-a{position:relative;display:inline-flex;align-items:center;min-height:44px;}
+  .cc-bt-outs .cc-bt-ev .cc-a{margin-block:-8px;} .cc-bt-end .cc-bt-ev .cc-a{justify-content:center;margin-block:-4px;}
+  .cc-bt-later .cc-a{min-width:44px;margin-block:-10px;} .cc-bt-refs{gap:0 14px;padding-top:12px;} .cc-bt-refs>.cc-sep{display:none;}
+  .cc-bt-moves{gap:0;} .cc-bt-moves>li{align-items:center;min-height:44px;} .cc-bt-moves .cc-a{display:inline;padding-block:12px;min-height:0;}
   .cc-bt .cc-beats-h{min-height:44px;}
 }
