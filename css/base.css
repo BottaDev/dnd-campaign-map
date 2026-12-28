@@ -343,7 +343,7 @@ a.cc-fact{min-height:var(--tap);} a.cc-fact:hover .cc-fact-v{text-decoration:und
 .cc-card:hover .cc-go,.cc-card.is-sel .cc-go{color:var(--gilt);}
 .cc-card.is-sel{border-color:var(--card-border-sel);background:var(--card-bg-sel);box-shadow:var(--card-shadow-sel);}
 /* The ribbon is drawn with borders, not a clip, so it can cast its small shadow. */
-.cc-card.is-sel::after{content:"";position:absolute;top:-3px;right:46px;width:0;height:32px;border:8px solid var(--ribbon);border-top:0;border-bottom-color:transparent;filter:var(--ribbon-shadow);pointer-events:none;}
+.cc-card.is-sel::after{content:"";position:absolute;top:-3px;right:12px;width:0;height:32px;border:8px solid var(--ribbon);border-top:0;border-bottom-color:transparent;filter:var(--ribbon-shadow);pointer-events:none;}
 
 /* A line inside a plate or a list that leads to one page: the words, and something quiet or a chevron at the end */
 .cc-linkrow{display:flex;align-items:center;gap:12px;min-height:var(--tap);padding:4px 0;line-height:1.3;color:var(--body);transition:color var(--mo-quick) ease;}
@@ -371,9 +371,9 @@ a.cc-fact{min-height:var(--tap);} a.cc-fact:hover .cc-fact-v{text-decoration:und
 .cc-ph{display:flex;align-items:center;gap:13px;margin-bottom:16px;}
 .cc-sig{--em:26px;flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;color:var(--tone,var(--gilt-pale));background:radial-gradient(circle at 35% 25%,color-mix(in srgb,var(--tone,var(--gilt)) 34%,var(--sec)),var(--deep));box-shadow:0 0 0 1px color-mix(in srgb,var(--tone,var(--gilt)) 55%,transparent);}
 .cc-sig.is-ico>.cc-ico{width:22px;height:22px;} .cc-sig.is-lg{--em:58px;width:96px;height:96px;}
-.cc-ph-t{margin:0;min-width:0;font-family:var(--font-display);font-size:var(--fs-sect);font-weight:700;line-height:1.1;color:var(--title);}
-.cc-ph-n{flex:none;font-size:var(--fs-sec);font-weight:600;color:var(--muted);}
-.cc-ph-e{margin-left:auto;display:flex;align-items:center;gap:8px;}
+.cc-ph-t{margin:0;min-width:min-content;overflow-wrap:break-word;font-family:var(--font-display);font-size:var(--fs-sect);font-weight:700;line-height:1.1;color:var(--title);}
+.cc-ph-n{min-width:0;font-size:var(--fs-sec);font-weight:600;color:var(--muted);}
+.cc-ph:has(>.cc-ph-e){flex-wrap:wrap;} .cc-ph-e{margin-left:auto;display:flex;align-items:center;gap:8px;}
 /* The head of an entry's page: its emblem or its figure, large, on a wash of its colour (--tint, else its tone's) */
 .cc-ehead{--tint:var(--tone,var(--gilt));position:relative;isolation:isolate;display:flex;align-items:center;gap:22px;margin:16px 0 20px;padding:22px 24px;border:1px solid color-mix(in srgb,var(--tint) 38%,var(--sec-line));border-radius:var(--r-panel);background:radial-gradient(75% 170% at 8% 10%,color-mix(in srgb,var(--tint) 36%,transparent),transparent 74%),var(--sec);box-shadow:var(--sec-edge),var(--panel-shadow);}
 .cc-ehead-w{--em:210px;position:absolute;inset:0;z-index:-1;overflow:hidden;border-radius:inherit;color:var(--tint);opacity:.1;pointer-events:none;}     /* the drawing is cut, never the text */
@@ -394,7 +394,7 @@ a.cc-fact{min-height:var(--tap);} a.cc-fact:hover .cc-fact-v{text-decoration:und
 .cc-fig>*{grid-area:1/1;}
 .cc-fig-f{width:100%;height:100%;overflow:visible;}
 .cc-fig>.cc-em{--em:calc(var(--fig,64px)*.54);} .cc-fig.cat-creature>.cc-em{--em:calc(var(--fig,64px)*.46);} .cc-fig.cat-deity>.cc-em{--em:calc(var(--fig,64px)*.5);}
-.cc-fig-i{font-family:var(--font-display);font-size:calc(var(--fig,64px)*.5);font-weight:700;line-height:1;font-variant-numeric:lining-nums;}
+.cc-fig-i{font-family:var(--font-display);font-size:calc(var(--fig,64px)*.42);font-weight:700;line-height:1;font-variant-numeric:lining-nums;}
 .cc-fig-p{width:100%;height:100%;border-radius:50%;background:var(--deep) center/cover;box-shadow:0 0 0 2px var(--deep),0 0 0 3px var(--gilt),var(--fig-shadow);transition:box-shadow var(--mo-state) ease;}
 .cc-fig-m{--em:62%;align-self:end;justify-self:end;display:grid;place-items:center;width:max(22px,calc(var(--fig,64px)*.4));height:max(22px,calc(var(--fig,64px)*.4));margin:0 -5px -3px 0;border-radius:50%;background:var(--deep);color:var(--tone,var(--muted));box-shadow:0 0 0 1.5px currentColor;}
 .cc-figs{flex:none;display:flex;} .cc-figs>.cc-fig+.cc-fig{margin-left:calc(var(--fig,64px)*-.26);}
@@ -411,6 +411,11 @@ a.cc-fact{min-height:var(--tap);} a.cc-fact:hover .cc-fact-v{text-decoration:und
 /* ── Tabs over one place (tabsEl): the leaves of a tabbed book, the chosen one lit and underlined in gold ── */
 .cc-leaves{position:relative;display:flex;gap:4px;border-bottom:1px solid var(--tile-line);overflow-x:auto;overflow-y:hidden;scrollbar-width:none;overscroll-behavior-x:contain;}
 .cc-leaves::-webkit-scrollbar{display:none;}
+/* Wider than its place: a mark over the edge that hides more (data-more: stripEdges) */
+.cc-leaves-m{position:sticky;z-index:1;flex:none;display:none;place-items:center;width:46px;cursor:pointer;color:var(--gilt);--strip:var(--sec);} .cc-leaves-m>.cc-ico{width:18px;height:18px;}
+.cc-leaves-m.is-end{right:calc(-1*var(--strip-pad,0px));order:1;margin-left:-46px;justify-items:end;background:linear-gradient(90deg,transparent,var(--strip) 62%);}
+.cc-leaves-m.is-start{left:calc(-1*var(--strip-pad,0px));margin-right:-46px;justify-items:start;background:linear-gradient(-90deg,transparent,var(--strip) 62%);} .cc-leaves-m.is-start>.cc-ico{transform:rotate(180deg);}
+.cc-leaves:is([data-more=end],[data-more=both])>.is-end,.cc-leaves:is([data-more=start],[data-more=both])>.is-start{display:grid;}
 .cc-leaf{--em:24px;position:relative;flex:none;display:inline-flex;align-items:center;gap:9px;min-height:52px;padding:0 15px;border-radius:var(--r-page) var(--r-page) 0 0;font-size:var(--fs-body);font-weight:600;line-height:1.2;white-space:nowrap;color:var(--muted);cursor:pointer;transition:color var(--mo-quick) ease,background var(--mo-quick) ease;}
 .cc-leaf:hover,.cc-leaf:active{color:var(--title);background:var(--wash);}
 .cc-leaf:focus-visible{outline-offset:-3px;}
@@ -422,7 +427,7 @@ a.cc-fact{min-height:var(--tap);} a.cc-fact:hover .cc-fact-v{text-decoration:und
 .cc-leafp:not([hidden]){animation:cc-in var(--mo-state) var(--ease);}
 .cc-leafp:focus-visible{outline-offset:4px;}
 @media (max-width:719px){
-  .cc-ehead{gap:14px;margin:10px 0 16px;padding:14px;} .cc-sig.is-lg{--em:38px;width:62px;height:62px;} .cc-ehead-w{--em:150px;}
+  .cc-ehead{gap:14px;margin:10px calc(-1*var(--page-x)) 16px;padding:14px var(--page-x);border-width:1px 0;border-radius:0;} .cc-sig.is-lg{--em:38px;width:62px;height:62px;} .cc-ehead-w{--em:150px;}
   .cc-page.is-desk .cc-toolbar{margin:0 calc(-1*var(--page-x));padding:8px var(--page-x);border-width:0 0 1px;border-radius:0;}
   .cc-panel{padding:15px 14px 16px;} .cc-ph{gap:11px;margin-bottom:12px;} .cc-sig{--em:22px;width:38px;height:38px;}
   .cc-leaves{gap:0;} .cc-leaf{--em:22px;min-height:48px;padding:0 11px;gap:7px;font-size:var(--fs-sec);}
@@ -598,6 +603,9 @@ a.cc-fact{min-height:var(--tap);} a.cc-fact:hover .cc-fact-v{text-decoration:und
    chosen with aria-pressed has it without a rule of its own; a stylesheet adds only what says it in another way. (A
    traveller hidden from the map has a dashed edge, which stays.) !important: it goes over every other look they have. */
 @media (forced-colors:active){
+  /* The panels' washes are images, which the system leaves dark under its own text: gone, but for the portraits and the map. */
+  .cc-app,.cc-app :not([style*="url("],.cc-mapwrap,.cc-mapwrap *,.cc-minimap,.cc-minimap *,.cc-seal,.cc-fig-p,.cc-sig,.cc-cats-seal,.cc-welcome-seal),.cc-app ::before,.cc-app ::after{background-image:none!important;}
+  .cc-app{--deep:Canvas;}     /* what the frames and the wheel are filled with, inside their drawings */
   .cc-app :is(button[aria-pressed=true]:not(.cc-partyrow),.cc-btn.is-on,.cc-iconbtn.is-on,.cc-bn.is-on,.cc-menu-i.is-on,.cc-sheet-item.is-on,.cc-hit.is-active,.cc-leaf.is-on,.cc-who-b.is-on){forced-color-adjust:none;border-color:Highlight!important;background:Highlight!important;color:HighlightText!important;}
   .cc-app :is(button[aria-pressed=true]:not(.cc-partyrow),.cc-btn.is-on,.cc-iconbtn.is-on,.cc-bn.is-on,.cc-menu-i.is-on,.cc-sheet-item.is-on,.cc-hit.is-active,.cc-leaf.is-on,.cc-who-b.is-on) :is(span,mark,.cc-ico,.cc-em){background-color:transparent!important;color:inherit!important;}
   .cc-bn.is-on::before{background:HighlightText;}

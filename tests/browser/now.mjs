@@ -486,7 +486,7 @@ await check("now · the log's own sentences open in place, all of them: the clos
     eq([effects.length, await open1.isVisible(), await hers.getAttribute("aria-controls"), /^Ereldra: /.test(await hers.textContent())], [3, false, "cc-now-pc-ereldra", true], `${at}: three lines of the log, a tap away, by her name`);
     await press(hers);
     eq((await open1.locator(".is-state li").allTextContents()).map(nb), effects.map(nb), `${at}: every line of the log about her, as written`);
-    eq(await open1.locator(".is-state dd>a").getAttribute("href"), `#/now/session/${LAST}`, `${at}: and its source`);
+    eq(await open1.locator(".is-state>a").getAttribute("href"), `#/now/session/${LAST}`, `${at}: and its source`);
     // Under her camp's row, with nobody else's place taken; the button closes it again.
     eq(await page.evaluate(() => { const r = e => document.querySelector(e).getBoundingClientRect(); return [r("#cc-now-pc-ereldra").top >= r(".cc-now-pc[data-pc=ereldra]").bottom, Math.abs(r("#cc-now-pc-ereldra").width - r(".cc-now-camps").width) < 1]; }), [true, true], `${at}: right under her`);
     // To remember: whole, each with the portraits of those it names, or the party's seal; the last long rest with its day by

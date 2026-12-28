@@ -7,6 +7,9 @@
       glance: "De un vistazo",
       // Sobre el número, en la rueda del mes.
       day: "Día",
+      // Qué dibuja la rueda (al pasar el puntero): no es el día de campaña, es el del mes.
+      wheel: "El mes, día por día: hoy es el {day} de {days}",
+      wheelDue: "El mes, día por día: hoy es el {day} de {days}; en naranja, el próximo plazo, el {due}",
       // Los cuatro números: a la vista, el número y una o dos palabras; para el lector de pantalla, la frase entera.
       count: {
         commitments: "Compromisos", commitmentsFull: { one: "{count} compromiso abierto", other: "{count} compromisos abiertos" },

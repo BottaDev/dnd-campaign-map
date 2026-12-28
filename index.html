@@ -925,6 +925,8 @@
           <p class="cc-gl-intro" style="margin-top:0;">{{ t.glossary.intro }}</p>
           <h3 class="cc-gl-h">{{ t.glossary.facts }}</h3>
           <div class="cc-gl-facts"><sc-for list="{{ gl.facts }}" as="fa"><div class="cc-gl-row"><span class="cc-gl-fact">{{ fa.icon }}</span><span>{{ fa.label }}</span></div></sc-for></div>
+          <h3 class="cc-gl-h">{{ t.glossary.frames }}</h3>
+          <div class="cc-gl-facts is-frames"><sc-for list="{{ gl.frames }}" as="fa"><div class="cc-gl-row"><span class="cc-gl-fact">{{ fa.icon }}</span><span>{{ fa.label }}</span></div></sc-for></div>
           <h3 class="cc-gl-h">{{ t.glossary.controls }}</h3>
           <div class="cc-gl-facts is-controls"><sc-for list="{{ gl.controls }}" as="fa"><div class="cc-gl-row"><span class="cc-gl-fact">{{ fa.icon }}</span><span>{{ fa.label }}</span></div></sc-for></div>
           <h3 class="cc-gl-h">{{ t.glossary.events }}</h3>
@@ -1138,7 +1140,7 @@ const iconOf = name => { const c=Icons.find(name); return c?ICON_SETS[c.set][c.k
 const emblemOf = (name,o) => {
   const ds=Icons.EMBLEM_SHAPES[name]; if(!ds) return null;
   const x=o||{};
-  return h("svg",{key:x.key,className:"cc-em"+(x.cls?` ${x.cls}`:""),viewBox:"0 0 48 48",fill:"none",stroke:"none",strokeLinecap:"round",strokeLinejoin:"round","aria-hidden":"true",focusable:"false","data-emblem":name,style:x.size?{"--em":`${x.size}px`}:undefined},
+  return h("svg",{key:x.key,className:"cc-em"+(x.cls?` ${x.cls}`:""),viewBox:"0 0 48 48",fill:"none",stroke:"none",strokeLinecap:"round",strokeLinejoin:"round","aria-hidden":"true",focusable:"false","data-emblem":name,width:x.size,height:x.size,style:x.size?{"--em":`${x.size}px`}:undefined},
     ds.map((s,i)=>{
       const [,how,w,d]=/^([xbsl])([\d.]*) (.+)$/.exec(s), line={stroke:"currentColor",strokeWidth:w||2.2};
       return h("path",{key:i,d,...(how==="s"?{fill:"currentColor"}:how==="l"?line:{fill:"currentColor",fillOpacity:.24,...(how==="x"?line:null)})});
@@ -1217,12 +1219,16 @@ const XB_PLACES = {
 };
 // A list of events longer than this is folded by session (an entry's appearances, a day told in several sessions).
 const FOLD_FROM = 6;
-// A quest's summary of more words than LEAD_MAX shows its first sentences, LEAD_MIN words of them at least; the rest in a fold.
-const LEAD_MAX = 110, LEAD_MIN = 45;
 // The quests' tabs — a status, or whose the ones in progress are — and each one's emblem, which its panel and its tiles repeat.
 const QUEST_TABS = { active:"quest", group:"faction", members:"person", pending:"rest", completed:"victory", failed:"defeat", all:"note" };
-// A feature's text (moreEl) of more words than max shows its first clauses, min words of them at least.
-const MORE = { max:30, min:6, clause:true };
+// A strip of tabs wider than its place: which edge hides more of them (data-more), and the mark over that edge, which brings
+// them; with a keyboard the arrows do, so it is only drawn.
+const stripEdges = s=>{ const max=s.scrollWidth-s.clientWidth, a=s.scrollLeft>4, b=max>4&&s.scrollLeft<max-4, at=a&&b?"both":a?"start":b?"end":""; if((s.dataset.more||"")!==at) s.dataset.more=at; };
+const stripMark = side=>h("span",{key:`m-${side}`,className:`cc-leaves-m is-${side}`,"aria-hidden":"true",onClick:e=>{ const s=e.currentTarget.parentElement; s.scrollBy({left:(side==="end"?1:-1)*s.clientWidth*.7,behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"}); }},iconOf("next"));
+// A long text (moreEl) of more words than max shows its first clauses, min words of them at least.
+const MORE = { max:30, min:6 };
+// A sentence of the log up to this long is shown whole: cutting it would save nothing (sayEl).
+const SAY = 90;
 // A map caption's width per letter, px (small capitals at 11px, spaced): enough to tell which captions would touch.
 const CAPTION_CH = 7.8;
 const FAV_KINDS = { event:1, session:1, quest:1, character:1, place:1, arc:1, battle:1, commitment:1 };
@@ -1369,6 +1375,9 @@ class Component extends DCLogic {
     this.headRef   = el=>{ this._headEl=el; };
     // The chosen tab, brought whole into a strip wider than its place (a phone's): only the strip moves, never the page.
     this._tabInView = el=>{ const s=el&&el.parentElement; if(!s||s.scrollWidth<=s.clientWidth) return; const a=el.offsetLeft-28, b=el.offsetLeft+el.offsetWidth+28; if(a<s.scrollLeft) s.scrollLeft=a; else if(b>s.scrollLeft+s.clientWidth) s.scrollLeft=b-s.clientWidth; };
+    // A strip wider than its place says so at the edge that hides something (stripEdges), from its first size on.
+    this._stripRO = typeof ResizeObserver==="undefined"?null:new ResizeObserver(es=>es.forEach(e=>{ const s=e.target.closest(".cc-leaves"); if(s&&s.isConnected) stripEdges(s); else this._stripRO.unobserve(e.target); }));
+    this._stripRef = el=>{ if(el&&this._stripRO) [el,...el.querySelectorAll(".cc-leaf")].forEach(x=>this._stripRO.observe(x)); };
     this.helpHeadRef = el=>{ this._helpHead=el; };
     // The first-visit welcome takes the focus once, the first time it appears and only while nothing
     // else has it: keyboard and screen-reader visitors land in it (Tab → its buttons); nothing moves.
@@ -1388,7 +1397,7 @@ class Component extends DCLogic {
     };
     // The search field takes the focus as soon as the panel mounts (inside the tap, so phones open the keyboard).
     this.searchAllRef = el=>{ this._sInput=el; if(el&&this._focusSearchInput){ this._focusSearchInput=false; el.focus({preventScroll:true}); if(el.value) el.select(); } };
-    this._onMainScroll = ()=>{ const el=this._mainEl; if(this._restoring||!el||!el.clientHeight) return; this._scroll[this._viewKey()]=el.scrollTop; };
+    this._onMainScroll = ()=>{ const el=this._mainEl; if(this._restoring||!el||!el.clientHeight) return; this._scroll[this._viewKey()]=el.scrollTop; this._railSpy(); };
     this._onDetailScroll = ()=>{ const el=this._detailEl; if(this._restoring||!el||!el.clientHeight) return; this._dscroll[routeHash(this.state.route)]=el.scrollTop; };
     this.reflow = ()=>{ const r=()=>{ if(this._vpEl&&this._vpEl.clientWidth) this.setState(s=>({view:this._refit(s)})); }; requestAnimationFrame(()=>requestAnimationFrame(r)); setTimeout(r,320); };
   }
@@ -1496,7 +1505,7 @@ class Component extends DCLogic {
       });
   }
   componentDidUpdate(){
-    this._syncLayer();
+    this._syncLayer(); this._railSpy();
     // Keyboard navigation in the search results keeps the active one in view.
     if(this._scrollActive){ this._scrollActive=false; const el=document.getElementById(`cc-opt-${this.state.search.active}`); if(el&&el.scrollIntoView) el.scrollIntoView({block:"nearest"}); }
     // Map popups are placed from an estimated height on their first frame; once rendered, their real
@@ -2146,6 +2155,13 @@ class Component extends DCLogic {
       el.scrollIntoView({block:"start"}); el.querySelector(".cc-ghead").focus({preventScroll:true});
     });
   }
+  // The day (or session) being read, marked on the way to each of them: the last whose heading is over the list's top.
+  _railSpy(){
+    if(this._spying||this.state.route.section!=="chronicle") return; this._spying=true;
+    requestAnimationFrame(()=>{ this._spying=false; const el=this._mainEl, rail=el&&el.querySelector(".cc-jump"); if(!rail) return;
+      const top=el.getBoundingClientRect().top+170, gs=[...el.querySelectorAll("[data-group]")], at=gs.filter(g=>g.getBoundingClientRect().top<=top).pop()||gs[0];
+      rail.querySelectorAll(".cc-jump-i").forEach(b=>{ if(at&&b.dataset.jump===at.dataset.group) b.setAttribute("aria-current","true"); else b.removeAttribute("aria-current"); }); });
+  }
   toggleGroup(key,isOpen){ this.setState(s=>({collapsedGroups:{...s.collapsedGroups,[key]:isOpen}})); }
   // Preferences: each control stores only its own explicit choice, and always — also the option already lit, since another
   // tab may have stored a different one.
@@ -2190,7 +2206,12 @@ class Component extends DCLogic {
   // Somebody as a figure over their name, the whole of it their link. o = {size, mark, sub (a quiet line under the name), key};
   // whatever else is said of them only to a screen reader goes in kids. Its place says how large (--fig on .cc-tok) without a size.
   tokenEl(p,o,...kids){ const x=o||{}; return h("a",{key:x.key||p.id,className:"cc-tok",href:this.href("character",p.id)},this.figureEl(p,{size:x.size,mark:x.mark}),h("span",{className:"cc-tok-n"},p.name),x.sub?h("span",{className:"cc-tok-s"},x.sub):null,...kids); }
-  mono(p)         { return p&&!p.sealImg?((p.name.replace(/^(the|an?|el|la|los|las|un|una)\s+/i,"").match(/[A-Za-zÀ-ÿ]/)||["?"])[0].toUpperCase()):""; }
+  // Two letters: the initials of a name and a surname, else how the name begins — so that Elías is not Eskeliga.
+  mono(p){
+    if(!p||p.sealImg) return "";
+    const ws=p.name.replace(/\(.*?\)|(?<!\p{L})['«"].+?['»"]/gu," ").replace(/^\s*(the|an?|el|la|los|las|un|una)\s+/i,"").match(/\p{L}+/gu)||["?"], caps=ws.filter(w=>/^\p{Lu}/u.test(w));
+    return caps.length>1?caps[0][0]+caps[caps.length-1][0]:cap((caps[0]||ws[0]).slice(0,2));
+  }
   // Every event is identified the same way everywhere (cards, rows, map popups): its type icon,
   // tinted by the type's family (.ev-<family> → --ev), next to the type label.
   evIcon(ev)      { return EVENT_ICONS[ev.type]||EVENT_ICONS.other; }
@@ -2427,16 +2448,16 @@ class Component extends DCLogic {
   tabsEl(o){
     const at=o.tabs.findIndex(x=>x.id===o.on), can=i=>!o.tabs[i].off, step=d=>{ for(let k=1,n=o.tabs.length;k<=n;k++){ const i=(at+d*k+n*k)%n; if(can(i)) return i; } return at; }, pick=(x,el)=>{ if(x.id!==o.on) o.pick(x.id); if(el) requestAnimationFrame(()=>{ const b=document.getElementById(`${o.id}-t-${x.id}`); if(b) b.focus(); }); };
     const keys=e=>{ const ok=o.tabs.map((x,i)=>i).filter(can), to={ArrowRight:step(1),ArrowLeft:step(-1),Home:ok[0],End:ok[ok.length-1]}[e.key]; if(to==null||e.altKey||e.ctrlKey||e.metaKey) return; e.preventDefault(); e.stopPropagation(); pick(o.tabs[to],true); };
-    return h("div",{className:"cc-leaves"+(o.cls?` ${o.cls}`:""),role:"tablist","aria-label":o.label,onKeyDown:keys},o.tabs.map(x=>{ const on=x.id===o.on;
-      return h(x.href?"a":"button",{key:x.id,type:x.href?undefined:"button",href:x.href,id:`${o.id}-t-${x.id}`,role:"tab",className:"cc-leaf"+(on?" is-on":"")+(x.cls?` ${x.cls}`:""),disabled:x.off||undefined,"aria-selected":on?"true":"false","aria-controls":`${o.id}-p-${x.id}`,tabIndex:on?0:-1,"data-tab":x.id,ref:on?this._tabInView:undefined,
+    return h("div",{className:"cc-leaves"+(o.cls?` ${o.cls}`:""),role:"tablist","aria-label":o.label,onKeyDown:keys,ref:this._stripRef,onScroll:e=>stripEdges(e.currentTarget)},stripMark("start"),o.tabs.map(x=>{ const on=x.id===o.on;
+      return h(x.href?"a":"button",{key:x.id,type:x.href?undefined:"button",href:x.href,id:`${o.id}-t-${x.id}`,role:"tab",className:"cc-leaf"+(on?" is-on":"")+(x.cls?` ${x.cls}`:""),disabled:x.off||undefined,"aria-selected":on?"true":"false","aria-controls":on||!o.one?`${o.id}-p-${x.id}`:undefined,tabIndex:on?0:-1,"data-tab":x.id,ref:on?this._tabInView:undefined,
         onClick:e=>{ if(x.href&&(e.ctrlKey||e.metaKey||e.shiftKey||e.button)) return; e.preventDefault(); pick(x); }},
-        x.figure||emblemOf(x.emblem),h("span",{className:"cc-leaf-l"},x.label),x.n!=null?h("span",{className:"cc-leaf-n","aria-label":x.nLabel},x.n):null); }));
+        x.figure||emblemOf(x.emblem),h("span",{className:"cc-leaf-l"},x.label),x.n!=null?h("span",{className:"cc-leaf-n","aria-label":x.nLabel},x.n):null); }),stripMark("end"));
   }
   tabPanelEl(o,...kids){ return h("div",{key:o.key||o.tab,className:"cc-leafp"+(o.cls?` ${o.cls}`:""),id:`${o.id}-p-${o.tab}`,role:"tabpanel","aria-labelledby":`${o.id}-t-${o.tab}`,hidden:!o.on,tabIndex:o.focusable?0:undefined},...kids); }
   // A long text, short: how it begins (leadOf, MORE) and, once opened, the whole of it in its place. o = {key, cls (the
   // paragraph's), lang}. One that is not long is its paragraph.
   moreEl(text,o){
-    const x=o||{}, [start,rest]=this.leadOf(text,MORE), p=s=>h("p",{key:"p",className:x.cls||"cc-prose",lang:x.lang},s);
+    const x=o||{}, [start,rest]=this.leadOf(text), p=s=>h("p",{key:"p",className:x.cls||"cc-prose",lang:x.lang},s);
     return !rest?p(text):h("details",{key:x.key||"more",className:"cc-more"},h("summary",null,h("span",{className:`cc-more-t ${x.cls||"cc-prose"}`,lang:x.lang},start.replace(/[.;:\s]+$/,""),"…")," ",h("span",{className:"cc-more-b"},this.t("quest.readOn")),h("span",{className:"cc-more-b is-less"},this.t("common.readLess"))),p(text));
   }
   // A status / result badge: the tone's icon and its label (never colour alone).
@@ -2554,7 +2575,7 @@ class Component extends DCLogic {
 
     // A long story has a way to each of its days (or sessions): their numbers, beside the list or over it.
     const jump=vm.length<3?null:h("nav",{className:"cc-jump","aria-label":t("chronicle.jumpAria")},h("span",{className:"cc-jump-k","aria-hidden":"true"},t(st.groupBy==="session"?"chronicle.groupSession":"chronicle.groupDay")),
-      vm.map(g=>h("button",{key:g.key,type:"button",className:"cc-jump-i","aria-label":`${g.label} — ${g.countAria}`,title:`${g.label} — ${g.countAria}`,onClick:()=>this.goGroup(g.key)},h("b",null,g.no!=null?g.no:"?"),h("span",null,g.count))));
+      vm.map(g=>h("button",{key:g.key,type:"button",className:"cc-jump-i","data-jump":g.key,"aria-label":`${g.label} — ${g.countAria}`,title:`${g.label} — ${g.countAria}`,onClick:()=>this.goGroup(g.key)},h("b",null,g.no!=null?g.no:"?"),h("span",null,g.count))));
 
     // Filter options — only values that actually occur, so no option leads to an empty page.
     const withEvents=x=>x.eventIds.length>0, byName=(a,b)=>this.cmp(a.name,b.name);
@@ -2769,11 +2790,11 @@ class Component extends DCLogic {
       return same.length?h("span",{className:"cc-dues",id},same.map(xs=>h("span",{key:xs[0].c.id,className:"cc-due"+(xs[0].s.display==="overdue"?" is-late":xs[0].s.dueText?"":" is-undated")},
         this.dueFact(xs[0].s),xs.map(({c})=>h("b",{key:c.id,className:"cc-due-i"},c.title))))):null; };
     const dueFacts=q=>byDue(q).map(xs=>xs[0]).filter(x=>x.s.dueShort).map(x=>this.dueFact(x.s,{key:x.c.id}));
-    // A tile: who gave it, as a figure (the quest's own emblem when no giver is recorded; a closed one's says how it ended),
+    // A tile: who gave it, as a figure (the quest's own emblem when no giver is recorded or they have none; a closed one's says how it ended),
     // its title, its deadline, how much is owed, when it last moved and, where the heading does not say it, whose it is. Detailed, the first
     // clause of its summary, each thing owed by its name and its giver in words. A search says where the words were found.
     const tile=(q,o)=>{
-      const ids=this.cardIds("qu",q.id,[`cc-qu-${q.id}-o`]), isOpen=q.status==="active", giver=isOpen&&q.giverId&&m.personById.get(q.giverId), size=o.big?56:40, own=owners.get(q.id);
+      const ids=this.cardIds("qu",q.id,[`cc-qu-${q.id}-o`]), isOpen=q.status==="active", by1=isOpen&&q.giverId&&m.personById.get(q.giverId), giver=by1&&(by1.sealImg||Icons.personEmblem(by1)!=="person")?by1:null, size=o.big?56:40, own=owners.get(q.id);
       const why=this._why(r.hits.get(q.id),words,"summary",null,compact?100:0), text=why||(compact?null:words?this.hl(M.firstClause(q.summary).text,words):M.firstClause(q.summary).text);
       const moved=q.lastSession!=null?this.factOf(q.lastSession===lastNo&&isOpen?"updated":"seen",{n:q.lastSession}):null;
       const n=owed.get(q.id).length, count=compact&&n?this.factOf("commitments",{count:n}):null;
@@ -2781,7 +2802,7 @@ class Component extends DCLogic {
       const end=o.big?null:this.factsEl([count,moved],`cc-qu-${q.id}-e`);
       const by=[facts.length&&"f",text&&"d",due&&"u",end&&"e"].filter(Boolean).map(k=>`cc-qu-${q.id}-${k}`).join(" ");
       return h("a",{key:q.id,className:`cc-tile cc-qt tone-${q.statusTone}`+(isOpen?"":" is-closed")+(this.isOpen("quest",q.id)?" is-sel":""),href:this.href("quest",q.id),"aria-current":this.curOf("quest",q.id),"aria-labelledby":ids.lid,"aria-describedby":by||undefined},
-        h("span",{className:"cc-qt-lead",title:giver?t("quests.givenBy",{name:q.giver}):undefined},giver?this.figureEl(giver,{size}):h("span",{className:"cc-sig"},emblemOf(QUEST_TABS[q.status]||QUEST_TABS.all))),
+        h("span",{className:"cc-qt-lead",title:by1?t("quests.givenBy",{name:q.giver}):undefined},giver?this.figureEl(giver,{size}):h("span",{className:"cc-sig"},emblemOf(QUEST_TABS[q.status]||QUEST_TABS.all))),
         h("span",{className:"cc-qt-b"},h("span",{className:"cc-ctitle",id:ids.tid},words?this.hl(q.title,words):q.title),
           h("span",{className:"cc-sr",id:`cc-qu-${q.id}-o`},own?this.ownerWords(own):""),
           text?h("span",{className:"cc-ctext",id:ids.did},text):null, due, this.factsEl(facts,`cc-qu-${q.id}-f`)),
@@ -2860,7 +2881,7 @@ class Component extends DCLogic {
     const shown=views.reduce((n,c)=>n+c.shown.length,0), on=!narrowed?at&&at.id:one?one.id:"all";
     const pick=id=>this.setState(narrowed?{peopleIn:id==="all"?"":id}:{peopleCat:id},()=>this._findScroll("characters"));
     const tile=(id,n,off,figure)=>({ id, label:id==="all"?t("characters.all"):this.catLabel(id), figure, emblem:id, n, nLabel:t("fact.peopleFull",{count:n}), off, cls:id==="all"?"is-all":`cat-${id}` });
-    const strip=cats.length>1||narrowed?this.tabsEl({ id:"cc-cat", label:t("characters.cats"), cls:"cc-cats"+(narrowed?" is-narrowed":""), on, pick, tabs:[
+    const strip=cats.length>1||narrowed?this.tabsEl({ id:"cc-cat", one:true, label:t("characters.cats"), cls:"cc-cats"+(narrowed?" is-narrowed":""), on, pick, tabs:[
       ...(narrowed?[tile("all",total,!total,h("span",{className:"cc-cats-all","aria-hidden":"true"},emblemOf("person"),emblemOf("deity"),emblemOf("creature")))]:[]),
       ...cats.map(c=>tile(c.id,c.shown.length,!c.shown.length,c.id==="party"?h("span",{className:"cc-cats-seal","aria-hidden":"true"}):null))] }):null;
 
@@ -2894,7 +2915,7 @@ class Component extends DCLogic {
         cls?h("span",{className:"cc-row-sub"},emblemOf(Icons.personEmblem(p)),h("span",null,cls)):null,
         pl?h("span",{className:"cc-face-at"},emblemOf(Icons.placeEmblem(pl.place)),h("span",null,pl.text)):null,
         own?this.pipsEl(own):null, compact?null:tieLines(x), told(p,x)?this.factsEl([told(p,x)]):null)); };
-    const other=p=>{ const x=rec(p), race=[p.race,p.memberIds.length?t("common.members",{count:p.memberIds.length}):""].filter(Boolean).join(" · "), figure=this.figureEl(p,this._markOf(x));
+    const other=p=>{ const x=rec(p), race=[this._raceOf(p),p.memberIds.length?t("common.members",{count:p.memberIds.length}):""].filter(Boolean).join(" · "), figure=this.figureEl(p,this._markOf(x));
       if(compact) return face(p,"",undefined,figure,h("span",{className:"cc-face-b"},name(p),sub(line(p,race,"race")),told(p,x)),tiesEl(x));
       const facts=[...x.fates.map(k=>this.fateEl(k,true)),x.commitmentIds.length?dueEl(x.commitmentIds.length):null,x.inLast?nowEl():null];
       return face(p,"",undefined,figure,h("span",{className:"cc-face-b"},name(p),sub(line(p,race,"race")),tieLines(x),this.factsEl(facts),
@@ -2929,11 +2950,14 @@ class Component extends DCLogic {
       onSearchAll:()=>this.openSearch(find.query.trim()) };
   }
   // How a battle left somebody, in the battle log's words and with its session: the past, never how they are today. What was
-  // documented after a death stands beside it, and takes the alarm off it (`after` = it is told whole just below).
+  // documented after a death speaks for it, by its first clause: «Murió» alone would read as if it were so today (_overOf).
+  _overOf(x){ return x.fate==="dead"&&x.later&&x.later.session!=null?{ text:M.firstClause(x.later.text).text.replace(/[.;:]$/,""), session:x.later.session }:null; }
+  // Somebody's kind as the logs write it; one they only mark as unknown («??») says what it is that they do not know.
+  _raceOf(p){ return !p.race||/\p{L}/u.test(p.race)?p.race||"":this.t("person.raceIs",{race:p.race}); }
   fateEl(x,after){
-    const t=this.t, b=this.model.battleById.get(x.battleId), said=t(`battles.personal.${x.fate}`), later=x.later&&x.later.session!=null?x.later:null, over=!!later&&x.fate==="dead";
-    return this.factEl(M.peer("battles").FATE_ICON[x.fate],[said,x.session!=null?t("fact.session",{n:x.session}):""].filter(Boolean).join(" ·\u00a0")+(over?`, ${t("characters.after",{n:later.session})}`:""),
-      { key:`${x.battleId}:${x.fate}`, cls:"cc-fate", tone:over||!LOUD_FATES.includes(x.fate)?undefined:M.peer("battles").FATE_ICON[x.fate], label:[`${said}: ${b.title}`,x.session!=null?this.sessLabel(x.session):"",later&&!after?`${t("characters.later",{session:this.sessLabel(later.session)})}: ${later.text}`:""].filter(Boolean).join(" · ") });
+    const t=this.t, b=this.model.battleById.get(x.battleId), said=t(`battles.personal.${x.fate}`), later=x.later&&x.later.session!=null?x.later:null, over=after?null:this._overOf(x), no=over?over.session:x.session;
+    return this.factEl(over?"note":M.peer("battles").FATE_ICON[x.fate],[over?over.text:said,no!=null?t("fact.session",{n:no}):""].filter(Boolean).join(" ·\u00a0"),
+      { key:`${x.battleId}:${x.fate}`, cls:"cc-fate", tone:over||later&&x.fate==="dead"||!LOUD_FATES.includes(x.fate)?undefined:M.peer("battles").FATE_ICON[x.fate], label:[`${said}: ${b.title}`,x.session!=null?this.sessLabel(x.session):"",later&&!after?`${t("characters.later",{session:this.sessLabel(later.session)})}: ${later.text}`:""].filter(Boolean).join(" · ") });
   }
   // The mark over the edge of somebody's figure: how the last battle that records it left them, when that is news and nothing
   // documented after a death says otherwise. {} for anybody else.
@@ -3030,7 +3054,7 @@ class Component extends DCLogic {
     let title, sub, ico;
     if(kind==="event"){ title=this.title(ent); sub=this.metaLine([ent.typeLabel,this.dayText(ent),this.sessLabel(ent.session)]); ico=this.evIco(ent); }
     else if(kind==="character"){ title=ent.name;
-      sub=this.metaLine(ent.kind==="pc"?[t("kinds.partyMember"),ent.role]:[ent.categoryLabel,ent.race?cap(ent.race):"",ent.memberIds.length?t("search.subMembers",{count:ent.memberIds.length}):""]);
+      sub=this.metaLine(ent.kind==="pc"?[t("kinds.partyMember"),ent.role]:[ent.categoryLabel,cap(this._raceOf(ent)),ent.memberIds.length?t("search.subMembers",{count:ent.memberIds.length}):""]);
       ico={ icoCls:"cc-hitfig", icon:this.figureEl(ent,{size:36}) }; }
     else if(kind==="quest"){ title=ent.title; sub=this.metaLine([ent.statusLabel,ent.lastSession!=null?t("search.subLast",{n:ent.lastSession}):""]);
       ico={ icoCls:`cc-hitico tone-${ent.statusTone}`, icon:this.statusIcon(ent.statusTone) }; }
@@ -3137,11 +3161,13 @@ class Component extends DCLogic {
       { sym:gap, text:t("glossary.mapGap") },
     ];
     // What the lists say with an icon and a number or a date (ui.fact): a finger has no tooltip, so each has its word here.
-    const facts=["commitment","deadline","quest","objective","arc","combat","event","session","played","calendar","rest","place","character","open","note","relation","captured","escaped","died","late"].map(k=>({ icon:iconOf(k), label:t(`glossary.fact.${k}`) }));
+    const facts=["commitment","deadline","quest","objective","arc","combat","event","session","played","calendar","rest","place","character","open","note","relation","survived","captured","escaped","retreat","died","late"].map(k=>({ icon:iconOf(k), label:t(`glossary.fact.${k}`) }));
     // The controls that say no word on a phone, by the name each one has in the page.
     const controls=Object.entries({ compact:"view.compact", detailed:"view.detailed", calendar:"calendar.mode", graph:"graph.mode", filter:"chronicle.filters", sort:"sessions.orderAria", target:"common.viewOnMap", search:"search.dialogAria", star:"saved.add", undo:"graph.resetView" })
       .map(([k,s])=>({ icon:iconOf(k), label:t(s)+(M.VIEWS.includes(k)?`: ${t(`view.${k}Title`)}`:"") }));
-    return { families, statuses, map, facts, controls, approx:t("common.dayApprox",{n:12}) };
+    // Who is who by the frame of their figure, wherever they are drawn.
+    const frames=m?["pc","npc","deity","creature","faction"].map(id=>({ id, p:m.people.find(p=>this.catOf(p)===(id==="pc"?"party":id)) })).filter(x=>x.p).map(({id,p})=>({ icon:this.figureEl(p,{size:34}), label:t(`glossary.frame.${id}`) })):[];
+    return { families, statuses, map, facts, frames, controls, approx:t("common.dayApprox",{n:12}) };
   }
 
   // ── Saved: favourites (newest first) + the last few entries opened ──────────
@@ -3365,15 +3391,14 @@ class Component extends DCLogic {
           p.hasNpcs?h("div",{className:"cc-plot-k"},t("session.npcsPlaces")):null,p.hasNpcs?h("ul",{className:"cc-plot-npcs"},who):null,
           p.hasNotes?h("div",{className:"cc-plot-k"},t("session.notes")):null,p.hasNotes?h("ul",{className:"cc-bullets notes"},p.notes.map((x,i)=>h("li",{key:i},x))):null):null));
   }
-  // A long text for a page's lead: its first sentences, whole, and the rest (nothing when it is short enough to show at once).
-  // o = other limits: {max, min} words, `clause` = it may also stop at a «;» or a «:».
-  leadOf(text,o){
-    const {max,min,clause}=o||{max:LEAD_MAX,min:LEAD_MIN}, words=s=>s.split(/\s+/).filter(Boolean).length; if(words(text||"")<=max) return [text,""];
+  // How a long text begins — whole clauses, up to a full stop, a «;» or a «:» — and the rest (nothing when it is short: MORE).
+  leadOf(text){
+    const {max,min}=MORE, words=s=>s.split(/\s+/).filter(Boolean).length; if(words(text||"")<=max) return [text,""];
     let at=0;
     while(at<text.length){
       const left=text.slice(at).trimStart(), c=M.firstClause(left), dot=/\.[)\]}»”"'’]*$/.test(c.text);     // a clause that ends in «;» or «:» comes without it
       if(!c.cut) return [text,""];
-      at=text.length-left.length+c.text.length+(dot?0:1); if((dot||clause)&&words(text.slice(0,at))>=min) break;
+      at=text.length-left.length+c.text.length+(dot?0:1); if(words(text.slice(0,at))>=min) break;
     }
     return [text.slice(0,at).trim(),text.slice(at).trim()];
   }
@@ -3404,7 +3429,7 @@ class Component extends DCLogic {
         sub:s&&s.playedLabel?this.factOf("played",{date:s.playedLabel}):null, events, hasEvents:events.length>0, plots, isEmpty:!events.length&&!plots.length };
     }).reverse().map((st,i)=>({...st,isOpen:i===0||undefined}));
     // First what is owed (its nearest recorded deadline, how many commitments), then who gave it and when it was told.
-    const C=M.peer("calendar"), owed=C?C.openCommitments(m,{questId:q.id}):[], due=owed.map(c=>C.commitmentState(m,c)).find(x=>x.dueShort), [start,rest]=this.leadOf(q.summary);
+    const C=M.peer("calendar"), owed=C?C.openCommitments(m,{questId:q.id}):[], due=owed.map(c=>C.commitmentState(m,c)).find(x=>x.dueShort);
     const range=q.firstSession==null?t("quest.notLinked"):q.firstSession===q.lastSession?t("quest.tableOne",{n:q.firstSession}):t("quest.tableRange",{a:q.firstSession,b:q.lastSession,count:q.progress.length});
     return {
       ...body, home:has("summary"), hasStory:has("story"), onFilter:()=>this.filterBy("quest",q.id),
@@ -3414,7 +3439,7 @@ class Component extends DCLogic {
           q.giver?this.factEl("character",h(Fragment,null,t("quest.givenBy")," ",giver?h("a",{className:"cc-a",href:this.href("character",giver.id)},q.giver):q.giver)):null,
           this.factEl("session",range), q.dayText?this.factOf("day",{day:q.dayText}):null])),
         own?h("div",{className:"cc-ehead-who"},this.ownerFigs(own,40),h("span",null,this.ownerWords(own))):null),
-      lead:[h("p",{key:"lead",className:"cc-lead"},start),rest?h("details",{key:`more:${q.id}`,className:"cc-disc is-plain cc-lead-more"},h("summary",null,t("quest.readOn")),h("p",{className:"cc-lead"},rest)):null],
+      lead:this.moreEl(q.summary,{key:`more:${q.id}`,cls:"cc-lead"}),
       objectives:q.objectives, hasObjectives:has("summary")&&q.objectives.length>0,
       people:this.castEl(people,p=>p.id===q.giverId?t("quest.gaveQuest"):""), hasPeople:has("summary")&&people.length>0,
       places:q.placeIds.map(id=>this.placeChip(m.placeById.get(id))), hasPlaces:has("summary")&&q.placeIds.length>0,
@@ -3431,7 +3456,7 @@ class Component extends DCLogic {
   _tabbed(key,name,tab,home,tabs){
     const whole=tab===undefined||tabs.length<2, on=whole?"":tabs.some(x=>x.id===tab)?tab:"summary";
     const shows=whole?["summary",...tabs.map(x=>x.id)]:[on], has=id=>shows.includes(id)&&(id==="summary"||tabs.some(x=>x.id===id));
-    const strip=whole?null:this.tabsEl({ id:"cc-entry", label:this.t("person.tabs",{name}), cls:"cc-doctabs", on, pick:id=>this._openTab(id),
+    const strip=whole?null:this.tabsEl({ id:"cc-entry", one:true, label:this.t("person.tabs",{name}), cls:"cc-doctabs", on, pick:id=>this._openTab(id),
       tabs:[{ id:"summary", ...home },...tabs].map(x=>({...x,href:this._tabLink(x.id).href})) });
     return { whole, has, strip, shows, bodyCls:"cc-prof"+(whole?" is-whole":" cc-leafp"), bodyKey:`${key}:${on}`,
       ...(whole?{}:{ panelId:`cc-entry-p-${on}`, panelRole:"tabpanel", panelBy:`cc-entry-t-${on}` }) };
@@ -3474,10 +3499,10 @@ class Component extends DCLogic {
     if(pc){ const to=this._linkTo("characters"); chip("party","",to.href,h("span",{className:"cc-cats-seal","aria-hidden":"true"}),t("characters.partyName"),{onClick:e=>{ to.onClick(e); if(e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey) return; this.setState({peopleCat:"party",peopleIn:"",cast:{}}); }}); }
     p.factionIds.forEach(id=>{ const o=m.personById.get(id); chip(id," cat-faction",this.href("character",id),emblemOf(Icons.personEmblem(o)),o.name); });
     if(pl) chip("place","",this.href("place",pl.place.id),emblemOf(Icons.placeEmblem(pl.place)),pl.text,{title:t("person.placeFrom",{n:N.memberOf(m,p.id).place.session})});
-    if(last){ const over=last.fate==="dead"&&last.later&&last.later.session!=null, icon=M.peer("battles").FATE_ICON[last.fate];
-      chip("fate",` is-fate tone-${over||!LOUD_FATES.includes(last.fate)?"unknown":icon}`,this.href("battle",last.battleId),emblemOf(icon),[t(`battles.personal.${last.fate}`),last.session!=null?t("fact.session",{n:last.session}):""].filter(Boolean).join(" ·\u00a0")+(over?`, ${t("characters.after",{n:last.later.session})}`:""),{title:m.battleById.get(last.battleId).title}); }
+    if(last){ const over=this._overOf(last), icon=over?"note":M.peer("battles").FATE_ICON[last.fate], no=over?over.session:last.session;
+      chip("fate",` is-fate tone-${over||!LOUD_FATES.includes(last.fate)?"unknown":icon}`,this.href("battle",last.battleId),emblemOf(icon),[over?over.text:t(`battles.personal.${last.fate}`),no!=null?t("fact.session",{n:no}):""].filter(Boolean).join(" ·\u00a0"),{title:m.battleById.get(last.battleId).title}); }
     return this.entryHeadEl({ cls:`is-person cat-${cat}`, water:Icons.personEmblem(p), figure:this.figureEl(p,x?this._markOf(x):null), tint:pc&&p.color?p.color:`var(--cat-${cat})`, title:p.name,
-      kick:pc?null:[t(`personCategoryOne.${p.category}`),p.race?cap(p.race):""].filter(Boolean).join(" · ") },
+      kick:pc?null:[t(`personCategoryOne.${p.category}`),cap(this._raceOf(p))].filter(Boolean).join(" · ") },
       p.role?h("p",{className:"cc-ehead-role"},emblemOf(Icons.personEmblem(p)),h("span",null,p.role)):null, chips.length?h("div",{className:"cc-hchips"},chips):null);
   }
   // Something that leads to its own page, on somebody else's: its emblem or its figure, its name, and a line or two (kids).
@@ -3489,7 +3514,7 @@ class Component extends DCLogic {
   // A text of the log by its first clause; when there is more, the rest opens there, word for word.
   sayEl(key,texts){
     const xs=texts.filter(Boolean), t=this.t, first=M.firstClause(xs[0]); if(!xs.length) return null;
-    if(xs.length===1&&!first.cut) return h("p",{className:"cc-say-t"},xs[0]);
+    if(xs.length===1&&(!first.cut||xs[0].length<=SAY)) return h("p",{className:"cc-say-t"},xs[0]);
     return h("details",{key,className:"cc-say"},h("summary",null,h("span",{className:"cc-say-t is-short"},first.text+(first.cut&&!/[.…!?]$/.test(first.text)?"…":""))," ",h("span",{className:"cc-say-m is-more"},t("person.readAll")),h("span",{className:"cc-say-m is-less"},t("person.readLess"))),
       h("div",{className:"cc-say-b"},xs.map((x,i)=>h("p",{key:i,className:"cc-say-t"},x))));
   }
@@ -3504,8 +3529,9 @@ class Component extends DCLogic {
     const a=[], b=[];
     if(own&&own.effects.length){ const n=N.castOf(m).through; a.push(block("now",t("person.situation",{n}),h("div",{className:"cc-well"},this.sayEl(`st:${p.id}`,own.effects),h("a",{className:"cc-a cc-prof-src",href:this.href("session",n)},t("person.logSrc",{n}))))); }
     if(x&&x.fates.length) a.push(block("now",t("person.lastKnown"),x.fates.map(k=>{ const bt=m.battleById.get(k.battleId), icon=M.peer("battles").FATE_ICON[k.fate];
-      return h("div",{key:k.battleId,className:"cc-prof-fate"},this.tileEl({ href:this.href("battle",bt.id), emblem:icon, tone:k.fate==="dead"&&k.later?"unknown":icon, title:t(`battles.personal.${k.fate}`) },h("span",{className:"cc-ptile-s"},[bt.title,k.session!=null?this.sessLabel(k.session):""].filter(Boolean).join(" · "))),
-        k.later?h("div",{className:"cc-well"},k.later.session!=null?h("a",{className:"cc-a cc-prof-src",href:this.href("session",k.later.session)},t("characters.later",{session:this.sessLabel(k.later.session)})):null,this.sayEl(`la:${p.id}:${k.battleId}`,[k.later.text])):null); })));
+      const parts=[this.tileEl({ href:this.href("battle",bt.id), emblem:icon, tone:k.fate==="dead"&&k.later?"unknown":icon, title:t(`battles.personal.${k.fate}`) },h("span",{className:"cc-ptile-s"},[bt.title,k.session!=null?this.sessLabel(k.session):""].filter(Boolean).join(" · "))),
+        k.later?h("div",{className:"cc-well"},k.later.session!=null?h("a",{className:"cc-a cc-prof-src",href:this.href("session",k.later.session)},t("characters.later",{session:this.sessLabel(k.later.session)})):null,this.sayEl(`la:${p.id}:${k.battleId}`,[k.later.text])):null];
+      return h("div",{key:k.battleId,className:"cc-prof-fate"},...(this._overOf(k)?parts.reverse():parts)); })));
     // What a party member answers for and pursues, still open; a few of each, and the way to the rest.
     const cal=M.peer("calendar"), due=own&&cal&&cal.commitmentState?own.commitmentIds.map(id=>m.commitmentById.get(id)):[], goals=own?own.questIds.map(id=>m.questById.get(id)):[], few=due.length&&goals.length?PROFILE_FEW:2*PROFILE_FEW;
     if(due.length||goals.length) a.push(block("mine",t(due.length&&goals.length?"person.mineBoth":due.length?"person.mineDue":"person.mineGoals"),

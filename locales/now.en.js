@@ -7,6 +7,9 @@
       glance: "At a glance",
       // Over the number, on the month's wheel.
       day: "Day",
+      // What the wheel draws (on hover): not the campaign's day, the month's.
+      wheel: "The month, day by day: today is the {day} of {days}",
+      wheelDue: "The month, day by day: today is the {day} of {days}; in orange, the next deadline, the {due}",
       // The four numbers: on screen, the number and a word or two; for a screen reader, the whole phrase.
       count: {
         commitments: "Commitments", commitmentsFull: { one: "{count} open commitment", other: "{count} open commitments" },

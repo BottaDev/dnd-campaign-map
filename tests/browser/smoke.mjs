@@ -1176,7 +1176,7 @@ await check("characters · filters: tie with the party, how a battle ended, the 
   assert((await page.$$eval("#cc-cast-filters option", os => os.map(o => o.textContent))).every(x => !/\bviv[oa]\b|\bactiv[oa]\b/i.test(x)), "nobody is said to be alive or active");
   await pick("fate", "dead");
   eq([await cast(page), await castWords(page)], [["cassandra", "hungar"], "2 de 55 personajes · Murió"], "whoever died in a battle");
-  eq(await page.$eval('.cc-main a[href$="/cassandra"] .cc-fact-v', e => e.textContent.replace(/\u00a0/g, " ")), "Murió · S8, después S13", "never without what came later");
+  eq(await page.$eval('.cc-main a[href$="/cassandra"] .cc-fact-v', e => e.textContent.replace(/\u00a0/g, " ")), "Pike la trae de vuelta · S13", "a death with something documented after it is told by what came after");
   eq((await catTiles(page)).filter(x => !x.off).map(x => `${x.name} (${x.n})`), ["Todas (2)", "NPC (2)"], "only the categories that still hold somebody can be chosen");
   await pick("fate", "captured"); await pick("tie", "ereldra");
   eq([await cast(page), await castWords(page)], [["elias", "eskliga"], "2 de 55 personajes · Con Ereldra · Cayó en cautiverio"], "one and the other");
@@ -1220,7 +1220,7 @@ await check("characters · compact and detailed: the same people in the same ord
     eq(await page.textContent('.cc-main a[href$="/pike"] .cc-fig'), "P", `${at}: a person, the initial`);
     await page.click(".cc-density button:nth-child(2), .cc-modes button:nth-child(2)");
     assert((await page.textContent('.cc-main a[href$="/elira"], .cc-main a[href$="/sorfons-mother"]')).includes("Sorfon: Su madre"), `${at}: the tie in words`);
-    assert(/Murió · S8, después S13.*Después, Sesión 13: /.test((await page.textContent('.cc-main a[href$="/cassandra"]')).replace(/\u00a0/g, " ")), `${at}: what came later, whole`);
+    assert(/Murió · S8.*Después, Sesión 13: Pike la trae de vuelta: vuelve a respirar/.test((await page.textContent('.cc-main a[href$="/cassandra"]')).replace(/\u00a0/g, " ")), `${at}: what came later, whole`);
     for (const id of Object.keys(short)) { await to(id); eq([await cast(page), await cut(), await wide()], [short[id], [], false], `${at}, ${id}: detailed`); }
     await ctx.close();
   }
@@ -2307,8 +2307,9 @@ await check("help · centre: three tours with “Hecho”, answers that fold, ev
   await page.screenshot({ path: path.join(OUT, "help-320.png") });
   await page.locator(".cc-help-tabs button").last().tap();
   eq(await page.locator(".cc-gl-fams .cc-gl-row").count(), 13, "13 event types");
-  eq(await page.$$eval(".cc-gl-facts:not(.is-controls) .cc-gl-row", rs => [rs.length, rs.every(r => r.querySelector("svg.cc-ico") && r.textContent.trim()), new Set(rs.map(r => r.querySelector("svg").innerHTML)).size]), [20, true, 20], "what each icon of the lists stands for: a drawing and its words");
+  eq(await page.$$eval(".cc-gl-facts:not(.is-controls,.is-frames) .cc-gl-row", rs => [rs.length, rs.every(r => r.querySelector("svg.cc-ico") && r.textContent.trim()), new Set(rs.map(r => r.querySelector("svg").innerHTML)).size]), [22, true, 22], "what each icon of the lists stands for: a drawing and its words");
   // A finger has no tooltip: any control of the lists that says no word on a phone is explained here, by the same drawing.
+  eq(await page.$$eval(".cc-gl-facts.is-frames .cc-gl-row", rs => rs.map(r => !!r.querySelector(".cc-fig") && !!r.textContent.trim())), Array(5).fill(true), "and whose each frame is");
   const listed = await page.$$eval(".cc-gl-facts svg", ss => ss.map(s => s.innerHTML));
   eq(await page.$$eval(".cc-gl-facts.is-controls .cc-gl-row", rs => rs.map(r => r.textContent.trim().split(":")[0])), ["Compacta", "Detallada", "Calendario", "Grafo", "Filtros", "Ordenar sesiones", "Ver en el mapa", "Buscar en toda la crónica", "Guardar en favoritos", "Restablecer vista"], "the buttons");
   const lists = await ctx.newPage(), mute = [];

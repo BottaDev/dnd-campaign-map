@@ -47,11 +47,7 @@
 .cc-bt-out+.cc-bt-out .cc-bt-res{font-family:inherit;font-size:var(--fs-body);font-weight:600;}
 .cc-bt-ev{font-size:var(--fs-meta);color:var(--muted);}
 .cc-bt>.cc-byline{margin:0 0 18px;color:var(--body);}
-.cc-bt-tabs{margin-bottom:18px;}
 .cc-bt-part>*+*{margin-top:18px;} .cc-bt-part .cc-plot-k{margin:0 0 10px;}
-@container entry (max-width:619px){     /* the four of them across the page: the emblem over its name */
-  .cc-bt-tabs{gap:0;} .cc-bt-tabs>.cc-leaf{--em:26px;flex:1 1 auto;flex-direction:column;justify-content:center;gap:4px;min-height:62px;padding:6px 3px;font-size:var(--fs-meta);} .cc-bt-tabs .cc-leaf-n{display:none;}
-}
 
 /* How each one came out of it: a board with a tray per outcome, as wide as those it holds; what is told of them later, apart */
 .cc-bt-ended-h{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:2px 14px;margin-bottom:10px;} .cc-bt-ended-h>.cc-plot-k{margin:0;} .cc-bt-known{color:var(--muted);}

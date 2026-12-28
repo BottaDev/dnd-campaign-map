@@ -13,13 +13,13 @@
 
   // The month as a ring: a tick for each of its days, those gone in gold, today lit, the next recorded deadline in ember, and
   // the campaign's day inside. Only drawn: the words beside it say all of it.
-  function wheel(h, month, day, word) {
+  function wheel(h, month, day, word, title) {
     const tick = d => {
       const now = d === month.date, due = d === month.due, a = ((d - 1) / month.days) * 2 * Math.PI - Math.PI / 2;
       const at = r => `${(80 + r * Math.cos(a)).toFixed(1)} ${(80 + r * Math.sin(a)).toFixed(1)}`;
       return h("path", { key: d, className: [d < month.date && "is-past", now && "is-now", due && "is-due"].filter(Boolean).join(" ") || undefined, d: `M${at(now || due ? 57 : 64)}L${at(74)}` });
     };
-    return h("span", { key: "wheel", className: "cc-now-wheel", "aria-hidden": "true" },
+    return h("span", { key: "wheel", className: "cc-now-wheel", "aria-hidden": "true", title },
       h("svg", { viewBox: "0 0 160 160", focusable: "false" }, h("circle", { cx: 80, cy: 80, r: 79 }), h("circle", { className: "is-hub", cx: 80, cy: 80, r: 50 }), Array.from({ length: month.days }, (x, i) => tick(i + 1))),
       h("span", { className: "cc-now-wheel-d" }, h("span", null, word), h("b", null, day)));
   }
@@ -60,7 +60,7 @@
     const d = now.date, Cal = M.peer("calendar"), about = d && d.precision === "approximate", drawn = !!(d && now.month && d.label);
     const day = d ? t(about ? "common.dayApprox" : "common.day", { n: d.day }) : t("common.dateUnknown");
     const dateIn = drawn ? [h("span", { key: "d", className: "cc-sr" }, `${day}, `), d.label] : [day, d && d.label ? h("span", { key: "l", className: "cc-now-date-l" }, " ", d.label) : null];
-    const head = h("section", { key: "head", className: "cc-panel is-featured cc-now-head" }, drawn ? wheel(h, now.month, d.day, `${about ? "≈ " : ""}${t("now.day")}`) : null,
+    const head = h("section", { key: "head", className: "cc-panel is-featured cc-now-head" }, drawn ? wheel(h, now.month, d.day, `${about ? "≈ " : ""}${t("now.day")}`, t(now.month.due ? "now.wheelDue" : "now.wheel", { day: now.month.date, days: now.month.days, due: now.month.due })) : null,
       h("div", { className: "cc-now-when" }, h("h1", { className: "cc-now-h" }, t("now.title")),
         d && Cal && typeof Cal.dateKey === "function" ? h("a", { className: "cc-now-date", href: ui.viewHref("chronicle", "calendar", Cal.dateKey(d.day)) }, ...dateIn) : h("span", { className: "cc-now-date" }, ...dateIn),
         d && d.recorded ? h("p", { className: "cc-now-wrote" }, t("calendar.recordedAs", { date: d.recorded })) : null,
@@ -157,14 +157,18 @@
       const p = pcOf.get(id), pc = person(id), on = isOpen(`pc:${id}`), pl = p.place && m.placeById.get(p.place.placeId), scene = p.eventId ? m.eventById.get(p.eventId) : null, note = beside.get(id);
       // Theirs first; a goal recorded as somebody else's that also names them goes last, said to be so, and out of the number.
       const quests = [...p.goalIds.map(q => [t("now.goal"), q]), ...[...p.shared].sort((x, y) => x.theirs - y.theirs).flatMap(x => x.questIds.map(q => [t(x.theirs ? "now.theirs" : "now.with", { names: names(x.withIds) }), q]))];
-      const line = (k, label, ...body) => h("div", { key: k }, h("dt", { className: "cc-flabel" }, label), h("dd", null, ...body)), list = (cls, ...els) => h("dl", { key: cls, className: `is-${cls}` }, ...els);
+      // What is theirs first, a tile each; the log's own lines, which are long, in a fold after them.
+      const tile = (k, href, emblem, label, name, more) => h("li", { key: k }, h("a", { className: "cc-tile cc-now-mini", href }, emblem, h("span", { className: "cc-now-item-b" }, label ? h("span", { className: "cc-now-src" }, label, " ") : null, h("span", { className: "cc-now-name" }, name, more))));
+      const list = (cls, ...els) => h("ul", { key: cls, className: `cc-now-minis is-${cls}`, role: "list" }, ...els), rows = p.effects.length;
       return h("li", { key: `d:${id}`, id: `cc-now-pc-${id}`, className: "cc-panel cc-now-pc-d", hidden: !on, style: pc.color ? { "--who": pc.color } : undefined }, on ? h("div", { role: "group", "aria-label": pc.name },
         h("p", { className: "cc-now-pc-t", "aria-hidden": "true" }, ui.figure(pc), pc.name),
-        p.effects.length ? list("state", line("state", t("now.state"), h("ul", { className: "cc-now-fx" }, p.effects.map((x, i) => h("li", { key: i }, x))), a(ui.href("session", n), t("now.effectsSrc", { n })))) : null,
-        p.commitmentIds.length ? list("due", line("due", t("now.due", { count: p.commitmentIds.length }), h("ul", { role: "list" }, p.commitmentIds.map(c => { const s = late(stateOf(c)); return h("li", { key: c }, owed(c).emblem, h("span", null, a(ui.href("commitment", c), m.commitmentById.get(c).title), s ? ` · ${s}` : "")); })))) : null,
-        list("rest", ...quests.map(([label, q]) => line(q, label, a(ui.href("quest", q), m.questById.get(q).title))), ...p.arcIds.map(x => line(x, t("now.arc"), a(ui.href("arc", x), m.arcById.get(x).title))),
-          pl ? line("place", t(p.place.confirmed ? "now.atClose" : "now.lastPlace"), a(ui.href("place", pl.id), pl.name), note ? `, ${note}` : "", old(p.place.session)) : null,
-          line("scene", t("now.scene"), scene ? a(ui.href("event", scene.id), ui.title(scene)) : t("now.notSeen"), old(p.session)))) : null);
+        p.commitmentIds.length ? h("div", { key: "due", className: "is-due" }, h("p", { className: "cc-now-l" }, t("now.due", { count: p.commitmentIds.length })),
+          list("owed", p.commitmentIds.map(c => { const o = owed(c), s = late(stateOf(c)); return tile(c, o.href, o.emblem, "", o.name, s ? ` · ${s}` : ""); }))) : null,
+        list("rest", quests.map(([label, q]) => tile(q, ui.href("quest", q), ui.emblem("quest"), label, m.questById.get(q).title)), p.arcIds.map(x => tile(x, ui.href("arc", x), ui.emblem("arc"), t("now.arc"), m.arcById.get(x).title)),
+          pl ? tile("place", ui.href("place", pl.id), ui.emblem(ui.placeEmblem(pl)), t(p.place.confirmed ? "now.atClose" : "now.lastPlace"), pl.name, [note ? `, ${note}` : "", old(p.place.session)]) : null,
+          scene ? tile("scene", ui.href("event", scene.id), ui.emblem("session"), t("now.scene"), ui.title(scene), old(p.session)) : h("li", { key: "scene", className: "cc-now-src" }, `${t("now.scene")}: ${t("now.notSeen")}`, old(p.session))),
+        rows ? h("details", { key: "state", className: "cc-disc is-state", open: isOpen(`st:${id}`), onToggle: e => keep(`st:${id}`, e.currentTarget.open) }, h("summary", null, t("now.state"), h("span", { className: "cc-ph-n" }, rows)),
+          h("ul", { className: "cc-now-fx" }, p.effects.map((x, i) => h("li", { key: i }, x))), a(ui.href("session", n), t("now.effectsSrc", { n }))) : null) : null);
     };
     const camps = widen([...g.places.map(p => ({ key: p.placeId, place: m.placeById.get(p.placeId), groups: p.groups.map(x => x.characterIds) })), ...(g.unknown.length ? [{ key: "?", place: null, groups: [g.unknown] }] : [])]
       .map(c => ({ ...c, size: c.groups.flat().length })));
@@ -211,8 +215,9 @@
     const items = els => h("ul", { key: "l", className: "cc-now-items", role: "list" }, els), all = (to, label) => h("a", { key: "all", className: "cc-act", ...to }, label);
     const fate = f => {
       const p = person(f.personId), mark = (Bat && Bat.FATE_ICON && Bat.FATE_ICON[f.outcome]) || "unknown";
-      return h("li", { key: `${f.battleId}:${f.personId}` }, h("a", { className: "cc-tile cc-now-fate", href: ui.href("event", f.later.eventId) }, ui.figure(p, { mark }), h("span", { className: "cc-now-item-b" }, h("span", { className: "cc-now-name" }, p.name), h("span", { className: `cc-now-out tone-${mark}` }, t(`battles.personal.${f.outcome}`), " ", ui.factOf("session", { n: f.later.session })),
-        h("span", { className: "cc-now-src" }, parts([f.later.text, f.mention && f.mention.session > f.later.session ? t("now.mentioned", { n: f.mention.session }) : ""])))));
+      return h("li", { key: `${f.battleId}:${f.personId}` }, h("a", { className: "cc-tile cc-now-fate", href: ui.href("event", f.later.eventId) }, ui.figure(p, { mark }), h("span", { className: "cc-now-item-b" }, h("span", { className: "cc-now-name" }, p.name), h("span", { className: `cc-now-out tone-${mark}` }, t(`battles.personal.${f.outcome}`), f.session != null ? [" ", ui.factOf("session", { n: f.session })] : null),
+        // What the records say later, with its own session: never beside the outcome, which is another's.
+        h("span", { className: "cc-now-src" }, parts([`${t("characters.later", { session: ui.sessLabel(f.later.session) })}: ${f.later.text}`, f.mention && f.mention.session > f.later.session ? t("now.mentioned", { n: f.mention.session }) : ""])))));
     };
     const tabs = [
       { id: "fates", emblem: "combat", label: t(phone ? "now.battlesShort" : "now.battles"), n: now.fates.length, body: () => h("ul", { className: "cc-now-fates", role: "list" }, now.fates.map(fate)) },

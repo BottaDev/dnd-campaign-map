@@ -295,7 +295,7 @@
       const moves = sd.participants.flatMap(movesOf), notes = sd.participants.filter(p => p.note && !res.some(o => o.note === p.note));
       const list = notes.length ? h("ul", { className: "cc-bt-told", role: "list" }, notes.map(p => h("li", { key: p.personId }, h("b", null, `${pname(p.personId)}: `), p.note))) : null;
       return h("section", { key: sd.id, className: "cc-bt-side" + (sd.neutral ? " is-neutral" : ""), "aria-labelledby": hid },
-        h("h3", { className: "cc-bt-side-h", id: hid }, h("span", null, sd.label), sd.neutral ? h("span", { className: "cc-badge tone-other" }, tb(ui, "neutral")) : null),
+        h("h2", { className: "cc-bt-side-h", id: hid }, h("span", null, sd.label), sd.neutral ? h("span", { className: "cc-badge tone-other" }, tb(ui, "neutral")) : null),
         // How it ended for the side, in the record's own words; without a recorded result, just that.
         res.length ? res.map(o => h("p", { key: o.result, className: `cc-bt-side-r ${tones(o)}` }, ui.emblem(o.tone), h("span", null, h("b", null, tb(ui, `result.${o.result}`)), o.note ? ` · ${o.note}` : "")))
           : sd.neutral || !outcomes ? null : h("p", { className: "cc-bt-side-r is-none" }, tb(ui, "noOutcome")),
@@ -345,7 +345,7 @@
       changed ? { id: "consequences", label: tb(ui, "consequences"), emblem: "consequence", n: changed, body: consequences } : null].filter(Boolean);
     const at = ui.route.tab, tab = pages.some(p => p.id === at) ? at : pages[0].id, tid = `cc-bt-${b.id}`;     // the open one is in the address; the first has none
     const parts = pages.length < 2 ? part(pages[0].id, true, ...pages[0].body)
-      : [ui.tabs({ id: tid, label: tb(ui, "parts"), on: tab, cls: "cc-bt-tabs", pick: x => ui.openTab(x === pages[0].id ? null : x), tabs: pages.map(({ id: pid, label, emblem, n }) => ({ id: pid, label, emblem, n, href: ui.tabHref(pid === pages[0].id ? null : pid) })) }),
+      : [ui.tabs({ id: tid, label: tb(ui, "parts"), on: tab, cls: "cc-doctabs cc-bt-tabs", pick: x => ui.openTab(x === pages[0].id ? null : x), tabs: pages.map(({ id: pid, label, emblem, n }) => ({ id: pid, label, emblem, n, href: ui.tabHref(pid === pages[0].id ? null : pid) })) }),
         ...pages.map(p => ui.tabPanel({ id: tid, tab: p.id, on: p.id === tab, cls: `cc-bt-part cc-bt-${p.id}` }, ...p.body))];
     const quests = b.questIds.map(q => ui.relRow({ ...ui.questRow(m.questById.get(q)), key: q, emblem: "quest" }));
     const arcs = m.arcById ? b.arcIds.map(a => m.arcById.get(a)).filter(Boolean).map(a => { const r = ui.entityRow("arc", a, ""); return ui.relRow({ key: a.id, href: r.href, title: r.title, sub: r.sub, emblem: "arc" }); }) : [];

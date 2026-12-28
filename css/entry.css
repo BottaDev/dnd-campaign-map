@@ -106,7 +106,6 @@
 .cc-lore-warn::before{content:"\26A0\FE0E";flex:none;color:var(--warning);}
 .cc-lore-foot{max-width:var(--m-card);margin:12px 0 0;font-size:var(--fs-fine);line-height:1.5;color:var(--muted);}
 /* The rest of a long summary: under its first sentences, where it goes on */
-.cc-lead-more>summary{width:fit-content;gap:6px;color:var(--gilt);font-size:var(--fs-meta);} .cc-lead:has(+.cc-lead-more){margin-bottom:0;} .cc-lead-more>.cc-lead{margin-top:4px;}
 /* A long text, short (moreEl): its first clause; opened, the whole of it takes that place and the way back stands under it */
 .cc-more>summary{display:block;} .cc-more>summary::after{margin-left:-14px;vertical-align:-5px;} .cc-more .cc-more-t{margin:0;}
 .cc-more-b{padding-right:16px;font-size:var(--fs-meta);font-weight:600;white-space:nowrap;color:var(--gilt);} .cc-more>summary:active .cc-more-b{color:var(--title);}

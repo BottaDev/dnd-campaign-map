@@ -250,7 +250,7 @@ await check("detail · beside the list at 1280: sides, moments grouped by sessio
   eq((await page.textContent(".cc-doc-h")).trim(), "Fixture: el claro", "title");
   assert((await page.textContent(".cc-doc .cc-kick")).trim().startsWith("Enfrentamiento"), "kind, over the title");
   // The result before the story — its emblem, its words, whose it is, the event that tells it —, then when, at which sessions and where.
-  eq(await page.$$eval(".cc-bt > *", d => d.map(x => x.className.split(" ").slice(0, 2).join(" ")).slice(0, 3)), ["cc-ehead tone-victory", "cc-byline is-marked", "cc-leaves cc-bt-tabs"], "the result; when, at which sessions and where; the parts");
+  eq(await page.$$eval(".cc-bt > *", d => d.map(x => x.className.split(" ").slice(0, 2).join(" ")).slice(0, 3)), ["cc-ehead tone-victory", "cc-byline is-marked", "cc-leaves cc-doctabs"], "the result; when, at which sessions and where; the parts");
   eq([(await page.textContent(".cc-bt-banner .cc-bt-outs .cc-bt-res")).trim(), await page.locator(".cc-bt-banner .cc-sig .cc-em").count(), await page.getAttribute(".cc-bt-banner .cc-bt-ev a", "href")], ["Grupo de prueba: victoria", 1, "#/battles/event/s15_07"], "outcome");
   eq(await page.$$eval(".cc-bt-tabs [role=tab]", ts => ts.map(t => [t.dataset.tab, t.getAttribute("aria-selected")])), [["outcome", "true"], ["sides", "false"], ["development", "false"], ["consequences", "false"]], "how everyone came out of it first");
   eq(await page.$$eval(".cc-bt-tabs [role=tab]", ts => ts.map(t => document.getElementById(t.getAttribute("aria-controls")).checkVisibility())), [true, false, false, false], "one part at a time, all of them on the page");

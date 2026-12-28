@@ -33,7 +33,7 @@
 .cc-dues .cc-due-i{display:list-item;margin-left:36px;font-weight:400;color:var(--body);list-style:"\2013\00A0\00A0";}     /* several things due at once: the deadline said once, then each of them */
 @media (max-width:719px){
   .cc-page.is-desk:has(>.cc-qtabs)>.cc-sechead{margin:-4px 0 -8px;}
-  .cc-page.is-desk>.cc-qtabs{margin:-14px calc(-1*var(--page-x)) 0;padding:0 var(--page-x);}
+  .cc-page.is-desk>.cc-qtabs{--strip-pad:var(--page-x);margin:-14px calc(-1*var(--page-x)) 0;padding:0 var(--strip-pad);}
   .cc-qts{gap:6px;} .cc-qt{min-height:52px;padding:6px 10px 6px 7px;gap:4px 10px;} .cc-qt>.cc-facts{display:grid;gap:1px;}
   .cc-qcols .cc-panel{padding:10px 10px 11px;} .cc-qcols .cc-ph{margin:0 2px 8px;} .cc-qcols .cc-sig:not(.cc-qt .cc-sig){--em:19px;width:32px;height:32px;}
   .is-ember>.cc-qts .cc-qt{padding-block:9px;} .is-ember>.cc-qts .cc-qt-lead{width:44px;} .is-ember>.cc-qts .cc-qt-lead>.cc-fig{--fig:44px!important;}
@@ -85,7 +85,7 @@
 .cc-sesshead .cc-disc-t{min-width:0;font-size:var(--fs-body);font-weight:600;color:var(--title);} .cc-sesshead:hover .cc-disc-t{color:var(--gilt-pale);}
 .cc-sesshead .cc-disc-s{flex:1;display:flex;flex-wrap:wrap;align-items:center;gap:0 12px;min-width:0;font-size:var(--fs-meta);color:var(--muted);}
 /* An event: what kind it is, large and in its family's colour; whose turn it is, where a story records one */
-.cc-evlist .cc-line{min-height:50px;padding:6px 8px;} .cc-group .cc-evlist{padding:4px 0;}
+.cc-evlist .cc-line{min-height:50px;padding:6px 8px;} @media (pointer:fine) and (min-width:720px){ .cc-evlist .cc-line{min-height:44px;padding-block:3px;} } .cc-group .cc-evlist{padding:4px 0;}
 :is(.cc-evlist,.cc-evparts) .cc-line .cc-evico{width:36px;height:36px;border:0;border-radius:50%;background:radial-gradient(circle at 35% 25%,color-mix(in srgb,var(--ev,var(--ev-neutral)) 32%,var(--sec)),var(--deep));box-shadow:0 0 0 1px color-mix(in srgb,var(--ev,var(--ev-neutral)) 45%,transparent);} :is(.cc-evlist,.cc-evparts) .cc-line .cc-evico>.cc-ico{width:22px;height:22px;}
 .cc-line-t:has(>.cc-turns){display:flex;flex-wrap:wrap;align-items:center;gap:1px 12px;} .cc-turns{display:inline-flex;min-width:0;max-width:100%;}
 .cc-turn{--em:15px;display:inline-flex;align-items:center;gap:6px;min-width:0;font-size:var(--fs-fine);font-weight:600;line-height:1.35;color:var(--gilt);} .cc-turn-n{color:var(--muted);} .cc-card>.cc-turns{margin:2px 0;}
@@ -99,10 +99,10 @@
 .cc-jump-k{flex:none;margin-right:4px;font-size:var(--fs-fine);font-weight:600;color:var(--muted);}
 .cc-jump-i{flex:none;display:inline-flex;align-items:baseline;justify-content:center;gap:5px;min-width:52px;min-height:44px;padding:8px 9px 0;border:1px solid var(--tile-line);border-radius:var(--r-page);background:var(--sec);font-size:var(--fs-fine);color:var(--muted);cursor:pointer;transition:border-color var(--mo-quick) ease,background var(--mo-quick) ease;}
 .cc-jump-i>b{font-family:var(--font-display);font-size:var(--fs-card);font-weight:700;line-height:1.2;font-variant-numeric:lining-nums;color:var(--title);}
-.cc-jump-i:hover{border-color:var(--gilt-dim);} .cc-jump-i:hover>b{color:var(--gilt-pale);} .cc-jump-i:active{background:var(--tile-h);}
+.cc-jump-i:hover{border-color:var(--gilt-dim);} .cc-jump-i:hover>b{color:var(--gilt-pale);} .cc-jump-i:active{background:var(--tile-h);} .cc-jump-i[aria-current]{border-color:var(--gilt);background:var(--gilt-wash);} .cc-jump-i[aria-current]>b{color:var(--gilt-pale);}
 @container page (min-width:1000px){
   .cc-chron:has(>.cc-jump){grid-template-columns:74px minmax(0,1fr);gap:18px;}
-  .cc-jump{position:sticky;top:78px;align-self:start;flex-direction:column;align-items:stretch;gap:0;max-height:calc(100dvh - 180px);padding:0;overflow:hidden auto;} .cc-jump-k{margin:4px 0 6px;text-align:center;}
+  .cc-jump{position:sticky;top:148px;align-self:start;flex-direction:column;align-items:stretch;gap:0;max-height:calc(100dvh - 240px);padding:0;overflow:hidden auto;} .cc-jump-k{margin:4px 0 6px;text-align:center;}
   .cc-jump-i{position:relative;border:0;border-left:2px solid var(--tile-line);border-radius:0;background:none;} .cc-jump-i:hover{border-color:var(--gilt);background:var(--wash);}
 }
 @media (max-width:719px){

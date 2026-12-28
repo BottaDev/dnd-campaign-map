@@ -360,7 +360,6 @@
       now: { session: "Nombrados en la sesión {n}, la última", commitment: "Nombrados en un compromiso abierto" },
       namedIn: "Mención en la sesión {n}",
       inOpen: { one: "Mención en {count} compromiso abierto", other: "Mención en {count} compromisos abiertos" },
-      after: "después S{n}",
       later: "Después, {session}",
     },
     places: {
@@ -415,10 +414,10 @@
       questsInPlay: "Misiones en juego",
       unresolved: "Hilos sin resolver",
       closedThis: "Cerrados en esta sesión",
-      npcsPlaces: "PNJ y lugares",
+      npcsPlaces: "NPC y lugares",
       notes: "Notas",
       notesN: "Notas ({count})",
-      npcsN: "PNJ y lugares ({count})",
+      npcsN: "NPC y lugares ({count})",
       global: "Notas globales",
       achievements: "Logros",
       allies: "Aliados",
@@ -444,6 +443,7 @@
       openSession: "Abrir la sesión {n} ›",
     },
     person: {
+      raceIs: "Especie: {race}",
       aka: "También registrado como",
       appears: "Se nombra en",
       appearsIn: "{count} sesiones; la última, la {n}",
@@ -724,8 +724,10 @@
       fact: {
         commitment: "Compromisos", deadline: "Plazo", quest: "Misiones", objective: "Objetivos", arc: "Arcos narrativos", combat: "Combates", event: "Acontecimientos",
         session: "Sesión", played: "Cuándo se jugó", calendar: "Día en el mundo", rest: "Último descanso largo", place: "Lugar", character: "Personajes", open: "Sin resolver", note: "Notas de la sesión", relation: "Relaciones",
-        captured: "Cayó en cautiverio", escaped: "Escapó", died: "Murió", late: "Plazo vencido",
+        survived: "Sobrevivió", captured: "Cayó en cautiverio", escaped: "Escapó", retreat: "Se retiró antes del final", died: "Murió", late: "Plazo vencido",
       },
+      frames: "Quién es quién",                             // el marco de una figura dice qué es
+      frame: { pc: "Alguien del grupo: su retrato", npc: "Un personaje: círculo, con su inicial", deity: "Una deidad: aro con puntas", creature: "Una criatura o un espíritu: rombo", faction: "Una facción o una orden: estandarte" },
       controls: "Los botones",                              // los que en un teléfono no llevan palabra
       events: "Tipos de acontecimiento",
       family: {

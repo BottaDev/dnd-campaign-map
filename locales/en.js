@@ -360,7 +360,6 @@
       now: { session: "Named in session {n}, the latest", commitment: "Named in an open commitment" },
       namedIn: "Named in session {n}",
       inOpen: { one: "Named in {count} open commitment", other: "Named in {count} open commitments" },
-      after: "then S{n}",
       later: "Later, {session}",
     },
     places: {
@@ -444,6 +443,7 @@
       openSession: "Open Session {n} ›",
     },
     person: {
+      raceIs: "Kind: {race}",
       aka: "Also recorded as",
       appears: "Named in",
       appearsIn: "{count} sessions; the latest, {n}",
@@ -724,8 +724,10 @@
       fact: {
         commitment: "Commitments", deadline: "Deadline", quest: "Quests", objective: "Objectives", arc: "Narrative arcs", combat: "Battles", event: "Events",
         session: "Session", played: "When it was played", calendar: "Day in the world", rest: "Last long rest", place: "Place", character: "Characters", open: "Unresolved", note: "The session's notes", relation: "Relationships",
-        captured: "Was captured", escaped: "Escaped", died: "Died", late: "Past its deadline",
+        survived: "Survived", captured: "Was captured", escaped: "Escaped", retreat: "Left before the end", died: "Died", late: "Past its deadline",
       },
+      frames: "Who is who",                             // the frame of a figure says what they are
+      frame: { pc: "Somebody in the party: their portrait", npc: "A character: a circle, with their initial", deity: "A deity: a ring with points", creature: "A creature or a spirit: a diamond", faction: "A faction or an order: a banner" },
       controls: "The buttons",                              // the ones that say no word on a phone
       events: "Kinds of event",
       family: {
