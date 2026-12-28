@@ -7,7 +7,9 @@ html,body{height:100%;margin:0;background:#0e0d0c;color-scheme:dark;}
 @keyframes chr-pop{0%{opacity:0}100%{opacity:1}}
 @keyframes cc-up{0%{transform:translateY(24px);opacity:0}100%{transform:none;opacity:1}}
 @keyframes cc-in{0%{transform:translateY(6px);opacity:0}100%{transform:none;opacity:1}}
-@keyframes cc-tap{40%{transform:scale(1.18)}}
+/* A section comes in, and so does what a fold holds: once, and short */
+.cc-page{animation:chr-pop var(--mo-state) ease;}
+.cc-app details[open]>:not(summary){animation:cc-in var(--mo-state) var(--ease);}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;}}
 @media (prefers-reduced-motion:reduce){ .cc-app ::before,.cc-app ::after,.cc-tour ::before,.cc-tour ::after{animation:none!important;transition:none!important;} }     /* what is drawn, which * does not reach: the folds' marks */
 
@@ -114,6 +116,12 @@ html,body{height:100%;margin:0;background:#0e0d0c;color-scheme:dark;}
   .cc-body.has-detail:not(.is-map) .cc-main::before{background:var(--hair) 9px 9px/calc(100% - 23px) 1px no-repeat,var(--page-bg);}
   .cc-detail::before{background:var(--hair) 14px 9px/calc(100% - 23px) 1px no-repeat,var(--panel-bg);}
   .cc-body.has-detail:not(.is-map) .cc-toolbar{top:10px;}
+  /* …and a section of pieces keeps the desk under it: only the entry is a page */
+  .cc-body.has-detail:not(.is-map) .cc-main:has(.cc-page.is-desk){background:none;box-shadow:none;border-radius:0;}
+  .cc-body.has-detail:not(.is-map) .cc-main:has(.cc-page.is-desk)::before{display:none;}
+  .cc-body.has-detail:not(.is-map) .cc-page.is-desk{padding:6px 22px 40px 4px;} .cc-body.has-detail:not(.is-map) .is-desk .cc-toolbar{top:0;}
+  .cc-body.has-detail:not(.is-map):has(.cc-page.is-desk) .cc-detail{border-radius:var(--r-panel);box-shadow:inset 0 0 0 1px var(--sec-line),var(--page-shadow);background:var(--panel-bg);}
+  .cc-body.has-detail:not(.is-map):has(.cc-page.is-desk) .cc-detail::before{background:var(--panel-bg);box-shadow:inset 0 1px 0 var(--sec-line);}
 }
 @media (min-width:1500px){ .cc-body.has-detail:not(.is-map){grid-template-columns:minmax(0,1fr) clamp(720px,42vw,800px);} }     /* room for the entry's full measure; the map keeps its own */
 @media (max-width:1023px){ .cc-body.has-detail .cc-main{display:none;} .cc-wide-only{display:none!important;} }
@@ -366,6 +374,8 @@ a.cc-fact{min-height:var(--tap);} a.cc-fact:hover .cc-fact-v{text-decoration:und
    sunk. One thing in a page may stand out: .is-featured hangs gilt corners on its panel; .is-ember is what has a deadline. */
 .cc-page.is-desk{--w:var(--w-desk);display:grid;grid-template-columns:minmax(0,1fr);gap:var(--gap);align-content:start;}
 .cc-page.is-desk>.cc-sechead{margin:0;}
+/* Its bar of tools is a piece too: stuck at the top, what passes goes under it */
+.cc-page.is-desk .cc-toolbar{margin:0;padding:8px;border:1px solid var(--sec-line);border-radius:var(--r-panel);background:var(--sec);box-shadow:var(--sec-edge),var(--panel-shadow);}
 .cc-panel{position:relative;min-width:0;padding:20px 22px 22px;border:1px solid var(--sec-line);border-radius:var(--r-panel);background:var(--sec-bg);box-shadow:var(--sec-edge),var(--panel-shadow);}
 .cc-panel.is-flush{padding:0;overflow:hidden;}
 .cc-panel.is-featured::before{--o:var(--corner,var(--gilt-line));content:"";position:absolute;inset:6px;pointer-events:none;border-radius:var(--r-sm);
@@ -377,9 +387,14 @@ a.cc-fact{min-height:var(--tap);} a.cc-fact:hover .cc-fact-v{text-decoration:und
 /* A panel's heading: the emblem of what it holds, sealed in a medallion; its title; how much there is */
 .cc-ph{display:flex;align-items:center;gap:13px;margin-bottom:16px;}
 .cc-sig{--em:26px;flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;color:var(--tone,var(--gilt-pale));background:radial-gradient(circle at 35% 25%,color-mix(in srgb,var(--tone,var(--gilt)) 34%,var(--sec)),var(--deep));box-shadow:0 0 0 1px color-mix(in srgb,var(--tone,var(--gilt)) 55%,transparent);}
+.cc-sig.is-ico>.cc-ico{width:22px;height:22px;} .cc-sig.is-lg{--em:58px;width:96px;height:96px;}
 .cc-ph-t{margin:0;min-width:0;font-family:var(--font-display);font-size:var(--fs-sect);font-weight:700;line-height:1.1;color:var(--title);}
 .cc-ph-n{flex:none;font-size:var(--fs-sec);font-weight:600;color:var(--muted);}
 .cc-ph-e{margin-left:auto;display:flex;align-items:center;gap:8px;}
+/* The head of an entry's page: its emblem or its figure, large, on a wash of its colour (--tint, else its tone's) */
+.cc-ehead{--tint:var(--tone,var(--gilt));position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;gap:22px;margin:16px 0 20px;padding:22px 24px;border:1px solid color-mix(in srgb,var(--tint) 38%,var(--sec-line));border-radius:var(--r-panel);background:radial-gradient(75% 170% at 8% 10%,color-mix(in srgb,var(--tint) 36%,transparent),transparent 74%),var(--sec);box-shadow:var(--sec-edge),var(--panel-shadow);}
+.cc-ehead-w{--em:210px;position:absolute;z-index:-1;right:-30px;top:50%;margin-top:-105px;color:var(--tint);opacity:.1;pointer-events:none;}
+.cc-ehead-b{min-width:0;flex:1;} .cc-ehead .cc-kick,.cc-ehead .cc-doc-h,.cc-ehead .cc-byline{margin:0;} .cc-ehead .cc-doc-h{margin:2px 0 6px;} .cc-ehead .cc-byline:last-child{margin:0;}
 .cc-tile{position:relative;display:flex;min-width:0;border:1px solid var(--tile-line);border-radius:var(--r-page);background:var(--tile-light),var(--tile);color:var(--body);text-align:inherit;cursor:pointer;box-shadow:var(--sec-edge),var(--tile-shadow);transition:transform var(--mo-state) var(--ease),border-color var(--mo-state) ease,background-color var(--mo-state) ease,box-shadow var(--mo-state) ease;}
 .cc-tile:hover{border-color:var(--tile-line-h);background-color:var(--tile-h);box-shadow:var(--sec-edge),var(--tile-shadow-h);}
 @media (hover:hover){ .cc-tile:hover{transform:translateY(-2px);} }
@@ -417,6 +432,8 @@ a.cc-fact{min-height:var(--tap);} a.cc-fact:hover .cc-fact-v{text-decoration:und
 .cc-leafp:not([hidden]){animation:cc-in var(--mo-state) var(--ease);}
 .cc-leafp:focus-visible{outline-offset:4px;}
 @media (max-width:719px){
+  .cc-ehead{gap:14px;margin:10px 0 16px;padding:14px;} .cc-sig.is-lg{--em:38px;width:62px;height:62px;} .cc-ehead-w{--em:150px;margin-top:-75px;}
+  .cc-page.is-desk .cc-toolbar{margin:0 calc(-1*var(--page-x));padding:8px var(--page-x);border-width:0 0 1px;border-radius:0;}
   .cc-panel{padding:15px 14px 16px;} .cc-ph{gap:11px;margin-bottom:12px;} .cc-sig{--em:22px;width:38px;height:38px;}
   .cc-leaves{gap:0;} .cc-leaf{--em:22px;min-height:48px;padding:0 11px;gap:7px;font-size:var(--fs-sec);}
 }
