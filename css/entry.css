@@ -170,7 +170,7 @@ a.cc-crumb:hover>span{text-decoration-color:var(--gilt);}
 .cc-crumb .cc-ico{width:16px;height:16px;color:var(--muted);}
 .cc-crumbs.is-planar .cc-ico{color:var(--ev-arcane);}
 .cc-crumb.is-here{color:var(--body);}
-.cc-crumbs+.cc-kick{margin-top:6px;}
+.cc-crumbs+.cc-ehead{margin-top:8px;}
 @media (max-width:719px){ .cc-crumbs{margin-top:10px;} .cc-crumbs ol{row-gap:2px;} }
 /* "Previously on…": where the party was left, set apart like a margin note */
 .cc-where{margin:2px 0 18px;padding:2px 0 2px 14px;border-left:2px solid var(--gilt-dim);}

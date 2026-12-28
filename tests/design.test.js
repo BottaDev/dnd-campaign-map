@@ -136,7 +136,7 @@ test("1g · the emblems, the codex's second family: drawings of their own, asked
   Object.keys(PLACE_EMBLEMS).forEach(k => assert.ok(Model.PLACE_KINDS[k], k));
   assert.deepEqual([{ category: "party", roleEn: "Wizard · Necromancy / Cleric" }, { category: "party", roleEn: "Something new" }, { category: "creature", raceEn: "blink dog" }, { category: "creature", raceEn: "" },
     { category: "deity", raceEn: "dragon god" }, { category: "deity", emblem: "feather" }, { category: "person", emblem: "no-such" }, null].map(personEmblem), ["hat", "person", "hound", "creature", "deity", "feather", "person", "person"]);
-  assert.deepEqual([{ kindKey: "site" }, { kindKey: "city" }, { kindKey: "site", emblem: "temple" }, null].map(placeEmblem), ["place", "city", "temple", "place"]);
+  assert.deepEqual([{ kindKey: "site" }, { kindKey: "city" }, { kindKey: "site", emblem: "temple" }, null].map(placeEmblem), ["site", "city", "temple", "place"]);
   // The published records name only emblems there are; the frame of every category is drawn, with its colour.
   ["npcs", "locations", "characters"].forEach(f => JSON.parse(readText(`data/${f}.json`)).forEach(x => assert.ok(x.emblem === undefined || EMBLEM_SHAPES[x.emblem], `${x.id}: ${x.emblem}`)));
   const frames = html.slice(html.indexOf("const FRAMES = {"), html.indexOf("const FRAME_ELS"));

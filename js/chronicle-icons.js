@@ -172,6 +172,9 @@
     temple: ["x M5 19 24 6l19 13v3H5z","x M8 40h32v4H8z","s M10 24h4v14h-4zM18 24h4v14h-4zM26 24h4v14h-4zM34 24h4v14h-4z","s M24 10.5l1.5 3 3.2.4-2.3 2.2.6 3.2-3-1.5-3 1.5.6-3.2-2.3-2.2 3.2-.4z"],   // a temple's front
     mountain: ["x M2 42 18 12l8 14 5-8 15 24z","s M18 12l6 10.5-3.5-1.5-2.5 3-3-3-3.5 2.5zM31 18l5 8-3-1-2 2-2.5-3-1.3-.5z"],   // a mountain
     hammer: ["x M9 8h22l6 5v5l-6 3H9z","s M9 8h7v13H9z","s M20 21h6v23h-6z"],   // a smith's hammer
+    site: ["x M9 21v23h30V21","s M24 4 45 22.5l-3 3.4L24 10 6 25.9l-3-3.4z","s M19 44V33a5 5 0 0 1 10 0v11z"],   // one building
+    district: ["x M4 44V26l9-8 9 8v18z","x M22 44V18L32.5 8 43 18v26z","s M10.5 44v-9h5v9zM30 44V33h5.5v11zM30 20h5.5v6H30z"],   // houses side by side
+    continent: ["x M24 5a19 19 0 1 1 0 38 19 19 0 0 1 0-38z","s M10 15c4-1 8 0 9 3.5 1 4-4 4-4.5 8-.5 3.5 3 4 3 8.5 0 2-1 4-2 5C9 36.5 5.5 30.5 5.5 24c0-3.5 1.5-6.5 4.5-9zM28 6c-1.5 3.5 0 6.5 4 7 3 .4 4.5-1 7 0C36.5 9.5 32.5 7 28 6zM42.5 25c-4-1.5-8 .5-9 4-1 4 1.5 6.5.5 11 5-2.5 8.5-8.5 8.5-15z"],   // a world and its lands
     city: ["x M5 44V14h5v4h4v-4h5v4h10v-4h5v4h4v-4h5v30z","s M18.5 44V34a5.5 5.5 0 0 1 11 0v10z"],   // walls and a gate
     sea: ["l3 M4 17c4 0 5-3.5 10-3.5S20 17 24 17s5-3.5 10-3.5S40 17 44 17M4 26c4 0 5-3.5 10-3.5S20 26 24 26s5-3.5 10-3.5S40 26 44 26M4 35c4 0 5-3.5 10-3.5S20 35 24 35s5-3.5 10-3.5S40 35 44 35"],   // waves
     portal: ["x M24 5a19 19 0 1 1 0 38 19 19 0 0 1 0-38z","l3 M24 24a4 4 0 0 1 7 2.6c0 5-5 7.9-9.7 6.6C14 31 12 23.5 15 17.5 19 10.5 29 9.5 34.5 14.5","s M36 5l1.5 4 4 1.5-4 1.5L36 16l-1.5-4-4-1.5 4-1.5z"],   // a way to another plane
@@ -221,7 +224,7 @@
       || (has(EMBLEM_SHAPES, p.category) ? p.category : "person");
   }
   // The emblem of a place: the one its record names, else its kind's.
-  const PLACE_EMBLEMS = { city: "city", region: "mountain", sea: "sea", plane: "portal" };
+  const PLACE_EMBLEMS = { continent: "continent", city: "city", district: "district", site: "site", region: "mountain", sea: "sea", plane: "portal" };
   const placeEmblem = p => p && has(EMBLEM_SHAPES, p.emblem) ? p.emblem : (p && PLACE_EMBLEMS[p.kindKey]) || "place";
 
   const SETS = { ICON: ICON_SHAPES, EVENT: EVENT_ICON_SHAPES, STATUS: STATUS_ICON_SHAPES, PLACE: PLACE_ICON_SHAPES, PERSON: PERSON_ICON_SHAPES };
