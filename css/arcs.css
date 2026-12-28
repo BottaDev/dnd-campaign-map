@@ -44,7 +44,7 @@
 
 /* An arc's page. */
 .cc-arc-strip{margin:0 0 14px;line-height:1.4;}
-.cc-arc-strip .cc-arc-span{position:relative;z-index:1;margin-block:calc((1.4em - var(--tap))/2);}     /* the link's target lies over the lines around it: every line steps the same */
+.cc-arc-strip .cc-arc-span{position:relative;z-index:1;min-height:0;padding-block:calc((var(--tap) - 1lh)/2);margin-block:calc((1lh - var(--tap))/2);}     /* the link's target lies over the lines around it, whether the days take one line or two: every line steps the same */
 .cc-arc-strip .cc-facts{gap:2px 18px;}
 .cc-arc-span[href] .cc-fact-v{text-decoration:underline;text-decoration-color:var(--gilt-dim);text-underline-offset:3px;}
 .cc-arc-prots{margin:14px 0 4px;}

@@ -109,6 +109,13 @@ test("5 · glossary: every event type, every colour family and every quest statu
     families.forEach(f => assert.ok(I18N.dicts[code].glossary.family[f], `${code}: family ${f}`));
     ["mapPin", "mapSeal", "mapCount", "mapCluster", "mapRoute", "mapShared", "mapGap", "approx", "lore", "star", "latest"].forEach(k => assert.ok(I18N.dicts[code].glossary[k], `${code}: glossary.${k}`));
   }
+  // What the lists say with an icon and a number or a date: each has its word here, and none of the page's own is missing.
+  const listed = JSON.parse(/const facts=(\[[^\]]+\])\.map/.exec(html)[1]), Icons = require("../js/chronicle-icons.js");
+  const used = [...new Set([.../const FACT_ICON = \{([^}]+)\}/.exec(html)[1].matchAll(/:"(\w+)"/g)].map(m => m[1]))];
+  assert.ok(used.length > 8, "the page's own facts, read from its table");
+  assert.deepEqual(used.filter(k => !listed.includes(k)), [], "every icon of a fact is explained");
+  listed.forEach(k => assert.ok(Icons.shapeOf(k), `${k}: a drawing`));
+  for (const code of ["es-AR", "en"]) assert.deepEqual(Object.keys(I18N.dicts[code].glossary.fact).sort(), [...listed].sort(), `${code}: a word for each`);
   // Built from the vocabularies themselves, so a new type or status appears without editing the glossary.
   assert.match(html, /Object\.keys\(M\.EVENT_TYPES\)\.filter\(k=>M\.EVENT_TYPES\[k\]\.family===f\)/);
   assert.match(html, /const statuses=Object\.keys\(M\.QUEST_STATUS\)/);

@@ -91,18 +91,22 @@ left out.
 1. **What has a deadline** (`deadlines`), overdue first, in the calendar's order: never folded. Each group is one block that says
    once who demands it, the deadline in few words with every doubt (`ui.dueFact`: *≈ Día 41 · hora no registrada*) and, as
    portraits, who answers for it; under it a row for each thing owed: its own icon (`c.icon`), its name, the link to its page.
-   They are records, not a to-do list: nothing can be ticked. *2 sin plazo conocido* leads to the folded rest, so the block adds
-   up to its counter. What the latest session settled, in one line. No commitments = no block: it never says that there are none.
-2. **Bund Der Vier** — how the party stands, then a card each: portrait, name, class (`M.classOf`), place, the first clause of
+   They are records, not a to-do list: nothing can be ticked. What the latest session settled, in one line. No commitments = no
+   block: it never says that there are none.
+2. **Sin plazo conocido** (`someday`) — the next line, with its count: the open commitments whose deadline is not recorded, so
+   that both together add up to the counter. Said once, here: nothing above points to it. When none has a deadline they stand in
+   block 1, unfolded.
+3. **Bund Der Vier** — how the party stands, then a card each: portrait, name, class (`M.classOf`), place, the first clause of
    the log's active effect that names them **alone** (`M.firstClause`; else their latest scene), what of theirs is late, and how
    much more it holds as counters. Open, all of it: those effects whole with their source; every commitment (`responsibleIds`:
    being named in one is not owing it); their personal goals, the shared ones and those of somebody else that name them; own
    arcs (as protagonist); the place and the latest scene.
-3. **Para recordar** — the last long rest as the log gives it (`rest`, from the session's `ig.rest`) and the active effects that
-   name nobody, or several members: the party's own situation, as recorded.
-4. **Última sesión** — its number, title, date played and events; how its log closes, on opening; the recap.
-5. **Sin plazo conocido** · 6. **Objetivos registrados** (`objectives` of active quests; none is today) · 7. **Misiones del grupo**,
-   latest update first · 8. **Historias abiertas**: active arcs that are no member's own.
+4. **Para recordar** — the active effects that name nobody, or several members: the party's own situation, as recorded.
+5. **Última sesión** — its number, title, date played, events and the last long rest (`rest`, from the session's `ig.rest`: the
+   moon and its day; the log's whole sentence for a screen reader and in the tooltip, and on the session's page); how its log
+   closes, on opening; the recap.
+6. **Objetivos registrados** (`objectives` of active quests; none is today) · 7. **Misiones del grupo**, latest update first ·
+   8. **Historias abiertas**: active arcs that are no member's own.
 9. **Secuelas de combates** — battles under way, and captured or escaped people with a recorded situation since
    (`later`), linked to the event that tells it. A past result alone is history and stays in the battle log. Its heading says,
    folded too, what came of them (`fateCounts`), as documented: *2 cayeron en cautiverio, 1 escapó*.
@@ -110,8 +114,8 @@ left out.
 No list is cut short: each heading says how many it holds and all of them are there; quests and arcs end with a link to the
 whole section.
 
-The columns follow the page's width, not the screen's (`@container page`): from 760 px blocks 3 and 4 stand side by side and
-5–9 in two columns; the cards go two by two from 480 px, and four in a row from 1000 px.
+The columns follow the page's width, not the screen's (`@container page`): from 760 px blocks 4 and 5 stand side by side and
+6–9 in two columns; the cards go two by two from 480 px, and four in a row from 1000 px.
 
 ### Commitments that go together
 
@@ -132,7 +136,7 @@ the portrait and the name, which lead to the character.
 | What | At first |
 |---|---|
 | What has a deadline | never folded |
-| Blocks 5–9 (their summary is the heading, with its count or, for battles, how each one ended) | open from 720 px, folded on phones |
+| Blocks 2 and 6–9 (their summary is the heading, with its count or, for battles, how each one ended) | open from 720 px, folded on phones |
 | A member's card | shut: how they stand, in its first clause, and how much more it holds |
 | How the latest session ended | shut: its label is a button (`aria-expanded`) that opens it in place |
 

@@ -170,12 +170,12 @@ Two families ✓, loaded from Google Fonts in the weights in use: Cormorant Gara
 
 | Window | Layout |
 |---|---|
-| < 720 px (phones) | The list, or the open entry, is one full-bleed page. The tabs become a bottom bar. An entry has one bar, its own (`.cc-docbar`, with **Back**): `.cc-app.has-entry` hides the top one. |
+| < 720 px (phones) | The list, or the open entry, is one full-bleed page. The tabs become a bottom bar and the search stays at the top right. An entry has one bar, its own (`.cc-docbar`, with **Back**, the map, the search and the star; the previous and the next are at its foot, by name): `.cc-app.has-entry` hides the top one. |
 | ≥ 720 px | The list is one page centred on the desk (`.cc-page`); an open entry below 1024 px is a page of its own (`.cc-doc`). |
 | ≥ 1024 px, entry open | **The open book** (`.cc-body.has-detail:not(.is-map)`): the list on the left page (`.cc-main`), the entry on the right one (`.cc-detail`). From 1500 px the entry takes 720 to 800 px, room for its full measure. |
 | Map | A plate in a dark mount drawn *around* the viewport, so the frame never covers a marker. `.is-map` keeps it full size beside an open entry. |
 | `pointer: coarse` | Targets of 44 px at any width. |
-| Height ≤ 480 px | A phone on its side, a page at 400 %: shorter bars and titles, the sticky bars scroll away, the filters open as a sheet, and the map's card is a column at the right edge (`.cc-cards.is-docked`). Under 480 px of width too, there is no column to spare: the card takes the map and scrolls, and the bottom bar keeps its names under the icons. |
+| Height ≤ 480 px | A phone on its side, a page at 400 %: shorter bars and titles, the page from edge to edge without its fillet, the sticky bars scroll away, the filters open as a sheet, and the map's card is a column at the right edge (`.cc-cards.is-docked`). Under 480 px of width too, there is no column to spare: the card takes the map and scrolls, and the bottom bar keeps its names under the icons. |
 | < 360 px | Textures off; the atlas index hides its event counts. |
 
 **Lay out by the page's width, not the window's.** Beside an open entry a page is much narrower than the screen. `.cc-page` is a container named `page` and `.cc-doc` one named `entry`: write `@container page (min-width: 700px)`. Feature stylesheets may use `@media`, `@supports` and `@container` ✓.
@@ -241,6 +241,7 @@ One shared version of each, in `css/base.css` (sheets in `css/overlays.css`). Us
 | Words that act | `.cc-act` (with an icon), `.cc-linkbtn` | Gold because they can be pressed. A row of them: `.cc-actrow`. |
 | Switch, order, view | `.cc-seg` > `button`; current `.is-on` | The current one is raised, brighter and has a gold line under it, and so has the language in **ES / EN** (`.cc-lang`) ✓; say it with `aria-pressed` too. A section's change of view (`.cc-modes`) goes at the end of its header, not among the tools; on phones, and three of them in a narrow page, as icons alone, each with its name and `title`. |
 | How much a list says | `.cc-seg.cc-density`: `ui.density()` | [Compact or detailed](#compact-and-detailed). |
+| Index of an entry's page | `nav.cc-idx` > `button.cc-idx-i`; a character's, `.cc-idx.is-facts` | The way to each block, with its count. A character's carries the block's icon and, on phones, stands like Now's counters: icon and number, the word under them, three to a row. Never the icon without its word: a finger has no tooltip. |
 | Count in a button | `.cc-count` | How many filters are on. |
 
 ### Fields, search and filters
@@ -329,7 +330,7 @@ One choice for every list, *Compacta* (the default) or *Detallada*, kept in this
 | Piece | Class | Notes |
 |---|---|---|
 | Dialog | `.cc-overlay` > `.cc-modal` | Paper in a gilt mount over a dimmed page. Keeps the focus inside and gives it back. |
-| Sheet | `.cc-sheet-back` + `.cc-sheet` (`role=dialog`) > `.cc-sheet-h` (its name and ✕), `.cc-sheet-b` (what it holds: only this scrolls), `.cc-sheet-f` (its buttons, always in view) | For a panel with no room in its place: *More* on phones, the filters on phones and in low windows. Inside: `.cc-sheet-grid` > `.cc-sheet-item` for places to go, `.cc-sheet-row` for a label and its control (it may sit in the foot, beside *Close*). In a feature's view: `ui.sheet(options, …)` when `ui.sheets` is true, the panel in its place otherwise. |
+| Sheet | `.cc-sheet-back` + `.cc-sheet` (`role=dialog`) > `.cc-sheet-h` (its name and ✕), `.cc-sheet-b` (what it holds: only this scrolls), `.cc-sheet-f` (its buttons, always in view) | For a panel with no room in its place: *More* on phones, the filters of every section on phones and in low windows (the button that opens it says how many are on, and the results line names them). Inside: `.cc-sheet-grid` > `.cc-sheet-item` for places to go, `.cc-sheet-row` for a label and its control (it may sit in the foot, beside *Close*). In a feature's view: `ui.sheet(options, …)` when `ui.sheets` is true, the panel in its place otherwise. |
 | Menu | `.cc-menu` | Under *More ▾*, on wide screens. |
 | Tooltip | the browser's own, `title="…"` on the control | Only with a mouse, and never the only place something is said: the control has the same words as its `aria-label`, or shows them. |
 | Notes | `.cc-hint`, `.cc-banner` (something failed), `.cc-offline` | The offline note is a strip between the page and the bottom bar, not a layer: see *Layers*. |
@@ -355,7 +356,7 @@ One choice for every list, *Compacta* (the default) or *Detallada*, kept in this
 
 - **The bars hold a fixed number of tabs**: a section that appears with its first record goes under *More* and never pushes a control off screen.
 - **Desktop and tablet:** **Now**, **Chronicle**, **Sessions**, **Quests**, **Characters**, **Map** and **More ▾** in the top bar (`.cc-tab`). The current tab has a brighter name, a gold icon and a double gilt line. *More* opens a small menu with the other sections; while one of them is open it takes that section's name and icon. The search, **ES / EN** (a gold line under the current one), the favourites star and **?** sit on the right. Up to 1160 px each tab's name goes under its icon instead of beside it, never away: a touch screen has no hover to tell what an icon means.
-- **Phones (< 720 px):** a bottom bar (`.cc-bn`) with five fixed places: **Now**, **Chronicle**, **Search**, **Quests** and **More**. Search opens the universal search; *More* opens a sheet with the other sections, then Saved, Help and the glossary, then the language. The current section carries the ribbon. When it is one of *More*'s, *More* keeps its name and icon and carries the ribbon (`aria-current="true"`), and the sheet marks which one is open. The top bar holds only the brand.
+- **Phones (< 720 px):** a bottom bar (`.cc-bn`) with five fixed places: **Now**, **Chronicle**, **Quests**, **Characters** and **More**. The search is not among them: it is at the top right (`.cc-searchbtn`; in an open entry `.cc-docsearch`, beside the star). *More* opens a sheet with the other sections, then Saved, Help and the glossary, then the language. The current section carries the ribbon. When it is one of *More*'s, *More* keeps its name and icon and carries the ribbon (`aria-current="true"`), and the sheet marks which one is open. The top bar holds the brand and the magnifier.
 - **Back on a touch screen** closes an open sheet, panel or card before it leaves the section.
 - Each tab's tooltip says in one line what the section holds.
 
@@ -408,7 +409,7 @@ Every event type has one icon, one label and a colour *family*. The colour says 
 | `turning` (`--ev-turning`) | `#eadcc0` ivory | 12.1 | decision → a path that forks · quest (quest milestone) → the quest flag |
 | `neutral` (`--ev-neutral`) | `#a68d6b` parchment grey | 5.2 | other / unknown type → plain lozenge |
 
-The lowest text contrast of the whole palette is `--ev-neutral` on `--elev`: 4.5:1. The family lives in `EVENT_TYPES` (`js/chronicle-model.js`, exposed as `ev.typeFamily`). The same vocabulary is explained inside the app, in Help → **Icons & colours**, built from these very tables.
+The lowest text contrast of the whole palette is `--ev-neutral` on `--elev`: 4.5:1. The family lives in `EVENT_TYPES` (`js/chronicle-model.js`, exposed as `ev.typeFamily`). The same vocabulary is explained inside the app, in Help → **Icons & colours**, built from these very tables. Its first part (*In the lists*, `glossary.fact.*`) says what each icon of a [fact](#facts) counts or dates: a new kind of fact goes there too.
 
 ## Map marks
 

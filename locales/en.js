@@ -619,7 +619,7 @@
       chronicleNoneT: "The Chronicle",
       chronicleNoneD: "The whole story is told here, event by event, grouped by day or by session. There are none in view right now.",
       sessionsT: "Sessions",
-      sessionsD: "Every game night, with its real date and its log: what happened, who was there and what was left open. Above, beside the title, is the recap of the latest.",
+      sessionsD: "Every game night, with its real date and its log: what happened, who was there and what was left open. Above, beside the title, is the recap of the latest: “Previously on…”.",
       sessionsPhoneT: "Sessions",
       sessionsPhoneD: "Every game night, with its real date and its log: what happened, who was there and what was left open. They're under “More”; above, beside the title, is the recap of the latest.",
       sessionsNoneT: "Sessions",
@@ -696,7 +696,7 @@
       facts: "In the lists",
       fact: {
         commitment: "Commitments", deadline: "Deadline", quest: "Quests", arc: "Narrative arcs", combat: "Battles", event: "Events",
-        session: "Session", played: "When it was played", calendar: "Day in the world", rest: "Last long rest", place: "Place", open: "Unresolved", relation: "Relationships",
+        session: "Session", played: "When it was played", calendar: "Day in the world", rest: "Last long rest", place: "Place", character: "Characters", open: "Unresolved", relation: "Relationships",
         captured: "Was captured", escaped: "Escaped", died: "Died",
       },
       events: "Kinds of event",

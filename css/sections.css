@@ -1,7 +1,8 @@
 /* The base sections' own pieces: Chronicle, Sessions, Quests, Characters, Places, Saved. */
 /* ── A list's bar: one row — what to look for, whose, how it is ordered, the filters (their panel under it) ── */
 .cc-toolbar>.cc-search,.cc-toolbar>.cc-searchrow{flex:1 1 260px;min-width:0;}
-@media (min-width:720px){ @container page (max-width:589px){ .cc-searchrow{flex-wrap:wrap;} .cc-searchrow>.cc-search{flex:1 0 100%;} .cc-searchrow>.cc-btn{margin-left:auto;} } }     /* beside an entry on a small screen: the field on its own row, its hint whole; the controls together under it */
+@media (min-width:720px){ @container page (max-width:589px){ .cc-searchrow{flex-wrap:wrap;} .cc-searchrow>.cc-search{flex:1 0 100%;} .cc-searchrow>.cc-btn{margin-left:auto;}
+  .cc-searchrow:has(>.cc-search+.cc-btn:last-child){flex-wrap:nowrap;} .cc-searchrow:has(>.cc-search+.cc-btn:last-child)>.cc-search{flex:1 1 0;} } }     /* beside an entry on a small screen: the field on its own row, its hint whole; the controls together under it */
 /* A bar of two rows covers more: what is reached with the keyboard stops under it, never behind it */
 @media (min-width:720px){ :is(.cc-body.has-detail:not(.is-map) .cc-main,.cc-main:has(.cc-toolbar .cc-statusbar)) :where(a[href],button,summary,input,select,textarea,[tabindex]):not(.cc-toolbar *){scroll-margin-top:126px;} }
 .cc-toolbar>.cc-filters{flex:1 0 100%;min-width:0;margin-top:0;}

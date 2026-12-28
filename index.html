@@ -1029,7 +1029,7 @@
           <button class="cc-iconbtn sm cc-sback" onClick="{{ sr.onClose }}" title="{{ t.search.close }}" aria-label="{{ t.search.close }}">{{ icons.back }}</button>
           <div class="cc-search">
             <span class="cc-search-ico">{{ icons.search }}</span>
-            <input class="cc-input" ref="{{ searchAllRef }}" type="search" value="{{ sr.q }}" onChange="{{ sr.onInput }}" onKeyDown="{{ sr.onKey }}" placeholder="{{ t.search.placeholder }}" aria-label="{{ t.search.inputAria }}" role="combobox" aria-expanded="{{ sr.expanded }}" aria-controls="cc-sresults" aria-autocomplete="list" aria-activedescendant="{{ sr.activeId }}" enterKeyHint="search" autoComplete="off" autoCorrect="off" autoCapitalize="off" spellCheck="false" />
+            <input class="cc-input" ref="{{ searchAllRef }}" type="search" value="{{ sr.q }}" onChange="{{ sr.onInput }}" onKeyDown="{{ sr.onKey }}" placeholder="{{ sr.placeholder }}" aria-label="{{ t.search.inputAria }}" role="combobox" aria-expanded="{{ sr.expanded }}" aria-controls="cc-sresults" aria-autocomplete="list" aria-activedescendant="{{ sr.activeId }}" enterKeyHint="search" autoComplete="off" autoCorrect="off" autoCapitalize="off" spellCheck="false" />
             <sc-if value="{{ sr.q }}"><button class="cc-search-x" onClick="{{ sr.onClear }}" aria-label="{{ t.search.clear }}" title="{{ t.search.clear }}">✕</button></sc-if>
           </div>
           <button class="cc-linkbtn cc-sclose" onClick="{{ sr.onClose }}" aria-label="{{ t.search.close }}">{{ t.search.closeShort }}</button>
@@ -2943,7 +2943,7 @@ class Component extends DCLogic {
       groups:groups.map((g,i)=>({ ...g, hid:`cc-sg-${i}`, icon:iconOf(GROUP_ICON[g.kind]), count:g.count||"" })),
       hasRecent:!trimmed&&groups.length>0, expanded:options.length>0, activeId:active>=0?`cc-opt-${active}`:undefined,
       status:trimmed?(total?t("search.status",{count:total}):t("search.statusNone")):"",
-      onInput:e=>this.setSearchQ(e.target.value), onKey:e=>this._searchKey(e),
+      onInput:e=>this.setSearchQ(e.target.value), onKey:e=>this._searchKey(e), placeholder:t(this.state.isMobile?"find.short":"search.placeholder"),
       onClear:()=>{ this.setSearchQ(""); if(this._sInput) this._sInput.focus(); }, onClose:()=>this.closeSearch(),
       onSaved:e=>{ e.preventDefault(); this._goFromOverlay("#/saved"); },
     };
@@ -2992,7 +2992,7 @@ class Component extends DCLogic {
       { sym:gap, text:t("glossary.mapGap") },
     ];
     // What the lists say with an icon and a number or a date (ui.fact): a finger has no tooltip, so each has its word here.
-    const facts=["commitment","deadline","quest","arc","combat","event","session","played","calendar","rest","place","open","relation","captured","escaped","died"].map(k=>({ icon:iconOf(k), label:t(`glossary.fact.${k}`) }));
+    const facts=["commitment","deadline","quest","arc","combat","event","session","played","calendar","rest","place","character","open","relation","captured","escaped","died"].map(k=>({ icon:iconOf(k), label:t(`glossary.fact.${k}`) }));
     return { families, statuses, map, facts, approx:t("common.dayApprox",{n:12}) };
   }
 

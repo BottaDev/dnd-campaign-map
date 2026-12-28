@@ -619,7 +619,7 @@
       chronicleNoneT: "La Crónica",
       chronicleNoneD: "Acá se cuenta toda la historia, acontecimiento por acontecimiento, agrupada por día o por sesión. Ahora no hay ninguno a la vista.",
       sessionsT: "Sesiones",
-      sessionsD: "Cada noche de juego, con su fecha real y su registro: qué pasó, quiénes estuvieron y qué quedó abierto. Arriba, junto al título, está el resumen de la última.",
+      sessionsD: "Cada noche de juego, con su fecha real y su registro: qué pasó, quiénes estuvieron y qué quedó abierto. Arriba, junto al título, está el resumen de la última: «Anteriormente en…».",
       sessionsPhoneT: "Sesiones",
       sessionsPhoneD: "Cada noche de juego, con su fecha real y su registro: qué pasó, quiénes estuvieron y qué quedó abierto. Están en «Más»; arriba, junto al título, está el resumen de la última.",
       sessionsNoneT: "Sesiones",
@@ -696,7 +696,7 @@
       facts: "En las listas",
       fact: {
         commitment: "Compromisos", deadline: "Plazo", quest: "Misiones", arc: "Arcos narrativos", combat: "Combates", event: "Acontecimientos",
-        session: "Sesión", played: "Cuándo se jugó", calendar: "Día en el mundo", rest: "Último descanso largo", place: "Lugar", open: "Sin resolver", relation: "Relaciones",
+        session: "Sesión", played: "Cuándo se jugó", calendar: "Día en el mundo", rest: "Último descanso largo", place: "Lugar", character: "Personajes", open: "Sin resolver", relation: "Relaciones",
         captured: "Cayó en cautiverio", escaped: "Escapó", died: "Murió",
       },
       events: "Tipos de acontecimiento",

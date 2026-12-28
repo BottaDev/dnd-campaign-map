@@ -2151,7 +2151,7 @@ await check("help · centre: three tours with “Hecho”, answers that fold, ev
   await page.screenshot({ path: path.join(OUT, "help-320.png") });
   await page.locator(".cc-help-tabs button").last().tap();
   eq(await page.locator(".cc-gl-fams .cc-gl-row").count(), 13, "13 event types");
-  eq(await page.$$eval(".cc-gl-facts .cc-gl-row", rs => [rs.length, rs.every(r => r.querySelector("svg.cc-ico") && r.textContent.trim()), new Set(rs.map(r => r.querySelector("svg").innerHTML)).size]), [16, true, 16], "what each icon of the lists stands for: a drawing and its words");
+  eq(await page.$$eval(".cc-gl-facts .cc-gl-row", rs => [rs.length, rs.every(r => r.querySelector("svg.cc-ico") && r.textContent.trim()), new Set(rs.map(r => r.querySelector("svg").innerHTML)).size]), [17, true, 17], "what each icon of the lists stands for: a drawing and its words");
   eq(await page.locator(".cc-gl-badges .cc-badge").count(), 4, "4 quest statuses");
   assert((await page.locator(".cc-gl-mrow").count()) >= 11, "map marks + other marks");
   const famColours = await page.$$eval(".cc-gl-famh", els => els.map(e => getComputedStyle(e).color));
@@ -2458,7 +2458,7 @@ await check("character · phone: each number of the index with its word under it
 await check("touch · phone: whatever can be pressed in every section and every kind of entry answers on 44 px, folds open, but for the links inside a sentence", async () => {
   const { ctx, page } = await open({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, reducedMotion: "reduce" }, "#/now");
   for (const hash of ["#/chronicle", "#/chronicle/calendar", "#/sessions", "#/quests", "#/characters", "#/places", "#/arcs", "#/battles", "#/chronicle/event/s17_13", "#/sessions/session/17", "#/sessions/recap/17", "#/quests/quest/ashardalon", "#/quests/commitment/ashardalon-heart",
-    "#/characters/character/pike", "#/places/place/temple-of-sarenrae", "#/arcs/arc/torog", "#/battles/battle/hunt-for-elias"]) {
+    "#/characters/character/ereldra", "#/characters/character/pike", "#/places/place/temple-of-sarenrae", "#/arcs/arc/torog", "#/battles/battle/hunt-for-elias"]) {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.evaluate(h => { location.hash = h; }, hash); await page.waitForTimeout(400);
     await page.evaluate(() => { for (let n = 1; n;) { n = 0; document.querySelectorAll(".cc-page details:not([open]),.cc-doc details:not([open])").forEach(d => { d.open = true; n++; }); } });
@@ -2477,6 +2477,38 @@ await check("touch · phone: whatever can be pressed in every section and every 
   await ctx.close();
 });
 
+await check("text · phone 320: the longest titles of the campaign, in both languages: nothing out of the page, nothing cut, no line over another, no squeezed control", async () => {
+  const names = json("i18n/es-AR"), longest = (list, n) => list.sort((a, b) => b[1].length - a[1].length).slice(0, n).map(x => x[0]);
+  for (const lang of ["es-AR", "en"]) {
+    const named = (sec, o) => (lang !== "en" && names[sec] && names[sec][o.id] && (names[sec][o.id].title || names[sec][o.id].name)) || o.title || o.name;
+    const of = (list, sec, route, n) => longest(list.map(o => [`${route}/${o.id}`, named(sec, o)]), n);
+    const routes = ["#/now", "#/chronicle", "#/chronicle/calendar", "#/sessions", "#/quests", "#/characters", "#/places", "#/arcs", "#/battles", "#/saved", ...of(json("events"), "events", "#/chronicle/event", 2), ...of(json("quests"), "quests", "#/quests/quest", 2),
+      ...of(json("locations"), "places", "#/places/place", 2), ...of([...json("characters"), ...json("npcs")], "people", "#/characters/character", 2), ...of(json("arcs"), "arcs", "#/arcs/arc", 4), ...of(json("battles"), "battles", "#/battles/battle", 1), ...of(json("commitments"), "commitments", "#/quests/commitment", 1), "#/sessions/session/12"];
+    const { ctx, page } = await open({ viewport: { width: 320, height: 640 }, hasTouch: true, isMobile: true, reducedMotion: "reduce" }, "#/now");
+    if (lang === "en") await switchLang(page, "EN");
+    await page.evaluate(() => document.fonts.ready);
+    for (const hash of routes) {
+      await page.evaluate(h => { location.hash = h; }, hash); await page.waitForTimeout(220);
+      const bad = await page.evaluate(() => {
+        const out = [], d = document.querySelector(".cc-detail"), box = d.offsetWidth ? d : document.querySelector(".cc-main"), seen = e => e.checkVisibility({ contentVisibilityAuto: true, visibilityProperty: true }), lines = [];
+        if (box.scrollWidth > box.clientWidth + 1) out.push(`wider than the page: ${box.scrollWidth}`);
+        for (const w = document.createTreeWalker(box, NodeFilter.SHOW_TEXT); w.nextNode();) {
+          const n = w.currentNode, e = n.parentElement; if (!n.data.trim() || !seen(e) || e.closest(".cc-sr,select,option,svg,.cc-seal") || getComputedStyle(e).clip !== "auto") continue;     // a name for the ear only
+          const g = document.createRange(); g.selectNodeContents(n);
+          for (const r of g.getClientRects()) { if (r.width < 2) continue; if (r.right > innerWidth + 0.5 || r.left < -0.5) out.push(`out: ${n.data.trim().slice(0, 30)}`); if (r.top < 420) lines.push([n, r]); }
+          for (let c = e; c !== box; c = c.parentElement) { const s = getComputedStyle(c); if (c.matches(".cc-beat-n,.cc-evrow-s")) break;     // an event's own words, whole on the page its row opens
+            if (s.position === "absolute" || !/hidden|clip/.test(s.overflowX + s.overflowY)) continue; if (c.scrollWidth > c.clientWidth + 1 || c.scrollHeight > c.clientHeight + 2) out.push(`cut: ${n.data.trim().slice(0, 30)}`); break; }
+        }
+        lines.forEach(([a, r], i) => lines.slice(i + 1).forEach(([b, q]) => { if (a !== b && Math.min(r.right, q.right) - Math.max(r.left, q.left) > 2 && Math.min(r.bottom, q.bottom) - Math.max(r.top, q.top) > Math.min(r.height, q.height) * 0.25 && !a.parentElement.closest(".cc-toolbar,.cc-docbar") && !b.parentElement.closest(".cc-toolbar,.cc-docbar")) out.push(`over another: ${a.data.trim().slice(0, 24)} × ${b.data.trim().slice(0, 24)}`); }));
+        box.querySelectorAll(":is(.cc-sechead,.cc-docbar) :is(button,a.cc-latest)").forEach(e => { const r = e.getBoundingClientRect(); if (seen(e) && (r.width < 43 || r.height < 43)) out.push(`squeezed: ${e.className} ${Math.round(r.width)}×${Math.round(r.height)}`); });
+        return [...new Set(out)];
+      });
+      eq(bad, [], `${lang}, ${hash}`);
+    }
+    await ctx.close();
+  }
+});
+
 await check("lists · on a tablet and a phone on its side every section's search hint is whole, in both languages", async () => {
   for (const [opts, sizes] of [[DESKTOP, [[720, 900], [768, 1024], [820, 1180], [900, 700], [1023, 768], [1024, 768]]], [PHONE, [[844, 390], [667, 375]]]]) for (const lang of ["ES", "EN"]) {
     const { ctx, page } = await open(opts, "#/quests"); await switchLang(page, lang);
@@ -2493,11 +2525,12 @@ await check("lists · on a tablet and a phone on its side every section's search
 });
 
 await check("lists · beside an entry on a small screen: the hint is whole, and Shift+Tab never leaves anything behind the bar", async () => {
-  for (const [w, lang] of [[1024, "es-AR"], [1160, "es-AR"], [1280, "es-AR"], [1024, "en"]]) for (const h of ["chronicle/event/s13_02", "arcs/arc/sorfon-origin", "battles/battle/kraghammer-dragon", "sessions/session/12", "places/place/whitestone"]) {
+  for (const [w, lang] of [[1024, "es-AR"], [1160, "es-AR"], [1280, "es-AR"], [1024, "en"]]) for (const h of ["chronicle/event/s13_02", "arcs/arc/sorfon-origin", "battles/battle/kraghammer-dragon", "sessions/session/12", "places/place/whitestone", "characters/character/pike"]) {
     const { ctx, page } = await open({ viewport: { width: w, height: 768 } }, `#/${h}`);
     if (lang === "en") await page.click(".cc-lang button:has-text('EN')");
     const hint = await page.$eval(".cc-main .cc-toolbar input", i => { const cs = getComputedStyle(i), c = document.createElement("canvas").getContext("2d"); c.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`; return [c.measureText(i.placeholder).width, i.clientWidth, i.placeholder]; });
     assert(hint[0] <= hint[1] + 1, `${lang} ${w} ${h}: “${hint[2]}” (${Math.round(hint[0])}px) in ${hint[1]}px`);
+    if (/pike/.test(h)) eq(await page.evaluate(() => { const [i, b] = [".cc-search", "[aria-controls=cc-cast-filters]"].map(s => document.querySelector(`.cc-main .cc-toolbar ${s}`).getBoundingClientRect()); return Math.round(i.top - b.top); }), 0, `${lang} ${w} ${h}: a button alone stays beside the field`);
     if (w === 1024 && lang === "es-AR") {
       await page.evaluate(() => [...document.querySelectorAll(".cc-main a[href], .cc-main button")].filter(e => e.getClientRects().length).pop().focus());
       for (let i = 0; i < 25; i++) {
