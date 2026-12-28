@@ -49,7 +49,7 @@
 .cc-arc-strip .cc-facts{gap:2px 18px;}
 .cc-arc-span[href] .cc-fact-v{text-decoration:underline;text-decoration-color:var(--gilt-dim);text-underline-offset:3px;}
 .cc-arc-head .cc-figs{--fig:92px;} .cc-arc-head .cc-figs.is-many{--fig:64px;}
-.cc-arc-sec.is-situation{margin-top:20px;padding:16px 18px;border-left:3px solid var(--gilt);} .cc-arc-sec.is-situation>.cc-h2{margin-top:0;}
+.cc-arc-sec.is-situation{margin-top:20px;padding:16px 18px;border-left:3px solid var(--gilt);} .cc-arc-sec.is-situation>.cc-h2{margin-top:0;} .cc-arc-sec.is-situation>.cc-prose{margin:0;}
 .cc-arc-fine{margin:6px 0 0;font-size:var(--fs-meta);}
 /* What is still open: a plate each, with its mark */
 .cc-arc-open{display:grid;gap:8px;margin:0;padding:0;list-style:none;}

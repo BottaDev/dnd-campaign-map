@@ -108,8 +108,8 @@
 /* The rest of a long summary: under its first sentences, where it goes on */
 .cc-lead-more>summary{width:fit-content;gap:6px;color:var(--gilt);font-size:var(--fs-meta);} .cc-lead:has(+.cc-lead-more){margin-bottom:0;} .cc-lead-more>.cc-lead{margin-top:4px;}
 /* A long text, short (moreEl): its first clause; opened, the whole of it takes that place and the way back stands under it */
-.cc-more>summary{display:block;} .cc-more>summary::after{margin-left:2px;vertical-align:-5px;} .cc-more .cc-more-t{margin:0;}
-.cc-more-b{font-size:var(--fs-meta);font-weight:600;white-space:nowrap;color:var(--gilt);} .cc-more>summary:active .cc-more-b{color:var(--title);}
+.cc-more>summary{display:block;} .cc-more>summary::after{margin-left:-14px;vertical-align:-5px;} .cc-more .cc-more-t{margin:0;}
+.cc-more-b{padding-right:16px;font-size:var(--fs-meta);font-weight:600;white-space:nowrap;color:var(--gilt);} .cc-more>summary:active .cc-more-b{color:var(--title);}
 .cc-more[open]>summary>.cc-more-t,.cc-more:not([open]) .is-less,.cc-more[open] .cc-more-b:not(.is-less){display:none;}
 .cc-more[open]{display:flex;flex-direction:column-reverse;align-items:flex-start;} .cc-more>p{margin-block:0;}
 @media (max-width:719px),(pointer:coarse){ .cc-more>summary{min-height:44px;} .cc-more[open]>summary{display:flex;align-items:center;min-height:48px;} }

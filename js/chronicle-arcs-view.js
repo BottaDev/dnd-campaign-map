@@ -10,7 +10,6 @@
 
   // The section's filters, this visit only (never stored): status, kind of arc and character, "" = any.
   const NO_FILTERS = { status: "", scope: "", person: "" };
-  const SHOWN_WHOLE = 180;                                  // a situation up to this long is read at once: its first clause alone would say too little
   const MORE_PEOPLE = 9;                                    // figures of participants shown before "Show N more"
   const MORE_ARCS = 3;                                      // the same for the arcs listed on another entry's page
   const LINE_WHY = 90;                                      // how much of the sentence a search found is told on a compact line
@@ -238,7 +237,7 @@
     const english = arc.enOnly.length ? h("p", { className: "cc-lore-note" }, t("arcs.inEnglish")) : null;
 
     // Where it stands: the arc's own words, else the latest moment recorded (a link), said as such — never inferred.
-    const situation = arc.situation ? part(ui, "is-situation cc-well", t("arcs.situation"), null, arc.situation.length > SHOWN_WHOLE ? more("situation", "cc-prose") : h("p", { className: "cc-prose", lang: langOf(arc, "situation") }, arc.situation))
+    const situation = arc.situation ? part(ui, "is-situation cc-well", t("arcs.situation"), null, more("situation", "cc-prose"))
       : last ? part(ui, "is-situation cc-well", t("arcs.situation"), null, h("div", { className: "cc-where" },
         h("div", { className: "cc-where-k" }, t("arcs.lastRecorded")),
         h("p", { className: "cc-where-t" }, h("a", { className: "cc-a", href: ui.href("event", last.id) }, ui.title(last)), ` · ${ui.sessLabel(last.session)}`)),

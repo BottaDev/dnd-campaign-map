@@ -517,12 +517,14 @@ await check("desktop · commitments (fixture): page, state, favourite and histor
   assert(facts.includes("Plazo≈ Día 41") && facts.includes("Vence al día siguiente; la hora no está registrada"), `no hours counted down: ${facts}`);
   assert(facts.includes("12 Misuthar 867") && facts.includes("Día 40 · 11 Misuthar 867"), `real dates: ${facts}`);
   eq(facts.split("registrado como «40 Horisal 867»").length - 1, 1, "what the logs wrote for day 40, once");
-  // At the top, each with its icon or portrait: how it stands, by when, who must keep it, who imposes it.
-  eq(await page.$$eval(".cc-detail .cc-cal-status>a", as => as.map(a => [a.querySelector(".cc-flabel").textContent, a.querySelector(".cc-fact-v").textContent, a.getAttribute("href").split("/").pop(), !!a.querySelector(".cc-seal")])),
-    [["Responsable", "Ereldra", "ereldra", true], ["Lo exige", "Ashardalon", "ashardalon", true]], "who must keep it, who imposes it");
+  // In the head how it stands and by when; right under it who imposes it and who must keep it, each a figure.
+  eq(await page.$$eval(".cc-detail .cc-cal-parties>a", as => as.map(a => [a.querySelector(".cc-flabel").textContent, a.querySelector(".cc-fact-v").textContent, a.getAttribute("href").split("/").pop(), !!a.querySelector(".cc-fig")])),
+    [["Lo exige", "Ashardalon", "ashardalon", true], ["Responsable", "Ereldra", "ereldra", true]], "who imposes it, who must keep it");
+  const tint = sel => page.$eval(sel, e => getComputedStyle(e).getPropertyValue("--tint").trim()), ember = await page.$eval(".cc-app", e => getComputedStyle(e).getPropertyValue("--ember").trim());
+  eq([await page.locator(".cc-detail .cc-ehead .cc-cal-status").count(), await page.locator(".cc-detail .cc-ehead>.cc-sig .cc-em").count(), await tint(".cc-detail .cc-ehead")], [1, 1, ember], "in its head, with its emblem, in ember while a deadline runs");
   eq([await text(page, ".cc-detail .cc-cal-status .cc-fact .cc-fact-v"), await aloud(page, ".cc-detail .cc-cal-status .cc-fact")], ["≈ Día 41 · hora no registrada", "Plazo: ≈ Día 41 · Vence al día siguiente; la hora no está registrada"], "the deadline in few words, whole for a screen reader");
-  eq(await page.$eval(".cc-detail .cc-commit", e => [".cc-doc-h", ".cc-cal-status", ".cc-defs"].map(q => e.querySelector(q)).every((x, i, all) => !i || !!(all[i - 1].compareDocumentPosition(x) & 4))), true, "the facts right under the name, their sources after");
-  eq(await page.$$eval(".cc-detail .cc-commit .cc-chips a", as => as.map(a => a.getAttribute("href").split("/").pop())), ["pike"], "the chips are only who else is involved");
+  eq(await page.$eval(".cc-detail .cc-commit", e => [".cc-doc-h", ".cc-cal-status", ".cc-cal-parties", ".cc-defs"].map(q => e.querySelector(q)).every((x, i, all) => !i || !!(all[i - 1].compareDocumentPosition(x) & 4))), true, "the facts right under the name, their sources after");
+  eq(await page.$$eval(".cc-detail .cc-commit .cc-toks a", as => as.map(a => a.getAttribute("href").split("/").pop())), ["pike"], "the board is only who else is involved");
   await shot(page, "desktop-commitment");
   // Favourites and recently viewed keep commitment entries.
   await page.click(".cc-detail .cc-favbtn");
@@ -546,6 +548,7 @@ await check("desktop · commitments (fixture): page, state, favourite and histor
   eq(await page.$eval(".cc-detail .cc-cal-status .cc-fact.tone-unknown:last-child", f => [f.querySelector(".cc-fact-v").textContent, f.querySelector(".cc-sr").textContent]), ["No consta quién responde", "Responsable: No consta quién responde"], "and that nobody is recorded as answering for it, in the list's words");
   await goto(page, "#/chronicle/commitment/fx-limbo"); await page.waitForFunction(() => /soul moves on/.test((document.querySelector(".cc-detail .cc-doc-h") || {}).textContent || ""));
   assert(!(await page.textContent(".cc-detail .cc-commit")).includes("No consta"), "settled, it no longer matters");
+  assert(await tint(".cc-detail .cc-ehead") !== ember, "nor does its deadline burn any more");
   await goto(page, "#/sessions/session/8");
   await page.waitForSelector(".cc-detail .cc-xblocks .cc-cal-span");     // its own block, wherever the page puts it
   eq(await text(page, ".cc-detail .cc-xblocks .cc-cal-span"), "Días 32–35 · 4 días", "a session's time in the story");

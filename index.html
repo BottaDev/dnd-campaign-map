@@ -1292,6 +1292,8 @@ const XB_PLACES = {
 const FOLD_FROM = 6;
 // A quest's summary of more words than LEAD_MAX shows its first sentences, LEAD_MIN words of them at least; the rest in a fold.
 const LEAD_MAX = 110, LEAD_MIN = 45;
+// A feature's text (moreEl) of more words than max shows its first clauses, min words of them at least.
+const MORE = { max:30, min:6, clause:true };
 // A map caption's width per letter, px (small capitals at 11px, spaced): enough to tell which captions would touch.
 const CAPTION_CH = 7.8;
 const FAV_KINDS = { event:1, session:1, quest:1, character:1, place:1, arc:1, battle:1, commitment:1 };
@@ -2468,11 +2470,11 @@ class Component extends DCLogic {
         emblemOf(x.emblem),h("span",{className:"cc-leaf-l"},x.label),x.n!=null?h("span",{className:"cc-leaf-n","aria-label":x.nLabel},x.n):null); }));
   }
   tabPanelEl(o,...kids){ return h("div",{key:o.key||o.tab,className:"cc-leafp"+(o.cls?` ${o.cls}`:""),id:`${o.id}-p-${o.tab}`,role:"tabpanel","aria-labelledby":`${o.id}-t-${o.tab}`,hidden:!o.on,tabIndex:o.focusable?0:undefined},...kids); }
-  // A long text, short: its first clause (M.firstClause) and, once opened, the whole of it in its place. o = {key, cls (the
-  // paragraph's), lang}. A text that is one clause is its paragraph.
+  // A long text, short: how it begins (leadOf, MORE) and, once opened, the whole of it in its place. o = {key, cls (the
+  // paragraph's), lang}. One that is not long is its paragraph.
   moreEl(text,o){
-    const x=o||{}, c=M.firstClause(text), p=s=>h("p",{key:"p",className:x.cls||"cc-prose",lang:x.lang},s);
-    return !c.cut?p(text):h("details",{key:x.key||"more",className:"cc-more"},h("summary",null,h("span",{className:`cc-more-t ${x.cls||"cc-prose"}`,lang:x.lang},c.text.replace(/[.\s]+$/,""),"…")," ",h("span",{className:"cc-more-b"},this.t("quest.readOn")),h("span",{className:"cc-more-b is-less"},this.t("common.readLess"))),p(text));
+    const x=o||{}, [start,rest]=this.leadOf(text,MORE), p=s=>h("p",{key:"p",className:x.cls||"cc-prose",lang:x.lang},s);
+    return !rest?p(text):h("details",{key:x.key||"more",className:"cc-more"},h("summary",null,h("span",{className:`cc-more-t ${x.cls||"cc-prose"}`,lang:x.lang},start.replace(/[.;:\s]+$/,""),"…")," ",h("span",{className:"cc-more-b"},this.t("quest.readOn")),h("span",{className:"cc-more-b is-less"},this.t("common.readLess"))),p(text));
   }
   // A status / result badge: the tone's icon and its label (never colour alone).
   badgeEl(tone,label,id){ return h("span",{className:`cc-badge tone-${tone||"other"}`,id},this.statusIcon(tone),label); }
@@ -3320,13 +3322,14 @@ class Component extends DCLogic {
           p.hasNotes?h("div",{className:"cc-plot-k"},t("session.notes")):null,p.hasNotes?h("ul",{className:"cc-bullets notes"},p.notes.map((x,i)=>h("li",{key:i},x))):null):null));
   }
   // A long text for a page's lead: its first sentences, whole, and the rest (nothing when it is short enough to show at once).
-  leadOf(text){
-    const words=s=>s.split(/\s+/).filter(Boolean).length; if(words(text||"")<=LEAD_MAX) return [text,""];
+  // o = other limits: {max, min} words, `clause` = it may also stop at a «;» or a «:».
+  leadOf(text,o){
+    const {max,min,clause}=o||{max:LEAD_MAX,min:LEAD_MIN}, words=s=>s.split(/\s+/).filter(Boolean).length; if(words(text||"")<=max) return [text,""];
     let at=0;
     while(at<text.length){
       const left=text.slice(at).trimStart(), c=M.firstClause(left), dot=/\.[)\]}»”"'’]*$/.test(c.text);     // a clause that ends in «;» or «:» comes without it
       if(!c.cut) return [text,""];
-      at=text.length-left.length+c.text.length+(dot?0:1); if(dot&&words(text.slice(0,at))>=LEAD_MIN) break;
+      at=text.length-left.length+c.text.length+(dot?0:1); if((dot||clause)&&words(text.slice(0,at))>=min) break;
     }
     return [text.slice(0,at).trim(),text.slice(at).trim()];
   }
