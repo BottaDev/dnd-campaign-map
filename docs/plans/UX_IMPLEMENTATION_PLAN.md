@@ -1,6 +1,6 @@
 # Plan de implementación UX/UI
 
-> 27-12-2026 · Team Lead. Punto de partida: `main` @ `e039161`. **aprobado por el DM el 27-12-2026, con las cinco recomendaciones (D1–D5).**
+> 27-12-2026 · Team Lead. Punto de partida: `main` @ `e039161`. **Aprobado por el DM el 27-12-2026, con las cinco recomendaciones (D1–D5).**
 > Se apoya en [UX_AUDIT.md](../qa/UX_AUDIT.md) (hallazgos `U-`).
 
 ## 1. Enfoque
