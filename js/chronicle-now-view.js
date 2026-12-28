@@ -111,9 +111,10 @@
       return pl ? { icon: ui.placeIcon(pl), lead: p.place.confirmed ? "" : `${missing ? `${missing}. ` : ""}${t("now.lastPlace")}${old(p.place.session)}: `, place: pl, note: beside.get(p.id) || "" } : { lead: missing || t("now.group.missing", { n }) }; };
     const card = id => {
       const p = pcOf.get(id), pc = m.personById.get(id), key = `pc:${id}`, on = isOpen(key), dom = `cc-now-pc-${id}`, scene = p.eventId ? m.eventById.get(p.eventId) : null, w = where(p), role = M.classOf(pc);
-      const quests = [...p.goalIds.map(q => [t("now.goal"), q]), ...p.shared.flatMap(x => x.questIds.map(q => [t(x.theirs ? "now.theirs" : "now.with", { names: names(x.withIds) }), q]))];
+      // Theirs first; a goal recorded as somebody else's that also names them goes last, said to be so, and out of the number.
+      const quests = [...p.goalIds.map(q => [t("now.goal"), q]), ...[...p.shared].sort((a, b) => a.theirs - b.theirs).flatMap(x => x.questIds.map(q => [t(x.theirs ? "now.theirs" : "now.with", { names: names(x.withIds) }), q]))];
       const lateOf = c => (late(stateOf(c)) ? ` · ${late(stateOf(c))}` : ""), missed = p.commitmentIds.filter(lateOf);
-      const holds = ui.facts([["commitments", p.commitmentIds], ["quests", quests], ["arcs", p.arcIds]].map(([k, list]) => (list.length ? ui.factOf(k, { count: list.length }) : null)));
+      const holds = ui.facts([["commitments", p.commitmentIds], ["quests", p.questIds], ["arcs", p.arcIds]].map(([k, list]) => (list.length ? ui.factOf(k, { count: list.length }) : null)));
       const first = p.effects.length ? M.firstClause(p.effects[0]) : null, more = first && (first.cut || p.effects.length > 1);
       const line = (k, label, ...body) => h("div", { key: k }, h("dt", { className: "cc-flabel" }, label), h("dd", null, ...body));
       const list = (cls, ...els) => h("dl", { key: cls, className: `is-${cls}` }, ...els);

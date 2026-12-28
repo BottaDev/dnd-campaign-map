@@ -21,9 +21,8 @@
   const calendar = () => { const c = B.calendar(); return c && typeof c.dateKey === "function" ? c : null; };
 
   // ── Icons ──────────────────────────────────────────────────────────────────
-  // A result's icon is its tone's; a fate's is its own. Only what was won, lost or died takes a colour, on its icon: a
+  // A result's icon is its tone's; a fate's is its own (B.FATE_ICON). Only what was won, lost or died takes a colour, on its icon: a
   // withdrawal or a prisoner is no alarm (docs/DESIGN_SYSTEM.md › Colour), and the word always says it.
-  const FATE_ICON = { survived: "survived", dead: "died", captured: "captured", defeated: "defeat", escaped: "escaped", left: "retreat", moved: "side", unknown: "unknown" };
   const iconOfTone = tone => (tone === "other" ? "unknown" : tone);
   const loud = tone => (["victory", "defeat", "died"].includes(tone) ? tone : undefined);
 
@@ -222,7 +221,7 @@
       .filter(([els]) => els.length).map(([els, icon]) => h("span", { key: icon, className: "cc-by" }, ui.icon(icon), dotted(els, icon))), "by");
 
     // How someone ended the battle: its icon and the words (never colour alone).
-    const fateEl = (fate, label, key) => h("span", { key, className: "cc-bt-fate" + (loud(B.FATE_TONES[fate]) ? ` tone-${B.FATE_TONES[fate]}` : "") }, ui.icon(FATE_ICON[fate]), h("span", null, label));
+    const fateEl = (fate, label, key) => h("span", { key, className: "cc-bt-fate" + (loud(B.FATE_TONES[fate]) ? ` tone-${B.FATE_TONES[fate]}` : "") }, ui.icon(B.FATE_ICON[fate]), h("span", null, label));
     // The summary, before anything else: every recorded result with what proves it; when, in which sessions and where; then
     // how many are known to have been there and how everyone came out of it.
     const tally = B.tally(b), endings = B.endings(b);
@@ -330,7 +329,7 @@
       const at = B.sidesOf(b, p.id), { fate, participant } = B.fateOf(b, p.id);
       const { later, mention } = afterOf(ui, b, at.map(x => x.participant).filter(x => x.later).pop() || participant);
       return row(ui, b, [ui.facts([scaleFact(ui, b), ...resultFacts(ui, b), ui.fact("side", tb(ui, "sideIs", { side: at.map(x => x.side.label).join(" → ") }), { key: "side" }),
-        fate === "unknown" ? null : ui.fact(FATE_ICON[fate], tb(ui, "inBattle", { fate: lower(tb(ui, `personal.${fate}`)) }), { key: "fate", tone: loud(B.FATE_TONES[fate]) }), whenFact(ui, b)]),
+        fate === "unknown" ? null : ui.fact(B.FATE_ICON[fate], tb(ui, "inBattle", { fate: lower(tb(ui, `personal.${fate}`)) }), { key: "fate", tone: loud(B.FATE_TONES[fate]) }), whenFact(ui, b)]),
         ...at.map(x => x.participant.note).filter(Boolean).map((note, i) => line(ui, `n${i}`, note)),
         later ? line(ui, "l", `${tb(ui, "then")} ${later.text} (${ui.sessLabel(later.session)})`) : null,
         mention ? line(ui, "m", tb(ui, "mention", { n: mention.session })) : null]);

@@ -2752,7 +2752,7 @@ class Component extends DCLogic {
   // anybody else (and without the Now feature).
   _ownCounts(p){
     const N=M.peer("now"), own=N&&N.memberOf?N.memberOf(this.model,p.id):null;
-    return own?{ commitments:own.commitmentIds.length, quests:own.goalIds.length+own.shared.reduce((n,k)=>n+k.questIds.length,0), arcs:own.arcIds.length }:null;
+    return own?{ commitments:own.commitmentIds.length, quests:own.questIds.length, arcs:own.arcIds.length }:null;
   }
   _buildPeople(){
     const m=this.model, t=this.t, st=this.state, find=this._findVm("characters"), r=this._found("characters"), words=r.searching?find.query:"";
@@ -2770,17 +2770,17 @@ class Component extends DCLogic {
     // How a battle left them, in the battle log's words and with its session: the past, never how they are today. What was
     // documented after a death stands beside it.
     const fateEl=(x,after)=>{ const b=m.battleById.get(x.battleId), said=t(`battles.personal.${x.fate}`), later=x.later&&x.later.session!=null?x.later:null;
-      return this.factEl({dead:"died",left:"unknown",defeated:"combat"}[x.fate]||x.fate,[said,x.session!=null?t("fact.session",{n:x.session}):""].filter(Boolean).join(" · ")+(later&&x.fate==="dead"?`, ${t("characters.after",{n:later.session})}`:""),
+      return this.factEl(M.peer("battles").FATE_ICON[x.fate],[said,x.session!=null?t("fact.session",{n:x.session}):""].filter(Boolean).join(" · ")+(later&&x.fate==="dead"?`, ${t("characters.after",{n:later.session})}`:""),
         { key:`${x.battleId}:${x.fate}`, tone:x.fate==="dead"?"danger":undefined, label:[`${said}: ${b.title}`,x.session!=null?this.sessLabel(x.session):"",later&&!after?`${t("characters.later",{session:this.sessLabel(later.session)})}: ${later.text}`:""].filter(Boolean).join(" · ") }); };
-    const nowEl=whole=>whole?this.factEl("session",t("characters.namedIn",{n:cast.through})):this.factOf("session",{n:cast.through},{ label:t("characters.namedIn",{n:cast.through}) }),
-      dueEl=(n,whole)=>whole?this.factEl("commitment",t("characters.inOpen",{count:n})):this.factOf("commitments",{count:n},{ label:t("characters.inOpen",{count:n}) });
+    // In words: a number beside the hourglass would be what they answer for, as on a party member's card.
+    const nowEl=()=>this.factEl("session",t("characters.namedIn",{n:cast.through})), dueEl=n=>this.factEl("commitment",t("characters.inOpen",{count:n}));
     // The one quiet fact of a compact row: what the filter in use looks for; else how a battle left them, their kind, …
     const raceOf=p=>[p.race,p.memberIds.length?t("common.members",{count:p.memberIds.length}):""].filter(Boolean).join(" · ");
     const quiet=(p,x)=>{ const last=x.fates[x.fates.length-1], told=f.fate&&x.fates.filter(k=>k.fate===f.fate).pop();
       if(told) return [fateEl(told)];
-      if(f.now) return [f.now==="session"?nowEl(true):dueEl(x.commitmentIds.length,true)];
+      if(f.now) return [f.now==="session"?nowEl():dueEl(x.commitmentIds.length)];
       if(last&&["dead","captured","escaped"].includes(last.fate)&&!(last.fate==="dead"&&last.later)) return [fateEl(last)];
-      return raceOf(p)||(x.commitmentIds.length?[dueEl(x.commitmentIds.length,true)]:x.inLast?[nowEl(true)]:x.fates.length?[fateEl(last)]:""); };
+      return raceOf(p)||(x.commitmentIds.length?[dueEl(x.commitmentIds.length)]:x.inLast?[nowEl()]:x.fates.length?[fateEl(last)]:""); };
     // The party members they are tied to: portraits in a compact row, the log's own words in a detailed one.
     const doubt=k=>k.suspected?" (?)":"";
     const tiesEl=x=>!x.ties.length?null:h("span",{className:"cc-cast-ties",title:t("characters.tiedTo",{names:x.ties.map(k=>nameOf(k.id)+doubt(k)).join(t("common.listSep"))})},
@@ -3287,10 +3287,11 @@ class Component extends DCLogic {
       const say=(e,i)=>h("span",{key:i,className:"cc-sit-l"},e), [first,...rest]=own.effects, fold=rest.length>0&&own.effects.join(" ").split(/\s+/).length>LEAD_MIN;
       row("state","effects",t("now.state"),say(first),...(fold?[h("details",{key:`st:${p.id}`,className:"cc-disc is-plain cc-lead-more"},h("summary",null,t("quest.readOn")),rest.map(say))]:rest.map(say)),sub(h("a",{className:"cc-a",href:this.href("session",n)},t("now.effectsSrc",{n})))); }
     if(x) x.fates.forEach(k=>{ const b=m.battleById.get(k.battleId);
-      row(`f:${k.battleId}`,{dead:"died",left:"unknown",defeated:"combat"}[k.fate]||k.fate,t(`battles.personal.${k.fate}`),link("battle",b,b.title),k.session!=null?sub(sess(k.session)):null,
+      row(`f:${k.battleId}`,M.peer("battles").FATE_ICON[k.fate],t(`battles.personal.${k.fate}`),link("battle",b,b.title),k.session!=null?sub(sess(k.session)):null,
         k.later?h("span",{className:"cc-sit-l"},k.later.session!=null?`${t("characters.later",{session:this.sessLabel(k.later.session)})}: `:"",k.later.text):null); });
-    // Whoever was there: their latest scene, with its place. Whoever an event only names: the last time it does, and no place.
-    if(last){ const ev=m.eventById.get(last.eventId); row("scene","event",t(last.present?"now.scene":"person.lastMention"),link("event",ev,this.title(ev)),sub(at&&(!pl||pl.id!==at.id)?`${at.name} · `:null,sess(ev.session)," · ",this.dayText(ev))); }
+    // Whoever was there: their latest scene, with its place. Whoever is only named: the last time, in an event or in a session's log, and no place.
+    if(last&&!last.eventId){ const s=m.sessionByNo.get(last.session); row("scene","session",t("person.lastMention"),link("session",{id:last.session},s&&s.title?`${sess(last.session)} — ${s.title}`:sess(last.session))); }
+    else if(last){ const ev=m.eventById.get(last.eventId); row("scene","event",t(last.present?"now.scene":"person.lastMention"),link("event",ev,this.title(ev)),sub(at&&(!pl||pl.id!==at.id)?`${at.name} · `:null,sess(ev.session)," · ",this.dayText(ev))); }
     return { title:own?t("person.situation",{n:N.castOf(m).through}):t("person.lastKnown"), el:rows.length?h("dl",{className:"cc-defs cc-sit"},rows):null };
   }
   _personVm(p){
@@ -3308,8 +3309,8 @@ class Component extends DCLogic {
     // Their quests: first the active ones that are their own (or, for anyone outside the party, the active ones); the rest —
     // the party's, those that only name them, the closed ones — in one fold. A handful is shown whole.
     const all=p.questIds.map(id=>m.questById.get(id)).sort((a,b)=>a.statusOrder-b.statusOrder||(b.lastSession||0)-(a.lastSession||0)), active=all.filter(q=>q.status==="active");
-    const N=M.peer("now"), theirs=N&&N.memberOf?N.memberOf(m,p.id):null;      // a member's own: their goals, then the ones that name them with others
-    const own=p.kind!=="pc"?active:theirs?[...theirs.goalIds,...theirs.shared.flatMap(x=>x.questIds)].map(id=>m.questById.get(id)):[];
+    const N=M.peer("now"), theirs=N&&N.memberOf?N.memberOf(m,p.id):null;      // a member's own: their goals and the shared ones, never somebody else's that names them
+    const own=p.kind!=="pc"?active:theirs?theirs.questIds.map(id=>m.questById.get(id)):[];
     const first=!own.length||(all.length<=4&&!theirs)?all:own, rest=all.filter(q=>!first.includes(q)), split=rest.length>0;
     const rows=(list,bare)=>h("div",{className:"cc-rows"},list.map(q=>this.relRowEl(bare?{...this.questRow(q),badge:""}:this.questRow(q))));
     const aliases=p.aliases.filter(a=>!same(a,p.name)).join(t("common.listSep"));

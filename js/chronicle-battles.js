@@ -34,6 +34,7 @@
   // How a person ended the battle, in the order a summary tells it: their recorded outcome, else "left" (a recorded
   // `leftAt` with no outcome), else "unknown". Each with its own tone and icon.
   const FATE_TONES = { survived: "survived", dead: "died", captured: "captured", defeated: "defeat", escaped: "escaped", left: "other", unknown: "other" };
+  const FATE_ICON = { survived: "survived", dead: "died", captured: "captured", defeated: "defeat", escaped: "escaped", left: "retreat", moved: "side", unknown: "unknown" };
   const FATE_ORDER = Object.keys(FATE_TONES);
   // The fields a record may hold: anything else (hp, initiative…) is outside the battle log's scope.
   const FIELDS = {
@@ -464,8 +465,9 @@
 
   const extension = {
     id: "battles", order: 30, files: ["battles"], kinds: { battle: m => m.battleById },
-    // What other features read (ChronicleModel.peer("battles")): the dashboard, and the cast it gathers (fateOf).
-    api: { ongoing, pendingFates, recent, mainOutcome, fateOf },
+    // What other features read (ChronicleModel.peer("battles")): the dashboard, and the cast it gathers (fateOf, and
+    // the icon of each way of ending, one for every page).
+    api: { ongoing, pendingFates, recent, mainOutcome, fateOf, FATE_ICON },
     build, validate, checkTranslations,
     search: { kind: "battle", entries: all, tie: b => b.titleEn,
       // "15" / "s15": the battles of session 15; a bare number with no such session = a campaign day.
@@ -473,7 +475,7 @@
   };
   if (Model && typeof Model.use === "function") Model.use(extension);
 
-  return { extension, calendar, STATUS, SCALES, RESULTS, INVOLVEMENT, PERSONAL_OUTCOMES, MOMENT_ROLES, CORE_ROLES, FATE_TONES, FIELDS,
+  return { extension, calendar, STATUS, SCALES, RESULTS, INVOLVEMENT, PERSONAL_OUTCOMES, MOMENT_ROLES, CORE_ROLES, FATE_TONES, FATE_ICON, FIELDS,
     has, all, find, list, filterOptions, mainOutcome, roleIn, sidesOf, sideOf, sessionsOf, fateOf, tally, endings, byFirst,
     forEvent, forPerson, forSession, forPlace, forQuest, forArc, ongoing, pendingFates, mentionOf, recent };
 });

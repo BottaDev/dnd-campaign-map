@@ -1240,6 +1240,10 @@ await check("characters · the page: an index whose numbers hold and take you th
     const row = await page.evaluate(() => { const d = [...document.querySelectorAll(".cc-detail .cc-sit .cc-def")].pop(), h = [...document.querySelectorAll(".cc-detail .cc-h2")].map(x => x.textContent.trim()); return [d.querySelector("dt").textContent.trim(), d.querySelector(".sub").textContent.replace(/\u00a0/g, " "), h.some(x => /^Apariciones/.test(x)), h.some(x => /^Menciones/.test(x))]; });
     assert(row[0] === "Última mención" && /^Sesión \d+ · Día \d+$/.test(row[1]) && !row[2] && row[3], `${id}: ${JSON.stringify(row)}`);
   }
+  // Allura's last event is of session 2, and session 10's log names her: that is the last time.
+  await page.evaluate(() => { location.hash = "#/characters/character/allura"; }); await page.waitForSelector('.cc-main a[href$="/allura"][aria-current]');
+  const said = await page.evaluate(() => { const d = [...document.querySelectorAll(".cc-detail .cc-sit .cc-def")].pop(), a = d.querySelector("dd a"); return [d.querySelector("dt").textContent.trim(), a.textContent.slice(0, 11), a.getAttribute("href")]; });
+  eq(said, ["Última mención", "Sesión 10 —", "#/characters/session/10"], "allura: the log's, not her last event");
   await page.evaluate(() => { location.hash = "#/chronicle/event/s17_13"; }); await page.waitForSelector('.cc-detail .cc-chip[href$="/torog"]');
   eq(await page.locator('.cc-detail .cc-chip[href$="/torog"] .cc-seal svg').count(), 1, "the same symbol on every chip");
   await ctx.close();

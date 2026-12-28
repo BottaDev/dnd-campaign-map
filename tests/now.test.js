@@ -275,6 +275,10 @@ test("12b · on a card, a goal shared with others is told apart from one recorde
   assert.deepEqual(of("ereldra").shared, [{ withIds: ["mortis"], theirs: false, questIds: ["voice-beneath-temple"] }], "nobody's own is recorded: shared by whom it names");
   assert.deepEqual(of("mortis").shared, [{ withIds: ["ereldra"], theirs: true, questIds: ["soul-forge"] }, { withIds: ["ereldra"], theirs: false, questIds: ["voice-beneath-temple"] }], "with the same person, two different things");
   assert.deepEqual([of("ereldra").goalIds.includes("soul-forge"), of("sorfon").goalIds.includes("pelor-charge")], [true, true], "their own, on their own cards");
+  // The number beside a name counts what is theirs: the same quests as «De Mortis» in Quests, never somebody else's.
+  const m = build(loadFrozenData()), mine = id => m.quests.filter(q => q.status === "active" && (o => o && o.kind !== "group" && o.ids.includes(id))(N.questOwner(m, q))).map(q => q.id).sort();
+  n.party.forEach(p => assert.deepEqual([...p.questIds].sort(), mine(p.id), p.id));
+  assert.deepEqual([of("mortis").questIds.includes("soul-forge"), of("ayante").questIds.includes("pelor-charge")], [false, false]);
 });
 
 test("13 · protagonistIds says whose goal it is where the names cannot; nobody else changes", () => {
@@ -390,13 +394,15 @@ test("18 · castFilter and castOptions: combined, among a search's matches, only
 
 test("18b · lastOf: a member was in the event and has its place; whoever an event only names never gets a place from it", () => {
   const m = build(loadFrozenData());
-  m.people.forEach(p => { const x = N.lastOf(m, p.id);
-    if (!p.eventIds.length) return assert.equal(x, null, `${p.id}: no event`);
-    const e = m.eventById.get(p.eventIds[p.eventIds.length - 1]);
+  m.people.forEach(p => { const x = N.lastOf(m, p.id), e = m.eventById.get(p.eventIds[p.eventIds.length - 1]), logged = p.sessionNos[p.sessionNos.length - 1];
+    if (!e && logged == null) return assert.equal(x, null, `${p.id}: nowhere`);
+    // A later log that names them, with no event of it that does, is the last word: «Última mención» is really the last.
+    if (p.kind !== "pc" && (!e || logged > e.session)) return assert.deepEqual(x, { eventId: null, session: logged, present: false, placeId: null }, `${p.id}: named by a log`);
     assert.deepEqual([x.eventId, x.session], [e.id, e.session], p.id);
     if (p.kind === "pc") assert.deepEqual([x.present, x.placeId], [true, e.locationId || null], `${p.id}: there, with its place`);
     else assert.deepEqual([x.present, x.placeId], [false, null], `${p.id}: named, no place`); });
   assert.ok(m.people.some(p => p.kind !== "pc" && p.eventIds.length && m.eventById.get(p.eventIds[p.eventIds.length - 1]).locationId), "and some of those events have one");
+  assert.deepEqual([N.lastOf(m, "allura").session, m.eventById.get(m.personById.get("allura").eventIds.slice(-1)[0]).session], [10, 2], "named in session 10's log, after her last event");
   assert.equal(N.lastOf(m, "nobody"), null);
 });
 

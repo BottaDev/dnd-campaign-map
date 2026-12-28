@@ -554,6 +554,9 @@ test("16b · every result has an icon of its own: «Inconcluso» and «Ambiguo»
   const drawn = Object.keys(B.RESULTS).map(r => { assert.ok(shapes[B.RESULTS[r]], r); return JSON.stringify(shapes[B.RESULTS[r]]); });
   assert.equal(drawn.length, 6);
   assert.equal(new Set(drawn).size, drawn.length);
+  // How somebody ended has one icon too, whichever page tells it: the page and the cards take this table, none keeps its own.
+  assert.deepEqual(Object.keys(B.FATE_TONES).filter(f => !B.FATE_ICON[f]), []); assert.equal(Model.peer("battles").FATE_ICON, B.FATE_ICON);
+  for (const f of ["index.html", "js/chronicle-battles-view.js"]) assert.ok(!/\{\s*(?:survived:"survived",\s*)?dead:\s*"died"/.test(readText(f)), f);
 });
 
 test("17 · the shipped data (D8/D9): one hunt for Elías, the dragon at Kraghammer; both languages; no battles.* issue", () => {

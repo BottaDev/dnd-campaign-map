@@ -229,7 +229,8 @@
 
     // A member's card: where they were left, then only what is theirs — never every quest or arc they took part in. In
     // `shared`, the quests that name them with others: `theirs` = the goal is recorded as those others' (`withIds`), and
-    // the member is only named in it; else it is shared with everyone it names.
+    // the member is only named in it; else it is shared with everyone it names. `questIds` = their own: their goals and the
+    // shared ones, never somebody else's — what the number beside their name counts, wherever it shows.
     const party = members.map(p => {
       const shared = new Map();
       quests.forEach(x => {
@@ -240,10 +241,10 @@
         if (!shared.has(key)) shared.set(key, { withIds, theirs, questIds: [] });
         shared.get(key).questIds.push(x.id);
       });
+      const goalIds = quests.filter(x => questRole(model, model.questById.get(x.id), p.id) === "personal").map(x => x.id);
       return { ...p,
         effects: effects.filter(e => e.owner === p.id).map(e => e.text),
-        goalIds: quests.filter(x => questRole(model, model.questById.get(x.id), p.id) === "personal").map(x => x.id),
-        shared: [...shared.values()],
+        goalIds, shared: [...shared.values()], questIds: [...goalIds, ...[...shared.values()].filter(x => !x.theirs).flatMap(x => x.questIds)],
         arcIds: active.filter(a => arcs.roleOf(a, p.id) === "protagonist").map(a => a.id),
         commitmentIds: commitments.filter(c => c.ownerIds.includes(p.id)).map(c => c.id) };
     });
@@ -271,10 +272,13 @@
     return out;
   }
 
-  // The latest event that has somebody. Its characterIds were there; its npcIds are everyone it NAMES, there or not: whoever
-  // is only named gets no place from it (`placeId` null, `present` false), and no page says they were seen.
+  // The last the records say of somebody: their latest event. Its characterIds were there; its npcIds are everyone it NAMES,
+  // there or not: whoever is only named gets no place from it (`placeId` null, `present` false), and no page says they were
+  // seen. When a later session's log names them and none of its events does, that log is the last word (`eventId` null).
   function lastOf(model, id) {
     const p = model.personById.get(id), e = p ? p.eventIds.map(x => model.eventById.get(x)).filter(Boolean).pop() : null;
+    const logged = p && p.kind !== "pc" && p.sessionNos.length ? p.sessionNos[p.sessionNos.length - 1] : null;
+    if (logged != null && (!e || logged > e.session)) return { eventId: null, session: logged, present: false, placeId: null };
     if (!e) return null;
     const present = e.characterIds.includes(id);
     return { eventId: e.id, session: e.session, present, placeId: present ? e.locationId || null : null };
