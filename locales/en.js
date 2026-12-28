@@ -37,7 +37,6 @@
       arcs: "Arcs",
       battles: "Battle Log",
       now: "Now",
-      search: "Search",                                 // on the phones' bottom bar
       more: "More",
       moreAria: "More sections",
       // What each section holds, in one line (tab titles and the help centre).
@@ -284,6 +283,10 @@
       colDue: "With a deadline",
       colGroup: "The party's",
       colMembers: "Its members'",
+      // The filters' sheet, on phones and low windows.
+      status: "Status",
+      whose: "Whose",
+      show: { one: "Show {count} quest", other: "Show {count} quests" },
       whoseAria: "Whose quest it is",
       whoseAll: "Anyone's",
       whoseGroup: "The party's",

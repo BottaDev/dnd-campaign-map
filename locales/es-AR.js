@@ -37,7 +37,6 @@
       arcs: "Arcos",
       battles: "Combates",
       now: "Ahora",
-      search: "Buscar",                                 // en la barra de abajo, en teléfonos
       more: "Más",
       moreAria: "Más secciones",
       // Qué guarda cada sección, en una línea (títulos de las pestañas y la ayuda).
@@ -284,6 +283,10 @@
       colDue: "Con plazo",
       colGroup: "Del grupo",
       colMembers: "De sus miembros",
+      // La hoja de filtros, en teléfonos y ventanas bajas.
+      status: "Estado",
+      whose: "De quién",
+      show: { one: "Ver {count} misión", other: "Ver {count} misiones" },
       whoseAria: "De quién es la misión",
       whoseAll: "De cualquiera",
       whoseGroup: "Del grupo",

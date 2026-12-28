@@ -94,8 +94,8 @@
       </div>
       </sc-if>
     </nav>
-    <sc-if value="{{ topTools }}">
     <button class="cc-iconbtn cc-searchbtn" onClick="{{ onOpenSearch }}" title="{{ searchTitle }}" aria-label="{{ t.search.dialogAria }}" aria-haspopup="dialog" aria-keyshortcuts="{{ searchKeys }}">{{ icons.search }}</button>
+    <sc-if value="{{ topTools }}">
     <div class="cc-lang" role="group" aria-label="{{ t.lang.label }}">
       <sc-for list="{{ langs }}" as="lg"><button class="{{ lg.cls }}" onClick="{{ lg.onClick }}" aria-pressed="{{ lg.on }}" lang="{{ lg.lang }}" title="{{ lg.title }}" aria-label="{{ lg.aria }}">{{ lg.short }}</button></sc-for>
     </div>
@@ -248,16 +248,18 @@
             <input class="cc-input" ref="{{ ql.find.inputRef }}" type="search" value="{{ ql.find.query }}" onChange="{{ ql.find.onQuery }}" onKeyDown="{{ ql.find.onKey }}" placeholder="{{ ql.placeholder }}" aria-label="{{ t.quests.findAria }}" aria-describedby="{{ ql.statusId }}" enterKeyHint="search" autoComplete="off" spellCheck="false" />
             <sc-if value="{{ ql.find.query }}"><button class="cc-search-x" onClick="{{ ql.find.onClear }}" aria-label="{{ t.find.clear }}">✕</button></sc-if>
           </div>
-          <sc-if value="{{ ql.whose }}"><span class="cc-selwrap cc-whose"><select class="cc-select" name="quests-whose" value="{{ ql.whoseVal }}" onChange="{{ ql.onWhose }}" aria-label="{{ t.quests.whoseAria }}">{{ ql.whose }}</select></span></sc-if>
-          <!-- Their status. -->
+          <!-- Whose they are and their status; on phones and low windows, a button that opens both in a sheet. -->
+          {{ ql.whose }}
           {{ ql.inBar }}
+          {{ ql.filterBtn }}
         </div>
         {{ ql.underBar }}
         </sc-if>
         <sc-if value="{{ ql.narrowed }}">
-          <div class="cc-results">
+          <div class="cc-results is-line">
             <span class="cc-results-t" id="cc-quests-status">{{ ql.status }}</span>
             <sc-if value="{{ ql.elsewhere }}"><button class="cc-linkbtn" onClick="{{ ql.onAllStatuses }}">{{ ql.elsewhere }}</button></sc-if>
+            <sc-if value="{{ ql.canClear }}"><button class="cc-linkbtn" onClick="{{ ql.onClearFilters }}">{{ t.chronicle.clearFilters }}</button></sc-if>
           </div>
         </sc-if>
         <!-- The heading says the status, so no card repeats it; what each card adds is whose the quest is. The active ones of
@@ -319,7 +321,7 @@
         <!-- Another view of the same people (a registered mode, e.g. the relationship graph) replaces the lists. -->
         <sc-if value="{{ md.view }}">{{ md.view }}</sc-if>
         <sc-if value="{{ md.isList }}">
-        <sc-if value="{{ pl.narrowed }}"><div class="cc-results cc-cast-found"><span class="cc-results-t" id="cc-characters-status">{{ pl.status }}</span><sc-if value="{{ pl.canClear }}"><button class="cc-linkbtn" onClick="{{ pl.onClearFilters }}">{{ t.characters.clearFilters }}</button></sc-if></div></sc-if>
+        <sc-if value="{{ pl.narrowed }}"><div class="cc-results is-line"><span class="cc-results-t" id="cc-characters-status">{{ pl.status }}</span><sc-if value="{{ pl.canClear }}"><button class="cc-linkbtn" onClick="{{ pl.onClearFilters }}">{{ t.characters.clearFilters }}</button></sc-if></div></sc-if>
         <sc-if value="{{ pl.hasParty }}">
           <h2 class="cc-h2">{{ t.characters.partyName }}</h2>
           <div class="{{ pl.partyCls }}">{{ pl.party }}</div>
@@ -519,9 +521,11 @@
           <button class="cc-back" onClick="{{ d.onBack }}">{{ icons.back }}<span>{{ t.common.back }}</span></button>
           <span class="cc-flex"></span>
           <sc-if value="{{ d.mapHref }}"><a class="cc-back cc-docmap" href="{{ d.mapHref }}" title="{{ t.common.viewOnMap }}" aria-label="{{ t.common.viewOnMap }}">{{ icons.target }}<span>{{ t.common.map }}</span></a></sc-if>
+          <!-- Phones: this bar is the only one over an entry, so the search is here too; the entry before and the one after are at the page's foot, by name. -->
+          <button class="cc-iconbtn sm cc-docsearch" onClick="{{ onOpenSearch }}" title="{{ searchTitle }}" aria-label="{{ t.search.dialogAria }}" aria-haspopup="dialog">{{ icons.search }}</button>
           <sc-if value="{{ fav.can }}"><button class="{{ fav.cls }}" onClick="{{ fav.onToggle }}" aria-pressed="{{ fav.on }}" title="{{ fav.label }}" aria-label="{{ fav.label }}">{{ icons.star }}</button></sc-if>
-          <sc-if value="{{ d.prevHref }}"><a class="cc-iconbtn sm" href="{{ d.prevHref }}" title="{{ d.prevTitle }}" aria-label="{{ d.prevTitle }}">{{ icons.back }}</a></sc-if>
-          <sc-if value="{{ d.nextHref }}"><a class="cc-iconbtn sm" href="{{ d.nextHref }}" title="{{ d.nextTitle }}" aria-label="{{ d.nextTitle }}">{{ icons.next }}</a></sc-if>
+          <sc-if value="{{ d.prevHref }}"><a class="cc-iconbtn sm cc-docstep" href="{{ d.prevHref }}" title="{{ d.prevTitle }}" aria-label="{{ d.prevTitle }}">{{ icons.back }}</a></sc-if>
+          <sc-if value="{{ d.nextHref }}"><a class="cc-iconbtn sm cc-docstep" href="{{ d.nextHref }}" title="{{ d.nextTitle }}" aria-label="{{ d.nextTitle }}">{{ icons.next }}</a></sc-if>
           <button class="cc-iconbtn sm cc-wide-only" onClick="{{ d.onClose }}" title="{{ t.common.close }}" aria-label="{{ t.common.close }}">✕</button>
         </div>
         <!-- The Taller's preview: this same page, drawn from the draft — its links stay put (nothing is published yet). -->
@@ -790,19 +794,19 @@
           <sc-if value="{{ pp.planarNote }}"><p class="cc-muted">{{ pp.planarNote }}</p></sc-if>
           <sc-if value="{{ pp.noPosition }}"><p class="cc-muted">{{ pp.noPosition }}</p></sc-if>
           <sc-if value="{{ pp.hasChildren }}">
-            <h2 class="cc-h2">{{ t.place.within }} <span class="n">{{ pp.childCount }}</span></h2>
+            <h2 class="cc-h2">{{ icons.places }}{{ t.place.within }} <span class="n">{{ pp.childCount }}</span></h2>
             <div class="cc-chips"><sc-for list="{{ pp.children }}" as="it"><a class="cc-chip plain is-place" href="{{ it.href }}"><span class="{{ it.icoCls }}">{{ it.icon }}</span><span class="cc-chip-l">{{ it.label }}</span><sc-if value="{{ it.sub }}"><span class="cc-chip-sub">{{ it.sub }}</span></sc-if></a></sc-for></div>
           </sc-if>
           <sc-if value="{{ pp.hasEvents }}">
-            <h2 class="cc-h2">{{ t.place.happened }} <span class="n">{{ pp.eventCount }}</span></h2>
+            <h2 class="cc-h2">{{ icons.event }}{{ t.place.happened }} <span class="n">{{ pp.eventCount }}</span></h2>
             {{ pp.events }}
           </sc-if>
           <sc-if value="{{ pp.hasQuests }}">
-            <h2 class="cc-h2">{{ t.place.quests }}</h2>
+            <h2 class="cc-h2">{{ icons.quests }}{{ t.place.quests }}</h2>
             <div class="cc-rows"><sc-for list="{{ pp.quests }}" as="q"><a class="cc-relrow" href="{{ q.href }}"><span class="cc-relrow-b"><span class="cc-evrow-t">{{ q.title }}</span></span><span class="cc-flex"></span><span class="{{ q.badgeCls }}">{{ q.badgeIcon }}{{ q.badge }}</span></a></sc-for></div>
           </sc-if>
           <sc-if value="{{ pp.hasPeople }}">
-            <h2 class="cc-h2">{{ t.place.seen }}</h2>
+            <h2 class="cc-h2">{{ icons.characters }}{{ t.place.seen }}</h2>
             <div class="cc-chips"><sc-for list="{{ pp.people }}" as="it"><a class="{{ it.cls }}" href="{{ it.href }}"><span class="{{ it.sealCls }}" style="{{ it.seal }}">{{ it.mono }}</span><span class="cc-chip-b"><span class="cc-chip-l">{{ it.label }}</span><sc-if value="{{ it.sub }}"><span class="cc-chip-sub">{{ it.sub }}</span></sc-if></span></a></sc-for></div>
           </sc-if>
           <sc-if value="{{ xb.story }}"><div class="cc-xblocks">{{ xb.story }}</div></sc-if>
@@ -916,7 +920,6 @@
   <nav class="cc-bottom" aria-label="{{ t.app.sectionsAria }}">
     <sc-for list="{{ bottomNav }}" as="n">
       <sc-if value="{{ n.isLink }}"><a class="{{ n.cls }}" href="{{ n.href }}" aria-current="{{ n.current }}">{{ n.icon }}<span>{{ n.label }}</span></a></sc-if>
-      <sc-if value="{{ n.isSearch }}"><button class="{{ n.cls }}" onClick="{{ onOpenSearch }}" aria-haspopup="dialog" data-search="bar">{{ n.icon }}<span>{{ n.label }}</span></button></sc-if>
       <sc-if value="{{ n.isMore }}"><button class="{{ n.cls }}" onClick="{{ onOpenMore }}" aria-haspopup="dialog" aria-expanded="{{ moreSheet }}" aria-current="{{ n.current }}" data-more="sheet">{{ n.icon }}<span>{{ n.label }}</span></button></sc-if>
     </sc-for>
   </nav>
@@ -1222,7 +1225,7 @@ const SECTIONS = [
   { id:"chronicle",  icon:"chronicle",  tab:true, primary:true },
   { id:"sessions",   icon:"sessions",   tab:true },
   { id:"quests",     icon:"quests",     tab:true, primary:true },
-  { id:"characters", icon:"characters", tab:true },
+  { id:"characters", icon:"characters", tab:true, primary:true },
   { id:"places",     icon:"places" },
   { id:"arcs",       icon:"arcs",       view:true },
   { id:"battles",    icon:"battles",    view:true },
@@ -1323,7 +1326,7 @@ class Component extends DCLogic {
       collapsedGroups:{},
       questStatus:"all", questWhose:"all",
       peopleQuery:"",
-      cast:{}, castOpen:false,     // the Characters' filters { kind, tie, fate, now } and their panel: this visit only, like the words
+      questsOpen:false, cast:{}, castOpen:false,     // the Characters' filters { kind, tie, fate, now } and their panel: this visit only, like the words
       placesQuery:"",                                // the Places filter (this visit only, like the Characters one)
       sessionsQuery:"", questsQuery:"",              // the Sessions and Quests searches (this visit only too: see setFind)
       arcsQuery:"", battlesQuery:"",                 // the campaign features' section searches (same rules)
@@ -1650,7 +1653,7 @@ class Component extends DCLogic {
     // the entry of a card left open under what it led to, the card is there still.
     this._overlay=!replaced&&history.state&&history.state.ccOverlay||null;
     const back=prev.section==="map"&&r.section==="map"&&!r.kind&&(prev.kind==="at"||(prev.kind==="event"&&moved));      // Back from a marker's card
-    const shut=!this.state.isTouch||this.state.tourOn?{}:{...(this.state.isWide?{}:{filtersOpen:false,mapPanelOpen:false}),...(r.section==="map"?{}:{mapList:null}),...(back?{mapSelId:null}:{})};
+    const shut=!this.state.isTouch||this.state.tourOn?{}:{...(this.state.isWide?{}:{filtersOpen:false,mapPanelOpen:false,questsOpen:false,castOpen:false}),...(r.section==="map"?{}:{mapList:null}),...(back?{mapSelId:null}:{})};
     this.setState(s=>({...shut,route:r,modes:this._modesFor(s.modes,r),moreOpen:false,help:null,search:s.search.open?{...s.search,open:false}:s.search,placesOpen:this._revealPlace(s.placesOpen,r),collapsedGroups:this._revealEvent(s.collapsedGroups,r)}),()=>this._afterRoute(prev,r));
   }
   // A section's mode follows its routes: a mode route sets it, the bare section returns to the list, and an entry
@@ -1908,7 +1911,7 @@ class Component extends DCLogic {
       this._stack.push(this._tourSnap.hash); this._step++;
       try{ history.pushState({ccTour:id,ccStep:this._step},"",location.href); }catch(e){}
       // The tour shows the real Sessions and Quests lists: their searches step aside and come back when it ends.
-      this.setState({tourOn:id,moreOpen:false,filtersOpen:false,sessionsQuery:"",questsQuery:""});
+      this.setState({tourOn:id,moreOpen:false,filtersOpen:false,questsOpen:false,castOpen:false,sessionsQuery:"",questsQuery:""});
       this.tour.start(id);
     };
     // From the help centre (or the search): close it first, its history entry included.
@@ -2641,14 +2644,18 @@ class Component extends DCLogic {
       onSearchAll:()=>this.openSearch(st.sessionsQuery.trim()) };
   }
   _buildQuests(){
-    const m=this.model, sel=this.state.questStatus, t=this.t;
+    const m=this.model, sel=this.state.questStatus, t=this.t, sheets=this.state.isMobile||this.state.isLow;
+    // In the sheet the list lies underneath: how many are left is said, as in every other panel of filters.
+    const pickOnly=patch=>this.setState(patch,()=>{ if(sheets) this._say(t("quests.found",{shown:this._questsShown,count:m.quests.length})); });
     const find=this._findVm("quests"), r=this._found("quests"), words=r.number==null?this.state.questsQuery:"";
     const statuses=[...new Set(m.quests.map(q=>q.status))].sort((a,b)=>(m.quests.find(q=>q.status===a).statusOrder)-(m.quests.find(q=>q.status===b).statusOrder));
     const labelOf=st=>m.quests.find(q=>q.status===st).statusLabel;
     const toneOf=st=>m.quests.find(q=>q.status===st).statusTone;
     // The tabs keep their meaning while searching: how many quests have each status.
     const tabs=[{key:"all",label:t("quests.all"),count:m.quests.length,tone:""},...statuses.map(st=>({key:st,label:labelOf(st),count:m.quests.filter(q=>q.status===st).length,tone:toneOf(st)}))]
-      .map(tb=>({...tb,on:sel===tb.key,icon:tb.tone?this.statusIcon(tb.tone):null,cls:"cc-btn ghost"+(tb.tone?` tone-${tb.tone}`:"")+(sel===tb.key?" is-on":""),onClick:()=>this.setState({questStatus:tb.key})}));
+      .map(tb=>({...tb,on:sel===tb.key,icon:tb.tone?this.statusIcon(tb.tone):null,cls:"cc-btn ghost"+(tb.tone?` tone-${tb.tone}`:"")+(sel===tb.key?" is-on":""),onClick:()=>pickOnly({questStatus:tb.key})}));
+    const statusBar=h("div",{key:"status",className:"cc-statusbar",role:"group","aria-label":t("quests.statusAria")},
+      tabs.map(tb=>h("button",{key:tb.key,type:"button",className:tb.cls,"aria-pressed":tb.on,onClick:tb.onClick},tb.icon,tb.label," ",h("span",{className:"cc-count"},tb.count))));
     // Each quest says whose it is (its heading says the status), what is still owed for it and when it last moved: compact, the
     // owner's portrait, the title and the facts, the deadline first; detailed, its summary, each thing owed by its name and who
     // gave it too. The cast, places and events of each quest stay in its page. In a search the title's words are marked, and
@@ -2688,17 +2695,30 @@ class Component extends DCLogic {
         return {label:labelOf(st),count:items.length,items,cols:split,colsCls:"cc-qcols"+(split.filter(c=>!c.icon).length>1?" is-two":""),icon:this.statusIcon(toneOf(st)),cls:`cc-h2 tone-${toneOf(st)}`}; })
       .filter(g=>g.items.length);
     const active=m.quests.filter(q=>q.status==="active").length;
-    const shown=groups.reduce((n,g)=>n+g.items.length,0), others=[...r.hits.keys()].filter(id=>theirs(m.questById.get(id))).length-shown, narrowed=r.searching||pick!=="all";
-    const status=narrowed?t("quests.found",{shown,count:m.quests.length}):"", only=sel!=="all"?t("quests.noneStatus",{status:labelOf(sel)}):"";
+    const shown=this._questsShown=groups.reduce((n,g)=>n+g.items.length,0), others=[...r.hits.keys()].filter(id=>theirs(m.questById.get(id))).length-shown;
+    // What is chosen shows in the bar; where the bar only has the sheet's button, the results' line names it.
+    const picks=[sel!=="all"&&labelOf(sel),pick!=="all"&&(m.personById.has(pick)?t("quests.whoseOf",{name:m.personById.get(pick).name}):t(pick==="group"?"quests.whoseGroup":"quests.whosePersonal"))].filter(Boolean), nf=picks.length;
+    const narrowed=r.searching||pick!=="all"||(sheets&&nf>0);
+    const status=narrowed?[t("quests.found",{shown,count:m.quests.length}),...(sheets?picks:[])].join(" · "):"", only=sel!=="all"?t("quests.noneStatus",{status:labelOf(sel)}):"";
     const inOthers=others>0?t("quests.inOthers",{count:others}):"";
     this._findMsg.quests=!r.searching?"":shown?status:[t("quests.none"),only].filter(Boolean).join(" ");
+    const whose=!known?null:h("span",{className:"cc-selwrap"+(sheets?"":" cc-whose")},h("select",{className:"cc-select",name:"quests-whose",value:pick==="all"?"":pick,"aria-label":t("quests.whoseAria"),onChange:e=>pickOnly({questWhose:e.target.value||"all"})},
+      this.options([{value:"group",label:t("quests.whoseGroup")},{value:"personal",label:t("quests.whosePersonal")},...m.pcs.map(p=>({value:p.id,label:t("quests.whoseOf",{name:p.name})}))],t("quests.whoseAll"))));
+    // Phones and low windows: one button beside the search, like the Chronicle's and the Characters', and both filters in its sheet.
+    const open=sheets&&this.state.questsOpen, close=()=>this.setState({questsOpen:false});
+    // The link that clears goes with the filters: the focus moves to the button that opens them.
+    const clear=()=>{ const b=open?null:this._shown("[aria-controls=cc-quests-filters]"); if(b) b.focus({preventScroll:true}); pickOnly({questStatus:"all",questWhose:"all"}); };
+    const filterBtn=!sheets?null:h("button",{type:"button",className:"cc-btn ghost"+(open||nf?" is-on":""),onClick:()=>this.setState(s=>({questsOpen:!s.questsOpen})),"aria-expanded":open?"true":"false","aria-controls":"cc-quests-filters",
+      "aria-label":nf?t("chronicle.filtersActive",{count:nf}):t("chronicle.filters"),title:t("chronicle.filters")},iconOf("filter"),h("span",{className:"cc-hide-xs"},t("chronicle.filters")),nf?h("span",{className:"cc-count"},String(nf)):null);
+    if(open) this._sheetEl({ id:"cc-quests-filters", cls:"cc-filters is-quests", title:t("chronicle.filters"), close, foot:[
+      h("button",{key:"clear",type:"button",className:"cc-btn ghost",onClick:clear},t("chronicle.clearFilters")),h("button",{key:"show",type:"button",className:"cc-btn",onClick:close},t("quests.show",{count:shown}))] },
+      h("div",{key:"status",className:"cc-fsec"},h("span",{className:"cc-flabel","aria-hidden":"true"},t("quests.status")),statusBar),
+      whose&&h("div",{key:"whose",className:"cc-fsec"},h("span",{className:"cc-flabel","aria-hidden":"true"},t("quests.whose")),whose));
     return { groups, sub:t("quests.sub",{active}), density:m.quests.length?this._densityEl():null,
-      ...this._barTools(h("div",{className:"cc-statusbar",role:"group","aria-label":t("quests.statusAria")},
-        tabs.map(tb=>h("button",{key:tb.key,className:tb.cls,"aria-pressed":tb.on,onClick:tb.onClick},tb.icon,tb.label," ",h("span",{className:"cc-count"},tb.count)))),true),
+      ...(sheets?{ inBar:null, underBar:null }:this._barTools(statusBar,true)), whose:sheets?null:whose, filterBtn, canClear:sheets&&nf>0&&shown>0&&!(r.searching&&others>0), onClearFilters:clear,
       find, hasQuests:m.quests.length>0, placeholder:t(this.state.isMobile?"quests.findShort":"quests.findPlaceholder"),
       searching:r.searching, narrowed, status, statusId:narrowed?"cc-quests-status":undefined,
-      whose:known?this.options([{value:"group",label:t("quests.whoseGroup")},{value:"personal",label:t("quests.whosePersonal")},...m.pcs.map(p=>({value:p.id,label:t("quests.whoseOf",{name:p.name})}))],t("quests.whoseAll")):null,
-      whoseVal:pick==="all"?"":pick, onWhose:e=>this.setState({questWhose:e.target.value||"all"}), hasWhose:pick!=="all", onAnyone:()=>this.setState({questWhose:"all"}),
+      hasWhose:pick!=="all", onAnyone:()=>this.setState({questWhose:"all"}),
       noneWhose:!r.searching&&pick!=="all"&&!shown,
       elsewhere:shown?inOthers:"", none:r.searching&&!shown, noneStatus:only, noneElsewhere:shown?"":inOthers,
       onAllStatuses:()=>this.setState({questStatus:"all"}), onSearchAll:()=>this.openSearch(this.state.questsQuery.trim()) };
@@ -3227,7 +3247,9 @@ class Component extends DCLogic {
     const pl=own&&own.place?m.placeById.get(own.place.placeId):null, at=last&&last.locationId?m.placeById.get(last.locationId):null;
     if(pl) row("place","place",t(own.place.confirmed?"person.at":"now.lastPlace"),link("place",pl,pl.name),own.place.confirmed?null:sub(sess(own.place.session)));
     if(own&&own.effects.length){ const n=N.castOf(m).through;
-      row("state","effects",t("now.state"),...own.effects.map((e,i)=>h("span",{key:i,className:"cc-sit-l"},e)),sub(h("a",{className:"cc-a",href:this.href("session",n)},t("now.effectsSrc",{n})))); }
+      // The latest first, whole; what is left of a long state folds, as a quest's story does.
+      const say=(e,i)=>h("span",{key:i,className:"cc-sit-l"},e), [first,...rest]=own.effects, fold=rest.length>0&&own.effects.join(" ").split(/\s+/).length>LEAD_MIN;
+      row("state","effects",t("now.state"),say(first),...(fold?[h("details",{key:`st:${p.id}`,className:"cc-disc is-plain cc-lead-more"},h("summary",null,t("quest.readOn")),rest.map(say))]:rest.map(say)),sub(h("a",{className:"cc-a",href:this.href("session",n)},t("now.effectsSrc",{n})))); }
     if(x) x.fates.forEach(k=>{ const b=m.battleById.get(k.battleId);
       row(`f:${k.battleId}`,{dead:"died",left:"unknown",defeated:"combat"}[k.fate]||k.fate,t(`battles.personal.${k.fate}`),link("battle",b,b.title),k.session!=null?sub(sess(k.session)):null,
         k.later?h("span",{className:"cc-sit-l"},k.later.session!=null?`${t("characters.later",{session:this.sessLabel(k.later.session)})}: `:"",k.later.text):null); });
@@ -3559,10 +3581,9 @@ class Component extends DCLogic {
     const inMore=shown.filter(s=>!s.tab), onMore=inMore.find(s=>s.id===sec);
     const moreTab={ show:inMore.length>0, label:onMore?label(onMore):t("nav.more"), title:onMore?`${label(onMore)} — ${t("nav.moreAria")}`:t("nav.moreAria"), icon:onMore?ICONS[onMore.icon]:ICONS.more,
       cls:"cc-tab cc-tab-more"+(onMore?" is-on":"")+(st.moreOpen?" is-open":""), items:inMore.map(s=>item(s,"cc-menu-i")) };
-    // The phones' bar: the search in the middle, under the thumb, and «Más» last with every other section (marked in it).
+    // The phones' bar: four sections, and «Más» last with every other one (marked in it). The search is at the top right.
     const secondary=SECTIONS.filter(s=>!s.primary&&this._sectionShown(s)), inSheet=secondary.some(s=>s.id===sec);
     const bottomNav=shown.filter(s=>s.primary).map(s=>({ isLink:true, href:`#/${s.id}`, label:label(s), icon:ICONS[s.icon], current:s.id===sec?"page":undefined, cls:"cc-bn"+(s.id===sec?" is-on":"") }));
-    bottomNav.splice(bottomNav.findIndex(n=>n.href==="#/chronicle")+1,0,{ isSearch:true, label:t("nav.search"), icon:ICONS.search, cls:"cc-bn" });
     bottomNav.push({ isMore:true, label:t("nav.more"), icon:ICONS.more, current:inSheet?"true":undefined, cls:"cc-bn"+(inSheet?" is-on":"") });
     const langs=I18N.LOCALES.map(l=>({ code:l.code, short:l.short, lang:l.htmlLang, on:l.code===st.lang, cls:l.code===st.lang?"is-on":"",
       title:this._translator(l.code)("lang.switchTo",{name:l.name}), aria:`${l.short} — ${this._translator(l.code)("lang.switchTo",{name:l.name})}`, onClick:()=>this.setLang(l.code) }));
@@ -3589,7 +3610,7 @@ class Component extends DCLogic {
       homeHref:`#/${HOME}`, wc:this._buildWelcome(), welcomeRef:this.welcomeRef,
       hp:this._buildHelp(), gl:st.help&&st.help.view==="glossary"?this._buildGlossary():{},
       sr:this._buildSearch(), onOpenSearch:()=>this.openSearch(),
-      searchKeys:"Control+K Meta+K", searchTitle:t("search.openTitle",{keys:IS_MAC?"⌘K":"Ctrl+K"}),
+      searchKeys:"Control+K Meta+K", searchTitle:st.isMobile?t("search.dialogAria"):t("search.openTitle",{keys:IS_MAC?"⌘K":"Ctrl+K"}),
       savedBtnCls:"cc-iconbtn"+(sec==="saved"?" is-on":""), savedCurrent:sec==="saved"?"page":undefined, savedSheetCls:"cc-sheet-item"+(sec==="saved"?" is-on":""),
       recapEntry,
       fav:favRef?{ can:true, on:favOn, cls:"cc-iconbtn sm cc-favbtn"+(favOn?" is-on":""), label:t(favOn?"saved.remove":"saved.add"), onToggle:()=>this.toggleFav(favRef) }:{ can:false },

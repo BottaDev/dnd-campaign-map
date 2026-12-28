@@ -58,6 +58,8 @@
 .cc-sheet-b{flex:0 1 auto;min-height:0;margin:0 7px;padding:4px 9px 16px;overflow-y:auto;overscroll-behavior:contain;}
 .cc-sheet-b.cc-filters{max-height:none;margin:0 7px;padding:4px 9px 12px;border:0;border-radius:0;background:none;box-shadow:none;}
 .cc-sheet-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
+/* Five in it: three and two, no hole */
+.cc-sheet-grid:has(>:nth-child(5):last-child){grid-template-columns:repeat(6,1fr);} .cc-sheet-grid:has(>:nth-child(5):last-child)>*{grid-column:span 2;} .cc-sheet-grid:has(>:nth-child(5):last-child)>:nth-child(n+4){grid-column:span 3;}
 .cc-sheet-item{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:80px;padding:12px 4px;border-radius:var(--r-sm);border:1px solid var(--card-border);background:var(--card-bg);font-size:var(--fs-meta);font-weight:500;line-height:1.2;text-align:center;color:var(--title);cursor:pointer;transition:border-color .15s ease,background .15s ease;}
 .cc-sheet-item:hover{border-color:var(--gilt-dim);background:var(--card-bg-hover);}
 .cc-sheet-item:active{background:var(--elev);}

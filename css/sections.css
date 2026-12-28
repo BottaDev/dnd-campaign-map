@@ -13,11 +13,10 @@
 @media (max-width:719px){
   .cc-toolbar{flex-wrap:nowrap;margin-bottom:4px;}
   .cc-toolbar>.cc-search,.cc-toolbar>.cc-searchrow{flex-basis:100px;}
-  .cc-whose{flex-basis:128px;} .cc-whose .cc-select{padding:0 22px 0 10px;} .cc-whose::after{right:6px;}
   .cc-page>.cc-seg{display:flex;margin:0 0 12px;} .cc-page>.cc-seg button{flex:1;justify-content:center;}
   .cc-filters>.cc-lt{flex-wrap:wrap;margin-bottom:12px;}
 }
-@media (max-width:359px){ .cc-toolbar{gap:6px;padding-block:4px;} .cc-toolbar .cc-search .cc-input:placeholder-shown{padding:0 4px 0 34px;} .cc-toolbar .cc-search-ico{left:9px;} .cc-whose{flex-basis:124px;} .cc-whose .cc-select{padding:0 20px 0 8px;} }
+@media (max-width:359px){ .cc-toolbar{gap:6px;padding-block:4px;} .cc-toolbar .cc-search .cc-input:placeholder-shown{padding:0 4px 0 34px;} .cc-toolbar .cc-search-ico{left:9px;} }
 /* The band of a section with controls, on phones: the title over its fact, the controls beside both, the icon alone */
 @media (max-width:719px){
   .cc-sechead:has(>.cc-seg){display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:0 8px;}
@@ -34,8 +33,8 @@
   .cc-modes:has(>button:nth-child(3)) button>span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;}
   .cc-modes:has(>button:nth-child(3)) button{width:44px;padding:0;}
 }
-/* With three, a phone's band has no room for the fact beside the title: it goes under it all, whole */
-@media (max-width:719px){ .cc-sechead:has(>.cc-modes>button:nth-child(3))>.cc-sec-sub{grid-column:1/-1;} .cc-sechead:has(>.cc-modes>button:nth-child(3))>:is(.cc-latest,.cc-seg){grid-row:1;} }
+/* With three and the recap (the Chronicle), a phone's band has no room for the fact under the title: it goes under it all, whole */
+@media (max-width:719px){ .cc-sechead:has(>.cc-latest):has(>.cc-modes>button:nth-child(3))>.cc-sec-sub{grid-column:1/-1;} .cc-sechead:has(>.cc-latest):has(>.cc-modes>button:nth-child(3))>:is(.cc-latest,.cc-seg){grid-row:1;} }
 @media (max-width:379px){ .cc-sechead:has(>.cc-modes>button:nth-child(3)){column-gap:6px;} .cc-sechead:has(>.cc-modes>button:nth-child(3))>.cc-latest{padding:0 6px;} .cc-sechead:has(>.cc-modes>button:nth-child(3))>.cc-latest>.cc-ico{display:none;} }
 /* The smallest: nor for the recap, which stands at the end of the fact's line */
 @media (max-width:359px){ .cc-sechead:has(>.cc-modes>button:nth-child(3))>.cc-sec-sub{grid-area:2/1/3/3;} .cc-sechead:has(>.cc-modes>button:nth-child(3))>.cc-latest{grid-area:2/3;justify-self:end;margin-top:4px;} }
@@ -137,10 +136,8 @@
 .cc-statusbar .cc-count{min-width:20px;height:20px;background:var(--elev);color:var(--body);}
 .cc-statusbar .is-on .cc-count{background:var(--gilt);color:var(--on-accent);}
 .cc-page>.cc-statusbar{margin:0 0 8px;}
-@media (max-width:719px){
-  .cc-page>.cc-statusbar .cc-btn{flex:1 1 auto;min-width:44px;min-height:44px;padding:0 6px;}
-  .cc-page>.cc-statusbar .cc-ico{display:none;}
-}
+.cc-sheet-b .cc-statusbar{flex-wrap:wrap;gap:8px 4px;} .cc-sheet-b .cc-statusbar .cc-btn{flex:1 1 auto;min-height:44px;padding:0 6px;} .cc-sheet-b .cc-statusbar .cc-ico{display:none;}
+.cc-filters.is-quests{display:grid;gap:14px;} .cc-filters.is-quests .cc-flabel{display:block;margin-bottom:6px;}
 .cc-page>.cc-h2{margin-top:20px;}
 @media (max-width:719px){ .cc-page>.cc-h2{margin-top:12px;} }
 .cc-qcol>.cc-h3{display:flex;align-items:center;gap:6px;margin-top:12px;} .cc-qcol>.cc-h3>.cc-ico{width:18px;height:18px;color:var(--muted);} .cc-h3 .n{font-size:var(--fs-meta);font-weight:400;color:var(--muted);}
@@ -173,7 +170,7 @@
 .cc-cast.is-sel::after{top:0;bottom:0;left:0;right:auto;height:auto;border-width:0 0 0 3px;border-color:var(--ribbon);filter:none;}   /* as on any line (.cc-line): clear of the portraits */
 .cc-cast .cc-fact.tone-danger{font-weight:400;color:var(--body);} .cc-seal.mono>.cc-ico{width:58%;height:58%;}
 .cc-cast-ties{flex:none;display:inline-flex;align-items:center;gap:4px;font-size:var(--fs-meta);color:var(--muted);}
-.cc-cast-found .cc-results-t{flex-basis:auto;}
+.cc-results.is-line .cc-results-t{flex-basis:auto;}     /* the count and the link that clears, side by side */
 .cc-filters.is-cast .cc-fgrid{grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));}
 /* Detailed: the ties in the logs' own words and everything else on record, line by line */
 .cc-people.is-full{grid-template-columns:minmax(0,1fr);}

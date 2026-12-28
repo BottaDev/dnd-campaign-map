@@ -43,7 +43,7 @@
   const roleFact = (ui, arc, personId) => ui.fact("character", ui.t(`arcs.${A.roleOf(arc, personId)}`), { key: "role", cls: "cc-arc-as" });
   // An arc as a row on another page: its title over its facts.
   const arcRow = (ui, arc, sub) => ui.relRow({ key: arc.id, href: ui.href("arc", arc.id), title: arc.title, sub });
-  const heading = (ui, text, n) => ui.h("h2", { className: "cc-h2" }, text, n != null ? " " : null, n != null ? ui.h("span", { className: "n" }, String(n)) : null);
+  const heading = (ui, text, n, icon) => ui.h("h2", { className: "cc-h2" }, icon ? ui.icon(icon) : null, text, n != null ? " " : null, n != null ? ui.h("span", { className: "n" }, String(n)) : null);
   const part = (ui, cls, title, n, ...body) => ui.h("div", { className: `cc-arc-sec ${cls}` }, heading(ui, title, n), ...body);
 
   // Why an arc appeared in the section's search: a quiet label naming where the words were, and the words in their
@@ -275,7 +275,7 @@
     if (!all.length) return null;
     const list = first ? [...all.filter(first), ...all.filter(a => !first(a))] : all, rest = list.slice(MORE_ARCS);
     const rows = arcs => h("div", { className: "cc-rows" }, arcs.map(a => arcRow(ui, a, subOf(a))));
-    return h("div", { className: `cc-arc-block is-${kind}` }, heading(ui, t(`arcs.block.${kind}`), list.length), rows(list.slice(0, MORE_ARCS)),
+    return h("div", { className: `cc-arc-block is-${kind}` }, heading(ui, t(`arcs.block.${kind}`), list.length, "arc"), rows(list.slice(0, MORE_ARCS)),
       rest.length ? h("details", { key: `more:${list.map(a => a.id).join()}`, className: "cc-disc cc-arc-more" },
         h("summary", null, t("arcs.more", { count: rest.length })), h("div", { className: "cc-disc-b" }, rows(rest))) : null);
   }

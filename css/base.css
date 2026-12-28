@@ -119,6 +119,7 @@ html,body{height:100%;margin:0;background:#0e0d0c;color-scheme:dark;}
   .cc-tabs{display:none;}
   .cc-top{gap:10px;padding:env(safe-area-inset-top) max(16px,env(safe-area-inset-right)) 0 max(16px,env(safe-area-inset-left));}
   .cc-brand{margin:0 auto 0 -4px;padding-block:4px;}
+  .cc-top .cc-searchbtn{margin-right:-11px;border-color:transparent;background:none;color:var(--title);} .cc-top .cc-searchbtn:active{background:var(--elev);}     /* its icon ends where the page does */
   .cc-bottom{grid-area:bar;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);position:relative;z-index:var(--z-bar);background:var(--bar-bg);box-shadow:var(--bottom-shadow);padding:0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);}
 }
 .cc-bn{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:var(--h-bottom);padding:10px 2px 6px;border:0;background:none;color:var(--muted);font-size:var(--fs-fine);font-weight:500;line-height:1.2;cursor:pointer;}
