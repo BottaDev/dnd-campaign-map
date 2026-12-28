@@ -18,7 +18,7 @@ html,body{height:100%;margin:0;background:#0e0d0c;color-scheme:dark;}
 .cc-app :focus-visible{outline:2px solid var(--gilt);outline-offset:2px;}
 /* What Tab reaches stops clear of the bar stuck over the list or the entry, never behind it. The bar's own controls keep
    out of it: they are always in view, and a margin would scroll the page under them. */
-.cc-main :focus-visible:not(.cc-toolbar *),.cc-detail :focus-visible:not(.cc-docbar *){scroll-margin-top:76px;}
+.cc-main :where(a[href],button,summary,input,select,textarea,[tabindex]):not(.cc-toolbar *),.cc-detail :where(a[href],button,summary,input,select,textarea,[tabindex]):not(.cc-docbar *){scroll-margin-top:76px;}
 .cc-ico{width:20px;height:20px;flex:none;display:block;}
 .cc-flex{flex:1;min-width:0;}
 .cc-scroll{scrollbar-color:var(--control-border) transparent;}

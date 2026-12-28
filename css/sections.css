@@ -3,7 +3,7 @@
 .cc-toolbar>.cc-search,.cc-toolbar>.cc-searchrow{flex:1 1 260px;min-width:0;}
 @media (min-width:720px){ @container page (max-width:589px){ .cc-searchrow{flex-wrap:wrap;} .cc-searchrow>.cc-search{flex:1 0 100%;} .cc-searchrow>.cc-btn{margin-left:auto;} } }     /* beside an entry on a small screen: the field on its own row, its hint whole; the controls together under it */
 /* A bar of two rows covers more: what is reached with the keyboard stops under it, never behind it */
-@media (min-width:720px){ :is(.cc-body.has-detail:not(.is-map) .cc-main,.cc-main:has(.cc-toolbar .cc-statusbar)) :focus-visible:not(.cc-toolbar *){scroll-margin-top:126px;} }
+@media (min-width:720px){ :is(.cc-body.has-detail:not(.is-map) .cc-main,.cc-main:has(.cc-toolbar .cc-statusbar)) :where(a[href],button,summary,input,select,textarea,[tabindex]):not(.cc-toolbar *){scroll-margin-top:126px;} }
 .cc-toolbar>.cc-filters{flex:1 0 100%;min-width:0;margin-top:0;}
 .cc-toolbar .cc-seg button{min-height:44px;}
 .cc-lt{flex:none;}

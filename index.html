@@ -1428,6 +1428,11 @@ class Component extends DCLogic {
     // where the focus goes when an entry opens or closes (_afterRoute). In the capture phase, before any view's handler.
     this._onModality=e=>{ if(e.type!=="click") this._byKey=e.type==="keydown"; else if(e.detail===0) this._byKey=true; };
     ["keydown","pointerdown","click"].forEach(n=>document.addEventListener(n,this._onModality,true));
+    // What the keyboard reaches never stays behind the bar stuck over its list or entry: browsers scroll to what is out of
+    // the box, not to what the bar covers (scroll-margin only counts for the first).
+    this._onFocusIn=e=>{ const a=e.target, box=this._byKey&&a.closest&&a.closest(".cc-main,.cc-detail"), bar=box&&box.querySelector(".cc-toolbar,.cc-docbar");
+      if(!bar||bar.contains(a)) return; const under=bar.getBoundingClientRect().bottom-a.getBoundingClientRect().top; if(under>0&&box.scrollTop>0&&getComputedStyle(bar).position==="sticky") box.scrollTop-=under+4; };
+    document.addEventListener("focusin",this._onFocusIn);
     // Back (browser button, Android gesture) closes an open help or search — and, on phones and touch screens, a sheet, a
     // panel or a card — instead of leaving the page, and ends a running tour where it started (the tour owns one history
     // entry, see startTour).
@@ -1546,6 +1551,7 @@ class Component extends DCLogic {
     window.removeEventListener("hashchange",this._onHash);
     document.removeEventListener("keydown",this._onKey);
     ["keydown","pointerdown","click"].forEach(n=>document.removeEventListener(n,this._onModality,true));
+    document.removeEventListener("focusin",this._onFocusIn);
     window.removeEventListener("popstate",this._onPop);
     window.removeEventListener("storage",this._onStorage);
     window.removeEventListener("online",this._onNet); window.removeEventListener("offline",this._onNet);
