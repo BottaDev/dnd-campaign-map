@@ -2912,7 +2912,7 @@ class Component extends DCLogic {
         h("button",{key:"clear",type:"button",className:"cc-btn ghost",onClick:clear},t("characters.clearFilters")),h("button",{key:"show",type:"button",className:"cc-btn",onClick:close},t("characters.show",{count:shown}))] },fields);
       else { this._declare({id:"cc-cast-filters",close}); panel=h("div",{className:"cc-filters is-cast",id:"cc-cast-filters"},fields); }
     }
-    return { ...find, sub:t("characters.sub",{count:m.people.length}), hasPeople:m.people.length>0, placeholder:t(this.state.isMobile?"characters.findShort":"characters.findPlaceholder"),
+    return { ...find, sub:t("characters.sub",{count:m.people.length}), hasPeople:m.people.length>0, placeholder:t(this.state.isMobile||this.state.route.kind?"characters.findShort":"characters.findPlaceholder"),
       searching:r.searching, narrowed, status, statusId:narrowed?"cc-characters-status":undefined, filterBtn, panel, canClear:active>0&&shown>0, onClearFilters:clear,
       strip, list, elsewhere:hidden?t("characters.elsewhere",{count:hidden}):"", onAll:()=>{ pick("all"); requestAnimationFrame(()=>{ const b=document.getElementById("cc-cat-t-all"); if(b) b.focus({preventScroll:true}); }); },
       none:r.searching&&!shown, noneFiltered:active>0&&!shown, isEmpty:!narrowed&&!shown,

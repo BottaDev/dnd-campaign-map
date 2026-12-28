@@ -2710,7 +2710,7 @@ await check("lists · beside an entry on a small screen: the hint is whole, and 
   for (const [w, lang] of [[1024, "es-AR"], [1160, "es-AR"], [1280, "es-AR"], [1024, "en"]]) for (const h of ["chronicle/event/s13_02", "arcs/arc/sorfon-origin", "battles/battle/kraghammer-dragon", "sessions/session/12", "places/place/whitestone", "characters/character/pike"]) {
     const { ctx, page } = await open({ viewport: { width: w, height: 768 } }, `#/${h}`);
     if (lang === "en") await page.click(".cc-lang button:has-text('EN')");
-    const hint = await page.$eval(".cc-main .cc-toolbar input", i => { const cs = getComputedStyle(i), c = document.createElement("canvas").getContext("2d"); c.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`; return [c.measureText(i.placeholder).width, i.clientWidth, i.placeholder]; });
+    const hint = await page.$eval(".cc-main .cc-toolbar input", i => { const cs = getComputedStyle(i), c = document.createElement("canvas").getContext("2d"); c.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`; return [c.measureText(i.placeholder).width, i.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight), i.placeholder]; });     // the room the words have
     assert(hint[0] <= hint[1] + 1, `${lang} ${w} ${h}: “${hint[2]}” (${Math.round(hint[0])}px) in ${hint[1]}px`);
     if (/pike/.test(h)) eq(await page.evaluate(() => { const [i, b] = [".cc-search", "[aria-controls=cc-cast-filters]"].map(s => document.querySelector(`.cc-main .cc-toolbar ${s}`).getBoundingClientRect()); return Math.round(i.top - b.top); }), 0, `${lang} ${w} ${h}: a button alone stays beside the field`);
     if (w === 1024 && lang === "es-AR") {
