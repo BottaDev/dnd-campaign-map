@@ -290,8 +290,8 @@ test("15 · index.html: header → search → order/status → list, as asked", 
   const quests = between("<!-- ═══ QUESTS", "<!-- ═══ CHARACTERS");
   const qorder = ["cc-sechead", "ql.find.inputRef", "ql.inBar", "ql.underBar", "cc-quests-status", "ql.groups", "ql.none"].map(s => quests.indexOf(s));
   assert.ok(qorder.every((x, i) => x >= 0 && (!i || x > qorder[i - 1])), `Quests: ${qorder}`);
-  // The quest list's headings stay right above their cards: the status, then (for the active ones) whose they are.
-  assert.match(quests, /<h2 class="\{\{ grp\.cls \}\}">[^\n]*\n\s*<div class="\{\{ grp\.colsCls \}\}">\s*<sc-for list="\{\{ grp\.cols \}\}" as="col">\s*<div class="cc-qcol">\s*<sc-if value="\{\{ col\.label \}\}"><h3[^\n]*\n\s*<div class="cc-list">/);
+  // The quest list's headings stay right above their cards: the status, then (for the active ones) those with a deadline and whose they are.
+  assert.match(quests, /<h2 class="\{\{ grp\.cls \}\}">[^\n]*\n\s*<div class="\{\{ grp\.colsCls \}\}">\s*<sc-for list="\{\{ grp\.cols \}\}" as="col">\s*<div class="\{\{ col\.cls \}\}">\s*<sc-if value="\{\{ col\.label \}\}"><h3[^\n]*\n\s*<div class="cc-list">/);
 });
 
 test("16 · index.html: status AND words; the tabs keep their counts; the words never stored", () => {

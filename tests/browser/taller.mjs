@@ -387,7 +387,7 @@ await check("taller · the whole path: a test session, two events, a party membe
   await page.reload();
   await page.goto(BASE + "#/taller/tab/sessions");
   await page.waitForSelector(".cc-tl-row[href='#/taller/session/99']", { timeout: 15000 });
-  await page.goto(BASE + "#/sessions"); await page.waitForSelector(".cc-scard");
+  await page.goto(BASE + "#/sessions"); await page.waitForSelector(".cc-list [data-se]");
   assert(!(await page.textContent(".cc-page")).includes("Sesión de prueba del taller"), "the public Sessions list does not show the draft");
   // 8. Export.
   await page.goto(BASE + "#/taller/tab/draft");
