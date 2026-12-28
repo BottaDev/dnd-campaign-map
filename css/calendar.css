@@ -83,11 +83,14 @@
 .cc-cal-open{margin-top:24px;}
 /* A commitment in a list: what it is about, its name — whole — and, at the end or under it, its facts */
 .cc-cal-crow{flex-wrap:wrap;gap:0 10px;min-height:44px;padding:6px 4px;}
-.cc-cal-commits>:is(.cc-cal-cgroup,.cc-cal-crow)+*{border-top:1px solid var(--line);}
+.cc-rows.cc-cal-commits>:is(.cc-cal-cgroup,.cc-cal-crow)+*{border-top:1px solid var(--line);}
 .cc-cal-what{flex:none;display:inline-flex;color:var(--muted);} .cc-cal-what .cc-ico{width:20px;height:20px;}
 .cc-cal-crow .cc-linkrow-t{flex:1 1 14em;min-width:0;font-weight:600;overflow-wrap:anywhere;color:var(--title);}
 .cc-cal-crow-e{display:flex;flex-wrap:wrap;align-items:center;gap:2px 12px;padding-left:30px;font-size:var(--fs-meta);}
 .cc-cal-who{display:inline-flex;}
+/* On a character's page they are tiles; those that belong together lie in one well, under what they share */
+.cc-cal-ctile-e{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;font-size:var(--fs-meta);}
+.cc-ptiles>.cc-cal-cgroup{grid-column:1/-1;padding:6px 12px 12px;border:1px solid var(--deep-line);border-radius:var(--r-page);background:var(--deep);} .cc-ptiles>.cc-cal-cgroup .cc-cal-cgh{padding:4px 2px 10px;}
 @container (min-width:560px){ .cc-cal-crow{flex-wrap:nowrap;} .cc-cal-crow-e{flex:none;padding-left:0;} }
 /* Commitments that belong together: what they share once, above them */
 .cc-cal-cgh{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;padding:8px 4px 4px;}

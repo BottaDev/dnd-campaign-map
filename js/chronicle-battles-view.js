@@ -325,15 +325,15 @@
   const blocks = {
     // Each battle the person fought in: how it ended, the side they were on (both, after a change) and how it ended for them
     // there — in the battle, not today —, what is told of them in it, then what later events document.
-    character: (ui, p) => block(ui, "character", B.forPerson(ui.model, p).map(b => {
+    character: (ui, p) => { const list = B.forPerson(ui.model, p); return !list.length ? null : ui.h("section", { className: "cc-bt-block is-character cc-prof-p", "data-blk": "battles" }, ui.panelHead("combat", tb(ui, "block.character"), { n: list.length }), ui.h("div", { className: "cc-ptiles is-one" }, list.map(b => {
       const at = B.sidesOf(b, p.id), { fate, participant } = B.fateOf(b, p.id);
       const { later, mention } = afterOf(ui, b, at.map(x => x.participant).filter(x => x.later).pop() || participant);
-      return row(ui, b, [ui.facts([scaleFact(ui, b), ...resultFacts(ui, b), ui.fact("side", tb(ui, "sideIs", { side: at.map(x => x.side.label).join(" → ") }), { key: "side" }),
+      return ui.tile({ key: b.id, href: ui.href("battle", b.id), emblem: "combat", title: b.title }, ui.facts([scaleFact(ui, b), ...resultFacts(ui, b), ui.fact("side", tb(ui, "sideIs", { side: at.map(x => x.side.label).join(" → ") }), { key: "side" }),
         fate === "unknown" ? null : ui.fact(B.FATE_ICON[fate], tb(ui, "inBattle", { fate: lower(tb(ui, `personal.${fate}`)) }), { key: "fate", tone: loud(B.FATE_TONES[fate]) }), whenFact(ui, b)]),
         ...at.map(x => x.participant.note).filter(Boolean).map((note, i) => line(ui, `n${i}`, note)),
         later ? line(ui, "l", `${tb(ui, "then")} ${later.text} (${ui.sessLabel(later.session)})`) : null,
-        mention ? line(ui, "m", tb(ui, "mention", { n: mention.session })) : null]);
-    })),
+        mention ? line(ui, "m", tb(ui, "mention", { n: mention.session })) : null);
+    }))); },
     // What the event was in it.
     event: (ui, ev) => block(ui, "event", B.forEvent(ui.model, ev).map(b => row(ui, b, ui.facts([scaleFact(ui, b), ui.fact("event", tb(ui, `role.${B.roleIn(b, ev.id)}`), { key: "role" }), ...resultFacts(ui, b), sessionsFact(ui, b)])))),
     // The session itself is not said again: only the others it was fought in, or that it only tells of it.

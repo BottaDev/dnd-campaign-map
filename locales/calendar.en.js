@@ -87,6 +87,11 @@
       whoElse: "Also names",
       // On a character's page, apart from what they answer for.
       others: "Other commitments",
+      // On a party member's page: what is theirs, and what only names them.
+      own: "Theirs to answer for",
+      countOwn: { one: "{count} theirs", other: "{count} theirs" },
+      countNoneOwn: "none theirs",
+      countIn: { one: "{count} more that names them", other: "{count} more that name them" },
       closed: "Settled",
       quests: "Quests",
       events: "Events",

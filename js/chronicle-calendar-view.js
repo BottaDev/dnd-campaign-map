@@ -58,32 +58,35 @@
   // says only what is its own: what it is about and its name; at the end, its deadline, how it stands and who answers for
   // it. That one is simply pending is said on screen only in a list that mixes states, and always to a screen reader. The
   // deadline is short on screen and whole for a screen reader (ui.dueFact).
-  const commitmentRows = (ui, ids) => {
+  // With `tiles`, each is a tile of its own (a character's page), not a row of a list.
+  const commitmentRows = (ui, ids, tiles) => {
     const h = ui.h, mixed = new Set(ids.map(id => Cal.commitmentState(ui.model, ui.model.commitmentById.get(id)).label)).size > 1;
     const stands = (tone, label, display) => (display === "pending" && !mixed ? h("span", { key: "st", className: "cc-sr" }, `${label}. `) : ui.badge(tone, label));
     const row = (c, g) => {
       const st = Cal.commitmentState(ui.model, c), end = [g && g.dueText ? null : ui.dueFact(st), g && g.allSame ? null : stands(st.tone, st.label, st.display), g ? null : owners(ui, c.responsibleIds, st.display)].filter(Boolean);
+      if (tiles) return ui.tile({ key: c.id, href: ui.href("commitment", c.id), emblem: about(c), tone: st.display === "pending" ? "ember" : st.tone, title: c.title, cls: "cc-cal-ctile" }, end.length ? h("span", { className: "cc-cal-ctile-e" }, end) : null);
       return h("a", { key: c.id, className: "cc-linkrow cc-cal-crow", href: ui.href("commitment", c.id) }, h("span", { className: "cc-cal-what" }, ui.icon(about(c))), h("span", { className: "cc-linkrow-t" }, c.title),
         end.length ? h("span", { className: "cc-cal-crow-e" }, end) : null);
     };
-    return h("div", { className: "cc-rows cc-cal-commits" }, Cal.groupCommitments(ui.model, Cal.orderCommitments(ui.model, ids.map(id => ui.model.commitmentById.get(id)))).map(g => {
+    return h("div", { className: `${tiles ? "cc-ptiles" : "cc-rows"} cc-cal-commits` }, Cal.groupCommitments(ui.model, Cal.orderCommitments(ui.model, ids.map(id => ui.model.commitmentById.get(id)))).map(g => {
       if (!g.by) return row(g.items[0], null);
       const first = Cal.commitmentState(ui.model, g.items[0]), allSame = g.items.every(c => Cal.commitmentState(ui.model, c).label === g.label);
       return h("div", { key: g.key, className: "cc-cal-cgroup", role: "group", "aria-label": g.title },
         h("div", { className: "cc-cal-cgh" }, h("p", { className: "cc-cal-cgt" }, g.title), g.dueText ? ui.dueFact(first) : null, allSame ? stands(g.tone, g.label, g.display) : null, owners(ui, g.responsibleIds, g.display)),
-        g.items.map(c => row(c, { ...g, allSame })));
+        tiles ? h("div", { className: "cc-ptiles" }, g.items.map(c => row(c, { ...g, allSame }))) : g.items.map(c => row(c, { ...g, allSame })));
     }));
   };
   const commitmentsBlock = (ui, ids) => !ids || !ids.length ? null
     : ui.h("section", { className: "cc-cal-block" }, ui.h("h2", { className: "cc-h2" }, ui.icon("commitment"), ui.t("calendar.blockH")), commitmentRows(ui, ids));
-  // On a character's page: a party member's own first (what they answer for and is still open: the number beside their name),
-  // then, folded and counted, those that only name them; what is settled, apart. Everybody else has none of their own.
+  // On a character's page, as tiles: a party member's own first (what they answer for and is still open: the number on their
+  // tab), then those that only name them; what is settled, apart. The heading counts both. Everybody else has none of their own.
   const personBlock = (ui, p) => {
     const ids = p.commitmentIds || [], open = Cal.openCommitments(ui.model).map(c => c.id), by = id => ui.model.commitmentById.get(id);
     const own = p.kind === "pc" ? ids.filter(id => open.includes(id) && by(id).responsibleIds.includes(p.id)) : [], closed = ids.filter(id => ["fulfilled", "cancelled"].includes(by(id).status));
-    const [first, ...rest] = [["", own], ["others", ids.filter(id => !own.includes(id) && !closed.includes(id))], ["closed", closed]].filter(x => x[1].length);
-    return !first ? null : ui.h("section", { className: "cc-cal-block" }, ui.h("h2", { className: "cc-h2" }, ui.icon("commitment"), ui.t("calendar.blockH")), commitmentRows(ui, first[1]),
-      rest.map(([key, list]) => ui.h("details", { key: `${key}:${p.id}`, className: "cc-disc" }, ui.h("summary", null, ui.t(`calendar.${key}`), " ", ui.h("span", { className: "n" }, list.length)), ui.h("div", { className: "cc-disc-b" }, commitmentRows(ui, list)))));
+    const parts = [["own", own], ["others", ids.filter(id => !own.includes(id) && !closed.includes(id))], ["closed", closed]].filter(x => x[1].length), more = ids.length - own.length;
+    const n = p.kind !== "pc" ? ids.length : [own.length ? ui.t("calendar.countOwn", { count: own.length }) : ui.t("calendar.countNoneOwn"), more ? ui.t("calendar.countIn", { count: more }) : ""].filter(Boolean).join(" · ");
+    return !ids.length ? null : ui.h("section", { className: "cc-cal-block cc-prof-p", "data-blk": "commitments" }, ui.panelHead("commitment", ui.t("calendar.blockH"), { n }),
+      parts.map(([key, list]) => ui.h("section", { key, className: "cc-prof-s", "data-grp": key }, parts.length > 1 || key === "closed" ? ui.h("h3", { className: "cc-prof-h" }, ui.t(`calendar.${key}`), " ", ui.h("span", { className: "n" }, list.length)) : null, commitmentRows(ui, list, true))));
   };
   // What a day says of its commitments, in the agenda's row and the grid's cell: { cls, icon, text } per kind — deadlines
   // that fall on it, and commitments settled on it (never their old deadline).

@@ -24,6 +24,11 @@
         patronage: "Patronage", devotion: "Devotion", service: "Service", mentorship: "Mentorship", protection: "Protection",
         binding: "Magical bond", rival: "Rivalry", enemy: "Enmity", membership: "Membership", unknown: "Unclassified",
       },
+      // What a kind of relation means: the headings a person's page tells their ties under (GROUPS).
+      group: {
+        family: "Family", bond: "Bonds and alliances", faith: "Faith and patronage", pact: "Pacts and magical bonds", care: "Guidance and service",
+        enmity: "Enmities", group: "Groups", known: "Acquaintances", other: "Other ties",
+      },
       // A directed relation in words, read the way its arrow goes ({from} = who does what the word says): no tense, so it
       // also holds once it is over.
       sentence: {

@@ -26,6 +26,7 @@
 <link rel="stylesheet" href="./css/sections.css">
 <link rel="stylesheet" href="./css/lists.css">
 <link rel="stylesheet" href="./css/entry.css">
+<link rel="stylesheet" href="./css/people.css">
 <link rel="stylesheet" href="./css/map.css">
 <link rel="stylesheet" href="./css/overlays.css">
 <link rel="stylesheet" href="./css/calendar.css">
@@ -275,16 +276,17 @@
       </div>
       </sc-if>
 
-      <!-- ═══ CHARACTERS — its own search above the party and the groups: the same matches as ever (name, alias,
-           kind, role), a count, and the reason on a row's quiet line when its name does not hold the words. Its filters (kind,
-           tie with the party, how a battle left them, the present) read only what is recorded; words AND filters. ═══ -->
+      <!-- ═══ CHARACTERS — one category at a time, chosen on a strip of tiles. Its own search looks in all of them: the same
+           matches as ever (name, alias, kind, role), counts, and the reason on a tile's quiet line when its name does not hold
+           the words. Its filters (tie with the party, how a battle left them, the present) read only what is recorded. ═══ -->
       <sc-if value="{{ v.characters }}">
-      <div class="cc-page is-wide">
+      <div class="cc-page is-desk cc-dir">
         <div class="cc-sechead">
           <h1 class="cc-sec-h">{{ t.characters.title }}</h1>
           <p class="cc-sec-sub">{{ pl.sub }}</p>
           <sc-if value="{{ md.sw }}">{{ md.sw }}</sc-if>
         </div>
+        <sc-if value="{{ md.isList }}">{{ pl.strip }}</sc-if>
         <sc-if value="{{ pl.hasPeople }}">
         <div class="cc-toolbar">
           <div class="cc-searchrow">
@@ -301,15 +303,8 @@
         <!-- Another view of the same people (a registered mode, e.g. the relationship graph) replaces the lists. -->
         <sc-if value="{{ md.view }}">{{ md.view }}</sc-if>
         <sc-if value="{{ md.isList }}">
-        <sc-if value="{{ pl.narrowed }}"><div class="cc-results is-line"><span class="cc-results-t" id="cc-characters-status">{{ pl.status }}</span><sc-if value="{{ pl.canClear }}"><button class="cc-linkbtn" onClick="{{ pl.onClearFilters }}">{{ t.characters.clearFilters }}</button></sc-if></div></sc-if>
-        <sc-if value="{{ pl.hasParty }}">
-          <h2 class="cc-h2">{{ t.characters.partyName }}</h2>
-          <div class="{{ pl.partyCls }}">{{ pl.party }}</div>
-        </sc-if>
-        <sc-for list="{{ pl.groups }}" as="grp">
-          <h2 class="cc-h2">{{ grp.icon }}{{ grp.label }} <span class="n">{{ grp.count }}</span></h2>
-          <div class="{{ pl.listCls }}">{{ grp.items }}</div>
-        </sc-for>
+        <sc-if value="{{ pl.narrowed }}"><div class="cc-results is-line"><span class="cc-results-t" id="cc-characters-status">{{ pl.status }}</span><sc-if value="{{ pl.elsewhere }}"><button class="cc-linkbtn" onClick="{{ pl.onAll }}">{{ pl.elsewhere }}</button></sc-if><sc-if value="{{ pl.canClear }}"><button class="cc-linkbtn" onClick="{{ pl.onClearFilters }}">{{ t.characters.clearFilters }}</button></sc-if></div></sc-if>
+        <sc-if value="{{ pl.list }}">{{ pl.list }}</sc-if>
         <sc-if value="{{ pl.none }}">
           <div class="cc-empty"><p style="margin:0 0 4px;">{{ t.characters.none }}</p><button class="cc-linkbtn" onClick="{{ pl.onClear }}">{{ t.find.clear }}</button> <button class="cc-linkbtn" onClick="{{ pl.onSearchAll }}">{{ t.find.searchAll }}</button></div>
         </sc-if>
@@ -686,62 +681,24 @@
           <sc-if value="{{ xb.story }}"><div class="cc-xblocks">{{ xb.story }}</div></sc-if>
         </sc-if>
 
-        <!-- CHARACTER — who they are; how much there is of each thing (and the way to it); where the records leave them;
-             then everything else, each block under its own icon. -->
+        <!-- CHARACTER — who they are, over a strip of tabs, one for each thing the records hold of them; the parts of the tab in
+             the address (the summary first), each feature's block in its own. The Taller's preview: all of them, no strip. -->
         <sc-if value="{{ d.character }}">
-          <div class="cc-phead">
-            <span class="{{ p.sealCls }}" style="{{ p.seal }}">{{ p.mono }}</span>
-            <div style="min-width:0;"><div class="cc-kick" style="margin-top:0;">{{ p.kindIcon }}<span class="cc-kick-k">{{ p.categoryLabel }}</span><sc-if value="{{ p.party }}"><span class="cc-dot cc-kick-k"></span><span>{{ p.party }}</span></sc-if></div><h1 class="cc-doc-h" tabIndex="-1" ref="{{ headRef }}">{{ p.name }}</h1><sc-if value="{{ p.role }}"><div class="cc-psub">{{ p.role }}</div></sc-if></div>
+          {{ p.head }}
+          <sc-if value="{{ p.strip }}">{{ p.strip }}</sc-if>
+          <div class="{{ p.bodyCls }}" key="{{ p.bodyKey }}" id="{{ p.panelId }}" role="{{ p.panelRole }}" aria-labelledby="{{ p.panelBy }}">
+            <sc-if value="{{ p.summary }}">{{ p.summary }}</sc-if>
+            <sc-if value="{{ p.isSparse }}"><p class="cc-muted">{{ t.person.sparse }}</p></sc-if>
+            <sc-if value="{{ p.canFilter }}"><div class="cc-actrow"><button class="cc-act" onClick="{{ p.onFilter }}">{{ icons.chronicle }}{{ t.common.showInChronicle }}</button>{{ xa }}</div></sc-if>
+            <sc-if value="{{ p.extActsOnly }}"><div class="cc-actrow">{{ xa }}</div></sc-if>
+            <sc-if value="{{ xb.commitments }}"><div class="cc-xblocks">{{ xb.commitments }}</div></sc-if>
+            <sc-if value="{{ p.quests }}">{{ p.quests }}</sc-if>
+            <sc-if value="{{ p.relations }}">{{ p.relations }}</sc-if>
+            <sc-if value="{{ xb.relations }}"><div class="cc-xblocks">{{ xb.relations }}</div></sc-if>
+            <sc-if value="{{ xb.arcs }}"><div class="cc-xblocks">{{ xb.arcs }}</div></sc-if>
+            <sc-if value="{{ xb.battles }}"><div class="cc-xblocks">{{ xb.battles }}</div></sc-if>
+            <sc-if value="{{ p.history }}">{{ p.history }}</sc-if>
           </div>
-          <sc-if value="{{ p.hasIndex }}"><nav class="cc-idx is-facts" aria-label="{{ t.common.onThisPage }}"><sc-for list="{{ p.index }}" as="ix"><button class="cc-idx-i" title="{{ ix.full }}" aria-label="{{ ix.full }}" onClick="{{ ix.go }}">{{ ix.icon }}<span class="cc-idx-w">{{ ix.label }}</span> <span class="n">{{ ix.count }}</span></button></sc-for></nav></sc-if>
-          <sc-if value="{{ p.situation }}">
-            <h2 class="cc-h2">{{ p.ico.now }}{{ p.situationH }}</h2>
-            {{ p.situation }}
-          </sc-if>
-          <sc-if value="{{ p.hasFacts }}">
-            <dl class="cc-defs">
-              <sc-if value="{{ p.race }}"><div class="cc-def"><dt>{{ t.person.kind }}</dt><dd>{{ p.race }}</dd></div></sc-if>
-              <sc-if value="{{ p.aliases }}"><div class="cc-def"><dt>{{ t.person.aka }}</dt><dd>{{ p.aliases }}</dd></div></sc-if>
-              <sc-if value="{{ p.sessText }}"><div class="cc-def"><dt>{{ t.person.appears }}</dt><dd>{{ p.sessText }}</dd></div></sc-if>
-            </dl>
-          </sc-if>
-          <sc-if value="{{ p.canFilter }}"><div class="cc-actrow" style="margin-top:-6px;"><button class="cc-act" onClick="{{ p.onFilter }}">{{ icons.chronicle }}{{ t.common.showInChronicle }}</button>{{ xa }}</div></sc-if>
-          <sc-if value="{{ p.extActsOnly }}"><div class="cc-actrow" style="margin-top:-6px;">{{ xa }}</div></sc-if>
-          <sc-if value="{{ p.hasFactions }}">
-            <h2 class="cc-h2">{{ p.ico.faction }}{{ t.person.belongs }}</h2>
-            <div class="cc-chips"><sc-for list="{{ p.factions }}" as="it"><a class="{{ it.cls }}" href="{{ it.href }}"><span class="{{ it.sealCls }}" style="{{ it.seal }}">{{ it.mono }}</span><span class="cc-chip-l">{{ it.label }}</span></a></sc-for></div>
-          </sc-if>
-          <sc-if value="{{ p.hasMembers }}">
-            <h2 class="cc-h2">{{ p.ico.members }}{{ t.person.members }}</h2>
-            <div class="cc-chips"><sc-for list="{{ p.members }}" as="it"><a class="{{ it.cls }}" href="{{ it.href }}"><span class="{{ it.sealCls }}" style="{{ it.seal }}">{{ it.mono }}</span><span class="cc-chip-l">{{ it.label }}</span></a></sc-for></div>
-          </sc-if>
-          <div data-blk="commitments" tabIndex="-1"><sc-if value="{{ xb.calendar }}"><div class="cc-xblocks">{{ xb.calendar }}</div></sc-if></div>
-          <div data-blk="arcs" tabIndex="-1"><sc-if value="{{ xb.arcs }}"><div class="cc-xblocks">{{ xb.arcs }}</div></sc-if></div>
-          <sc-if value="{{ p.hasQuests }}">
-            <h2 class="cc-h2" data-blk="quests" tabIndex="-1">{{ p.ico.quest }}{{ p.questsH }}</h2>
-            {{ p.quests }}
-            <sc-if value="{{ p.otherQuests }}"><details class="cc-disc" key="{{ p.otherKey }}"><summary>{{ t.person.otherQuests }} <span class="n">{{ p.otherCount }}</span></summary><div class="cc-disc-b">{{ p.otherQuests }}</div></details></sc-if>
-          </sc-if>
-          <sc-if value="{{ p.hasRelations }}">
-            <h2 class="cc-h2" data-blk="relations" tabIndex="-1">{{ p.ico.relation }}{{ t.person.relationships }}</h2>
-            <div class="cc-rows"><sc-for list="{{ p.relations }}" as="r"><a class="cc-relrow" href="{{ r.href }}"><span class="{{ r.sealCls }}" style="{{ r.seal }}">{{ r.mono }}</span><span class="cc-relrow-b"><span class="cc-evrow-t">{{ r.label }}</span><span class="cc-row-sub">{{ r.sub }}</span></span><sc-if value="{{ r.kind }}"><span class="cc-flex"></span><span class="cc-relkind">{{ r.kind }}</span></sc-if></a></sc-for></div>
-          </sc-if>
-          <sc-if value="{{ xb.graph }}"><div class="cc-xblocks">{{ xb.graph }}</div></sc-if>
-          <div data-blk="combats" tabIndex="-1"><sc-if value="{{ xb.battles }}"><div class="cc-xblocks">{{ xb.battles }}</div></sc-if></div>
-          <sc-if value="{{ p.hasEvents }}">
-            <h2 class="cc-h2" data-blk="events" tabIndex="-1">{{ p.ico.event }}{{ p.eventsH }} <span class="n">{{ p.eventCount }}</span></h2>
-            <sc-if value="{{ p.inSessions }}"><p class="cc-blocksub">{{ p.inSessions }}</p></sc-if>
-            {{ p.events }}
-          </sc-if>
-          <sc-if value="{{ p.hasPlaces }}">
-            <h2 class="cc-h2">{{ p.ico.place }}{{ p.placesH }}</h2>
-            <div class="cc-chips"><sc-for list="{{ p.places }}" as="it"><a class="cc-chip plain is-place" href="{{ it.href }}"><span class="{{ it.icoCls }}">{{ it.icon }}</span><span class="cc-chip-l">{{ it.label }}</span></a></sc-for></div>
-          </sc-if>
-          <sc-if value="{{ p.hasNotes }}">
-            <details class="cc-disc" key="{{ p.notesKey }}" open="{{ p.notesOpen }}"><summary>{{ icons.sessions }}{{ t.person.fromLogs }} <span class="n">{{ p.noteCount }}</span></summary>
-            <div class="cc-disc-b"><div class="cc-rows"><sc-for list="{{ p.notes }}" as="n"><div class="cc-note"><div class="cc-note-k"><a href="{{ n.href }}">{{ n.sessionLabel }}</a> · {{ n.plot }}</div><div class="cc-note-t">{{ n.text }}</div><sc-if value="{{ n.recordedAs }}"><div class="cc-note-r">{{ n.recordedAs }}</div></sc-if></div></sc-for></div></div></details>
-          </sc-if>
-          <sc-if value="{{ p.isSparse }}"><p class="cc-muted">{{ t.person.sparse }}</p></sc-if>
         </sc-if>
 
         <!-- PLACE -->
@@ -1210,7 +1167,7 @@ function swatch(style,shared){
     h("line",{x1:3,y1:6,x2:31,y2:6,stroke:shared?SHARED_INK:style.color,strokeWidth:shared?3.4:2.6,strokeDasharray:shared?SHARED_DASH:style.dash,strokeLinecap:"round"}));
 }
 
-// ── Routing — #/<section>[/<kind>/<id>] (hash routes work on GitHub Pages) ──
+// ── Routing — #/<section>[/<kind>/<id>[/<tab>]] (hash routes work on GitHub Pages) ──
 // The language is a preference, never part of the URL, so shared links work in both.
 // `tab` = in the top bar, `primary` = in the phones' bottom bar; every other section is one tap away in «Más». The
 // bars hold a fixed number of tabs, so a section that appears with its first record never pushes a button off screen.
@@ -1245,12 +1202,15 @@ const TALLER_KINDS = { tab:1, session:1, event:1, quest:1, character:1, place:1 
 // never downloads them; sw.js keeps them in the offline copy from their first use online).
 const TALLER_SCRIPTS = ["js/chronicle-editor.js",...I18N.LOCALES.map(l=>`locales/taller.${l.code}.js`),"js/chronicle-taller.js"];
 const TALLER_STYLE = "css/taller.css";
+// The tabs an entry's page is divided in, by kind: the last part of its address (#/characters/character/sorfon/quests). Its
+// summary is the page's plain address, and so is a tab that this entry has nothing for.
+const ENTRY_TABS = { character:["commitments","quests","relations","arcs","battles","history"] };
 // Where each feature's block stands on an entry's page, by feature: a named place in the template; any other one comes last.
 const XB_PLACES = {
   event:{ calendar:"calendar", arcs:"story", battles:"story" },
   session:{ calendar:"calendar", arcs:"story", battles:"story" },
   quest:{ calendar:"calendar", arcs:"story", battles:"story" },
-  character:{ calendar:"calendar", arcs:"arcs", graph:"graph", battles:"battles" },
+  character:{ calendar:"commitments", arcs:"arcs", graph:"relations", battles:"battles" },     // each in its tab
   place:{ arcs:"story", battles:"story" },
 };
 // A list of events longer than this is folded by session (an entry's appearances, a day told in several sessions).
@@ -1276,21 +1236,30 @@ const GROUP_ICON = { character:"character", event:"event", quest:"quest", place:
 // The facts every list says the same way (locales › fact) → the concept whose icon each one carries.
 const FACT_ICON = { session:"session", updated:"session", seen:"session", played:"played", day:"calendar", noDeadline:"deadline", events:"event",
   quests:"quest", objectives:"objective", commitments:"commitment", arcs:"arc", combats:"combat", places:"place", people:"character", members:"character", sessions:"session" };
+// The emblem of each tab of a character's page, and of a party member's numbers.
+const TAB_EMBLEM = { commitments:"commitment", quests:"quest", relations:"bond", arcs:"arc", battles:"combat", history:"note" };
+// The emblem over each group of a person's ties (js/chronicle-graph.js: GROUPS), and how many tiles of a kind their summary shows.
+const TIE_EMBLEM = { family:"family", bond:"bond", faith:"deity", pact:"pact", care:"protection", enmity:"combat", group:"faction", known:"person", other:"unknown" };
+const PROFILE_FEW = 3;
+// How a battle ended for somebody when that is news: said on their tile and marked on their figure.
+const LOUD_FATES = ["dead","captured","escaped"];
 const Views = window.ChronicleViews || { list:()=>[], sectionOf:()=>null, modesOf:()=>[], detailOf:()=>null, blocksFor:()=>[], actionsFor:()=>[], searchRowsFor:()=>[] };
 const enc = s => encodeURIComponent(s);
 const HI_RES_MAP = "assets/exandria-map.jpeg";
 const HOME = "now";                    // where the story stands: an empty or unknown address, the brand and the installed app open here
 function parseHash(hash){
   const parts=String(hash||"").replace(/^#\/?/,"").split("/").filter(Boolean).map(s=>{ try{ return decodeURIComponent(s); }catch(e){ return s; } });
-  let [section,kind,id]=parts;
+  let [section,kind,id,tab]=parts;
   if(!SECTION_IDS.includes(section)) section=HOME;
   if(MODES[section]&&kind in MODES[section]) return { section, kind:null, id:null, mode:kind, modeId:id==null?null:id };
   if(section==="taller"?!(kind in TALLER_KINDS):!(kind in KINDS)&&!(section==="map"&&kind in MAP_KINDS)) kind=null;
   if(section==="map"&&kind==="edit"&&!id) return { section, kind, id:null };      // the map editor's list
   if(!kind||!id){ kind=null; id=null; }
+  if(tab&&section!=="taller"&&kind in ENTRY_TABS&&ENTRY_TABS[kind].includes(tab)) return { section, kind, id, tab };
   return { section, kind, id };
 }
-const routeHash = r => "#/"+r.section+(r.kind?`/${r.kind}`+(r.id!=null?`/${enc(r.id)}`:""):r.mode?`/${r.mode}`+(r.modeId!=null?`/${enc(r.modeId)}`:""):"");
+const routeHash = r => "#/"+r.section+(r.kind?`/${r.kind}`+(r.id!=null?`/${enc(r.id)}`:""):r.mode?`/${r.mode}`+(r.modeId!=null?`/${enc(r.modeId)}`:""):"")+(r.tab?`/${r.tab}`:"");
+const entryHash = r => routeHash({...r,tab:null});     // the entry itself, whatever tab is open: what the lists, the history and the focus go by
 const isEntryRoute = r => r.section!=="taller"&&!!r.kind&&r.kind in KINDS;      // a route that opens an entry in the reading pane
 const isMapEdit = r => r.section==="map"&&(r.kind==="edit"||r.kind==="editplace");
 
@@ -1324,7 +1293,8 @@ class Component extends DCLogic {
       collapsedGroups:{},
       questStatus:"active", questWhose:"all",
       peopleQuery:"",
-      questsOpen:false, cast:{}, castOpen:false,     // the Characters' filters { kind, tie, fate, now } and their panel: this visit only, like the words
+      questsOpen:false, cast:{}, castOpen:false,     // the Characters' filters { tie, fate, now } and their panel: this visit only, like the words
+      peopleCat:null, peopleIn:"",                   // the category the Characters are open at (null = the first); the one a search or the filters are narrowed to ("" = all of them)
       placesQuery:"",                                // the Places filter (this visit only, like the Characters one)
       sessionsQuery:"", questsQuery:"",              // the Sessions and Quests searches (this visit only too: see setFind)
       arcsQuery:"", battlesQuery:"",                 // the campaign features' section searches (same rules)
@@ -1433,8 +1403,9 @@ class Component extends DCLogic {
     ["keydown","pointerdown","click"].forEach(n=>document.addEventListener(n,this._onModality,true));
     // What the keyboard reaches never stays behind the bar stuck over its list or entry: browsers scroll to what is out of
     // the box, not to what the bar covers (scroll-margin only counts for the first).
-    this._onFocusIn=e=>{ const a=e.target, box=this._byKey&&a.closest&&a.closest(".cc-main,.cc-detail"), bar=box&&box.querySelector(".cc-toolbar,.cc-docbar");
-      if(!bar||bar.contains(a)) return; const under=bar.getBoundingClientRect().bottom-a.getBoundingClientRect().top; if(under>0&&box.scrollTop>0&&getComputedStyle(bar).position==="sticky") box.scrollTop-=under+4; };
+    this._onFocusIn=e=>{ const a=e.target, box=this._byKey&&a.closest&&a.closest(".cc-main,.cc-detail"), bars=box?[...box.querySelectorAll(".cc-toolbar,.cc-docbar,.cc-doctabs")]:[];
+      if(!bars.length||bars.some(b=>b.contains(a))||box.scrollTop<=0) return;
+      const under=Math.max(...bars.filter(b=>getComputedStyle(b).position==="sticky").map(b=>b.getBoundingClientRect().bottom))-a.getBoundingClientRect().top; if(under>0&&under<box.clientHeight) box.scrollTop-=under+4; };
     document.addEventListener("focusin",this._onFocusIn);
     // Back (browser button, Android gesture) closes an open help or search — and, on phones and touch screens, a sheet, a
     // panel or a card — instead of leaving the page, and ends a running tour where it started (the tour owns one history
@@ -1514,7 +1485,7 @@ class Component extends DCLogic {
         // older offline copy, which may simply not have the newest entries yet, nor when a file failed to load:
         // its entries are missing from this visit, not from the campaign.
         if(!this._servedOffline&&!this._loadFailed) this.lib.prune(ref=>!!M.resolveRef(this.model,ref.kind,ref.id));
-        this.setState(s=>({loaded:true,servedOffline:!!this._servedOffline,placesOpen:this._revealPlace(s.placesOpen,s.route),collapsedGroups:this._revealEvent(s.collapsedGroups,s.route)}),()=>this._afterRoute(null,this.state.route));
+        this.setState(s=>({loaded:true,servedOffline:!!this._servedOffline,placesOpen:this._revealPlace(s.placesOpen,s.route),collapsedGroups:this._revealEvent(s.collapsedGroups,s.route),...this._revealPerson(s,s.route)}),()=>this._afterRoute(null,this.state.route));
       }).catch(err=>{
         console.error(err);
         this.setState({dataError:String(err&&err.message||err)});
@@ -1656,7 +1627,7 @@ class Component extends DCLogic {
     this._overlay=!replaced&&history.state&&history.state.ccOverlay||null;
     const back=prev.section==="map"&&r.section==="map"&&!r.kind&&(prev.kind==="at"||(prev.kind==="event"&&moved));      // Back from a marker's card
     const shut=!this.state.isTouch||this.state.tourOn?{}:{...(this.state.isWide?{}:{filtersOpen:false,mapPanelOpen:false,questsOpen:false,castOpen:false}),...(r.section==="map"?{}:{mapList:null}),...(back?{mapSelId:null}:{})};
-    this.setState(s=>({...shut,route:r,modes:this._modesFor(s.modes,r),moreOpen:false,help:null,search:s.search.open?{...s.search,open:false}:s.search,placesOpen:this._revealPlace(s.placesOpen,r),collapsedGroups:this._revealEvent(s.collapsedGroups,r)}),()=>this._afterRoute(prev,r));
+    this.setState(s=>({...shut,route:r,modes:this._modesFor(s.modes,r),moreOpen:false,help:null,search:s.search.open?{...s.search,open:false}:s.search,placesOpen:this._revealPlace(s.placesOpen,r),collapsedGroups:this._revealEvent(s.collapsedGroups,r),...this._revealPerson(s,r)}),()=>this._afterRoute(prev,r));
   }
   // A section's mode follows its routes: a mode route sets it, the bare section returns to the list, and an entry
   // (or any other section) leaves it as it was — so the left page beside an open entry keeps the chosen view.
@@ -1679,6 +1650,12 @@ class Component extends DCLogic {
     const day=ev.campaignDay==null?"d?":`d${ev.campaignDay}`, keys=[day,`${day}:s${ev.session}`,`s${ev.session}`].filter(k=>closed[k]!==false);
     return keys.length?{...closed,...Object.fromEntries(keys.map(k=>[k,false]))}:closed;
   }
+  // A character opened in their section brings their category into view (and all of them, when a search was narrowed to
+  // another one): their card is in the list beside the page, and there when it closes.
+  _revealPerson(s,r){
+    const p=this.model&&r.section==="characters"&&r.kind==="character"?this.model.personById.get(r.id):null; if(!p) return null;
+    const cat=this.catOf(p); return { peopleCat:cat, peopleIn:s.peopleIn===cat?cat:"" };
+  }
   canGoBack(){ return this._stack.length>1; }
   goBack(){
     if(this.canGoBack()&&!this.state.tourOn) history.back();
@@ -1693,7 +1670,9 @@ class Component extends DCLogic {
     this._restoring=true;
     const opened=!prev||this._prevView!==view||(!!prev.kind&&!this.state.isWide);        // the view was not on screen until now
     if(main&&listVisible&&r.section!=="map"&&opened) main.scrollTop=this._scroll[view]||0;
-    if(det&&r.kind&&(!prev||routeHash(prev)!==routeHash(r))) det.scrollTop=this._dscroll[routeHash(r)]||0;
+    const same=!!prev&&entryHash(prev)===entryHash(r);          // another tab of the open entry: read from its top, the strip where it was
+    if(det&&r.kind&&!same) det.scrollTop=this._dscroll[routeHash(r)]||0;
+    else if(det&&same&&prev.tab!==r.tab) this._tabTop(this._dscroll[routeHash(prev)]);
     requestAnimationFrame(()=>{ this._restoring=false; });
     if(prev&&isEntryRoute(r)&&(prev.kind!==r.kind||String(prev.id)!==String(r.id))) this._enter();
     // A mode opened at another argument (the calendar at a day): what its view marks as chosen comes into view. The same
@@ -1702,15 +1681,15 @@ class Component extends DCLogic {
     if(at&&at!==this._revealedAt&&!(this._cameBack&&this._scroll[view]!=null)) this._reveal(opened);
     if(at) this._revealedAt=at; else if(!r.kind&&String(this._revealedAt||"").startsWith(r.section+"/")) this._revealedAt=null;
     // Keep the open entry visible in the list beside the reading pane, in every section: its card, or its row in the index.
-    if(this.state.isWide&&isEntryRoute(r)&&r.section!=="map"&&main){
-      const hash=routeHash(r), link=[...main.querySelectorAll("a[href]")].find(a=>a.getAttribute("href")===hash&&a.getClientRects().length), card=link&&(link.closest("[data-place]")||link);
+    if(this.state.isWide&&isEntryRoute(r)&&r.section!=="map"&&main&&!(same&&prev.tab!==r.tab)){
+      const hash=entryHash(r), link=[...main.querySelectorAll("a[href]")].find(a=>a.getAttribute("href")===hash&&a.getClientRects().length), card=link&&(link.closest("[data-place]")||link);
       if(card){ const a=card.getBoundingClientRect(), b=main.getBoundingClientRect(); if(a.top<b.top+120||a.bottom>b.bottom) card.scrollIntoView({block:"center"}); }
     }
     // On phones the reading pane replaces the list: move focus to its heading for screen readers (and on every screen
     // when the entry was opened from the search or the guide, or with the keyboard: beside the list, nothing else says it
     // opened). Closed with the keyboard, the focus goes back to its row. A mouse on a wide screen moves nothing.
     const focusHead=this._focusHeadNext, byKey=this._byKey&&!this.state.tourOn; this._focusHeadNext=false;
-    if(isEntryRoute(r)&&(focusHead||byKey||!this.state.isWide)&&this._headEl&&(focusHead||!prev||routeHash(prev)!==routeHash(r))) this._headEl.focus({preventScroll:true});
+    if(isEntryRoute(r)&&(focusHead||byKey||!this.state.isWide)&&this._headEl&&(focusHead||!same)) this._headEl.focus({preventScroll:true});
     if(byKey&&prev&&isEntryRoute(prev)&&!isEntryRoute(r)) this._focusRow(prev,r);
     if(r.section==="map") this._syncMap(prev,false);
     if(prev&&(isEntryRoute(prev)!==isEntryRoute(r)||isMapEdit(prev)!==isMapEdit(r)||(prev.section==="taller")!==(r.section==="taller"))) this.reflow();
@@ -1719,16 +1698,30 @@ class Component extends DCLogic {
     // Earlier/Later or an accidental tap are not history); reopening moves it to the top.
     clearTimeout(this._recentTimer);
     if(isEntryRoute(r)&&r.kind in FAV_KINDS&&M.resolveRef(this.model,r.kind,r.id)){
-      const hash=routeHash(r);
-      this._recentTimer=setTimeout(()=>{ if(routeHash(this.state.route)===hash&&this.lib.addRecent({kind:r.kind,id:String(r.id)})) this.setState(s=>({libRev:s.libRev+1})); },RECENT_DWELL);
+      const hash=entryHash(r);
+      this._recentTimer=setTimeout(()=>{ if(entryHash(this.state.route)===hash&&this.lib.addRecent({kind:r.kind,id:String(r.id)})) this.setState(s=>({libRev:s.libRev+1})); },RECENT_DWELL);
     }
   }
+  // The panel of the tab just chosen starts right under the strip: when the page was read further down (`was`), it goes back up
+  // to there; the banner is not brought back.
+  _tabTop(was){
+    const det=this._detailEl, strip=det&&det.querySelector(".cc-doctabs"); if(!strip) return;
+    det.scrollTop=0; const at=strip.getBoundingClientRect().top-det.getBoundingClientRect().top-(parseFloat(getComputedStyle(strip).top)||0);
+    det.scrollTop=Math.min(was||0,Math.max(0,at));
+  }
+  // A tab of the open entry: it changes the entry's own address in place, so Back leaves the entry whatever was read of it.
+  // From a link in a panel (`focus`), the focus goes to the tab: the link is gone with its panel.
+  _openTab(id,focus){
+    const r=this.state.route; this.navigate(routeHash({...r,tab:id==="summary"?null:id}),{replace:true});
+    if(focus) requestAnimationFrame(()=>{ const b=document.getElementById(`cc-entry-t-${id}`); if(b) b.focus({preventScroll:true}); });
+  }
+  _tabLink(id){ return { href:routeHash({...this.state.route,tab:id==="summary"?null:id}), onClick:e=>{ if(e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey) return; e.preventDefault(); this._openTab(id,true); } }; }
   // The entry `prev` closed with the keyboard: the focus goes to its row in the list — the very link that opened it when it
   // is that entry's, else the first link to it, else what opened the entries just read. Never taken from where it already is.
   _focusRow(prev,r){
     const main=this._mainEl, o=this._opener, at=document.activeElement; this._opener=null;
     if(!main||prev.section!==r.section||(at&&at!==document.body)) return;
-    const shown=el=>el.isConnected&&el.getClientRects().length>0, hash=routeHash(prev);
+    const shown=el=>el.isConnected&&el.getClientRects().length>0, hash=entryHash(prev);
     const own=o&&o.from===routeHash(r)&&shown(o.el)&&o.el.getAttribute("href")===o.href?o.el:null;
     const el=own&&o.href===hash?own:[...main.querySelectorAll("a[href]")].find(a=>a.getAttribute("href")===hash&&shown(a))||own;
     if(!el) return;
@@ -2210,6 +2203,7 @@ class Component extends DCLogic {
   cardIds(kind,id,more){ const at=`cc-${kind}-${id}`; return { tid:`${at}-t`, kid:`${at}-k`, did:`${at}-d`, lid:[`${at}-t`,...(more||[`${at}-k`])].join(" ") }; }
   // A place is identified the same way everywhere (index, chips, search, its own page): its kind's icon
   // (arcane-tinted on other planes) beside its name or the kind's label.
+  catOf(p)        { return p.kind==="pc"?"party":p.category; }
   personIcon(p)   { return PERSON_ICONS[p&&p.category]||PERSON_ICONS.person; }
   placeIcon(pl)   { return PLACE_ICONS[pl&&pl.kindKey]||PLACE_ICONS.place; }
   placeChip(pl)   { return { href:this.href("place",pl.id), label:pl.name, sub:pl.kindLabel, icon:this.placeIcon(pl), icoCls:"cc-chip-ico"+(pl.isPlanar?" is-planar":"") }; }
@@ -2270,7 +2264,7 @@ class Component extends DCLogic {
       seal:p=>styleOf(app.seal(p)), sealCls:(p,x)=>app.sealCls(p,x), mono:p=>app.mono(p),
       // The codex's emblems (ui.emblem("heart",{size:68})), of a person or a place, and somebody as a framed figure.
       emblem:emblemOf, personEmblem:p=>Icons.personEmblem(p), placeEmblem:pl=>Icons.placeEmblem(pl), figure:(p,o)=>app.figureEl(p,o),
-      panelHead:(emblem,title,o)=>app.panelHeadEl(emblem,title,o), entryHead:(o,...kids)=>app.entryHeadEl(o,...kids), tabs:o=>app.tabsEl(o), tabPanel:(o,...kids)=>app.tabPanelEl(o,...kids),
+      panelHead:(emblem,title,o)=>app.panelHeadEl(emblem,title,o), tile:(o,...kids)=>app.tileEl(o,...kids), entryHead:(o,...kids)=>app.entryHeadEl(o,...kids), tabs:o=>app.tabsEl(o), tabPanel:(o,...kids)=>app.tabPanelEl(o,...kids),
       icon:iconOf, eventIcon:ev=>app.evIcon(ev), statusIcon:tone=>app.statusIcon(tone), placeIcon:pl=>app.placeIcon(pl), personIcon:p=>app.personIcon(p),
       // The page's own markup for what the helpers above describe (chips, rows, badges, event timelines).
       chip:vm=>app.chipEl(vm), relRow:vm=>app.relRowEl(vm), evRowEl:vm=>app.evRowEl(vm), badge:(tone,label,id)=>app.badgeEl(tone,label,id), cardIds:(kind,id,more)=>app.cardIds(kind,id,more),
@@ -2424,16 +2418,17 @@ class Component extends DCLogic {
       h(x.tag||"h2",{className:"cc-ph-t",id:x.id},title),
       x.n!=null?h("span",{className:"cc-ph-n","aria-label":x.nLabel},x.n):null,x.end?h("span",{className:"cc-ph-e"},x.end):null);
   }
-  // Tabs over one place: {id, label, on, pick(id), tabs:[{id, label, emblem, n, nLabel, href}], cls}. A tab with href is a link
+  // Tabs over one place: {id, label, on, pick(id), tabs:[{id, label, emblem | figure, n, nLabel, href, off, cls}], cls}. One that is
+  // `off` cannot be chosen now (nothing was found in it). A tab with href is a link
   // (it can be opened apart, and its address says which one is open); a plain click calls pick. One Tab stop: ←/→, Home and End
   // move and choose, and the focus stays on the strip. Its panels: tabPanelEl({id, tab, on}, …), kept in the page, hidden.
   tabsEl(o){
-    const at=o.tabs.findIndex(x=>x.id===o.on), pick=(x,el)=>{ if(x.id!==o.on) o.pick(x.id); if(el) requestAnimationFrame(()=>{ const b=document.getElementById(`${o.id}-t-${x.id}`); if(b) b.focus(); }); };
-    const keys=e=>{ const n=o.tabs.length, to={ArrowRight:(at+1)%n,ArrowLeft:(at-1+n)%n,Home:0,End:n-1}[e.key]; if(to==null||e.altKey||e.ctrlKey||e.metaKey) return; e.preventDefault(); e.stopPropagation(); pick(o.tabs[to],true); };
+    const at=o.tabs.findIndex(x=>x.id===o.on), can=i=>!o.tabs[i].off, step=d=>{ for(let k=1,n=o.tabs.length;k<=n;k++){ const i=(at+d*k+n*k)%n; if(can(i)) return i; } return at; }, pick=(x,el)=>{ if(x.id!==o.on) o.pick(x.id); if(el) requestAnimationFrame(()=>{ const b=document.getElementById(`${o.id}-t-${x.id}`); if(b) b.focus(); }); };
+    const keys=e=>{ const ok=o.tabs.map((x,i)=>i).filter(can), to={ArrowRight:step(1),ArrowLeft:step(-1),Home:ok[0],End:ok[ok.length-1]}[e.key]; if(to==null||e.altKey||e.ctrlKey||e.metaKey) return; e.preventDefault(); e.stopPropagation(); pick(o.tabs[to],true); };
     return h("div",{className:"cc-leaves"+(o.cls?` ${o.cls}`:""),role:"tablist","aria-label":o.label,onKeyDown:keys},o.tabs.map(x=>{ const on=x.id===o.on;
-      return h(x.href?"a":"button",{key:x.id,type:x.href?undefined:"button",href:x.href,id:`${o.id}-t-${x.id}`,role:"tab",className:"cc-leaf"+(on?" is-on":""),"aria-selected":on?"true":"false","aria-controls":`${o.id}-p-${x.id}`,tabIndex:on?0:-1,"data-tab":x.id,ref:on?this._tabInView:undefined,
+      return h(x.href?"a":"button",{key:x.id,type:x.href?undefined:"button",href:x.href,id:`${o.id}-t-${x.id}`,role:"tab",className:"cc-leaf"+(on?" is-on":"")+(x.cls?` ${x.cls}`:""),disabled:x.off||undefined,"aria-selected":on?"true":"false","aria-controls":`${o.id}-p-${x.id}`,tabIndex:on?0:-1,"data-tab":x.id,ref:on?this._tabInView:undefined,
         onClick:e=>{ if(x.href&&(e.ctrlKey||e.metaKey||e.shiftKey||e.button)) return; e.preventDefault(); pick(x); }},
-        emblemOf(x.emblem),h("span",{className:"cc-leaf-l"},x.label),x.n!=null?h("span",{className:"cc-leaf-n","aria-label":x.nLabel},x.n):null); }));
+        x.figure||emblemOf(x.emblem),h("span",{className:"cc-leaf-l"},x.label),x.n!=null?h("span",{className:"cc-leaf-n","aria-label":x.nLabel},x.n):null); }));
   }
   tabPanelEl(o,...kids){ return h("div",{key:o.key||o.tab,className:"cc-leafp"+(o.cls?` ${o.cls}`:""),id:`${o.id}-p-${o.tab}`,role:"tabpanel","aria-labelledby":`${o.id}-t-${o.tab}`,hidden:!o.on,tabIndex:o.focusable?0:undefined},...kids); }
   // A status / result badge: the tone's icon and its label (never colour alone).
@@ -2648,7 +2643,10 @@ class Component extends DCLogic {
   // clear them with the focus kept in the field; typing in a field stuck over a scrolled list brings the
   // list back to its top; the new count is said once typing pauses, never at every key.
   setFind(key,q,focus){
-    this.setState({[FIND_STATE[key]]:q},()=>this._findScroll(key));
+    // The Characters' search looks in every category: cleared, the list is back at the one it was open at, where it was read.
+    const cast=key==="characters", on=q.trim(), was=this.state[FIND_STATE[key]].trim(), main=this._mainEl;
+    if(cast&&on&&!was) this._castTop=main?main.scrollTop:0;
+    this.setState({[FIND_STATE[key]]:q,...(cast&&!on?{peopleIn:""}:{})},()=>{ this._findScroll(key); if(cast&&!on&&was&&main&&this._castTop!=null){ main.scrollTop=this._castTop; this._castTop=null; } });
     if(focus&&this._findEls[key]) this._findEls[key].focus();
     clearTimeout(this._findTimer);
     if(q.trim()&&key in this._findMsg) this._findTimer=setTimeout(()=>{ const msg=this._findMsg[key]; if(msg&&this.state[FIND_STATE[key]]===q) this._say(msg); },FIND_SAY);
@@ -2831,73 +2829,83 @@ class Component extends DCLogic {
     const N=M.peer("now"), own=N&&N.memberOf?N.memberOf(this.model,p.id):null;
     return own?{ commitments:own.commitmentIds.length, quests:own.questIds.length, arcs:own.arcIds.length }:null;
   }
+  // The categories of the cast that hold somebody, in the model's order, each with its people as they are listed: the party as
+  // recorded, anybody else by how much of the story names them.
+  _cats(){
+    const m=this.model;
+    return this._memoize("cats",m,()=>Object.entries(M.PERSON_CATEGORIES).sort((a,b)=>a[1].order-b[1].order).map(([id])=>({ id, people:id==="party"?m.pcs.slice()
+      :m.npcs.filter(p=>p.category===id).sort((a,b)=>b.eventIds.length-a.eventIds.length||this.cmp(a.name,b.name)) })).filter(c=>c.people.length));
+  }
+  catLabel(id){ const t=this.t; return id==="party"?t("characters.partyName"):id==="person"?t("characters.npc"):t(`personCategory.${id}`); }
+  // The directory: one category at a time, chosen on a strip of tiles. A search and the filters look in all of them: what they
+  // find is shown by category, each with its count on its tile, and choosing one narrows to it.
   _buildPeople(){
     const m=this.model, t=this.t, st=this.state, find=this._findVm("characters"), r=this._found("characters"), words=r.searching?find.query:"";
     // Who is shown: the same matches as ever (names, aliases, kind, role, in either language: M.findPeople) that also meet
     // the filters. What the filters read is gathered by the Now feature (castOf); without it, there are none.
-    const N=M.peer("now"), cast=N&&N.castOf?N.castOf(m):null, f=cast?st.cast:{}, active=Object.values(f).filter(Boolean).length;
-    const matches=r.searching?[...r.hits.keys()]:null, ids=new Set(cast?N.castFilter(m,f,matches):matches||m.people.map(p=>p.id)), hit=p=>ids.has(p.id);
+    const N=M.peer("now"), cast=N&&N.castOf?N.castOf(m):null, f=cast?st.cast:{}, active=Object.values(f).filter(Boolean).length, narrowed=r.searching||active>0;
+    const matches=r.searching?[...r.hits.keys()]:null, ids=new Set(cast?N.castFilter(m,f,matches):matches||m.people.map(p=>p.id));
+    const cats=this._cats().map(c=>({ ...c, shown:c.people.filter(p=>ids.has(p.id)) })), total=cats.reduce((n,c)=>n+c.shown.length,0);
+    const at=cats.find(c=>c.id===st.peopleCat)||cats[0], one=narrowed?cats.find(c=>c.id===st.peopleIn&&c.shown.length):at, views=one?[one]:cats.filter(c=>c.shown.length);
+    const shown=views.reduce((n,c)=>n+c.shown.length,0), on=!narrowed?at&&at.id:one?one.id:"all";
+    const pick=id=>this.setState(narrowed?{peopleIn:id==="all"?"":id}:{peopleCat:id},()=>this._findScroll("characters"));
+    const tile=(id,n,off,figure)=>({ id, label:id==="all"?t("characters.all"):this.catLabel(id), figure, emblem:id, n, nLabel:t("fact.peopleFull",{count:n}), off, cls:id==="all"?"is-all":`cat-${id}` });
+    const strip=cats.length>1||narrowed?this.tabsEl({ id:"cc-cat", label:t("characters.cats"), cls:"cc-cats"+(narrowed?" is-narrowed":""), on, pick, tabs:[
+      ...(narrowed?[tile("all",total,!total,h("span",{className:"cc-cats-all","aria-hidden":"true"},emblemOf("person"),emblemOf("deity"),emblemOf("creature")))]:[]),
+      ...cats.map(c=>tile(c.id,c.shown.length,!c.shown.length,c.id==="party"?h("span",{className:"cc-cats-seal","aria-hidden":"true"}):null))] }):null;
+
+    // One tile each, the same in every category but for the party's: who, what they are, how a battle left them and the party
+    // members they are tied to; detailed, everything that is recorded of it, in words. What is not recorded is not said.
     const compact=st.density==="compact", rec=p=>(cast&&cast.byId.get(p.id))||{ ties:[], fates:[], commitmentIds:[] }, nameOf=id=>m.personById.get(id).name;
-    const name=p=>words?this.hl(p.name,words):p.name;
-    // While searching, a row's quiet line says why it appeared when its name does not: an alias, the kind or the role.
-    // The line a row already shows (a party member's class or role, anyone else's kind) is just marked.
+    // While searching, a tile's quiet line says why it appeared when its name does not: an alias, the kind or the role.
+    // The line it already shows (a party member's class or role, anyone else's kind) is just marked.
     const said=text=>M.fold(words).split(/\s+/).filter(Boolean).every(w=>M.fold(text).includes(w));
     const line=(p,usual,shows)=>{ const why=r.hits.get(p.id);
       return !why||why.field==="name"||why.field===shows?(words&&typeof usual==="string"&&usual?this.hl(usual,words):usual):this._why(why,words,""); };
-    // How a battle left them, in the battle log's words and with its session: the past, never how they are today. What was
-    // documented after a death stands beside it.
-    const fateEl=(x,after)=>{ const b=m.battleById.get(x.battleId), said=t(`battles.personal.${x.fate}`), later=x.later&&x.later.session!=null?x.later:null;
-      return this.factEl(M.peer("battles").FATE_ICON[x.fate],[said,x.session!=null?t("fact.session",{n:x.session}):""].filter(Boolean).join(" · ")+(later&&x.fate==="dead"?`, ${t("characters.after",{n:later.session})}`:""),
-        { key:`${x.battleId}:${x.fate}`, tone:x.fate==="dead"?"danger":undefined, label:[`${said}: ${b.title}`,x.session!=null?this.sessLabel(x.session):"",later&&!after?`${t("characters.later",{session:this.sessLabel(later.session)})}: ${later.text}`:""].filter(Boolean).join(" · ") }); };
-    // In words: a number beside the hourglass would be what they answer for, as on a party member's card.
+    // In words: a number beside the hourglass would be what they answer for, as on a party member's.
     const nowEl=()=>this.factEl("session",t("characters.namedIn",{n:cast.through})), dueEl=n=>this.factEl("commitment",t("characters.inOpen",{count:n}));
-    // The one quiet fact of a compact row: what the filter in use looks for; else how a battle left them, their kind, …
-    const raceOf=p=>[p.race,p.memberIds.length?t("common.members",{count:p.memberIds.length}):""].filter(Boolean).join(" · ");
-    const quiet=(p,x)=>{ const last=x.fates[x.fates.length-1], told=f.fate&&x.fates.filter(k=>k.fate===f.fate).pop();
-      if(told) return [fateEl(told)];
-      if(f.now) return [f.now==="session"?nowEl():dueEl(x.commitmentIds.length)];
-      if(last&&["dead","captured","escaped"].includes(last.fate)&&!(last.fate==="dead"&&last.later)) return [fateEl(last)];
-      return raceOf(p)||(x.commitmentIds.length?[dueEl(x.commitmentIds.length)]:x.inLast?[nowEl()]:x.fates.length?[fateEl(last)]:""); };
-    // The party members they are tied to: portraits in a compact row, the log's own words in a detailed one.
-    const doubt=k=>k.suspected?" (?)":"";
-    const tiesEl=x=>!x.ties.length?null:h("span",{className:"cc-cast-ties",title:t("characters.tiedTo",{names:x.ties.map(k=>nameOf(k.id)+doubt(k)).join(t("common.listSep"))})},
-      h("span",{className:"cc-sr"},t("characters.tiedTo",{names:x.ties.map(k=>nameOf(k.id)+doubt(k)).join(t("common.listSep"))})),this.sealsEl(x.ties.map(k=>k.id),"sm",{quiet:true}),x.ties.every(k=>k.suspected)?h("span",{"aria-hidden":"true"},"(?)"):null);
-    const tieLines=x=>x.ties.map(k=>h("span",{key:k.id,className:"cc-cast-tie"},h("span",{className:this.sealCls(m.personById.get(k.id),"sm"),style:styleOf(this.seal(m.personById.get(k.id))),"aria-hidden":"true"}),
-      h("span",null,h("span",{className:"cc-cast-k"},`${nameOf(k.id)}: `),k.labels.join(" · ")+doubt(k))));
-    const seal=p=>h("span",{className:this.sealCls(p),style:styleOf(this.seal(p)),"aria-hidden":"true"},this._kindMono(p));
-    const shell=(p,cls,...kids)=>h("a",{key:p.id,className:cls+(this.isOpen("character",p.id)?" is-sel":""),href:this.href("character",p.id),"aria-current":this.curOf("character",p.id)},seal(p),...kids);
-    const lines=(...xs)=>xs.map((x,i)=>x&&x.length!==0?h(Fragment,{key:i},x):null);
-    // A party member: who, of what class, and how much is theirs (as in Now: what they answer for, their quests and arcs).
-    const member=p=>{ const x=rec(p), own=this._ownCounts(p), role=compact?M.classOf(p):p.role||"", shown=line(p,role,role===p.role||said(role)?"role":"");
-      const holds=own?this.factsEl(Object.entries(own).map(([k,count])=>count?this.factOf(k,{count}):null)):null;
-      return h("a",{key:p.id,className:"cc-pcard"+(compact?"":" is-full")+(this.isOpen("character",p.id)?" is-sel":""),href:this.href("character",p.id),style:{"--pc-color":p.color||"#b58f3e"},"aria-current":this.curOf("character",p.id)},seal(p),
-        h("span",{className:"cc-cbody"},h("span",{className:"cc-ctitle"},name(p)),shown?h("span",{className:"cc-row-sub"},shown):null,...lines(holds,compact?null:tieLines(x)),
-          f.fate||f.now?this.factsEl(quiet(p,x)):null)); };
-    const other=p=>{ const x=rec(p);
-      if(compact){ const q=quiet(p,x), why=r.hits.get(p.id), text=typeof q==="string", sub=line(p,text?q:"",text?"race":"")||(text?"":this.factsEl(q)); return shell(p,"cc-row cc-cast",h("span",{className:"cc-cbody"},h("span",{className:"cc-ctitle"},name(p)),sub?h("span",{className:"cc-row-sub"},sub):null),tiesEl(x)); }
-      const sub=line(p,raceOf(p),"race"), said=[...x.fates.map(k=>fateEl(k,true)),x.commitmentIds.length?dueEl(x.commitmentIds.length):null,x.inLast?nowEl():null];
-      return shell(p,"cc-row cc-cast is-full",h("span",{className:"cc-cbody"},h("span",{className:"cc-ctitle"},name(p)),sub?h("span",{className:"cc-row-sub"},sub):null,...lines(tieLines(x)),this.factsEl(said),
-        ...x.fates.filter(k=>k.later).map(k=>h("span",{key:k.battleId,className:"cc-row-sub"},`${t("characters.later",{session:this.sessLabel(k.later.session)})}: ${k.later.text}`)))); };
-    const party=m.pcs.filter(hit).map(member);
-    const cats=Object.entries(M.PERSON_CATEGORIES).filter(([k])=>k!=="party").sort((a,b)=>a[1].order-b[1].order);
-    const groups=cats.map(([k])=>{
-      const items=m.npcs.filter(p=>p.category===k&&hit(p)).sort((a,b)=>b.eventIds.length-a.eventIds.length||this.cmp(a.name,b.name)).map(other);
-      return {label:t(`personCategory.${k}`),icon:PERSON_ICONS[k],count:items.length,items};
-    }).filter(g=>g.items.length);
-    const shown=party.length+groups.reduce((n,g)=>n+g.items.length,0), narrowed=r.searching||active>0;
+    // What a compact tile says besides what they are: what the filter in use looks for; else how a battle left them; else, of
+    // somebody whose kind nobody recorded, an open commitment that names them or the latest log that does.
+    const told=(p,x)=>{ const last=x.fates[x.fates.length-1], asked=f.fate&&x.fates.filter(k=>k.fate===f.fate).pop();
+      if(asked) return this.fateEl(asked);
+      if(f.now) return f.now==="session"?nowEl():dueEl(x.commitmentIds.length);
+      if(last&&LOUD_FATES.includes(last.fate)) return this.fateEl(last);
+      return p.kind==="pc"||p.race||p.memberIds.length?null:x.commitmentIds.length?dueEl(x.commitmentIds.length):x.inLast?nowEl():last?this.fateEl(last):null; };
+    const doubt=k=>k.suspected?" (?)":"", tied=x=>t("characters.tiedTo",{names:x.ties.map(k=>nameOf(k.id)+doubt(k)).join(t("common.listSep"))});
+    const tiesEl=x=>!x.ties.length?null:h("span",{className:"cc-cast-ties",title:tied(x)},h("span",{className:"cc-sr"},tied(x)),
+      h("span",{className:"cc-figs"},x.ties.map(k=>this.figureEl(m.personById.get(k.id)))),x.ties.every(k=>k.suspected)?h("span",{"aria-hidden":"true"},"(?)"):null);
+    const tieLines=x=>x.ties.map(k=>h("span",{key:k.id,className:"cc-cast-tie"},this.figureEl(m.personById.get(k.id)),h("span",null,h("span",{className:"cc-cast-k"},`${nameOf(k.id)}: `),k.labels.join(" · ")+doubt(k))));
+    const sub=x=>x?h("span",{className:"cc-row-sub"},x):null, open=p=>this.isOpen("character",p.id);
+    const face=(p,cls,style,...kids)=>h("a",{key:p.id,className:`cc-tile cc-face cat-${this.catOf(p)}${cls}`+(compact?"":" is-full")+(open(p)?" is-sel":""),href:this.href("character",p.id),style,"aria-current":this.curOf("character",p.id)},...kids);
+    const name=p=>h("span",{className:"cc-ctitle"},words?this.hl(p.name,words):p.name);
+    // A party member: who, of what class, where the latest log leaves them, and how much is theirs (as in Now).
+    const member=p=>{ const x=rec(p), own=this._ownCounts(p), pl=this._placeOf(p), role=compact?M.classOf(p):p.role||"", cls=line(p,role,role===p.role||said(role)?"role":"");
+      return face(p," is-hero",{"--tint":p.color||undefined},this.figureEl(p),h("span",{className:"cc-face-b"},name(p),
+        cls?h("span",{className:"cc-row-sub"},emblemOf(Icons.personEmblem(p)),h("span",null,cls)):null,
+        pl?h("span",{className:"cc-face-at"},emblemOf(Icons.placeEmblem(pl.place)),h("span",null,pl.text)):null,
+        own?this.pipsEl(own):null, compact?null:tieLines(x), told(p,x)?this.factsEl([told(p,x)]):null)); };
+    const other=p=>{ const x=rec(p), race=[p.race,p.memberIds.length?t("common.members",{count:p.memberIds.length}):""].filter(Boolean).join(" · "), figure=this.figureEl(p,this._markOf(x));
+      if(compact) return face(p,"",undefined,figure,h("span",{className:"cc-face-b"},name(p),sub(line(p,race,"race")),told(p,x)),tiesEl(x));
+      const facts=[...x.fates.map(k=>this.fateEl(k,true)),x.commitmentIds.length?dueEl(x.commitmentIds.length):null,x.inLast?nowEl():null];
+      return face(p,"",undefined,figure,h("span",{className:"cc-face-b"},name(p),sub(line(p,race,"race")),tieLines(x),this.factsEl(facts),
+        x.fates.filter(k=>k.later).map(k=>h("span",{key:k.battleId,className:"cc-row-sub"},`${t("characters.later",{session:this.sessLabel(k.later.session)})}: ${k.later.text}`)))); };
+    const grid=c=>h("div",{className:"cc-faces"+(c.id==="party"?" is-party":"")+(compact?"":" is-full")},c.shown.map(c.id==="party"?member:other));
+    const list=!shown?null:this.tabPanelEl({ id:"cc-cat", tab:on, on:true, cls:"cc-dir-list" }, one||views.length<2&&!narrowed?grid(views[0])
+      :views.map(c=>h("section",{key:c.id,className:"cc-dir-grp"},h("h2",{className:`cc-dir-h cat-${c.id}`},c.id==="party"?h("span",{className:"cc-cats-seal","aria-hidden":"true"}):emblemOf(c.id),this.catLabel(c.id)," ",h("span",{className:"n"},c.shown.length)),grid(c))));
+
     // The filters: only what matches somebody, each value with how many.
-    const opts=cast?N.castOptions(m,f,matches):null, wordOf={ kind:v=>t(`personCategory.${v}`), tie:v=>v==="any"?t("characters.tieAny"):t("characters.tieWith",{name:nameOf(v)}), fate:v=>t(`battles.personal.${v}`), now:v=>t(`characters.now.${v}`,{n:cast.through}) };
-    const chosen=Object.keys(wordOf).filter(k=>f[k]).map(k=>wordOf[k](f[k]));
-    const status=narrowed?[t("characters.found",{shown,count:m.people.length}),...chosen].join(" · "):"";
+    const opts=cast?N.castOptions(m,f,matches):null, wordOf={ tie:v=>v==="any"?t("characters.tieAny"):t("characters.tieWith",{name:nameOf(v)}), fate:v=>t(`battles.personal.${v}`), now:v=>t(`characters.now.${v}`,{n:cast.through}) };
+    const chosen=Object.keys(wordOf).filter(k=>f[k]).map(k=>wordOf[k](f[k])), hidden=total-shown;
+    const status=narrowed?[t("characters.found",{shown,count:m.people.length}),...chosen,one?this.catLabel(one.id):""].filter(Boolean).join(" · "):"";
     this._findMsg.characters=!r.searching?"":shown?status:t("characters.none");
-    const set=cast2=>this.setState({cast:cast2},()=>{ const n=N.castFilter(this.model,cast2,matches).length; this._say(n?t("characters.found",{shown:n,count:m.people.length}):t("characters.noneFiltered")); });
-    const close=()=>this.setState({castOpen:false}), open=!!cast&&st.castOpen, sheets=st.isMobile||st.isLow;
+    const set=cast2=>this.setState(s=>({cast:cast2,...(!r.searching&&!Object.values(cast2).some(Boolean)?{peopleIn:""}:{})}),()=>{ const n=N.castFilter(this.model,cast2,matches).length; this._say(n?t("characters.found",{shown:n,count:m.people.length}):t("characters.noneFiltered")); });
+    const close=()=>this.setState({castOpen:false}), panelOpen=!!cast&&st.castOpen, sheets=st.isMobile||st.isLow;
     // The buttons that clear go away with the filters: the focus moves to the one that opens them.
-    const clear=()=>{ const b=sheets&&open?null:this._shown("[aria-controls=cc-cast-filters]"); if(b) b.focus({preventScroll:true}); set({}); };
-    const filterBtn=!cast?null:h("button",{type:"button",className:"cc-btn ghost"+(open||active?" is-on":""),onClick:()=>this.setState(s=>({castOpen:!s.castOpen})),"aria-expanded":open?"true":"false","aria-controls":"cc-cast-filters",
+    const clear=()=>{ const b=sheets&&panelOpen?null:this._shown("[aria-controls=cc-cast-filters]"); if(b) b.focus({preventScroll:true}); set({}); };
+    const filterBtn=!cast?null:h("button",{type:"button",className:"cc-btn ghost"+(panelOpen||active?" is-on":""),onClick:()=>this.setState(s=>({castOpen:!s.castOpen})),"aria-expanded":panelOpen?"true":"false","aria-controls":"cc-cast-filters",
       "aria-label":[t("characters.filtersAria"),active?t("characters.filtersOn",{count:active}):""].filter(Boolean).join(" · "),title:t("characters.filters")},iconOf("filter"),h("span",{className:"cc-hide-xs"},t("characters.filters")),active?h("span",{className:"cc-count"},String(active)):null);
     let panel=null;
-    if(open&&!st.modes.characters){
+    if(panelOpen&&!st.modes.characters){
       const fields=h("div",{key:"fields",className:"cc-fgrid"},Object.keys(wordOf).map(k=>!opts[k].length?null:h("label",{key:k,className:"cc-field"},h("span",{className:"cc-flabel"},t(`characters.filter.${k}`)),
         h("span",{className:"cc-selwrap"},h("select",{className:"cc-select",name:`characters-${k}`,value:f[k]||"",onChange:e=>set({...f,[k]:e.target.value})},this.options(opts[k].map(o=>({ value:o.value, label:`${wordOf[k](o.value)} (${o.count})` })),t(`characters.any.${k}`)))))));
       if(sheets) this._sheetEl({ id:"cc-cast-filters", cls:"cc-filters is-cast", title:t("characters.filters"), close, foot:[
@@ -2906,9 +2914,33 @@ class Component extends DCLogic {
     }
     return { ...find, sub:t("characters.sub",{count:m.people.length}), hasPeople:m.people.length>0, placeholder:t(this.state.isMobile?"characters.findShort":"characters.findPlaceholder"),
       searching:r.searching, narrowed, status, statusId:narrowed?"cc-characters-status":undefined, filterBtn, panel, canClear:active>0&&shown>0, onClearFilters:clear,
-      party, hasParty:party.length>0, partyCls:"cc-party"+(compact?"":" is-full"), groups, listCls:"cc-people"+(compact?"":" is-full"),
+      strip, list, elsewhere:hidden?t("characters.elsewhere",{count:hidden}):"", onAll:()=>{ pick("all"); requestAnimationFrame(()=>{ const b=document.getElementById("cc-cat-t-all"); if(b) b.focus({preventScroll:true}); }); },
       none:r.searching&&!shown, noneFiltered:active>0&&!shown, isEmpty:!narrowed&&!shown,
       onSearchAll:()=>this.openSearch(find.query.trim()) };
+  }
+  // How a battle left somebody, in the battle log's words and with its session: the past, never how they are today. What was
+  // documented after a death stands beside it, and takes the alarm off it (`after` = it is told whole just below).
+  fateEl(x,after){
+    const t=this.t, b=this.model.battleById.get(x.battleId), said=t(`battles.personal.${x.fate}`), later=x.later&&x.later.session!=null?x.later:null, over=!!later&&x.fate==="dead";
+    return this.factEl(M.peer("battles").FATE_ICON[x.fate],[said,x.session!=null?t("fact.session",{n:x.session}):""].filter(Boolean).join(" ·\u00a0")+(over?`, ${t("characters.after",{n:later.session})}`:""),
+      { key:`${x.battleId}:${x.fate}`, cls:"cc-fate", tone:over||!LOUD_FATES.includes(x.fate)?undefined:M.peer("battles").FATE_ICON[x.fate], label:[`${said}: ${b.title}`,x.session!=null?this.sessLabel(x.session):"",later&&!after?`${t("characters.later",{session:this.sessLabel(later.session)})}: ${later.text}`:""].filter(Boolean).join(" · ") });
+  }
+  // The mark over the edge of somebody's figure: how the last battle that records it left them, when that is news and nothing
+  // documented after a death says otherwise. {} for anybody else.
+  _markOf(x){
+    const last=x.fates[x.fates.length-1], B=M.peer("battles");
+    return last&&B&&LOUD_FATES.includes(last.fate)&&!(last.fate==="dead"&&last.later)?{ mark:B.FATE_ICON[last.fate] }:{};
+  }
+  // Where the latest log leaves a party member, or the last place it is known of (said so); null for anybody else: an event
+  // that names somebody does not say where they are.
+  _placeOf(p){
+    const N=M.peer("now"), own=N&&N.memberOf?N.memberOf(this.model,p.id):null, at=own&&own.place, place=at?this.model.placeById.get(at.placeId):null;
+    return place?{ place, text:at.confirmed?place.name:this.t("person.lastPlace",{place:place.name,n:at.session}) }:null;
+  }
+  // What is a party member's own, as pips: an emblem and its number each, its words for a screen reader and the pointer.
+  pipsEl(counts){
+    const xs=Object.entries(counts).filter(x=>x[1]); if(!xs.length) return null;
+    return h("span",{className:"cc-pips"},xs.map(([k,count],i)=>{ const full=this.t(`fact.${k}Full`,{count}); return h(Fragment,{key:k},i?h("span",{className:"cc-sr"},", "):null,h("span",{className:"cc-pip","data-pip":k,title:full},emblemOf(TAB_EMBLEM[k]),h("span",{"aria-hidden":"true"},count),h("span",{className:"cc-sr"},full))); }));
   }
   // ── Places: the atlas index ───────────────────────────────────────────────
   // Which branches are open and what the filter finds come from the model (M.placeTreeView); here, the rows.
@@ -3151,9 +3183,10 @@ class Component extends DCLogic {
     if(!meta.open||meta.notFound||r.kind==="recap") return [meta,vm];
     const ent=M.resolveRef(this.model,r.kind,r.id);
     if(!ent) return [meta,vm];
-    const places=XB_PLACES[r.kind]||{}, at={};
-    Views.blocksFor(r.kind).forEach(x=>{ const k=places[x.owner]||"rest"; (at[k]||(at[k]=[])).push(x); });
-    return [{...meta,xb:Object.fromEntries(Object.entries(at).map(([k,list])=>[k,this._extSlot(list,`block ${r.kind}`,ent)])),xa:this._extSlot(Views.actionsFor(r.kind),`action ${r.kind}`,ent)},vm];
+    // On a page of tabs (vm.shows), only what the open one shows; its actions, and a block without a place, with the summary.
+    const places=XB_PLACES[r.kind]||{}, at={}, shown=k=>!vm.shows||vm.shows.includes(k);
+    Views.blocksFor(r.kind).forEach(x=>{ const k=places[x.owner]||"rest"; if(shown(k==="rest"?"summary":k)) (at[k]||(at[k]=[])).push(x); });
+    return [{...meta,xb:Object.fromEntries(Object.entries(at).map(([k,list])=>[k,this._extSlot(list,`block ${r.kind}`,ent)])),xa:shown("summary")?this._extSlot(Views.actionsFor(r.kind),`action ${r.kind}`,ent):null},vm];
   }
   _baseDetail(){
     const r=this.state.route, m=this.model, t=this.t;
@@ -3170,7 +3203,8 @@ class Component extends DCLogic {
       return [{...base,session:true,mapHref:firstMapped?this.mapHref(firstMapped):null,...this._pn(s.prevNo!=null&&this.href("session",s.prevNo),s.prevNo!=null&&this.sessLabel(s.prevNo),s.nextNo!=null&&this.href("session",s.nextNo),s.nextNo!=null&&this.sessLabel(s.nextNo),t("common.prevSession"),t("common.nextSession"))},this._sessionVm(s)];
     }
     if(r.kind==="quest"){ const q=m.questById.get(r.id); return q?[{...base,quest:true},this._questVm(q)]:[notFound,{}]; }
-    if(r.kind==="character"){ const p=m.personById.get(r.id); return p?[{...base,character:true,kindLabel:t(`personCategoryOne.${p.category}`),lore:this._loreVm(p,r.kind)},this._personVm(p)]:[notFound,{}]; }
+    if(r.kind==="character"){ const p=m.personById.get(r.id); if(!p) return [notFound,{}];
+      const vm=this._personVm(p,r.tab||"summary"); return [{...base,character:true,kindLabel:t(`personCategoryOne.${p.category}`),lore:vm.shows.includes("summary")?this._loreVm(p,r.kind):null},vm]; }
     if(r.kind==="place"){ const p=m.placeById.get(r.id); return p?[{...base,place:true,mapHref:this.placeMapHref(p),lore:this._loreVm(p,r.kind)},this._placeVm(p)]:[notFound,{}]; }
     if(r.kind==="recap"){
       const s=m.sessionByNo.get(Number(r.id)); if(!s) return [notFound,{}];
@@ -3379,70 +3413,134 @@ class Component extends DCLogic {
   }
   // What stands in a seal without a portrait: a person's initial; a deity's, creature's or faction's own drawing.
   _kindMono(p){ return p.kind==="pc"||p.category==="person"?this.mono(p):this.personIcon(p); }
-  // Where the records leave a character, before anything else on their page. A party member: the place and the state the
-  // latest log gives them (the Now feature's own record, in its words); anybody else: how a battle left them and what was
-  // documented after it. Always with the session that says so, and the last scene they are in.
-  _situationEl(p){
-    const m=this.model, t=this.t, N=M.peer("now"), last=N&&N.lastOf?N.lastOf(m,p.id):null, own=N&&N.memberOf?N.memberOf(m,p.id):null, x=!own&&N&&N.castOf?N.castOf(m).byId.get(p.id):null, rows=[];
-    const link=(kind,ent,label)=>h("a",{className:"cc-a",href:this.href(kind,ent.id)},label), sub=(...k)=>h("span",{className:"sub"},...k), sess=n=>this.sessLabel(n);
-    const row=(key,icon,label,...dd)=>rows.push(h("div",{key,className:"cc-def"},h("dt",null,iconOf(icon),label),h("dd",null,...dd)));
-    const pl=own&&own.place?m.placeById.get(own.place.placeId):null, at=last&&last.placeId?m.placeById.get(last.placeId):null;
-    if(pl) row("place","place",t(own.place.confirmed?"person.at":"now.lastPlace"),link("place",pl,pl.name),own.place.confirmed?null:sub(sess(own.place.session)));
-    if(own&&own.effects.length){ const n=N.castOf(m).through;
-      // The latest first, whole; what is left of a long state folds, as a quest's story does.
-      const say=(e,i)=>h("span",{key:i,className:"cc-sit-l"},e), [first,...rest]=own.effects, fold=rest.length>0&&own.effects.join(" ").split(/\s+/).length>LEAD_MIN;
-      row("state","effects",t("now.state"),say(first),...(fold?[h("details",{key:`st:${p.id}`,className:"cc-disc is-plain cc-lead-more"},h("summary",null,t("quest.readOn")),rest.map(say))]:rest.map(say)),sub(h("a",{className:"cc-a",href:this.href("session",n)},t("now.effectsSrc",{n})))); }
-    if(x) x.fates.forEach(k=>{ const b=m.battleById.get(k.battleId);
-      row(`f:${k.battleId}`,M.peer("battles").FATE_ICON[k.fate],t(`battles.personal.${k.fate}`),link("battle",b,b.title),k.session!=null?sub(sess(k.session)):null,
-        k.later?h("span",{className:"cc-sit-l"},k.later.session!=null?`${t("characters.later",{session:this.sessLabel(k.later.session)})}: `:"",k.later.text):null); });
-    // Whoever was there: their latest scene, with its place. Whoever is only named: the last time, in an event or in a session's log, and no place.
-    if(last&&!last.eventId){ const s=m.sessionByNo.get(last.session); row("scene","session",t("person.lastMention"),link("session",{id:last.session},s&&s.title?`${sess(last.session)} — ${s.title}`:sess(last.session))); }
-    else if(last){ const ev=m.eventById.get(last.eventId); row("scene","event",t(last.present?"now.scene":"person.lastMention"),link("event",ev,this.title(ev)),sub(at&&(!pl||pl.id!==at.id)?`${at.name} · `:null,sess(ev.session)," · ",this.dayText(ev))); }
-    return { title:own?t("person.situation",{n:N.castOf(m).through}):t("person.lastKnown"), el:rows.length?h("dl",{className:"cc-defs cc-sit"},rows):null };
+  // ── A character's page: who they are, over a strip of tabs — one for each thing the records hold of them ──
+  // What there is of somebody, as tabs. The number of each is, of a party member, what is their own — the same as in Now and
+  // on their tile; with none of it the tab says no number, and its panel says whose the rest is —; of anybody else, all of it.
+  _personTabs(p){
+    const t=this.t, own=this._ownCounts(p), ln=x=>(x||[]).length, drawn=id=>Views.blocksFor("character").some(x=>XB_PLACES.character[x.owner]===id);
+    const all={ commitments:drawn("commitments")?ln(p.commitmentIds):0, quests:p.questIds.length, relations:p.relations.length+p.factionIds.length+p.memberIds.length,
+      arcs:drawn("arcs")?ln(p.arcIds):0, battles:drawn("battles")?ln(p.battleIds):0, history:p.eventIds.length||p.notes.length||p.placeIds.length };
+    return ENTRY_TABS.character.filter(id=>all[id]).map(id=>{ const mine=!!own&&id in own, n=mine?own[id]:all[id];
+      return { id, label:t(`person.tab.${id}`), emblem:TAB_EMBLEM[id], n:n||null, nLabel:mine?`${n}: ${t(`person.own.${id}`)}`:String(n), total:all[id] }; });
   }
-  _personVm(p){
-    const m=this.model, t=this.t, same=(a,b)=>M.fold(a)===M.fold(b);
-    const events=p.eventIds.map(id=>m.eventById.get(id));
-    const notes=p.notes.map(n=>({ session:n.session, sessionLabel:this.sessLabel(n.session), href:this.href("session",n.session), plot:n.plot, text:n.text||(n.race?cap(n.race):t("person.mentioned")),
-      recordedAs:n.recordedAs&&!same(n.recordedAs,p.nameEn)&&!same(n.recordedName,p.name)?t("person.recordedAs",{name:n.recordedName}):"" }));
-    // The kind of each relation, once it is classified (the relationship graph's edges; none without that feature).
-    const ties=(p.relationEdges||[]).map(e=>m.graph&&m.graph.edgeById.get(e.edgeId)).filter(e=>e&&e.origin==="relation");
-    const kindOf=rl=>{ const i=ties.findIndex(e=>(e.from===rl.id||e.to===rl.id)&&e.labels[p.id]===rl.label), e=i<0?null:ties.splice(i,1)[0];
-      return !e||(e.type==="unknown"&&e.certainty!=="suspected")?"":t(`graph.type.${e.type}`)+(["past","strained","refuted"].includes(e.state)?" · "+t(`graph.state.${e.state}`):"")+(e.certainty==="suspected"&&e.state!=="refuted"?" (?)":""); };
-    const relations=p.relations.map(rl=>{ const o=m.personById.get(rl.id); return { kind:kindOf(rl), href:this.href("character",o.id), label:o.name, sub:rl.label, sealCls:this.sealCls(o,"sm"), seal:this.seal(o), mono:this._kindMono(o) }; });
-    const chip=o=>({ href:this.href("character",o.id), label:o.name, cls:"cc-chip", sealCls:this.sealCls(o,"sm"), seal:this.seal(o), mono:this._kindMono(o) });
-    const factions=p.factionIds.map(id=>chip(m.personById.get(id))), members=p.memberIds.map(id=>chip(m.personById.get(id)));
-    // Their quests: first the active ones that are their own (or, for anyone outside the party, the active ones); the rest —
-    // the party's, those that only name them, the closed ones — in one fold. A handful is shown whole.
-    const all=p.questIds.map(id=>m.questById.get(id)).sort((a,b)=>a.statusOrder-b.statusOrder||(b.lastSession||0)-(a.lastSession||0)), active=all.filter(q=>q.status==="active");
-    const N=M.peer("now"), theirs=N&&N.memberOf?N.memberOf(m,p.id):null;      // a member's own: their goals and the shared ones, never somebody else's that names them
-    const own=p.kind!=="pc"?active:theirs?theirs.questIds.map(id=>m.questById.get(id)):[];
-    const first=!own.length||(all.length<=4&&!theirs)?all:own, rest=all.filter(q=>!first.includes(q)), split=rest.length>0;
-    const rows=(list,bare)=>h("div",{className:"cc-rows"},list.map(q=>this.relRowEl(bare?{...this.questRow(q),badge:""}:this.questRow(q))));
-    const aliases=p.aliases.filter(a=>!same(a,p.name)).join(t("common.listSep"));
-    // The events of a party member are where they were; of anybody else, the ones that name them, there or not.
-    const word=id=>t(id==="events"?(p.kind==="pc"?"person.appearances":"person.mentions"):`person.index.${id}`);
-    // How much there is of each thing on the page, each the way to its block. Of a party member, what is their own: the same
-    // numbers as in Now and on their card (what only names them is said in words in each block).
-    const counts=this._ownCounts(p), index=[["commitments",counts?counts.commitments:(p.commitmentIds||[]).length],["arcs",counts?counts.arcs:(p.arcIds||[]).length],["quests",counts?counts.quests:all.length],["relations",relations.length],["combats",(p.battleIds||[]).length],["events",events.length]].filter(x=>x[1])
-      .map(([id,count])=>({ icon:iconOf(id==="relations"?"relation":FACT_ICON[id]), label:word(id), full:`${word(id)} ${count}`+(counts&&id in counts?`: ${t(`person.own.${id}`)}`:""), count:String(count), go:()=>this._goBlock(id) }));
-    const sit=this._situationEl(p);
-    const sn=p.sessionNos, sessText=sn.length>3?t("person.appearsIn",{count:sn.length,n:sn[sn.length-1]}):sn.map(n=>this.sessLabel(n)).join(t("common.listSep"));
+  // The page's parts for the tab in the address (`tab`; the summary for one this person has nothing for). Whoever has a
+  // single one needs no strip: it stands under the summary. Without `tab` — the Taller's preview — everything, one under another.
+  _personVm(p,tab){
+    const t=this.t, tabs=this._personTabs(p), whole=tab===undefined||tabs.length<2, on=whole?"":tabs.some(x=>x.id===tab)?tab:"summary";
+    const shows=whole?["summary",...tabs.map(x=>x.id)]:[on], has=id=>shows.includes(id)&&(id==="summary"||tabs.some(x=>x.id===id));
+    const strip=whole?null:this.tabsEl({ id:"cc-entry", label:t("person.tabs",{name:p.name}), cls:"cc-doctabs", on, pick:id=>this._openTab(id),
+      tabs:[{ id:"summary", label:t("person.tab.summary"), emblem:Icons.personEmblem(p) },...tabs].map(x=>({...x,href:this._tabLink(x.id).href})) });
     return {
-      name:p.name, role:p.role||"", categoryLabel:p.kind==="pc"?t("kinds.partyMember"):t(`personCategoryOne.${p.category}`), party:p.kind==="pc"?t("characters.partyName"):"",
-      sealCls:this.sealCls(p,"lg"), seal:this.seal(p), mono:this._kindMono(p), kindIcon:this.personIcon(p),
-      index, hasIndex:index.length>1, situation:sit.el, situationH:sit.title,
-      ico:{ now:iconOf("now"), faction:iconOf("faction"), members:iconOf("character"), quest:iconOf("quest"), relation:iconOf("relation"), event:iconOf("event"), place:iconOf("place") },
-      race:p.race?cap(p.race):"", aliases, sessText:events.length?"":sessText, inSessions:events.length?sessText:"", hasFacts:!!(p.race||aliases||(!events.length&&sessText)),
-      canFilter:p.eventIds.length>0, onFilter:()=>p.kind==="pc"?this.filterBy("pcs",[p.id]):this.filterBy("npc",p.id),
-      factions, hasFactions:factions.length>0, members, hasMembers:members.length>0,
-      relations, hasRelations:relations.length>0, eventsH:word("events"), placesH:t(p.kind==="pc"?"person.places":"person.mentionPlaces"),
-      hasQuests:all.length>0, questsH:t(!split?"person.quests":p.kind==="pc"?"person.ownQuests":"person.activeQuests"), quests:rows(first,split), otherQuests:split?rows(rest):null, otherCount:String(rest.length), otherKey:`oq:${p.id}`,
-      events:this.eventsEl(events,`ap:${p.id}`), eventCount:events.length, hasEvents:events.length>0,
-      places:p.placeIds.map(id=>this.placeChip(m.placeById.get(id))), hasPlaces:p.placeIds.length>0,
-      notes, hasNotes:notes.length>0, noteCount:String(notes.length), notesKey:`no:${p.id}`, notesOpen:!events.length&&notes.length<=FOLD_FROM||undefined,
-      isSparse:!events.length&&!notes.length&&!relations.length&&!all.length&&!members.length,
+      head:this._personHead(p), strip, shows, bodyCls:"cc-prof"+(whole?" is-whole":" cc-leafp"), bodyKey:`${p.id}:${on}`,
+      ...(whole?{}:{ panelId:`cc-entry-p-${on}`, panelRole:"tabpanel", panelBy:`cc-entry-t-${on}` }),
+      summary:has("summary")?this._personSummary(p,whole?null:tabs):null, quests:has("quests")?this._personQuests(p):null, relations:has("relations")?this._personTies(p):null, history:has("history")?this._personHistory(p):null,
+      canFilter:has("summary")&&p.eventIds.length>0, onFilter:()=>p.kind==="pc"?this.filterBy("pcs",[p.id]):this.filterBy("npc",p.id),
+      isSparse:has("summary")&&!tabs.length,
     };
+  }
+  // The banner: the portrait or the figure, the name, the class or the kind; then whose they are, where the latest log leaves
+  // a party member, and how the last battle that records it left anybody else.
+  _personHead(p){
+    const m=this.model, t=this.t, N=M.peer("now"), pc=p.kind==="pc", cat=this.catOf(p), x=!pc&&N&&N.castOf?N.castOf(m).byId.get(p.id):null, pl=this._placeOf(p), last=x&&x.fates[x.fates.length-1], chips=[];
+    const chip=(key,cls,href,lead,label,more)=>chips.push(h("a",{key,className:`cc-hchip${cls}`,href,...more},lead,h("span",null,label)));
+    if(pc){ const to=this._linkTo("characters"); chip("party","",to.href,h("span",{className:"cc-cats-seal","aria-hidden":"true"}),t("characters.partyName"),{onClick:e=>{ to.onClick(e); if(e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey) return; this.setState({peopleCat:"party",peopleIn:"",cast:{}}); }}); }
+    p.factionIds.forEach(id=>{ const o=m.personById.get(id); chip(id," cat-faction",this.href("character",id),emblemOf(Icons.personEmblem(o)),o.name); });
+    if(pl) chip("place","",this.href("place",pl.place.id),emblemOf(Icons.placeEmblem(pl.place)),pl.text,{title:t("person.placeFrom",{n:N.memberOf(m,p.id).place.session})});
+    if(last){ const over=last.fate==="dead"&&last.later&&last.later.session!=null, icon=M.peer("battles").FATE_ICON[last.fate];
+      chip("fate",` is-fate tone-${over||!LOUD_FATES.includes(last.fate)?"unknown":icon}`,this.href("battle",last.battleId),emblemOf(icon),[t(`battles.personal.${last.fate}`),last.session!=null?t("fact.session",{n:last.session}):""].filter(Boolean).join(" ·\u00a0")+(over?`, ${t("characters.after",{n:last.later.session})}`:""),{title:m.battleById.get(last.battleId).title}); }
+    return this.entryHeadEl({ cls:`is-person cat-${cat}`, water:Icons.personEmblem(p), figure:this.figureEl(p,x?this._markOf(x):null), tint:pc&&p.color?p.color:`var(--cat-${cat})`, title:p.name,
+      kick:pc?null:[t(`personCategoryOne.${p.category}`),p.race?cap(p.race):""].filter(Boolean).join(" · ") },
+      p.role?h("p",{className:"cc-ehead-role"},emblemOf(Icons.personEmblem(p)),h("span",null,p.role)):null, chips.length?h("div",{className:"cc-hchips"},chips):null);
+  }
+  // Something that leads to its own page, on somebody else's: its emblem or its figure, its name, and a line or two (kids).
+  // o = {href, emblem | figure, title, key, tone, cls, current, end, data}.
+  tileEl(o,...kids){
+    return h("a",{key:o.key||o.href,className:"cc-tile cc-ptile"+(o.tone?` tone-${o.tone}`:"")+(o.cls?` ${o.cls}`:""),href:o.href,"aria-current":o.current,...o.data},
+      o.figure||h("span",{className:"cc-ptile-e"},emblemOf(o.emblem)),h("span",{className:"cc-ptile-b"},h("span",{className:"cc-ptile-t"},o.title),...kids),o.end?h("span",{className:"cc-ptile-x"},o.end):null);
+  }
+  // A text of the log by its first clause; when there is more, the rest opens there, word for word.
+  sayEl(key,texts){
+    const xs=texts.filter(Boolean), t=this.t, first=M.firstClause(xs[0]); if(!xs.length) return null;
+    if(xs.length===1&&!first.cut) return h("p",{className:"cc-say-t"},xs[0]);
+    return h("details",{key,className:"cc-say"},h("summary",null,h("span",{className:"cc-say-t is-short"},first.text+(first.cut&&!/[.…!?]$/.test(first.text)?"…":""))," ",h("span",{className:"cc-say-m is-more"},t("person.readAll")),h("span",{className:"cc-say-m is-less"},t("person.readLess"))),
+      h("div",{className:"cc-say-b"},xs.map((x,i)=>h("p",{key:i,className:"cc-say-t"},x))));
+  }
+  questTile(q){ return this.tileEl({ key:q.id, href:this.href("quest",q.id), emblem:"quest", tone:q.statusTone, title:q.title, current:this.curOf("quest",q.id) },
+    this.factsEl([h("span",{key:"st",className:`cc-fact tone-${q.statusTone} is-state`},this.statusIcon(q.statusTone),h("span",{className:"cc-fact-v"},q.statusLabel)),q.lastSession!=null?this.factOf("updated",{n:q.lastSession}):null])); }
+  // The summary: where the records leave them, first — a party member, what the latest log says of them; anybody else, how a
+  // battle left them and what was documented after it —, then their own open goals, the last time they come up and who they
+  // are tied to. Each with the session that says so. `tabs` = the page's, for the links to the rest (null when it is all here).
+  _personSummary(p,tabs){
+    const m=this.model, t=this.t, N=M.peer("now"), own=N&&N.memberOf?N.memberOf(m,p.id):null, x=!own&&N&&N.castOf?N.castOf(m).byId.get(p.id):null, last=N&&N.lastOf?N.lastOf(m,p.id):null;
+    const block=(key,title,...kids)=>h("section",{key,className:`cc-prof-s is-${key}`},h("h2",{className:"cc-prof-h"},title),...kids), more=(id,label)=>tabs&&tabs.some(y=>y.id===id)?h("a",{className:"cc-linkbtn",...this._tabLink(id)},label):null;
+    const a=[], b=[];
+    if(own&&own.effects.length){ const n=N.castOf(m).through; a.push(block("now",t("person.situation",{n}),h("div",{className:"cc-well"},this.sayEl(`st:${p.id}`,own.effects),h("a",{className:"cc-a cc-prof-src",href:this.href("session",n)},t("person.logSrc",{n}))))); }
+    if(x&&x.fates.length) a.push(block("now",t("person.lastKnown"),x.fates.map(k=>{ const bt=m.battleById.get(k.battleId), icon=M.peer("battles").FATE_ICON[k.fate];
+      return h("div",{key:k.battleId,className:"cc-prof-fate"},this.tileEl({ href:this.href("battle",bt.id), emblem:icon, tone:k.fate==="dead"&&k.later?"unknown":icon, title:t(`battles.personal.${k.fate}`) },h("span",{className:"cc-ptile-s"},[bt.title,k.session!=null?this.sessLabel(k.session):""].filter(Boolean).join(" · "))),
+        k.later?h("div",{className:"cc-well"},k.later.session!=null?h("a",{className:"cc-a cc-prof-src",href:this.href("session",k.later.session)},t("characters.later",{session:this.sessLabel(k.later.session)})):null,this.sayEl(`la:${p.id}:${k.battleId}`,[k.later.text])):null); })));
+    // What a party member answers for and pursues, still open; a few of each, and the way to the rest.
+    const cal=M.peer("calendar"), due=own&&cal&&cal.commitmentState?own.commitmentIds.map(id=>m.commitmentById.get(id)):[], goals=own?own.questIds.map(id=>m.questById.get(id)):[], few=due.length&&goals.length?PROFILE_FEW:2*PROFILE_FEW;
+    if(due.length||goals.length) a.push(block("mine",t(due.length&&goals.length?"person.mineBoth":due.length?"person.mineDue":"person.mineGoals"),
+      h("div",{className:"cc-ptiles"},due.slice(0,few).map(c=>this.tileEl({ key:c.id, href:this.href("commitment",c.id), emblem:c.icon||"commitment", tone:"ember", title:c.title },this.dueFact(cal.commitmentState(m,c)))),goals.slice(0,few).map(q=>this.questTile(q))),
+      due.length>few||goals.length>few?h("div",{className:"cc-prof-more"},due.length>few?more("commitments",t("person.allDue",{count:due.length})):null,goals.length>few?more("quests",t("person.allGoals",{count:goals.length})):null):null));
+    // Whoever was there: their latest scene, with its place. Whoever is only named: the last time, in an event or in a session's log, and no place.
+    if(last){ const ev=last.eventId?m.eventById.get(last.eventId):null, s=m.sessionByNo.get(last.session), at=last.present&&last.placeId?m.placeById.get(last.placeId):null;
+      b.push(block("scene",t(last.present?"person.scene":"person.lastMention"),ev?this.tileEl({ href:this.href("event",ev.id), emblem:at?Icons.placeEmblem(at):"note", title:this.title(ev) },at?h("span",{className:"cc-ptile-s"},at.name):null,h("span",{className:"cc-ptile-s"},this.metaLine([this.sessLabel(ev.session),this.dayText(ev)])))
+        :this.tileEl({ href:this.href("session",last.session), emblem:"session", title:s&&s.title||this.sessLabel(last.session) },h("span",{className:"cc-ptile-s"},this.sessLabel(last.session))))); }
+    const bonds=this._bondsOf(p), total=p.relations.length+p.factionIds.length+p.memberIds.length;
+    if(bonds.length) b.push(block("bonds",t("person.bonds"),h("div",{className:"cc-bonds"},bonds.slice(0,2*PROFILE_FEW).map(k=>{ const o=m.personById.get(k.id);
+      return h("a",{key:k.id,className:"cc-bond",href:this.href("character",k.id),title:k.label||undefined},this.figureEl(o),h("span",{className:"cc-bond-n"},o.name),k.label?h("span",{className:"cc-sr"},`: ${k.label}`):null); })),
+      total>1?h("div",{className:"cc-prof-more"},more("relations",t("person.allTies",{count:total}))):null));
+    // Their other names; and, for whom no event names, the sessions whose log does.
+    const aliases=p.aliases.filter(z=>M.fold(z)!==M.fold(p.name)).join(t("common.listSep")), sn=p.sessionNos, facts=[
+      aliases?[t("person.aka"),aliases]:null, p.eventIds.length||!sn.length||last?null:[t("person.appears"),sn.length>3?t("person.appearsIn",{count:sn.length,n:sn[sn.length-1]}):sn.map(n=>this.sessLabel(n)).join(t("common.listSep"))]].filter(Boolean);
+    if(facts.length) b.push(h("dl",{key:"facts",className:"cc-defs cc-prof-s"},facts.map(([k,v])=>h("div",{key:k,className:"cc-def"},h("dt",null,k),h("dd",null,v)))));
+    return a.length||b.length?h("div",{className:"cc-prof-cols"+(a.length&&b.length?" is-two":"")},a.length?h("div",{key:"a",className:"cc-prof-col"},a):null,b.length?h("div",{key:"b",className:"cc-prof-col"},b):null):null;
+  }
+  // Who somebody is tied to, each once: the party's members first, then as recorded — no tie is recorded as more important
+  // than another —; last, their groups, or a group's members. A tie that was ruled out is none.
+  _bondsOf(p){
+    const m=this.model, out=new Map(), ruled=rl=>{ const es=(p.relationEdges||[]).filter(e=>e.otherId===rl.id&&e.label===rl.label).map(e=>m.graph&&m.graph.edgeById.get(e.edgeId)).filter(Boolean); return es.length>0&&es.every(e=>e.state==="refuted"); };
+    p.relations.filter(rl=>!ruled(rl)).forEach(rl=>{ if(!out.has(rl.id)) out.set(rl.id,{id:rl.id,label:rl.label}); });
+    [...p.factionIds,...p.memberIds].forEach(id=>{ if(!out.has(id)) out.set(id,{id,label:""}); });
+    const party=k=>m.personById.get(k.id).kind==="pc"?0:1; return [...out.values()].sort((x,y)=>party(x)-party(y));
+  }
+  // Their quests: first the active ones that are their own (or, for anyone outside the party, the active ones), then the rest —
+  // the party's, those that only name them, the closed ones.
+  _personQuests(p){
+    const m=this.model, t=this.t, all=p.questIds.map(id=>m.questById.get(id)).sort((a,b)=>a.statusOrder-b.statusOrder||(b.lastSession||0)-(a.lastSession||0));
+    const N=M.peer("now"), theirs=N&&N.memberOf?N.memberOf(m,p.id):null;      // a member's own: their goals and the shared ones, never somebody else's that names them
+    const own=theirs?theirs.questIds.map(id=>m.questById.get(id)):all.filter(q=>q.status==="active"), first=own.length?own:all, rest=all.filter(q=>!first.includes(q));
+    const grp=(key,title,list)=>!list.length?null:h("section",{key,className:"cc-prof-s","data-grp":key},title?h("h3",{className:"cc-prof-h"},title," ",h("span",{className:"n"},list.length)):null,h("div",{className:"cc-ptiles"},list.map(q=>this.questTile(q))));
+    return h("div",{className:"cc-prof-p","data-blk":"quests"},this.panelHeadEl("quest",t("person.quests"),{n:theirs?[own.length?t("person.countOwn",{count:own.length}):t("person.countNoneOwn"),rest.length?t("person.countIn",{count:all.length-own.length}):""].filter(Boolean).join(" · "):all.length}),
+      grp("own",rest.length?t(theirs?own.length?"person.ownQuests":"person.otherQuests":own.length?"person.activeQuests":"person.quests"):"",first),grp("rest",t(own.length?"person.otherQuests":"person.quests"),rest));
+  }
+  // Everyone they are tied to, by what the tie means (the relationship graph's own table, read from the recorded kind of each;
+  // without that feature, one list): who, in the log's words, and what kind of tie it is, with its doubts and its end.
+  _personTies(p){
+    const m=this.model, t=this.t, G=M.peer("graph"), faction=o=>o.category==="faction", total=p.relations.length+p.factionIds.length+p.memberIds.length;
+    const groups=G&&G.relationGroups?G.relationGroups(m,p.id):[{ id:"", ties:[...p.relations.map(rl=>({personId:rl.id,label:rl.label})),...[...p.factionIds,...p.memberIds].map(id=>({personId:id,label:"",group:true}))] }];
+    const tile=(k,i)=>{ const o=m.personById.get(k.personId), e=k.edge, member=e?e.origin==="faction":k.group, doubt=!!e&&e.certainty==="suspected"&&e.state!=="refuted";
+      const kind=!e||member?"":[e.type==="unknown"?"":t(`graph.type.${e.type}`),["past","strained","refuted"].includes(e.state)?t(`graph.state.${e.state}`):"",doubt?t("graph.state.suspected"):""].filter(Boolean).join(" · ");
+      return this.tileEl({ key:`${k.personId}:${i}`, href:this.href("character",o.id), figure:this.figureEl(o), title:o.name, cls:"cc-ptie"+(e&&["past","refuted"].includes(e.state)?" is-past":""), data:{"data-tie":e?e.id:undefined} },
+        h("span",{className:"cc-ptile-s"},member?t(p.memberIds.includes(o.id)&&!p.factionIds.includes(o.id)?"person.isMember":"person.belongs"):k.label),kind?h("span",{className:"cc-relkind"},kind):null); };
+    const graph=G&&Views.modesOf("characters").some(x=>x.id==="graph")?h("a",{className:"cc-btn ghost",href:routeHash({section:"characters",mode:"graph",modeId:p.id})},iconOf("relation"),t("person.openGraph")):null;
+    return h("div",{className:"cc-prof-p","data-blk":"relations"},this.panelHeadEl("bond",t("person.relationships"),{n:total,end:graph}),
+      h("div",{className:"cc-tiegrps"},groups.map(g=>h("section",{key:g.id||"all",className:"cc-prof-s","data-grp":g.id||undefined},g.id?h("h3",{className:"cc-prof-h"},emblemOf(TIE_EMBLEM[g.id]),h("span",null,t(`graph.group.${g.id}`))):null,h("div",{className:"cc-ptiles"},g.ties.map(tile))))));
+  }
+  // Their history: the events by session, where they happened, and what the session logs note of them.
+  _personHistory(p){
+    const m=this.model, t=this.t, same=(a,b)=>M.fold(a)===M.fold(b), events=p.eventIds.map(id=>m.eventById.get(id)), sn=p.sessionNos, notes=p.notes;
+    // The events of a party member are where they were; of anybody else, the ones that name them, there or not.
+    const word=t(p.kind==="pc"?"person.appearances":"person.mentions"), sub=sn.length>3?t("person.appearsIn",{count:sn.length,n:sn[sn.length-1]}):sn.map(n=>this.sessLabel(n)).join(t("common.listSep"));
+    const note=(n,i)=>{ const as=n.recordedAs&&!same(n.recordedAs,p.nameEn)&&!same(n.recordedName,p.name)?t("person.recordedAs",{name:n.recordedName}):"";
+      return h("div",{key:i,className:"cc-note"},h("div",{className:"cc-note-k"},h("a",{href:this.href("session",n.session)},this.sessLabel(n.session))," · ",n.plot),h("div",{className:"cc-note-t"},n.text||(n.race?cap(n.race):t("person.mentioned"))),as?h("div",{className:"cc-note-r"},as):null); };
+    const list=h("div",{className:"cc-rows"},notes.map(note));
+    return h("div",{className:"cc-prof-p","data-blk":"events"},
+      events.length?h(Fragment,null,this.panelHeadEl("note",word,{n:events.length}),h("p",{className:"cc-blocksub"},sub),this.eventsEl(events,`ap:${p.id}`)):null,
+      p.placeIds.length?h("section",{className:"cc-prof-s is-places"},h("h3",{className:"cc-prof-h"},emblemOf("place"),h("span",null,t(p.kind==="pc"?"person.places":"person.mentionPlaces"))),h("div",{className:"cc-hchips"},p.placeIds.map(id=>{ const pl=m.placeById.get(id); return h("a",{key:id,className:"cc-hchip"+(pl.isPlanar?" tone-magic":""),href:this.href("place",id)},emblemOf(Icons.placeEmblem(pl)),h("span",null,pl.name)); }))):null,
+      !notes.length?null:events.length?h("details",{key:`no:${p.id}`,className:"cc-disc"},h("summary",null,iconOf("session"),t("person.fromLogs")," ",h("span",{className:"n"},notes.length)),h("div",{className:"cc-disc-b"},list))
+        :h("section",{className:"cc-prof-s"},this.panelHeadEl("note",t("person.fromLogs"),{n:notes.length}),list));
   }
   _placeVm(pl){
     const m=this.model, t=this.t, same=(a,b)=>M.fold(a)===M.fold(b);
@@ -3746,7 +3844,7 @@ class Component extends DCLogic {
     return {
       t:t.dict, htmlLang:t.meta.htmlLang, langs,
       appCls:"cc-app"+(isEntryRoute(r)&&!st.dataError?" has-entry":""), topTools:!st.isMobile,
-      bodyCls:"cc-body"+(hasDetail?" has-detail":"")+(sec==="map"?" is-map":""),   // is-map: the map plate stays full size beside an entry (no open book)
+      bodyCls:"cc-body"+(hasDetail?" has-detail":"")+(sec==="map"?" is-map":"")+(hasDetail&&d.character&&sec!=="map"&&sec!=="taller"?" is-person":""),   // is-map: the map plate stays full size beside an entry (no open book)
       mainCls:"cc-main cc-scroll"+(sec==="map"?" is-map":""),
       icons:PAGE_ICONS, nav, moreTab, bottomNav,
       moreItems:secondary.filter(s=>!s.hidden).map(s=>item(s,"cc-sheet-item")),

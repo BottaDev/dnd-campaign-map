@@ -337,6 +337,7 @@ function stubUi(model, locale, extra) {
     metaLine: p => p.filter(Boolean).join(" · "), cmp: (a, b) => String(a).localeCompare(String(b)), isOpen: () => false, curOf: () => undefined,
     badge: (tone, label, id) => el("span", { className: `cc-badge tone-${tone}`, id }, label), statusIcon: () => null, icon: name => el("svg", { "data-ico": name }),
     relRow: vm => el("a", { href: vm.href, className: "cc-relrow" }, vm.title, vm.sub ? el("span", null, " ", vm.sub) : null, vm.badge ? el("span", null, " ", vm.badge) : null),
+    tile: (o, ...kids) => el("a", { href: o.href, className: "cc-tile" }, o.title, el("span", null, " ", kids)), panelHead: (emblem, title, o) => el("div", { className: "cc-ph" }, title, o && o.n != null ? ` ${o.n}` : ""),
     chip: vm => el("a", { href: vm.href, className: "cc-chip" }, vm.label, vm.sub ? ` (${vm.sub})` : ""),
     personChip: (p, sub) => ({ href: href("character", p.id), label: p.name, sub }), placeChip: pl => ({ href: href("place", pl.id), label: pl.name }),
     questRow: q => ({ href: href("quest", q.id), title: q.title, badge: q.statusLabel }),
@@ -518,9 +519,13 @@ test("18 · view: the calendar's span and day labels when it is loaded", () => {
 
 test("19 · view: blocks on other pages (null when nothing to show) and the search row", () => {
   const m = build(fixture(ARCS()), "es-AR", { "es-AR": ES }), ui = stubUi(m, "es-AR");
-  const rows = n => (n ? all(n, x => x.props.className === "cc-relrow").map(x => text(x)) : null);
+  const rows = n => (n ? all(n, x => ["cc-relrow", "cc-tile"].includes(x.props.className)).map(x => text(x)) : null);
   assert.deepEqual(rows(V.blocks.character(ui, m.personById.get("sorfon"))),
     ["El origen de Sorfon Protagonista · Activo · 2 sin resolver", "A World Thread Aparece · Resuelto · Mundo", "The Past of Mortis Aparece · Suspendido · 1 sin resolver"], "the arc he leads first");
+  // Their page counts both: what is their own (the active arcs they lead) and the rest, each under its heading.
+  const own = V.blocks.character(ui, m.personById.get("sorfon"));
+  assert.deepEqual(all(own, x => x.props.className === "cc-ph").map(text), ["Arcos narrativos 1 propio · 2 más con su nombre"]);
+  assert.deepEqual(all(own, x => x.props.className === "cc-prof-h").map(text), ["Como protagonista 1", "También aparece en 2"]);
   assert.deepEqual(rows(V.blocks.event(ui, m.eventById.get("e5"))), ["A World Thread Paso · Resuelto · Mundo", "El origen de Sorfon Paso · vínculo con el arco sin confirmar · Activo"]);
   assert.deepEqual(rows(V.blocks.event(ui, m.eventById.get("e3"))), ["El origen de Sorfon Punto de inflexión · ActivoElige volver."]);
   assert.deepEqual(rows(V.blocks.quest(ui, m.questById.get("temple"))), ["El origen de Sorfon Activo · Sesiones 1–3 · 2 sin resolver"]);

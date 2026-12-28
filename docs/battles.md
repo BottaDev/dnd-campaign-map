@@ -173,9 +173,9 @@ Codes added beyond the plan: `unknown-certainty`, `duplicate-participant`, `no-s
     (`::after` over the entry), and a second link inside it keeps its own area above;
   - Length: the hunt for Elías, the longest, stays within 3,700 px at 375 px (checked by the browser suite; 3,500 before its
     arc and what became of its fighters were recorded).
-- A character's page leads to their battles from its top (`actions.character`): *Ver su combate* opens the only one, *Ver sus N
+- A character's page leads to their battles from its summary (`actions.character`): *Ver su combate* opens the only one, *Ver sus N
   combates* opens the section filtered by them (its own filter, so it is named, counted and cleared like any other; the old
-  search and filters are dropped). The block with the detail is at the page's foot.
+  search and filters are dropped). The block with the detail is the *Combates* tab, a tile each.
 - Blocks: character «Combates» (side(s), "En el combate: …", their note, then "Después: …" or "Última mención: …"), event «Parte de un
   enfrentamiento» (role), session, place (incl. sub-places: "en <lugar>"), quest «Enfrentamientos de esta misión», arc
   «Enfrentamientos de este arco». A row is the title over its facts, with the icons of the list, the results among them.

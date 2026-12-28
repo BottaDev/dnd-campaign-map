@@ -24,6 +24,11 @@
         patronage: "Patronazgo", devotion: "Devoción", service: "Servicio", mentorship: "Mentoría", protection: "Protección",
         binding: "Vínculo mágico", rival: "Rivalidad", enemy: "Enemistad", membership: "Pertenencia", unknown: "Sin clasificar",
       },
+      // What a kind of relation means: the headings a person's page tells their ties under (GROUPS).
+      group: {
+        family: "Familia", bond: "Afectos y alianzas", faith: "Fe y patronazgo", pact: "Pactos y lazos mágicos", care: "Tutela y servicio",
+        enmity: "Enemistades", group: "Grupos", known: "Conocidos", other: "Otros vínculos",
+      },
       // A directed relation in words, read the way its arrow goes ({from} = who does what the word says): no tense, so it
       // also holds once it is over.
       sentence: {

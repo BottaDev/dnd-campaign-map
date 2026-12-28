@@ -131,16 +131,19 @@ await check("arcs · one status for all: the filter is still there, saying so; a
   await openFilters(page);
   eq(await page.$$eval("select[name=arcs-status] option:not([disabled])", els => els.map(e => e.textContent)), ["Todos", "Activo (4)"], "only what exists can be chosen");
   await page.evaluate(() => { location.hash = "#/characters/character/sorfon"; });
+  await page.waitForSelector(".cc-doctabs [data-tab=arcs]");
+  eq(await page.$(".cc-arc-block"), null, "the arcs are in their own tab");
+  eq((await page.textContent(".cc-doctabs [data-tab=arcs] .cc-leaf-n")).trim(), "1", "the tab counts the same as Now: his own");
+  await page.click(".cc-doctabs [data-tab=arcs]");
   await page.waitForSelector(".cc-arc-block");
-  const titles = () => page.$$eval(".cc-arc-block .cc-relrow", els => els.filter(e => !e.closest("details:not([open])")).map(e => e.querySelector(".cc-evrow-t").textContent.trim()));
-  const first = await titles();
-  eq(first, ["Led by Sorfon"], "what is his own, and only that");
-  eq([(await page.textContent(".cc-arc-block .cc-h2 .n")).trim(), (await page.textContent(".cc-detail .cc-idx-i:has-text('Arcos') .n")).trim()], ["1", "1"], "the heading and the index count the same as Now: his own");
-  await page.click(".cc-arc-block summary:has-text('Aparece en 3 arcos más')");
-  eq((await titles()).length, 4, "those that only name him, said in words, one tap away");
+  const titles = grp => page.$$eval(`.cc-arc-block [data-grp=${grp}] .cc-ptile`, els => els.map(e => e.querySelector(".cc-ptile-t").textContent.trim()));
+  eq(await titles("leads"), ["Led by Sorfon"], "what is his own, and only that, first");
+  eq((await titles("takesPart")).length, 3, "those that only name him, apart");
+  eq((await page.textContent(".cc-arc-block .cc-ph-n")).trim(), "1 propio · 3 más con su nombre", "and the heading says both in words");
   // Nobody else has arcs of their own: as many as there are, three shown.
   await page.evaluate(() => { location.hash = "#/characters/character/mortis"; }); await page.waitForFunction(() => /Mortis/.test(document.querySelector(".cc-detail .cc-doc-h").textContent));
-  eq((await titles()).slice(0, 1), ["Of Mortis"], "each member, their own");
+  await page.click(".cc-doctabs [data-tab=arcs]"); await page.waitForSelector(".cc-arc-block");
+  eq(await titles("leads"), ["Of Mortis"], "each member, their own");
   await ctx.close();
 });
 
@@ -234,9 +237,9 @@ await check("arcs · deep links: another section keeps its place; an unknown arc
 });
 
 await check("arcs · blocks on character, quest, session and place pages; protagonist vs. participant", async () => {
-  const { ctx, page } = await open(DESKTOP, "#/characters/character/sorfon");
+  const { ctx, page } = await open(DESKTOP, "#/characters/character/sorfon/arcs");
   await page.waitForSelector(".cc-arc-block");
-  const rows = async () => page.$$eval(".cc-arc-block .cc-relrow", els => els.map(e => e.textContent.replace(/\s+/g, " ").trim()));
+  const rows = async () => page.$$eval(".cc-arc-block :is(.cc-relrow,.cc-ptile)", els => els.map(e => e.textContent.replace(/\s+/g, " ").trim()));
   const sorfon = await rows();
   assert(sorfon.some(r => /Arco de prueba de Sorfon.*Protagonista/.test(r)) && sorfon.some(r => /Fixture arc of Mortis.*Aparece/.test(r)), `Sorfon: ${sorfon}`);
   eq(sorfon.filter(r => !/Individual|Mundo/.test(r)), [], "each row says what kind of arc it is");

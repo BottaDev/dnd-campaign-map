@@ -279,7 +279,8 @@ await check("detail · beside the list at 1280: sides, moments grouped by sessio
   await page.click(".cc-bt-side a[href$='/character/hungar']");
   await page.waitForSelector(".cc-doc-h:has-text('Hungar')");
   eq(hashOf(page), "#/battles/character/hungar", "links keep the section");
-  assert(await page.isVisible(".cc-bt-block a[href$='/battle/fx-clearing']"), "and back: the character's battles");
+  await page.click(".cc-doctabs [data-tab=battles]");
+  assert(await page.isVisible(".cc-bt-block a[href$='/battle/fx-clearing']"), "and back: the character's battles, in their tab");
   await page.goBack();
   await page.waitForSelector(".cc-bt .cc-doc-h");
   eq(hashOf(page), "#/battles/battle/fx-clearing", "Back returns to the battle");
@@ -325,18 +326,18 @@ await check("calendar · with the calendar the date is its span, with its date a
 });
 
 await check("blocks · a character, an event, a session and a place (with what lies inside it) list their battles", async () => {
-  const { ctx, page } = await open(DESKTOP, "#/characters/character/ereldra");
+  const { ctx, page } = await open(DESKTOP, "#/characters/character/ereldra/battles");
   const block = async (hash, title) => { await go(page, hash); await page.waitForSelector(".cc-doc-h");
-    const h = await page.$$eval(".cc-bt-block .cc-h2", hs => hs.map(x => x.textContent.trim()));
-    const rows = await page.$$eval(".cc-bt-block .cc-relrow", rs => rs.map(r => r.textContent.trim().replace(/\u00a0/g, " ")));
+    const h = await page.$$eval(".cc-bt-block :is(.cc-h2,.cc-ph-t)", hs => hs.map(x => x.textContent.trim()));
+    const rows = await page.$$eval(".cc-bt-block :is(.cc-relrow,.cc-ptile)", rs => rs.map(r => r.textContent.trim().replace(/\u00a0/g, " ")));
     assert(h.length === 1 && h[0].startsWith(title), `${hash}: block "${title}", got ${JSON.stringify(h)}`); return rows; };
-  const ereldra = await block("#/characters/character/ereldra", "Combates");
+  const ereldra = await block("#/characters/character/ereldra/battles", "Combates");
   assert(/bando: Grupo de prueba, En el combate: sobrevivió/.test(ereldra[0]) && !/mención/.test(ereldra[0]), `side and fate: ${ereldra[0]}`);
-  const aldis = await block("#/characters/character/aldis", "Combates");
+  const aldis = await block("#/characters/character/aldis/battles", "Combates");
   assert(/En el combate: se retiró antes del final/.test(aldis[0]), `a withdrawal is not an unknown fate: ${aldis[0]}`);
-  const locus = await block("#/characters/character/locus", "Combates");
+  const locus = await block("#/characters/character/locus/battles", "Combates");
   assert(!/En el combate/.test(locus[0]), "an outcome nobody recorded is left out of the row");
-  const eskeliga = await block("#/characters/character/eskliga", "Combates");
+  const eskeliga = await block("#/characters/character/eskliga/battles", "Combates");
   assert(/En el combate: cayó en cautiverio/.test(eskeliga[0]) && /Después: Fixture later situation\. \(Sesión 16\)/.test(eskeliga[0]), `then and later, apart: ${eskeliga[0]}`);
   const ev = await block("#/chronicle/event/s15_04", "Parte de un enfrentamiento");
   assert(/Acción/.test(ev[0]), `role: ${ev[0]}`);

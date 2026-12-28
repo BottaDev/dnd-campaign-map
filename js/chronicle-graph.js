@@ -30,27 +30,31 @@
   // the role of its target (`id`), so the target is the `from` end when its role is the first one. `direction`:
   // "none" (symmetric: a role is not allowed), "optional" (directed only when a role is given), "required" (a role is
   // expected; without one the edge is drawn undirected). `family` = the --ev-<family> colour the view uses; `order` =
-  // how lists and rings are sorted. Extending the vocabulary = one entry here, its name (graph.type) and, when it can be
-  // directed, its sentence (graph.sentence) in locales/graph.*.js.
+  // how lists and rings are sorted; `group` = what it means, for a page that tells somebody's ties by meaning (GROUPS).
+  // Extending the vocabulary = one entry here, its name (graph.type) and, when it can be directed, its sentence
+  // (graph.sentence) in locales/graph.*.js.
   const RELATION_TYPES = {
-    family:       { direction: "optional", roles: ["parent", "child"],     family: "turning",   order: 1 },
-    romance:      { direction: "none",     roles: [],                      family: "social",    order: 2 },
-    friend:       { direction: "none",     roles: [],                      family: "social",    order: 3 },
-    ally:         { direction: "none",     roles: [],                      family: "social",    order: 4 },
-    acquaintance: { direction: "none",     roles: [],                      family: "neutral",   order: 5 },
-    pact:         { direction: "none",     roles: [],                      family: "arcane",    order: 6 },
-    patronage:    { direction: "required", roles: ["patron", "client"],    family: "arcane",    order: 7 },
-    devotion:     { direction: "required", roles: ["devotee", "deity"],    family: "vision",    order: 8 },
-    service:      { direction: "required", roles: ["servant", "master"],   family: "vision",    order: 9 },
-    mentorship:   { direction: "required", roles: ["mentor", "student"],   family: "discovery", order: 10 },
-    protection:   { direction: "required", roles: ["protector", "protected"], family: "journey", order: 11 },
-    binding:      { direction: "optional", roles: ["binder", "bound"],     family: "arcane",    order: 12 },
-    rival:        { direction: "none",     roles: [],                      family: "conflict",  order: 13 },
-    enemy:        { direction: "optional", roles: ["aggressor", "target"], family: "conflict",  order: 14 },
-    membership:   { direction: "required", roles: ["member", "faction"],   family: "member",    order: 15, derived: true },
-    unknown:      { direction: "none",     roles: [],                      family: "neutral",   order: 16 },
+    family:       { direction: "optional", roles: ["parent", "child"],     family: "turning",   order: 1, group: "family" },
+    romance:      { direction: "none",     roles: [],                      family: "social",    order: 2, group: "bond" },
+    friend:       { direction: "none",     roles: [],                      family: "social",    order: 3, group: "bond" },
+    ally:         { direction: "none",     roles: [],                      family: "social",    order: 4, group: "bond" },
+    acquaintance: { direction: "none",     roles: [],                      family: "neutral",   order: 5, group: "known" },
+    pact:         { direction: "none",     roles: [],                      family: "arcane",    order: 6, group: "pact" },
+    patronage:    { direction: "required", roles: ["patron", "client"],    family: "arcane",    order: 7, group: "faith" },
+    devotion:     { direction: "required", roles: ["devotee", "deity"],    family: "vision",    order: 8, group: "faith" },
+    service:      { direction: "required", roles: ["servant", "master"],   family: "vision",    order: 9, group: "care" },
+    mentorship:   { direction: "required", roles: ["mentor", "student"],   family: "discovery", order: 10, group: "care" },
+    protection:   { direction: "required", roles: ["protector", "protected"], family: "journey", order: 11, group: "care" },
+    binding:      { direction: "optional", roles: ["binder", "bound"],     family: "arcane",    order: 12, group: "pact" },
+    rival:        { direction: "none",     roles: [],                      family: "conflict",  order: 13, group: "enmity" },
+    enemy:        { direction: "optional", roles: ["aggressor", "target"], family: "conflict",  order: 14, group: "enmity" },
+    membership:   { direction: "required", roles: ["member", "faction"],   family: "member",    order: 15, group: "group", derived: true },
+    unknown:      { direction: "none",     roles: [],                      family: "neutral",   order: 16, group: "other" },
   };
   const TYPES = Object.keys(RELATION_TYPES);
+  // The meanings ties are told by on a person's page, in that order (names: graph.group). Only the recorded type decides: a tie
+  // without one is among the others.
+  const GROUPS = ["family", "bond", "faith", "pact", "care", "enmity", "group", "known", "other"];
   const CERTAINTY = (Model && Model.CERTAINTY) || ["confirmed", "suspected"];
   // changes[{eventId, kind}]: what happened to a tie, each in one event (what is only learned there goes in eventIds).
   // The state of the tie follows from the last one and is never stored; without changes nothing is said about it.
@@ -218,7 +222,7 @@
       report("warning", "graph.untranslated", `people ${missing.map(p => `"${p.id}"`).join(", ")}: relations without their pairs here (one entry each, in the same order) — English is shown`);
   }
 
-  const extension = { id: "graph", order: 40, build, validate, checkTranslations };
+  const extension = { id: "graph", order: 40, build, validate, checkTranslations, api: { relationGroups } };
   if (Model && typeof Model.use === "function") Model.use(extension);
 
   // ── Filters ───────────────────────────────────────────────────────────────
@@ -608,6 +612,16 @@
       .sort((a, b) => n(b.id) - n(a.id) || (a.kind === "pc" ? 0 : 1) - (b.kind === "pc" ? 0 : 1) || a.name.localeCompare(b.name, model.locale));
     return list.length ? list[0].id : null;
   }
+  // A person's ties by what they mean: [{ id (GROUPS), ties: [{ edge, personId, label }] }], only the groups that hold one. In
+  // each, the party's members first and then the order they are recorded in; `label` = this person's words for the other ("" for
+  // a membership, whose words are the page's).
+  function relationGroups(model, id) {
+    const p = model && model.graph && model.personById.get(id);
+    if (!p) return [];
+    const party = x => (model.personById.get(x.personId).kind === "pc" ? 0 : 1);
+    const ties = arr(model.graph.edgesOf.get(id)).map(k => model.graph.edgeById.get(k)).map(edge => ({ edge, personId: otherEnd(edge, id), label: labelFrom(edge, id) }));
+    return GROUPS.map(g => ({ id: g, ties: ties.filter(x => RELATION_TYPES[x.edge.type].group === g).sort((a, b) => party(a) - party(b)) })).filter(g => g.ties.length);
+  }
   // The other person's side, a person's own words about the other, the direction as seen from `id`.
   const labelFrom = (edge, id) => (edge && edge.labels[id]) || "";
   // Spanish: write(...names) with the article some names start with as a sentence wants it — "del perro intermitente de
@@ -619,7 +633,7 @@
     return text.charAt(0).toUpperCase() + text.slice(1);
   }
 
-  return { extension, RELATION_TYPES, TYPES, CHANGE_KINDS, CHANGE_STATES, FILTER_DEFAULTS, CERTAINTY_FILTERS, LAYOUT: L,
+  return { extension, RELATION_TYPES, TYPES, GROUPS, relationGroups, CHANGE_KINDS, CHANGE_STATES, FILTER_DEFAULTS, CERTAINTY_FILTERS, LAYOUT: L,
     build, validate, checkTranslations, normalizeFilters, isDefault, activeFilterCount, ego, applyFilters, filterOptions, listOf, changesOf, historyOf, expand, collapse,
     nameLines, layout, bounds, badgeOf, edgeGeometry, extent, labelPlaces, nearestInDirection, relationsOf, edgesAmong, stats, graphHref, defaultCenter, labelFrom, inSpanish, otherEnd };
 });
