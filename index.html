@@ -176,7 +176,7 @@
         <sc-for list="{{ c.groups }}" as="g">
           <section class="{{ g.cls }}" style="{{ g.size }}" data-group="{{ g.key }}" aria-label="{{ g.aria }}">
             <h2 class="cc-foldh"><button class="cc-ghead" onClick="{{ g.onToggle }}" aria-expanded="{{ g.isOpen }}">
-              <span class="cc-glabel">{{ g.name }}</span><span class="cc-gsub">{{ g.sub }}</span><sc-if value="{{ g.played }}">{{ g.played }}</sc-if><sc-if value="{{ g.latest }}"><span class="cc-glatest">{{ g.latest }}</span></sc-if><span class="cc-gline"></span><span class="cc-gcount" aria-label="{{ g.countAria }}">{{ icons.event }}{{ g.count }}</span><span class="cc-caret" aria-hidden="true"></span>
+              <span class="cc-glabel">{{ g.name }}</span><span class="cc-gsub">{{ g.sub }}</span><span class="cc-gcount" aria-label="{{ g.countAria }}">{{ icons.event }}{{ g.count }}</span><span class="cc-caret" aria-hidden="true"></span>
             </button></h2>
             <sc-if value="{{ g.isOpen }}">
               <!-- A day told in several sessions is divided by them (a heading that folds); any other group is one part without one. -->
@@ -2540,9 +2540,9 @@ class Component extends DCLogic {
       // A day (or session) told entirely in the latest session says so — "· la última", in the ribbon's colour.
       const latest=lastNo!=null&&g.evs.every(e=>e.session===lastNo)?t("chronicle.latestGroup"):"";
       return {
-        key:g.key, no, name:this.numbered(label,no), label, sub:sub.filter(Boolean).map((x,i)=>h("span",{key:i,className:i?"":"is-first"},x)), played, latest, aria:[label,[...sub,latest].filter(Boolean).join(" · "),count].join(" — "), count:g.evs.length, countAria:count, isOpen, cls:"cc-group"+(st.density==="compact"?"":" is-cards")+(isOpen?"":" is-closed"),
+        key:g.key, no, name:this.numbered(label,no), label, sub:[...sub.filter(Boolean).map((x,i)=>h("span",{key:i,className:i?"":"is-first"},x)),played||latest?h("span",{key:"when",className:"cc-gwhen"},played,latest?h("span",{className:"cc-glatest"},latest):null):null], aria:[label,[...sub,latest].filter(Boolean).join(" · "),count].join(" — "), count:g.evs.length, countAria:count, isOpen, cls:"cc-group"+(st.density==="compact"?"":" is-cards")+(isOpen?"":" is-closed"),
         onToggle:()=>this.toggleGroup(g.key,isOpen), parts,
-        // What it holds: its height until it is drawn (.cc-group, css/sections.css), so the page's length and its scroll are right from the start.
+        // What it holds: its height until it is drawn (.cc-group, css/lists.css), so the page's length and its scroll are right from the start.
         size:`--n:${parts.reduce((n,p)=>n+(p.events||[]).length,0)};--open:${parts.filter(p=>p.label&&p.isOpen).length};--shut:${parts.filter(p=>p.label&&!p.isOpen).length};`,
       };
     });
@@ -3117,7 +3117,7 @@ class Component extends DCLogic {
     const m=this.model, t=this.t, rc=M.recapOf(m,no), s=rc.session;
     const shown=rc.curated?rc.highlights:rc.events;
     return {
-      head:this.sessionHead(s,{kick:t("recap.kicker"),title:t("recap.title",{party:t("characters.partyName")}),facts:[this.factEl("session",h("a",{className:"cc-a",href:this.href("session",s.no)},this.sessLabel(s.no),s.title?` — ${s.title}`:"")),...this.sessionFacts(s)]}), isStub:s.isStub,
+      head:this.sessionHead(s,{kick:t("recap.short"),title:t("recap.title",{party:t("characters.partyName")}),facts:[this.factEl("session",h("a",{className:"cc-a",href:this.href("session",s.no)},this.sessLabel(s.no),s.title?` — ${s.title}`:"")),...this.sessionFacts(s)]}), isStub:s.isStub,
       sessionHref:this.href("session",s.no), density:shown.length?this._densityEl():null,
       summary:rc.summary, summaryLang:rc.summaryFallback?"en":t.meta.htmlLang, summaryFallback:rc.summaryFallback,
       endedHere:rc.endedHere,
@@ -3279,9 +3279,9 @@ class Component extends DCLogic {
   // The people of an entry, each a figure over their name: a frame says of what kind they are, and a screen reader their role
   // or kind; `subOf(p)`, what they did here, is written under the name.
   castEl(ids,subOf){
-    return h("div",{className:"cc-cast"},ids.map(id=>{ const p=this.model.personById.get(id), sub=subOf?subOf(p):"";
-      return h("a",{key:id,className:"cc-cast-p",href:this.href("character",id)},this.figureEl(p),h("span",{className:"cc-cast-n"},p.name),
-        h("span",{className:sub?"cc-cast-s":"cc-sr"}," ",sub||p.role||this.t(`personCategoryOne.${p.category}`))); }));
+    return h("div",{className:"cc-folk"},ids.map(id=>{ const p=this.model.personById.get(id), sub=subOf?subOf(p):"", what=p.role||this.t(`personCategoryOne.${p.category}`);
+      return h("a",{key:id,className:"cc-folk-p",href:this.href("character",id),title:what},this.figureEl(p),h("span",{className:"cc-folk-n"},p.name),
+        h("span",{className:sub?"cc-folk-s":"cc-sr"}," ",sub||what)); }));
   }
   // When a session was played and the days it covers, as facts; `always`: what is not recorded is said.
   sessionFacts(s,always){

@@ -769,7 +769,6 @@
     recap: {
       entry: "Anteriormente en…",
       short: "Resumen",                                 // el mismo enlace en el encabezado de un teléfono
-      kicker: "Anteriormente en…",
       title: "Anteriormente en {party}…",
       where: "Dónde quedó el grupo",
       highlights: "Acontecimientos destacados",

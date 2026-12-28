@@ -769,7 +769,6 @@
     recap: {
       entry: "Previously on…",
       short: "Recap",                                   // the same link in a phone's section header
-      kicker: "Previously on…",
       title: "Previously on {party}…",
       where: "Where the party was left",
       highlights: "Highlights",
