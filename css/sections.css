@@ -4,12 +4,11 @@
 @media (min-width:720px){ @container page (max-width:589px){ .cc-searchrow{flex-wrap:wrap;} .cc-searchrow>.cc-search{flex:1 0 100%;} .cc-searchrow>.cc-btn{margin-left:auto;}
   .cc-searchrow:has(>.cc-search+.cc-btn:last-child){flex-wrap:nowrap;} .cc-searchrow:has(>.cc-search+.cc-btn:last-child)>.cc-search{flex:1 1 0;} } }     /* beside an entry on a small screen: the field on its own row, its hint whole; the controls together under it */
 /* A bar of two rows covers more: what is reached with the keyboard stops under it, never behind it */
-@media (min-width:720px){ :is(.cc-body.has-detail:not(.is-map) .cc-main,.cc-main:has(.cc-toolbar .cc-statusbar)) :where(a[href],button,summary,input,select,textarea,[tabindex]):not(.cc-toolbar *){scroll-margin-top:126px;} }
+@media (min-width:720px){ :is(.cc-body.has-detail:not(.is-map) .cc-main,.cc-main:has(.cc-toolbar.is-tabbed)) :where(a[href],button,summary,input,select,textarea,[tabindex]):not(.cc-toolbar *){scroll-margin-top:126px;} }
 .cc-toolbar>.cc-filters{flex:1 0 100%;min-width:0;margin-top:0;}
 .cc-toolbar .cc-seg button{min-height:44px;}
 .cc-lt{flex:none;}
 .cc-lt:not(.cc-seg){display:flex;gap:8px;}
-.cc-whose{flex:0 0 168px;}
 /* Phones: only the search row stays while the list scrolls; its order, status or folds lie under it, across the page */
 @media (max-width:719px){
   .cc-toolbar{flex-wrap:nowrap;margin-bottom:4px;}
@@ -77,74 +76,12 @@
 .cc-quick-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px;}
 .cc-quick-k{min-width:70px;}
 
-/* A day (or a session) opens like a chapter: its name, the date and the sessions beside it, a rule to the count and the
-   fold's mark at the end. A day told in several sessions is divided by them, a step quieter. */
-/* Until it is drawn its height is worked out from what it holds (--n entries, --open and --shut sessions: _buildChronicle):
-   the heading, a line or a card each, the sessions' headings. A scroll given back lands where it was. */
-.cc-group{--gh:59px;--eh:47px;--oh:52px;--sh:56px;content-visibility:auto;contain-intrinsic-size:auto calc(var(--gh) + var(--n)*var(--eh) + var(--open)*var(--oh) + var(--shut)*var(--sh));}
-.cc-group.is-cards{--gh:51px;--eh:159.5px;} .cc-group.is-closed{--gh:60px;}
-@container page (min-width:760px){ .cc-group.is-cards{--eh:129.5px;} }
-@media (max-width:719px){ .cc-group{--gh:43px;--oh:60px;--sh:58px;} .cc-group.is-cards{--gh:35px;} .cc-group.is-closed{--gh:44px;} }
-.cc-ghead,.cc-sesshead{position:relative;display:flex;align-items:center;gap:0 12px;width:100%;min-height:44px;padding:4px 0;text-align:left;cursor:pointer;}
-.cc-ghead{margin:12px 0 4px;}
-.cc-glabel{flex:none;font-family:var(--font-display);font-size:var(--fs-sect);font-weight:700;line-height:1.1;color:var(--title);}
-.cc-gsub{min-width:0;font-size:var(--fs-meta);line-height:1.35;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-.cc-gline{flex:1;min-width:12px;height:1px;background:var(--line);}
-.cc-gcount,.cc-sesshead-n{flex:none;display:inline-flex;align-items:center;gap:5px;font-size:var(--fs-meta);color:var(--muted);} :is(.cc-gcount,.cc-sesshead-n)>.cc-ico{width:15px;height:15px;}
-.cc-ghead>.cc-caret,.cc-sesshead>.cc-caret{margin-left:-4px;}
-.cc-glatest{flex:none;font-size:var(--fs-meta);color:var(--ribbon-text);}
-/* Where the line has room: the place, then the day, each in its column */
-.cc-line-p{display:none;} .cc-line-p>.cc-fact{color:var(--muted);}
-@container page (min-width:760px){ .cc-line-p{display:flex;width:232px;} .cc-line-d{min-width:72px;} .cc-evlist>.cc-line .cc-seals{min-width:88px;justify-content:flex-end;} }
-.cc-part+.cc-part{margin-top:12px;}
-.cc-sesshead{margin:0 0 4px;font-size:var(--fs-sec);line-height:1.35;color:var(--body);}
-.cc-sesshead .cc-disc-t{font-weight:600;color:var(--title);}
-.cc-sesshead .cc-disc-s{flex:1;display:flex;flex-wrap:wrap;align-items:center;gap:0 12px;min-width:0;font-size:var(--fs-meta);color:var(--muted);}
-@media (max-width:719px){
-  .cc-ghead,.cc-sesshead{flex-wrap:wrap;padding-right:70px;}
-  .cc-ghead{margin:0;} .cc-gline{display:none;} .cc-gsub{white-space:normal;font-size:var(--fs-fine);}
-  .cc-sesshead .cc-disc-s{flex-basis:100%;font-size:var(--fs-fine);}
-  .cc-gcount,.cc-sesshead-n{position:absolute;top:50%;right:24px;transform:translateY(-50%);}
-  .cc-ghead>.cc-caret,.cc-sesshead>.cc-caret{position:absolute;top:calc(50% - 10px);right:0;}
-}
 .cc-evlist{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;}
 .cc-endnote{text-align:center;padding:20px 0 4px;color:var(--muted);font-size:var(--fs-fine);}
 
-/* ── Sessions ── the latest one on top, set apart, with its recap; a dashed rule for the sessions without a record */
-.cc-lastsess{margin:0 0 8px;}
-.cc-line.is-last{border:1px solid var(--gilt-dim);border-radius:var(--r-sm);background:var(--card-bg);} .cc-line.is-last:hover{background:var(--card-bg-hover);} .cc-line.is-last:active{background:var(--elev);}
-.cc-scard.is-last{border-color:var(--gilt-dim);}
-.cc-line>.cc-scard-no{width:36px;height:36px;font-size:var(--fs-read);}
-.cc-scard-no~* .cc-glatest{margin-left:8px;font-family:var(--font-ui);font-weight:400;white-space:nowrap;}
-@container page (min-width:760px){
-  .cc-line[data-se] .cc-facts{display:grid;grid-template-columns:104px 96px 40px;}
-  .cc-scard>.cc-cbody{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 24px;} .cc-scard>.cc-cbody>*{grid-column:1;} .cc-scard>.cc-cbody>.cc-card-f{grid-area:1/2/4;align-self:start;margin:0 16px 0 0;}
-}
-.cc-gap{display:flex;align-items:center;gap:12px;padding:4px 8px;color:var(--muted);font-size:var(--fs-fine);}
-.cc-gap::before,.cc-gap::after{content:"";flex:1;height:1px;background:repeating-linear-gradient(90deg,var(--control-border) 0 6px,transparent 6px 11px);}
-
-@container page (max-width:330px){ .cc-line-f .cc-facts,.cc-scard .cc-facts{column-gap:8px;} .cc-qcard-h:has(>.cc-own>.cc-sr) .cc-ctitle{flex-basis:0;} .cc-own:has(>.cc-sr){margin-right:8px;} }     /* the narrowest phones: a session's three facts in one line, the seal beside the title */
-.cc-line-own~.cc-line-e{min-width:46px;justify-content:flex-start;}     /* «S17», «S2»: their icons one under the other */
-/* ── Quests ── their status, each with its count; the active ones in two columns: the party's, and each member's */
-.cc-statusbar{display:flex;flex:none;gap:4px;}
-.cc-statusbar .cc-btn{padding:0 12px;gap:6px;font-weight:500;border-color:var(--control-border);}
-.cc-statusbar .cc-btn:hover{border-color:var(--gilt-dim);}
-.cc-statusbar .cc-btn.is-on{font-weight:600;border-color:var(--gilt);}
-.cc-statusbar .cc-btn .cc-ico{width:17px;height:17px;color:var(--tone,currentColor);}
-.cc-statusbar .cc-count{min-width:20px;height:20px;background:var(--elev);color:var(--body);}
-.cc-statusbar .is-on .cc-count{background:var(--gilt);color:var(--on-accent);}
-.cc-page>.cc-statusbar{margin:0 0 8px;}
-.cc-sheet-b .cc-statusbar{flex-wrap:wrap;gap:8px 4px;} .cc-sheet-b .cc-statusbar .cc-btn{flex:1 1 auto;min-height:44px;padding:0 6px;} .cc-sheet-b .cc-statusbar .cc-ico{display:none;}
-.cc-filters.is-quests{display:grid;gap:14px;} .cc-filters.is-quests .cc-flabel{display:block;margin-bottom:6px;} .cc-filters.is-quests .cc-pcchips{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));margin-top:8px;}
 .cc-page>.cc-h2{margin-top:20px;}
 @media (max-width:719px){ .cc-page>.cc-h2{margin-top:12px;} }
-.cc-qcol>.cc-h3{display:flex;align-items:center;gap:6px;margin-top:12px;} .cc-qcol>.cc-h3>.cc-ico{width:18px;height:18px;color:var(--muted);} .cc-h3 .n{font-size:var(--fs-meta);font-weight:400;color:var(--muted);}
-@media (max-height:480px){ .cc-ghead{margin:0;} .cc-page>.cc-h2{margin-top:8px;} .cc-qcols>.cc-qcol>.cc-h3{margin:4px 0;} }     /* a low window: the list comes first */
-.cc-qcol{container:page/inline-size;}     /* its lines and cards are laid out by the column's own width */
-.cc-qcols>.is-due{grid-column:1/-1;}
-@container page (min-width:760px){ .cc-qcols.is-two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 24px;} .cc-qcols.is-two>.cc-qcol>.cc-h3{margin-top:4px;} }
-.cc-dues{display:grid;gap:4px;margin-top:4px;} .cc-dues>.cc-due{display:grid;justify-items:start;gap:2px;}
-.cc-dues .cc-due-i{display:list-item;margin-left:36px;font-weight:400;color:var(--body);list-style:"\2013\00A0\00A0";}     /* several things due at once: the deadline said once, then each of them */
+@media (max-height:480px){ .cc-ghead{margin:0;} .cc-page>.cc-h2{margin-top:8px;} }     /* a low window: the list comes first */
 
 /* ── Characters ── the four of them: two by two, in one row where they fit */
 .cc-party{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;}

@@ -118,7 +118,6 @@
 .cc-threads .cc-disc{margin:0;} .cc-threads .cc-disc+.cc-disc{border-top:0;}
 .cc-disc.is-thread>summary>.cc-ico{flex:none;color:var(--tone);} .cc-disc.is-thread>summary>.cc-fact{margin-left:auto;} .cc-disc.is-thread>summary:has(>.cc-fact)::after{margin-left:0;}
 .cc-disc.is-thread>.cc-disc-b{padding-left:33px;} .cc-th-end{margin:0 0 8px;}
-.cc-where-k{display:flex;align-items:center;gap:6px;} .cc-where-k .cc-ico{width:16px;height:16px;}
 /* Session-log plots: a ruled paragraph (open thread = active, closed = done); NPC lists and notes fold away */
 .cc-plot{position:relative;padding:2px 0 2px 16px;border-left:2px solid var(--st-active);}
 .cc-plot+.cc-plot{margin-top:20px;}

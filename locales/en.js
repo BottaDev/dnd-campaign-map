@@ -76,6 +76,7 @@
       noDeadline: "No deadline", noDeadlineFull: "No known deadline",
       events: "{count}", eventsFull: { one: "{count} event", other: "{count} events" },
       quests: "{count}", questsFull: { one: "{count} quest", other: "{count} quests" },
+      objectives: "{count}", objectivesFull: { one: "{count} objective", other: "{count} objectives" },
       commitments: "{count}", commitmentsFull: { one: "{count} commitment", other: "{count} commitments" },
       arcs: "{count}", arcsFull: { one: "{count} arc", other: "{count} arcs" },
       combats: "{count}", combatsFull: { one: "{count} battle", other: "{count} battles" },
@@ -187,7 +188,6 @@
     },
     chronicle: {
       title: "Chronicle",
-      latest: "Latest",
       searchPlaceholder: "Search events, people, places…",
       searchShort: "Search the Chronicle",
       searchAria: "Search the chronicle",
@@ -248,6 +248,9 @@
       activeUnassigned: "Events without party members",
       filtersHint: "Filters combine: you see the events that match all of them. Among party members, any one of them is enough.",
       introH: "Our story, all in one place.",
+      jumpAria: "Go to a day or a session",
+      // What an arc or a battle records as a turn of its own: whose it is.
+      turn: { turning: "Turning point in “{title}”", revelation: "Revelation in “{title}”", turn: "Turn in “{title}”", outcome: "Outcome of “{title}”", unsure: "unconfirmed" },
       latestGroup: "the latest",
     },
     sessions: {
@@ -257,7 +260,11 @@
       latest: "Latest first",
       oldestTitle: "The first session at the top",
       latestTitle: "The latest session at the top",
+      oldestNow: "Oldest first — switch to latest first",
+      latestNow: "Latest first — switch to oldest first",
       sub: { one: "{count} chronicled", other: "{count} chronicled" },
+      last: "Latest session",
+      open: "Open the session",
       gap: "{n} not chronicled",
       gapOne: "Session {n} not chronicled",
       gapRange: "Sessions {a}–{b} not chronicled",
@@ -273,26 +280,21 @@
     },
     quests: {
       title: "Quests",
-      statusAria: "Filter quests by status",
-      all: "All",
-      sub: "{active} in progress",
+      // The tabs: a status, or whose the ones in progress are.
+      tabsAria: "Quests by status and by whose they are",
+      tab: { active: "In progress", group: "The party's", members: "Its members'", pending: "Pending", completed: "Completed", failed: "Failed", all: "All" },
       givenBy: "Given by {name}",
       // Whose it is: what the quest's record says (js/chronicle-now.js, questOwner).
       own: { group: "The party's", personal: "Personal · {names}", named: "{names}" },
       colDue: "With a deadline",
-      colGroup: "The party's",
-      colMembers: "Its members'",
-      // The filters' sheet, on phones and low windows.
-      status: "Status",
-      whose: "Whose",
+      colOther: "Nobody named",
+      // Whose, more finely: the portraits of the bar; on phones and low windows, a sheet.
       show: { one: "Show {count} quest", other: "Show {count} quests" },
       whoseAria: "Whose quest it is",
       whoseAll: "Anyone's",
-      whoseGroup: "The party's",
-      whosePersonal: "Personal",
       whoseOf: "{name}'s",
       whoseClear: "Show anyone's",
-      noneWhose: "No quests like that with the chosen status.",
+      noneWhose: "No quests like that in this tab.",
       // The section's own search (index.html, _buildQuests): it combines with the status filter.
       findPlaceholder: "Name or content…",
       findShort: "Search…",
@@ -301,6 +303,7 @@
       none: "We couldn't find any quests matching your search.",
       noneStatus: "Only “{status}” quests are shown.",
       inOthers: { one: "See 1 in another status", other: "See {count} in other statuses" },
+      inRest: { one: "See 1 more in all of them", other: "See {count} more in all of them" },
     },
     find: {
       // Every section's own search field, and the line saying where the words were found (index.html, _why).
@@ -390,9 +393,6 @@
       quests: "Quests",
       connected: "Connected events",
       whereWhen: "Where & when",
-      inWorld: "In the world",
-      atTable: "At the table",
-      where: "Where",
       openMapAria: "Open this place on the full map",
       openFullMap: "Open full map",
       fromLog: "From the session {n} log",
@@ -625,15 +625,13 @@
       chronicleNoneT: "The Chronicle",
       chronicleNoneD: "The whole story is told here, event by event, grouped by day or by session. There are none in view right now.",
       sessionsT: "Sessions",
-      sessionsD: "Every game night, with its real date and its log: what happened, who it names and what was left open. Above, beside the title, is the recap of the latest: “Previously on…”.",
+      sessionsD: "Every game night, with its real date and its log: what happened, who it names and what was left open. The latest is at the top, with its recap.",
       sessionsPhoneT: "Sessions",
-      sessionsPhoneD: "Every game night, with its real date and its log: what happened, who it names and what was left open. They're under “More”; above, beside the title, is the recap of the latest.",
+      sessionsPhoneD: "Every game night, with its real date and its log: what happened, who it names and what was left open. They're under “More”; the latest is at the top, with its recap.",
       sessionsNoneT: "Sessions",
       sessionsNoneD: "Every game night will be here, with its real date and its log: what happened, who it names and what was left open. No session is recorded yet.",
       questsT: "Quests",
-      questsD: "The stories the party follows, grouped by status: active, completed… Filter by status here, and open one to see its objectives and the sessions it moved in.",
-      questsPhoneT: "Quests",
-      questsPhoneD: "The stories the party follows, grouped by status: active, completed… This button filters them by status and by whose they are; open one to see its objectives and the sessions it moved in.",
+      questsD: "The stories the party follows. Each tab is a status, or whose the ones in progress are; those with a deadline come first. Open one to see the sessions it moved in.",
       questsNoneT: "Quests",
       questsNoneD: "The stories the party follows will be here, grouped by status, with their objectives and the sessions they moved in. None is recorded yet.",
       mapT: "The map",
@@ -701,7 +699,7 @@
       // The facts in the lists (ui.fact): the icon, and what the number or the date beside it counts.
       facts: "In the lists",
       fact: {
-        commitment: "Commitments", deadline: "Deadline", quest: "Quests", arc: "Narrative arcs", combat: "Battles", event: "Events",
+        commitment: "Commitments", deadline: "Deadline", quest: "Quests", objective: "Objectives", arc: "Narrative arcs", combat: "Battles", event: "Events",
         session: "Session", played: "When it was played", calendar: "Day in the world", rest: "Last long rest", place: "Place", character: "Characters", open: "Unresolved", note: "The session's notes", relation: "Relationships",
         captured: "Was captured", escaped: "Escaped", died: "Died", late: "Past its deadline",
       },
@@ -770,7 +768,6 @@
     recap: {
       entry: "Previously on…",
       short: "Recap",                                   // the same link in a phone's section header
-      kicker: "Previously on…",
       title: "Previously on {party}…",
       where: "Where the party was left",
       highlights: "Highlights",

@@ -76,6 +76,7 @@
       noDeadline: "Sin plazo", noDeadlineFull: "Sin plazo conocido",
       events: "{count}", eventsFull: { one: "{count} acontecimiento", other: "{count} acontecimientos" },
       quests: "{count}", questsFull: { one: "{count} misión", other: "{count} misiones" },
+      objectives: "{count}", objectivesFull: { one: "{count} objetivo", other: "{count} objetivos" },
       commitments: "{count}", commitmentsFull: { one: "{count} compromiso", other: "{count} compromisos" },
       arcs: "{count}", arcsFull: { one: "{count} arco", other: "{count} arcos" },
       combats: "{count}", combatsFull: { one: "{count} combate", other: "{count} combates" },
@@ -187,7 +188,6 @@
     },
     chronicle: {
       title: "Crónica",
-      latest: "Última",
       searchPlaceholder: "Buscar acontecimientos, personajes, lugares…",
       searchShort: "Buscar en la Crónica",
       searchAria: "Buscar en la crónica",
@@ -248,6 +248,9 @@
       activeUnassigned: "Acontecimientos sin personaje",
       filtersHint: "Los filtros se combinan: se ven los acontecimientos que cumplen todos. Entre los miembros del grupo, alcanza con que esté uno.",
       introH: "Nuestra historia, en un solo lugar.",
+      jumpAria: "Ir a un día o a una sesión",
+      // Lo que un arco o un combate registra como un giro suyo: de cuál es.
+      turn: { turning: "Giro en «{title}»", revelation: "Revelación en «{title}»", turn: "Giro en «{title}»", outcome: "Desenlace de «{title}»", unsure: "sin confirmar" },
       latestGroup: "la última",
     },
     sessions: {
@@ -257,7 +260,11 @@
       latest: "Recientes primero",
       oldestTitle: "La primera sesión arriba",
       latestTitle: "La última sesión arriba",
+      oldestNow: "Antiguas primero — cambiar a las más recientes",
+      latestNow: "Recientes primero — cambiar a las más antiguas",
       sub: { one: "{count} registrada", other: "{count} registradas" },
+      last: "Última sesión",
+      open: "Abrir la sesión",
       gap: "{n} sin crónica",
       gapOne: "Sesión {n} sin crónica",
       gapRange: "Sesiones {a}–{b} sin crónica",
@@ -273,26 +280,21 @@
     },
     quests: {
       title: "Misiones",
-      statusAria: "Filtrar misiones por estado",
-      all: "Todas",
-      sub: "{active} en curso",
+      // Las pestañas: un estado, o de quién son las que están en curso.
+      tabsAria: "Misiones por estado y de quién son",
+      tab: { active: "En curso", group: "Del grupo", members: "De sus miembros", pending: "Pendientes", completed: "Completadas", failed: "Fallidas", all: "Todas" },
       givenBy: "Encargada por {name}",
       // De quién es: lo que dice el registro de la misión (js/chronicle-now.js, questOwner).
       own: { group: "Del grupo", personal: "Personal · {names}", named: "{names}" },
       colDue: "Con plazo",
-      colGroup: "Del grupo",
-      colMembers: "De sus miembros",
-      // La hoja de filtros, en teléfonos y ventanas bajas.
-      status: "Estado",
-      whose: "De quién",
+      colOther: "No dice de quién",
+      // De quién, más fino: los retratos de la barra; en teléfonos y ventanas bajas, una hoja.
       show: { one: "Ver {count} misión", other: "Ver {count} misiones" },
       whoseAria: "De quién es la misión",
       whoseAll: "De cualquiera",
-      whoseGroup: "Del grupo",
-      whosePersonal: "Personales",
       whoseOf: "De {name}",
       whoseClear: "Ver las de cualquiera",
-      noneWhose: "No hay misiones así con el estado elegido.",
+      noneWhose: "No hay misiones así en esta pestaña.",
       // El buscador propio de la sección (index.html, _buildQuests): se combina con el filtro de estado.
       findPlaceholder: "Nombre o contenido…",
       findShort: "Buscar…",
@@ -301,6 +303,7 @@
       none: "No encontramos misiones que coincidan con tu búsqueda.",
       noneStatus: "Solo se muestran las misiones «{status}».",
       inOthers: { one: "Ver 1 en otro estado", other: "Ver {count} en otros estados" },
+      inRest: { one: "Ver 1 más en todas", other: "Ver {count} más en todas" },
     },
     find: {
       // El buscador propio de cada sección, y la línea que dice dónde se encontraron las palabras (index.html, _why).
@@ -390,9 +393,6 @@
       quests: "Misiones",
       connected: "Acontecimientos relacionados",
       whereWhen: "Dónde y cuándo",
-      inWorld: "En el mundo",
-      atTable: "En la mesa",
-      where: "Dónde",
       openMapAria: "Abrir este lugar en el mapa completo",
       openFullMap: "Abrir el mapa completo",
       fromLog: "Del registro de la sesión {n}",
@@ -625,15 +625,13 @@
       chronicleNoneT: "La Crónica",
       chronicleNoneD: "Acá se cuenta toda la historia, acontecimiento por acontecimiento, agrupada por día o por sesión. Ahora no hay ninguno a la vista.",
       sessionsT: "Sesiones",
-      sessionsD: "Cada noche de juego, con su fecha real y su registro: qué pasó, a quiénes nombra y qué quedó abierto. Arriba, junto al título, está el resumen de la última: «Anteriormente en…».",
+      sessionsD: "Cada noche de juego, con su fecha real y su registro: qué pasó, a quiénes nombra y qué quedó abierto. La última está arriba, con su resumen.",
       sessionsPhoneT: "Sesiones",
-      sessionsPhoneD: "Cada noche de juego, con su fecha real y su registro: qué pasó, a quiénes nombra y qué quedó abierto. Están en «Más»; arriba, junto al título, está el resumen de la última.",
+      sessionsPhoneD: "Cada noche de juego, con su fecha real y su registro: qué pasó, a quiénes nombra y qué quedó abierto. Están en «Más»; la última, arriba, con su resumen.",
       sessionsNoneT: "Sesiones",
       sessionsNoneD: "Acá va a estar cada noche de juego, con su fecha real y su registro: qué pasó, a quiénes nombra y qué quedó abierto. Todavía no hay sesiones registradas.",
       questsT: "Misiones",
-      questsD: "Las historias que sigue el grupo, agrupadas por estado: en curso, completadas… Filtrá por estado acá y abrí una para ver sus objetivos y en qué sesiones avanzó.",
-      questsPhoneT: "Misiones",
-      questsPhoneD: "Las historias que sigue el grupo, agrupadas por estado: en curso, completadas… Este botón las filtra por estado y por de quién son; abrí una para ver sus objetivos y en qué sesiones avanzó.",
+      questsD: "Las historias que sigue el grupo. Cada pestaña es un estado, o de quién son las que están en curso; las que tienen plazo van primero. Abrí una para ver en qué sesiones avanzó.",
       questsNoneT: "Misiones",
       questsNoneD: "Acá van a estar las historias que sigue el grupo, agrupadas por estado, con sus objetivos y las sesiones en que avanzaron. Todavía no hay ninguna registrada.",
       mapT: "El mapa",
@@ -701,7 +699,7 @@
       // Los datos de las listas (ui.fact): el ícono, y qué cuenta el número o la fecha que lo acompaña.
       facts: "En las listas",
       fact: {
-        commitment: "Compromisos", deadline: "Plazo", quest: "Misiones", arc: "Arcos narrativos", combat: "Combates", event: "Acontecimientos",
+        commitment: "Compromisos", deadline: "Plazo", quest: "Misiones", objective: "Objetivos", arc: "Arcos narrativos", combat: "Combates", event: "Acontecimientos",
         session: "Sesión", played: "Cuándo se jugó", calendar: "Día en el mundo", rest: "Último descanso largo", place: "Lugar", character: "Personajes", open: "Sin resolver", note: "Notas de la sesión", relation: "Relaciones",
         captured: "Cayó en cautiverio", escaped: "Escapó", died: "Murió", late: "Plazo vencido",
       },
@@ -770,7 +768,6 @@
     recap: {
       entry: "Anteriormente en…",
       short: "Resumen",                                 // el mismo enlace en el encabezado de un teléfono
-      kicker: "Anteriormente en…",
       title: "Anteriormente en {party}…",
       where: "Dónde quedó el grupo",
       highlights: "Acontecimientos destacados",
