@@ -19,7 +19,7 @@ HTML, CSS and JavaScript with no build step · React 18 (through dc-runtime) · 
 
 </div>
 
-![The Chronicle on desktop with the Grimorio design: the timeline on the left and the event “La forja de Tyr” open on the right, with the characters who took part](docs/images/chronicle-desktop.webp)
+![“Now” on desktop: the campaign's date on a wheel of the month, what Ashardalon demands before day 41 with an emblem for each demand, the latest session and where each party member was left](docs/images/now-desktop.webp)
 
 *The screenshots show the default Spanish interface; **ES / EN** in the top bar switches the interface and the campaign content to English (*Exandria Chronicle*).*
 
@@ -95,12 +95,16 @@ The full reference of every section is in [docs/features.md](docs/features.md).
 
 <table>
 <tr>
+<td width="50%" valign="top"><img src="docs/images/character-desktop.webp" width="100%" alt="Ereldra's page beside the party's portraits: its banner, the tabs for commitments, quests, relations, arcs, battles and history, and a summary"><br><sub><b>Character pages</b> · the essentials first, the rest in tabs</sub></td>
+<td width="50%" valign="top"><img src="docs/images/chronicle-desktop.webp" width="100%" alt="The Chronicle with the timeline on the left and the event “La forja de Tyr” open on the right, with the characters who took part"><br><sub><b>Chronicle</b> · the timeline and an open event</sub></td>
+</tr>
+<tr>
 <td width="50%" valign="top"><img src="docs/images/interactive-map.webp" width="100%" alt="Interactive map of Exandria with session markers, numbered groups as wax seals and the dotted route of the airship journey, with an event's card open"><br><sub><b>Interactive atlas</b> · markers, groups and the session 8 journey</sub></td>
 <td width="50%" valign="top"><img src="docs/images/chronicle-workshop.webp" width="100%" alt="Taller del Cronista: an event's form on the left and its preview on the right"><br><sub><b>Taller del Cronista</b> · form and preview</sub></td>
 </tr>
 <tr>
 <td valign="top"><img src="docs/images/map-editor.webp" width="100%" alt="Map editor with a marker moved and not yet confirmed, its coordinates, nudge arrows and the Cancel and Confirm buttons"><br><sub><b>Map editor</b> · a marker waiting for confirmation</sub></td>
-<td valign="top"><img src="docs/images/mobile-view.webp" width="100%" alt="Three phone screens: the Chronicle, an event with its illuminated initial and the map"><br><sub><b>On a phone</b> · Chronicle, event and map</sub></td>
+<td valign="top"><img src="docs/images/mobile-view.webp" width="100%" alt="Three phone screens: Now, Sorfon's page and the battle “La persecución de Elías” with its outcome"><br><sub><b>On a phone</b> · Now, a character and a battle</sub></td>
 </tr>
 </table>
 

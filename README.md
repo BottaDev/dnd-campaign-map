@@ -19,7 +19,7 @@ HTML, CSS y JavaScript sin compilación · React 18 (vía dc-runtime) · Driver.
 
 </div>
 
-![La Crónica en escritorio con el diseño Grimorio: la línea de tiempo a la izquierda y el acontecimiento «La forja de Tyr» abierto a la derecha, con los personajes que participaron](docs/images/chronicle-desktop.webp)
+![«Ahora» en escritorio: la fecha de la campaña en una rueda del mes, lo que exige Ashardalon antes del día 41 con un emblema por exigencia, la última sesión y dónde quedó cada integrante del grupo](docs/images/now-desktop.webp)
 
 ## ¿Qué es Crónica de Exandria?
 
@@ -93,12 +93,16 @@ La referencia completa de cada sección está en [docs/features.md](docs/feature
 
 <table>
 <tr>
+<td width="50%" valign="top"><img src="docs/images/character-desktop.webp" width="100%" alt="La ficha de Ereldra junto a los retratos del grupo: su cabecera, las pestañas de compromisos, misiones, relaciones, arcos, combates e historia, y un resumen"><br><sub><b>Fichas de personaje</b> · lo esencial primero, lo demás en pestañas</sub></td>
+<td width="50%" valign="top"><img src="docs/images/chronicle-desktop.webp" width="100%" alt="La Crónica con la línea de tiempo a la izquierda y el acontecimiento «La forja de Tyr» abierto a la derecha, con los personajes que participaron"><br><sub><b>Crónica</b> · la línea de tiempo y un acontecimiento abierto</sub></td>
+</tr>
+<tr>
 <td width="50%" valign="top"><img src="docs/images/interactive-map.webp" width="100%" alt="Mapa interactivo de Exandria con marcadores de sesiones, grupos numerados en sellos de cera y la ruta punteada del viaje en aeronave, con la tarjeta de un acontecimiento abierta"><br><sub><b>Atlas interactivo</b> · marcadores, grupos y el viaje de la sesión 8</sub></td>
 <td width="50%" valign="top"><img src="docs/images/chronicle-workshop.webp" width="100%" alt="Taller del Cronista: formulario de un acontecimiento a la izquierda y su vista previa a la derecha"><br><sub><b>Taller del Cronista</b> · formulario y vista previa</sub></td>
 </tr>
 <tr>
 <td valign="top"><img src="docs/images/map-editor.webp" width="100%" alt="Editor cartográfico con un marcador movido y sin confirmar, sus coordenadas, flechas de ajuste y los botones Cancelar y Confirmar"><br><sub><b>Editor cartográfico</b> · un marcador por confirmar</sub></td>
-<td valign="top"><img src="docs/images/mobile-view.webp" width="100%" alt="Tres pantallas de teléfono: la Crónica, un acontecimiento con su inicial iluminada y el mapa"><br><sub><b>En el teléfono</b> · Crónica, acontecimiento y mapa</sub></td>
+<td valign="top"><img src="docs/images/mobile-view.webp" width="100%" alt="Tres pantallas de teléfono: Ahora, la ficha de Sorfon y el combate «La persecución de Elías» con su desenlace"><br><sub><b>En el teléfono</b> · Ahora, un personaje y un combate</sub></td>
 </tr>
 </table>
 

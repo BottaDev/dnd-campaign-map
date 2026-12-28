@@ -94,7 +94,7 @@ npm run test:features # tests/browser/features.mjs only (FEATURES_ONLY=<regex> f
 | `tests/tour.test.js` | Guided tours. |
 | `tests/editor.test.js` | The Taller's data core, down to `tools/validate-data.js --data` and `tools/apply-draft.js`. |
 | `tests/taller.test.js` | The Taller as wired into the page. |
-| `tests/pwa.test.js` | Manifest, service worker, precache. |
+| `tests/pwa.test.js` | Manifest, service worker, precache, and the page's weight (code ≤ 450 KB, everything kept offline ≤ 900 KB, gzip). |
 | `tests/extensions.test.js` | The features' foundation: `ChronicleModel.use` and its hooks, `ChronicleViews`, the page's wiring and the rules every feature file keeps. |
 | `tests/calendar.test.js` | The campaign calendar and commitments. |
 | `tests/arcs.test.js` | Narrative arcs: model, validation, translations, searches, view. |
@@ -231,10 +231,12 @@ All paths are relative and navigation uses hash URLs, so the app works from the 
 
 ## Updating the screenshots
 
-The screenshots in `docs/images/` are real captures of the app (Spanish interface, headless Chromium), saved as WebP (quality 0.8). `docs/images/redesign/` and `docs/images/ux-overhaul/` are not among them: they hold the before/after pictures of [the redesign's report](qa/UI_UX_FINAL_REPORT.md) and of [the visual overhaul](qa/UX_CHANGELOG.md), records that are never retaken.
+The screenshots in `docs/images/` are real captures of the app (Spanish interface, headless Chromium), saved as WebP (quality 0.8). `docs/images/redesign/`, `docs/images/ux-overhaul/` and `docs/images/ux-v2/` are not among them: they hold the before/after pictures of [the redesign's report](qa/UI_UX_FINAL_REPORT.md) and of the visual overhauls ([V1](qa/UX_CHANGELOG.md), [V2](qa/UX_V2_CHANGELOG.md)), records that are never retaken.
 
 | Image | Route | Viewport |
 |---|---|---|
+| `now-desktop.webp` | `#/now` | 1440×900, scale 1.25 |
+| `character-desktop.webp` | `#/characters/character/ereldra` | 1440×900, scale 1.25 |
 | `chronicle-desktop.webp` | `#/chronicle/event/s12_06` | 1440×900, scale 1.25 |
 | `interactive-map.webp` | `#/map/at/s8_06` | 1440×900, scale 1.25 |
 | `chronicle-workshop.webp` | `#/taller/event/s11_06` | 1440×900, scale 1.25 |
@@ -242,7 +244,7 @@ The screenshots in `docs/images/` are real captures of the app (Spanish interfac
 | `map-editor-suggestion.webp` | `#/map/editplace/kraghammer` | 1440×900, scale 1.25 |
 | `workshop-home.webp` | `#/taller` | 1440×900, scale 1.25 |
 | `workshop-draft.webp` | a position confirmed in the map editor (Ctrl+Enter), then `#/taller/tab/draft` | 1440×900, scale 1.25 |
-| `mobile-view.webp` | `#/chronicle`, `#/chronicle/event/s11_06` and `#/map` at 390×844 (scale 3), side by side in a 1440×900 frame | 1440×900, scale 1.25 |
+| `mobile-view.webp` | `#/now`, `#/characters/character/sorfon` and `#/battles/battle/hunt-for-elias` at 390×844 (scale 3), side by side in a 1440×900 frame | 1440×900, scale 1.25 |
 
 Each capture used a fresh browser profile with reduced motion, the service worker blocked and the onboarding flags set (`chronicle-tour-version` = `3`, `chronicle-tour-invite` = `dismissed`), so the first-visit welcome does not cover the screen. Retake them after visible interface changes, keeping the same 16:10 frame so the README gallery stays even.
 
