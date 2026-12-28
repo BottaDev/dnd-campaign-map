@@ -2976,7 +2976,9 @@ await check("back · «Volver» steps back one entry at a time, also after a lin
     const at = () => page.evaluate(() => location.hash), to = async hash => { await page.waitForFunction(h => location.hash === h, hash, { timeout: 4000 }).catch(async () => { throw new Error(`expected ${hash}, at ${await at()}`); }); await page.waitForTimeout(60); };
     const follow = async part => { const a = page.locator(`.cc-detail a[href*="${part}"]`).first(); const href = await a.getAttribute("href"); await a.click(); await to(href); return href; };
     const back = () => page.click(".cc-docbar .cc-back");
-    const quest = await follow("/quest/soul-forge"), event = await follow("/event/s17_13");
+    const plain = await follow("/quest/soul-forge"), quest = `${plain}/story`;
+    await page.click(".cc-doctabs [data-tab=story]"); await to(quest);             // a tab is not a step: Back leaves the quest
+    const event = await follow("/event/s17_13");
     await back(); await to(quest);                                              // it used to go to the list, skipping the quest
     await page.goForward(); await to(event);
     await back(); await to(quest);
