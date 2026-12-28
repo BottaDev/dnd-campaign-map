@@ -1439,7 +1439,7 @@ class Component extends DCLogic {
     // A sheet takes the focus when it opens and gives it back to what opened it (unless it led to another page, or
     // something else has taken it). During a tour the focus is the tour's.
     this.sheetRef = el=>{
-      if(el) this._sheetNode=el; else this._leave(this._sheetNode);
+      if(el){ document.querySelectorAll(".cc-sheet-ghost").forEach(g=>g.remove()); this._sheetNode=el; } else this._leave(this._sheetNode);
       if(el){ if(this.state.tourOn) return;
         const a=document.activeElement; this._sheetFrom={el:a&&a!==document.body?a:null,at:location.hash}; el.focus({preventScroll:true}); return; }
       const from=this._sheetFrom; this._sheetFrom=null; if(!from||!from.el) return;
