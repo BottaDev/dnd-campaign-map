@@ -290,6 +290,7 @@ An NPC (`npcs.json`):
 
 - PCs: `color` (`#RRGGBB`) draws the pin, the party toggle and the journey line; `sealImg` is the round portrait (a relative path to a file in `assets/`, checked by the validator).
 - NPCs: `category` is `person`, `deity`, `creature` or `faction`. Optional `sealImg` / `role`; without a portrait a monogram is shown.
+- `emblem` (optional, NPCs; presentation only) — the drawing that stands for them where there is no portrait: a name of `EMBLEM_SHAPES` in `js/chronicle-icons.js` (`phoenix`, `feather`, `dragon`, `hands`…). Give one only when the records or their canon symbol say so; without it the emblem follows the recorded class or race, else the category. It is a symbol, never a likeness.
 - `aliases` — other recorded names, used for the exact-match linking of session-log notes and for search.
 - `factionIds` — factions (entries with `category: "faction"`) the person belongs to; the faction lists its members automatically.
 - `relations` — written once, on either person. `label` describes the *other* person as seen from this one (shown on this person's page); `reverseLabel` describes this person as seen from the other (shown on the other's page; defaults to `label`).
@@ -327,6 +328,7 @@ One record per line:
 (The second line is illustrative: no place has its own position yet.)
 
 - `kind` — `continent`, `region`, `sea`, `city`, `district`, `site` or `plane`; each has its own icon. A missing or unknown kind is shown as a plain place (a map-marker icon; an unknown kind keeps its own word as the label) and the validator warns.
+- `emblem` (optional, presentation only) — a more telling drawing than its kind's, by the same names as a person's (`temple`, `castle`, `hammer`, `mountain`…). It changes nothing else: the kind stays the recorded one.
 - `parentId` nests places; filtering or opening a place includes everything inside it. Only recorded links make the tree: a place without `parentId` is top level — nothing is inferred from names or from the lore. An unknown `parentId` or a loop (`a → b → a`) is a validator error; the page then shows the first place of the loop at the top level.
 - The Places index lists siblings in story order (the first event recorded there or inside), then by name; places never visited come last. Top-level places of `kind: "plane"` (with everything inside them) form the *Other planes* group; every other top-level place is in the *Atlas of Exandria*.
 - `xp` / `yp` / `mapPrecision` (all optional) — the place's **own map position**, a reference used by *View on map*, the place's map preview and position suggestions. It never moves an event already placed and planes never have one. Details in [Map system › Places and their positions](map-system.md#places-and-their-positions).
@@ -537,7 +539,7 @@ How interface strings (not content) are translated is described in [Architecture
 
 **Warnings** (softer inconsistencies, they do not fail):
 
-- unknown event type; incomplete coordinates (only `xp` or only `yp`); a planar place with coordinates (ignored); an unknown `mapPrecision`;
+- unknown event type; incomplete coordinates (only `xp` or only `yp`); a planar place with coordinates (ignored); an unknown `mapPrecision`; an unknown `emblem` (its kind's is shown);
 - an NPC id in `characterIds`; an event whose session has no log; an event or plot linking a quest whose `sessions[]` does not list that session; a quest listing a session without a log;
 - recap highlights of another session or more than five;
 - a `leg` used by one character only; an unknown character or `locationId` in `routes.json`; an invalid waypoint (skipped, the route is broken there);

@@ -714,7 +714,7 @@ await check("places · main places and their first level in view; a caret folds 
   const rows = await placeRows(page);
   eq(rows.slice(0, 5), ["taldorei", "emon", "kraghammer", "ozmit-sea", "vasselheim"], "story order, first level shown");
   assert(!rows.includes("academic-district") && !rows.includes("chapel-of-pelor"), "deeper places folded");
-  eq(await page.$$eval(".cc-atlas-grp .cc-h2", hs => hs.map(h => h.textContent.replace(/\s+/g, " ").trim())), ["Atlas de Exandria 28", "Otros planos 5"], "the Atlas and the other planes apart");
+  eq(await page.$$eval(".cc-atlas-grp .cc-ph", hs => hs.map(h => `${h.querySelector("h2").textContent} ${h.querySelector(".cc-ph-n").textContent}`)), ["Atlas de Exandria 28", "Otros planos 5"], "the Atlas and the other planes apart");
   const caret = page.locator('[data-place="emon"] .cc-twisty');
   eq([await caret.getAttribute("aria-expanded"), await caret.getAttribute("aria-controls"), await caret.getAttribute("aria-label")], ["false", "cc-pt-emon", "2 lugares dentro de Emon"], "caret state and name");
   assert((await page.textContent('[data-place="emon"] .cc-node-k')).includes("2 lugares"), "a folded branch says what it holds");
@@ -883,7 +883,7 @@ await check("places · ES → EN keeps the filter and the folding; labels transl
   await page.fill(placeFind, "");
   await page.waitForTimeout(120);
   eq(await page.locator('[data-place="emon"] .cc-twisty').getAttribute("aria-expanded"), "true", "folding kept");
-  eq(await page.$$eval(".cc-atlas-grp .cc-h2", hs => hs.map(h => h.textContent.replace(/\s+/g, " ").trim())), ["Atlas of Exandria 28", "Other planes 5"], "group names");
+  eq(await page.$$eval(".cc-atlas-grp .cc-ph", hs => hs.map(h => `${h.querySelector("h2").textContent} ${h.querySelector(".cc-ph-n").textContent}`)), ["Atlas of Exandria 28", "Other planes 5"], "group names");
   await ctx.close();
 });
 
@@ -2787,7 +2787,7 @@ await check("saved · star an event and a character; listed newest first; histor
   eq(await favs(), 2, "kept after reload");
   await page.locator(".cc-savedrow .cc-favbtn").first().click();
   eq(await favs(), 1, "removed from the list");
-  await page.click(".cc-page .cc-h2 .cc-linkbtn");                             // "Borrar historial"
+  await page.click(".cc-page .cc-ph .cc-linkbtn");                             // "Borrar historial"
   assert(await page.isVisible("text=Las fichas que abras van a aparecer acá."), "history cleared");
   await page.click(".cc-hit");
   await page.waitForFunction(() => location.hash === "#/saved/event/s12_03");
