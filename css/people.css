@@ -43,7 +43,7 @@
 @container page (min-width:900px){ .cc-faces.is-party:not(.is-full){grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;} }
 .cc-face.is-hero{--fig:128px;isolation:isolate;gap:14px;padding:26px 14px 22px;background:var(--sec);}
 .cc-face.is-hero::after,.cc-ehead.is-person::before{content:"";position:absolute;inset:0;z-index:-2;display:block;width:auto;height:auto;border:0;border-radius:inherit;background:radial-gradient(95% 72% at 50% 26%,var(--tint,var(--gilt)),transparent 84%);filter:saturate(1.55) brightness(1.2);opacity:.62;pointer-events:none;transition:opacity var(--mo-state) ease;}     /* the recorded colour, lit: many are near the page's own dark */
-.cc-face.is-hero:is(:hover,:active,.is-sel)::after{opacity:.85;}
+.cc-face.is-hero:is(:hover,:active)::after{opacity:.68;} .cc-face.is-hero.is-sel::after{opacity:.56;}     /* the chosen one's surface is lighter already: its name still reads */
 .cc-face.is-hero::before{content:"";position:absolute;inset:7px;pointer-events:none;--c:var(--gilt-dim);
   background:linear-gradient(var(--c),var(--c)) 0 0/22px 1px,linear-gradient(var(--c),var(--c)) 0 0/1px 22px,linear-gradient(var(--c),var(--c)) 100% 0/22px 1px,linear-gradient(var(--c),var(--c)) 100% 0/1px 22px,
     linear-gradient(var(--c),var(--c)) 0 100%/22px 1px,linear-gradient(var(--c),var(--c)) 0 100%/1px 22px,linear-gradient(var(--c),var(--c)) 100% 100%/22px 1px,linear-gradient(var(--c),var(--c)) 100% 100%/1px 22px;background-repeat:no-repeat;transition:inset var(--mo-state) var(--ease);}

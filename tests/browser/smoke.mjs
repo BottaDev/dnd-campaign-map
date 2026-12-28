@@ -1335,7 +1335,8 @@ await check("characters · the words over a colour of their own read well: every
     const said = [], tiles = await page.locator(".cc-face.is-hero").count();
     for (let i = 0; i < tiles; i++) { await page.locator(".cc-face.is-hero").nth(i).evaluate(e => e.scrollIntoView({ block: "center" })); await page.waitForTimeout(60); const x = await worst(page, `.cc-face.is-hero:nth-child(${i + 1}) .cc-face-b>span:not(.cc-pips)`); assert(x.length >= 2, `tile ${i + 1}: its name and its class`); said.push(...x); }
     const ids = [...(await cast(page))]; for (const t of await catTiles(page)) if (t.id !== "party") { await page.click(`.cc-cats [data-tab=${t.id}]`); ids.push((await cast(page))[0]); }
-    for (const id of ids) { await page.evaluate(h => { location.hash = h; }, `#/characters/character/${id}`); await page.waitForTimeout(350); const x = await worst(page, ".cc-ehead.is-person h1, .cc-ehead.is-person .cc-ehead-role, .cc-ehead.is-person .cc-kick"); assert(x.length, id); said.push(...x); }
+    for (const id of ids) { await page.evaluate(h => { location.hash = h; }, `#/characters/character/${id}`); await page.waitForTimeout(350); const x = await worst(page, ".cc-ehead.is-person h1, .cc-ehead.is-person .cc-ehead-role, .cc-ehead.is-person .cc-kick"); assert(x.length, id); said.push(...x);
+      if (opt !== PHONE) said.push(...await worst(page, ".cc-face.is-hero.is-sel .cc-face-b>span:not(.cc-pips)")); }     // and the chosen tile beside it
     eq(said.filter(x => x[1] < 4.5).map(x => `${x[0]}: ${x[1].toFixed(2)}`), [], `${opt.viewport.width} px`);
     await ctx.close();
   }
