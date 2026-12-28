@@ -455,7 +455,7 @@ await check("a month's cell: number, count and marks never touch, the count read
 await check("touch · a commitment's page and its block on every entry: each link that stands alone has 44 px of its own, on phones and tablets", async () => {
   for (const [width, height] of [[375, 812], [390, 812], [768, 1024], [844, 390]]) {
     const { ctx, page } = await open({ width, height }, "#/chronicle/calendar", { touch: true });
-    for (const [hash, scope] of [["#/chronicle/commitment/fx-terms", ".cc-commit"], ["#/chronicle/commitment/fx-limbo", ".cc-commit"], [`#/chronicle/event/${SET.id}`, ".cc-cal-block"], ["#/characters/character/ereldra", ".cc-cal-block"]]) {
+    for (const [hash, scope] of [["#/chronicle/commitment/fx-terms", ".cc-commit"], ["#/chronicle/commitment/fx-limbo", ".cc-commit"], [`#/chronicle/event/${SET.id}`, ".cc-cal-block"], ["#/characters/character/ereldra/commitments", ".cc-cal-block"]]) {
       await goto(page, hash); await page.waitForSelector(`${scope} a`); await page.waitForTimeout(100);
       eq(await page.$$eval(`${scope} a, ${scope} button`, as => as.filter(a => { a.scrollIntoView({ block: "center" }); const r = a.getClientRects()[0], x = r.left + Math.min(r.width / 2, 20), y = r.top + r.height / 2;
         const own = d => { const t = document.elementFromPoint(x, y + d); return !!t && a.contains(t); }; let up = 0, down = 0; while (up < 40 && own(-up - 1)) up++; while (down < 40 && own(down + 1)) down++; return !own(0) || up + down + 1 < 44; }).map(a => a.textContent)), [], `${width} ${hash}`);
@@ -471,7 +471,7 @@ await check("commitments keep one order in every list: open ones, a day's deadli
   const ids = scope => page.$$eval(`${scope} a[href*="/commitment/"]`, as => as.map(a => a.getAttribute("href").split("/").pop())), want = ["fx-c", "fx-h", "fx-p", "fx-w"];
   await page.click(".cc-cal-open summary");
   eq([await ids(".cc-cal-open"), await ids(".cc-cal-day")], [want, want], "the open ones and the day's deadlines");
-  for (const h of ["#/characters/character/ereldra", "#/quests/quest/ashardalon"]) { await goto(page, h); await page.waitForSelector(".cc-detail .cc-cal-commits a"); eq(await ids(".cc-detail .cc-cal-commits"), [...want, "fx-done"], `${h}: what is settled last`); }
+  for (const h of ["#/characters/character/ereldra/commitments", "#/quests/quest/ashardalon"]) { await goto(page, h); await page.waitForSelector(".cc-detail .cc-cal-commits a"); eq(await ids(".cc-detail .cc-cal-commits"), [...want, "fx-done"], `${h}: what is settled last`); }
   await goto(page, "#/now"); await page.waitForSelector(".cc-now-dated .cc-now-g"); await page.waitForSelector(".cc-now-dated a[href*='/commitment/']");
   eq(await ids(".cc-now-dated"), want, "Now");
   await ctx.close();
@@ -533,10 +533,10 @@ await check("desktop · commitments (fixture): page, state, favourite and histor
   await goto(page, `#/chronicle/event/${SET.id}`);
   await page.waitForSelector(".cc-detail .cc-xblocks");
   assert((await page.textContent(".cc-detail .cc-xblocks")).includes(COMMITMENTS[0].title), "the event lists its commitment");
-  await goto(page, "#/characters/character/mortis");
+  await goto(page, "#/characters/character/mortis/commitments");
   await page.waitForSelector(".cc-detail .cc-xblocks");
   assert((await page.textContent(".cc-detail .cc-xblocks")).includes("Cumplido"), "the person lists theirs with state");
-  await goto(page, "#/characters/character/ereldra");
+  await goto(page, "#/characters/character/ereldra/commitments");
   await page.waitForSelector(".cc-detail .cc-xblocks .cc-cal-block");
   assert((await page.textContent(".cc-detail .cc-cal-block")).includes(COMMITMENTS[0].title), "whoever is responsible lists it too");
   await goto(page, "#/chronicle/commitment/fx-lost");

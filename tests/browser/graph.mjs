@@ -100,22 +100,22 @@ const clashes = page => page.evaluate(() => {
 
 await check("switch · List | Graph in the Characters toolbar; the URL follows; the search field stays; the list comes back unchanged", async () => {
   const { ctx, page } = await open(DESKTOP, "#/characters");
-  const before = await page.$$eval(".cc-pcard, .cc-row", ns => ns.length);
-  assert(before > 40, `the list shows everyone (${before})`);
+  const before = await page.$$eval(".cc-face", ns => ns.length);
+  assert(before > 0 && await page.$$eval(".cc-cats .cc-leaf-n", ns => ns.reduce((n, x) => n + +x.textContent, 0)) > 40, `a category on screen (${before}), everyone in the strip`);
   eq(await page.getAttribute(".cc-modes button[aria-pressed=true]", "aria-pressed"), "true", "one pressed");
   await page.click(".cc-modes button:has-text('Grafo')");
   await page.waitForSelector(".cc-graph-svg");
   eq(await hashOf(page), "#/characters/graph", "mode route");
   assert(await page.isVisible(".cc-toolbar input[type=search]"), "the Characters search stays above");
-  eq(await page.$$eval(".cc-pcard, .cc-row", ns => ns.length), 0, "the list is replaced");
+  eq(await page.$$eval(".cc-face", ns => ns.length), 0, "the list is replaced");
   const ids = await nodeIds(page);
   eq(ids[0], "sorfon", "default centre: the most connected");
   eq(ids.length, 10, "Sorfon and his nine direct relations");
   await page.screenshot({ path: path.join(OUT, "graph-desktop.png") });
   await page.click(".cc-modes button:has-text('Compacta')");
-  await page.waitForSelector(".cc-pcard");
+  await page.waitForSelector(".cc-face");
   eq(await hashOf(page), "#/characters", "back to the list");
-  eq(await page.$$eval(".cc-pcard, .cc-row", ns => ns.length), before, "the same list");
+  eq(await page.$$eval(".cc-face", ns => ns.length), before, "the same list");
   await ctx.close();
 });
 
@@ -364,6 +364,8 @@ await check("character page · “See in the graph” when there are relations; 
   const link = await page.$(".cc-detail .cc-actrow a[href='#/characters/graph/ereldra']");
   assert(link, "the action links to the graph centred on her");
   eq((await link.textContent()).trim(), "Ver en el grafo de relaciones", "label");
+  await page.click(".cc-doctabs [data-tab=relations]");
+  eq((await page.$$(".cc-detail .cc-ph a[href='#/characters/graph/ereldra']")).length, 1, "and from the tab of her relationships");
   assert(/Relaciones en detalle/.test(await page.textContent(".cc-gblock > summary")), "the block lists the relations recorded in events");
   eq(await page.isVisible(".cc-gblock a[href='#/characters/event/s8_04']"), false, "folded");
   await page.click(".cc-gblock > summary");
@@ -371,6 +373,7 @@ await check("character page · “See in the graph” when there are relations; 
   const ties = await page.$$eval(".cc-gblock [data-tie]", ns => ns.map(n => n.getAttribute("data-tie")));
   eq(ties.length, new Set(ties).size, "each relation once");
   eq(await page.$$eval(".cc-gblock [data-tie='eskliga:2'] [data-change]", ns => ns.map(n => n.getAttribute("data-change"))), ["start", "end"], "what happened to it, in story order");
+  await page.click(".cc-doctabs [data-tab=summary]");
   await page.click(".cc-detail .cc-actrow a[href='#/characters/graph/ereldra']");
   await page.waitForSelector(".cc-graph-svg");
   eq((await nodeIds(page))[0], "ereldra", "centred on her");
@@ -382,6 +385,7 @@ await check("character page · “See in the graph” when there are relations; 
   // As recorded: the link, and each classified tie with the events that show it.
   const real = await open(DESKTOP, "#/characters/character/sorfon", { fixtures: false });
   assert(await real.page.$(".cc-detail a[href='#/characters/graph/sorfon']"), "link on real data");
+  await real.page.click(".cc-doctabs [data-tab=relations]");
   await real.page.click(".cc-gblock > summary");
   assert(await real.page.$$eval(".cc-gblock [data-tie]", ns => ns.length > 5 && ns.every(n => n.querySelector("a[href*='/event/']"))), "every tie with its events");
   await real.ctx.close();
@@ -502,7 +506,7 @@ await check("one pair, two ties · drawn apart, the ended one thin and in words;
   await settle(page);
   eq(await page.textContent(".cc-graph-panel h3"), "Elías", "chosen");
   // Her own page says the same of each: one tie is over, the other is not.
-  await page.goto(BASE + "#/characters/character/ereldra");
+  await page.goto(BASE + "#/characters/character/ereldra/relations");
   await page.waitForSelector(".cc-detail .cc-doc-h");
   const kinds = await page.$$eval(".cc-detail a[href$='/character/eskliga']", as => as.map(a => a.textContent.replace(/\s+/g, " ")));
   assert(kinds.some(x => /Vínculo mágico · terminó/.test(x)) && kinds.some(x => /Enemistad/.test(x) && !/terminó/.test(x)), `the character's page: ${kinds}`);
@@ -552,7 +556,7 @@ await check("history · from the person's card to the tie, what happened first, 
     await page.click(".cc-graph-legend:not(.cc-graph-hist) summary");
     assert(/La flecha sale de quien hace lo que dice la palabra/.test(await page.textContent(".cc-gleg")) && await page.$(".cc-gleg-i.is-refuted"), `${name}: the legend says how to read the arrows, and the dots when there are some`);
     // The same on the person's own page.
-    await page.evaluate(() => { location.hash = "#/characters/character/melissa"; });
+    await page.evaluate(() => { location.hash = "#/characters/character/melissa/relations"; });
     await page.waitForSelector(".cc-detail .cc-gblock");
     await page.click(".cc-detail .cc-gblock summary");
     const own = page.locator(".cc-gblock-r", { hasText: "Sorfon" }).first();
@@ -602,7 +606,7 @@ await check("touch · on a phone every name and button that stands alone answers
     await page.click(".cc-graph-panel .cc-gedge-btn");
     await page.waitForSelector(".cc-graph-panel .cc-gpanel-side");
     eq(await small(page, ".cc-graph-panel a, .cc-graph-panel button"), [], `${width}: a tie`);
-    await page.evaluate(() => { location.hash = "#/characters/character/ereldra"; });
+    await page.evaluate(() => { location.hash = "#/characters/character/ereldra/relations"; });
     await page.waitForSelector(".cc-detail .cc-gblock");
     await page.click(".cc-detail .cc-gblock summary");
     eq(await small(page, ".cc-gblock a, .cc-gblock summary"), [], `${width}: the block on a page`);
