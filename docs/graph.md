@@ -82,7 +82,7 @@ what its target *is* (`devotee`, `patron`…), so changing the convention change
 | membership (derived only) | required | member, faction | member (its own colour, thin line) |
 | unknown | none | — | neutral |
 
-A new type = one entry in `RELATION_TYPES`, its name (`graph.type.<key>`) and, when it can be directed, its sentence
+A new type = one entry in `RELATION_TYPES` (with its `group`), its name (`graph.type.<key>`) and, when it can be directed, its sentence
 (`graph.sentence.<key>`, with `{from}` and `{to}`) in both locales.
 
 ## Model (`model.graph`)
@@ -225,8 +225,11 @@ Performance (Node, test 14): 300 people / 600 relations, build + ego + filters +
   phone every link and button that stands alone, here, in the panels and in the block of a page, answers over 44 px.
 - At ≥ 1024 px with an entry open the graph stays on the left page (the plate is narrower, not docked).
 - Character page: *Ver en el grafo de relaciones* (`actions.character`, only with relations) and, for the recorded
-  relations, the folded block *Relaciones en detalle*: what happened to each (those that changed first, and how many they
-  are on the fold) and where it is recorded. The kind of each relation is on the page's own Relationships list too.
+  relations, the folded block *Relaciones en detalle* in the *Relaciones* tab: what happened to each (those that changed
+  first, and how many they are on the fold) and where it is recorded.
+- That tab's list is the page's own, grouped by `relationGroups(model, id)` (also in `api`): `[{id, ties: [{personId, label,
+  edge}]}]` in the order of `GROUPS`, none empty, the party first and then the recorded order. Each type names its group in
+  `RELATION_TYPES` (`group`; `unknown` → `other`), and `graph.group.<id>` names it in both languages: a new type needs one.
 
 ## D10 — answered on 2026-12-23
 

@@ -150,7 +150,8 @@ badStatus,unknownRef,badDeadline,deadlineBeforeStart}`, `calendar.event.{badDay,
 - A day without events says why: hidden by the filters, not reached yet, before the first record, or no record.
 - What a link or a button asks for is marked `data-reveal` and brought into view by `ui.reveal()`: the day in the agenda,
   the whole month for a link; a cell chosen in the grid moves nothing.
-- Blocks: event/character/quest → their commitments with state; session → "Days a–b · N days", its dates and *View on the
+- Blocks: event/character/quest → their commitments with state (a character's, in the *Compromisos* tab: tiles, those they
+  answer for, those that name them, the closed ones); session → "Days a–b · N days", its dates and *View on the
   calendar*. Event action → *View on the calendar* on its day. Commitment page: at the top, each with its icon or
   portrait, status (+ computed note), deadline, who is responsible, who imposes it; then its text; then where each fact comes
   from — the deadline's date and the source's own wording, time left, set by, settled —, who else, quests, events.
