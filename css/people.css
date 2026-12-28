@@ -75,8 +75,8 @@
 
 /* The banner: their colour over the whole head, the portrait or the figure large, and in chips whose they are and where */
 .cc-ehead.is-person{--fig:128px;gap:26px;margin:14px 0 0;padding:26px 28px;border-color:color-mix(in srgb,var(--tint,var(--gilt)) 45%,var(--sec-line));background:var(--sec);}
-.cc-ehead.is-person::before{background:radial-gradient(85% 190% at 6% 0,var(--tint,var(--gilt)),transparent 80%),linear-gradient(90deg,color-mix(in srgb,var(--tint,var(--gilt)) 30%,transparent),transparent);opacity:.66;}
-.cc-ehead.is-person:not([style*="#"])::before{filter:none;opacity:.5;}     /* a category's own colour is light already */
+.cc-ehead.is-person::before{background:radial-gradient(85% 190% at 6% 0,var(--tint,var(--gilt)),transparent 80%),linear-gradient(90deg,color-mix(in srgb,var(--tint,var(--gilt)) 30%,transparent),transparent);opacity:.58;}
+.cc-ehead.is-person:not([style*="#"])::before{filter:none;opacity:.42;}     /* a category's own colour is light already */
 .cc-ehead.is-person:has(+.cc-doctabs){border-radius:var(--r-panel) var(--r-panel) 0 0;border-bottom:0;box-shadow:var(--sec-edge);}
 .cc-ehead.is-person:not(:has(+.cc-doctabs)){margin-bottom:22px;}
 .cc-ehead.is-person .cc-ehead-w{--em:250px;right:-22px;margin-top:-118px;filter:saturate(1.4) brightness(1.5);opacity:.2;}

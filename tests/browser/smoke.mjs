@@ -1317,6 +1317,30 @@ await check("characters · categories: one at a time, by the mouse and the keybo
   await ctx.close();
 });
 
+await check("characters · the words over a colour of their own read well: every member's tile and banner, and one of each category, against the brightest point behind them", async () => {
+  // Colours come from the records (a member's) and from the tokens (a category's): measured on the picture, with the words taken away.
+  const worst = async (page, sel) => {
+    const els = await page.$$eval(sel, es => es.filter(e => e.textContent.trim() && e.checkVisibility()).map(e => { const r = document.createRange(); r.selectNodeContents(e); const b = r.getBoundingClientRect(); return { t: e.textContent.trim().slice(0, 24), c: getComputedStyle(e).color, x: b.left, y: b.top, w: b.width, h: b.height, box: e.closest(".cc-detail,.cc-main").getBoundingClientRect() }; }).filter(b => b.y >= b.box.top && b.y + b.h <= b.box.bottom));     // what the bars leave in view
+    const style = await page.addStyleTag({ content: ".cc-ehead-b,.cc-face-b{opacity:0!important}" }), out = [];
+    for (const e of els) {
+      const png = (await page.screenshot({ clip: { x: Math.max(0, e.x), y: e.y, width: Math.max(1, e.w), height: Math.max(1, e.h) } })).toString("base64");
+      out.push([e.t, await page.evaluate(async ([d, c]) => { const im = new Image(); im.src = `data:image/png;base64,${d}`; await im.decode(); const k = document.createElement("canvas"); k.width = im.width; k.height = im.height; const g = k.getContext("2d"); g.drawImage(im, 0, 0);
+        const a = g.getImageData(0, 0, k.width, k.height).data, f = v => ((v /= 255) <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4), L = (r, g2, b) => 0.2126 * f(r) + 0.7152 * f(g2) + 0.0722 * f(b), q = c.match(/[\d.]+/g).map(Number), l = L(q[0], q[1], q[2]); let m = 99;
+        for (let i = 0; i < a.length; i += 4) { const x = L(a[i], a[i + 1], a[i + 2]); m = Math.min(m, (Math.max(l, x) + 0.05) / (Math.min(l, x) + 0.05)); } return m; }, [png, e.c])]);
+    }
+    await style.evaluate(n => n.remove()); return out;
+  };
+  for (const opt of [{ viewport: { width: 1440, height: 900 } }, PHONE]) {
+    const { ctx, page } = await open(opt, "#/characters"); await page.waitForSelector(".cc-face.is-hero");
+    const said = [], tiles = await page.locator(".cc-face.is-hero").count();
+    for (let i = 0; i < tiles; i++) { await page.locator(".cc-face.is-hero").nth(i).evaluate(e => e.scrollIntoView({ block: "center" })); await page.waitForTimeout(60); const x = await worst(page, `.cc-face.is-hero:nth-child(${i + 1}) .cc-face-b>span:not(.cc-pips)`); assert(x.length >= 2, `tile ${i + 1}: its name and its class`); said.push(...x); }
+    const ids = [...(await cast(page))]; for (const t of await catTiles(page)) if (t.id !== "party") { await page.click(`.cc-cats [data-tab=${t.id}]`); ids.push((await cast(page))[0]); }
+    for (const id of ids) { await page.evaluate(h => { location.hash = h; }, `#/characters/character/${id}`); await page.waitForTimeout(350); const x = await worst(page, ".cc-ehead.is-person h1, .cc-ehead.is-person .cc-ehead-role, .cc-ehead.is-person .cc-kick"); assert(x.length, id); said.push(...x); }
+    eq(said.filter(x => x[1] < 4.5).map(x => `${x[0]}: ${x[1].toFixed(2)}`), [], `${opt.viewport.width} px`);
+    await ctx.close();
+  }
+});
+
 await check("character · tabs: in the address without a step of their own; Back leaves the entry; what is not there is the summary; the keyboard; under the bar as it scrolls; a single thing needs no strip", async () => {
   const { ctx, page } = await open({ viewport: { width: 1440, height: 900 } }, "#/characters");
   const at = () => page.evaluate(() => [location.hash, (document.querySelector(".cc-doctabs [aria-selected=true]") || { dataset: {} }).dataset.tab]), S = "#/characters/character/sorfon";
