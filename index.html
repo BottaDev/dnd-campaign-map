@@ -215,7 +215,7 @@
           <div class="cc-search">
             <span class="cc-search-ico">{{ icons.search }}</span>
             <input class="cc-input" ref="{{ sl.find.inputRef }}" type="search" value="{{ sl.find.query }}" onChange="{{ sl.find.onQuery }}" onKeyDown="{{ sl.find.onKey }}" placeholder="{{ sl.placeholder }}" aria-label="{{ t.sessions.findAria }}" aria-describedby="{{ sl.statusId }}" enterKeyHint="search" autoComplete="off" spellCheck="false" />
-            <sc-if value="{{ sl.find.query }}"><button class="cc-search-x" onClick="{{ sl.find.onClear }}" aria-label="{{ t.find.clear }}">✕</button></sc-if>
+            <sc-if value="{{ sl.find.query }}"><button class="cc-search-x" onClick="{{ sl.find.onClear }}" aria-label="{{ t.find.clear }}" title="{{ t.find.clear }}">✕</button></sc-if>
           </div>
           <!-- The order of the list. -->
           {{ sl.inBar }}
@@ -246,7 +246,7 @@
           <div class="cc-search">
             <span class="cc-search-ico">{{ icons.search }}</span>
             <input class="cc-input" ref="{{ ql.find.inputRef }}" type="search" value="{{ ql.find.query }}" onChange="{{ ql.find.onQuery }}" onKeyDown="{{ ql.find.onKey }}" placeholder="{{ ql.placeholder }}" aria-label="{{ t.quests.findAria }}" aria-describedby="{{ ql.statusId }}" enterKeyHint="search" autoComplete="off" spellCheck="false" />
-            <sc-if value="{{ ql.find.query }}"><button class="cc-search-x" onClick="{{ ql.find.onClear }}" aria-label="{{ t.find.clear }}">✕</button></sc-if>
+            <sc-if value="{{ ql.find.query }}"><button class="cc-search-x" onClick="{{ ql.find.onClear }}" aria-label="{{ t.find.clear }}" title="{{ t.find.clear }}">✕</button></sc-if>
           </div>
           <!-- Whose they are and their status; on phones and low windows, a button that opens both in a sheet. -->
           {{ ql.whose }}
@@ -311,7 +311,7 @@
           <div class="cc-search">
             <span class="cc-search-ico">{{ icons.search }}</span>
             <input class="cc-input" ref="{{ pl.inputRef }}" type="search" value="{{ pl.query }}" onChange="{{ pl.onQuery }}" onKeyDown="{{ pl.onKey }}" placeholder="{{ pl.placeholder }}" aria-label="{{ t.characters.findAria }}" aria-describedby="{{ pl.statusId }}" enterKeyHint="search" autoComplete="off" spellCheck="false" />
-            <sc-if value="{{ pl.query }}"><button class="cc-search-x" onClick="{{ pl.onClear }}" aria-label="{{ t.find.clear }}">✕</button></sc-if>
+            <sc-if value="{{ pl.query }}"><button class="cc-search-x" onClick="{{ pl.onClear }}" aria-label="{{ t.find.clear }}" title="{{ t.find.clear }}">✕</button></sc-if>
           </div>
           <sc-if value="{{ md.isList }}">{{ pl.filterBtn }}</sc-if>
           </div>
@@ -356,7 +356,7 @@
             <div class="cc-search">
               <span class="cc-search-ico">{{ icons.search }}</span>
               <input class="cc-input" ref="{{ pll.inputRef }}" type="search" value="{{ pll.query }}" onChange="{{ pll.onQuery }}" onKeyDown="{{ pll.onKey }}" placeholder="{{ t.places.findPlaceholder }}" aria-label="{{ t.places.findAria }}" aria-describedby="cc-atlas-status" enterKeyHint="search" autoComplete="off" spellCheck="false" />
-              <sc-if value="{{ pll.query }}"><button class="cc-search-x" onClick="{{ pll.onClear }}" aria-label="{{ t.places.clearFind }}">✕</button></sc-if>
+              <sc-if value="{{ pll.query }}"><button class="cc-search-x" onClick="{{ pll.onClear }}" aria-label="{{ t.places.clearFind }}" title="{{ t.places.clearFind }}">✕</button></sc-if>
             </div>
             <!-- Expand all, collapse all. -->
             {{ pll.inBar }}
@@ -433,7 +433,7 @@
             <sc-if value="{{ mp.hasSel }}">
               <div class="cc-popup is-entry" data-nopan="1" data-popup="{{ mp.sel.key }}" onMouseDown="{{ stop }}" style="{{ mp.sel.style }}" role="dialog" aria-label="{{ mp.sel.title }}" tabIndex="-1">
                 <div style="{{ mp.sel.arrowStyle }}"></div>
-                <div class="cc-popup-meta"><span class="{{ mp.sel.icoCls }}">{{ mp.sel.icon }}</span><span>{{ mp.sel.meta }}</span><button class="cc-popup-x" onClick="{{ mp.onCloseSel }}" aria-label="{{ t.common.close }}">✕</button></div>
+                <div class="cc-popup-meta"><span class="{{ mp.sel.icoCls }}">{{ mp.sel.icon }}</span><span>{{ mp.sel.meta }}</span><button class="cc-popup-x" onClick="{{ mp.onCloseSel }}" aria-label="{{ t.common.close }}" title="{{ t.common.close }}">✕</button></div>
                 <div class="cc-popup-t">{{ mp.sel.title }}</div>
                 <div class="cc-popup-s">{{ mp.sel.summary }}</div>
                 <div class="cc-popup-a"><a class="cc-btn" href="{{ mp.sel.readHref }}">{{ t.map.readEntry }}</a><a class="cc-btn ghost" href="{{ mp.sel.sessionHref }}">{{ mp.sel.sessionLabel }}</a></div>
@@ -451,7 +451,7 @@
             <sc-if value="{{ mp.hasList }}">
               <div class="cc-popup" data-nopan="1" data-popup="{{ mp.list.key }}" onMouseDown="{{ stop }}" style="{{ mp.list.style }}" role="dialog" aria-label="{{ mp.list.title }}" tabIndex="-1">
                 <div style="{{ mp.list.arrowStyle }}"></div>
-                <div class="cc-popup-meta"><span>{{ mp.list.title }}</span><button class="cc-popup-x" onClick="{{ mp.onCloseList }}" aria-label="{{ t.common.close }}">✕</button></div>
+                <div class="cc-popup-meta"><span>{{ mp.list.title }}</span><button class="cc-popup-x" onClick="{{ mp.onCloseList }}" aria-label="{{ t.common.close }}" title="{{ t.common.close }}">✕</button></div>
                 <sc-if value="{{ mp.list.sub }}"><div class="cc-popup-n" style="margin:0 0 6px;">{{ mp.list.sub }}</div></sc-if>
                 <div class="cc-plist cc-scroll" style="{{ mp.list.listStyle }}">
                   <sc-for list="{{ mp.list.items }}" as="it"><button class="cc-plist-i" onClick="{{ it.onSelect }}"><span class="{{ it.icoCls }}">{{ it.icon }}</span><span class="cc-plist-b"><span class="cc-plist-m">{{ it.meta }}</span><span class="cc-plist-t">{{ it.title }}</span></span></button></sc-for>
@@ -479,7 +479,7 @@
 
         <sc-if value="{{ mp.panelOpen }}">
           <div class="cc-mappanel cc-scroll" data-nopan="1" onMouseDown="{{ stop }}">
-            <div class="cc-mp-h"><span>{{ t.characters.partyName }}</span><span class="cc-flex"></span><button class="cc-iconbtn sm" onClick="{{ mp.onTogglePanel }}" aria-label="{{ t.map.closePanel }}">✕</button></div>
+            <div class="cc-mp-h"><span>{{ t.characters.partyName }}</span><span class="cc-flex"></span><button class="cc-iconbtn sm" onClick="{{ mp.onTogglePanel }}" aria-label="{{ t.map.closePanel }}" title="{{ t.map.closePanel }}">✕</button></div>
             <div data-tour="party-rows">
             <sc-for list="{{ mp.party }}" as="c">
               <button class="{{ c.cls }}" onClick="{{ c.onToggle }}" aria-pressed="{{ c.on }}">
@@ -526,7 +526,7 @@
           <sc-if value="{{ fav.can }}"><button class="{{ fav.cls }}" onClick="{{ fav.onToggle }}" aria-pressed="{{ fav.on }}" title="{{ fav.label }}" aria-label="{{ fav.label }}">{{ icons.star }}</button></sc-if>
           <sc-if value="{{ d.prevHref }}"><a class="cc-iconbtn sm cc-docstep" href="{{ d.prevHref }}" title="{{ d.prevTitle }}" aria-label="{{ d.prevTitle }}">{{ icons.back }}</a></sc-if>
           <sc-if value="{{ d.nextHref }}"><a class="cc-iconbtn sm cc-docstep" href="{{ d.nextHref }}" title="{{ d.nextTitle }}" aria-label="{{ d.nextTitle }}">{{ icons.next }}</a></sc-if>
-          <button class="cc-iconbtn sm cc-wide-only" onClick="{{ d.onClose }}" title="{{ t.common.close }}" aria-label="{{ t.common.close }}">✕</button>
+          <button class="cc-iconbtn sm cc-wide-only" onClick="{{ d.onClose }}" title="{{ t.common.close }}" aria-label="{{ t.common.close }}" title="{{ t.common.close }}">✕</button>
         </div>
         <!-- The Taller's preview: this same page, drawn from the draft — its links stay put (nothing is published yet). -->
         <sc-if value="{{ d.previewNote }}"><p class="cc-preview-note" role="note">{{ icons.quill }}<span>{{ d.previewNote }}</span></p></sc-if>
@@ -581,7 +581,7 @@
                 <sc-if value="{{ e.place }}"><div class="cc-def"><dt>{{ t.event.where }}</dt><dd><a class="cc-a" href="{{ e.place.href }}">{{ e.place.name }}</a><sc-if value="{{ e.place.trail }}"><span class="sub">{{ e.place.trail }}</span></sc-if></dd></div></sc-if>
               </dl>
               <sc-if value="{{ e.hasCoords }}">
-                <a class="cc-minimap" href="{{ e.mapHref }}" aria-label="{{ t.event.openMapAria }}" style="{{ e.mini.at }}">
+                <a class="cc-minimap" href="{{ e.mapHref }}" aria-label="{{ t.event.openMapAria }}" title="{{ t.event.openMapAria }}" style="{{ e.mini.at }}">
                   <img data-src="assets/exandria-map-preview.jpeg" alt="" draggable="false" />
                   <span class="cc-minipin"></span>
                 </a>
@@ -784,7 +784,7 @@
           <sc-if value="{{ pp.canFilter }}"><div class="cc-actrow"><button class="cc-act" onClick="{{ pp.onFilter }}">{{ icons.chronicle }}{{ t.common.showInChronicle }}</button></div></sc-if>
           <sc-if value="{{ pp.hasMap }}">
             <div class="cc-placemap">
-              <a class="cc-minimap is-place" href="{{ pp.mapHref }}" aria-label="{{ pp.mapAria }}" style="{{ pp.mini.at }}">
+              <a class="cc-minimap is-place" href="{{ pp.mapHref }}" aria-label="{{ pp.mapAria }}" title="{{ pp.mapAria }}" style="{{ pp.mini.at }}">
                 <img src="assets/exandria-map-preview.jpeg" alt="" loading="lazy" draggable="false" />
                 <span class="cc-minipin"></span>
               </a>
@@ -927,7 +927,7 @@
   <sc-if value="{{ moreSheet }}">
     <div class="cc-sheet-back" onClick="{{ onCloseMore }}"></div>
     <div class="cc-sheet" role="dialog" aria-modal="true" aria-label="{{ t.nav.moreAria }}" tabIndex="-1" ref="{{ sheetRef }}" data-dialog="more">
-      <div class="cc-sheet-h"><h2>{{ t.nav.more }}</h2><button class="cc-iconbtn sm" onClick="{{ onCloseMore }}" aria-label="{{ t.common.close }}">✕</button></div>
+      <div class="cc-sheet-h"><h2>{{ t.nav.more }}</h2><button class="cc-iconbtn sm" onClick="{{ onCloseMore }}" aria-label="{{ t.common.close }}" title="{{ t.common.close }}">✕</button></div>
       <div class="cc-sheet-b cc-scroll">
         <div class="cc-sheet-grid">
           <sc-for list="{{ moreItems }}" as="n"><a class="{{ n.cls }}" href="{{ n.href }}" onClick="{{ onCloseMore }}" aria-current="{{ n.current }}">{{ n.icon }}<span>{{ n.label }}</span></a></sc-for>
@@ -958,7 +958,7 @@
       <div class="cc-modal cc-help cc-scroll" onClick="{{ stop }}" role="dialog" aria-modal="true" aria-label="{{ t.guide.dialogAria }}" data-dialog="help">
         <div class="cc-help-top">
           <span class="cc-help-k">{{ t.guide.kicker }}</span>
-          <button class="cc-iconbtn sm" onClick="{{ hp.onClose }}" title="{{ t.guide.closeAria }}" aria-label="{{ t.guide.closeAria }}">✕</button>
+          <button class="cc-iconbtn sm" onClick="{{ hp.onClose }}" title="{{ t.guide.closeAria }}" aria-label="{{ t.guide.closeAria }}" title="{{ t.guide.closeAria }}">✕</button>
         </div>
         <div class="cc-seg cc-help-tabs" role="group" aria-label="{{ t.guide.tabsAria }}">
           <button class="{{ hp.tabHelpCls }}" onClick="{{ hp.onTabHelp }}" aria-pressed="{{ hp.isHelp }}">{{ icons.help }}{{ t.guide.tabHelp }}</button>
@@ -993,6 +993,8 @@
         <sc-if value="{{ hp.isGlossary }}">
           <h2 class="cc-help-h" tabIndex="-1" ref="{{ helpHeadRef }}">{{ t.glossary.title }}</h2>
           <p class="cc-gl-intro" style="margin-top:0;">{{ t.glossary.intro }}</p>
+          <h3 class="cc-gl-h">{{ t.glossary.facts }}</h3>
+          <div class="cc-gl-facts"><sc-for list="{{ gl.facts }}" as="fa"><div class="cc-gl-row"><span class="cc-gl-fact">{{ fa.icon }}</span><span>{{ fa.label }}</span></div></sc-for></div>
           <h3 class="cc-gl-h">{{ t.glossary.events }}</h3>
           <div class="cc-gl-fams">
             <sc-for list="{{ gl.families }}" as="fm">
@@ -1028,7 +1030,7 @@
           <div class="cc-search">
             <span class="cc-search-ico">{{ icons.search }}</span>
             <input class="cc-input" ref="{{ searchAllRef }}" type="search" value="{{ sr.q }}" onChange="{{ sr.onInput }}" onKeyDown="{{ sr.onKey }}" placeholder="{{ t.search.placeholder }}" aria-label="{{ t.search.inputAria }}" role="combobox" aria-expanded="{{ sr.expanded }}" aria-controls="cc-sresults" aria-autocomplete="list" aria-activedescendant="{{ sr.activeId }}" enterKeyHint="search" autoComplete="off" autoCorrect="off" autoCapitalize="off" spellCheck="false" />
-            <sc-if value="{{ sr.q }}"><button class="cc-search-x" onClick="{{ sr.onClear }}" aria-label="{{ t.search.clear }}">✕</button></sc-if>
+            <sc-if value="{{ sr.q }}"><button class="cc-search-x" onClick="{{ sr.onClear }}" aria-label="{{ t.search.clear }}" title="{{ t.search.clear }}">✕</button></sc-if>
           </div>
           <button class="cc-linkbtn cc-sclose" onClick="{{ sr.onClose }}" aria-label="{{ t.search.close }}">{{ t.search.closeShort }}</button>
         </div>
@@ -1762,7 +1764,10 @@ class Component extends DCLogic {
       if(this.state.search.open) return this.closeSearch();
       if(this.state.help) return this.closeHelp();
       if(this.state.moreOpen) return this.closeMore();
-      if(this.state.filtersOpen) return this.setState({filtersOpen:false});
+      if(this.state.filtersOpen){      // from inside the panel, the focus goes back to the button that opens it (a sheet gives it back itself)
+        const box=this._sheet?null:document.getElementById("cc-filters"), inside=!!box&&box.contains(document.activeElement);
+        return this.setState({filtersOpen:false},()=>{ const b=inside&&this._shown("[aria-controls=cc-filters]"); if(b) b.focus({preventScroll:true}); });
+      }
       if(this._open&&!this._open.card&&(this._sheet||this.state.isTouch)) return this._open.close();
       const r=this.state.route;
       if(this.state.mapList||(!typing&&r.section==="map"&&(r.kind==="at"||(!r.kind&&this.state.mapSelId)))) return this.closePopup();
@@ -1827,7 +1832,7 @@ class Component extends DCLogic {
     if(this._open&&this._open.id===id) this._sheet=h(Fragment,{key:id},
       h("div",{className:"cc-sheet-back",onClick:close}),
       h("div",{className:"cc-sheet",role:"dialog","aria-modal":"true","aria-label":title,tabIndex:-1,ref:this.sheetRef,"data-dialog":id},
-        h("div",{className:"cc-sheet-h"},h("h2",null,title),h("button",{type:"button",className:"cc-iconbtn sm",onClick:close,"aria-label":this.t("common.close")},"✕")),
+        h("div",{className:"cc-sheet-h"},h("h2",null,title),h("button",{type:"button",className:"cc-iconbtn sm",onClick:close,"aria-label":this.t("common.close"),title:this.t("common.close")},"✕")),
         h("div",{className:"cc-sheet-b cc-scroll"+(cls?" "+cls:""),id},...kids),
         foot?h("div",{className:"cc-sheet-f"},...foot):null));
     return null;
@@ -1930,7 +1935,7 @@ class Component extends DCLogic {
       else { const sel=(r.kind==="event"||r.kind==="at")?r.id:st.mapSelId; if(sel&&shown(sel)) mapPopup="sel"; }
     }
     return {
-      route:r, hash:routeHash(r), isMobile:st.isMobile, isWide:st.isWide,
+      route:r, hash:routeHash(r), isMobile:st.isMobile, isWide:st.isWide, sheets:st.isMobile||st.isLow,
       moreOpen:st.moreOpen, mapPanelOpen:st.mapPanelOpen, mapPopup, search:{ open:st.search.open, q:st.search.q||"" },
       latest:last?last.no:null,
       // What the campaign holds: steps adapt their example and words to it (they never point at nothing).
@@ -2521,7 +2526,7 @@ class Component extends DCLogic {
     const search=h("div",{key:"search",className:"cc-search"},
       h("span",{className:"cc-search-ico"},ICONS.search),
       h("input",{className:"cc-input",ref:this.searchRef,type:"search",value:f.text,onChange:set("text"),placeholder:c.placeholder,"aria-label":t("chronicle.searchAria"),enterKeyHint:"search",autoComplete:"off",spellCheck:false}),
-      f.text?h("button",{type:"button",className:"cc-search-x",onClick:()=>{ this.setF("text",""); if(this._searchEl) this._searchEl.focus(); },"aria-label":t("chronicle.clearSearch")},"✕"):null);
+      f.text?h("button",{type:"button",className:"cc-search-x",onClick:()=>{ this.setF("text",""); if(this._searchEl) this._searchEl.focus(); },"aria-label":t("chronicle.clearSearch"),title:t("chronicle.clearSearch")},"✕"):null);
     const by=(key,label,title)=>h("button",{type:"button",className:st.groupBy===key?"is-on":"",onClick:()=>this.setGroupBy(key),"aria-pressed":st.groupBy===key,title:t(title)},t(label));
     // The order button names the order on screen; its title/aria-label says what a tap switches to.
     const order=t(st.sortDesc?"chronicle.newestTitle":"chronicle.oldestTitle");
@@ -2529,7 +2534,7 @@ class Component extends DCLogic {
       h("div",{className:"cc-seg",role:"group","aria-label":t("chronicle.groupByAria")},by("day","chronicle.groupDay","chronicle.groupDayTitle"),by("session","chronicle.groupSession","chronicle.groupSessionTitle")),
       h("div",{className:"cc-seg"},h("button",{type:"button",onClick:()=>this.setChronicleOrder(!st.sortDesc),title:order,"aria-label":order},ICONS.sort,t(st.sortDesc?"chronicle.newest":"chronicle.oldest")))):null;
     const inSheet=sheets&&!isList, n=c.activeCount+(inSheet&&f.text?1:0);
-    const filterBtn=h("button",{type:"button",className:"cc-btn ghost"+(open||n?" is-on":""),onClick:()=>this.setState(s=>({filtersOpen:!s.filtersOpen})),"aria-expanded":open,"aria-controls":"cc-filters","aria-label":n?t("chronicle.filtersActive",{count:n}):t("chronicle.filters")},
+    const filterBtn=h("button",{type:"button",className:"cc-btn ghost"+(open||n?" is-on":""),onClick:()=>this.setState(s=>({filtersOpen:!s.filtersOpen})),"aria-expanded":open,"aria-controls":"cc-filters","aria-label":n?t("chronicle.filtersActive",{count:n}):t("chronicle.filters"),title:t("chronicle.filters")},
       ICONS.filter,h("span",{className:"cc-hide-xs"},t("chronicle.filters")),n?h("span",{className:"cc-count"},n):null);
     this._filterBtn=filterBtn;                       // the calendar's row on a phone (ui.filtersButton)
     const out={ hasBar:!inSheet, search, tools, filterBtn, panel:null };
@@ -2675,7 +2680,7 @@ class Component extends DCLogic {
       return this.lineEl({ key:q.id, href:this.href("quest",q.id), ids, cls:`tone-${q.statusTone}`, ...this.ownerTile(q), title:words?this.hl(q.title,words):q.title, end:moved(q), facts:facts.length?this.factsEl(facts):null,
         why:this._why(r.hits.get(q.id),words,"summary",null,100), open:this.isOpen("quest",q.id), current:this.curOf("quest",q.id) }); };
     const card=(q,said)=>({ ...this.questRow(q), ...this.cardIds("qu",q.id,[`cc-qu-${q.id}-o`]), own:this.ownerEl(q,`cc-qu-${q.id}-o`,said), due:dueEl(q,`cc-qu-${q.id}-u`), title:words?this.hl(q.title,words):q.title, summary:this._why(r.hits.get(q.id),words,"summary")||(words?this.hl(q.summary,words):q.summary),
-      cls:`cc-qcard tone-${q.statusTone}`+(this.isOpen("quest",q.id)?" is-sel":""), current:this.curOf("quest",q.id), by:["d","u","f"].map(x=>`cc-qu-${q.id}-${x}`).join(" "),
+      cls:`cc-qcard tone-${q.statusTone}`+(this.isOpen("quest",q.id)?" is-sel":""), current:this.curOf("quest",q.id), by:["d",owed(q).length?"u":"",q.giver||q.lastSession!=null?"f":""].filter(Boolean).map(x=>`cc-qu-${q.id}-${x}`).join(" "),
       foot:this.factsEl([q.giver?this.factEl("character",t("quests.givenBy",{name:q.giver})):null,moved(q)],`cc-qu-${q.id}-f`) });
     const recent=(a,b)=>(b.lastSession||0)-(a.lastSession||0)||this.cmp(a.title,b.title);
     // The status filter and the words apply together: a quest shows when it has the chosen status AND holds the words.
@@ -2785,9 +2790,9 @@ class Component extends DCLogic {
     const set=cast2=>this.setState({cast:cast2},()=>{ const n=N.castFilter(this.model,cast2,matches).length; this._say(n?t("characters.found",{shown:n,count:m.people.length}):t("characters.noneFiltered")); });
     const close=()=>this.setState({castOpen:false}), open=!!cast&&st.castOpen, sheets=st.isMobile||st.isLow;
     // The buttons that clear go away with the filters: the focus moves to the one that opens them.
-    const clear=()=>{ const b=document.querySelector("[aria-controls=cc-cast-filters]"); if(b&&!sheets) b.focus(); set({}); };
+    const clear=()=>{ const b=sheets&&open?null:this._shown("[aria-controls=cc-cast-filters]"); if(b) b.focus({preventScroll:true}); set({}); };
     const filterBtn=!cast?null:h("button",{type:"button",className:"cc-btn ghost"+(open||active?" is-on":""),onClick:()=>this.setState(s=>({castOpen:!s.castOpen})),"aria-expanded":open?"true":"false","aria-controls":"cc-cast-filters",
-      "aria-label":[t("characters.filtersAria"),active?t("characters.filtersOn",{count:active}):""].filter(Boolean).join(" · ")},iconOf("filter"),h("span",{className:"cc-hide-xs"},t("characters.filters")),active?h("span",{className:"cc-count"},String(active)):null);
+      "aria-label":[t("characters.filtersAria"),active?t("characters.filtersOn",{count:active}):""].filter(Boolean).join(" · "),title:t("characters.filters")},iconOf("filter"),h("span",{className:"cc-hide-xs"},t("characters.filters")),active?h("span",{className:"cc-count"},String(active)):null);
     let panel=null;
     if(open&&!st.modes.characters){
       const fields=h("div",{key:"fields",className:"cc-fgrid"},Object.keys(wordOf).map(k=>!opts[k].length?null:h("label",{key:k,className:"cc-field"},h("span",{className:"cc-flabel"},t(`characters.filter.${k}`)),
@@ -2986,7 +2991,9 @@ class Component extends DCLogic {
       { sym:swatch(null,true), text:t("glossary.mapShared") },
       { sym:gap, text:t("glossary.mapGap") },
     ];
-    return { families, statuses, map, approx:t("common.dayApprox",{n:12}) };
+    // What the lists say with an icon and a number or a date (ui.fact): a finger has no tooltip, so each has its word here.
+    const facts=["commitment","deadline","quest","arc","combat","event","session","played","calendar","rest","place","open","relation","captured","escaped","died"].map(k=>({ icon:iconOf(k), label:t(`glossary.fact.${k}`) }));
+    return { families, statuses, map, facts, approx:t("common.dayApprox",{n:12}) };
   }
 
   // ── Saved: favourites (newest first) + the last few entries opened ──────────

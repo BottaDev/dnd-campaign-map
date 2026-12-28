@@ -84,20 +84,21 @@
       target: ($, c, env) => env.inView(".cc-list [data-se]") || $(".cc-sechead"),
       text: (c, el) => (is(el, "[data-se]") ? (c.isMobile ? "sessionsPhone" : "sessions") : "sessionsNone"), variants: ["sessions", "sessionsPhone", "sessionsNone"],
       side: "bottom" },
-    // ④ Quests: grouped by status; the status filter is the real control and can be used
+    // ④ Quests: grouped by status; the status filter is the real control and can be used. On phones and low windows it is in
+    // a sheet, which would open under the tour: the button that opens it is shown, not pressed
     quests: { screen: list("quests"), ui: CALM,
-      target: ($, c) => (c.hasQuests && $(".cc-statusbar")) || $(".cc-sechead"),
-      text: (c, el) => (is(el, ".cc-statusbar") ? "quests" : "questsNone"), variants: ["quests", "questsNone"],
-      side: "bottom", interactive: c => !!c.hasQuests },
+      target: ($, c) => (c.hasQuests && ($(".cc-statusbar") || $("[aria-controls=cc-quests-filters]"))) || $(".cc-sechead"),
+      text: (c, el) => (is(el, ".cc-statusbar") ? "quests" : is(el, "[aria-controls=cc-quests-filters]") ? "questsPhone" : "questsNone"), variants: ["quests", "questsPhone", "questsNone"],
+      side: "bottom", align: c => (c.isMobile ? "end" : "start"), interactive: c => !!c.hasQuests && !c.sheets },
     // ⑤ ⑥ The map: a real marker to tap, then the card it opens (and that the map has its own tour)
     map: { ...MARKER, text: "map",
       fallback: { target: $ => $(".cc-vp"), text: c => (c.mapHasMarkers ? "mapNone" : "mapEmpty"), variants: ["mapNone", "mapEmpty"] } },
     mapCard: { ...CARD, text: c => (c.mapPopup === "list" ? "mapCardList" : "mapCard"), variants: ["mapCard", "mapCardList"],
       fallback: { target: $ => $(".cc-vp"), text: "popupNone" } },
-    // ⑦ The search: the magnifier in the top bar, on every screen (its own tour shows it in use)
+    // ⑦ The search: the magnifier at the top right, on every screen (its own tour shows it in use)
     find: { screen: HOME, ui: CALM,
-      target: ($, c) => $(c.isMobile ? ".cc-bottom [data-search]" : ".cc-top .cc-searchbtn"),
-      text: c => (c.isMobile ? "findPhone" : "find"), variants: ["find", "findPhone"], side: c => (c.isMobile ? "top" : "bottom"), align: c => (c.isMobile ? "center" : "end") },
+      target: $ => $(".cc-top .cc-searchbtn"),
+      text: c => (c.isMobile ? "findPhone" : "find"), variants: ["find", "findPhone"], side: "bottom", align: "end" },
     // ⑧ Help, last — so it is what stays: "?" in the top bar; on phones More → Help (the sheet opens)
     help: { final: true, more: true, screen: HOME, ui: { search: false, more: c => !!c.isMobile },
       target: ($, c) => $(c.isMobile ? ".cc-sheet [data-tour=help]" : ".cc-top [data-tour=help]"),
@@ -127,8 +128,9 @@
 
     // ── The search tour: open it, type, see the real results, open one and follow its links ──
     search: { ui: CALM,
-      target: ($, c) => $(c.isMobile ? ".cc-bottom [data-search]" : ".cc-top .cc-searchbtn"),
-      text: c => (c.isMobile ? "searchPhone" : "search"), variants: ["search", "searchPhone"], side: c => (c.isMobile ? "top" : "bottom"), align: c => (c.isMobile ? "center" : "end"), interactive: true,
+      // On a phone an open entry's bar stands where the top bar was, with a magnifier of its own.
+      target: $ => $(".cc-top .cc-searchbtn") || $(".cc-docbar .cc-docsearch"),
+      text: "search", side: "bottom", align: "end", interactive: true,
       reset: run => { run.searchedAway = false; },
       done: c => c.search.open,
       perform: api => api.act("search", true) },

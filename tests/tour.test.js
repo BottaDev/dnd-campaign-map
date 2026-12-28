@@ -59,6 +59,11 @@ test("2 · Sessions is always explained; every step adapts to what the campaign 
   assert.equal(S.quests.text(ctx({ hasQuests: false }), el(".cc-sechead")), "questsNone");
   assert.equal(S.quests.interactive(ctx()), true, "the status filter can be used");
   assert.equal(S.quests.interactive(ctx({ hasQuests: false })), false);
+  // Phones and low windows: the filter is in a sheet; the step shows the button that opens it, without pressing it.
+  const sheets = ctx({ isMobile: true, sheets: true }), btn = "[aria-controls=cc-quests-filters]";
+  assert.equal(S.quests.target(sel => (sel === btn ? "button" : null), sheets), "button");
+  assert.equal(S.quests.text(sheets, el(btn)), "questsPhone");
+  assert.equal(S.quests.interactive(sheets), false, "a sheet would open under the tour");
   // No located event: no "what a marker opens" — decided before the tour, so the count stays true.
   const noMap = Tour.plan("main", ctx({ mapHasMarkers: false }));
   assert.deepEqual(ids(noMap), MAIN.filter(id => id !== "mapCard"));
@@ -99,6 +104,11 @@ test("4 · help is the last step: the real “?” in the top bar; on phones Mor
   S.target(sel => { s2.push(sel); return null; }, ctx()); S.target(sel => { s2.push(sel); return null; }, ctx(PHONE));
   assert.deepEqual(s2, [".cc-tabs", ".cc-bottom"]);
   assert.equal(S.text(ctx(PHONE)), "sectionsPhone");
+  // The search is the magnifier at the top right on every width; with an entry open on a phone, the one in its bar.
+  const F = Tour.STEPS.find, G = Tour.STEPS.search, tried = [];
+  for (const c of [ctx(), ctx(PHONE)]) { F.target(sel => { tried.push(sel); return null; }, c); G.target(sel => { tried.push(sel); return null; }, c); }
+  assert.deepEqual([...new Set(tried)], [".cc-top .cc-searchbtn", ".cc-docbar .cc-docsearch"]);
+  assert.deepEqual([F.text(ctx()), F.text(ctx(PHONE)), G.text], ["find", "findPhone", "search"]);
 });
 
 test("5 · map and search tours reuse the same step logic; every tour counts every step and ends on a final one", () => {

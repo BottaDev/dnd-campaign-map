@@ -214,8 +214,9 @@ test("8b · contracts v1.5: a fixed bar with the rest under «Más», the chosen
   const html = readText("index.html"), at = html.indexOf("const SECTIONS = ["), block = html.slice(at, html.indexOf("\n];", at));
   const ids = flag => [...block.matchAll(/\{ id:"(\w+)",[^}]*\}/g)].filter(m => !flag || m[0].includes(`${flag}:true`)).map(m => m[1]);
   assert.deepEqual(ids("tab"), ["now", "chronicle", "sessions", "quests", "characters", "map"], "the bar");
-  assert.deepEqual(ids("primary"), ["now", "chronicle", "quests"], "the phones' bar, with the search in the middle and «Más» at the end");
-  assert.match(html, /bottomNav\.splice\(bottomNav\.findIndex\(n=>n\.href==="#\/chronicle"\)\+1,0,\{ isSearch:true, label:t\("nav\.search"\)/);
+  assert.deepEqual(ids("primary"), ["now", "chronicle", "quests", "characters"], "the phones' bar, with «Más» at the end");
+  assert.ok(!/isSearch|bottomNav\.splice/.test(html), "the search is at the top right on every width, never in the bar");
+  for (const cls of ["cc-iconbtn cc-searchbtn", "cc-iconbtn sm cc-docsearch"]) assert.match(html, new RegExp(`<button class="${cls}" onClick="\\{\\{ onOpenSearch \\}\\}" title="\\{\\{ searchTitle \\}\\}" aria-label="\\{\\{ t\\.search\\.dialogAria \\}\\}"`), `${cls}: the top bar's and an open entry's, with a name and a title`);
   assert.match(html, /bottomNav\.push\(\{ isMore:true, label:t\("nav\.more"\), icon:ICONS\.more, current:inSheet\?"true":undefined/, "«Más» never takes a section's name; it says the current one is in it");
   assert.deepEqual(ids().filter(s => !ids("tab").includes(s) && !ids("hidden").includes(s)), ["places", "arcs", "battles"], "under «Más»");
   assert.match(html, /"data-role":ref\.role\|\|undefined/, "beats carry their role");

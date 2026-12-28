@@ -107,10 +107,10 @@
           h("input", { className: "cc-input", ref: find.inputRef, type: "search", value: query, onChange: find.onQuery, onKeyDown: find.onKey,
             placeholder: t(ui.isMobile || ui.route.kind ? "arcs.findShort" : ui.isWide ? "arcs.findPlaceholder" : "find.short"), "aria-label": t("arcs.findAria"),
             "aria-describedby": status ? "cc-arcs-status" : undefined, enterKeyHint: "search", autoComplete: "off", spellCheck: false }),
-          query ? h("button", { className: "cc-search-x", type: "button", onClick: find.onClear, "aria-label": t("find.clear") }, "✕") : null),
+          query ? h("button", { className: "cc-search-x", type: "button", onClick: find.onClear, "aria-label": t("find.clear"), title: t("find.clear") }, "✕") : null),
         ui.isMobile ? null : sort,
         h("button", { type: "button", className: "cc-btn ghost" + (open || active ? " is-on" : ""), onClick: () => ui.setLocal({ filtersOpen: !open }),
-          "aria-expanded": open ? "true" : "false", "aria-controls": "cc-arcs-filters", "aria-label": active ? t("chronicle.filtersActive", { count: active }) : t("chronicle.filters") },
+          "aria-expanded": open ? "true" : "false", "aria-controls": "cc-arcs-filters", "aria-label": active ? t("chronicle.filtersActive", { count: active }) : t("chronicle.filters"), title: t("chronicle.filters") },
           ui.icon("filter"), h("span", { className: "cc-hide-xs" }, t("chronicle.filters")), active ? h("span", { className: "cc-count" }, String(active)) : null)),
       open ? panel() : null);
     const results = status ? h("div", { className: "cc-results" }, h("span", { className: "cc-results-t", id: "cc-arcs-status" }, status)) : null;

@@ -84,7 +84,7 @@ const hashOf = page => new URL(page.url()).hash;
 // The app clips sideways at its own boxes (the document never grows): what is wider than the page it is on is lost there.
 const fits = page => page.evaluate(() => [document.documentElement, ...document.querySelectorAll(".cc-app,.cc-main,.cc-detail")].filter(e => e.clientWidth && e.scrollWidth > e.clientWidth + 1).map(e => `${e.className} ${e.scrollWidth} > ${e.clientWidth}`));
 // The blocks, in reading order, the same at every width.
-const BLOCKS = ["deadlines", "party", "remember", "last", "undated", "quests", "arcs", "battles"];
+const BLOCKS = ["deadlines", "undated", "party", "remember", "last", "quests", "arcs", "battles"];
 const without = (...x) => BLOCKS.filter(b => !x.includes(b));
 // The frozen campaign's open commitments all have a deadline: two of these have none, one of them nobody's.
 const REST = [{ id: "fx-forge", title: "Fixture: take somebody to a forge", status: "pending", deadline: { precision: "unknown" }, responsibleIds: ["ereldra"] },
@@ -140,7 +140,7 @@ await check("now · desktop: the date and the four members' places on the first 
   eq(await blocks(page), ["party", "remember", "last", "quests"], "only the blocks with something recorded, in order");
   assert(/^Día 40\b/.test(await text(page, ".cc-now .cc-sec-fact")), "the day number first");
   eq(await hrefs(page, ".cc-now .cc-sec-fact a"), ["#/chronicle/calendar/d0040"], "leading to that day of the calendar");
-  eq([await hrefs(page, ".is-last .cc-linkrow"), await texts(page, ".is-last .cc-linkrow .cc-fact-v")], [[`#/now/session/${LAST}`], [`S${LAST}`, "10 dic 2026", String(json("data/events.json").filter(e => e.session === LAST).length)]], "the last session: its number, when it was played and how much it holds, the way to its log");
+  eq([await hrefs(page, ".is-last .cc-linkrow"), await texts(page, ".is-last .cc-linkrow .cc-fact-v")], [[`#/now/session/${LAST}`], [`S${LAST}`, "10 dic 2026", String(json("data/events.json").filter(e => e.session === LAST).length), "39 Horisal 867"]], "the last session: its number, when it was played, how much it holds and the last long rest, the way to its log");
   eq(await counts(page), [["14 misiones en curso", "#/quests"], ["16 lugares en el mapa", "#/map"]], "how much there is of what is recorded, and nothing about what is not");
   const group = await party(page);
   assert(/^Separados, en 3 lugares/.test(group), `how they stand: ${group}`);
@@ -211,7 +211,7 @@ await check("now · nothing said twice, nothing lost: folded, each dated commitm
     await page.waitForSelector(".cc-now .cc-now-pc");
     await foldAll(page);
     // Outside the log's own sentences, which name what they please.
-    const words = nb(await page.$$eval(".cc-now h2,.cc-now-g,.cc-now-at,.cc-now-rest,.cc-now-more", els => els.filter(e => e.checkVisibility()).map(e => e.innerText).join(" | "))), times = s => words.split(s).length - 1;
+    const words = nb(await page.$$eval(".cc-now h2,.cc-now-g,.cc-now-at,.is-undated summary,.cc-now-more", els => els.filter(e => e.checkVisibility()).map(e => e.innerText).join(" | "))), times = s => words.split(s).length - 1;
     eq(real("commitments").filter(c => open1.includes(c.id)).map(c => times(name(c.id, "commitments", c.title))), open1.map(() => 1), `${at}: every commitment, once`);
     eq([...new Set(log.partyAt.map(x => x.locationId))].map(id => times(name(id, "places", real("locations").find(l => l.id === id).name))), [...new Set(log.partyAt.map(x => x.locationId))].map(id => log.partyAt.filter(x => x.locationId === id).reduce((n, x) => n + x.characterIds.length, 0)), `${at}: a place on the card of whoever is there, and nowhere else`);
     await openAll(page);
@@ -331,7 +331,7 @@ await check("now · few records or many: a block with nothing is left out, with 
       eq((await page.$$eval(".cc-now-dated>*", els => els.map(e => +(/D[ií]a (\d+)/.exec(e.textContent) || [])[1])))[0], 37, `${at}: the most overdue first`);
       eq(new Set(await hrefs(page, ".cc-now-dated a[href*='/commitment/']")).size, 14, `${at}: all of them, a group's one under the other`);
     }
-    if (name === "nothing dated") eq([await text(page, "#cc-now-deadlines-h"), await page.isVisible("#cc-now-deadlines-h"), await page.locator(".is-deadlines .cc-linkrow").count(), await page.locator(".cc-now-rest").count()], ["Compromisos abiertos 2", true, 2, 0], `${at}: what is owed stands in its place, unfolded`);
+    if (name === "nothing dated") eq([await text(page, "#cc-now-deadlines-h"), await page.isVisible("#cc-now-deadlines-h"), await page.locator(".is-deadlines .cc-linkrow").count(), await page.locator(".is-undated").count()], ["Compromisos abiertos 2", true, 2, 0], `${at}: what is owed stands in its place, unfolded`);
     // Every counter is there only when there is something to count, and says how many.
     eq((await counts(page)).map(([x]) => x.replace(/^\d+ /, "").split(" ")[0]), [...(data.commitments && !data.commitments.length ? [] : ["compromisos"]), "misiones", ...(data.arcs ? [] : ["arcos"]), "lugares"], `${at}: the counters`);
     await openAll(page);
@@ -363,10 +363,11 @@ await check("now · commitments that go together: one block that says once what 
   eq((await hrefs(page, `${sel} .cc-linkrow`)).map(h => h.split("/").pop()), ids, "each leads to its own page");
   eq((await texts(page, `${sel} .cc-linkrow`)).filter(x => /Pendiente|Plazo|Ereldra/.test(x)), [], "what they share is not repeated");
   eq([await hrefs(page, `${sel} h3 a`), await page.locator(".cc-now input, .cc-now [role=checkbox]").count()], [["#/now/character/ashardalon"], 0], "who demands them; nothing to tick off");
-  // The number leads to them, with the focus; and from there to the ones with no known deadline, unfolded.
+  // The number leads to them, with the focus; the ones with no known deadline are the next line, once, to unfold there.
   await page.locator(".cc-now-counts button").tap();
   eq(await page.evaluate(() => [document.activeElement.id, Math.round(document.activeElement.getBoundingClientRect().top - document.querySelector(".cc-main").getBoundingClientRect().top)]), ["cc-now-deadlines", 0], "the block on top, with the focus");
-  await page.locator(".cc-now-rest").tap();
+  eq(await page.evaluate(() => [...document.querySelectorAll(".cc-now-b")].slice(0, 2).map(b => b.className.match(/is-(\w+)/)[1])), ["deadlines", "undated"], "right under the ones with a deadline");
+  await page.locator(".is-undated summary").tap();
   await page.waitForSelector(".is-undated .cc-linkrow", { state: "visible" });
   eq(await page.evaluate(() => { const a = document.activeElement, r = a.getBoundingClientRect(); return [a.tagName, !!a.closest(".is-undated"), a.parentElement.open, r.top >= 0 && r.bottom <= innerHeight]; }), ["SUMMARY", true, true, true], "and the rest, open and in view");
   await page.evaluate(() => { document.querySelector(".cc-main").scrollTop = 0; });
@@ -416,7 +417,7 @@ await check("now · a shortened text opens in place, all of it: the closing line
     eq(await her.locator(".cc-now-pc-s").count(), 0, `${at}: open, not said twice`);
     eq([await outside(page), await fits(page)], [[], []], `${at}: nothing sticks out`);
     // The last long rest, as the log gives it.
-    eq([await text(page, ".cc-now-rested .cc-fact-v"), await text(page, ".cc-now-rested .cc-sr")], ["Descanso largo: 39 Horisal 867", `Último descanso largo: ${nb(es.sessions[LAST].ig.rest)}`], `${at}: the last long rest, whole for a screen reader`);
+    eq([await text(page, ".is-last .cc-fact:last-child .cc-fact-v"), await text(page, ".is-last .cc-fact:last-child .cc-sr")], ["39 Horisal 867", `Último descanso largo: ${nb(es.sessions[LAST].ig.rest)}`], `${at}: the last long rest, whole for a screen reader`);
     await ctx.close();
   }
 });

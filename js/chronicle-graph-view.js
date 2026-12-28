@@ -351,7 +351,7 @@
   }
   const recorded = e => e.eventIds.length > 0 || e.sessions.length > 0;
   function closeBtn(ui, c) {
-    return btn(ui.h, { className: "cc-gpanel-x", onClick: () => close(ui, c), "aria-label": ui.t("graph.card.close") }, "✕");
+    return btn(ui.h, { className: "cc-gpanel-x", onClick: () => close(ui, c), "aria-label": ui.t("graph.card.close"), title: ui.t("graph.card.close") }, "✕");
   }
   function nodeCard(ui, c, d, id) {
     const { h, t, model: m } = ui, p = m.personById.get(id), n = d.nodeById.get(id);

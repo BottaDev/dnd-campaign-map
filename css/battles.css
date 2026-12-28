@@ -119,7 +119,7 @@
   .cc-bt-sum .cc-bt-name,.cc-bt-ev .cc-a{position:relative;z-index:1;display:inline-flex;align-items:center;min-width:44px;min-height:44px;}
   .cc-bt .cc-bullets>li:not(:has(.cc-bt-refs)){min-height:44px;} .cc-bt .cc-bullets .cc-bt-ev .cc-a{margin-block:-12px;}
   .cc-bt-refs{display:flex;flex-wrap:wrap;gap:0 14px;align-items:center;margin-block:-4px;} .cc-bt-rewards li+li{margin-top:9px;}     /* a finger's room between one reward's links and the next one's */
-  .cc-bt-sidegrid{gap:8px;} .cc-bt-side{padding-block:8px;} .cc-bt-ppl{row-gap:8px;} .cc-bt-one{min-height:44px;margin-block:-4px;}
+  .cc-bt-sidegrid{gap:8px;} .cc-bt-side{padding-block:8px;} .cc-bt-ppl{row-gap:8px;} .cc-bt-one{min-height:44px;margin-block:-4px;} .cc-bt-p.is-told .cc-bt-one{margin-block:0;}     /* clear of the links of its own notes */
   .cc-bt-end>.cc-bt-fate{line-height:1.3;}
   .cc-bt-to .cc-a{position:relative;z-index:1;margin-inline:-4px;padding:13px 4px;}
   .cc-bt-later>:not(:first-child) .cc-a{position:relative;z-index:1;margin-top:4px;display:inline-flex;align-items:center;min-height:44px;}

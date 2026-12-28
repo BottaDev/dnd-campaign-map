@@ -53,8 +53,9 @@
 .cc-now-g .cc-linkrow+.cc-linkrow{border-top:0;}
 .cc-now-g .cc-linkrow-t{font-weight:400;}
 .cc-now-who{display:inline-flex;}
-.cc-now-rest{margin-top:var(--sp-1);padding:4px 2px;color:var(--gilt);}
-.cc-now-rest .cc-ico{width:18px;height:18px;}
+/* What has no known deadline, right under them: a line that says how many and opens in place */
+.cc-now-b.is-undated{margin:0 0 var(--sp-2);}
+.cc-now-b.is-undated .cc-disc>summary>.cc-h2{padding-left:26px;font-family:var(--font-ui);font-size:var(--fs-sec);font-weight:600;line-height:1.4;} .cc-now-b.is-undated .cc-h2>.cc-ico{top:1px;width:18px;height:18px;}
 
 /* 2 · The party. A phone's card: the portrait, beside it the name with the class, the place, and at the end how much more it
    holds; under them, how the log leaves them. The whole card opens in place. */
@@ -93,8 +94,6 @@
 .cc-now-pc-d .cc-a{display:inline-flex;align-items:center;min-height:var(--tap);line-height:1.3;}
 
 /* 3, 4 · To remember; the last session. */
-.cc-now-rested{margin:var(--sp-2) 0 0;}
-.cc-now-rested .cc-fact{gap:var(--sp-2);font-size:var(--fs-sec);}
 .cc-now-b .cc-h2 .cc-facts{gap:4px 10px;}
 .cc-now-links{display:flex;flex-wrap:wrap;gap:0 var(--sp-5);}
 .cc-now-links .cc-now-more{min-height:44px;}
@@ -105,7 +104,7 @@
 @container (max-width:479px){     /* the facts of the last session, under its title */
   .cc-now-b.is-last .cc-linkrow{flex-wrap:wrap;gap:0 10px;padding:var(--sp-1) 0;}
   .cc-now-b.is-last .cc-now-row-b{flex:1 1 calc(100% - 30px);}
-  .cc-now-b.is-last .cc-linkrow>.cc-facts{padding-left:30px;}
+  .cc-now-b.is-last .cc-linkrow>.cc-facts{flex:1 1 100%;padding-left:30px;}
 }
 @container (min-width:480px){
   .cc-now-pcs{grid-template-columns:1fr 1fr;gap:var(--sp-3);}

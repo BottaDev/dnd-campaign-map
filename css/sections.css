@@ -35,9 +35,9 @@
 }
 /* With three and the recap (the Chronicle), a phone's band has no room for the fact under the title: it goes under it all, whole */
 @media (max-width:719px){ .cc-sechead:has(>.cc-latest):has(>.cc-modes>button:nth-child(3))>.cc-sec-sub{grid-column:1/-1;} .cc-sechead:has(>.cc-latest):has(>.cc-modes>button:nth-child(3))>:is(.cc-latest,.cc-seg){grid-row:1;} }
-@media (max-width:379px){ .cc-sechead:has(>.cc-modes>button:nth-child(3)){column-gap:6px;} .cc-sechead:has(>.cc-modes>button:nth-child(3))>.cc-latest{padding:0 6px;} .cc-sechead:has(>.cc-modes>button:nth-child(3))>.cc-latest>.cc-ico{display:none;} }
+@media (max-width:379px){ .cc-sechead:has(>.cc-latest):has(>.cc-modes>button:nth-child(3)){column-gap:6px;} .cc-sechead:has(>.cc-modes>button:nth-child(3))>.cc-latest{padding:0 6px;} .cc-sechead:has(>.cc-modes>button:nth-child(3))>.cc-latest>.cc-ico{display:none;} }
 /* The smallest: nor for the recap, which stands at the end of the fact's line */
-@media (max-width:359px){ .cc-sechead:has(>.cc-modes>button:nth-child(3))>.cc-sec-sub{grid-area:2/1/3/3;} .cc-sechead:has(>.cc-modes>button:nth-child(3))>.cc-latest{grid-area:2/3;justify-self:end;margin-top:4px;} }
+@media (max-width:359px){ .cc-sechead:has(>.cc-latest):has(>.cc-modes>button:nth-child(3))>.cc-sec-sub{grid-area:2/1/3/3;} .cc-sechead:has(>.cc-latest):has(>.cc-modes>button:nth-child(3))>.cc-latest{grid-area:2/3;justify-self:end;margin-top:4px;padding:0 10px;} }
 /* The latest session's recap: one quiet link. In the band of a narrow page, its mark alone (its name is in the label and
    the tooltip); on phones, where nothing is pointed at, its mark and one word. */
 .cc-latest{display:flex;align-items:center;gap:8px;min-width:0;max-width:100%;min-height:44px;color:var(--title);}

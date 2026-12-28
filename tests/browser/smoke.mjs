@@ -304,9 +304,9 @@ await check("bar · phone 320: five fixed places that fit, the rest in the sheet
   const { ctx, page } = await open({ ...PHONE, viewport: { width: 320, height: 640 }, serviceWorkers: "block" }, "#/now");
   await withArcs(page);
   const buttons = await page.$$eval(".cc-bn", bs => bs.map(b => { const l = b.querySelector("span:last-child"); return [b.textContent.trim(), l.scrollWidth <= l.clientWidth + 1 && b.getBoundingClientRect().height >= 44]; }));
-  eq(buttons, [["Ahora", true], ["Crónica", true], ["Buscar", true], ["Misiones", true], ["Más", true]], "whole labels");
+  eq(buttons, [["Ahora", true], ["Crónica", true], ["Misiones", true], ["Personajes", true], ["Más", true]], "whole labels");
   await page.tap("[data-more=sheet]");
-  eq(await page.$$eval(".cc-sheet-item", es => es.map(e => e.textContent.trim())), ["Sesiones", "Personajes", "Lugares", "Arcos", "Combates", "Mapa", "Guardados", "Ayuda", "Íconos y colores"], "the sheet");
+  eq(await page.$$eval(".cc-sheet-item", es => es.map(e => e.textContent.trim())), ["Sesiones", "Lugares", "Arcos", "Combates", "Mapa", "Guardados", "Ayuda", "Íconos y colores"], "the sheet: what the bar does not have");
   eq(await page.$$eval(".cc-sheet .cc-lang button", bs => bs.map(b => [b.textContent.trim(), b.getBoundingClientRect().height >= 44, b.getBoundingClientRect().width >= 44])), [["ES", true, true], ["EN", true, true]], "the language");
   await page.screenshot({ path: path.join(OUT, "more-320.png") });
   await page.focus(".cc-sheet-item");
@@ -374,7 +374,7 @@ await check("layers · phone: a second tap anywhere on «Más», however quick, 
   }
 });
 await check("layers · a reload with a panel, the search or the filters open leaves no Back press that does nothing", async () => {
-  const cases = [[PHONE, "#/quests", p => p.tap("[data-more=sheet]"), "[data-dialog=more]"], [PHONE, "#/quests", p => p.tap(".cc-bottom [data-search]"), "[data-dialog=search]"],
+  const cases = [[PHONE, "#/quests", p => p.tap("[data-more=sheet]"), "[data-dialog=more]"], [PHONE, "#/quests", p => p.tap(".cc-top .cc-searchbtn"), "[data-dialog=search]"],
     [PHONE, "#/chronicle", p => p.tap("[aria-controls=cc-filters]"), ".cc-sheet"], [PHONE, "#/map", p => p.locator(".cc-mapbar .cc-mapbtn[aria-expanded]").first().tap(), ".cc-mappanel"], [DESKTOP, "#/quests", p => p.keyboard.press("Control+k"), "[data-dialog=search]"]];
   for (const [opts, hash, act, sel] of cases) {
     const { ctx, page } = await open(opts, "#/sessions"), at = h => page.waitForFunction(x => location.hash === x, h, { timeout: 3000 }).then(() => h, () => page.evaluate(() => location.hash));
@@ -544,7 +544,7 @@ for (const [w, h] of [[320, 640], [360, 740], [390, 844], [430, 932], [768, 1024
     // The search and the help (both views, every answer open) fit too — no sideways scroll inside them either.
     const inside = sel => page.$eval(sel, el => [el.scrollWidth, el.clientWidth, document.documentElement.scrollWidth]);
     await page.evaluate(() => { location.hash = "#/chronicle"; });
-    await page.click(phone ? "[data-search=bar]" : ".cc-searchbtn");
+    await page.click(".cc-top .cc-searchbtn");
     await page.fill(".cc-spanel input", "Vasselheim");
     await page.waitForTimeout(150);
     { const [a, b, c] = await inside(".cc-sbody"); assert(a <= b && c <= w, `search ${a}/${b}, page ${c}`); }
@@ -866,6 +866,7 @@ await check("places · ES → EN keeps the filter and the folding; labels transl
 });
 
 // ── Sessions and Quests: their own searches ────────────────────────────────
+const QFILTERS = "[aria-controls=cc-quests-filters]";      // phones and low windows: the status and whose they are, in a sheet
 const sessionFind = 'input[aria-label="Buscar sesiones"]', questFind = 'input[aria-label="Buscar misiones"]', charFind = 'input[aria-label="Buscar un personaje"]';
 const sessionNos = page => page.$$eval(".cc-main .cc-list .cc-scard-no", els => els.map(e => +e.textContent));
 // A list's entry is a line (compact, as it opens) or a card (detailed): the same hooks find both.
@@ -1063,7 +1064,10 @@ await check("quests · search AND status: the words survive status changes, the 
 
 await check("quests · status and words survive opening a quest and Back (phone)", async () => {
   const { ctx, page } = await open({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }, "#/quests");
-  await page.locator(".cc-statusbar button", { hasText: "En curso" }).tap();
+  await page.tap(QFILTERS);
+  await page.locator(".cc-sheet .cc-statusbar button", { hasText: "En curso" }).tap();
+  await page.locator(".cc-sheet-f .cc-btn", { hasText: "Ver 14 misiones" }).tap();
+  await page.waitForSelector(".cc-sheet", { state: "detached" });
   await typeIn(page, questFind, "Cassandra");
   const titles = await questTitles(page);
   await page.locator(QUEST).nth(1).tap();
@@ -1072,8 +1076,8 @@ await check("quests · status and words survive opening a quest and Back (phone)
   await page.locator(".cc-back").first().tap();
   await page.waitForFunction(() => location.hash === "#/quests");
   await page.waitForTimeout(200);
-  eq([await page.$eval(".cc-statusbar .is-on", b => b.textContent.replace(/\s*\d+\s*$/, "").trim()), await page.inputValue(questFind), await questTitles(page)],
-    ["En curso", "Cassandra", titles], "the same status, words and quests");
+  eq([/En curso/.test(await page.textContent("#cc-quests-status")), (await page.textContent(`${QFILTERS} .cc-count`)).trim(), await page.inputValue(questFind), await questTitles(page)],
+    [true, "1", "Cassandra", titles], "the same status, words and quests");
   await ctx.close();
 });
 
@@ -1291,7 +1295,7 @@ await check("theme · always dark: no toggle, an old light preference is ignored
   await page.waitForSelector(".cc-sheet");
   const sheet = (await page.textContent(".cc-sheet")).toLowerCase();
   assert(!/modo|claro|oscuro|tema/.test(sheet), `sheet: ${sheet}`);
-  eq(await page.locator(".cc-sheet-item").count(), 9, "Sessions, Characters, Places, Arcos, Combates, Map + Saved, Guide, Icons & colours");
+  eq(await page.locator(".cc-sheet-item").count(), 8, "Sessions, Places, Arcos, Combates, Map + Saved, Guide, Icons & colours");
   await page.keyboard.press("Escape");
   // Secondary surfaces use the dark tokens: lore text, popup panels, map controls.
   await page.evaluate(() => { location.hash = "#/places/place/vasselheim"; });
@@ -1503,7 +1507,9 @@ await check("density · Sessions and Quests open compact: a line each, nothing c
     assert(await page.$$eval(".cc-qcard", (cs, re) => cs.some(c => new RegExp(re).test(c.textContent)), L.gave.source), `${at}: detailed: who gave it`);
     await page.click(".cc-main .cc-density button:first-child"); await page.waitForSelector(".cc-qcol .cc-line");
     const qs = await lines(QUEST); sound(qs, "quests");
+    if (width < 720) { await page.click(QFILTERS); await page.waitForSelector(".cc-sheet"); }
     eq([qs.length, await page.$$eval(".cc-statusbar .cc-count", cs => cs.map(c => +c.textContent))], [21, [21, 14, 7]], `${at}: every quest, the tabs' counts`);
+    if (width < 720) { await page.keyboard.press("Escape"); await page.waitForSelector(".cc-sheet", { state: "detached" }); }
     eq(await page.$eval(".cc-qcol h3", x => x.textContent.replace(/\s*\d+\s*$/, "").trim()), L.due, `${at}: the dated ones first`);
     assert(/ashardalon$/.test(qs[0].href) && L.when.test(qs[0].said), `${at}: its deadline in full ${JSON.stringify(qs[0])}`);
     eq(await page.locator(".cc-qcols .tone-urgent").count(), 1, `${at}: urgent, only what has a recorded deadline`);
@@ -1928,7 +1934,7 @@ await check("tour · phone 375: welcome above the bottom bar; the 8 steps; help 
   eq(s.progress, "Paso 6 de 8", "the tap moved the tour on");
   await tap(".driver-popover-next-btn");
   s = await tourAt(page, "Encontrá cualquier cosa"); await fits(page, 375, 812, "phone");
-  eq(await page.locator(".driver-active-element[data-search=bar]").count(), 1, "the search of the bottom bar");
+  eq(await page.locator(".driver-active-element.cc-searchbtn").count(), 1, "the magnifier at the top right");
   await tap(".driver-popover-next-btn");
   s = await tourAt(page, "¿Necesitás ayuda otra vez?"); await fits(page, 375, 812, "phone");
   assert(await page.isVisible(".cc-sheet"), "the More sheet is open");
@@ -2144,7 +2150,8 @@ await check("help · centre: three tours with “Hecho”, answers that fold, ev
   eq(await page.$eval(".cc-help", el => [el.scrollWidth <= el.clientWidth, document.documentElement.scrollWidth]), [true, 320], "no sideways scroll");
   await page.screenshot({ path: path.join(OUT, "help-320.png") });
   await page.locator(".cc-help-tabs button").last().tap();
-  eq(await page.locator(".cc-gl-row").count(), 13, "13 event types");
+  eq(await page.locator(".cc-gl-fams .cc-gl-row").count(), 13, "13 event types");
+  eq(await page.$$eval(".cc-gl-facts .cc-gl-row", rs => [rs.length, rs.every(r => r.querySelector("svg.cc-ico") && r.textContent.trim()), new Set(rs.map(r => r.querySelector("svg").innerHTML)).size]), [16, true, 16], "what each icon of the lists stands for: a drawing and its words");
   eq(await page.locator(".cc-gl-badges .cc-badge").count(), 4, "4 quest statuses");
   assert((await page.locator(".cc-gl-mrow").count()) >= 11, "map marks + other marks");
   const famColours = await page.$$eval(".cc-gl-famh", els => els.map(e => getComputedStyle(e).color));
@@ -2286,7 +2293,7 @@ await check("search · bilingual, no accents needed, empty state, from Quests an
 
 await check("search · phone: full screen, typing right away, readable 44px rows, tap a result, Back closes without leaving", async () => {
   const { ctx, page } = await open(PHONE, "#/sessions");
-  await page.tap("[data-search=bar]");
+  await page.tap(".cc-top .cc-searchbtn");
   await page.waitForSelector("[data-dialog=search]");
   const box = await page.locator(".cc-spanel").boundingBox();
   eq([box.x, box.y, box.width, box.height], [0, 0, 375, 812], "the whole screen");
@@ -2301,12 +2308,12 @@ await check("search · phone: full screen, typing right away, readable 44px rows
   await page.waitForFunction(() => location.hash === "#/sessions/place/vasselheim");
   await page.locator(".cc-back").first().tap();
   await page.waitForFunction(() => location.hash === "#/sessions");
-  await page.tap("[data-search=bar]");
+  await page.tap(".cc-top .cc-searchbtn");
   await page.goBack();                                                        // Android's back gesture
   await page.waitForTimeout(300);
   eq(await page.locator("[data-dialog]").count(), 0, "Back closed the search");
   eq(new URL(page.url()).hash, "#/sessions", "and stayed on the page");
-  await page.tap("[data-search=bar]");
+  await page.tap(".cc-top .cc-searchbtn");
   await page.locator(".cc-sback").tap();
   eq(await page.locator("[data-dialog]").count(), 0, "the back arrow closes it");
   await ctx.close();
@@ -2372,6 +2379,101 @@ await check("quests · whose: the party's, personal, one member's; combined with
   await page.route("**/data/commitments.json", async r => { const response = await r.fetch(), json = await response.json(); json.find(c => c.id === "ashardalon-heart").deadline = { precision: "unknown" }; await r.fulfill({ response, json }); });
   await page.reload(); await page.waitForSelector(QUEST); await detailed(page); await page.waitForSelector(".cc-main .cc-due");
   eq(await page.$$eval(".cc-main .cc-due", els => els.map(e => [/Sin plazo conocido/.test(e.textContent), e.classList.contains("is-undated"), (e.textContent.match(/Plazo:/g) || []).length, e.querySelectorAll("b").length]).sort()), [[false, false, 1, 3], [true, true, 0, 1]], "a deadline three things share is said once, over the three; what has none known is shown quietly");
+  await ctx.close();
+});
+
+await check("search · phones: the magnifier at the top right of every section and of every entry, 44 px, named; Esc gives it the focus back", async () => {
+  for (const [width, lang, name] of [[320, "en", "Search the whole chronicle"], [390, "es-AR", "Buscar en toda la crónica"]]) {
+    const { ctx, page } = await open({ viewport: { width, height: 700 }, hasTouch: true, isMobile: true, locale: lang }, "#/now");
+    if (lang === "en") await switchLang(page, "EN");
+    for (const hash of ["#/now", "#/chronicle", "#/quests", "#/characters", "#/places", "#/map", "#/chronicle/event/s11_04", "#/quests/quest/ashardalon", "#/characters/character/pike"]) {
+      const entry = hash.split("/").length > 2, at = `${width} px, ${hash}`;
+      await page.evaluate(h => { location.hash = h; }, hash);
+      const lens = page.locator(entry ? ".cc-docsearch:visible" : ".cc-top .cc-searchbtn:visible"); await lens.waitFor();
+      eq(await page.locator(":is(.cc-docsearch,.cc-searchbtn):visible").count(), 1, `${at}: one`);
+      const b = await lens.boundingBox(), star = entry && await page.locator(".cc-docbar .cc-favbtn").boundingBox();
+      assert(b.width >= 44 && b.height >= 44 && b.y < 70 && b.x + b.width > (entry ? star.x - 12 : width - 16), `${at}: ${JSON.stringify(b)}`);
+      if (entry) assert(star.x >= b.x + b.width && star.x + star.width > width - 24, `${at}: beside the star`);
+      eq([await lens.getAttribute("aria-label"), !!(await lens.getAttribute("title"))], [name, true], `${at}: its name and title`);
+      await lens.tap(); await page.waitForSelector("[data-dialog=search]");
+      await page.keyboard.press("Escape"); await page.waitForSelector("[data-dialog=search]", { state: "detached" });
+      eq(await lens.evaluate(e => e === document.activeElement), true, `${at}: the focus back on it`);
+    }
+    await ctx.close();
+  }
+});
+
+await check("quests · phones, upright and on their side: the filters in a sheet; how many are on; Back closes it; what is chosen is named and can be cleared", async () => {
+  for (const [width, height] of [[390, 844], [844, 390]]) {
+    const { ctx, page } = await open({ viewport: { width, height }, hasTouch: true, isMobile: true, serviceWorkers: "block" }, "#/quests"), at = `${width} px`;
+    const btn = page.locator(QFILTERS), state = async () => [await btn.getAttribute("aria-label"), await btn.getAttribute("aria-expanded"), await page.locator(".cc-sheet").count()];
+    eq([await state(), await page.locator(".cc-page .cc-statusbar, .cc-page .cc-whose").count()], [["Filtros", "false", 0], 0], `${at}: nothing above the list but the button`);
+    await btn.tap(); await page.waitForSelector(".cc-sheet");
+    eq(await page.$eval(".cc-sheet", e => [e.getAttribute("aria-label"), !!e.querySelector("[role=group][aria-label] [aria-pressed=true]"), !!e.querySelector(".cc-whose select, select")]), ["Filtros", true, true], `${at}: the status and whose they are`);
+    await page.locator(".cc-sheet .cc-statusbar button", { hasText: "Completada" }).tap();
+    await page.selectOption(".cc-sheet select", "group");
+    const n = await page.locator(QUEST).count();
+    eq((await page.textContent(".cc-sheet-f .cc-btn:not(.ghost)")).trim(), n === 1 ? "Ver 1 misión" : `Ver ${n} misiones`, `${at}: how many are left`);
+    await page.goBack(); await page.waitForSelector(".cc-sheet", { state: "detached" });
+    eq([await page.evaluate(() => location.hash), await state()], ["#/quests", ["Filtros (2 activos)", "false", 0]], `${at}: Back only closes it`);
+    const said = (await page.textContent("#cc-quests-status")).trim();
+    assert(said.startsWith(`${n} de 21`) && /Completada/.test(said) && /Del grupo/.test(said), `${at}: ${said}`);
+    await page.locator(".cc-results button", { hasText: "Borrar" }).tap();
+    eq([await page.locator(QUEST).count(), await state(), await btn.evaluate(e => e === document.activeElement)], [21, ["Filtros", "false", 0], true], `${at}: cleared, the focus on the button`);
+    await ctx.close();
+  }
+});
+
+await check("filters · the keyboard's place is kept: Esc inside the Chronicle's panel, and clearing the Characters' filters from the line that names them", async () => {
+  let { ctx, page } = await open(DESKTOP, "#/chronicle");
+  const on = sel => page.locator(sel).evaluate(e => e === document.activeElement);
+  await page.click("[aria-controls=cc-filters]"); await page.focus(".cc-filters select"); await page.keyboard.press("Escape");
+  eq([await page.locator("#cc-filters").count(), await on("[aria-controls=cc-filters]")], [0, true], "the panel closed, the focus on its button");
+  await ctx.close();
+  ({ ctx, page } = await open(PHONE, "#/characters"));
+  await page.tap("[aria-controls=cc-cast-filters]"); await page.selectOption(".cc-sheet select", { index: 1 }); await page.keyboard.press("Escape");
+  await page.waitForSelector(".cc-sheet", { state: "detached" });
+  await page.focus(".cc-results button"); await page.keyboard.press("Enter");
+  eq([await page.locator(".cc-results button").count(), await on("[aria-controls=cc-cast-filters]")], [0, true], "cleared, the focus on the filters' button");
+  await ctx.close();
+});
+
+await check("character · phone: each number of the index with its word under it, three to a row; the current situation opens on the rest, word for word", async () => {
+  for (const lang of ["es-AR", "en"]) {
+    const { ctx, page } = await open({ ...PHONE, viewport: { width: 320, height: 640 } }, "#/characters/character/ereldra");
+    if (lang === "en") { await page.tap(".cc-back"); await switchLang(page, "EN"); await page.evaluate(() => { location.hash = "#/characters/character/ereldra"; }); }
+    await page.waitForSelector(".cc-idx.is-facts .cc-idx-i");
+    const idx = await page.$$eval(".cc-idx.is-facts .cc-idx-i", bs => bs.map(b => { const R = e => e.getBoundingClientRect(), w = b.querySelector(".cc-idx-w"), n = b.querySelector(".n"); return { w: w.textContent.trim(), under: R(w).top >= R(n).bottom - 2, whole: w.scrollWidth <= w.clientWidth + 1 && R(w).left >= R(b).left && R(w).right <= R(b).right, y: Math.round(R(b).top), h: R(b).height }; }));
+    eq([idx.length, idx.filter(i => !i.w || !i.under || !i.whole || i.h < 44)], [6, []], `${lang}: a word for each, whole, under its number`);
+    eq([...new Set(idx.map(i => i.y))].map(y => idx.filter(i => i.y === y).length), [3, 3], `${lang}: three to a row`);
+    const effects = json(lang === "en" ? "sessions" : "i18n/es-AR"), log = (lang === "en" ? effects : effects.sessions)["17"].effects.map(e => e.replace(/\u00a0/g, " ")).filter(e => /^Ereldra|Ereldra/.test(e));
+    const sit = page.locator(".cc-sit dd", { has: page.locator(".cc-lead-more") }), lines = async () => (await sit.locator(".cc-sit-l").evaluateAll(es => es.filter(e => e.checkVisibility()).map(e => e.textContent.replace(/\u00a0/g, " ").trim())));
+    const first = await lines(); eq(first.length, 1, `${lang}: the first one in view`);
+    await sit.locator("summary").tap();
+    const all = await lines(); assert(all.length > 1 && all[0] === first[0] && all.every(x => log.includes(x)), `${lang}: every line of the log about her, as written: ${JSON.stringify(all)}`);
+    await ctx.close();
+  }
+});
+
+await check("touch · phone: whatever can be pressed in every section and every kind of entry answers on 44 px, folds open, but for the links inside a sentence", async () => {
+  const { ctx, page } = await open({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, reducedMotion: "reduce" }, "#/now");
+  for (const hash of ["#/chronicle", "#/chronicle/calendar", "#/sessions", "#/quests", "#/characters", "#/places", "#/arcs", "#/battles", "#/chronicle/event/s17_13", "#/sessions/session/17", "#/sessions/recap/17", "#/quests/quest/ashardalon", "#/quests/commitment/ashardalon-heart",
+    "#/characters/character/pike", "#/places/place/temple-of-sarenrae", "#/arcs/arc/torog", "#/battles/battle/hunt-for-elias"]) {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.evaluate(h => { location.hash = h; }, hash); await page.waitForTimeout(400);
+    await page.evaluate(() => { for (let n = 1; n;) { n = 0; document.querySelectorAll(".cc-page details:not([open]),.cc-doc details:not([open])").forEach(d => { d.open = true; n++; }); } });
+    const height = await page.evaluate(() => { const d = document.querySelector(".cc-detail"), box = d.offsetWidth ? d : document.querySelector(".cc-main"); return Math.min(box.scrollHeight + 200, 15000); });
+    await page.setViewportSize({ width: 390, height }); await page.waitForTimeout(350);
+    const r = await page.evaluate(() => {
+      const own = (e, x, y) => { const t = document.elementFromPoint(x, y); return !!t && (t === e || e.contains(t)); };
+      const tall = e => { const b = [...e.getClientRects()].find(q => q.width > 2 && q.height > 2); if (!b) return 99; const y = (b.top + b.bottom) / 2, x = [.5, .25, .75, .1, .9].map(f => b.left + b.width * f).find(x => own(e, x, y)); if (x == null) return 0; let n = 1; for (const d of [-1, 1]) for (let i = 1; i < 60 && own(e, x, y + d * i); i++) n++; return n; };
+      const inline = e => getComputedStyle(e).display === "inline" && [...e.parentNode.childNodes].some(n => n.nodeType === 3 && /\p{L}{2,}/u.test(n.data));
+      const all = [...document.querySelectorAll("a[href],button,select,summary,input")].filter(e => e.checkVisibility({ visibilityProperty: true }) && !e.closest(".cc-skip,.cc-sr,.cc-bottom") && !inline(e));
+      // Whole pixels: 44 px can answer at 43 of them. One the tall window leaves at its edge is measured again in the middle.
+      return { n: all.length, bad: all.filter(e => tall(e) < 43).filter(e => { e.scrollIntoView({ block: "center" }); return tall(e) < 43; }).map(e => `${tall(e)} ${e.className} «${e.textContent.trim().slice(0, 30)}»`) };
+    });
+    assert(r.n > 5, `${hash}: ${r.n} controls`); eq(r.bad, [], `${hash}: under 44 px`);
+  }
   await ctx.close();
 });
 

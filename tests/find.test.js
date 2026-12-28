@@ -271,7 +271,7 @@ test("14 · index.html: one search field per section, the same markup and behavi
   for (const [vm, f, key] of [["sl", "sl.find", "sessions"], ["ql", "ql.find", "quests"], ["pl", "pl", "characters"]]) {
     const v = vm.replace(".", "\\."), fv = f.replace(".", "\\.");
     assert.match(html, new RegExp(`<input class="cc-input" ref="\\{\\{ ${fv}\\.inputRef \\}\\}" type="search" value="\\{\\{ ${fv}\\.query \\}\\}" onChange="\\{\\{ ${fv}\\.onQuery \\}\\}" onKeyDown="\\{\\{ ${fv}\\.onKey \\}\\}" placeholder="\\{\\{ ${v}\\.placeholder \\}\\}" aria-label="\\{\\{ t\\.${key}\\.findAria \\}\\}" aria-describedby="\\{\\{ ${v}\\.statusId \\}\\}" enterKeyHint="search" autoComplete="off" spellCheck="false" />`), `${key} input`);
-    assert.match(html, new RegExp(`<sc-if value="\\{\\{ ${fv}\\.query \\}\\}"><button class="cc-search-x" onClick="\\{\\{ ${fv}\\.onClear \\}\\}" aria-label="\\{\\{ t\\.find\\.clear \\}\\}">✕</button></sc-if>`), `${key} clear button`);
+    assert.match(html, new RegExp(`<sc-if value="\\{\\{ ${fv}\\.query \\}\\}"><button class="cc-search-x" onClick="\\{\\{ ${fv}\\.onClear \\}\\}" aria-label="\\{\\{ t\\.find\\.clear \\}\\}" title="\\{\\{ t\\.find\\.clear \\}\\}">✕</button></sc-if>`), `${key} clear button`);
     assert.match(html, new RegExp(`<span class="cc-results-t" id="cc-${key}-status">\\{\\{ ${v}\\.status \\}\\}</span>`), `${key} count`);
     assert.match(html, new RegExp(`<p style="margin:0 0 4px;">\\{\\{ t\\.${key}\\.none \\}\\}</p>`), `${key} no results`);
     assert.match(html, new RegExp(`<button class="cc-linkbtn" onClick="\\{\\{ ${v}\\.onSearchAll \\}\\}">\\{\\{ t\\.find\\.searchAll \\}\\}</button>`), `${key} hands the words to the universal search`);
@@ -297,7 +297,8 @@ test("15 · index.html: header → search → order/status → list, as asked", 
 test("16 · index.html: status AND words; the tabs keep their counts; the words never stored", () => {
   assert.ok(html.includes("m.quests.filter(q=>q.status===st&&found(q)).filter(theirs)"), "a quest shows when it has the status AND holds the words");
   assert.ok(html.includes("count:m.quests.filter(q=>q.status===st).length"), "the tabs still count every quest of their status");
-  assert.ok(html.includes('onClick:()=>this.setState({questStatus:tb.key})'), "changing the status does not touch the words");
+  assert.ok(html.includes('onClick:()=>pickOnly({questStatus:tb.key})'), "changing the status does not touch the words");
+  assert.ok(html.includes("const pickOnly=patch=>this.setState(patch,"), "…in the bar or in the phones' sheet: only what was picked changes");
   assert.ok(html.includes('onAllStatuses:()=>this.setState({questStatus:"all"})'), "…and seeing every status keeps them too");
   assert.match(html, /sessionsQuery:"", questsQuery:"",/, "this visit only, like the Characters and Places filters");
   assert.ok(!/(Prefs\.\w+|localStorage\.\w+|sessionStorage\.\w+)\([^)]*(sessionsQuery|questsQuery|peopleQuery|placesQuery)/.test(html), "never written to storage");
@@ -306,7 +307,7 @@ test("16 · index.html: status AND words; the tabs keep their counts; the words 
 
 test("17 · index.html: the guided tour sees the real lists and gives the searches back", () => {
   assert.ok(html.includes("finds:{sessionsQuery:st.sessionsQuery,questsQuery:st.questsQuery}"), "kept with the tour's snapshot");
-  assert.ok(html.includes('this.setState({tourOn:id,moreOpen:false,filtersOpen:false,sessionsQuery:"",questsQuery:""});'), "set aside while it runs");
+  assert.ok(html.includes('this.setState({tourOn:id,moreOpen:false,filtersOpen:false,questsOpen:false,castOpen:false,sessionsQuery:"",questsQuery:""});'), "set aside while it runs, with every panel closed");
   assert.ok(html.includes("...(snap&&snap.finds) };"), "given back however it ends");
 });
 

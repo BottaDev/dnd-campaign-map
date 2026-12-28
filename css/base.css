@@ -550,7 +550,7 @@ a.cc-fact{min-height:var(--tap);} a.cc-fact:hover .cc-fact-v{text-decoration:und
 @media (max-height:480px){
   .cc-brand-k{display:none;}
   .cc-tab{height:44px;}
-  .cc-page{padding-top:8px;}
+  .cc-page{margin-block:0 12px;padding-top:8px;background:var(--page-bg);}     /* the sheet from edge to edge, with no fillet: the room is the list's */
   .cc-sechead{margin-bottom:8px;}
   .cc-bn{flex-direction:row;gap:6px;padding:0 4px;} .cc-bn .cc-ico{width:19px;height:19px;margin:0;} .cc-bn.is-on::before{left:8px;margin:0;width:10px;height:11px;}
 }
