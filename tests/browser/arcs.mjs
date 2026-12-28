@@ -244,7 +244,7 @@ await check("arcs · blocks on character, quest, session and place pages; protag
   assert(sorfon.some(r => /Arco de prueba de Sorfon.*Protagonista/.test(r)) && sorfon.some(r => /Fixture arc of Mortis.*Aparece/.test(r)), `Sorfon: ${sorfon}`);
   eq(sorfon.filter(r => !/Individual|Mundo/.test(r)), [], "each row says what kind of arc it is");
   eq(await page.$$eval(".cc-arc-block .cc-arc-state", els => els.map(e => e.title.replace(/\s/g, " ")).filter(Boolean).every(x => /^(Activo|Suspendido) · Individual$/.test(x))), true, "and so does the state's title");
-  for (const [hash, title] of [["#/quests/quest/temple-sarenrae", "Forma parte de los arcos"], ["#/sessions/session/16", "Arcos que avanzaron"], ["#/places/place/temple-of-sarenrae", "Arcos que pasan por acá"]]) {
+  for (const [hash, title] of [["#/quests/quest/temple-sarenrae/arcs", "Forma parte de los arcos"], ["#/sessions/session/16/arcs", "Arcos que avanzaron"], ["#/places/place/temple-of-sarenrae", "Arcos que pasan por acá"]]) {
     await page.evaluate(h => { location.hash = h; }, hash);
     await page.waitForFunction(t => [...document.querySelectorAll(".cc-arc-block .cc-h2")].some(e => e.textContent.includes(t)), title);
   }

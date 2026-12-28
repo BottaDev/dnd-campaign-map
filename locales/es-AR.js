@@ -184,7 +184,6 @@
       listSep: ", ",
       suspected: "sin confirmar",
       nothingYet: "Todavía no hay nada registrado acá.",
-      onThisPage: "En esta página",
     },
     chronicle: {
       title: "Crónica",
@@ -426,6 +425,7 @@
       allies: "Aliados",
       enemies: "Enemigos",
       cast: "Personajes y lugares",
+      tab: { threads: "Hilos", effects: "Efectos", cast: "Elenco" },
       dateNotRecorded: "Fecha sin registrar",
       worldNotRecorded: "Fecha del mundo sin registrar",
     },
@@ -435,6 +435,7 @@
       who: "Personajes",
       places: "Lugares",
       story: "La historia hasta ahora",
+      tab: { story: "Sesión a sesión" },
       touched: "Tocada en esta sesión, sin detalles registrados.",
       gaveQuest: "encargó la misión",
       givenBy: "Encargada por",

@@ -184,7 +184,6 @@
       listSep: ", ",
       suspected: "unconfirmed",
       nothingYet: "Nothing has been recorded here yet.",
-      onThisPage: "On this page",
     },
     chronicle: {
       title: "Chronicle",
@@ -426,6 +425,7 @@
       allies: "Allies",
       enemies: "Enemies",
       cast: "Characters & places",
+      tab: { threads: "Threads", effects: "Effects", cast: "Cast" },
       dateNotRecorded: "Date not recorded",
       worldNotRecorded: "In-world date not recorded",
     },
@@ -435,6 +435,7 @@
       who: "Characters",
       places: "Places",
       story: "The story so far",
+      tab: { story: "By session" },
       touched: "Touched this session — no details recorded.",
       gaveQuest: "gave the quest",
       givenBy: "Given by",

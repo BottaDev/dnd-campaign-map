@@ -173,7 +173,4 @@ a.cc-crumb:hover>span{text-decoration-color:var(--gilt);}
 .cc-where-t{max-width:var(--m-card);margin:0;font-size:var(--fs-body);line-height:1.55;color:var(--body);}
 @media (max-width:419px){ .cc-docmap{width:44px;padding:0;justify-content:center;} .cc-docmap span{display:none;} }
 /* A long entry's index: its blocks, one tap away. A block's own quiet line under its heading. */
-.cc-idx{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px;}
-.cc-idx-i{display:inline-flex;align-items:center;gap:6px;min-height:var(--ctl);padding:0 12px;border:1px solid var(--control-border);border-radius:var(--r-sm);font-size:var(--fs-meta);font-weight:500;color:var(--title);cursor:pointer;transition:border-color var(--mo-quick) ease;}
-.cc-idx-i:hover{border-color:var(--gilt-dim);} .cc-idx-i:active{background:var(--elev);} .cc-idx-i .n{color:var(--muted);}
 .cc-blocksub{margin:-4px 0 8px;font-size:var(--fs-meta);line-height:1.4;color:var(--muted);}
