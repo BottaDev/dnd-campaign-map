@@ -111,7 +111,7 @@
 .cc-more>summary{display:block;} .cc-more>summary::after{margin-left:-14px;vertical-align:-5px;} .cc-more .cc-more-t{margin:0;}
 .cc-more-b{padding-right:16px;font-size:var(--fs-meta);font-weight:600;white-space:nowrap;color:var(--gilt);} .cc-more>summary:active .cc-more-b{color:var(--title);}
 .cc-more[open]>summary>.cc-more-t,.cc-more:not([open]) .is-less,.cc-more[open] .cc-more-b:not(.is-less){display:none;}
-.cc-more[open]{display:flex;flex-direction:column-reverse;align-items:flex-start;} .cc-more>p{margin-block:0;}
+.cc-more[open]{display:flex;flex-direction:column-reverse;} .cc-more[open]>summary{align-self:flex-start;} .cc-more>p{margin-block:0;}
 @media (max-width:719px),(pointer:coarse){ .cc-more>summary{min-height:44px;} .cc-more[open]>summary{display:flex;align-items:center;min-height:48px;} }
 /* A session, in short: where it began and ended (a line of the log each, the scene in its fold), its events by place, its
    threads opened one by one */

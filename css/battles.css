@@ -26,7 +26,7 @@
 }
 /* Detailed: the result large, what it was about in a clause, and everyone under how they ended it. */
 .cc-bt-card.is-full{flex-wrap:wrap;align-items:flex-start;gap:14px 20px;padding:18px;}
-.cc-bt-card-b{flex:1 1 0;min-width:0;display:grid;gap:5px;}
+.cc-bt-card-b{flex:1 1 0;min-width:0;display:grid;grid-template-columns:minmax(0,1fr);gap:5px;}
 .cc-bt-card.is-full .cc-ctitle{font-family:var(--font-display);font-size:var(--fs-sect);font-weight:700;line-height:1.1;color:var(--title);}
 .cc-bt-res{font-family:var(--font-display);font-size:var(--fs-card);font-weight:700;line-height:1.15;color:color-mix(in srgb,var(--tone,var(--muted)) 62%,var(--title));} .cc-bt-banner .cc-bt-res{font-size:var(--fs-sect);}
 .cc-bt-card.is-full.is-minor .cc-ctitle{font-family:inherit;font-size:var(--fs-read);}     /* a skirmish: a lesser title, besides the word that says so */
@@ -42,7 +42,7 @@
 
 /* ── A battle's page ── The banner: its emblem in the colour of its result, its name, and the result in words */
 .cc-bt-banner{margin-bottom:14px;}
-.cc-bt-outs{display:grid;gap:4px;}
+.cc-bt-outs{display:grid;grid-template-columns:minmax(0,1fr);gap:4px;} .cc-bt-out>*,.cc-bt-side-h>*,.cc-bt-side-r>*,.cc-bt-moves>li>*,.cc-bt-to>*{min-width:0;}
 .cc-bt-out{--em:22px;display:flex;flex-wrap:wrap;align-items:center;gap:2px 14px;} .cc-bt-out>.cc-em{color:var(--tone);}
 .cc-bt-out+.cc-bt-out .cc-bt-res{font-family:inherit;font-size:var(--fs-body);font-weight:600;}
 .cc-bt-ev{font-size:var(--fs-meta);color:var(--muted);}
@@ -50,7 +50,7 @@
 .cc-bt-tabs{margin-bottom:18px;}
 .cc-bt-part>*+*{margin-top:18px;} .cc-bt-part .cc-plot-k{margin:0 0 10px;}
 @container entry (max-width:619px){     /* the four of them across the page: the emblem over its name */
-  .cc-bt-tabs{gap:0;} .cc-bt-tabs>.cc-leaf{--em:26px;flex:1 1 auto;flex-direction:column;justify-content:center;gap:4px;min-height:62px;padding:6px 4px;font-size:var(--fs-meta);} .cc-bt-tabs .cc-leaf-n{display:none;}
+  .cc-bt-tabs{gap:0;} .cc-bt-tabs>.cc-leaf{--em:26px;flex:1 1 auto;flex-direction:column;justify-content:center;gap:4px;min-height:62px;padding:6px 3px;font-size:var(--fs-meta);} .cc-bt-tabs .cc-leaf-n{display:none;}
 }
 
 /* How each one came out of it: a board with a tray per outcome, as wide as those it holds; what is told of them later, apart */
@@ -79,7 +79,7 @@
 .cc-bt-side>.cc-bt-note{margin:8px 0 0;} .cc-bt-note{font-size:var(--fs-sec);line-height:1.45;color:var(--body);}
 .cc-bt-ppl{grid-template-columns:repeat(auto-fill,minmax(66px,1fr));} .cc-bt-ppl>li>.cc-tok{--fig:46px;} .cc-bt-p{min-width:0;} .cc-bt-side .cc-plot-k{margin:14px 0 0;}
 .cc-bt-p.is-uncertain .cc-fig{opacity:.75;} .cc-bt-inv{display:block;font-size:var(--fs-fine);line-height:1.25;text-align:center;color:var(--muted);}
-.cc-bt-moves,.cc-bt-told{display:grid;gap:8px;font-size:var(--fs-sec);line-height:1.4;color:var(--body);} .cc-bt-moves{padding-top:10px;border-top:1px solid var(--line);}
+.cc-bt-moves,.cc-bt-told{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;font-size:var(--fs-sec);line-height:1.4;color:var(--body);} .cc-bt-moves{padding-top:10px;border-top:1px solid var(--line);}
 .cc-bt-moves>li{--em:18px;display:flex;align-items:flex-start;gap:9px;} .cc-bt-moves .cc-em{color:var(--muted);} .cc-bt-side b{font-weight:600;color:var(--title);}
 @container entry (min-width:460px){
   .cc-bt-sidegrid.is-vs{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px 28px;position:relative;} .cc-bt-sidegrid.is-vs>.is-neutral{grid-column:1/-1;}
@@ -90,8 +90,8 @@
 .cc-bt-context .cc-prose{margin:0;}
 .cc-bt-development>.cc-bt-fold{border:1px solid var(--sec-line);border-radius:var(--r-page);background:var(--sec);} .cc-bt-development>.cc-bt-fold:first-child{margin-top:0;} .cc-bt-development>.cc-bt-fold+.cc-bt-fold{margin-top:8px;border-top:1px solid var(--sec-line);}
 .cc-disc.cc-bt-fold>summary{min-height:56px;padding:10px 14px;} .cc-bt-fold>.cc-disc-b{padding:2px 12px 12px;}
-.cc-bt-fold-h{display:grid;gap:4px;min-width:0;} .cc-bt-fold-h .n{margin-left:6px;}
-.cc-bt-key{--em:18px;display:flex;align-items:flex-start;gap:8px;font-size:var(--fs-sec);font-weight:400;line-height:1.35;color:var(--body);} .cc-bt-key .cc-em{color:var(--gilt-pale);}
+.cc-bt-fold-h{flex:1;display:grid;grid-template-columns:minmax(0,1fr);gap:4px;min-width:0;} .cc-bt-fold-h .n{margin-left:6px;}
+.cc-bt-key{--em:18px;display:flex;align-items:flex-start;gap:8px;font-size:var(--fs-sec);font-weight:400;line-height:1.35;color:var(--body);} .cc-bt-key .cc-em{color:var(--gilt-pale);} .cc-bt-key>span{min-width:0;}
 .cc-bt-fold .cc-beats:has(>.cc-beat){margin-left:15px;padding-left:25px;border-left:1px solid var(--line);}
 .cc-bt-development .cc-beat[data-role=turn] .cc-beat-m,.cc-bt-development .cc-beat[data-role=outcome] .cc-beat-m{background:var(--elev);box-shadow:0 0 0 1px var(--gilt);color:var(--gilt);}
 .cc-bt-development .cc-beat[data-role=turn] .cc-beat-k,.cc-bt-development .cc-beat[data-role=outcome] .cc-beat-k{font-weight:700;color:var(--ev-turning);}
@@ -100,7 +100,7 @@
 .cc-bt-consequences>section+section{margin-top:22px;}
 .cc-bt-tiles{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));} .cc-bt-tiles>li{display:grid;min-width:0;}
 .cc-bt-tiles :is(.cc-tile,.cc-well){--em:30px;display:flex;align-items:flex-start;gap:14px;padding:14px;} .cc-bt-tiles .cc-em{color:var(--gilt-pale);}
-.cc-bt-tile-b{min-width:0;display:grid;gap:7px;font-size:var(--fs-body);line-height:1.45;color:var(--body);}
+.cc-bt-tile-b{min-width:0;display:grid;grid-template-columns:minmax(0,1fr);gap:7px;font-size:var(--fs-body);line-height:1.45;color:var(--body);}
 .cc-bt-to{display:flex;align-items:center;gap:9px;font-size:var(--fs-sec);color:var(--title);} .cc-bt-src{font-size:var(--fs-meta);color:var(--muted);}
 
 /* On other pages: a battle as a row, and a line of it */

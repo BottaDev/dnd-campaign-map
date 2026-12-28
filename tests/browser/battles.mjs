@@ -88,7 +88,7 @@ async function open(ctxOpts, hash, { data = "fixture", lang, calendar = true, ar
   page.on("pageerror", e => errors.push(e.message));
   page.on("console", m => { if (m.type() === "error" && !/Failed to load resource/.test(m.text())) errors.push(m.text()); });
   page.on("response", r => { if (r.status() >= 400 && !/favicon.ico$/.test(r.url()) && !(data === "404" && /battles\.json/.test(r.url()))) errors.push(`${r.status()} ${r.url()}`); });
-  const records = data === "more" ? [...FIXTURE, ...MORE] : data === "minor" ? [...FIXTURE, ...MINOR] : data === "fixture" ? FIXTURE : [];
+  const records = Array.isArray(data) ? data : data === "more" ? [...FIXTURE, ...MORE] : data === "minor" ? [...FIXTURE, ...MINOR] : data === "fixture" ? FIXTURE : [];
   if (arcs) await page.route("**/data/arcs.json*", route => route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(arcs) }));
   if (data !== "real") await page.route("**/data/battles.json*", route => data === "404" ? route.fulfill({ status: 404, body: "not found" })
     : route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(records) }));
@@ -121,7 +121,7 @@ const factsOf = (page, sel) => page.$$eval(`${sel} .cc-fact`, fs => fs.map(f => 
 const PARTS = ["outcome", "sides", "development", "consequences"];
 const tab = async (page, id) => { await page.click(`.cc-bt-tabs [data-tab=${id}]`); await page.waitForSelector(`.cc-bt-${id}:visible`); };
 const noErrors = page => eq(page.errors, [], "console errors / failed requests");
-const noOverflow = async page => { const w = await page.evaluate(() => [document.documentElement.scrollWidth, window.innerWidth]); assert(w[0] <= w[1], `page wider than the screen: ${w[0]} > ${w[1]}`); };
+const noOverflow = async page => { const w = await page.evaluate(() => [document.documentElement, ...document.querySelectorAll(".cc-main,.cc-detail")].filter(e => e.clientWidth && e.scrollWidth > e.clientWidth + 1).map(e => `${e.className || "page"} ${e.scrollWidth} > ${e.clientWidth}`)); eq(w, [], `nothing wider than its page at ${page.viewportSize().width} px, ${hashOf(page)}`); };
 
 // ── Empty states ────────────────────────────────────────────────────────────
 await check("empty · 404 and [] → no tab, #/battles says nothing is recorded, no errors", async () => {
@@ -674,6 +674,27 @@ await check("list · a screen reader hears a card's title and how it ended as it
 });
 
 // ── Phone ───────────────────────────────────────────────────────────────────
+await check("page · a long text starts short and opens whole in its place; a word longer than its line wraps, in every part, at every width", async () => {
+  const W = "Donaudampfschifffahrtselektrizitätenhauptbetrieb", rest = "Then it went on for a while, with more to say than anybody would read at once, and still a little more after that, until it was over and everybody left.";
+  const long = JSON.parse(fs.readFileSync(siteFile("data/battles.json"), "utf8")).filter(b => b.id === "hunt-for-elias").map(b => ({ ...b, id: "fx-long", title: `Fixture ${W}`, summary: `Fixture: ${W} was there with everybody else. ${rest}`, context: W, consequences: [{ text: W }], rewards: [{ text: W }],
+    sides: b.sides.map(s => ({ ...s, label: W, note: W, participants: s.participants.map(p => ({ ...p, note: W })) })), moments: b.moments.map(m => ({ ...m, note: W })) }));
+  const { ctx, page } = await open(DESKTOP, "#/battles", { data: long });
+  for (const [width, height] of [[320, 700], [768, 1024], [1024, 768], [1440, 900]]) {
+    await page.setViewportSize({ width, height });
+    await page.evaluate(() => { location.hash = "#/battles"; }); await page.waitForSelector(".cc-bt-card");
+    for (const view of ["detailed", "compact"]) { await density(page, view); await noOverflow(page); }
+    await page.evaluate(() => { location.hash = "#/battles/battle/fx-long"; }); await page.waitForSelector(".cc-bt-tabs");
+    for (const id of PARTS) { await tab(page, id); await page.$$eval(".cc-bt details", ds => ds.forEach(d => { d.open = true; })); await noOverflow(page); }
+  }
+  await page.reload(); await page.waitForSelector(".cc-more");
+  const shown = () => page.$eval(".cc-bt-story", e => e.innerText.replace(/\s+/g, " ").trim());
+  const short = await shown(); assert(!short.includes("until it was over") && /… Seguir leyendo$/.test(short), `short: ${short}`);
+  await page.focus(".cc-more > summary"); await page.keyboard.press("Enter");
+  eq(await shown(), `Mostrar menos ${long[0].summary}`, "whole, once; the way back is drawn under it");
+  assert(await page.evaluate(() => document.querySelector(".cc-more > summary").getBoundingClientRect().top >= document.querySelector(".cc-more > p").getBoundingClientRect().bottom - 1), "under it");
+  await ctx.close();
+});
+
 await check("phone · 320 px: the list, the filters and the longest page fit; the field's hint and the order are whole", async () => {
   for (const lang of ["es-AR", "en"]) {
     const { ctx, page } = await open({ ...PHONE, viewport: { width: 320, height: 640 } }, "#/battles", { data: "real", lang });

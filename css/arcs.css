@@ -34,7 +34,7 @@
 .cc-arccard.is-full::before{content:"";position:absolute;inset:0 auto 0 0;width:12px;border-right:1px solid var(--tile-line);background:linear-gradient(90deg,color-mix(in srgb,var(--gilt) 34%,var(--deep)),var(--deep));}
 .cc-arccard.is-over::before{background:var(--deep);} .cc-arccard.is-over .cc-ctitle{color:var(--body);}
 .cc-arccard.is-full>.cc-arc-lead{--fig:72px;align-self:flex-start;} .cc-arccard.is-full .cc-arc-lead>.cc-sig{--em:40px;width:72px;height:72px;} .cc-arccard.is-full .cc-arc-lead>.cc-figs{--fig:52px;}
-.cc-arc-water{--em:150px;position:absolute;z-index:-1;right:-26px;bottom:-34px;color:var(--gilt);opacity:.055;}
+.cc-arc-water{--em:150px;position:absolute;z-index:-1;inset:0;overflow:hidden;color:var(--gilt);opacity:.055;} .cc-arc-water>.cc-em{position:absolute;right:-26px;bottom:-34px;}
 .cc-arccard-b{flex:1;min-width:0;display:grid;gap:5px;align-self:stretch;grid-template-rows:auto auto 1fr auto;}
 .cc-arccard.is-full .cc-ctitle{font-family:var(--font-display);font-size:var(--fs-sect);font-weight:700;line-height:1.1;color:var(--title);}
 .cc-arc-who{font-size:var(--fs-meta);line-height:1.35;color:var(--muted);}
@@ -52,10 +52,10 @@
 .cc-arc-sec.is-situation{margin-top:20px;padding:16px 18px;border-left:3px solid var(--gilt);} .cc-arc-sec.is-situation>.cc-h2{margin-top:0;} .cc-arc-sec.is-situation>.cc-prose{margin:0;}
 .cc-arc-fine{margin:6px 0 0;font-size:var(--fs-meta);}
 /* What is still open: a plate each, with its mark */
-.cc-arc-open{display:grid;gap:8px;margin:0;padding:0;list-style:none;}
+.cc-arc-open{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin:0;padding:0;list-style:none;}
 .cc-arc-q{display:flex;align-items:flex-start;gap:12px;padding:12px 14px;border:1px solid var(--tile-line);border-radius:var(--r-page);background:var(--tile-light),var(--tile);line-height:1.45;color:var(--title);}
 .cc-arc-q>.cc-ico{flex:none;width:22px;height:1lh;color:var(--gilt);}
-.cc-arc-open-b{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;min-width:0;}
+.cc-arc-open-b{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;min-width:0;} .cc-arc-open-b>*{min-width:0;}
 .cc-rows.cc-arc-places:has(>.cc-tile){grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));}
 .cc-arc-refs{display:flex;flex-wrap:wrap;gap:2px 12px;flex-basis:100%;font-size:var(--fs-meta);}
 .cc-arc-sec .cc-plot-k{margin-top:16px;}
@@ -83,7 +83,7 @@
 /* Its sessions folded: the name and the count, then each moment that weighed, with its mark. */
 .cc-arc-tl>.cc-arc-fold{margin:0;border:1px solid var(--sec-line);border-radius:var(--r-page);background:var(--sec);} .cc-arc-tl>.cc-arc-fold+.cc-arc-fold{margin-top:8px;border-top:1px solid var(--sec-line);}
 .cc-disc.cc-arc-fold>summary{min-height:56px;padding:10px 14px;} .cc-arc-fold>.cc-disc-b{padding:2px 12px 12px;}
-.cc-arc-fold-h{display:grid;gap:5px;min-width:0;}
+.cc-arc-fold-h{flex:1;display:grid;grid-template-columns:minmax(0,1fr);gap:5px;min-width:0;} .cc-arc-key>span{min-width:0;}
 .cc-arc-fold-h .n{margin-left:6px;}
 .cc-arc-key{display:flex;align-items:flex-start;gap:8px;font-size:var(--fs-sec);font-weight:400;line-height:1.35;color:var(--body);}
 .cc-arc-key{--em:18px;} .cc-arc-key .cc-em{color:var(--gilt-pale);} .cc-arc-key[data-role=turning] .cc-arc-role{color:var(--ev-turning);}

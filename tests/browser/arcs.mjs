@@ -480,6 +480,34 @@ await check("arcs · a long arc: each session folds but the latest, saying what 
   await ctx.close();
 });
 
+await check("arcs · a long summary starts short and opens whole; a word longer than its line wraps, on the list and the page, at every width", async () => {
+  const W = "Donaudampfschifffahrtselektrizitätenhauptbetrieb", summary = `Fixture: ${W} was there with everybody else. Then it went on for a while, with more to say than anybody would read at once, and still a little more after that, until it was over and everybody left.`;
+  const arcs = ARCS.map(a => ({ ...a, title: `${W} ${a.id}`, summary, situation: W, beats: a.beats.map(b => ({ ...b, note: W })), open: [{ text: W, eventIds: [a.beats[0].eventId] }] }));
+  const { ctx, page } = await open(DESKTOP, "#/arcs", { arcs, lang: "en" }), wide = () => page.$$eval(".cc-main,.cc-detail", es => es.filter(e => e.clientWidth && e.scrollWidth > e.clientWidth + 1).map(e => `${e.className} ${e.scrollWidth} > ${e.clientWidth}`));
+  for (const [width, height] of [[320, 700], [768, 1024], [1024, 768], [1440, 900]]) {
+    await page.setViewportSize({ width, height });
+    await page.evaluate(() => { location.hash = "#/arcs"; }); await page.waitForSelector(".cc-arccard:visible");
+    for (const view of ["detailed", "compact"]) { await density(page, view); eq(await wide(), [], `${width}, ${view}`); }
+    await page.evaluate(() => { location.hash = "#/arcs/arc/fx-sorfon"; }); await page.waitForSelector(".cc-arc-strip"); await page.$$eval(".cc-arc details", ds => ds.forEach(d => { d.open = true; }));
+    eq(await wide(), [], `${width}, the page`);
+  }
+  await page.reload(); await page.waitForSelector(".cc-arc .cc-more");
+  const shown = () => page.$eval(".cc-arc .cc-more", e => e.innerText.replace(/\s+/g, " ").trim());
+  assert(/with everybody else… Read on$/.test(await shown()), `short: ${await shown()}`);
+  await page.focus(".cc-arc .cc-more > summary"); await page.keyboard.press("Enter");
+  eq(await shown(), `Show less ${summary}`, "whole, once; the way back is drawn under it");
+  await ctx.close();
+});
+
+await check("arcs · what is open and what is over apart, each under its heading, in the order chosen; one kind only: no headings", async () => {
+  const { ctx, page } = await open(DESKTOP, "#/arcs");
+  await page.waitForSelector(".cc-arccard");
+  eq(await page.$$eval(".cc-arc-group", gs => gs.map(g => [g.querySelector("h2").textContent.trim(), g.querySelectorAll(".cc-arccard").length])), [["Abiertos 2", 2], ["Cerrados 1", 1]], "two groups");
+  await pick(page, "status", "active");
+  eq([await page.locator(".cc-arc-group").count(), (await cards(page)).length], [0, 1], "narrowed to one");
+  await ctx.close();
+});
+
 await check("arcs · no errors in the console or the network", async () => { eq(errors, [], "errors"); }, { always: true });
 
 await browser.close();

@@ -77,7 +77,7 @@
 .cc-cal-status .cc-fact{font-size:var(--fs-sec);}
 .cc-commit .cc-defs{margin-top:18px;}
 .cc-cal-parties{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));margin:0 0 16px;}
-.cc-cal-person{--fig:52px;gap:14px;padding:12px 14px;} .cc-cal-person-b{min-width:0;} .cc-cal-person .cc-flabel{display:block;margin:0 0 2px;} .cc-cal-person .cc-fact-v{font-size:var(--fs-read);font-weight:600;line-height:1.2;overflow-wrap:break-word;color:var(--title);}
+.cc-cal-person{--fig:52px;align-items:center;gap:14px;padding:12px 14px;} .cc-cal-person-b{min-width:0;} .cc-cal-person .cc-flabel{display:block;margin:0 0 2px;} .cc-cal-person .cc-fact-v{font-size:var(--fs-read);font-weight:600;line-height:1.2;overflow-wrap:break-word;color:var(--title);}
 @container entry (max-width:449px){ .cc-cal-person{--fig:40px;gap:10px;padding:10px;} .cc-cal-person .cc-fact-v{font-size:var(--fs-body);} }
 .cc-cal-computed{margin:-8px 0 14px;font-size:var(--fs-meta);}
 .cc-cal-undated{margin-top:22px;}
