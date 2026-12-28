@@ -162,7 +162,6 @@
       dateUnknown: "Date unknown",
       undated: "Undated",
       played: "Played {date}",
-      playedLower: "played {date}",
       back: "Back",
       close: "Close",
       cancel: "Cancel",

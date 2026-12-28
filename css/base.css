@@ -411,7 +411,6 @@ a.cc-fact{min-height:var(--tap);} a.cc-fact:hover .cc-fact-v{text-decoration:und
 .cc-line .cc-evico{width:32px;height:32px;border:1px solid var(--line);}
 .cc-line-t{font-size:var(--fs-body);font-weight:600;line-height:1.3;color:var(--title);overflow-wrap:break-word;}
 .cc-line-e{display:flex;align-items:center;justify-content:flex-end;gap:4px 12px;min-width:0;}
-.cc-line-m{font-size:var(--fs-meta);color:var(--muted);white-space:nowrap;}
 /* …its facts (has-facts): a quiet line under the title, the icon beside both; on a wide page, in the same line, before the end */
 .cc-line-f{grid-column:2/-1;padding-top:2px;}
 .cc-line.has-facts>:first-child{grid-row:1/3;}

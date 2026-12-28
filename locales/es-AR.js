@@ -162,7 +162,6 @@
       dateUnknown: "Fecha desconocida",
       undated: "Sin fecha",
       played: "Jugada el {date}",
-      playedLower: "jugada el {date}",
       back: "Volver",
       close: "Cerrar",
       cancel: "Cancelar",
