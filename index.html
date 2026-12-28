@@ -170,9 +170,9 @@
         </sc-if>
 
         <sc-for list="{{ c.groups }}" as="g">
-          <section class="{{ g.cls }}" aria-label="{{ g.aria }}">
+          <section class="{{ g.cls }}" style="{{ g.size }}" aria-label="{{ g.aria }}">
             <h2 class="cc-foldh"><button class="cc-ghead" onClick="{{ g.onToggle }}" aria-expanded="{{ g.isOpen }}">
-              <span class="cc-glabel">{{ g.label }}</span><span class="cc-gsub">{{ g.sub }}<sc-if value="{{ g.latest }}"><span class="cc-sep">·</span><span class="cc-glatest">{{ g.latest }}</span></sc-if></span><span class="cc-gline"></span><span class="cc-gcount" aria-label="{{ g.countAria }}">{{ g.count }}</span><span class="cc-caret" aria-hidden="true"></span>
+              <span class="cc-glabel">{{ g.label }}</span><span class="cc-gsub">{{ g.sub }}</span><sc-if value="{{ g.played }}">{{ g.played }}</sc-if><sc-if value="{{ g.latest }}"><span class="cc-glatest">{{ g.latest }}</span></sc-if><span class="cc-gline"></span><span class="cc-gcount" aria-label="{{ g.countAria }}">{{ icons.event }}{{ g.count }}</span><span class="cc-caret" aria-hidden="true"></span>
             </button></h2>
             <sc-if value="{{ g.isOpen }}">
               <!-- A day told in several sessions is divided by them (a heading that folds); any other group is one part without one. -->
@@ -180,20 +180,12 @@
                 <div class="{{ pt.cls }}">
                   <sc-if value="{{ pt.label }}">
                     <h3 class="cc-foldh"><button class="cc-sesshead" onClick="{{ pt.onToggle }}" aria-expanded="{{ pt.isOpen }}">
-                      <span class="cc-disc-t"><span class="cc-sess">{{ pt.label }}</span> {{ pt.title }}</span><span class="cc-disc-s">{{ pt.sub }}<sc-if value="{{ pt.latest }}"><span class="cc-sep">·</span><span class="cc-glatest">{{ pt.latest }}</span></sc-if></span><span class="cc-sesshead-n n" aria-label="{{ pt.countAria }}">{{ pt.count }}</span><span class="cc-caret" aria-hidden="true"></span>
+                      <span class="cc-disc-t"><span class="cc-sess">{{ pt.label }}</span> {{ pt.title }}</span><span class="cc-disc-s"><sc-if value="{{ pt.played }}">{{ pt.played }}</sc-if><sc-if value="{{ pt.latest }}"><span class="cc-glatest">{{ pt.latest }}</span></sc-if></span><span class="cc-sesshead-n n" aria-label="{{ pt.countAria }}">{{ icons.event }}{{ pt.count }}</span><span class="cc-caret" aria-hidden="true"></span>
                     </button></h3>
                   </sc-if>
                   <sc-if value="{{ pt.isOpen }}">
                   <div class="cc-evlist">
-                    <sc-if value="{{ pt.lines }}">{{ pt.lines }}</sc-if>
-                    <sc-for list="{{ pt.events }}" as="ev">
-                      <a class="{{ ev.cls }}" href="{{ ev.href }}" data-ev="{{ ev.id }}" aria-current="{{ ev.current }}" aria-labelledby="{{ ev.lid }}" aria-describedby="{{ ev.did }}">
-                        <span class="cc-kind" id="{{ ev.kid }}">{{ ev.icon }}<span class="cc-kind-l">{{ ev.meta }}</span></span>
-                        <span class="cc-card-t" id="{{ ev.tid }}">{{ ev.title }}</span>
-                        <span class="cc-card-s" id="{{ ev.did }}">{{ ev.summary }}</span>
-                        <span class="cc-go">{{ icons.next }}</span>
-                      </a>
-                    </sc-for>
+                    {{ pt.events }}
                   </div>
                   </sc-if>
                 </div>
@@ -213,6 +205,10 @@
         <div class="cc-sechead">
           <h1 class="cc-sec-h">{{ t.sessions.title }}</h1>
           <p class="cc-sec-sub">{{ sl.sub }}</p>
+          <sc-if value="{{ recapEntry }}">
+            <a class="cc-latest" href="{{ recapEntry.href }}" title="{{ recapEntry.sub }}" aria-label="{{ recapEntry.aria }}">{{ icons.recap }}<span class="cc-latest-k">{{ t.recap.entry }}</span><span class="cc-latest-t">{{ recapEntry.label }}</span><span class="cc-latest-s" aria-hidden="true">{{ t.recap.short }}</span></a>
+          </sc-if>
+          {{ sl.density }}
         </div>
         <sc-if value="{{ sl.hasSessions }}">
         <div class="cc-toolbar">
@@ -228,39 +224,8 @@
         </sc-if>
         <sc-if value="{{ sl.searching }}"><div class="cc-results"><span class="cc-results-t" id="cc-sessions-status">{{ sl.status }}</span></div></sc-if>
         <!-- The latest session, on top while the list starts with the first one: where one picks the story up again. -->
-        <sc-if value="{{ recapEntry }}">
-          <div class="{{ sl.lastCls }}">
-            <sc-if value="{{ sl.last }}">
-              <a class="cc-lastsess-a" href="{{ sl.last.href }}" aria-labelledby="{{ sl.last.lid }}" aria-describedby="{{ sl.last.did }}">
-                <span class="cc-flabel" id="{{ sl.last.kid }}">{{ t.sessions.last }} · <span class="cc-sess">{{ sl.last.aria }}</span></span>
-                <span class="cc-ctitle" id="{{ sl.last.tid }}">{{ sl.last.title }}</span>
-                <span class="cc-cmeta">{{ sl.last.meta }}</span>
-                <sc-if value="{{ sl.last.line }}"><span class="cc-ctext" id="{{ sl.last.did }}">{{ sl.last.line }}</span></sc-if>
-              </a>
-            </sc-if>
-            <a class="cc-latest" href="{{ recapEntry.href }}" title="{{ recapEntry.sub }}">
-              <span class="cc-latest-k">{{ t.recap.entry }}</span>
-              <span class="cc-latest-t">{{ recapEntry.label }}<sc-if value="{{ sl.noLast }}"> <i>{{ recapEntry.title }}</i></sc-if></span>
-              <span class="cc-chev">{{ icons.next }}</span>
-            </a>
-          </div>
-        </sc-if>
-        <div class="cc-list">
-          <sc-for list="{{ sl.items }}" as="it">
-            <sc-if value="{{ it.isGap }}"><div class="cc-gap">{{ it.text }}</div></sc-if>
-            <sc-if value="{{ it.isSession }}">
-              <a class="{{ it.cls }}" href="{{ it.href }}" aria-current="{{ it.current }}" aria-labelledby="{{ it.lid }}" aria-describedby="{{ it.did }}">
-                <span class="cc-scard-no" id="{{ it.nid }}" aria-label="{{ it.aria }}">{{ it.no }}</span>
-                <span class="cc-cbody">
-                  <span class="cc-ctitle" id="{{ it.tid }}">{{ it.title }}</span>
-                  <span class="cc-cmeta">{{ it.meta }}</span>
-                  <sc-if value="{{ it.line }}"><span class="cc-ctext" id="{{ it.did }}">{{ it.line }}</span></sc-if>
-                </span>
-                <span class="cc-go">{{ icons.next }}</span>
-              </a>
-            </sc-if>
-          </sc-for>
-        </div>
+        <sc-if value="{{ sl.last }}"><div class="cc-lastsess">{{ sl.last }}</div></sc-if>
+        <div class="cc-list">{{ sl.items }}</div>
         <sc-if value="{{ sl.none }}">
           <div class="cc-empty"><p style="margin:0 0 4px;">{{ t.sessions.none }}</p><sc-if value="{{ sl.noneHint }}"><p class="cc-empty-hint">{{ sl.noneHint }}</p></sc-if><button class="cc-linkbtn" onClick="{{ sl.find.onClear }}">{{ t.find.clear }}</button> <button class="cc-linkbtn" onClick="{{ sl.onSearchAll }}">{{ t.find.searchAll }}</button></div>
         </sc-if>
@@ -274,6 +239,7 @@
         <div class="cc-sechead">
           <h1 class="cc-sec-h">{{ t.quests.title }}</h1>
           <p class="cc-sec-sub">{{ ql.sub }}</p>
+          {{ ql.density }}
         </div>
         <sc-if value="{{ ql.hasQuests }}">
         <div class="cc-toolbar">
@@ -300,15 +266,16 @@
           <h2 class="{{ grp.cls }}">{{ grp.icon }}{{ grp.label }} <span class="n">{{ grp.count }}</span></h2>
           <div class="{{ grp.colsCls }}">
           <sc-for list="{{ grp.cols }}" as="col">
-          <div class="cc-qcol">
-          <sc-if value="{{ col.label }}"><h3 class="cc-h3">{{ col.label }} <span class="n">{{ col.count }}</span></h3></sc-if>
+          <div class="{{ col.cls }}">
+          <sc-if value="{{ col.label }}"><h3 class="cc-h3"><sc-if value="{{ col.icon }}">{{ col.icon }}</sc-if>{{ col.label }} <span class="n">{{ col.count }}</span></h3></sc-if>
           <div class="cc-list">
+            <sc-if value="{{ col.lines }}">{{ col.lines }}</sc-if>
             <sc-for list="{{ col.items }}" as="q">
-              <a class="{{ q.cls }}" href="{{ q.href }}" aria-current="{{ q.current }}" aria-labelledby="{{ q.lid }}" aria-describedby="{{ q.did }}">
+              <a class="{{ q.cls }}" href="{{ q.href }}" aria-current="{{ q.current }}" aria-labelledby="{{ q.lid }}" aria-describedby="{{ q.by }}">
                 <span class="cc-qcard-h"><span class="cc-ctitle" id="{{ q.tid }}">{{ q.title }}</span>{{ q.own }}</span>
                 <span class="cc-ctext" id="{{ q.did }}">{{ q.summary }}</span>
                 {{ q.due }}
-                <sc-if value="{{ q.foot }}"><span class="cc-cmeta">{{ q.foot }}</span></sc-if>
+                {{ q.foot }}
                 <span class="cc-go">{{ icons.next }}</span>
               </a>
             </sc-for>
@@ -572,37 +539,37 @@
 
         <!-- EVENT -->
         <sc-if value="{{ d.event }}">
-          <div class="{{ e.kickCls }}">{{ e.icon }}<span class="cc-kick-k">{{ t.kinds.event }}</span><span class="cc-dot cc-kick-k"></span><span>{{ e.typeLabel }}</span><span class="cc-dot"></span><span>{{ e.kickWhen }}</span></div>
+          <div class="{{ e.kickCls }}">{{ e.icon }}<span class="cc-kick-k">{{ t.kinds.event }}</span><span class="cc-dot cc-kick-k"></span><span>{{ e.typeLabel }}</span></div>
           <h1 class="cc-doc-h" tabIndex="-1" ref="{{ headRef }}">{{ e.title }}</h1>
-          <p class="cc-byline is-marked"><span class="cc-by">{{ icons.sessions }}<a class="cc-a" href="{{ e.sessionHref }}">{{ e.sessionLabel }}{{ e.sessionTitle }}</a></span><sc-if value="{{ e.place }}"><span class="cc-sep">·</span><span class="cc-by">{{ icons.places }}<a class="cc-a" href="{{ e.place.href }}">{{ e.place.name }}</a></span></sc-if><sc-if value="{{ e.placeOnly }}"><span class="cc-sep">·</span><span class="cc-by">{{ icons.places }}{{ e.placeOnly }}</span></sc-if></p>
+          <p class="cc-byline is-marked"><span class="cc-by">{{ icons.calendar }}{{ e.when }}</span>{{ e.party }}<span class="cc-sep">·</span><span class="cc-by">{{ icons.sessions }}<a class="cc-a" href="{{ e.sessionHref }}">{{ e.sessionLabel }}{{ e.sessionTitle }}</a></span><sc-if value="{{ e.place }}"><span class="cc-sep">·</span><span class="cc-by">{{ icons.places }}<a class="cc-a" href="{{ e.place.href }}">{{ e.place.name }}</a></span></sc-if><sc-if value="{{ e.placeOnly }}"><span class="cc-sep">·</span><span class="cc-by">{{ icons.places }}{{ e.placeOnly }}</span></sc-if></p>
           <sc-if value="{{ xa }}"><div class="cc-actrow">{{ xa }}</div></sc-if>
           <p class="{{ e.leadCls }}" data-initial="{{ e.initial }}">{{ e.summary }}</p>
           <sc-if value="{{ e.description }}"><div class="cc-prose">{{ e.description }}</div></sc-if>
           <sc-if value="{{ e.hasConsequences }}">
-            <h2 class="cc-h2">{{ t.event.consequences }}</h2>
+            <h2 class="cc-h2">{{ icons.check }}{{ t.event.consequences }}</h2>
             <ul class="cc-bullets"><sc-for list="{{ e.consequences }}" as="x"><li>{{ x }}</li></sc-for></ul>
           </sc-if>
           <sc-if value="{{ e.hasUnresolved }}">
-            <h2 class="cc-h2">{{ t.event.unresolved }}</h2>
+            <h2 class="cc-h2">{{ icons.open }}{{ t.event.unresolved }}</h2>
             <ul class="cc-bullets notes"><sc-for list="{{ e.unresolved }}" as="x"><li>{{ x }}</li></sc-for></ul>
           </sc-if>
           <sc-if value="{{ xb.calendar }}"><div class="cc-xblocks">{{ xb.calendar }}</div></sc-if>
           <sc-if value="{{ e.hasPeople }}">
             <div data-tour="event-people">
-            <h2 class="cc-h2">{{ t.event.who }}</h2>
+            <h2 class="cc-h2">{{ icons.characters }}{{ t.event.who }}</h2>
             <div class="cc-chips">
               <sc-for list="{{ e.people }}" as="it"><a class="{{ it.cls }}" href="{{ it.href }}"><sc-if value="{{ it.hasSeal }}"><span class="{{ it.sealCls }}" style="{{ it.seal }}">{{ it.mono }}</span></sc-if><span class="cc-chip-b"><span class="cc-chip-l">{{ it.label }}</span><sc-if value="{{ it.sub }}"><span class="cc-chip-sub">{{ it.sub }}</span></sc-if></span></a></sc-for>
             </div>
             </div>
           </sc-if>
           <sc-if value="{{ e.hasQuests }}">
-            <h2 class="cc-h2">{{ t.event.quests }}</h2>
+            <h2 class="cc-h2">{{ icons.quests }}{{ t.event.quests }}</h2>
             <div class="cc-rows">
               <sc-for list="{{ e.quests }}" as="q"><a class="cc-relrow" href="{{ q.href }}"><span class="cc-relrow-b"><span class="cc-evrow-t">{{ q.title }}</span></span><span class="cc-flex"></span><span class="{{ q.badgeCls }}">{{ q.badgeIcon }}{{ q.badge }}</span></a></sc-for>
             </div>
           </sc-if>
           <sc-if value="{{ e.hasRelated }}">
-            <h2 class="cc-h2">{{ t.event.connected }}</h2>
+            <h2 class="cc-h2">{{ icons.event }}{{ t.event.connected }}</h2>
             <div class="cc-rows">
               <sc-for list="{{ e.related }}" as="r"><a class="{{ r.cls }}" href="{{ r.href }}"><span class="{{ r.icoCls }}">{{ r.icon }}</span><span class="cc-evrow-b"><span class="cc-evrow-m">{{ r.when }} · {{ r.sessionLabel }}</span><span class="cc-evrow-t">{{ r.title }}</span></span></a></sc-for>
             </div>
@@ -646,64 +613,29 @@
         <sc-if value="{{ d.session }}">
           <div class="cc-kick">{{ icons.sessions }}<span class="cc-sess">{{ s.kick }}</span><sc-if value="{{ s.isLatest }}"><span class="cc-badge">{{ t.common.latest }}</span></sc-if></div>
           <h1 class="cc-doc-h" tabIndex="-1" ref="{{ headRef }}">{{ s.title }}</h1>
-          <p class="cc-byline">{{ s.playedText }}<span class="cc-sep">·</span>{{ s.worldText }}</p>
+          <p class="cc-byline">{{ s.facts }}</p>
           <div class="cc-actrow"><button class="cc-act" onClick="{{ s.onFilter }}">{{ icons.chronicle }}{{ t.common.showInChronicle }}</button></div>
           <sc-if value="{{ s.isStub }}"><p class="cc-muted">{{ t.session.noLog }}</p></sc-if>
-          <sc-if value="{{ s.hasTime }}">
-            <dl class="cc-defs">
-              <sc-if value="{{ s.hasStart }}"><div class="cc-def"><dt>{{ t.session.began }}</dt><dd>{{ s.startedHere }}<sc-if value="{{ s.igStart }}"><span class="sub">{{ s.igStart }}</span></sc-if></dd></div></sc-if>
-              <sc-if value="{{ s.hasEnd }}"><div class="cc-def"><dt>{{ t.session.ended }}</dt><dd>{{ s.endedHere }}<sc-if value="{{ s.igEnd }}"><span class="sub">{{ s.igEnd }}</span></sc-if></dd></div></sc-if>
-              <sc-if value="{{ s.igRest }}"><div class="cc-def"><dt>{{ t.session.lastRest }}</dt><dd>{{ s.igRest }}</dd></div></sc-if>
-            </dl>
-          </sc-if>
+          <sc-if value="{{ s.ends }}"><div class="cc-ends">{{ s.ends }}</div></sc-if>
           <sc-if value="{{ s.hasIndex }}">
             <nav class="cc-idx" aria-label="{{ t.common.onThisPage }}"><sc-for list="{{ s.index }}" as="ix"><button class="cc-idx-i" onClick="{{ ix.go }}">{{ ix.label }} <span class="n">{{ ix.count }}</span></button></sc-for></nav>
           </sc-if>
-          <sc-if value="{{ xb.calendar }}"><div class="cc-xblocks">{{ xb.calendar }}</div></sc-if>
-          <h2 class="cc-h2" data-blk="events" tabIndex="-1">{{ t.session.whatHappened }} <span class="n">{{ s.eventCount }}</span></h2>
+          <div class="cc-h2row"><h2 class="cc-h2" data-blk="events" tabIndex="-1">{{ icons.event }}{{ t.session.whatHappened }} <span class="n">{{ s.eventCount }}</span></h2>{{ s.density }}</div>
           <sc-if value="{{ s.noEvents }}"><p class="cc-muted">{{ t.session.noEvents }}</p></sc-if>
-          <div class="cc-rows">
-            <sc-for list="{{ s.events }}" as="r"><a class="{{ r.cls }}" href="{{ r.href }}"><span class="{{ r.icoCls }}">{{ r.icon }}</span><span class="cc-evrow-b"><span class="cc-evrow-m">{{ r.when }}</span><span class="cc-evrow-t">{{ r.title }}</span><span class="cc-evrow-s">{{ r.summary }}</span></span></a></sc-for>
-          </div>
+          {{ s.events }}
           <sc-if value="{{ s.hasActive }}">
-            <h2 class="cc-h2" data-blk="active" tabIndex="-1">{{ t.session.unresolved }}</h2>
-            <sc-for list="{{ s.activePlots }}" as="p">
-              <div class="{{ p.cls }}">
-                <div class="cc-plot-h"><span class="cc-plot-n">{{ p.name }}</span><sc-if value="{{ p.questHref }}"><a class="cc-badge" href="{{ p.questHref }}">{{ t.common.questLink }}</a></sc-if></div>
-                <p class="cc-plot-q">{{ p.qt }}</p>
-                <sc-if value="{{ p.hasMore }}">
-                  <details class="cc-plot-more"><summary>{{ p.moreLabel }}</summary>
-                    <sc-if value="{{ p.hasNpcs }}"><div class="cc-plot-k">{{ t.session.npcsPlaces }}</div><ul class="cc-plot-npcs"><sc-for list="{{ p.npcs }}" as="n"><li><sc-if value="{{ n.href }}"><a class="cc-a" href="{{ n.href }}">{{ n.name }}</a></sc-if><sc-if value="{{ n.plain }}"><span class="cc-strong">{{ n.name }}</span></sc-if>{{ n.rest }}</li></sc-for></ul></sc-if>
-                    <sc-if value="{{ p.hasNotes }}"><div class="cc-plot-k">{{ t.session.notes }}</div><ul class="cc-bullets notes"><sc-for list="{{ p.notes }}" as="nt"><li>{{ nt }}</li></sc-for></ul></sc-if>
-                  </details>
-                </sc-if>
-              </div>
-            </sc-for>
+            <h2 class="cc-h2" data-blk="active" tabIndex="-1">{{ icons.open }}{{ t.session.unresolved }}</h2>
+            <div class="cc-threads">{{ s.activePlots }}</div>
           </sc-if>
           <sc-if value="{{ s.hasCompleted }}">
-            <h2 class="cc-h2" data-blk="closed" tabIndex="-1">{{ t.session.closedThis }}</h2>
-            <sc-for list="{{ s.completedPlots }}" as="p">
-              <div class="{{ p.cls }}">
-                <div class="cc-plot-h"><span class="cc-plot-n">{{ p.name }}</span><span class="cc-badge tone-done">{{ icons.check }}{{ p.closed }}</span><sc-if value="{{ p.questHref }}"><a class="cc-badge" href="{{ p.questHref }}">{{ t.common.questLink }}</a></sc-if></div>
-                <p class="cc-plot-q">{{ p.qt }}</p>
-                <sc-if value="{{ p.hasMore }}">
-                  <details class="cc-plot-more"><summary>{{ p.moreLabel }}</summary>
-                    <sc-if value="{{ p.hasNpcs }}"><div class="cc-plot-k">{{ t.session.npcsPlaces }}</div><ul class="cc-plot-npcs"><sc-for list="{{ p.npcs }}" as="n"><li><sc-if value="{{ n.href }}"><a class="cc-a" href="{{ n.href }}">{{ n.name }}</a></sc-if><sc-if value="{{ n.plain }}"><span class="cc-strong">{{ n.name }}</span></sc-if>{{ n.rest }}</li></sc-for></ul></sc-if>
-                    <sc-if value="{{ p.hasNotes }}"><div class="cc-plot-k">{{ t.session.notes }}</div><ul class="cc-bullets notes"><sc-for list="{{ p.notes }}" as="nt"><li>{{ nt }}</li></sc-for></ul></sc-if>
-                  </details>
-                </sc-if>
-              </div>
-            </sc-for>
+            <h2 class="cc-h2" data-blk="closed" tabIndex="-1">{{ icons.check }}{{ t.session.closedThis }}</h2>
+            <div class="cc-threads">{{ s.completedPlots }}</div>
           </sc-if>
           <sc-if value="{{ s.hasQuests }}">
-            <h2 class="cc-h2" data-blk="quests" tabIndex="-1">{{ t.session.questsInPlay }}</h2>
+            <h2 class="cc-h2" data-blk="quests" tabIndex="-1">{{ icons.quests }}{{ t.session.questsInPlay }}</h2>
             <div class="cc-rows">
               <sc-for list="{{ s.quests }}" as="q"><a class="cc-relrow" href="{{ q.href }}"><span class="cc-relrow-b"><span class="cc-evrow-t">{{ q.title }}</span></span><span class="cc-flex"></span><span class="{{ q.badgeCls }}">{{ q.badgeIcon }}{{ q.badge }}</span></a></sc-for>
             </div>
-          </sc-if>
-          <sc-if value="{{ s.hasEffects }}">
-            <h2 class="cc-h2" data-blk="effects" tabIndex="-1">{{ t.session.effects }}</h2>
-            <ul class="cc-bullets"><sc-for list="{{ s.effects }}" as="x"><li>{{ x }}</li></sc-for></ul>
           </sc-if>
           <sc-if value="{{ xb.story }}"><div class="cc-xblocks">{{ xb.story }}</div></sc-if>
           <sc-if value="{{ s.hasGlobal }}">
@@ -721,8 +653,15 @@
               <ul class="cc-ties tone-failed"><sc-for list="{{ s.enemies }}" as="r"><li class="cc-tie"><sc-if value="{{ r.href }}"><a class="cc-a cc-tie-n" href="{{ r.href }}">{{ r.name }}</a></sc-if><sc-if value="{{ r.plain }}"><span class="cc-tie-n">{{ r.name }}</span></sc-if><sc-if value="{{ r.hasMeta }}"><span class="cc-tie-m"><sc-for list="{{ r.meta }}" as="x"><sc-if value="{{ x.sep }}"><span class="cc-sep">·</span></sc-if><sc-if value="{{ x.href }}"><a class="cc-a" href="{{ x.href }}">{{ x.text }}</a></sc-if><sc-if value="{{ x.plain }}"><span>{{ x.text }}</span></sc-if></sc-for></span></sc-if><sc-if value="{{ r.hasNotes }}"><span class="cc-tie-x">{{ r.notes }}</span></sc-if></li></sc-for></ul>
             </sc-if>
           </sc-if>
+          <sc-if value="{{ xb.calendar }}"><div class="cc-xblocks">{{ xb.calendar }}</div></sc-if>
+          <sc-if value="{{ s.hasEffects }}">
+            <details class="cc-disc" data-blk="effects" key="{{ s.effectsKey }}">
+              <summary>{{ icons.effects }}{{ t.session.effects }} <span class="n">{{ s.effectCount }}</span></summary>
+              <div class="cc-disc-b"><ul class="cc-bullets"><sc-for list="{{ s.effects }}" as="x"><li>{{ x }}</li></sc-for></ul></div>
+            </details>
+          </sc-if>
           <sc-if value="{{ s.hasCast }}">
-            <details class="cc-disc" data-blk="cast">
+            <details class="cc-disc" data-blk="cast" key="{{ s.castKey }}">
               <summary>{{ icons.characters }}{{ t.session.cast }} <span class="n">{{ s.castCount }}</span></summary>
               <div class="cc-disc-b">
                 <sc-if value="{{ s.hasPeople }}"><div class="cc-chips"><sc-for list="{{ s.people }}" as="it"><a class="{{ it.cls }}" href="{{ it.href }}"><sc-if value="{{ it.hasSeal }}"><span class="{{ it.sealCls }}" style="{{ it.seal }}">{{ it.mono }}</span></sc-if><span class="cc-chip-b"><span class="cc-chip-l">{{ it.label }}</span><sc-if value="{{ it.sub }}"><span class="cc-chip-sub">{{ it.sub }}</span></sc-if></span></a></sc-for></div></sc-if>
@@ -736,16 +675,16 @@
         <sc-if value="{{ d.quest }}">
           <div class="cc-kick"><span class="cc-kick-k">{{ t.kinds.quest }}</span><span class="{{ q.badgeCls }}">{{ q.badgeIcon }}{{ q.badge }}</span>{{ q.own }}</div>
           <h1 class="cc-doc-h" tabIndex="-1" ref="{{ headRef }}">{{ q.title }}</h1>
-          <p class="cc-byline"><sc-if value="{{ q.giver }}">{{ t.quest.givenBy }} <sc-if value="{{ q.giverHref }}"><a class="cc-a" href="{{ q.giverHref }}">{{ q.giver }}</a></sc-if><sc-if value="{{ q.giverPlain }}">{{ q.giver }}</sc-if><span class="cc-sep">·</span></sc-if><span>{{ q.tableText }}</span><sc-if value="{{ q.dayText }}"><span class="cc-sep">·</span><span>{{ q.dayText }}</span></sc-if></p>
+          <p class="cc-byline">{{ q.facts }}</p>
           <div class="cc-actrow"><button class="cc-act" onClick="{{ q.onFilter }}">{{ icons.chronicle }}{{ t.common.showInChronicle }}</button></div>
           <sc-if value="{{ xb.calendar }}"><div class="cc-xblocks">{{ xb.calendar }}</div></sc-if>
-          <p class="cc-lead">{{ q.summary }}</p>
+          {{ q.lead }}
           <sc-if value="{{ q.hasObjectives }}">
-            <h2 class="cc-h2">{{ t.quest.objectives }}</h2>
+            <h2 class="cc-h2">{{ icons.target }}{{ t.quest.objectives }}</h2>
             <ul class="cc-bullets"><sc-for list="{{ q.objectives }}" as="x"><li>{{ x }}</li></sc-for></ul>
           </sc-if>
           <!-- Session by session, the latest first and open: what is new comes before how it began. -->
-          <h2 class="cc-h2">{{ t.quest.story }}</h2>
+          <h2 class="cc-h2">{{ icons.sessions }}{{ t.quest.story }}</h2>
           <div class="cc-steps">
             <sc-for list="{{ q.steps }}" as="st">
               <details class="cc-disc is-sess" key="{{ st.key }}" open="{{ st.isOpen }}">
@@ -766,11 +705,11 @@
             </sc-for>
           </div>
           <sc-if value="{{ q.hasPeople }}">
-            <h2 class="cc-h2">{{ t.quest.who }}</h2>
+            <h2 class="cc-h2">{{ icons.characters }}{{ t.quest.who }}</h2>
             <div class="cc-chips"><sc-for list="{{ q.people }}" as="it"><a class="{{ it.cls }}" href="{{ it.href }}"><sc-if value="{{ it.hasSeal }}"><span class="{{ it.sealCls }}" style="{{ it.seal }}">{{ it.mono }}</span></sc-if><span class="cc-chip-b"><span class="cc-chip-l">{{ it.label }}</span><sc-if value="{{ it.sub }}"><span class="cc-chip-sub">{{ it.sub }}</span></sc-if></span></a></sc-for></div>
           </sc-if>
           <sc-if value="{{ q.hasPlaces }}">
-            <h2 class="cc-h2">{{ t.quest.places }}</h2>
+            <h2 class="cc-h2">{{ icons.places }}{{ t.quest.places }}</h2>
             <div class="cc-chips"><sc-for list="{{ q.places }}" as="it"><a class="cc-chip plain is-place" href="{{ it.href }}"><span class="{{ it.icoCls }}">{{ it.icon }}</span><span class="cc-chip-l">{{ it.label }}</span></a></sc-for></div>
           </sc-if>
           <sc-if value="{{ xb.story }}"><div class="cc-xblocks">{{ xb.story }}</div></sc-if>
@@ -881,34 +820,29 @@
         <sc-if value="{{ d.recap }}">
           <div class="cc-kick">{{ icons.recap }}<span>{{ t.recap.kicker }}</span><sc-if value="{{ rc.isLatest }}"><span class="cc-badge">{{ t.common.latest }}</span></sc-if></div>
           <h1 class="cc-doc-h" tabIndex="-1" ref="{{ headRef }}">{{ rc.title }}</h1>
-          <p class="cc-byline"><a class="cc-a" href="{{ rc.sessionHref }}">{{ rc.sessionLabel }}{{ rc.sessionTitle }}</a><sc-if value="{{ rc.when }}"><span class="cc-sep">·</span>{{ rc.when }}</sc-if></p>
+          <p class="cc-byline">{{ rc.facts }}</p>
           <sc-if value="{{ rc.summary }}"><p class="cc-lead" lang="{{ rc.summaryLang }}">{{ rc.summary }}</p></sc-if>
           <sc-if value="{{ rc.summaryFallback }}"><p class="cc-lore-note">{{ t.recap.inEnglish }}</p></sc-if>
           <sc-if value="{{ rc.isStub }}"><p class="cc-muted">{{ t.recap.noLog }}</p></sc-if>
           <p class="cc-hint">{{ icons.help }}<span>{{ rc.source }}</span></p>
-          <sc-if value="{{ rc.endedHere }}"><div class="cc-where"><div class="cc-where-k">{{ t.recap.where }}</div><p class="cc-where-t">{{ rc.endedHere }}</p></div></sc-if>
-          <h2 class="cc-h2">{{ rc.eventsHeading }} <span class="n">{{ rc.eventCount }}</span></h2>
+          <sc-if value="{{ rc.endedHere }}"><div class="cc-where"><div class="cc-where-k">{{ icons.places }}{{ t.recap.where }}</div><p class="cc-where-t">{{ rc.endedHere }}</p></div></sc-if>
+          <div class="cc-h2row"><h2 class="cc-h2">{{ icons.event }}{{ rc.eventsHeading }} <span class="n">{{ rc.eventCount }}</span></h2>{{ rc.density }}</div>
           <sc-if value="{{ rc.noEvents }}"><p class="cc-muted">{{ t.recap.noEvents }}</p></sc-if>
-          <div class="cc-rows"><sc-for list="{{ rc.events }}" as="r"><a class="{{ r.cls }}" href="{{ r.href }}"><span class="{{ r.icoCls }}">{{ r.icon }}</span><span class="cc-evrow-b"><span class="cc-evrow-m">{{ r.when }}</span><span class="cc-evrow-t">{{ r.title }}</span><span class="cc-evrow-s">{{ r.summary }}</span></span></a></sc-for></div>
+          {{ rc.events }}
           <sc-if value="{{ rc.hasDecisions }}">
-            <h2 class="cc-h2">{{ t.recap.decisions }}</h2>
-            <div class="cc-rows"><sc-for list="{{ rc.decisions }}" as="r"><a class="{{ r.cls }}" href="{{ r.href }}"><span class="{{ r.icoCls }}">{{ r.icon }}</span><span class="cc-evrow-b"><span class="cc-evrow-m">{{ r.when }}</span><span class="cc-evrow-t">{{ r.title }}</span></span></a></sc-for></div>
+            <h2 class="cc-h2">{{ icons.decision }}{{ t.recap.decisions }}</h2>
+            {{ rc.decisions }}
           </sc-if>
           <sc-if value="{{ rc.hasPending }}">
-            <h2 class="cc-h2">{{ t.recap.pending }} <span class="n">{{ rc.pendingCount }}</span></h2>
-            <sc-for list="{{ rc.pending }}" as="p">
-              <div class="{{ p.cls }}" style="margin-bottom:16px;">
-                <div class="cc-plot-h"><span class="cc-plot-n">{{ p.name }}</span><sc-if value="{{ p.questHref }}"><a class="cc-badge" href="{{ p.questHref }}">{{ t.common.questLink }}</a></sc-if></div>
-                <p class="cc-plot-q clamp">{{ p.qt }}</p>
-              </div>
-            </sc-for>
+            <h2 class="cc-h2">{{ icons.open }}{{ t.recap.pending }} <span class="n">{{ rc.pendingCount }}</span></h2>
+            <div class="cc-threads">{{ rc.pending }}</div>
           </sc-if>
           <sc-if value="{{ rc.hasUnresolved }}">
-            <h2 class="cc-h2">{{ t.recap.fromEvents }}</h2>
+            <h2 class="cc-h2">{{ icons.open }}{{ t.recap.fromEvents }}</h2>
             <div class="cc-rows"><sc-for list="{{ rc.unresolved }}" as="n"><div class="cc-note"><div class="cc-note-k"><a href="{{ n.href }}">{{ n.event }}</a></div><div class="cc-note-t">{{ n.text }}</div></div></sc-for></div>
           </sc-if>
           <sc-if value="{{ rc.hasClosed }}">
-            <h2 class="cc-h2">{{ t.recap.closed }}</h2>
+            <h2 class="cc-h2">{{ icons.check }}{{ t.recap.closed }}</h2>
             <ul class="cc-bullets"><sc-for list="{{ rc.closed }}" as="x"><li>{{ x }}</li></sc-for></ul>
           </sc-if>
           <sc-if value="{{ rc.hasQuests }}">
@@ -919,7 +853,7 @@
           </sc-if>
           <sc-if value="{{ rc.hasEffects }}">
             <details class="cc-disc">
-              <summary>{{ icons.sessions }}{{ t.recap.effects }} <span class="n">{{ rc.effectCount }}</span></summary>
+              <summary>{{ icons.effects }}{{ t.recap.effects }} <span class="n">{{ rc.effectCount }}</span></summary>
               <div class="cc-disc-b"><ul class="cc-bullets"><sc-for list="{{ rc.effects }}" as="x"><li>{{ x }}</li></sc-for></ul></div>
             </details>
           </sc-if>
@@ -1264,6 +1198,7 @@ const PLACE_ICONS = iconSet(Icons.PLACE_ICON_SHAPES,1.6);
 const PERSON_ICONS = iconSet(Icons.PERSON_ICON_SHAPES,1.6);
 const ICON_SETS = { ICON:ICONS, EVENT:EVENT_ICONS, STATUS:STATUS_ICONS, PLACE:PLACE_ICONS, PERSON:PERSON_ICONS };
 const iconOf = name => { const c=Icons.find(name); return c?ICON_SETS[c.set][c.key]:null; };
+const PAGE_ICONS = { ...ICONS, open:iconOf("unknown"), effects:iconOf("active"), decision:iconOf("decision") };     // the template's `icons`: also what is still open, in effect, decided
 
 // ── Route line styles: one colour + dash pattern per party member (party order) ─
 const ROUTE_DASHES = ["8 4", "2 4", "11 4 2 4", "5 3 1 3"];
@@ -1323,6 +1258,8 @@ const XB_PLACES = {
 };
 // A list of events longer than this is folded by session (an entry's appearances, a day told in several sessions).
 const FOLD_FROM = 6;
+// A quest's summary of more words than LEAD_MAX shows its first sentences, LEAD_MIN words of them at least; the rest in a fold.
+const LEAD_MAX = 110, LEAD_MIN = 45;
 // A map caption's width per letter, px (small capitals at 11px, spaced): enough to tell which captions would touch.
 const CAPTION_CH = 7.8;
 const FAV_KINDS = { event:1, session:1, quest:1, character:1, place:1, arc:1, battle:1, commitment:1 };
@@ -2315,11 +2252,12 @@ class Component extends DCLogic {
   }
   // The Chronicle's event card (the timeline's own markup), for views that list events.
   eventCard(ev,o){
-    const opts=o||{}, meta=opts.meta!=null?opts.meta:this.metaLine([ev.typeLabel,this.dayText(ev),this.sessLabel(ev.session)]), id=this.cardIds("ev",opts.key||ev.id);
-    return h("a",{key:opts.key||ev.id,className:`cc-card ${this.evFamily(ev)}`+(this.isOpen("event",ev.id)?" is-sel":""),href:this.href("event",ev.id),"data-ev":ev.id,"aria-current":this.curOf("event",ev.id),"aria-labelledby":id.lid,"aria-describedby":opts.summary===false?undefined:id.did},
+    const opts=o||{}, meta=opts.meta!=null?opts.meta:this.metaLine([ev.typeLabel,this.dayText(ev),this.sessLabel(ev.session)]), id=this.cardIds("ev",opts.key||ev.id), foot=opts.facts||opts.end;
+    return h("a",{key:opts.key||ev.id,className:`cc-card ${this.evFamily(ev)}`+(this.isOpen("event",ev.id)?" is-sel":""),href:this.href("event",ev.id),"data-ev":ev.id,"aria-current":this.curOf("event",ev.id),"aria-labelledby":id.lid,"aria-describedby":[opts.summary===false?"":id.did,foot?`${id.did}-f`:""].filter(Boolean).join(" ")||undefined},
       h("span",{className:"cc-kind",id:id.kid},this.evIcon(ev),h("span",{className:"cc-kind-l"},meta)),
       h("span",{className:"cc-card-t",id:id.tid},this.title(ev)),
       opts.summary===false?null:h("span",{className:"cc-card-s",id:id.did},opts.summary!=null?opts.summary:ev.summary),
+      foot?h("span",{className:"cc-card-f",id:`${id.did}-f`},opts.facts,opts.end):null,
       h("span",{className:"cc-go"},ICONS.next));
   }
   // A chip (personChip / placeChip view-model) as the event page draws it.
@@ -2361,6 +2299,12 @@ class Component extends DCLogic {
       :who.map(p=>h("span",{key:p.id,className:this.sealCls(p,"sm"),"aria-hidden":"true",style:styleOf(this.seal(p))},this.mono(p)));
     return h("span",{className:`cc-own is-${o.kind}`,id},seals,h("span",{className:said?"cc-sr":undefined},this.t(`quests.own.${o.kind}`,{names})));
   }
+  // The same as a list's tile (lineEl): the party's seal, or the portraits of those it is about, two of them in the room of one.
+  ownerTile(q){
+    const o=this.questOwner(q); if(!o) return { icon:this.statusIcon(q.statusTone), kind:"" };
+    const who=o.ids.map(x=>this.model.personById.get(x)), seals=o.kind==="group"?h("span",{className:"cc-seal is-party"}):who.map(p=>h("span",{key:p.id,className:this.sealCls(p),style:styleOf(this.seal(p))},this.mono(p)));
+    return { icoCls:"cc-line-own"+(o.kind!=="group"&&who.length>1?" is-many":""), icon:seals, kind:this.t(`quests.own.${o.kind}`,{names:who.map(p=>p.name).join(this.t("common.listSep"))}) };
+  }
   // One fact of an entry: the icon of what it is about (a concept of js/chronicle-icons.js) and the few words a list has
   // room for. `label` = the whole phrase, what a screen reader says and the mouse is told, when the words alone do not say it.
   // tone = what its colour means (danger, urgent, good, info, magic, story, unknown: --sem-*) or a state's own (.tone-<it>);
@@ -2392,13 +2336,15 @@ class Component extends DCLogic {
   }
   // An entry in one line, in every list's compact view: its icon, its title — whole, on two lines if need be —, and at the
   // end what tells it from the others (portraits, facts). `kind` is the word the icon stands for, read with the title; `why`,
-  // the line a search adds. ids = cardIds(…): named by title and kind, described by the rest, like the cards.
+  // the line a search adds. ids = cardIds(…): named by title and kind, described by the rest, like the cards. `facts` (factsEl)
+  // are a quiet line under the title; on a wide page they stand before the end, in the same line.
   lineEl(o){
-    const x=o.ids, by=[o.end?`${x.did}-e`:"",o.why?x.did:""].filter(Boolean).join(" ");
-    return h("a",{key:o.key||o.href,className:"cc-line"+(o.cls?` ${o.cls}`:"")+(o.open?" is-sel":""),href:o.href,"aria-current":o.current,"aria-labelledby":x.lid,"aria-describedby":by||undefined,...o.data},
+    const x=o.ids, by=[o.facts?`${x.did}-f`:"",o.end?`${x.did}-e`:"",o.why?x.did:""].filter(Boolean).join(" ");
+    return h("a",{key:o.key||o.href,className:"cc-line"+(o.facts?" has-facts":"")+(o.cls?` ${o.cls}`:"")+(o.open?" is-sel":""),href:o.href,"aria-current":o.current,"aria-labelledby":x.lid,"aria-describedby":by||undefined,...o.data},
       h("span",{className:o.icoCls||"cc-evico"},o.icon),
       h("span",{className:"cc-line-t"},h("span",{id:x.tid},o.title),o.kind?h("span",{className:"cc-sr",id:x.kid},o.kind):null),
       o.end?h("span",{className:"cc-line-e",id:`${x.did}-e`},o.end):null,
+      o.facts?h("span",{className:"cc-line-f",id:`${x.did}-f`},o.facts):null,
       o.why?h("span",{className:"cc-line-w",id:x.did},o.why):null);
   }
   // A status / result badge: the tone's icon and its label (never colour alone).
@@ -2470,43 +2416,43 @@ class Component extends DCLogic {
     const words=st.density==="compact"&&f.text?f.text.trim():"", found=words?this._found("chronicle"):null;
     const vm=groups.map(g=>{
       const first=g.evs[0], isOpen=!st.collapsedGroups[g.key];
-      let label, sub;
+      let label, sub, played=null;
       if(st.groupBy==="session"){
         const s=m.sessionByNo.get(first.session);
-        label=this.sessLabel(first.session); sub=[s&&s.title, s&&s.playedLabel?t("common.playedLower",{date:s.playedLabel}):""].filter(Boolean).join(" · ");
+        label=this.sessLabel(first.session); sub=s&&s.title||""; played=s&&s.playedLabel?this.factOf("played",{date:s.playedLabel}):null;
       } else {
         const sess=[...new Set(g.evs.map(e=>e.session))].sort((a,b)=>a-b);
         label=first.campaignDay!=null?t("common.day",{n:first.campaignDay}):t("common.undated");
         sub=[this.dateOf(first.campaignDay), sess.length>2&&sess[sess.length-1]-sess[0]===sess.length-1?this.sessRange(sess):sess.length>1?t("common.sessionsList",{list:sess.join(", ")}):this.sessLabel(sess[0])].filter(Boolean).join(" · ");
       }
-      // Cards only carry what the headings above them don't already say: the day when grouped by session.
-      // People, place, quests and map live in the entry.
+      // An entry only says what the headings above it do not: its session when grouped by day (each session told apart has its
+      // own heading), its day when grouped by session.
       const count=t("common.events",{count:g.evs.length});
-      const card=ev=>({
-        id:ev.id, href:this.href("event",ev.id), title:this.title(ev), summary:ev.summary, icon:this.evIcon(ev),
-        meta:[ev.typeLabel, st.groupBy==="session"?this.dayText(ev):""].filter(Boolean).join(" · "),
-        cls:`cc-card ${this.evFamily(ev)}`+(this.isOpen("event",ev.id)?" is-sel":""), current:this.curOf("event",ev.id), ...this.cardIds("ev",ev.id),
-      });
-      // The same in one line (compact): the icon says the kind, the portraits who took part. By session, the day is said where
-      // it changes. In a search, the words in their sentence, unless the title already holds them.
-      const lines=list=>list.map((ev,i)=>{ const vm=card(ev), day=st.groupBy==="session"&&(!i||this.dayText(list[i-1])!==this.dayText(ev))?this.dayText(ev):"", seals=this.sealsEl(ev.characterIds);
-        return this.lineEl({ key:ev.id, href:vm.href, ids:vm, ...this.evIco(ev), kind:vm.meta, title:words?this.hl(vm.title,words):vm.title, open:this.isOpen("event",ev.id), current:vm.current, data:{"data-ev":ev.id},
-          end:day||seals?h(Fragment,null,day?h("span",{className:"cc-line-m","aria-hidden":"true"},day):null,seals):null, why:words?this._why(found.hits.get(ev.id),words,"summary",null,100):null }); });
-      const shown=list=>(st.density==="compact"?{ lines:lines(list), events:[] }:{ lines:null, events:list.map(card) });
+      const placeOf=ev=>{ const p=ev.locationId&&m.placeById.get(ev.locationId); return p?this.factEl("place",p.name):null; }, dayOf=ev=>this.factOf("day",{day:this.dayText(ev)});
+      // Detailed: the card, with the first lines of its summary; at its foot where, when and who.
+      const card=ev=>this.eventCard(ev,{ meta:ev.typeLabel, facts:this.factsEl([placeOf(ev),st.groupBy==="session"?dayOf(ev):null]), end:this.sealsEl(ev.characterIds) });
+      // The same in one line (compact): the icon says the kind, the portraits who took part; on a wide page, where. By session,
+      // the day is said where it changes. In a search, the words in their sentence, unless the title already holds them.
+      const lines=list=>list.map((ev,i)=>{ const title=this.title(ev), day=this.dayText(ev), when=st.groupBy==="session"?h("span",{className:"cc-line-d","aria-hidden":"true"},!i||this.dayText(list[i-1])!==day?dayOf(ev):null):null, where=placeOf(ev), seals=this.sealsEl(ev.characterIds);
+        return this.lineEl({ key:ev.id, href:this.href("event",ev.id), ids:this.cardIds("ev",ev.id), ...this.evIco(ev), kind:this.metaLine([ev.typeLabel,st.groupBy==="session"?day:""]), title:words?this.hl(title,words):title, open:this.isOpen("event",ev.id), current:this.curOf("event",ev.id), data:{"data-ev":ev.id},
+          end:when||where||seals?h(Fragment,null,h("span",{className:"cc-line-p"},where),when,seals):null, why:words?this._why(found.hits.get(ev.id),words,"summary",null,100):null }); });
+      const shown=list=>list.length?(st.density==="compact"?lines(list):list.map(card)):null;
       // A day told in several sessions is divided by them, in the chosen order: each one folds, and in a long day only the
       // first starts open (a search or a filter opens them all: what it found is never behind a fold).
       const multi=(g.parts||[]).length>1;
-      const parts=!isOpen?[]:!multi?[{ cls:"cc-part", isOpen:true, ...shown(g.evs) }]:g.parts.map((pt,i)=>{
+      const parts=!isOpen?[]:!multi?[{ cls:"cc-part", isOpen:true, events:shown(g.evs) }]:g.parts.map((pt,i)=>{
         const s=m.sessionByNo.get(pt.no), key=`${g.key}:s${pt.no}`, own=st.collapsedGroups[key], ptOpen=own!=null?!own:narrowed||!i||g.evs.length<=FOLD_FROM;
         const n=t("common.events",{count:pt.events.length});
-        return { cls:"cc-part is-sess"+(ptOpen?"":" is-closed"), label:this.sessLabel(pt.no), title:s&&s.title||"", sub:s&&s.playedLabel?t("common.playedLower",{date:s.playedLabel}):"",
-          latest:pt.no===lastNo?t("chronicle.latestGroup"):"", count:pt.events.length, countAria:n, isOpen:ptOpen, onToggle:()=>this.toggleGroup(key,ptOpen), ...(ptOpen?shown(pt.events):{ events:[] }) };
+        return { cls:"cc-part is-sess"+(ptOpen?"":" is-closed"), label:this.sessLabel(pt.no), title:s&&s.title||"", played:s&&s.playedLabel?this.factOf("played",{date:s.playedLabel}):null,
+          latest:pt.no===lastNo?t("chronicle.latestGroup"):"", count:pt.events.length, countAria:n, isOpen:ptOpen, onToggle:()=>this.toggleGroup(key,ptOpen), events:ptOpen?shown(pt.events):null };
       });
       // A day (or session) told entirely in the latest session says so — "· la última", in the ribbon's colour.
       const latest=lastNo!=null&&g.evs.every(e=>e.session===lastNo)?t("chronicle.latestGroup"):"";
       return {
-        key:g.key, label, sub, latest, aria:[label,sub+(latest?` · ${latest}`:""),count].join(" — "), count:g.evs.length, countAria:count, isOpen, cls:"cc-group"+(isOpen?"":" is-closed"),
+        key:g.key, label, sub, played, latest, aria:[label,[sub,latest].filter(Boolean).join(" · "),count].join(" — "), count:g.evs.length, countAria:count, isOpen, cls:"cc-group"+(st.density==="compact"?"":" is-cards")+(isOpen?"":" is-closed"),
         onToggle:()=>this.toggleGroup(g.key,isOpen), parts,
+        // What it holds: its height until it is drawn (.cc-group, css/sections.css), so the page's length and its scroll are right from the start.
+        size:`--n:${parts.reduce((n,p)=>n+(p.events||[]).length,0)};--open:${parts.filter(p=>p.label&&p.isOpen).length};--shut:${parts.filter(p=>p.label&&!p.isOpen).length};`,
       };
     });
 
@@ -2653,25 +2599,35 @@ class Component extends DCLogic {
     const find=this._findVm("sessions"), r=this._found("sessions"), words=r.number==null?st.sessionsQuery:"";
     // Numeric session order (oldest first by default), with a marker for every unchronicled run. A search keeps
     // the order and shows the sessions found — the markers describe the whole list, so they step aside.
-    const card=s=>{
-      const title=s.title||this.sessLabel(s.no);
-      // Number, title, when, how much it holds, and how it ended — what one needs to pick the story up again (in a search:
-      // where the words were found); without a closing line, how it began. Who took part and which quests moved are in the log.
-      const line=(k,text)=>text?h("span",null,h("span",{className:"cc-why-k"},t(`find.field.${k}`),h("span",{className:"cc-sr"},": ")),words?this.hl(text,words):text):null, ids=this.cardIds("se",s.no);
-      return { isSession:true, no:s.no, aria:this.sessLabel(s.no), href:this.href("session",s.no), title:words?this.hl(title,words):title,
-        meta:this.metaLine([s.playedLabel?t("common.played",{date:s.playedLabel}):t("sessions.noDate"), s.dayText, s.eventIds.length?t("common.events",{count:s.eventIds.length}):""]),
-        line:this._why(r.hits.get(s.no),words)||line("ending",s.endedHere)||line("opening",s.startedHere)||(s.isStub?t("sessions.noLogYet"):""), ...ids, nid:ids.kid, lid:`${ids.kid} ${ids.tid}`,
-        cls:"cc-scard"+(this.isOpen("session",s.no)?" is-sel":""), current:this.curOf("session",s.no) };
+    // Its number as a seal, its title, and three facts: when it was played, the days it tells, how many events. Detailed, how it
+    // ended too — what one needs to pick the story up again; without a closing line, how it began — and who took part. In a
+    // search, where the words were found.
+    const latest=M.latestSession(m), compact=st.density==="compact";
+    const entry=(s,top)=>{
+      const name=s.title||this.sessLabel(s.no), title=words?this.hl(name,words):name, isLast=!!latest&&s.no===latest.no, no=this.sessLabel(s.no);
+      const ids=top?this.cardIds("la","session"):this.cardIds("se",s.no), vm={ key:s.no, href:this.href("session",s.no), current:this.curOf("session",s.no), open:this.isOpen("session",s.no) };
+      const facts=id=>this.factsEl([s.playedLabel?this.factOf("played",{date:s.playedLabel}):this.factEl("played",t("sessions.noDate"),{tone:"unknown"}), s.dayText?this.factOf("day",{day:s.dayText}):null, s.eventIds.length?this.factOf("events",{count:s.eventIds.length}):null],id);
+      const tag=isLast&&(top||!showLast)?h("span",{className:"cc-glatest"}," ",t("chronicle.latestGroup")):null, why=this._why(r.hits.get(s.no),words,"",null,compact?100:0), cls=isLast&&(top||desc)?"is-last":"", data={"data-se":s.no};
+      ids.lid=`${ids.kid} ${ids.tid}`;                 // «Sesión 17 — Tres golpes en el suelo»
+      if(compact) return this.lineEl({ ...vm, ids, cls, data, icoCls:"cc-scard-no", icon:s.no, kind:no, title:h(Fragment,null,title,tag), facts:facts(), why });
+      const said=(k,text)=>text?h("span",null,h("span",{className:"cc-why-k"},t(`find.field.${k}`),h("span",{className:"cc-sr"},": ")),words?this.hl(text,words):text):null;
+      const line=why||said("ending",s.endedHere)||said("opening",s.startedHere)||(s.isStub?t("sessions.noLogYet"):""), others=s.npcIds.length;
+      return h("a",{key:s.no,className:"cc-scard"+(cls?` ${cls}`:"")+(vm.open?" is-sel":""),href:vm.href,"aria-current":vm.current,"aria-labelledby":ids.lid,"aria-describedby":[`${ids.did}-q`,line?ids.did:"",`${ids.did}-f`].filter(Boolean).join(" "),...data},
+        h("span",{className:"cc-scard-no",id:ids.kid,"aria-label":no},s.no),
+        h("span",{className:"cc-cbody"},h("span",{className:"cc-ctitle",id:ids.tid},title,tag),facts(`${ids.did}-q`),line?h("span",{className:"cc-ctext",id:ids.did},line):null,
+          h("span",{className:"cc-card-f",id:`${ids.did}-f`},this.sealsEl(s.characterIds),others?this.factEl("character",`+${others}`,{label:t("sessions.others",{count:others})}):null)),
+        h("span",{className:"cc-go"},ICONS.next));
     };
-    const items=M.sessionListItems(m,{order:desc?"desc":"asc"}).filter(it=>!r.searching||(!it.gap&&r.hits.has(it.session.no)))
-      .map(it=>it.gap?{ isGap:true, text:it.from===it.to?t("sessions.gapOne",{n:it.from}):t("sessions.gapRange",{a:it.from,b:it.to}) }:card(it.session));
+    const gap=({from:a,to:b})=>h("div",{key:`gap${a}`,className:"cc-gap"},h("span",{"aria-hidden":"true"},t("sessions.gap",{n:a===b?a:`${a}–${b}`})),h("span",{className:"cc-sr"},a===b?t("sessions.gapOne",{n:a}):t("sessions.gapRange",{a,b})));
     // The latest one on top too, while it would otherwise be the last of a long list; beside an open entry there is no room.
-    const latest=M.latestSession(m), showLast=!!latest&&!desc&&!r.searching&&!st.route.kind&&items.length>3, ids=this.cardIds("la","session");
-    const last=showLast?{ ...card(latest), ...ids, lid:`${ids.kid} ${ids.tid}` }:null;
+    const showLast=!!latest&&!desc&&!r.searching&&!st.route.kind&&m.sessions.length>3;
+    const items=M.sessionListItems(m,{order:desc?"desc":"asc"}).filter(it=>!r.searching||(!it.gap&&r.hits.has(it.session.no)))
+      .map(it=>it.gap?gap(it):entry(it.session));
+    const last=showLast?entry(latest,true):null;
     const played=m.sessions.filter(s=>!s.isStub).length, found=r.hits.size;
     const status=r.searching?t("sessions.found",{shown:found,count:m.sessions.length}):"";
     this._findMsg.sessions=!r.searching?"":found?status:t("sessions.none");
-    return { items, last, noLast:!last, lastCls:"cc-lastsess"+(last?" has-last":""), sub:t("sessions.sub",{count:played}),
+    return { items, last, sub:t("sessions.sub",{count:played}), density:m.sessions.length?this._densityEl():null,
       ...this._barTools(h("div",{className:"cc-seg cc-lt",role:"group","aria-label":t("sessions.orderAria")},
         [["oldest",!desc,false],["latest",desc,true]].map(([k,on,to])=>h("button",{key:k,className:on?"is-on":"","aria-pressed":on,title:t(`sessions.${k}Title`),onClick:()=>this.setSessionsOrder(to)},t(`sessions.${k}`))))),
       find, hasSessions:m.sessions.length>0, placeholder:t("sessions.findPlaceholder"),
@@ -2688,40 +2644,50 @@ class Component extends DCLogic {
     // The tabs keep their meaning while searching: how many quests have each status.
     const tabs=[{key:"all",label:t("quests.all"),count:m.quests.length,tone:""},...statuses.map(st=>({key:st,label:labelOf(st),count:m.quests.filter(q=>q.status===st).length,tone:toneOf(st)}))]
       .map(tb=>({...tb,on:sel===tb.key,icon:tb.tone?this.statusIcon(tb.tone):null,cls:"cc-btn ghost"+(tb.tone?` tone-${tb.tone}`:"")+(sel===tb.key?" is-on":""),onClick:()=>this.setState({questStatus:tb.key})}));
-    // Each card says whose the quest is beside its title (its heading and the colour on its edge say the status), what is
-    // still owed for it, and when it last moved; the cast, places and events of each quest stay in its page. The giver may wrap inside its own words
-    // (a long name on a narrow phone would otherwise widen every card of the group); the session part stays whole.
-    // In a search the title's words are marked and the summary gives way to where the words were found.
-    const C=M.peer("calendar"), owed=q=>C&&C.openCommitments?C.openCommitments(m,{questId:q.id}).map(c=>({c,s:C.commitmentState(m,c)})):[], lastNo=(M.latestSession(m)||{}).no;
-    // What a quest still owes. What falls due at the same time says the deadline once, then each thing by its name.
+    // Each quest says whose it is (its heading says the status), what is still owed for it and when it last moved: compact, the
+    // owner's portrait, the title and the facts, the deadline first; detailed, its summary, each thing owed by its name and who
+    // gave it too. The cast, places and events of each quest stay in its page. In a search the title's words are marked, and
+    // the summary gives way to where the words were found (compact: a line saying so).
+    const C=M.peer("calendar"), compact=this.state.density==="compact", all=C&&C.openCommitments?C.openCommitments(m):[], lastNo=(M.latestSession(m)||{}).no;
+    const owed=q=>q.status==="active"?all.filter(c=>c.questIds.includes(q.id)).map(c=>({c,s:C.commitmentState(m,c)})):[];
+    // What a quest still owes. What falls due at the same time says the deadline once.
+    const byDue=(q,words)=>{ const same=new Map(); owed(q).forEach(x=>{ const w=words(x); same.set(w,[...(same.get(w)||[]),x]); }); return [...same]; };
     const dueWords=({s})=>[s.display==="pending"?"":s.label,s.dueText||t("calendar.dueUnknown"),s.leftText].filter(Boolean).join(" · ");
-    const dueEl=q=>{ const same=new Map(); owed(q).forEach(x=>{ const w=dueWords(x); same.set(w,[...(same.get(w)||[]),x]); });
-      return same.size?h("span",{className:"cc-dues"},[...same].map(([w,xs])=>{ const s=xs[0].s, when=h("span",{className:"cc-due-w"},w);
-        return h("span",{key:xs[0].c.id,className:"cc-due"+(s.display==="overdue"?" is-late":s.dueText?"":" is-undated")},iconOf("deadline"),
-          xs.length===1?h("span",null,h("b",null,xs[0].c.title)," · ",when):h("span",null,when,xs.map(({c})=>h("b",{key:c.id,className:"cc-due-i"},c.title)))); })):null; };
-    const card=(q,said)=>({ ...this.questRow(q), ...this.cardIds("qu",q.id,[`cc-qu-${q.id}-o`]), own:this.ownerEl(q,`cc-qu-${q.id}-o`,said), due:q.status==="active"?dueEl(q):null, title:words?this.hl(q.title,words):q.title, summary:this._why(r.hits.get(q.id),words,"summary")||(words?this.hl(q.summary,words):q.summary),
-      cls:`cc-qcard tone-${q.statusTone}`+(this.isOpen("quest",q.id)?" is-sel":""), current:this.curOf("quest",q.id),
-      foot:[q.giver?t("quests.givenBy",{name:q.giver}):"", this.metaLine([q.lastSession!=null?t(q.lastSession===lastNo&&q.status==="active"?"quests.inLatest":"quests.lastIn",{n:q.lastSession}):""])].filter(Boolean).join(" · ") });
+    const dueEl=(q,id)=>{ const same=byDue(q,dueWords);
+      return same.length?h("span",{className:"cc-dues",id},same.map(([w,xs])=>h("span",{key:xs[0].c.id,className:"cc-due"+(xs[0].s.display==="overdue"?" is-late":xs[0].s.dueText?"":" is-undated")},
+        this.dueFact(xs[0].s),xs.map(({c})=>h("b",{key:c.id,className:"cc-due-i"},c.title))))):null; };
+    const dueFacts=q=>{ const same=byDue(q,dueWords).map(([,xs])=>xs[0]), n=owed(q).length;
+      return n?[...same.filter(x=>x.s.dueShort).map(x=>this.dueFact(x.s,{key:x.c.id})), this.factOf("commitments",{count:n}), same.some(x=>!x.s.dueShort)?this.dueFact({}):null]:[]; };
+    const moved=q=>q.lastSession!=null?this.factOf(q.lastSession===lastNo&&q.status==="active"?"updated":"seen",{n:q.lastSession}):null;
+    const row=q=>{ const ids=this.cardIds("qu",q.id), facts=dueFacts(q);
+      return this.lineEl({ key:q.id, href:this.href("quest",q.id), ids, cls:`tone-${q.statusTone}`, ...this.ownerTile(q), title:words?this.hl(q.title,words):q.title, end:moved(q), facts:facts.length?this.factsEl(facts):null,
+        why:this._why(r.hits.get(q.id),words,"summary",null,100), open:this.isOpen("quest",q.id), current:this.curOf("quest",q.id) }); };
+    const card=(q,said)=>({ ...this.questRow(q), ...this.cardIds("qu",q.id,[`cc-qu-${q.id}-o`]), own:this.ownerEl(q,`cc-qu-${q.id}-o`,said), due:dueEl(q,`cc-qu-${q.id}-u`), title:words?this.hl(q.title,words):q.title, summary:this._why(r.hits.get(q.id),words,"summary")||(words?this.hl(q.summary,words):q.summary),
+      cls:`cc-qcard tone-${q.statusTone}`+(this.isOpen("quest",q.id)?" is-sel":""), current:this.curOf("quest",q.id), by:["d","u","f"].map(x=>`cc-qu-${q.id}-${x}`).join(" "),
+      foot:this.factsEl([q.giver?this.factEl("character",t("quests.givenBy",{name:q.giver})):null,moved(q)],`cc-qu-${q.id}-f`) });
     const recent=(a,b)=>(b.lastSession||0)-(a.lastSession||0)||this.cmp(a.title,b.title);
     // The status filter and the words apply together: a quest shows when it has the chosen status AND holds the words.
     const found=q=>!r.searching||r.hits.has(q.id);
     // Whose: the whole party's, somebody's own, or the ones about one member (their own, and those that name them).
     const owners=new Map(m.quests.map(q=>[q.id,this.questOwner(q)])), known=[...owners.values()].some(Boolean), pick=known?this.state.questWhose:"all";
     const theirs=q=>{ const o=owners.get(q.id); return pick==="all"||(!!o&&(o.kind===pick||(o.kind!=="group"&&o.ids.includes(pick)))); };
-    // The active quests stand in two columns, the party's and its members'; any other status is one list.
+    // The active quests: first those with a recorded deadline, the soonest first; then the party's and its members', side by
+    // side where there is room. Any other status is one list.
+    const hasDue=q=>owed(q).some(x=>x.s.dueShort), rank=q=>all.findIndex(c=>c.questIds.includes(q.id)), isGrp=q=>(owners.get(q.id)||{}).kind==="group";
+    const col=(label,list,cls,said)=>({ key:label||"0", label, cls:"cc-qcol"+(cls||""), icon:cls?iconOf("deadline"):null, count:list.length, lines:compact?list.map(row):null, items:compact?[]:list.map(q=>card(q,said)) });
     const cols=items=>{
-      const grp=items.filter(q=>(owners.get(q.id)||{}).kind==="group"), rest=items.filter(q=>!grp.includes(q));
-      return (grp.length&&rest.length?[[t("quests.colGroup"),grp],[t("quests.colMembers"),rest]]:[["",items]]).map(([label,list],i)=>({ key:String(i), label, count:list.length, items:list.map(q=>card(q,list===grp)) }));
+      const due=items.filter(hasDue).sort((a,b)=>rank(a)-rank(b)), left=items.filter(q=>!due.includes(q)), grp=left.filter(isGrp), rest=left.filter(q=>!isGrp(q)), one=!due.length&&!(grp.length&&rest.length);
+      return one?[col("",items)]:[due.length&&col(t("quests.colDue"),due," is-due"),grp.length&&col(t("quests.colGroup"),grp,"",true),rest.length&&col(t("quests.colMembers"),rest)].filter(Boolean);
     };
-    const groups=statuses.filter(st=>sel==="all"||sel===st).map(st=>{ const items=m.quests.filter(q=>q.status===st&&found(q)).filter(theirs).sort(recent), split=st==="active"?cols(items):[{ key:"0", label:"", count:items.length, items:items.map(q=>card(q)) }];
-        return {label:labelOf(st),count:items.length,items,cols:split,colsCls:"cc-qcols"+(split.length>1?" is-two":""),icon:this.statusIcon(toneOf(st)),cls:`cc-h2 tone-${toneOf(st)}`}; })
+    const groups=statuses.filter(st=>sel==="all"||sel===st).map(st=>{ const items=m.quests.filter(q=>q.status===st&&found(q)).filter(theirs).sort(recent), split=st==="active"?cols(items):[col("",items)];
+        return {label:labelOf(st),count:items.length,items,cols:split,colsCls:"cc-qcols"+(split.filter(c=>!c.icon).length>1?" is-two":""),icon:this.statusIcon(toneOf(st)),cls:`cc-h2 tone-${toneOf(st)}`}; })
       .filter(g=>g.items.length);
     const active=m.quests.filter(q=>q.status==="active").length;
     const shown=groups.reduce((n,g)=>n+g.items.length,0), others=[...r.hits.keys()].filter(id=>theirs(m.questById.get(id))).length-shown, narrowed=r.searching||pick!=="all";
     const status=narrowed?t("quests.found",{shown,count:m.quests.length}):"", only=sel!=="all"?t("quests.noneStatus",{status:labelOf(sel)}):"";
     const inOthers=others>0?t("quests.inOthers",{count:others}):"";
     this._findMsg.quests=!r.searching?"":shown?status:[t("quests.none"),only].filter(Boolean).join(" ");
-    return { groups, sub:t("quests.sub",{active,total:m.quests.length}),
+    return { groups, sub:t("quests.sub",{active}), density:m.quests.length?this._densityEl():null,
       ...this._barTools(h("div",{className:"cc-statusbar",role:"group","aria-label":t("quests.statusAria")},
         tabs.map(tb=>h("button",{key:tb.key,className:tb.cls,"aria-pressed":tb.on,onClick:tb.onClick},tb.icon,tb.label," ",h("span",{className:"cc-count"},tb.count)))),true),
       find, hasQuests:m.quests.length>0, placeholder:t(this.state.isMobile?"quests.findShort":"quests.findPlaceholder"),
@@ -2958,16 +2924,16 @@ class Component extends DCLogic {
   // ── "Previously on…" for one session ────────────────────────────────────────
   _recapVm(no){
     const m=this.model, t=this.t, rc=M.recapOf(m,no), s=rc.session;
-    const row=ev=>({ ...this.evRow(ev), summary:ev.summary, when:this.metaLine([ev.typeLabel,this.dayText(ev),ev.placeLabel]) });
     const shown=rc.curated?rc.highlights:rc.events;
     return {
       title:t("recap.title",{party:t("characters.partyName")}), isLatest:rc.isLatest, isStub:s.isStub,
-      sessionHref:this.href("session",s.no), sessionLabel:this.sessLabel(s.no), sessionTitle:s.title?` — ${s.title}`:"", when:this.sessionSub(s),
+      sessionHref:this.href("session",s.no), density:shown.length?this._densityEl():null,
+      facts:this.factsEl([this.factEl("session",h("a",{className:"cc-a",href:this.href("session",s.no)},this.sessLabel(s.no),s.title?` — ${s.title}`:"")), ...this.sessionFacts(s)]),
       summary:rc.summary, summaryLang:rc.summaryFallback?"en":t.meta.htmlLang, summaryFallback:rc.summaryFallback,
       endedHere:rc.endedHere,
-      eventsHeading:rc.curated?t("recap.highlights"):t("recap.recorded"), eventCount:String(shown.length), events:shown.map(row), noEvents:!shown.length,
-      decisions:rc.decisions.map(row), hasDecisions:rc.decisions.length>0,
-      pending:rc.pending.map(p=>this.plotVm(p)), hasPending:rc.pending.length>0, pendingCount:String(rc.pending.length),
+      eventsHeading:rc.curated?t("recap.highlights"):t("recap.recorded"), eventCount:String(shown.length), events:this.sessionEvents(shown), noEvents:!shown.length,
+      decisions:this.sessionEvents(rc.decisions), hasDecisions:rc.decisions.length>0,
+      pending:rc.pending.map((p,i)=>this.threadEl(p,`rc:${s.no}:${i}`,true)), hasPending:rc.pending.length>0, pendingCount:String(rc.pending.length),
       unresolved:rc.unresolved.map(u=>({ text:u.text, href:this.href("event",u.eventId), event:this.title(m.eventById.get(u.eventId)) })), hasUnresolved:rc.unresolved.length>0,
       closed:rc.closed.map(p=>p.name), hasClosed:rc.closed.length>0,
       quests:rc.quests.map(q=>this.questRow(q)), hasQuests:rc.quests.length>0, questCount:String(rc.quests.length), questsKey:`rq:${s.no}`,
@@ -2982,7 +2948,7 @@ class Component extends DCLogic {
   _buildDetail(){
     const r=this.state.route, st=this.state;
     // Memoized: the pane does not change while the map beside it is panned or zoomed.
-    const key=[routeHash(r),st.lang,st.isWide,st.isMobile,routeHash(this.sectionRoute(r.section))].join("|"), c=this._memo.detail;
+    const key=[routeHash(r),st.lang,st.isWide,st.isMobile,st.density,routeHash(this.sectionRoute(r.section))].join("|"), c=this._memo.detail;
     if(c&&c.key===key&&c.model===this.model&&c.docs===st.docs) return c.val;
     const val=this._buildDetailNow();
     this._memo.detail={key,model:this.model,docs:st.docs,val};
@@ -3058,7 +3024,7 @@ class Component extends DCLogic {
     return {
       title:this.title(ev), summary:ev.summary, description:ev.description, typeLabel:ev.typeLabel, icon:this.evIcon(ev), kickCls:`cc-kick ${this.evFamily(ev)}`,
       initial, leadCls:"cc-lead"+(initial?" drop":""),
-      kickWhen:this.dayText(ev), placeOnly:!pl&&ev.placeLabel?ev.placeLabel:"",
+      when:this.metaLine([this.dayText(ev),date]), party:this.sealsEl(ev.characterIds), placeOnly:!pl&&ev.placeLabel?ev.placeLabel:"",
       session:ev.session, sessionLabel:this.sessLabel(ev.session), sessionHref:this.href("session",ev.session), sessionTitle:s&&s.title?` — ${s.title}`:"",
       playedText:s&&s.playedLabel?t("common.played",{date:s.playedLabel}):"",
       worldWhen:worldParts.join(" · ")||ev.igLabel||t("common.notRecorded"),
@@ -3076,32 +3042,78 @@ class Component extends DCLogic {
   _sessionVm(s){
     const m=this.model, t=this.t, evs=s.eventIds.map(id=>m.eventById.get(id));
     const last=M.latestSession(m);
-    const people=[...s.characterIds,...s.npcIds], hasStart=!!(s.startedHere||s.igStart), hasEnd=!!(s.endedHere||s.igEnd);
-    const dates=[...new Set([s.days[0],s.days[s.days.length-1]].map(d=>this.dateOf(d)).filter(Boolean))].join(" – ");
+    const people=[...s.characterIds,...s.npcIds];
     // What the page holds, in its order: each block with its count, one tap away.
     const glob=this.globalVm(s.global), index=[["events","session.whatHappened",evs.length],["active","session.unresolved",s.activePlots.length],["closed","session.closedThis",s.completedPlots.length],
-      ["quests","session.questsInPlay",s.questIds.length],["effects","session.effects",s.effects.length],["global","session.global",glob.achievements.length+glob.allies.length+glob.enemies.length],
+      ["quests","session.questsInPlay",s.questIds.length],["global","session.global",glob.achievements.length+glob.allies.length+glob.enemies.length],["effects","session.effects",s.effects.length],
       ["cast","session.cast",people.length+s.placeIds.length]].filter(x=>x[2]).map(([id,key,count])=>({ label:t(key), count:String(count), go:()=>this._goBlock(id) }));
     return {
       index, hasIndex:index.length>2,
       no:s.no, kick:this.sessLabel(s.no), title:s.title||this.sessLabel(s.no), isStub:s.isStub, isLatest:last&&last.no===s.no,
-      playedText:s.playedLabel?t("common.played",{date:s.playedLabel}):t("session.dateNotRecorded"),
-      worldText:s.dayText?[s.dayText,dates].filter(Boolean).join(" · "):t("session.worldNotRecorded"),
+      facts:this.factsEl([...this.sessionFacts(s,true), s.igRest?this.factEl("rest",s.igRest,{label:`${t("session.lastRest")}: ${s.igRest}`}):null]),
       onFilter:()=>this.filterBy("session",String(s.no)),
-      // Where the session began and ended, with the in-game clock beside each — one block instead of two.
-      startedHere:s.startedHere||t("common.notRecorded"), endedHere:s.endedHere||t("common.notRecorded"), igStart:s.igStart||"", igEnd:s.igEnd||"", igRest:s.igRest||"",
-      hasStart, hasEnd, hasTime:hasStart||hasEnd||!!s.igRest,
-      events:evs.map(ev=>({...this.evRow(ev),summary:ev.summary,when:`${ev.typeLabel} · ${this.dayText(ev)}${ev.placeLabel?` · ${ev.placeLabel}`:""}`})),
+      ends:s.startedHere||s.endedHere||s.igStart||s.igEnd?[this.endEl(s,"began",s.startedHere,s.igStart),this.endEl(s,"ended",s.endedHere,s.igEnd)]:null,
+      events:this.sessionEvents(evs), density:evs.length?this._densityEl():null,
       eventCount:evs.length, noEvents:evs.length===0,
       quests:s.questIds.map(id=>m.questById.get(id)).sort((a,b)=>a.statusOrder-b.statusOrder).map(q=>this.questRow(q)), hasQuests:s.questIds.length>0,
       people:people.map(id=>this.personChip(m.personById.get(id))), hasPeople:people.length>0,
       places:s.placeIds.map(id=>this.placeChip(m.placeById.get(id))), hasPlaces:s.placeIds.length>0,
-      hasCast:people.length+s.placeIds.length>0, castCount:`${people.length+s.placeIds.length}`,
-      effects:s.effects, hasEffects:s.effects.length>0,
-      activePlots:s.activePlots.map(p=>this.plotVm(p)), hasActive:s.activePlots.length>0,
-      completedPlots:s.completedPlots.map(p=>this.plotVm(p)), hasCompleted:s.completedPlots.length>0,
+      hasCast:people.length+s.placeIds.length>0, castCount:`${people.length+s.placeIds.length}`, castKey:`sc:${s.no}`,
+      effects:s.effects, hasEffects:s.effects.length>0, effectCount:String(s.effects.length), effectsKey:`sx:${s.no}`,
+      activePlots:s.activePlots.map((p,i)=>this.threadEl(p,`sa:${s.no}:${i}`)), hasActive:s.activePlots.length>0,
+      completedPlots:s.completedPlots.map((p,i)=>this.threadEl(p,`sd:${s.no}:${i}`)), hasCompleted:s.completedPlots.length>0,
       ...glob,
     };
+  }
+  // When a session was played and the days it covers, as facts; `always`: what is not recorded is said.
+  sessionFacts(s,always){
+    const t=this.t, dates=[...new Set([s.days[0],s.days[s.days.length-1]].map(d=>this.dateOf(d)).filter(Boolean))].map(d=>this.metaLine([d])).join(" – ");
+    return [s.playedLabel?this.factOf("played",{date:s.playedLabel}):always?this.factEl("played",t("session.dateNotRecorded"),{tone:"unknown"}):null,
+      s.dayText?this.factOf("day",{day:[s.dayText,dates].filter(Boolean).join(" · ")}):always?this.factEl("calendar",t("session.worldNotRecorded"),{key:"day",tone:"unknown"}):null];
+  }
+  // Where a session began or ended: the log's in-game clock and place in its line, the whole scene in the fold.
+  endEl(s,which,text,when){
+    const t=this.t, label=h("span",{className:"cc-end-k"},t(`session.${which}`)), line=h("span",{className:"cc-disc-t"},label," ",h("span",{className:"cc-disc-s"},when||(text?"":t("common.notRecorded"))));
+    if(!text) return h("div",{key:which,className:"cc-end"},iconOf("place"),line);
+    return h("details",{key:`${which}:${s.no}`,className:"cc-disc is-end"},h("summary",null,iconOf("place"),line),h("div",{className:"cc-disc-b"},h("p",null,text)));
+  }
+  // The events of one session on its pages. Compact: a line each, under the place (and the day, when the session has more than
+  // one) they happened in, said once. Detailed: when and where in each, and what happened.
+  sessionEvents(evs){
+    if(this.state.density==="detailed") return h("div",{className:"cc-rows"},evs.map(ev=>{ const r=this.evRow(ev);
+      return h("a",{key:ev.id,className:r.cls,href:r.href},h("span",{className:r.icoCls},r.icon),h("span",{className:"cc-evrow-b"},
+        h("span",{className:"cc-evrow-m"},this.metaLine([ev.typeLabel,this.dayText(ev),ev.placeLabel])),h("span",{className:"cc-evrow-t"},r.title),h("span",{className:"cc-evrow-s"},ev.summary))); }));
+    const parts=[], days=new Set(evs.map(ev=>this.dayText(ev))).size>1;
+    evs.forEach(ev=>{ const day=this.dayText(ev), k=`${day}|${ev.placeLabel||""}`, p=parts[parts.length-1]; if(p&&p.k===k) p.evs.push(ev); else parts.push({k,day,place:ev.placeLabel,evs:[ev]}); });
+    return h("div",{className:"cc-evparts"},parts.map((p,i)=>h("section",{key:i},
+      p.place||days?h("h3",{className:"cc-evpart-h"},this.factsEl([days&&(!i||parts[i-1].day!==p.day)?this.factOf("day",{day:p.day}):null,p.place?this.factEl("place",p.place):null])):null,
+      h("div",{className:"cc-rows"},p.evs.map(ev=>this.lineEl({ key:ev.id, href:this.href("event",ev.id), ids:this.cardIds("log",ev.id), ...this.evIco(ev), kind:this.metaLine([ev.typeLabel,this.dayText(ev)]), title:this.title(ev), end:this.sealsEl(ev.characterIds) }))))));
+  }
+  // A thread of a session's log: its state's icon, its name and how many notes it has; opened, how it stands, its quest, and
+  // (not when `brief`) who is in it and the notes, one more tap away.
+  threadEl(plot,key,brief){
+    const t=this.t, p=this.plotVm(plot), q=p.questHref&&this.model.questById.get(plot.questId);
+    const who=p.npcs.map((n,i)=>h("li",{key:i},n.href?h("a",{className:"cc-a",href:n.href},n.name):h("span",{className:"cc-strong"},n.name),n.rest));
+    return h("details",{key,className:`cc-disc is-thread tone-${p.closed?"done":"active"}`},
+      h("summary",null,this.statusIcon(p.closed?"done":"active"),h("span",{className:"cc-disc-t"},p.name),!brief&&p.hasNotes?this.factEl("page",String(p.notes.length),{label:p.notesLabel}):null),
+      h("div",{className:"cc-disc-b"},
+        p.closed?h("p",{className:"cc-th-end"},h("span",{className:"cc-badge tone-done"},ICONS.check,p.closed)):null,
+        p.qt?h("p",{className:"cc-plot-q"},p.qt):null,
+        q?h("a",{className:"cc-act",href:p.questHref},iconOf("quest"),t("session.threadQuest",{title:q.title})):null,
+        !brief&&p.hasMore?h("details",{className:"cc-plot-more"},h("summary",null,p.moreLabel),
+          p.hasNpcs?h("div",{className:"cc-plot-k"},t("session.npcsPlaces")):null,p.hasNpcs?h("ul",{className:"cc-plot-npcs"},who):null,
+          p.hasNotes?h("div",{className:"cc-plot-k"},t("session.notes")):null,p.hasNotes?h("ul",{className:"cc-bullets notes"},p.notes.map((x,i)=>h("li",{key:i},x))):null):null));
+  }
+  // A long text for a page's lead: its first sentences, whole, and the rest (nothing when it is short enough to show at once).
+  leadOf(text){
+    const words=s=>s.split(/\s+/).filter(Boolean).length; if(words(text||"")<=LEAD_MAX) return [text,""];
+    let at=0;
+    while(at<text.length){
+      const left=text.slice(at).trimStart(), c=M.firstClause(left), dot=/\.[)\]}»”"'’]*$/.test(c.text);     // a clause that ends in «;» or «:» comes without it
+      if(!c.cut) return [text,""];
+      at=text.length-left.length+c.text.length+(dot?0:1); if(dot&&words(text.slice(0,at))>=LEAD_MIN) break;
+    }
+    return [text.slice(0,at).trim(),text.slice(at).trim()];
   }
   // Global Notes (the session log template's last part): achievements, allies and enemies at that session.
   // A name, place or affiliation links only on an exact recorded name, like a plot's who's-who.
@@ -3128,13 +3140,18 @@ class Component extends DCLogic {
       const events=stp.eventIds.map(id=>this.evRow(m.eventById.get(id)));
       const plots=stp.plots.map(p=>this.plotVm(p));
       return { key:`${q.id}:${stp.session}`, session:stp.session, label:this.sessLabel(stp.session), title:s&&s.title||"", href:this.href("session",stp.session), more:t("quest.openSession",{n:stp.session}),
-        sub:s&&s.playedLabel?t("common.playedLower",{date:s.playedLabel}):"", events, hasEvents:events.length>0, plots, isEmpty:!events.length&&!plots.length };
+        sub:s&&s.playedLabel?this.factOf("played",{date:s.playedLabel}):null, events, hasEvents:events.length>0, plots, isEmpty:!events.length&&!plots.length };
     }).reverse().map((st,i)=>({...st,isOpen:i===0||undefined}));
+    // First what is owed (its nearest recorded deadline, how many commitments), then who gave it and when it was told.
+    const C=M.peer("calendar"), owed=C?C.openCommitments(m,{questId:q.id}):[], due=owed.map(c=>C.commitmentState(m,c)).find(x=>x.dueShort), [start,rest]=this.leadOf(q.summary);
+    const range=q.firstSession==null?t("quest.notLinked"):q.firstSession===q.lastSession?t("quest.tableOne",{n:q.firstSession}):t("quest.tableRange",{a:q.firstSession,b:q.lastSession,count:q.progress.length});
     return {
-      title:q.title, summary:q.summary, badge:q.statusLabel, badgeCls:`cc-badge tone-${q.statusTone}`, badgeIcon:this.statusIcon(q.statusTone),
-      own:this.ownerEl(q), giver:q.giver, giverHref:giver?this.href("character",giver.id):null, giverPlain:!giver,
-      tableText:q.firstSession!=null?(q.firstSession===q.lastSession?t("quest.tableOne",{n:q.firstSession}):t("quest.tableRange",{a:q.firstSession,b:q.lastSession,count:q.progress.length})):t("quest.notLinked"),
-      dayText:q.dayText, onFilter:()=>this.filterBy("quest",q.id),
+      title:q.title, badge:q.statusLabel, badgeCls:`cc-badge tone-${q.statusTone}`, badgeIcon:this.statusIcon(q.statusTone),
+      own:this.ownerEl(q), onFilter:()=>this.filterBy("quest",q.id),
+      facts:this.factsEl([due?this.dueFact(due):null, owed.length?this.factEl("commitment",t("fact.commitmentsFull",{count:owed.length})):null,
+        q.giver?this.factEl("character",h(Fragment,null,t("quest.givenBy")," ",giver?h("a",{className:"cc-a",href:this.href("character",giver.id)},q.giver):q.giver)):null,
+        this.factEl("session",range), q.dayText?this.factOf("day",{day:q.dayText}):null]),
+      lead:[h("p",{key:"lead",className:"cc-lead"},start),rest?h("details",{key:`more:${q.id}`,className:"cc-disc is-plain cc-lead-more"},h("summary",null,t("quest.readOn")),h("p",{className:"cc-lead"},rest)):null],
       objectives:q.objectives, hasObjectives:q.objectives.length>0,
       people, hasPeople:people.length>0,
       places:q.placeIds.map(id=>this.placeChip(m.placeById.get(id))), hasPlaces:q.placeIds.length>0,
@@ -3473,14 +3490,14 @@ class Component extends DCLogic {
               ext:ready&&!!(SECTIONS.find(s=>s.id===sec)||{}).view };
     // The star in the reading pane (not built into the memoized pane, so toggling it is instant).
     const favRef=hasDetail&&d.open&&!d.notFound&&isEntryRoute(r)&&r.kind in FAV_KINDS?{kind:r.kind,id:String(r.id)}:null, favOn=!!favRef&&this.lib.isFavorite(favRef);
-    const recapEntry=latest&&(v.chronicle||v.sessions)?{ href:this.href("recap",latest.no), label:this.sessLabel(latest.no), title:latest.title?`· ${latest.title}`:"",
+    const recapEntry=latest&&(v.chronicle||v.sessions)?{ href:this.href("recap",latest.no), label:this.sessLabel(latest.no),
       sub:this.sessionSub(latest), aria:`${st.isTouch?`${t("recap.short")}: `:""}${t("recap.entry")} ${this.sessLabel(latest.no)}${latest.title?` · ${latest.title}`:""}` }:null;
     return {
       t:t.dict, htmlLang:t.meta.htmlLang, langs,
       appCls:"cc-app"+(isEntryRoute(r)&&!st.dataError?" has-entry":""), topTools:!st.isMobile,
       bodyCls:"cc-body"+(hasDetail?" has-detail":"")+(sec==="map"?" is-map":""),   // is-map: the map plate stays full size beside an entry (no open book)
       mainCls:"cc-main cc-scroll"+(sec==="map"?" is-map":""),
-      icons:ICONS, nav, moreTab, bottomNav,
+      icons:PAGE_ICONS, nav, moreTab, bottomNav,
       moreItems:secondary.filter(s=>!s.hidden).map(s=>item(s,"cc-sheet-item")),
       moreMenu:st.moreOpen&&!st.isMobile, moreSheet:st.moreOpen&&st.isMobile,
       onOpenMore:()=>this.setState(s=>({moreOpen:!s.moreOpen})), onCloseMore:()=>this.setState({moreOpen:false}), sheetRef:this.sheetRef,

@@ -293,12 +293,17 @@ A fact is an icon and few words: *≈ Día 41 · hora no registrada*, *S17*, *3*
 
 One choice for every list, *Compacta* (the default) or *Detallada*, kept in this browser (`chronicle-prefs.view`, written only when chosen ✓). In a view: `ui.view` says which, `ui.density()` draws the switch. In the Chronicle it shares the switch with the calendar: *Compacta · Detallada · Calendario*.
 
-**The compact line**, `ui.line({href, ids, icon, kind, title, end, why, open, current, data})`, is an `a.cc-line`: a tile with the icon (`.cc-evico`), the title, and at the end (`.cc-line-e`) what tells it from the others: portraits, facts.
+**The compact line**, `ui.line({href, ids, icon, icoCls, kind, title, end, facts, why, open, current, data})`, is an `a.cc-line`: a tile with the icon (`.cc-evico`), the title, and at the end (`.cc-line-e`) what tells it from the others: portraits, facts.
 
 - 46 px high; a long title takes a second line, it is never cut.
 - `kind` is the word the icon stands for. It is not drawn, so it is read with the title; `ids` (`ui.cardIds(kind, id)`) names the line by both and describes it by the rest, like the cards.
 - While a search is on, `why` adds the line that holds the words (`.cc-line-w`): `ui.why(hit, words, own, labelOf, max)`.
+- `facts` (`ui.facts([…])`) are one quiet line under the title; on a page 760 px wide or more they stand in the same line, before the end. `icoCls` changes the tile: a session's number, a quest's owner.
 - The open one carries the ribbon. Lines are parted by a rule, not by plates.
+
+**The card's foot**, `ui.eventCard(ev, {facts, end})`: the same facts under the text and what goes at their end; on a wide page, a column at the card's right.
+
+**An entry's page** says its facts under the title (`.cc-byline` with `ui.facts`), then its blocks, each heading with its icon. What is long is a fold opened by itself: a session's threads (`.cc-disc.is-thread`: the state's icon, the name, how many notes), where it began and ended (`.cc-disc.is-end`).
 
 ### States and dates
 

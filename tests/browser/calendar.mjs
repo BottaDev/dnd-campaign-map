@@ -538,8 +538,8 @@ await check("desktop · commitments (fixture): page, state, favourite and histor
   await goto(page, "#/chronicle/commitment/fx-limbo"); await page.waitForFunction(() => /soul moves on/.test((document.querySelector(".cc-detail .cc-doc-h") || {}).textContent || ""));
   assert(!(await page.textContent(".cc-detail .cc-defs")).includes("No consta"), "settled, it no longer matters");
   await goto(page, "#/sessions/session/8");
-  await page.waitForSelector(".cc-detail .cc-xblocks");
-  assert((await text(page, ".cc-detail .cc-xblocks")).includes("Días 32–35 · 4 días"), "a session's time in the story");
+  await page.waitForSelector(".cc-detail .cc-xblocks .cc-cal-span");     // its own block, wherever the page puts it
+  eq(await text(page, ".cc-detail .cc-xblocks .cc-cal-span"), "Días 32–35 · 4 días", "a session's time in the story");
   eq(await page.$$eval(".cc-detail .cc-cal-block .cc-cal-wrote", ps => ps.map(p => p.textContent)), ["3 Misuthar 867 – 6 Misuthar 867", "registrado como «32 Horisal 867 – 35 Horisal 867»"], "its dates, and what the log wrote");
   await goto(page, "#/chronicle");
   await page.waitForSelector(".cc-page");

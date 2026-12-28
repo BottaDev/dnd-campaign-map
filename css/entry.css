@@ -9,6 +9,10 @@
   .cc-byline:not(.is-marked)>.cc-a,.cc-step-more .cc-a,.cc-help-foot .cc-a{display:inline-block;padding-block:var(--tap-pad);}
   .cc-step-more{margin-bottom:0;} .cc-help-foot .cc-a{margin-block:calc(-1*var(--tap-pad));}
 }
+/* The line of facts under a title: an icon and a few words each. A link among them answers on 44px of its own, over its neighbours. */
+.cc-byline>.cc-facts{gap:4px 18px;} .cc-byline .cc-fact{align-items:flex-start;line-height:1.35;}
+.cc-byline .cc-fact .cc-ico{margin-top:calc((1lh - 16px)/2);} .cc-fact-v>.cc-a{position:relative;z-index:1;}
+@media (max-width:719px),(pointer:coarse){ .cc-byline:has(>.cc-facts){margin-block:0 12px;} .cc-fact-v>.cc-a{display:inline-block;padding-block:var(--tap-pad);margin-block:calc(-1*var(--tap-pad));} }
 .cc-chip-b .cc-chip-sub{white-space:normal;}     /* a class is never cut: it takes a second line */
 /* ── The reading page ── */
 .cc-doc{container:entry/inline-size;margin:0 auto;padding:0 max(var(--page-x),env(safe-area-inset-right)) 48px max(var(--page-x),env(safe-area-inset-left));}
@@ -54,9 +58,10 @@
 .cc-byline.is-marked{display:flex;flex-wrap:wrap;gap:4px 24px;} .cc-byline.is-marked>.cc-sep{display:none;}
 .cc-by{position:relative;display:inline-flex;flex-wrap:wrap;align-items:center;min-width:0;max-width:100%;padding-left:24px;}
 .cc-by>.cc-ico{position:absolute;left:0;top:calc((1lh - 18px)/2);width:18px;height:18px;color:var(--muted);}
+.cc-byline.is-marked:has(>.cc-seals){align-items:center;} .cc-byline>.cc-seals .cc-seal{width:24px;height:24px;}
 @media (max-width:719px),(pointer:coarse){
-  .cc-byline.is-marked{margin:-8px 0 4px;row-gap:0;line-height:1.4;}
-  .cc-by{column-gap:14px;min-height:44px;} .cc-by>.cc-ico{top:13px;} .cc-by>.cc-sep{display:none;}
+  .cc-byline.is-marked{margin:-8px 0 4px;row-gap:0;line-height:1.4;} .cc-byline.is-marked:has(>.cc-seals){margin-top:0;}
+  .cc-by{column-gap:14px;min-height:44px;} .cc-by>.cc-ico{top:13px;} .cc-by:has(+.cc-seals){min-height:24px;} .cc-by:has(+.cc-seals)>.cc-ico{top:calc((1lh - 18px)/2);} .cc-by>.cc-sep{display:none;}
   .cc-by .cc-a{position:relative;z-index:1;display:inline-block;min-width:44px;padding-block:var(--tap-pad);}
 }
 .cc-sep{padding:0 .4em;color:var(--muted);}
@@ -95,14 +100,26 @@
 .cc-lore-warn{display:flex;gap:8px;margin:10px 0 0;font-size:var(--fs-meta);line-height:1.45;color:var(--body);}
 .cc-lore-warn::before{content:"\26A0\FE0E";flex:none;color:var(--warning);}
 .cc-lore-foot{max-width:var(--m-card);margin:12px 0 0;font-size:var(--fs-fine);line-height:1.5;color:var(--muted);}
+/* The rest of a long summary: under its first sentences, where it goes on */
+.cc-lead-more>summary{width:fit-content;gap:6px;color:var(--gilt);font-size:var(--fs-meta);} .cc-lead:has(+.cc-lead-more){margin-bottom:0;} .cc-lead-more>.cc-lead{margin-top:4px;}
+/* A session, in short: where it began and ended (a line of the log each, the scene in its fold), its events by place, its
+   threads opened one by one */
+.cc-ends{margin:0 0 14px;} .cc-end,.cc-disc.is-end>summary{display:flex;align-items:flex-start;gap:10px;min-height:44px;padding:11px 4px;font-size:var(--fs-meta);line-height:1.4;}
+.cc-disc.is-end{margin:0;} .cc-disc.is-end+.cc-disc.is-end{border-top:0;} .cc-end{border-bottom:1px solid var(--line);} .cc-end:first-child{border-top:1px solid var(--line);}
+.cc-end>.cc-ico,.cc-disc.is-end>summary>.cc-ico{flex:none;width:18px;height:18px;margin-top:1px;color:var(--muted);} .cc-disc.is-end>summary::after{margin-top:0;}
+.cc-end-k{margin-right:6px;font-weight:600;color:var(--title);} .cc-disc.is-end p{max-width:var(--m-card);margin:0;font-size:var(--fs-body);line-height:1.5;color:var(--body);}
+.cc-h2row{display:flex;align-items:center;justify-content:space-between;gap:4px 12px;margin:28px 0 8px;} .cc-h2row>.cc-h2{display:block;flex:1;min-width:0;margin:0;text-wrap:balance;} .cc-h2row>.cc-h2 .n{margin-left:4px;} .cc-h2row>.cc-density{flex:none;}
+.cc-evpart-h{margin:0;padding:12px 8px 4px;font:inherit;} .cc-evparts>section:first-child>.cc-evpart-h{padding-top:4px;} .cc-evpart-h .cc-fact{font-weight:400;color:var(--muted);}
+.cc-threads .cc-disc{margin:0;} .cc-threads .cc-disc+.cc-disc{border-top:0;}
+.cc-disc.is-thread>summary>.cc-ico{flex:none;color:var(--tone);} .cc-disc.is-thread>summary>.cc-fact{margin-left:auto;} .cc-disc.is-thread>summary:has(>.cc-fact)::after{margin-left:0;}
+.cc-disc.is-thread>.cc-disc-b{padding-left:33px;} .cc-th-end{margin:0 0 8px;}
+.cc-where-k{display:flex;align-items:center;gap:6px;} .cc-where-k .cc-ico{width:16px;height:16px;}
 /* Session-log plots: a ruled paragraph (open thread = active, closed = done); NPC lists and notes fold away */
 .cc-plot{position:relative;padding:2px 0 2px 16px;border-left:2px solid var(--st-active);}
 .cc-plot+.cc-plot{margin-top:20px;}
 .cc-plot.done{border-left-color:var(--st-done);}
 .cc-plot-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:5px;}
 .cc-plot-n{font-size:var(--fs-read);font-weight:600;color:var(--title);}
-.cc-plot-h a.cc-badge{position:relative;}
-.cc-plot-h a.cc-badge::after{content:"";position:absolute;inset:-11px -6px;}   /* 44px touch target around the small badge */
 .cc-plot-q{max-width:var(--m-card);font-size:var(--fs-body);line-height:1.5;color:var(--body);margin:0 0 4px;}
 .cc-plot-more>summary{display:inline-flex;align-items:center;gap:6px;min-height:44px;font-size:var(--fs-meta);font-weight:600;color:var(--gilt);}
 .cc-plot-k{margin:6px 0 5px;}
@@ -155,7 +172,6 @@ a.cc-crumb:hover>span{text-decoration-color:var(--gilt);}
 .cc-where{margin:2px 0 18px;padding:2px 0 2px 14px;border-left:2px solid var(--gilt-dim);}
 .cc-where-k{margin-bottom:3px;}
 .cc-where-t{max-width:var(--m-card);margin:0;font-size:var(--fs-body);line-height:1.55;color:var(--body);}
-.cc-plot-q.clamp{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;}
 @media (max-width:419px){ .cc-docmap{width:44px;padding:0;justify-content:center;} .cc-docmap span{display:none;} }
 /* A long entry's index: its blocks, one tap away. A block's own quiet line under its heading. */
 .cc-idx{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px;}

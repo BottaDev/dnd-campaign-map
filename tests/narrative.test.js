@@ -3,7 +3,7 @@
 "use strict";
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { Model, I18N, PCS, campaign, ev, loadFrozenData, buildFrozen, ids } = require("./helpers");
+const { Model, I18N, PCS, campaign, ev, loadFrozenData, buildFrozen, ids, readText } = require("./helpers");
 
 const big = ev("big", ["mortis"], {
   type: "revelation", questIds: ["q1"],
@@ -82,4 +82,12 @@ test("7 · the real events.json keeps its ids and needs no change", () => {
   const raw = loadFrozenData();
   assert.ok(raw.events.every(e => e.unresolved === undefined), "nothing was filled in automatically");
   assert.deepEqual(ids(buildFrozen("en").events).sort(), raw.events.map(e => e.id).sort());
+});
+
+test("8 · on the page what changed and what is still open are told apart by their icon as well as their words", () => {
+  const html = readText("index.html");
+  assert.match(html, /<sc-if value="\{\{ e\.hasConsequences \}\}">\s*<h2 class="cc-h2">\{\{ icons\.check \}\}\{\{ t\.event\.consequences \}\}<\/h2>/);
+  assert.match(html, /<sc-if value="\{\{ e\.hasUnresolved \}\}">\s*<h2 class="cc-h2">\{\{ icons\.open \}\}\{\{ t\.event\.unresolved \}\}<\/h2>/);
+  assert.match(html, /const PAGE_ICONS = \{ \.\.\.ICONS, open:iconOf\("unknown"\)/, "the icon of what is not known or settled");
+  assert.match(html, /<sc-if value="\{\{ s\.hasActive \}\}">\s*<h2 class="cc-h2" data-blk="active" tabIndex="-1">\{\{ icons\.open \}\}/, "a session's open threads too");
 });

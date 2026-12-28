@@ -50,7 +50,7 @@ test("2 · Sessions is always explained; every step adapts to what the campaign 
   // The old tour showed Sessions only when no session existed: now it is in every plan.
   for (const c of [ctx(), ctx({ latest: null, hasSessions: false }), ctx({ hasEvents: false, hasSessions: false, hasQuests: false })])
     assert.ok(ids(Tour.plan("main", c)).includes("sessions"));
-  assert.equal(S.sessions.text(ctx(), el(".cc-scard")), "sessions", "a real session as the example");
+  assert.equal(S.sessions.text(ctx(), el("[data-se]")), "sessions", "a real session as the example");
   assert.equal(S.sessions.text(ctx({ hasSessions: false }), el(".cc-sechead")), "sessionsNone", "the section explained, nothing invented");
   assert.equal(S.chronicle.text(ctx(), el(".cc-group")), "chronicle");
   assert.equal(S.chronicle.text(ctx(), el("[data-ev]")), "chronicle");
@@ -266,7 +266,7 @@ function harness({ isMobile = false, events = true, sessions = true, quests = tr
   const log = [], pending = [];
   const E = {
     tabs: new El("tabs"), bottom: new El("bottom"), group: new El("group", { is: [".cc-group"] }), card: new El("card", { is: ["[data-ev]"] }),
-    empty: new El("empty", { is: [".cc-empty"] }), chead: new El("chead"), scard: new El("scard", { is: [".cc-scard"] }),
+    empty: new El("empty", { is: [".cc-empty"] }), chead: new El("chead"), scard: new El("scard", { is: ["[data-se]"] }),
     sechead: new El("sechead", { is: [".cc-sechead"] }), statusbar: new El("statusbar", { is: [".cc-statusbar"] }),
     searchbtn: new El("searchbtn"), helpBtn: new El("help?"), sheetHelp: new El("More→Help"),
     marker: new El("marker", { rect: [630, 400, 26, 26], is: [".cc-marker"], attrs: { "data-ev": "s12_07", "data-kind": "pin" } }), others: [],
@@ -281,7 +281,7 @@ function harness({ isMobile = false, events = true, sessions = true, quests = tr
       ".cc-top .cc-searchbtn": [E.searchbtn], ".cc-searchbtn": [E.searchbtn],
       ".cc-top [data-tour=help]": isMobile ? [] : [E.helpBtn], ".cc-sheet [data-tour=help]": isMobile && s.more ? [E.sheetHelp] : [],
       ...(home ? { ".cc-group": events ? [E.group] : [], ".cc-evlist [data-ev]": events ? [E.card] : [], ".cc-empty": events ? [] : [E.empty], ".cc-sechead": [E.chead] } : {}),
-      ...(sec === "sessions" ? { ".cc-list .cc-scard": sessions ? [E.scard] : [], ".cc-sechead": [E.sechead] } : {}),
+      ...(sec === "sessions" ? { ".cc-list [data-se]": sessions ? [E.scard] : [], ".cc-sechead": [E.sechead] } : {}),
       ...(sec === "quests" ? { ".cc-statusbar": [E.statusbar], ".cc-sechead": [E.sechead] } : {}),
       ...(onMap ? { ".cc-vp": [E.vp], ".cc-marker": E.vp.q[".cc-marker"], ".cc-mapbar": [E.mapbar], ".cc-zoom": [E.zoom], ".cc-vp [data-popup]": s.popup ? [E.popupEl] : [] } : {}),
     };

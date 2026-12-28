@@ -293,7 +293,7 @@ await check("bar · «Más»: by mouse and by keyboard; it takes the open sectio
   await more.click();
   eq(await page.getAttribute(".cc-menu a[href='#/battles']", "aria-current"), "page", "marked in the menu");
   await page.click(".cc-tab[href='#/sessions']");
-  await page.waitForSelector(".cc-scard");
+  await page.waitForSelector(".cc-list [data-se]");
   eq([await menu(), (await more.locator(".cc-tab-label").textContent()).trim()], [0, "Más"], "one click to another tab");
   await more.click();
   await page.mouse.click(40, 500);
@@ -426,7 +426,7 @@ await check("map · an open card keeps its marker on screen when the phone is tu
   for (const size of [[390, 844], [844, 390], [320, 568], [844, 390]]) { await sizeTo(page, size); eq(await seen(), true, `${size.join("×")}: the card's marker`); }
   await sizeTo(page, [390, 844]);
   const net = on => page.evaluate(on => { Object.defineProperty(navigator, "onLine", { configurable: true, get: () => on }); dispatchEvent(new Event(on ? "online" : "offline")); }, on);
-  await page.evaluate(() => { location.hash = "#/sessions"; }); await page.waitForSelector(".cc-scard"); await net(false); await page.waitForSelector(".cc-offline");
+  await page.evaluate(() => { location.hash = "#/sessions"; }); await page.waitForSelector(".cc-list [data-se]"); await net(false); await page.waitForSelector(".cc-offline");
   await page.evaluate(() => { location.hash = "#/map"; }); await page.waitForSelector(".cc-marker"); await page.waitForTimeout(800);
   await page.evaluate(() => { location.hash = "#/map/at/s11_04"; }); await page.waitForTimeout(800);
   await page.locator(".cc-offline button").click(); await page.waitForTimeout(600);
@@ -867,10 +867,13 @@ await check("places · ES → EN keeps the filter and the folding; labels transl
 
 // ── Sessions and Quests: their own searches ────────────────────────────────
 const sessionFind = 'input[aria-label="Buscar sesiones"]', questFind = 'input[aria-label="Buscar misiones"]', charFind = 'input[aria-label="Buscar un personaje"]';
-const sessionNos = page => page.$$eval(".cc-main .cc-scard-no", els => els.map(e => +e.textContent));
-const questTitles = page => page.$$eval(".cc-main a.cc-qcard .cc-ctitle", els => els.map(e => e.textContent));
+const sessionNos = page => page.$$eval(".cc-main .cc-list .cc-scard-no", els => els.map(e => +e.textContent));
+// A list's entry is a line (compact, as it opens) or a card (detailed): the same hooks find both.
+const QUEST = ".cc-main .cc-qcol a", TITLE = ":is(.cc-line-t>span:first-child,.cc-ctitle)", TEXT = ":is(.cc-line-w,.cc-ctext)";
+const detailed = async page => { await page.click(".cc-main .cc-density button:last-child"); await page.waitForSelector(".cc-main :is(.cc-scard,.cc-qcard)"); };
+const questTitles = page => page.$$eval(`${QUEST} ${TITLE}`, els => els.map(e => e.textContent));
 const typeIn = async (page, sel, q) => { await page.fill(sel, q); await page.waitForTimeout(120); };
-const whyLabels = page => page.$$eval(".cc-main .cc-scard, .cc-main .cc-qcard", cs => cs.map(c => { const k = c.querySelector(".cc-why-k"); return k ? k.textContent.replace(/:\s*$/, "").trim() : ""; }));
+const whyLabels = page => page.$$eval(`.cc-main .cc-list>[data-se], ${QUEST}`, cs => cs.map(c => { const k = c.querySelector(".cc-why-k"); return k ? k.textContent.replace(/:\s*$/, "").trim() : ""; }));
 const fold = s => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 
 await check("sessions · search: a number, a title, what was recorded, accents and case; the count and why each appeared; the order kept; no results", async () => {
@@ -883,14 +886,14 @@ await check("sessions · search: a number, a title, what was recorded, accents a
   eq(await sessionNos(page), [1], "1 is session 1 — not 10 to 17");
   eq(await page.locator(".cc-main .cc-gap").count(), 0, "a search leaves the gap markers out");
   await typeIn(page, sessionFind, "vigilados");
-  eq(await page.$$eval(".cc-main .cc-scard .cc-ctitle mark", ms => ms.map(m => m.textContent)), ["Vigilados"], "the title's words, marked");
+  eq(await page.$$eval(`.cc-list ${TITLE} mark`, ms => ms.map(m => m.textContent)), ["Vigilados"], "the title's words, marked");
   // A word told in the logs: an event, an opening line, a plot, an effect — each card says where.
   await typeIn(page, sessionFind, "incienso");
   eq(await sessionNos(page), [8, 10, 11, 12, 13, 17], "what was recorded");
   eq((await page.textContent("#cc-sessions-status")).trim(), "6 de 11 sesiones", "the count");
   eq(await whyLabels(page), ["Acontecimiento", "Comenzó", "Hilo", "Efecto", "Acontecimiento", "Acontecimiento"], "where the words were found");
-  eq(await page.$$eval(".cc-main .cc-scard .cc-ctext mark", ms => ms.map(m => m.textContent.toLowerCase())), ["incienso", "incienso", "incienso", "incienso", "incienso", "incienso"], "the word marked in its sentence");
-  const markBg = await page.$eval(".cc-main .cc-scard .cc-ctext mark", m => getComputedStyle(m).backgroundColor);
+  eq(await page.$$eval(`.cc-list ${TEXT} mark`, ms => ms.map(m => m.textContent.toLowerCase())), ["incienso", "incienso", "incienso", "incienso", "incienso", "incienso"], "the word marked in its sentence");
+  const markBg = await page.$eval(`.cc-list ${TEXT} mark`, m => getComputedStyle(m).backgroundColor);
   eq(markBg, "rgba(203, 166, 93, 0.3)", "a faint gilt underlay, not a bright yellow");
   eq(await page.getAttribute(sessionFind, "aria-describedby"), "cc-sessions-status", "the field is described by its count");
   await page.screenshot({ path: path.join(OUT, "find-sessions-1280.png") });
@@ -975,17 +978,18 @@ await check("sessions · a search survives opening a session and coming back —
   let { ctx, page } = await open(DESKTOP, "#/sessions");
   await typeIn(page, sessionFind, "Vasselheim");
   const found = await sessionNos(page);
-  await page.click('.cc-main a.cc-scard[href="#/sessions/session/11"]');
+  await page.click('.cc-list a[href="#/sessions/session/11"]');
   await page.waitForFunction(() => location.hash === "#/sessions/session/11");
   await page.waitForSelector(".cc-detail .cc-doc-h");
   eq([await page.inputValue(sessionFind), await sessionNos(page)], ["Vasselheim", found], "the list beside the entry keeps its search");
-  eq(await page.locator(".cc-main .cc-scard.is-sel .cc-scard-no").textContent(), "11", "the open session is marked in the results");
+  eq(await page.locator(".cc-list .is-sel .cc-scard-no").textContent(), "11", "the open session is marked in the results");
   await page.screenshot({ path: path.join(OUT, "find-sessions-1280-open.png") });
   await page.click(".cc-docbar .cc-wide-only");                                    // ✕ closes the entry
   await page.waitForFunction(() => location.hash === "#/sessions");
   eq(await page.inputValue(sessionFind), "Vasselheim", "closed: still searching");
   await ctx.close();
   ({ ctx, page } = await open(PHONE, "#/sessions"));
+  await detailed(page);
   await page.click(".cc-seg.cc-lt button:last-child");                            // latest first
   await typeIn(page, sessionFind, "Cassandra");
   const nos = await sessionNos(page);
@@ -993,7 +997,7 @@ await check("sessions · a search survives opening a session and coming back —
   const scrolled = await page.evaluate(() => { const m = document.querySelector(".cc-main"); m.scrollTop = 300; return m.scrollTop; });
   assert(scrolled > 50, `the results scroll (${scrolled})`);
   await page.waitForTimeout(150);
-  await page.locator(".cc-main .cc-scard").nth(2).tap();
+  await page.locator(".cc-list [data-se]").nth(2).tap();
   await page.waitForFunction(() => location.hash === "#/sessions/session/13");
   await page.locator(".cc-back").first().tap();
   await page.waitForFunction(() => location.hash === "#/sessions");
@@ -1024,12 +1028,12 @@ await check("quests · search AND status: the words survive status changes, the 
   await typeIn(page, questFind, "Cassandra");
   const active = await questTitles(page);
   eq(active.length, 8, `active quests holding Cassandra: ${active}`);
-  assert(await page.$$eval(".cc-main a.cc-qcard .cc-badge", bs => bs.every(b => b.textContent.trim() === "En curso")), "only active ones");
+  eq(await page.$$eval(".cc-main .cc-qcols", cs => cs.map(c => c.previousElementSibling.textContent.replace(/\s*\d+\s*$/, "").trim())), ["En curso"], "only active ones");
   eq((await page.textContent("#cc-quests-status")).trim(), "8 de 21 misiones", "the count against every quest");
   eq(await counts(), all, "the tabs keep counting every quest of their status");
   eq((await page.textContent(".cc-main .cc-results .cc-linkbtn")).trim(), "Ver 2 en otros estados", "the matches the status hides, one tap away");
   assert((await whyLabels(page)).includes("Sesión 8"), "a session note says which session");
-  eq(await page.$$eval(".cc-main a.cc-qcard mark", ms => [...new Set(ms.map(m => m.textContent))]), ["Cassandra"], "marked in titles and reasons");
+  eq(await page.$$eval(`${QUEST} mark`, ms => [...new Set(ms.map(m => m.textContent))]), ["Cassandra"], "marked in titles and reasons");
   await page.screenshot({ path: path.join(OUT, "find-quests-1280.png") });
   await tab("Completada").click();
   await page.waitForTimeout(120);
@@ -1062,7 +1066,7 @@ await check("quests · status and words survive opening a quest and Back (phone)
   await page.locator(".cc-statusbar button", { hasText: "En curso" }).tap();
   await typeIn(page, questFind, "Cassandra");
   const titles = await questTitles(page);
-  await page.locator(".cc-main a.cc-qcard").nth(1).tap();
+  await page.locator(QUEST).nth(1).tap();
   await page.waitForFunction(() => /^#\/quests\/quest\//.test(location.hash));
   await page.waitForSelector(".cc-doc-h");
   await page.locator(".cc-back").first().tap();
@@ -1136,14 +1140,14 @@ for (const [w, h] of [[320, 640], [360, 740], [390, 844], [720, 1000], [768, 102
       assert(box[0] >= 40 && box[1] >= 40 && box[2], `${name}: ✕ ${box}`);
       const sw = await page.evaluate(() => [document.documentElement.scrollWidth, document.querySelector(".cc-main").scrollWidth - document.querySelector(".cc-main").clientWidth]);
       assert(sw[0] <= w && sw[1] <= 0, `${name}: horizontal scroll ${sw}`);
-      assert((await page.locator(".cc-main .cc-scard, .cc-main .cc-qcard, .cc-main .cc-row, .cc-main .cc-pcard").count()) > 0, `${name}: results`);
+      assert((await page.locator(`.cc-list>[data-se], ${QUEST}, .cc-main .cc-row, .cc-main .cc-pcard`).count()) > 0, `${name}: results`);
       await page.screenshot({ path: path.join(OUT, `find-${name}-${w}.png`) });
     }
     if (w >= 1024) {                                                             // the open book: the list keeps its search beside the entry
       await page.evaluate(() => { location.hash = "#/quests"; });
-      await page.waitForSelector(".cc-main a.cc-qcard");
+      await page.waitForSelector(QUEST);
       eq(await page.inputValue(questFind), "Vasselheim", "back on Quests: its search is still there");
-      await page.locator(".cc-main a.cc-qcard").first().click();
+      await page.locator(QUEST).first().click();
       await page.waitForSelector(".cc-detail .cc-doc-h");
       eq(await page.inputValue(questFind), "Vasselheim", "beside the open quest");
       await page.screenshot({ path: path.join(OUT, `find-quests-${w}-open.png`) });
@@ -1262,14 +1266,14 @@ await check("order · Chronicle opens latest first, Sessions oldest first; both 
   eq((await page.textContent(sortBtn)).trim(), "Oldest first", "English label");
   // Sessions: its own default, its own preference.
   await page.evaluate(() => { location.hash = "#/sessions"; });
-  await page.waitForSelector(".cc-scard");
-  const nos = () => page.$$eval(".cc-scard-no", els => els.map(e => +e.textContent));
+  await page.waitForSelector(".cc-list [data-se]");
+  const nos = () => page.$$eval(".cc-list .cc-scard-no", els => els.map(e => +e.textContent));
   const s0 = await nos();
   eq(s0, s0.slice().sort((a, b) => a - b), "Sessions oldest first by default (numeric: 10 after 8)");
   await page.click(".cc-seg.cc-lt button:last-child");                            // beside the Sessions search
   eq(await nos(), s0.slice().reverse(), "latest first");
   await page.reload();
-  await page.waitForSelector(".cc-scard");
+  await page.waitForSelector(".cc-list [data-se]");
   eq(await nos(), s0.slice().reverse(), "Sessions choice kept after reload");
   await page.evaluate(() => { location.hash = "#/chronicle"; });
   await page.waitForSelector(".cc-glabel");
@@ -1296,10 +1300,10 @@ await check("cards · every event card has its type icon (family colour) and lab
   const { ctx, page } = await open({ viewport: { width: 360, height: 740 }, hasTouch: true, isMobile: true }, "#/chronicle");
   await page.click(".cc-modes button:has-text('Detallada')");
   for (let b; (b = await page.$(".cc-sesshead[aria-expanded=false]"));) await b.click();
-  // A screen reader hears the title and the kind, not the whole card; the text is its description.
+  // A screen reader hears the title and the kind, not the whole card; the text and the facts under it are its description.
   eq(await page.$$eval("a.cc-card", as => as.filter(a => {
-    const said = a.getAttribute("aria-labelledby").split(" ").map(id => document.getElementById(id)), d = document.getElementById(a.getAttribute("aria-describedby"));
-    return !(said.length === 2 && said[0] === a.querySelector(".cc-card-t") && said[1] === a.querySelector(".cc-kind") && d === a.querySelector(".cc-card-s"));
+    const said = a.getAttribute("aria-labelledby").split(" ").map(id => document.getElementById(id)), [d, foot, ...more] = a.getAttribute("aria-describedby").split(" ").map(id => document.getElementById(id));
+    return !(said.length === 2 && said[0] === a.querySelector(".cc-card-t") && said[1] === a.querySelector(".cc-kind") && d === a.querySelector(".cc-card-s") && foot && foot === a.querySelector(".cc-card-f") && !more.length);
   }).length), 0, "every card's name and description");
   const cards = await page.$$eval("a.cc-card", as => as.map(a => {
     const svg = a.querySelector(".cc-kind svg"), t = a.querySelector(".cc-card-t"), meta = a.querySelector(".cc-kind-l");
@@ -1385,8 +1389,93 @@ await check("density · a compact line says why it was found, with the words mar
   await ctx.close();
 });
 
+await check("density · Sessions and Quests open compact: a line each, nothing cut, every fact in words too; the latest session and the dated quest first; Detallada gives the rest", async () => {
+  for (const [lang, L] of [["es-AR", { played: /Jugada el \d/, day: /En el mundo: /, evs: /\d+ acontecimientos?/, last: "la última", gaps: ["3–7 sin crónica", "9 sin crónica"], due: "Con plazo", when: /Plazo: ≈ Día 41 · Vence/, seen: /(Última novedad: sesión|Última vez en la sesión) \d+/, whose: /^(Del grupo|Personal · |Nombra a |\p{L}+)/u, gave: /Encargada por / }],
+    ["en", { played: /Played \d/, day: /In-world: /, evs: /\d+ events?/, last: "the latest", gaps: ["3–7 not chronicled", "9 not chronicled"], due: "With a deadline", when: /Deadline: ≈ Day 41/, seen: /ession \d+/, whose: /^\p{L}+/u, gave: /Given by / }]]) for (const width of [320, 390, 1280]) {
+    const { ctx, page } = await open(width < 720 ? { viewport: { width, height: 844 }, hasTouch: true, isMobile: true } : DESKTOP, "#/sessions"), at = `${lang}, ${width}`;
+    await page.evaluate(l => localStorage.setItem("chronicle-lang", l), lang); await page.reload(); await page.waitForSelector(".cc-list [data-se]");
+    const lines = sel => page.$$eval(sel, as => as.map(a => { const R = e => e.getBoundingClientRect(), box = R(a), words = n => (a.getAttribute(n) || "").split(" ").map(id => { const e = document.getElementById(id); return e ? e.textContent : `no #${id}`; }).join(" ").replace(/\u00a0/g, " ").trim(), foot = document.querySelector(".cc-bottom"), low = foot && foot.offsetHeight ? R(foot).top : innerHeight;
+      return { href: a.getAttribute("href"), named: words("aria-labelledby"), said: words("aria-describedby"), h: box.height, seen: box.top >= 0 && box.bottom <= low, out: [...a.querySelectorAll("*")].filter(e => e.getClientRects().length && !e.closest(".cc-sr") && (R(e).left < box.left - 1 || R(e).right > box.right + 1)).map(e => e.className),
+        cut: [...a.querySelectorAll("*")].filter(e => { const s = getComputedStyle(e); return !e.closest(".cc-sr") && (s.webkitLineClamp !== "none" || s.textOverflow === "ellipsis"); }).map(e => e.className) }; }));
+    const sound = (rows, what) => rows.forEach(r => assert(r.h >= 44 && !r.cut.length && !r.out.length && r.named && !/no #/.test(r.named + r.said), `${at}, ${what}: ${JSON.stringify(r)}`));
+    const ss = await lines(".cc-list [data-se]"); sound(ss, "sessions");
+    eq(ss.length, 11, `${at}: every session`);
+    ss.forEach(r => assert(L.played.test(r.said) && L.day.test(r.said) && L.evs.test(r.said), `${at}: its facts, whole ${JSON.stringify(r)}`));
+    if (width === 390) assert((await lines(".cc-main [data-se]")).filter(r => r.seen).length >= 6, `${at}: six sessions at least in the first screen`);
+    eq([await page.$$eval(".cc-lastsess [data-se]", as => as.map(a => a.dataset.se)), await page.$$eval(".cc-main .cc-glatest", ts => ts.map(t => t.textContent.trim()))], [["17"], [L.last]], `${at}: the latest on top, said once`);
+    eq(await page.$$eval(".cc-gap>[aria-hidden]", gs => gs.map(g => g.textContent)), L.gaps, `${at}: what has no chronicle`);
+    eq(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0, `${at}: no sideways scroll`);
+    await page.click(".cc-main .cc-density button:last-child"); await page.waitForSelector(".cc-list .cc-scard");
+    const cards = await page.$$eval(".cc-list .cc-scard", as => as.map(a => [a.getAttribute("href"), !!a.querySelector(".cc-ctext").textContent, a.querySelectorAll(".cc-seals .cc-seal").length > 0]));
+    eq(cards, ss.map(r => [r.href, true, true]), `${at}: the same sessions, how each ended and who was there`);
+    // The choice is one for every section.
+    await page.evaluate(() => { location.hash = "#/quests"; }); await page.waitForSelector(".cc-main .cc-qcard");
+    assert(await page.$$eval(".cc-qcard", (cs, re) => cs.some(c => new RegExp(re).test(c.textContent)), L.gave.source), `${at}: detailed: who gave it`);
+    await page.click(".cc-main .cc-density button:first-child"); await page.waitForSelector(".cc-qcol .cc-line");
+    const qs = await lines(QUEST); sound(qs, "quests");
+    eq([qs.length, await page.$$eval(".cc-statusbar .cc-count", cs => cs.map(c => +c.textContent))], [21, [21, 14, 7]], `${at}: every quest, the tabs' counts`);
+    eq(await page.$eval(".cc-qcol h3", x => x.textContent.replace(/\s*\d+\s*$/, "").trim()), L.due, `${at}: the dated ones first`);
+    assert(/ashardalon$/.test(qs[0].href) && L.when.test(qs[0].said), `${at}: its deadline in full ${JSON.stringify(qs[0])}`);
+    eq(await page.locator(".cc-qcols .tone-urgent").count(), 1, `${at}: urgent, only what has a recorded deadline`);
+    qs.forEach(r => assert(L.seen.test(r.said) && L.whose.test(r.named), `${at}: its last session, whose it is ${JSON.stringify(r)}`));
+    if (width === 390) assert(qs.filter(r => r.seen).length >= 6, `${at}: six quests at least in the first screen`);
+    eq(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0, `${at}: no sideways scroll, quests`);
+    await page.screenshot({ path: path.join(OUT, `quests-compact-${lang}-${width}.png`) });
+    await ctx.close();
+  }
+});
+await check("session · its page: the facts whole, where it began and ended, the events by place, each thread opened on its own; 44 px for a finger, whatever is open", async () => {
+  const { ctx, page } = await open(PHONE, "#/sessions/session/17");
+  await page.waitForSelector(".cc-doc .is-thread");
+  const facts = (await page.$$eval(".cc-doc .cc-byline .cc-fact", fs => fs.map(f => (f.querySelector(".cc-sr") || f).textContent))).map(s => s.replace(/\u00a0/g, " "));
+  eq([facts.length, /^Jugada el /.test(facts[0]), /^En el mundo: Día 40 · 11 Misuthar 867$/.test(facts[1]), /^Último descanso largo: /.test(facts[2])], [3, true, true, true], `its facts: ${facts}`);
+  // Two views of its events: a line each under their place, or with what happened. The same ones.
+  const hrefs = sel => page.$$eval(sel, as => as.map(a => a.getAttribute("href"))), lines = await hrefs(".cc-evparts .cc-line");
+  eq(lines.length, 17, "every event");
+  eq(await page.$$eval(".cc-evparts section", ss => ss.map(s => [!!s.querySelector("h3 .cc-fact"), s.querySelectorAll(".cc-line").length > 0])).then(r => r.every(([a, b]) => a && b)), true, "each group says where");
+  await page.click(".cc-h2row .cc-density button:last-child"); await page.waitForSelector(".cc-doc .cc-evrow-s");
+  eq([await hrefs(".cc-doc .cc-evrow"), await page.locator(".cc-evparts").count()], [lines, 0], "detailed: the same, with what happened");
+  await page.click(".cc-h2row .cc-density button:first-child"); await page.waitForSelector(".cc-evparts");
+  // Folded as it opens; one at a time.
+  const open1 = () => page.$$eval(".cc-doc .is-thread", ds => ds.map(d => d.open));
+  eq(await open1(), Array(7).fill(false), "every thread folded");
+  await page.locator(".is-thread summary").first().click();
+  eq([await open1(), await page.isVisible(".is-thread .cc-plot-q")], [[true, ...Array(6).fill(false)], true], "one opens, the others stay");
+  assert(/^Misión: /.test(await page.textContent(".is-thread[open] a.cc-act")), "its quest, by its name");
+  eq(await page.$$eval(".is-end", ds => ds.map(d => d.open)), [false, false], "how it began and ended, folded");
+  await page.locator(".is-end summary").last().click(); assert((await page.textContent(".is-end[open] p")).length > 100, "the whole scene");
+  for (const hash of ["#/sessions/session/17", "#/sessions/recap/17", "#/quests/quest/ashardalon", "#/chronicle/event/s17_13"]) {
+    await page.evaluate(h => { location.hash = h; }, hash); await page.waitForTimeout(300);
+    for (let n = 1; n;) n = await page.evaluate(() => { const ds = [...document.querySelectorAll(".cc-doc details:not([open])")]; ds.forEach(d => { d.open = true; }); return ds.length; });
+    await page.waitForTimeout(150);
+    // A name inside a note's sentence answers from its whole row (.cc-plot-npcs li).
+    const small = await page.$$eval(".cc-doc a[href],.cc-doc button,.cc-doc summary", els => els.filter(e => e.checkVisibility()).map(e => [e, (e.closest(".cc-plot-npcs li") || e).getBoundingClientRect()]).filter(([, r]) => r.height < 43.5 || r.width < 43.5).map(([e, r]) => `${e.className} ${Math.round(r.width)}×${Math.round(r.height)} ${e.textContent.trim().slice(0, 24)}`));
+    eq(small, [], `${hash}: under 44 px`);
+    eq(await page.evaluate(() => [document.documentElement.scrollWidth - innerWidth, document.querySelector(".cc-detail").scrollWidth - document.querySelector(".cc-detail").clientWidth]), [0, 0], `${hash}: no sideways scroll`);
+  }
+  await ctx.close();
+});
+await check("quest · its page: what is owed first; a long summary shows its first sentences and folds the rest, word for word", async () => {
+  const { ctx, page } = await open(DESKTOP, "#/quests/quest/ashardalon");
+  await page.waitForSelector(".cc-doc .cc-byline .cc-fact");
+  eq(await page.$$eval(".cc-doc .cc-byline .cc-fact", fs => fs.slice(0, 2).map(f => (f.querySelector(".cc-sr") || f).textContent.replace(/\u00a0/g, " ").slice(0, 16))), ["Plazo: ≈ Día 41 ", "4 compromisos"], "its deadline and its commitments, first");
+  let folded = 0;
+  for (const lang of ["ES", "EN"]) {
+    await switchLang(page, lang);
+    const texts = await page.evaluate(async l => { const q = await (await fetch("data/quests.json")).json(); if (l === "EN") return q.map(x => [x.id, x.summary]); const tr = (await (await fetch("data/i18n/es-AR.json")).json()).quests; return q.map(x => [x.id, (tr[x.id] || {}).summary || x.summary]); }, lang);
+    for (const [id, whole] of texts) {
+      await page.evaluate(h => { location.hash = h; }, `#/quests/quest/${id}`); await page.waitForTimeout(60);
+      const parts = await page.$$eval(".cc-doc .cc-lead", ps => ps.map(p => p.textContent)); folded += parts.length > 1;
+      eq(parts.join(" ").replace(/\s+/g, " "), whole.replace(/\s+/g, " ").trim(), `${lang} ${id}: the whole summary`);
+      assert(parts.length === 1 || (/[.]["'’”»)]*$/.test(parts[0]) && await page.$eval(".cc-lead-more", d => !d.open)), `${lang} ${id}: cut at the end of a sentence, the rest folded`);
+    }
+  }
+  assert(folded > 4, `some summaries are long (${folded})`);
+  await ctx.close();
+});
+
 // ── Quest cards and people chips, as in the design ──────────────────────────
-await check("cards · quest cards say whose they are beside the title (under it below 360px), their heading the status; people chips put the role, kind or part played under the name", async () => {
+await check("cards · detailed quest cards say whose they are beside the title (in words, under it below 360px), their heading the status; people chips put the role, kind or part played under the name", async () => {
   // Every quest card of the list: under its status, with the seal and the words that say whose it is, inside the list.
   const quests = page => page.$$eval(".cc-main .cc-list", lists => lists.flatMap(list => {
     const lr = list.getBoundingClientRect(), group = list.closest(".cc-qcols").previousElementSibling.textContent.replace(/\s*\d+\s*$/, "").trim(), col = list.previousElementSibling ? list.previousElementSibling.textContent.replace(/\s*\d+\s*$/, "").trim() : "";
@@ -1404,13 +1493,15 @@ await check("cards · quest cards say whose they are beside the title (under it 
     return [n.textContent, s.textContent, s.getBoundingClientRect().top >= n.getBoundingClientRect().bottom - 1];
   }));
   let { ctx, page } = await open({ viewport: { width: 320, height: 640 }, hasTouch: true, isMobile: true }, "#/quests");
+  await detailed(page);
   let cards = await quests(page);
   eq(cards.length, 21, "every quest");
-  cards.filter(c => c.own).forEach(c => assert(c.seal && c.inside && c.below && c.clear, `320: ${JSON.stringify(c)}`));
+  cards.filter(c => c.own).forEach(c => assert(c.seal && c.inside && (c.kind === "group" && c.group === "En curso" && c.col === "Del grupo" ? c.beside : c.below) && c.clear, `320: ${JSON.stringify(c)}`));
   eq(cards.filter(c => c.repeats).length, 0, "no card repeats the status its heading gives");
   const active = cards.filter(c => c.group === "En curso"), kinds = k => active.filter(c => c.kind === k);
   eq([active.length, kinds("group").length, kinds("personal").length, kinds("named").map(c => c.own)], [14, 7, 6, ["Ereldra, Mortis"]], "whose each active quest is");
-  active.forEach(c => eq(c.col, c.kind === "group" ? "Del grupo" : "De sus miembros", `${c.title}: its column`));
+  const dated = active.filter(c => c.col === "Con plazo"); eq(dated.map(c => c.title), ["El patrón en el tesoro"], "the one with a recorded deadline, first");
+  active.filter(c => !dated.includes(c)).forEach(c => eq(c.col, c.kind === "group" ? "Del grupo" : "De sus miembros", `${c.title}: its column`));
   assert(kinds("group").every(c => c.own === "Del grupo" && c.seal === 1) && kinds("personal").every(c => /^Personal · \p{L}+/u.test(c.own)), "said in words, with the seal");
   await page.screenshot({ path: path.join(OUT, "quests-320.png") });
   // On a phone the chips keep inside their row: a long role takes a second line instead of widening the chip or being cut.
@@ -1563,7 +1654,7 @@ await check("tour · the main tour: eight steps by real clicks and “Siguiente�
   assert(/cc-group|cc-card|cc-line/.test(s.active.cls), "a real day of the story");
   s = await tourStepNext(page);
   eq([s.title, s.hash, s.progress], ["Sesiones", "#/sessions", "Paso 3 de 8"], "Sessions — always explained");
-  assert(/cc-scard/.test(s.active.cls), "a real session");
+  assert(/^cc-line has-facts/.test(s.active.cls), "a real session");
   assert(s.text.includes("Anteriormente en…"), "and where to catch up");
   s = await tourStepNext(page);
   eq([s.title, s.hash], ["Misiones", "#/quests"], "Quests");
@@ -1660,7 +1751,7 @@ await check("onboarding · “Ahora no”, Esc in the welcome and leaving the to
 
 await check("onboarding · the help centre restarts the main tour from step 1; Back, “Omitir tutorial” and the map tutorial restore their start", async () => {
   const { ctx, page } = await open(DESKTOP, "#/sessions");
-  await page.waitForSelector(".cc-scard");
+  await page.waitForSelector(".cc-list [data-se]");
   // Back (browser / Android gesture) during the main tour started from the help centre.
   await page.click(".cc-actions button[aria-haspopup=dialog]");
   await page.waitForSelector("[data-dialog=help]");
@@ -1711,7 +1802,7 @@ await check("onboarding · a direct link is never interrupted (phone and desktop
     eq(await page.locator("[data-dialog], .driver-popover, .cc-welcome").count(), 0, "no dialog, no tour, no welcome over the entry");
     eq(await page.textContent(".cc-doc-h"), "Mortis muere para llegar a la Reina Cuervo", "the entry is there");
     await page.evaluate(() => { location.hash = "#/quests"; });
-    await page.waitForSelector(".cc-qcard");
+    await page.waitForSelector(".cc-qcol a");
     await page.waitForTimeout(300);
     eq(await page.locator(".cc-welcome").count(), 0, "not on another section either");
     await page.evaluate(() => { location.hash = "#/chronicle"; });
@@ -1981,7 +2072,7 @@ await check("help · centre: three tours with “Hecho”, answers that fold, ev
 const focused = page => page.evaluate(() => { const a = document.activeElement; return a === document.body ? "body" : a.classList.contains("cc-doc-h") ? `heading: ${a.textContent.trim()}` : a.getAttribute("href") || a.className; });
 await check("keyboard · 1366: Enter on an entry of a list goes to its heading beside it; Esc, ✕ and Back give the focus back to its row; the mouse moves nothing", async () => {
   const { ctx, page } = await open({ viewport: { width: 1366, height: 768 } }, "#/chronicle");
-  for (const [section, row] of [["chronicle", ".cc-main a[href*='/event/']"], ["sessions", ".cc-main a[href*='/session/']"], ["quests", "a.cc-qcard"], ["characters", ".cc-main a[href*='/character/']"], ["places", ".cc-node-a"], ["battles", ".cc-main a[href*='/battle/']"], ["now", ".cc-main a[href*='/character/']"]]) {
+  for (const [section, row] of [["chronicle", ".cc-main a[href*='/event/']"], ["sessions", ".cc-main a[href*='/session/']"], ["quests", ".cc-qcol a"], ["characters", ".cc-main a[href*='/character/']"], ["places", ".cc-node-a"], ["battles", ".cc-main a[href*='/battle/']"], ["now", ".cc-main a[href*='/character/']"]]) {
     for (const close of ["Escape", "✕", "Back"]) {
       await page.evaluate(h => { location.hash = h; }, `#/${section}`);
       await page.waitForFunction(() => !document.querySelector(".cc-body.has-detail"));
@@ -2000,8 +2091,8 @@ await check("keyboard · 1366: Enter on an entry of a list goes to its heading b
   }
   // The mouse: the focus stays on what was clicked, and closing with ✕ moves nothing.
   await page.evaluate(() => { location.hash = "#/quests"; });
-  await page.waitForSelector("a.cc-qcard");
-  const card = page.locator("a.cc-qcard").first(), href = await card.getAttribute("href");
+  await page.waitForSelector(".cc-qcol a");
+  const card = page.locator(".cc-qcol a").first(), href = await card.getAttribute("href");
   await card.click();
   await page.waitForSelector(".cc-detail .cc-doc-h");
   eq(await focused(page), href, "a click keeps the focus on the card");
@@ -2176,20 +2267,20 @@ await check("entries · what is current comes first, the long lists are folded w
 
 await check("quests · whose: the party's, personal, one member's; combined with the status and the words; nothing found says so", async () => {
   const { ctx, page } = await open({ ...DESKTOP, serviceWorkers: "block" }, "#/quests");
-  const titles = () => page.$$eval(".cc-main a.cc-qcard .cc-ctitle", els => els.length), whose = v => page.selectOption(".cc-whose select", v).then(() => page.waitForTimeout(80));
+  const titles = () => page.locator(QUEST).count(), whose = v => page.selectOption(".cc-whose select", v).then(() => page.waitForTimeout(80));
   eq(await titles(), 21, "every quest");
   await page.click(".cc-statusbar button:has-text('En curso')");
   await whose("group"); eq([await titles(), (await page.textContent("#cc-quests-status")).trim()], [7, "7 de 21 misiones"], "the party's active ones, counted");
   await whose("personal"); eq(await titles(), 6, "personal");
   await whose("mortis");
-  assert((await page.$$eval(".cc-main a.cc-qcard .cc-own", os => os.map(o => o.textContent))).every(x => /Mortis/.test(x)), "one member's");
+  assert((await page.$$eval(`${QUEST} .cc-line-t .cc-sr`, os => os.map(o => o.textContent))).every(x => /Mortis/.test(x)), "one member's");
   await page.fill(questFind, "xyzxyz"); await page.waitForTimeout(150);
   eq(await titles(), 0, "no quest"); assert(await page.isVisible("text=No encontramos misiones"), "said");
   await page.click(".cc-empty button:has-text('Borrar la búsqueda')");
   await whose(""); eq(await titles(), 14, "anyone's again");
   // What is owed with no known deadline is not shown as pressing (one of the campaign's, without its deadline here).
   await page.route("**/data/commitments.json", async r => { const response = await r.fetch(), json = await response.json(); json.find(c => c.id === "ashardalon-heart").deadline = { precision: "unknown" }; await r.fulfill({ response, json }); });
-  await page.reload(); await page.waitForSelector(".cc-main .cc-due");
+  await page.reload(); await page.waitForSelector(QUEST); await detailed(page); await page.waitForSelector(".cc-main .cc-due");
   eq(await page.$$eval(".cc-main .cc-due", els => els.map(e => [/Sin plazo conocido/.test(e.textContent), e.classList.contains("is-undated"), (e.textContent.match(/Plazo:/g) || []).length, e.querySelectorAll("b").length]).sort()), [[false, false, 1, 3], [true, true, 0, 1]], "a deadline three things share is said once, over the three; what has none known is shown quietly");
   await ctx.close();
 });
@@ -2252,10 +2343,10 @@ await check("recap · from the Chronicle: the latest session (17, by number), re
   await page.waitForFunction(() => location.hash === "#/chronicle/recap/17");
   eq(await page.textContent(".cc-doc-h"), "Anteriormente en Bund Der Vier…", "heading");
   assert((await page.textContent(".cc-byline")).includes("Sesión 17"), "session 17");
-  eq(await page.locator(".cc-doc .cc-evrow").count(), 17, "session 17's seventeen recorded events");
+  eq(await page.locator(".cc-doc .cc-evparts .cc-line").count(), 17, "session 17's seventeen recorded events");
   assert(await page.isVisible("text=Lo que quedó registrado"), "neutral heading (no editor-chosen highlights)");
   assert(await page.isVisible(".cc-where"), "where the party was left");
-  eq(await page.locator(".cc-doc .cc-plot").count(), 6, "the six threads still open");
+  eq(await page.locator(".cc-doc .is-thread").count(), 6, "the six threads still open");
   await page.click(".cc-lang button:has-text('EN')");
   eq(await page.textContent(".cc-doc-h"), "Previously on Bund Der Vier…", "English");
   await page.click(".cc-doc .cc-btn:has-text('Read the full session')");
@@ -2265,7 +2356,7 @@ await check("recap · from the Chronicle: the latest session (17, by number), re
 
 await check("recap · Sessions keeps oldest first and offers the same recap; phone 320px reads it without sideways scroll", async () => {
   const { ctx, page } = await open({ viewport: { width: 320, height: 640 }, hasTouch: true, isMobile: true }, "#/sessions");
-  const nos = await page.$$eval(".cc-scard-no", els => els.map(e => +e.textContent));
+  const nos = await page.$$eval(".cc-list .cc-scard-no", els => els.map(e => +e.textContent));
   eq(nos, nos.slice().sort((a, b) => a - b), "Sessions oldest first");
   eq(await page.getAttribute("a.cc-latest", "href"), "#/sessions/recap/17", "recap of session 17");
   await page.locator("a.cc-latest").tap();
@@ -2416,8 +2507,8 @@ await check("pwa · installable; after one visit it opens offline (favourites ke
   assert(await page.isVisible(".cc-offline"), "an offline note");
   eq(await page.getAttribute(".cc-favbtn", "aria-pressed"), "true", "favourite kept");
   await page.evaluate(() => { location.hash = "#/sessions"; });
-  await page.waitForSelector(".cc-scard");
-  eq(await page.locator(".cc-scard").count(), 11, "the sessions list offline");
+  await page.waitForSelector(".cc-list [data-se]");
+  eq(await page.locator(".cc-list [data-se]").count(), 11, "the sessions list offline");
   const stored = await page.evaluate(async () => { const out = []; for (const n of await caches.keys()) for (const r of await (await caches.open(n)).keys()) out.push(r.url); return out; });
   assert(!stored.some(u => /exandria-map\.jpeg$/.test(u)), "the full-resolution map is not stored");
   assert(stored.some(u => /data\/sessions\.json$/.test(u)) && stored.some(u => /react\.production\.min\.js$/.test(u)), "data and React are");
@@ -2425,12 +2516,12 @@ await check("pwa · installable; after one visit it opens offline (favourites ke
   const title12 = "Freshly Published Title";
   const again = await startServer({ port: srv.port, rewrite: (rel, text) => (rel === "data/sessions.json" ? JSON.stringify({ ...JSON.parse(text), 12: { ...JSON.parse(text)[12], title: title12 } }) : text) });
   await page.reload();
-  await page.waitForSelector(".cc-scard");
+  await page.waitForSelector(".cc-list [data-se]");
   assert((await page.textContent(".cc-page")).includes("Freshly Published Title"), "new session title online");
   eq(await page.locator(".cc-offline").count(), 0, "no offline note when online");
   await again.close();
   await page.reload();
-  await page.waitForSelector(".cc-scard", { timeout: 15000 });
+  await page.waitForSelector(".cc-list [data-se]", { timeout: 15000 });
   assert((await page.textContent(".cc-page")).includes("Freshly Published Title"), "the offline copy was refreshed");
   eq(await page.evaluate(() => JSON.parse(localStorage.getItem("chronicle-favorites")).items.length), 1, "favourites untouched by updates");
   await page.screenshot({ path: path.join(OUT, "offline-sessions.png") });
@@ -2448,7 +2539,7 @@ await check("find · the main tour shows the real Sessions list and gives the Se
   await page.locator(".cc-tourrow").first().click();
   await tourAt(page, "Las secciones");
   const s = await tourNextTo(page, "Sesiones");
-  assert(/cc-scard/.test(s.active.cls), `a real session, not the empty heading: ${s.active.cls}`);
+  assert(/^cc-line has-facts/.test(s.active.cls), `a real session, not the empty heading: ${s.active.cls}`);
   await page.click(".driver-popover .cc-tour-skip");
   await tourGone(page);
   await page.waitForTimeout(150);
@@ -2511,7 +2602,7 @@ await check("a11y · the tab's title says where the reader is; one main heading 
     for (const s of ["now", "chronicle", "sessions", "quests", "characters", "places", "arcs", "battles", "map", "saved"]) {
       await go(`#/${s}`); eq(await page.evaluate(() => [...document.querySelectorAll("h1")].filter(h => h.getClientRects().length && getComputedStyle(h).visibility !== "hidden").length), 1, `#/${s}: one h1`);
     }
-    await go("#/quests"); await page.reload(); await page.waitForSelector("a.cc-qcard");
+    await go("#/quests"); await page.reload(); await page.waitForSelector(".cc-qcol a");
     await page.keyboard.press("Tab");
     eq(await page.evaluate(() => document.activeElement.textContent.trim()), "Saltar al contenido", "the first stop");
     const box = await page.locator(".cc-skip").boundingBox(); assert(box.width > 100 && box.height >= 40 && box.y >= 0, "in view while it has the focus");
@@ -2582,7 +2673,7 @@ await check("start · a required file that fails says so, and «Reintentar» loa
   assert(/No se pudo cargar la crónica.*events\.json.*Revisá la conexión/s.test(await page.textContent(".cc-banner")), "what happened and what to do");
   await page.unroute(url);
   await page.click(".cc-banner button:has-text('Reintentar')");
-  await page.waitForSelector("a.cc-qcard");
+  await page.waitForSelector(".cc-qcol a");
   eq(await page.evaluate(() => location.hash), "#/quests", "where it was");
   await ctx.close();
 });

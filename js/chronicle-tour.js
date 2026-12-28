@@ -81,8 +81,8 @@
       side: "bottom" },
     // ③ Sessions: always explained — a real session as the example, the heading while there is none
     sessions: { screen: list("sessions"), ui: CALM,
-      target: ($, c, env) => env.inView(".cc-list .cc-scard") || $(".cc-sechead"),
-      text: (c, el) => (is(el, ".cc-scard") ? (c.isMobile ? "sessionsPhone" : "sessions") : "sessionsNone"), variants: ["sessions", "sessionsPhone", "sessionsNone"],
+      target: ($, c, env) => env.inView(".cc-list [data-se]") || $(".cc-sechead"),
+      text: (c, el) => (is(el, "[data-se]") ? (c.isMobile ? "sessionsPhone" : "sessions") : "sessionsNone"), variants: ["sessions", "sessionsPhone", "sessionsNone"],
       side: "bottom" },
     // ④ Quests: grouped by status; the status filter is the real control and can be used
     quests: { screen: list("quests"), ui: CALM,
