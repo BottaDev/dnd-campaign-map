@@ -25,7 +25,7 @@
       scope: { individual: "Individual", group: "Group", world: "World" },
       role: { revelation: "Revelation", conflict: "Conflict", decision: "Decision", turning: "Turning point", step: "Step" },
       beats: { one: "{count} moment", other: "{count} moments" },
-      updated: "Updated in session {n}",
+      openCount: { one: "{count} unresolved", other: "{count} unresolved" },
       protagonist: "Protagonist",
       participant: "Appears",
       // A moment's mark: the doubt is about its link with THIS arc, never about the event.
@@ -37,6 +37,7 @@
       noSituation: "The arc records no situation: this is the latest moment recorded.",
       open: "Unresolved",
       fromEvents: "Left open in its events",
+      changed: "What changed",
       hypothesis: "Hypothesis",
       resolution: "Resolution",
       evolution: "How it unfolded",

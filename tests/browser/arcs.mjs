@@ -62,7 +62,10 @@ async function open(ctxOpts, hash, { arcs = ARCS, lang } = {}) {
   return { ctx, page };
 }
 const hashOf = page => new URL(page.url()).hash;
-const cards = page => page.$$eval(".cc-arccard .cc-ctitle", els => els.map(e => e.textContent.trim()));
+/** The titles in the list, in either density: a card's, or a line's (without the word its state adds for a screen reader). */
+const cards = page => page.$$eval(".cc-arccard .cc-ctitle, .cc-arccard .cc-line-t > span:first-child", els => els.map(e => e.textContent.trim()));
+const density = (page, n) => page.click(`.cc-arcs .cc-density button:nth-child(${n === "detailed" ? 2 : 1})`);
+const clean = s => (s || "").replace(/\s+/g, " ").trim();
 const openFilters = async page => { if (!await page.locator("#cc-arcs-filters").count()) await page.click("[aria-controls=cc-arcs-filters]"); await page.waitForSelector("#cc-arcs-filters"); };
 const pick = async (page, key, value) => { await openFilters(page); await page.selectOption(`#cc-arcs-filters select[name=arcs-${key}]`, value); };
 /** On phones the filters are a sheet: its last button closes it and says how many arcs are left. */
@@ -109,7 +112,10 @@ await check("arcs · desktop: the tab, the list, the filters panel (status, kind
   await pick(page, "person", "ayante");
   const withAyante = await cards(page);
   assert(withAyante.includes("Arco de prueba de Sorfon") && withAyante.includes("Fixture world arc"), `character: ${withAyante}`);
-  assert(/Aparece/.test(await page.textContent(".cc-arccard")), "the card says that its moments name them, not that they took part");
+  assert(/Aparece/.test(await page.textContent(".cc-arccard .cc-arc-line")), "the line says that its moments name them, not that they took part");
+  await density(page, "detailed");
+  assert(/Aparece/.test(await page.textContent(".cc-arccard .cc-cmeta")), "and so does the card");
+  await density(page, "compact");
   await pick(page, "person", "");
   await page.click(".cc-arcs-sort button:has-text('Inicio cronológico')");
   eq(await cards(page), ["Arco de prueba de Sorfon", "Fixture arc of Mortis", "Fixture world arc"], "chronological start");
@@ -143,7 +149,7 @@ await check("arcs · the section's search: accents, reasons, a session number, E
   await page.fill(".cc-arcs .cc-search input", "Caval");
   await page.waitForTimeout(80);
   eq(await cards(page), ["Fixture arc of Mortis"], "an event's people");
-  assert(/^(Acontecimiento|Personaje)/.test(await page.textContent(".cc-arccard .cc-ctext")), "the reason line names where");
+  assert(/^(Acontecimiento|Personaje)/.test(await page.textContent(".cc-arccard .cc-line-w")), "the reason line names where");
   eq(await page.locator(".cc-arccard mark").count() > 0, true, "the words are marked");
   await page.fill(".cc-arcs .cc-search input", "12");
   await page.waitForTimeout(80);
@@ -171,9 +177,9 @@ await check("arcs · an arc beside the list: timeline, open items, links keep th
   eq(await page.locator(".cc-arccard.is-sel").count(), 1, "the open card has the ribbon");
   const beats = await page.$$eval(".cc-arc-tl .cc-beat-t", els => els.map(e => e.textContent.trim()));
   eq(beats.length, 5, "five beats");
-  const look = await page.evaluate(() => ["turning", "step"].map(r => { const li = document.querySelector(`.cc-arc-tl .cc-beat[data-role=${r}]`), s = getComputedStyle(li.querySelector(".cc-beat-a")); return [parseFloat(getComputedStyle(li.querySelector(".cc-beat-t")).fontSize), parseFloat(s.borderLeftWidth), getComputedStyle(li.querySelector(".cc-beat-k")).fontWeight]; }));
+  const look = await page.evaluate(() => ["turning", "step"].map(r => { const li = document.querySelector(`.cc-arc-tl .cc-beat[data-role=${r}]`), s = getComputedStyle(li.querySelector(".cc-beat-a")); return [parseFloat(getComputedStyle(li.querySelector(".cc-beat-t")).fontSize), parseFloat(s.borderLeftWidth), getComputedStyle(li.querySelector(".cc-beat-k .cc-arc-role")).fontWeight]; }));
   assert(look[0][0] > look[1][0] && look[0][1] > look[1][1] && +look[0][2] > +look[1][2], `a turning point stands out from a step: ${JSON.stringify(look)}`);
-  eq((await page.$$eval(".cc-arc-tl .cc-beat.is-suspected .cc-beat-k", els => els.map(e => e.textContent.replace(/\s+/g, " ").trim()))).map(s => s.split(" · ").pop()), ["vínculo con el arco sin confirmar"], "a marked beat: its link with the arc is in doubt, not the event");
+  eq((await page.$$eval(".cc-arc-tl .cc-beat.is-suspected .cc-beat-k", els => els.map(e => e.textContent.replace(/\s+/g, " ").trim()))).map(s => s.split(" , ").pop().split(", ").pop()), ["vínculo con el arco sin confirmar"], "a marked beat: its link with the arc is in doubt, not the event");
   eq([await page.getAttribute(".cc-arc-last", "href"), (await page.textContent(".cc-arc-last")).trim()], ["#/arcs/event/s16_16", "Último momento (sesión 16): Vino y padres"], "what happened last, one click away");
   assert(/También aparecen/.test(await page.textContent(".cc-arc-sec.is-people")), "whoever else its moments name");
   assert(/Punto\sde\sinflexión/.test(await page.textContent(".cc-arc-tl")) && /Nota de prueba sobre el padre\./.test(await page.textContent(".cc-arc-tl")), "role and note");
@@ -182,7 +188,7 @@ await check("arcs · an arc beside the list: timeline, open items, links keep th
   eq(await page.locator(".cc-arc-sec.is-children .cc-relrow").count(), 1, "secondary arc");
   eq(await page.locator(".cc-arc-sec.is-related .cc-relrow").count(), 1, "related arc");
   assert(/Fixture arc of Mortis/.test(await page.textContent(".cc-arc-sec.is-related")), "which one");
-  assert(/Individual\s·\sSesiones\s2,\s10,\s12,\s16/.test(await page.textContent(".cc-arc-sec.is-related")), "with no moment in common: its kind and sessions");
+  assert(/Suspendido, Sesiones 2, 10, 12, 16/.test(clean(await page.textContent(".cc-arc-sec.is-related"))), "with no moment in common: its state and sessions");
   await page.click(".cc-arc-tl .cc-beat-a >> nth=0");
   await page.waitForFunction(() => /^#\/arcs\/event\//.test(location.hash));
   assert(/En los arcos narrativos/.test(await page.textContent(".cc-detail")), "the event page's block");
@@ -190,7 +196,7 @@ await check("arcs · an arc beside the list: timeline, open items, links keep th
   await page.waitForFunction(() => location.hash === "#/arcs/arc/fx-sorfon");
   await page.click(".cc-arc-tl .cc-beat.is-suspected .cc-beat-a");
   await page.waitForSelector(".cc-arc-block.is-event");
-  assert(/Paso\s·\svínculo\scon\sel\sarco\ssin\sconfirmar/.test(await page.textContent(".cc-arc-block.is-event")), "the event's page words the mark the same way");
+  assert(/Paso, vínculo con el arco sin confirmar, Activo/.test(clean(await page.textContent(".cc-arc-block.is-event"))), "the event's page words the mark the same way");
   await page.goBack();
   await page.waitForFunction(() => location.hash === "#/arcs/arc/fx-sorfon");
   await page.screenshot({ path: path.join(OUT, "arcs-desktop-detail.png") });
@@ -361,6 +367,17 @@ await check("arcs · a screen reader hears a card's title and state as its name,
   for (const lang of ["es-AR", "en"]) {
     const { ctx, page } = await open(DESKTOP, "#/arcs", { lang });
     await page.waitForSelector(".cc-arccard");
+    // Compact: the title and the state are its name; its facts, in full, its description.
+    const lines = await page.$$eval("a.cc-line.cc-arccard", as => as.map(a => { const said = at => (a.getAttribute(at) || "").split(" ").filter(Boolean).map(id => document.getElementById(id)), text = e => { const c = e.cloneNode(true); c.querySelectorAll("[aria-hidden=true]").forEach(x => x.remove()); return c.textContent.trim().replace(/\s+/g, " "); };
+      return { name: said("aria-labelledby").map(text).join(" "), desc: said("aria-describedby").map(text).join(" | "), state: a.querySelector(".cc-arc-state .cc-fact-v").textContent }; }));
+    assert(lines.length > 1, "lines to read");
+    for (const l of lines) {
+      assert(l.name.endsWith(` ${l.state}`), `${lang}: «${l.name}» says its state`);
+      eq(await page.getByRole("link", { name: l.name, exact: true }).count(), 1, `${lang}: a link called «${l.name}»`);
+      assert((lang === "en" ? /\d+ moments?.*Latest news: session \d+/ : /\d+ momentos?.*Última novedad: sesión \d+/).test(l.desc) && !l.desc.includes(l.state), `${lang} «${l.name}»: its facts in full, the state once: ${l.desc}`);
+    }
+    await density(page, "detailed");
+    await page.waitForSelector(".cc-qcard.cc-arccard");
     const all = await page.$$eval("a.cc-arccard", as => as.map(a => { const x = s => { const e = a.querySelector(s); return e ? e.textContent.trim().replace(/\s+/g, " ") : ""; };
       return { name: `${x(".cc-ctitle")} ${x(".cc-badge")}`, text: x(".cc-ctext"), meta: x(".cc-cmeta"), said: (a.getAttribute("aria-describedby") || "").split(" ").map(id => { const e = document.getElementById(id); return e ? e.textContent.trim().replace(/\s+/g, " ") : ""; }).join(" | ") }; }));
     assert(all.length > 1, "cards to read");
@@ -390,9 +407,71 @@ await check("arcs · phone: everything that can be tapped on an arc's page takes
     await page.setViewportSize({ width, height: 812 });
     eq([await small(), await fits(page)], [[], true], `${width} px`);
   }
-  const over = await page.$$eval(".cc-beat-k > span", els => els.filter(e => e.getBoundingClientRect().right > e.closest(".cc-beat-a").getBoundingClientRect().right + .5).map(e => e.textContent));
+  assert(await page.locator(".cc-beat-k .cc-facts > *").count() > 5, "marks to measure");
+  const over = await page.$$eval(".cc-beat-k .cc-facts > :not(.cc-sr)", els => els.filter(e => e.getBoundingClientRect().right > e.closest(".cc-beat-a").getBoundingClientRect().right + .5).map(e => e.textContent));
   eq(over, [], "no mark is cut at 320 px");
   await page.screenshot({ path: path.join(OUT, "arcs-phone-320.png"), fullPage: true });
+  await ctx.close();
+});
+
+await check("arcs · compact: a line per arc with its facts whole — nothing cut, nothing sideways, a finger high — at every width and in both languages", async () => {
+  for (const lang of ["es-AR", "en"]) for (const width of [320, 375, 390, 768, 1024, 1440]) {
+    const { ctx, page } = await open(width < 720 ? { ...PHONE, viewport: { width, height: 812 } } : { viewport: { width, height: 820 } }, "#/arcs", { lang });
+    await page.waitForSelector(".cc-line.cc-arccard");
+    const r = await page.evaluate(() => { const all = [...document.querySelectorAll(".cc-line.cc-arccard")];
+      const cut = all.flatMap(a => [...a.querySelectorAll("*")].filter(e => { const s = getComputedStyle(e); return !e.closest(".cc-sr") && (s.textOverflow === "ellipsis" || s.webkitLineClamp !== "none" || (s.overflow === "hidden" && e.scrollWidth > e.clientWidth + 1 && !e.matches(".cc-seal"))); }).map(e => e.className));
+      return { n: all.length, cut, low: all.filter(a => a.getBoundingClientRect().height < 44).length, out: all.flatMap(a => { const b = a.getBoundingClientRect(); return [...a.querySelectorAll(".cc-fact,.cc-seals,.cc-line-t")].filter(e => { const x = e.getBoundingClientRect(); return x.width && (x.right > b.right + 1 || x.left < b.left - 1); }).map(e => e.textContent); }),
+        icons: all.every(a => a.querySelector(".cc-arc-state .cc-ico") && a.querySelector(".cc-arc-state .cc-fact-v").textContent.trim()) }; });
+    eq([r.n, r.cut, r.low, r.out, r.icons, await fits(page)], [3, [], 0, [], true, true], `${lang} ${width}: whole lines, each state its icon and its word`);
+    await ctx.close();
+  }
+});
+
+await check("arcs · the density switch: Detallada shows each arc's summary, Compacta takes it back; an open arc's page is the same in both", async () => {
+  const { ctx, page } = await open(DESKTOP, "#/arcs");
+  await page.waitForSelector(".cc-line.cc-arccard");
+  eq([await page.locator(".cc-arcs .cc-density").count(), await page.locator(".cc-arccard .cc-ctext").count()], [1, 0], "compact first: no summary");
+  const order = await cards(page);
+  await density(page, "detailed");
+  await page.waitForSelector(".cc-qcard.cc-arccard");
+  eq([await cards(page), await page.locator(".cc-arccard .cc-ctext").count()], [order, 3], "the same arcs in the same order, with their summaries");
+  const read = async () => { await page.click(".cc-arccard:has-text('Arco de prueba de Sorfon')"); await page.waitForSelector(".cc-arc-strip"); const s = await page.evaluate(() => document.querySelector(".cc-arc").innerHTML);
+    await page.goBack(); await page.waitForFunction(() => location.hash === "#/arcs"); return s; };
+  const detailed = await read();
+  await density(page, "compact");
+  await page.waitForSelector(".cc-line.cc-arccard");
+  eq(await read() === detailed, true, "the page does not depend on it");
+  await ctx.close();
+});
+
+await check("arcs · where an arc stands, at the top of its page: state, sessions, moments, open questions, days — each its icon; the days lead to the calendar", async () => {
+  for (const [lang, want] of [["es-AR", ["Activo", "Sesiones 1, 2, 12, 16", "5 momentos"]], ["en", ["Active", "Sessions 1, 2, 12, 16", "5 moments"]]]) {
+    const { ctx, page } = await open(PHONE, "#/arcs", { lang });
+    await page.evaluate(() => { location.hash = "#/arcs/arc/fx-sorfon"; });
+    await page.waitForSelector(".cc-arc-strip");
+    const facts = await page.$$eval(".cc-arc-strip .cc-fact", els => els.map(e => [e.querySelector(".cc-fact-v").textContent.replace(/\s+/g, " ").trim(), !!e.querySelector("svg")]));
+    eq(facts.slice(0, 3), want.map(x => [x, true]), `${lang}: in this order`);
+    assert(facts.every(f => f[1]) && facts.length === 5, `${lang}: every fact its icon: ${JSON.stringify(facts)}`);
+    assert(await page.evaluate(() => document.querySelector(".cc-arc-strip").getBoundingClientRect().bottom < 320), `${lang}: before anything else, on a phone's first screen`);
+    await page.locator(".cc-arc-span").tap();
+    await page.waitForFunction(() => /^#\/chronicle\/calendar\/d\d{4}$/.test(location.hash));
+    await ctx.close();
+  }
+});
+
+await check("arcs · a long arc: each session folds but the latest, saying what weighed in it; every moment stays one tap away, none lost", async () => {
+  const beats = [["s1_02", "revelation"], ["s1_03", "step"], ["s2_01", "decision"], ["s2_04", "conflict"], ["s12_01", "turning"], ["s12_02", "step"], ["s16_01", "revelation"], ["s16_02", "step"]].map(([eventId, role]) => ({ eventId, role }));
+  const { ctx, page } = await open(PHONE, "#/arcs", { arcs: [{ id: "fx-long", title: "Fixture long arc", summary: "Fixture.", status: "active", scope: "individual", protagonistIds: ["sorfon"], beats }] });
+  await page.evaluate(() => { location.hash = "#/arcs/arc/fx-long"; });
+  await page.waitForSelector(".cc-arc-fold");
+  const folds = await page.$$eval(".cc-arc-fold", ds => ds.map(d => [d.open, d.querySelectorAll(".cc-arc-key .cc-ico").length, d.querySelectorAll(".cc-beat-a").length, d.querySelector("a.cc-beats-h").getAttribute("href")]));
+  eq(folds, [[false, 1, 2, "#/arcs/session/1"], [false, 2, 2, "#/arcs/session/2"], [false, 1, 2, "#/arcs/session/12"], [true, 1, 2, "#/arcs/session/16"]], "the latest open; the marks of what weighed; each session's own page");
+  eq(await page.$$eval(".cc-arc-fold .cc-beat-a", as => as.map(a => a.getAttribute("href").split("/").pop())), beats.map(b => b.eventId), "all of them, in order");
+  assert(/Decisión: /.test(await page.locator(".cc-arc-fold summary").nth(1).innerText()), "the word goes with the mark");
+  eq(await page.$$eval(".cc-arc-tl .cc-beat", ls => ls.filter(l => l.dataset.role !== "step" && !l.querySelector(".cc-arc-mark svg")).length), 0, "each role its own mark");
+  await page.locator(".cc-arc-fold summary").first().tap();
+  assert(await page.locator(".cc-arc-fold").first().locator(".cc-beat-a").first().isVisible(), "unfolded");
+  eq(await fits(page), true, "nothing sideways");
   await ctx.close();
 });
 

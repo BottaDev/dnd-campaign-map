@@ -80,7 +80,10 @@ use. With core events `bound` is null and `knownFrom` empty.
 **How everyone ended:** `fateOf(b, personId)` → `{fate, side, participant}`, the last outcome recorded for them, else `left`
 (a recorded `leftAt` and no outcome), else `unknown`; `tally(b)` → `{count, sides: [{side, count, moved, fates: [{fate,
 personIds}]}]}`, each person once, on the side they ended on (`moved` = those who left it for another), fates in
-`FATE_TONES` order. Nothing is inferred: a missing outcome is `unknown`, never `survived`.
+`FATE_TONES` order. Nothing is inferred: a missing outcome is `unknown`, never `survived`. `endings(b)` → `[{fate, count, lines:
+[{side, eventId, personIds}]}]` is the same people by outcome, the gravest first (`dead`, `captured`, `defeated`, `escaped`, `left`,
+`moved`, `survived`, `unknown`; none empty): a line is the people of one side whom the same event tells of — the recorded evidence, or
+the event they withdrew in; `null` when none is recorded —; whoever changed sides is under `moved` too.
 
 **What came later:** `later` is recorded; `mentionOf(model, b, participant)` → `{eventId, session}` is the latest event, after
 the battle and newer than `later`, that names the person — worded "last mentioned", never as a situation —, else null.
@@ -98,7 +101,7 @@ API: `STATUS`, `SCALES`, `RESULTS` (result → tone), `INVOLVEMENT`, `PERSONAL_O
 `has`, `all`, `find(model, q)` (`findIn`; a number = that session), `list(model, {query, session, person, place, result,
 scale, order})` (AND; place includes sub-places; `result`: a result of the main outcome, `"ongoing"`, `"none"`; the scale never changes
 the order), `filterOptions` (only what the data holds),
-`mainOutcome`, `roleIn`, `sidesOf` (a person's sides in the order they joined them), `sideOf`, `sessionsOf`, `fateOf`, `tally`,
+`mainOutcome`, `roleIn`, `sidesOf` (a person's sides in the order they joined them), `sideOf`, `sessionsOf`, `fateOf`, `tally`, `endings`,
 `mentionOf`, `byFirst(order)`, `forEvent`/`forPerson`/`forSession`/`forPlace`/`forQuest`/`forArc`, and for the dashboard
 `ongoing(model)`, `recent(model, n=3)` (dated battles only) and `pendingFates(model)` (contract v1.5) → `[{battleId, personId,
 sideId, outcome, evidence, session, later: {eventId, session, text} | null, mention: {eventId, session} | null}]`: the
@@ -130,7 +133,12 @@ Codes added beyond the plan: `unknown-certainty`, `duplicate-participant`, `no-s
   search field (`ui.findVm("battles")`, count, the reason line), a *Filtros* panel (session, character, place, result, and scale
   once the data holds both — visit state in `ui.local`, a count on the button, *Borrar filtros*), *Antiguos / Recientes
   primero*. The count names what the list is narrowed to ("1 de 2 enfrentamientos · Ayante"); with the panel folded, *Borrar
-  filtros* stands beside it. Cards reuse
+  filtros* stands beside it.
+- The list has two densities (`ui.view`; the switch, `ui.density()`, in the heading's band). **Compact**: `ui.line`, the swords, the title and
+  one quiet line of facts — each recorded result with its icon, its word and its side, "Escaramuza", the date or what bounds it, the place
+  ("Templo de Sarenrae +2" when there are more than two, all of them for a screen reader and the mouse) —, the party's portraits at the end;
+  from 760 px of page width the facts stand beside the title. **Detailed**: the card with the text and the same facts. Only what was won,
+  lost or died takes a colour (`loud`): a withdrawal or a prisoner keeps the quiet ink, the warm orange being a deadline's. Cards reuse
   `.cc-qcard` with the verdict's tone: ongoing → `active`, inconclusive → `undecided`, none → `other`, and every
   other result its own name (`victory`, `defeat`, `retreat`, `interrupted`, `ambiguous`), each with its icon; fates have theirs too (`survived`, `died`,
   `captured`, `escaped`), never a quest's: a victory is not a finished task and its card does not dim. The badge always names the side, first: "El grupo: victoria",
@@ -139,29 +147,29 @@ Codes added beyond the plan: `unknown-certainty`, `duplicate-participant`, `no-s
   needs no word.
 - Without a date: "Fecha desconocida · a más tardar el Día 32" / "Date unknown · Day 32 at the latest" (it may have been
   fought that same day; "no antes del …" after a prelude, "entre …" with both) and "Conocido por la sesión 8" instead of a
-  session it was fought in — on the card, the page (linked to the event that bounds it, never to a calendar day), the rows
-  and the search result.
+  session it was fought in — on the page (linked to the event that bounds it, never to a calendar day) and the search result;
+  a line, a card or a row says only what bounds it, and the whole phrase to a screen reader and the mouse.
 - `#/<section>/battle/<id>`, in this order:
-  - kicker, title, byline — when, at which sessions and where, each after its own mark (`.cc-by`) — (days — linked to `#/chronicle/calendar/<dateKey>` with the calendar's `labelFor` date when it is
-    loaded — sessions, places);
-  - the **summary** (`.cc-bt-sum`, a `dl`): *Resultado* (every recorded outcome, its note and evidence), *Participantes
-    conocidos*, *Al terminar el combate* (`tally`, a line per side: survivors counted, everyone else named; for an ongoing
-    battle only what is recorded so far). On a phone it ends within the first screen;
+  - kicker, title;
+  - the **summary** (`.cc-bt-sum`): every recorded result, with the event that proves it; the byline — when (linked to
+    `#/chronicle/calendar/<dateKey>`, with the calendar's `labelFor` date when it is loaded), at which sessions and where, each after its
+    own mark (`.cc-by`) —; *N participantes conocidos*; *Al terminar el combate* (`endings`): a line per outcome, its icon and how many, then
+    the people, each a link, with the event that tells it, and their side when an outcome befell several sides (for an ongoing battle only what
+    is recorded so far). On a phone it ends within the first screen;
   - the battle's text; then what came of it: *Consecuencias* (stored, then "Según los acontecimientos") and *Recompensas*,
     each with its event as a source;
-  - *Bandos*: one `section` per side, the party's own first, then "Junto al grupo en este combate"; a chip
-    per person with how the battle ended for them, their note, the linked facts (involvement, joined, withdrew or changed
-    side, evidence, last mention) and "Después: …" when `later` is recorded; neutral sides dashed and labelled;
-    One linked fact stands beside the chip when there is room, several take their own line;
+  - *Bandos* (with how many): one `section` per side, with the record's note about its result ("Victoria: …") unless one of its people's
+    notes says just that; the party's own first, then "Junto al grupo en este combate"; per person the portrait and the name, how the battle ended for them, their note, the linked facts (involvement, joined, withdrew or changed
+    side, evidence — unless the summary has it already —, last mention) and "Después: …" when `later` is recorded; neutral sides dashed and labelled;
+    One linked fact stands beside the name when there is room, several take their own line;
   - *Desarrollo* (`ui.beats`): over `FOLD_OVER` (8) moments in several sessions, each session is a closed fold naming its turning
     points and outcome; *Antes del combate* / *Después del combate* are folds of their own, open when nothing of the fight
     itself is recorded. The article is keyed by battle, so a fold never stays open on the next one. Turning points and the
     outcome are marked through `data-role`. No internal index: `#anchors` belong to the router, and the folds do that job;
   - *Contexto*, *Misiones*, *Arcos narrativos* (`ui.entityRow("arc", …)` when arcs are loaded).
   - Touch: on phones every link of the page gives 44 px and none lies over another's words (checked at 320, 375 and 390 px).
-    What leads to one place is its link whole — an outcome, a consequence, a reward, a "Después: …" (`::after` over the
-    entry) —, a second link inside it keeps its own area above; the byline's links and a participant's facts are 44 px boxes,
-    several facts side by side;
+    The names, the sources and a participant's facts are 44 px boxes, several side by side; a "Después: …" is its link whole
+    (`::after` over the entry), and a second link inside it keeps its own area above;
   - Length: the hunt for Elías, the longest, stays within 3,700 px at 375 px (checked by the browser suite; 3,500 before its
     arc and what became of its fighters were recorded).
 - A character's page leads to their battles from its top (`actions.character`): *Ver su combate* opens the only one, *Ver sus N
@@ -169,7 +177,7 @@ Codes added beyond the plan: `unknown-certainty`, `duplicate-participant`, `no-s
   search and filters are dropped). The block with the detail is at the page's foot.
 - Blocks: character «Combates» (side(s), "En el combate: …", their note, then "Después: …" or "Última mención: …"), event «Parte de un
   enfrentamiento» (role), session, place (incl. sub-places: "en <lugar>"), quest «Enfrentamientos de esta misión», arc
-  «Enfrentamientos de este arco». A row's facts wrap and its verdict moves below them when both do not fit.
+  «Enfrentamientos de este arco». A row is the title over its facts, with the icons of the list, the results among them.
 - `battles.personal.*` and `battles.fate.*` are the one wording of a person's outcome, in verbs ("Cayó en cautiverio"): no
   label supposes a gender. Other features reuse them.
 

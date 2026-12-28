@@ -335,18 +335,26 @@ function stubUi(model, locale, extra) {
     h: el, t, model, isMobile: false, route: { section: "arcs", kind: null, id: null }, local: {}, href, viewHref: (s, mo, a) => `#/${s}/${mo}/${a}`,
     sessLabel: n => t("common.session", { n }), dayText: ev => t("common.day", { n: ev.campaignDay }), title: ev => ev.title,
     metaLine: p => p.filter(Boolean).join(" · "), cmp: (a, b) => String(a).localeCompare(String(b)), isOpen: () => false, curOf: () => undefined,
-    badge: (tone, label, id) => el("span", { className: `cc-badge tone-${tone}`, id }, label), statusIcon: () => null, icon: () => null,
+    badge: (tone, label, id) => el("span", { className: `cc-badge tone-${tone}`, id }, label), statusIcon: () => null, icon: name => el("svg", { "data-ico": name }),
     relRow: vm => el("a", { href: vm.href, className: "cc-relrow" }, vm.title, vm.sub ? el("span", null, " ", vm.sub) : null, vm.badge ? el("span", null, " ", vm.badge) : null),
     chip: vm => el("a", { href: vm.href, className: "cc-chip" }, vm.label, vm.sub ? ` (${vm.sub})` : ""),
     personChip: (p, sub) => ({ href: href("character", p.id), label: p.name, sub }), placeChip: pl => ({ href: href("place", pl.id), label: pl.name }),
     questRow: q => ({ href: href("quest", q.id), title: q.title, badge: q.statusLabel }),
-    beats: (refs, o) => el("ol", { className: "cc-beats" }, refs.map(r => el("li", { "data-ev": r.eventId }, o.roles[r.role], r.certainty === "suspected" ? ` · ${o.suspected || t("common.suspected")}` : "", ": ", r.note))),
+    // The facts (one icon, a few words, the whole phrase as its name) and the compact line, as the facade draws them.
+    view: "detailed", density: () => el("div", { className: "cc-seg cc-density" }), evFamily: () => "ev-other",
+    fact: (icon, value, o = {}) => el(o.href ? "a" : "span", { className: "cc-fact " + (o.cls || ""), href: o.href, title: o.label && o.label !== value ? o.label : undefined, "data-tone": o.tone }, el("svg", { "data-ico": icon }), value),
+    facts: (list, id) => el("span", { className: "cc-facts", id }, list.filter(Boolean).flatMap((x, i) => (i ? [" · ", x] : [x]))),
+    factOf(name, params, o) { return this.fact(name, t(`fact.${name}`, params), { label: t(`fact.${name}Full`, params), ...o }); },
+    seals: ids => (ids && ids.length ? el("span", { className: "cc-seals" }, ids.map(id => model.personById.get(id).name).join(", ")) : null),
+    line: o => el("a", { className: `cc-line ${o.cls || ""}`, href: o.href, "aria-labelledby": o.ids.lid, "aria-describedby": [o.end ? `${o.ids.did}-e` : "", o.why ? o.ids.did : ""].filter(Boolean).join(" ") || undefined },
+      el("span", { className: "cc-evico" }, o.icon), el("span", { className: "cc-line-t" }, el("span", { id: o.ids.tid }, o.title), el("span", { className: "cc-sr", id: o.ids.kid }, o.kind)),
+      o.end ? el("span", { className: "cc-line-e", id: `${o.ids.did}-e` }, o.end) : null, o.why ? el("span", { className: "cc-line-w", id: o.ids.did }, o.why) : null),
     cardIds: (kind, id) => ({ tid: `cc-${kind}-${id}-t`, kid: `cc-${kind}-${id}-k`, did: `cc-${kind}-${id}-d`, lid: `cc-${kind}-${id}-t cc-${kind}-${id}-k` }),
     headRef: () => {}, sealCls: () => "cc-seal", seal: () => ({}), mono: () => "", hl: s => s, marked: s => s, excerpt: s => ({ text: s, ranges: [] }),
     findVm: () => ({ query: "", inputRef() {}, onQuery() {}, onClear() {}, onKey() {} }), findMsg() {}, setLocal() {}, say() {}, openSearch() {}, sheets: false, layer() {}, sheet() { return null; },
     options: (list, any) => [el("option", { value: "" }, any), ...list.map(o => el("option", { value: o.value }, o.label))],
     // The page's facade (index.html _makeUi): the section heading and the search's reason line.
-    sectionHead: (title, sub) => el("div", { className: "cc-sechead" }, el("h1", { className: "cc-sec-h" }, title), sub ? el("p", { className: "cc-sec-sub" }, sub) : null),
+    sectionHead: (title, sub, end) => el("div", { className: "cc-sechead" }, el("h1", { className: "cc-sec-h" }, title), sub ? el("p", { className: "cc-sec-sub" }, sub) : null, end),
     why: (hit, words, own, labelOf) => { if (!hit || hit.field === "title" || hit.field === own) return null;
       const label = hit.field === "session" ? t("common.session", { n: hit.ref }) : (labelOf && labelOf(hit.field)) || hit.field;
       return el("span", null, el("span", { className: "cc-why-k" }, label, ": "), hit.text); },
@@ -367,10 +375,13 @@ test("16 · view: the section — a tab only with arcs, filters from the visit, 
   assert.deepEqual(cards(V.section.render(stubUi(m, "es-AR", { local: { person: "caval", sort: "start" } }))), ["#/arcs/arc/world-thread", "#/arcs/arc/mortis-past"]);
   const page = V.section.render(stubUi(m, "es-AR"));
   assert.match(text(page), /Activos: 1 de 3/, "the statuses' own word");
-  assert.match(text(page), /Sesiones 1–3 · 3 momentos · Actualizado en la sesión 3/);
+  assert.match(text(page), /Sesiones 1–3 · 3 momentos · 2 sin resolver/);
+  assert.equal(all(page, n => /cc-density/.test(n.props.className || "")).length, 1, "how much the list says, in its heading");
   const none = V.section.render(stubUi(m, "es-AR", { local: { status: "abandoned" } }));
   assert.match(text(none), /Ningún arco coincide con los filtros elegidos\. ?Borrar filtros/);
-  assert.match(text(V.section.render(stubUi(build(fixture()), "es-AR"))), /Aún no hay arcos narrativos registrados\./);
+  const empty = V.section.render(stubUi(build(fixture()), "es-AR"));
+  assert.match(text(empty), /Aún no hay arcos narrativos registrados\./);
+  assert.equal(all(empty, n => /cc-density/.test(n.props.className || "")).length, 0, "nothing to show, nothing to choose");
 });
 
 test("16a · view: a card is named by its title and its state; everything else it shows is its description", () => {
@@ -384,6 +395,26 @@ test("16a · view: a card is named by its title and its state; everything else i
     ["cc-arc-who", "cc-ctext", "cc-cmeta"].forEach(c => { const part = all(card, n => n.props.className === c)[0]; assert.ok(!part || said.includes(part), `${arc.id}: ${c} is read too`); });
     assert.ok(said.length >= 2);
   });
+});
+
+test("16a′ · view: the compact list — one line per arc: its state (an icon and its word), moments, open questions, latest session, and whose it is", () => {
+  for (const [lang, state, facts, updated, whose] of [["es-AR", "Activo", "Activo · 3 momentos · 2 sin resolver · S3", "Última novedad: sesión 3", "Sorfon"], ["en", "Active", "Active · 3 moments · 2 unresolved · S3", "Latest news: session 3", "Sorfon"]]) {
+    const m = build(fixture(ARCS()), lang, { "es-AR": ES }), ui = stubUi(m, lang, { view: "compact" }), page = V.section.render(ui);
+    const lines = all(page, n => /cc-arccard/.test(n.props.className || "")), of = id => lines.find(n => n.props.href.endsWith(`/${id}`)), sel = (n, c) => all(n, x => (x.props.className || "").split(" ").includes(c));
+    assert.deepEqual(lines.map(n => n.props.href), ["#/arcs/arc/world-thread", "#/arcs/arc/sorfon-origin", "#/arcs/arc/mortis-past"], "the order of the cards");
+    const line = of("sorfon-origin"), arc = m.arcById.get("sorfon-origin");
+    assert.equal(line.props["aria-labelledby"].split(" ").map(id => text(all(line, n => n.props.id === id)[0])).join(" "), `${arc.title} ${state}`);
+    assert.equal(text(sel(line, "cc-arc-line")[0]), facts);
+    assert.deepEqual(all(sel(line, "cc-arc-line")[0], n => n.type === "svg").map(n => n.props["data-ico"]), ["active", "event", "open", "updated"], "each with its own icon");
+    assert.ok(all(line, n => n.props.title === updated).length, "the short session, in full for whoever asks");
+    assert.equal(text(sel(line, "cc-arc-whose")[0]), whose);
+    assert.equal(text(sel(of("world-thread"), "cc-arc-whose")[0]), lang === "en" ? "World" : "Mundo", "nobody's: what kind of arc it is");
+    assert.doesNotMatch(text(page), new RegExp(arc.summary.slice(0, 20)), "no summary: that is the detailed view's and the page's");
+    // With a character chosen, their part in each; a search says why, and never twice what the line shows.
+    assert.match(text(sel(V.section.render(stubUi(m, lang, { view: "compact", local: { person: "sorfon" } })), "cc-arc-line")[0]), lang === "en" ? /Appears/ : /Aparece/);
+    const found = V.section.render(stubUi(m, lang, { view: "compact", findVm: () => ({ query: "Gerard", inputRef() {}, onQuery() {}, onClear() {}, onKey() {} }) }));
+    assert.equal(sel(found, "cc-line-w").length, 1); assert.match(text(sel(found, "cc-line-w")[0]), /Gerard/);
+  }
 });
 
 test("16b · view: the filters — folded until asked for; every status and kind with its count, those no arc has disabled; the active ones counted", () => {
@@ -439,8 +470,14 @@ test("17 · view: an arc's page — pure of the visit state; timeline, open item
   const [meta, page] = V.details.arc.render(ui, "sorfon-origin"), s = text(page);
   assert.equal(meta.kindLabel, "Arco narrativo");
   assert.equal(all(page, n => n.type === "h1")[0].kids[0], "El origen de Sorfon");
-  assert.deepEqual(all(page, n => n.props["data-ev"]).map(n => n.props["data-ev"]), ["e1", "e3", "e5"], "the story's order");
-  assert.match(s, /Punto de inflexión: Elige volver\./);
+  const beats = all(page, n => /(^| )cc-beat( |$)/.test(n.props.className || ""));
+  assert.deepEqual(beats.map(n => all(n, x => x.type === "a")[0].props.href), ["e1", "e3", "e5"].map(x => `#/arcs/event/${x}`), "the story's order");
+  assert.match(text(beats[1]), /^Punto de inflexión · Día \d+.*Elige volver\.$/);
+  assert.deepEqual(beats.map(n => all(n, x => x.props.className === "cc-arc-mark").flatMap(x => x.kids.map(k => k.props["data-ico"]))), [["revelation"], ["turning"], []], "what a moment did to the arc has its mark; a plain step, none");
+  // Where it stands, before anything else: its state, its first and last sessions, how much happened, what is open, when.
+  const strip = all(page, n => n.props.className === "cc-arc-strip")[0];
+  assert.equal(text(strip), "Activo · Sesiones 1–3 · 3 momentos · 2 sin resolver · Días 1–6");
+  assert.ok(all(strip, n => n.props.title === "En el mundo: Días 1–6").length, "the events' days without the calendar");
   assert.match(s, /Sin resolver 2/); assert.match(s, /Quiere volver con su madre\./); assert.match(s, /Gerard may be his kin\.Hipótesis/);
   assert.match(s, /Último momento registrado/, "no situation recorded: the latest moment, said as such");
   assert.match(s, /Back to the chapel · Sesión 3/);
@@ -449,8 +486,7 @@ test("17 · view: an arc's page — pure of the visit state; timeline, open item
   assert.deepEqual([last.props.href, text(last)], ["#/arcs/event/e5", "Último momento (sesión 3): Back to the chapel"], "what happened last: its event, not the whole session");
   assert.match(s, /Misiones relacionadasThe Temple/);
   assert.match(s, /Primera aparición.*Sarenrae speaks.*Día 1 · Sesión 1/);
-  assert.match(s, /En el mundoDías 1–6/, "the events' days without the calendar");
-  assert.match(s, /Arcos secundariosA World Thread/); assert.match(s, /Arcos relacionadosThe Past of Mortis Individual · Sesiones 1–3/, "no moment in common: its kind and sessions");
+  assert.match(s, /Arcos secundariosA World Thread/); assert.match(s, /Arcos relacionadosThe Past of Mortis Suspendido · Sesiones 1–3/, "no moment in common: its state and sessions");
   assert.doesNotMatch(s, /Resolución/, "an active arc shows no resolution");
   assert.match(s, /A World Thread Comparten: Back to the chapel/, "what ties two arcs: the moments both hold");
   assert.match(text(V.details.arc.render(ui, "world-thread")[1]), /ResoluciónIt was settled\.Evolución/);
@@ -460,8 +496,8 @@ test("17 · view: an arc's page — pure of the visit state; timeline, open item
 test("17b · view: a marked moment doubts its link with the arc, never the event — on the arc's page and on the event's; a hypothesis keeps its own word", () => {
   for (const [lang, mark, plain] of [["es-AR", "vínculo con el arco sin confirmar", "sin confirmar"], ["en", "link with this arc unconfirmed", "unconfirmed"]]) {
     const m = build(fixture(ARCS()), lang, { "es-AR": ES }), ui = stubUi(m, lang), page = V.details.arc.render(ui, "sorfon-origin")[1];
-    const beat = id => text(all(page, n => n.props["data-ev"] === id)[0]), block = text(V.blocks.event(ui, m.eventById.get("e5")));
-    assert.ok(beat("e5").includes(` · ${mark}:`), `${lang}: ${beat("e5")}`);
+    const beat = id => text(all(page, n => /(^| )cc-beat( |$)/.test(n.props.className || "") && all(n, x => x.props.href === `#/arcs/event/${id}`).length)[0]), block = text(V.blocks.event(ui, m.eventById.get("e5")));
+    assert.ok(beat("e5").includes(` · ${mark}`), `${lang}: ${beat("e5")}`);
     assert.ok(!beat("e1").includes(plain) && !beat("e3").includes(plain), `${lang}: only the marked one`);
     assert.ok(block.includes(` · ${mark}`), `${lang}: ${block}`);
     assert.ok(!text(all(page, n => /cc-arc-open/.test(n.props.className || ""))[0]).includes(mark), `${lang}: an open item's doubt is about the item itself`);
@@ -474,8 +510,8 @@ test("18 · view: the calendar's span and day labels when it is loaded", () => {
   Model.use({ id: "calendar", order: 10, api: { spanOf: () => ({ from: 1, to: 6, precision: "approximate" }), labelFor: (model, d) => `D${d}`, dateKey: d => `d${String(d).padStart(4, "0")}` } });
   try {
     const page = V.details.arc.render(stubUi(m, "es-AR"), "sorfon-origin")[1], s = text(page);
-    assert.match(s, /En el mundo≈ D1 – D6/);
-    assert.ok(all(page, n => n.props.href === "#/chronicle/calendar/d0001").length, "linked to the calendar's day");
+    const span = all(page, n => /cc-arc-span/.test(n.props.className || ""))[0];
+    assert.deepEqual([text(span), span.props.title, span.props.href], ["≈ D1 – D6", "En el mundo: ≈ D1 – D6", "#/chronicle/calendar/d0001"], "linked to the calendar's day");
     assert.match(s, /Sarenrae speaksD1 · Sesión 1/, "an event's date as the calendar writes it, never its own label");
   } finally { Model.use({ id: "calendar", order: 10 }); delete m.eventById.get("e1").when; }
 });
@@ -484,14 +520,14 @@ test("19 · view: blocks on other pages (null when nothing to show) and the sear
   const m = build(fixture(ARCS()), "es-AR", { "es-AR": ES }), ui = stubUi(m, "es-AR");
   const rows = n => (n ? all(n, x => x.props.className === "cc-relrow").map(x => text(x)) : null);
   assert.deepEqual(rows(V.blocks.character(ui, m.personById.get("sorfon"))),
-    ["El origen de Sorfon Protagonista · Individual Activo", "A World Thread Aparece · Mundo Resuelto", "The Past of Mortis Aparece · Individual Suspendido"], "the arc he leads first");
-  assert.deepEqual(rows(V.blocks.event(ui, m.eventById.get("e5"))), ["A World Thread Paso Resuelto", "El origen de Sorfon Paso · vínculo con el arco sin confirmar Activo"]);
-  assert.deepEqual(rows(V.blocks.event(ui, m.eventById.get("e3"))), ["El origen de Sorfon Punto de inflexión — Elige volver. Activo"]);
-  assert.equal(rows(V.blocks.quest(ui, m.questById.get("temple"))).length, 1);
+    ["El origen de Sorfon Protagonista · Activo · 2 sin resolver", "A World Thread Aparece · Resuelto", "The Past of Mortis Aparece · Suspendido · 1 sin resolver"], "the arc he leads first");
+  assert.deepEqual(rows(V.blocks.event(ui, m.eventById.get("e5"))), ["A World Thread Paso · Resuelto", "El origen de Sorfon Paso · vínculo con el arco sin confirmar · Activo"]);
+  assert.deepEqual(rows(V.blocks.event(ui, m.eventById.get("e3"))), ["El origen de Sorfon Punto de inflexión · ActivoElige volver."]);
+  assert.deepEqual(rows(V.blocks.quest(ui, m.questById.get("temple"))), ["El origen de Sorfon Activo · Sesiones 1–3 · 2 sin resolver"]);
   assert.equal(V.blocks.quest(ui, m.questById.get("fourteen")), null);
   assert.equal(V.blocks.character(ui, m.personById.get("ereldra")), null);
   assert.equal(rows(V.blocks.place(ui, m.placeById.get("vasselheim"))).length, 3);
-  assert.deepEqual(rows(V.blocks.session(ui, m.sessionByNo.get(2))), ["El origen de Sorfon 1 momento Activo", "The Past of Mortis 1 momento Suspendido"]);
+  assert.deepEqual(rows(V.blocks.session(ui, m.sessionByNo.get(2))), ["El origen de Sorfon 1 momento · Activo", "The Past of Mortis 1 momento · Suspendido"]);
   assert.equal(V.searchRow(ui, "battle", {}), null);
   const row = V.searchRow(ui, "arc", m.arcById.get("sorfon-origin"));
   assert.deepEqual([row.title, row.sub, row.icoCls], ["El origen de Sorfon", "Activo · Individual · Sesiones 1–3", "cc-hitico tone-active"]);

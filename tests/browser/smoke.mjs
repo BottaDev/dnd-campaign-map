@@ -2631,7 +2631,7 @@ await check("entries · every line under a title is as far from the next as the 
     let wrapped = 0;
     for (const hash of ["#/quests/quest/cassandra", "#/arcs/arc/mortis-past", "#/arcs/arc/ereldra-ashardalon", "#/sessions/recap/12", "#/sessions/session/12"]) {
       await page.evaluate(h => { location.hash = h; }, hash); await page.waitForSelector(".cc-doc .cc-byline"); await page.waitForTimeout(350);
-      const steps = await page.evaluate(() => { const e = [...document.querySelectorAll(".cc-doc .cc-byline")].find(x => x.checkVisibility()), ys = new Set(), w = document.createTreeWalker(e, NodeFilter.SHOW_TEXT); while (w.nextNode()) { const g = document.createRange(); g.selectNodeContents(w.currentNode); for (const r of g.getClientRects()) if (r.width > 2) ys.add(Math.round(r.top + r.height / 2)); } const y = [...ys].sort((a, b) => a - b); return y.slice(1).map((v, i) => v - y[i]).filter(v => v > 3); });
+      const steps = await page.evaluate(() => { const e = [...document.querySelectorAll(".cc-doc .cc-arc-strip, .cc-doc .cc-byline")].find(x => x.checkVisibility()), ys = new Set(), w = document.createTreeWalker(e, NodeFilter.SHOW_TEXT); while (w.nextNode()) { if (w.currentNode.parentElement.closest(".cc-sr")) continue; const g = document.createRange(); g.selectNodeContents(w.currentNode); for (const r of g.getClientRects()) if (r.width > 2) ys.add(Math.round(r.top + r.height / 2)); } const y = [...ys].sort((a, b) => a - b); return y.slice(1).map((v, i) => v - y[i]).filter(v => v > 3); });
       wrapped += steps.length;
       assert(steps.every(s => s <= 24), `${size.width} px, ${lang}, ${hash}: 24 px at most from line to line: ${steps}`);
     }

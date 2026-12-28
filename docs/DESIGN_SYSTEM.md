@@ -360,7 +360,7 @@ Five sets of 24 px stroke paths in one style, drawn for this site, in `js/chroni
 
 | Set | Covers |
 |---|---|
-| `ICON_SHAPES` | the sections, the controls, and things: a heart, a page, a castle, a forge, an axe, a gem |
+| `ICON_SHAPES` | the sections, the controls, and things: a heart, a page, a castle, a forge, an axe, a gem; what a moment does to an arc (`conflict`, two points that meet; `turning`, fortune's wheel) and a question left `open` |
 | `EVENT_ICON_SHAPES` | one per event type ✓ |
 | `STATUS_ICON_SHAPES` | one per tone ✓: `active`, `pending`, `done`, `failed`, `other`, `late` · battles: `victory` (a crown), `defeat` (a broken shield), `retreat`, `interrupted`, `undecided`, `ambiguous` (a question mark) · people: `survived`, `died`, `captured` (a padlock), `escaped` (footprints) |
 | `PLACE_ICON_SHAPES` | one per kind of place + `place` for none/unknown, through `placeIcon()` ✓ |

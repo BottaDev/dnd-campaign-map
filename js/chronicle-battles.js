@@ -286,6 +286,21 @@
   const recent = (model, n) => all(model).filter(b => b.last != null).slice().sort((a, b) => b.last - a.last).slice(0, n == null ? 3 : n);
   // The event a participant's outcome is documented by: the recorded evidence, else where they left, else the battle's last.
   const documentedBy = (model, b, p) => model.eventById.get(p.evidence || p.leftAt || storyOf(b).slice(-1)[0]) || null;
+  // How everyone came out of it, by outcome and not by side: [{fate, count, lines: [{side, eventId, personIds}]}], each line
+  // the people of one side whom the same event tells of (the one recorded as its evidence, or that they withdrew in; null
+  // when none is). "moved" = the sides somebody left for another, besides how it ended for them on the last one.
+  const ENDINGS = Object.freeze(["dead", "captured", "defeated", "escaped", "left", "moved", "survived", "unknown"]);
+  function endings(b) {
+    const groups = new Map(ENDINGS.map(fate => [fate, []]));
+    const add = (fate, side, eventId, pid) => { const lines = groups.get(fate), l = lines.find(x => x.side === side && x.eventId === eventId);
+      if (l) l.personIds.push(pid); else lines.push({ side, eventId, personIds: [pid] }); };
+    b.personIds.forEach(pid => {
+      const f = fateOf(b, pid), p = f.participant;
+      sidesOf(b, pid).slice(0, -1).forEach(x => add("moved", x.side, x.participant.leftAt || null, pid));
+      add(f.fate, f.side, f.fate === "unknown" ? null : f.fate === "left" ? p.leftAt : p.evidence || null, pid);
+    });
+    return ENDINGS.map(fate => ({ fate, count: groups.get(fate).reduce((n, l) => n + l.personIds.length, 0), lines: groups.get(fate) })).filter(g => g.count);
+  }
   // The latest event after the battle that names the person: only that they appear there, never what became of them.
   // Null when `later` already tells as much, so an outdated `later` shows by itself.
   function mentionOf(model, b, p) {
@@ -459,6 +474,6 @@
   if (Model && typeof Model.use === "function") Model.use(extension);
 
   return { extension, calendar, STATUS, SCALES, RESULTS, INVOLVEMENT, PERSONAL_OUTCOMES, MOMENT_ROLES, CORE_ROLES, FATE_TONES, FIELDS,
-    has, all, find, list, filterOptions, mainOutcome, roleIn, sidesOf, sideOf, sessionsOf, fateOf, tally, byFirst,
+    has, all, find, list, filterOptions, mainOutcome, roleIn, sidesOf, sideOf, sessionsOf, fateOf, tally, endings, byFirst,
     forEvent, forPerson, forSession, forPlace, forQuest, forArc, ongoing, pendingFates, mentionOf, recent };
 });

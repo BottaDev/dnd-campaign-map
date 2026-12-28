@@ -25,7 +25,7 @@
       scope: { individual: "Individual", group: "Grupal", world: "Mundo" },
       role: { revelation: "Revelación", conflict: "Conflicto", decision: "Decisión", turning: "Punto de inflexión", step: "Paso" },
       beats: { one: "{count} momento", other: "{count} momentos" },
-      updated: "Actualizado en la sesión {n}",
+      openCount: { one: "{count} sin resolver", other: "{count} sin resolver" },
       protagonist: "Protagonista",
       participant: "Aparece",
       // La marca de un momento: duda de su vínculo con ESTE arco, nunca del acontecimiento.
@@ -37,6 +37,7 @@
       noSituation: "El arco no registra su situación: este es el último momento que quedó registrado.",
       open: "Sin resolver",
       fromEvents: "Abierto en sus acontecimientos",
+      changed: "Qué cambió",
       hypothesis: "Hipótesis",
       resolution: "Resolución",
       evolution: "Evolución",

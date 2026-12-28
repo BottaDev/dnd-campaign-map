@@ -61,8 +61,7 @@
       noPlace: "Sin lugar registrado",
       calendar: "Ver en el calendario",
       summary: "Resumen",
-      known: "Participantes conocidos",
-      inSides: { one: "{known}, en un bando", other: "{known}, en {count} bandos" },
+      known: { one: "{count} participante conocido", other: "{count} participantes conocidos" },
       atEnd: "Al terminar el combate",
       soFar: "Hasta ahora, según lo registrado",
       fate: {

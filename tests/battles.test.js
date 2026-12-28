@@ -180,6 +180,24 @@ test("2c · tally: each known person once, by how they ended; a withdrawal and a
   assert.deepEqual(read(build([SKIRMISH]).battles[0]), [0, []]);
 });
 
+test("2d · endings: everyone by how they came out of it, each line with the event that tells it; nobody lost, nothing inferred", () => {
+  const read = b => B.endings(b).map(g => [g.fate, g.count, g.lines.map(l => [l.side.id, l.eventId, l.personIds])]);
+  assert.deepEqual(read(build(BATTLES).battleById.get("fight-in-the-glade")), [
+    ["dead", 1, [["foes", "o15", ["brute"]]]],
+    ["captured", 2, [["foes", "a15", ["gunslinger"]], ["foes", "o15", ["witch"]]]],
+    ["left", 1, [["party", "s14", ["spirit"]]]],
+    ["survived", 2, [["party", null, ["ayante", "ereldra"]]]],
+    ["unknown", 5, [["party", null, ["mortis", "sorfon", "sprite", "dwarf"]], ["watcher", null, ["dragon"]]]]], "the gravest first; two told by different events stand apart; no evidence recorded: none said");
+  // A change of side: said as such, with the event it happened in, besides how it ended on the last side.
+  const g = clone(GLADE);
+  g.sides[0].participants[5].leftAt = "j15b"; g.sides[1].participants.push({ id: "dwarf", joinedAt: "o15", outcome: "defeated" });
+  const b = build([g]).battles[0], of = fate => read(b).find(x => x[0] === fate);
+  assert.deepEqual([of("moved"), of("defeated")], [["moved", 1, [["party", "j15b", ["dwarf"]]]], ["defeated", 1, [["foes", null, ["dwarf"]]]]]);
+  // The same people the tally counts: everyone once, whoever changed sides once more.
+  [b, ...build(BATTLES).battles].forEach(x => assert.equal(B.endings(x).filter(e => e.fate !== "moved").reduce((n, e) => n + e.count, 0), B.tally(x).count));
+  assert.deepEqual(read(build([SKIRMISH]).battles[0]), []);
+});
+
 test("3 · reverse indexes: events (context too), people, the core sessions, places and every place they lie in", () => {
   const m = build(BATTLES);
   assert.deepEqual(m.eventById.get("p14").battleIds, ["fight-in-the-glade"], "a prelude event knows its battle");

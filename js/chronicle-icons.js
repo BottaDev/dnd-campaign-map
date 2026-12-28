@@ -108,6 +108,10 @@
     castle:   ["M3.5 20.5h17","M4.5 20.5V11L7 5.5 9.5 11v9.5","M14.5 20.5V11L17 5.5l2.5 5.5v9.5","M4.5 11h5","M14.5 11h5","M9.5 13.5h5","M12 20.5V17"],       // two towers and the wall between them
     forge:    ["M8.5 7h12v1.5c-3 .2-5 1.8-5 4.2v1.8h2v4H8v-4h2v-1.3C10 11.7 9 11 7.5 11 5 11 3.3 9.7 3 7.5z"],                                                // an anvil
     axe:      ["M12 3v18","M12 6.2c2.2-.1 4-.9 5.6-2.7 2.5 3.4 2.5 8 0 11.4-1.6-1.8-3.4-2.6-5.6-2.7","M12 6.2c-2.2-.1-4-.9-5.6-2.7-2.5 3.4-2.5 8 0 11.4 1.6-1.8 3.4-2.6 5.6-2.7"],   // two-bladed
+    // What an arc's moment does to it (a revelation and a decision have their kind of event's), and what is still open
+    conflict: ["M3 12h6.5","M6.5 8.5 10 12l-3.5 3.5","M21 12h-6.5","M17.5 8.5 14 12l3.5 3.5","M12 4.5v3","M12 16.5v3"],                                       // two points meeting head on
+    turning:  ["M12 20.5a8.5 8.5 0 1 0 0-17 8.5 8.5 0 0 0 0 17z","M12 14.2a2.2 2.2 0 1 0 0-4.4 2.2 2.2 0 0 0 0 4.4z","M12 3.5v6.3","M12 14.2v6.3","M3.5 12h6.3","M14.2 12h6.3"],   // fortune's wheel
+    open:     ["M7.7 8.6a4.4 4.4 0 1 1 6.9 3.6c-1.8 1.2-2.6 2-2.6 3.8",{fill:"M12 17.2l2 2-2 2-2-2z"}],                                                        // a question, on the codex's lozenge: nobody has answered it yet
     // The controls
     more:     ["M6 12h.01","M12 12h.01","M18 12h.01"],
     search:   ["M10.5 17a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13z","M15.5 15.5 20.5 20.5"],
@@ -164,6 +168,8 @@
     continent: at("PLACE", "continent"), region: at("PLACE", "region"), sea: at("PLACE", "sea"), city: at("PLACE", "city"),
     district: at("PLACE", "district"), site: at("PLACE", "site"), plane: at("PLACE", "plane"),
     person: at("PERSON", "person"), deity: at("PERSON", "deity"), creature: at("PERSON", "creature"), faction: at("PERSON", "faction"),
+    // What a moment does to its arc (revelation and decision are above); a question left open
+    conflict: at("ICON", "conflict"), turning: at("ICON", "turning"), open: at("ICON", "open"),
     // What a commitment can be about
     heart: at("ICON", "heart"), gem: at("ICON", "gem"), page: at("ICON", "page"), castle: at("ICON", "castle"), forge: at("ICON", "forge"), axe: at("ICON", "axe"),
   });

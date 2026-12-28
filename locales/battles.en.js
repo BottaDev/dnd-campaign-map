@@ -60,8 +60,7 @@
       noPlace: "No place recorded",
       calendar: "See in the calendar",
       summary: "Summary",
-      known: "Known participants",
-      inSides: { one: "{known}, on one side", other: "{known}, on {count} sides" },
+      known: { one: "{count} known participant", other: "{count} known participants" },
       atEnd: "When it ended",
       soFar: "So far, as recorded",
       fate: {
