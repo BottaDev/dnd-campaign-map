@@ -2274,7 +2274,7 @@ class Component extends DCLogic {
       seal:p=>styleOf(app.seal(p)), sealCls:(p,x)=>app.sealCls(p,x), mono:p=>app.mono(p),
       // The codex's emblems (ui.emblem("heart",{size:68})), of a person or a place, and somebody as a framed figure.
       emblem:emblemOf, personEmblem:p=>Icons.personEmblem(p), placeEmblem:pl=>Icons.placeEmblem(pl), figure:(p,o)=>app.figureEl(p,o),
-      panelHead:(emblem,title,o)=>app.panelHeadEl(emblem,title,o), tabs:o=>app.tabsEl(o), tabPanel:(o,...kids)=>app.tabPanelEl(o,...kids),
+      panelHead:(emblem,title,o)=>app.panelHeadEl(emblem,title,o), tabs:o=>app.tabsEl(o), tabPanel:(o,...kids)=>app.tabPanelEl(o,...kids), more:(text,o)=>app.moreEl(text,o),
       icon:iconOf, eventIcon:ev=>app.evIcon(ev), statusIcon:tone=>app.statusIcon(tone), placeIcon:pl=>app.placeIcon(pl), personIcon:p=>app.personIcon(p),
       // The page's own markup for what the helpers above describe (chips, rows, badges, event timelines).
       chip:vm=>app.chipEl(vm), relRow:vm=>app.relRowEl(vm), evRowEl:vm=>app.evRowEl(vm), badge:(tone,label,id)=>app.badgeEl(tone,label,id), cardIds:(kind,id,more)=>app.cardIds(kind,id,more),
@@ -2431,6 +2431,12 @@ class Component extends DCLogic {
         emblemOf(x.emblem),h("span",{className:"cc-leaf-l"},x.label),x.n!=null?h("span",{className:"cc-leaf-n","aria-label":x.nLabel},x.n):null); }));
   }
   tabPanelEl(o,...kids){ return h("div",{key:o.key||o.tab,className:"cc-leafp"+(o.cls?` ${o.cls}`:""),id:`${o.id}-p-${o.tab}`,role:"tabpanel","aria-labelledby":`${o.id}-t-${o.tab}`,hidden:!o.on,tabIndex:o.focusable?0:undefined},...kids); }
+  // A long text, short: its first clause (M.firstClause) and, once opened, the whole of it in its place. o = {key, cls (the
+  // paragraph's), lang}. A text that is one clause is its paragraph.
+  moreEl(text,o){
+    const x=o||{}, c=M.firstClause(text), p=s=>h("p",{key:"p",className:x.cls||"cc-prose",lang:x.lang},s);
+    return !c.cut?p(text):h("details",{key:x.key||"more",className:"cc-more"},h("summary",null,h("span",{className:`cc-more-t ${x.cls||"cc-prose"}`,lang:x.lang},c.text.replace(/[.\s]+$/,""),"…")," ",h("span",{className:"cc-more-b"},this.t("quest.readOn")),h("span",{className:"cc-more-b is-less"},this.t("common.readLess"))),p(text));
+  }
   // A status / result badge: the tone's icon and its label (never colour alone).
   badgeEl(tone,label,id){ return h("span",{className:`cc-badge tone-${tone||"other"}`,id},this.statusIcon(tone),label); }
   // An event-reference timeline — [{eventId, role?, note?, certainty?}] in their recorded order, grouped by session:
@@ -3117,9 +3123,10 @@ class Component extends DCLogic {
     const r=this.state.route, st=this.state;
     // Memoized: the pane does not change while the map beside it is panned or zoomed.
     const key=[routeHash(r),st.lang,st.isWide,st.isMobile,st.density,routeHash(this.sectionRoute(r.section))].join("|"), c=this._memo.detail;
-    if(c&&c.key===key&&c.model===this.model&&c.docs===st.docs) return c.val;
+    const dv=Views.detailOf(r.kind), own=dv&&st.local[dv.owner];     // a feature's entry may read its own visit state: the tab it is on
+    if(c&&c.key===key&&c.model===this.model&&c.docs===st.docs&&c.own===own) return c.val;
     const val=this._buildDetailNow();
-    this._memo.detail={key,model:this.model,docs:st.docs,val};
+    this._memo.detail={key,model:this.model,docs:st.docs,own,val};
     return val;
   }
   // The entry's page, then what the campaign features add to it: their blocks where the page needs them (XB_PLACES), their

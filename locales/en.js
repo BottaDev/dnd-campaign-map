@@ -152,6 +152,7 @@
       closed: "Closed",
     },
     common: {
+      readLess: "Show less",
       session: "Session {n}",
       sessionShort: "S{n}",
       sessionsList: "Sessions {list}",

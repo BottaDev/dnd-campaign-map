@@ -138,8 +138,8 @@
 /* Quests, arcs, commitments */
 .tone-active{--tone:var(--st-active);} .tone-pending{--tone:var(--st-pending);} .tone-done{--tone:var(--st-done);} .tone-failed{--tone:var(--st-failed);} .tone-other{--tone:var(--muted);}
 /* How a battle ended, and how each person came out of it */
-.tone-victory,.tone-survived{--tone:var(--success);} .tone-defeat,.tone-died{--tone:var(--danger);} .tone-retreat,.tone-captured{--tone:var(--warning);}
-.tone-interrupted,.tone-escaped{--tone:var(--info);} .tone-undecided,.tone-ambiguous{--tone:var(--muted);}
+.tone-victory,.tone-survived{--tone:var(--success);} .tone-defeat,.tone-died{--tone:var(--danger);} .tone-captured{--tone:var(--warning);}
+.tone-retreat,.tone-interrupted,.tone-escaped{--tone:var(--info);} .tone-undecided,.tone-ambiguous{--tone:var(--muted);}
 .cat-party{--cat:var(--cat-party);} .cat-person{--cat:var(--cat-person);} .cat-deity{--cat:var(--cat-deity);} .cat-creature{--cat:var(--cat-creature);} .cat-faction{--cat:var(--cat-faction);}
 /* By what it means (--sem-*), for whatever is none of the above */
 .tone-danger{--tone:var(--sem-danger);} .tone-urgent{--tone:var(--sem-urgent);} .tone-good{--tone:var(--sem-good);} .tone-info{--tone:var(--sem-info);}
