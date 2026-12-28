@@ -71,7 +71,7 @@ La V1 ordenó la información y la hizo compacta. Lo que falta es que **se recon
 | V-2 | Un solo tamaño de ícono (15–21 px, línea fina) para controles y para contenido | Alta |
 | V-3 | Lo que vence no se distingue por forma ni por tamaño, solo por un renglón naranja | Alta |
 | V-4 | Las fichas muestran todo de una vez; el índice baja por la página, no la divide | Alta |
-| V-5 | Personajes mezcla personas, deidades, criaturas y facciones en una lista de casi cuatro pantallas de teléfono | Alta |
+| V-5 | Personajes mezcla personas, deidades, criaturas y facciones en una lista de más de cuatro pantallas de teléfono | Alta |
 | V-6 | 33 de los 55 personajes son una inicial en un círculo igual a las demás. No hay retratos registrados y no se inventan: tienen que distinguirse por marco, categoría y lo que les pasó | Media |
 | V-7 | Combates: el resultado y el destino de cada uno se leen en frases; no hay un resumen visual | Media |
 | V-8 | Sesiones: la última pesa lo mismo que la primera; lo que falta registrar se confunde con lo registrado | Media |
