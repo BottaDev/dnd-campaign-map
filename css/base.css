@@ -280,7 +280,7 @@ a.cc-fact{min-height:var(--tap);} a.cc-fact:hover .cc-fact-v{text-decoration:und
 .cc-chip-ico{flex:none;display:inline-flex;color:var(--muted);}
 .cc-chip:hover .cc-chip-ico{color:var(--gilt);}
 .cc-chip-ico .cc-ico{width:17px;height:17px;}
-.cc-chip-ico.is-planar,.cc-hitico.is-planar{color:var(--ev-arcane);}
+.cc-chip-ico.is-planar{color:var(--ev-arcane);}
 /* Portraits ring in gold; a sealless person or group shows its initial in a raised medallion */
 .cc-seal{flex:none;display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;overflow:hidden;background-size:cover;background-position:center;border:1.5px solid var(--gilt);box-shadow:var(--seal-shadow);font-weight:600;font-size:var(--fs-body);line-height:1;color:var(--gilt-pale);}
 .cc-seal.mono{background-color:var(--elev);border-color:var(--gilt-dim);}

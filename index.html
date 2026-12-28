@@ -3001,11 +3001,11 @@ class Component extends DCLogic {
     if(kind==="event"){ title=this.title(ent); sub=this.metaLine([ent.typeLabel,this.dayText(ent),this.sessLabel(ent.session)]); ico=this.evIco(ent); }
     else if(kind==="character"){ title=ent.name;
       sub=this.metaLine(ent.kind==="pc"?[t("kinds.partyMember"),ent.role]:[ent.categoryLabel,ent.race?cap(ent.race):"",ent.memberIds.length?t("search.subMembers",{count:ent.memberIds.length}):""]);
-      ico={ icoCls:this.sealCls(ent), icoStyle:this.seal(ent), icon:this.mono(ent) }; }
+      ico={ icoCls:"cc-hitfig", icon:this.figureEl(ent,{size:36}) }; }
     else if(kind==="quest"){ title=ent.title; sub=this.metaLine([ent.statusLabel,ent.lastSession!=null?t("search.subLast",{n:ent.lastSession}):""]);
       ico={ icoCls:`cc-hitico tone-${ent.statusTone}`, icon:this.statusIcon(ent.statusTone) }; }
     else if(kind==="place"){ const parent=ent.parentId&&m.placeById.get(ent.parentId); title=ent.name; sub=this.metaLine([ent.kindLabel,parent?parent.name:""]);
-      ico={ icoCls:"cc-hitico"+(ent.isPlanar?" is-planar":""), icon:this.placeIcon(ent) }; }
+      ico={ icoCls:"cc-hitfig"+(ent.isPlanar?" tone-magic":""), icon:emblemOf(Icons.placeEmblem(ent)) }; }
     else if(kind==="session"){ title=ent.title||this.sessLabel(ent.no); sub=this.metaLine([this.sessLabel(ent.no),ent.playedLabel?t("common.played",{date:ent.playedLabel}):"",ent.dayText]);
       ico={ icoCls:"cc-hitno", icon:String(ent.no) }; }
     else {
