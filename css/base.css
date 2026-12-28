@@ -390,6 +390,7 @@ a.cc-fact{min-height:var(--tap);} a.cc-fact:hover .cc-fact-v{text-decoration:und
 .cc-ehead-w{--em:210px;position:absolute;inset:0;z-index:-1;overflow:hidden;border-radius:inherit;color:var(--tint);opacity:.1;pointer-events:none;}     /* the drawing is cut, never the text */
 .cc-ehead-w>.cc-em{position:absolute;right:-30px;top:calc(50% - var(--em)/2);}
 .cc-ehead-b{min-width:0;flex:1;} .cc-ehead .cc-kick,.cc-ehead .cc-doc-h,.cc-ehead .cc-byline{margin:0;} .cc-ehead .cc-doc-h{margin:2px 0 6px;} .cc-ehead .cc-byline:last-child{margin:0;}
+@container entry (max-width:449px){ .cc-ehead{gap:14px;padding:14px;} .cc-sig.is-lg{--em:38px;width:62px;height:62px;} }     /* beside the list on a small screen, as on a phone */
 .cc-tile{position:relative;display:flex;min-width:0;border:1px solid var(--tile-line);border-radius:var(--r-page);background:var(--tile-light),var(--tile);color:var(--body);text-align:inherit;cursor:pointer;box-shadow:var(--sec-edge),var(--tile-shadow);transition:transform var(--mo-state) var(--ease),border-color var(--mo-state) ease,background-color var(--mo-state) ease,box-shadow var(--mo-state) ease;}
 .cc-tile:hover{border-color:var(--tile-line-h);background-color:var(--tile-h);box-shadow:var(--sec-edge),var(--tile-shadow-h);}
 @media (hover:hover){ .cc-tile:hover{transform:translateY(-2px);} }
@@ -409,6 +410,11 @@ a.cc-fact{min-height:var(--tap);} a.cc-fact:hover .cc-fact-v{text-decoration:und
 .cc-fig-m{--em:62%;align-self:end;justify-self:end;display:grid;place-items:center;width:max(22px,calc(var(--fig,64px)*.4));height:max(22px,calc(var(--fig,64px)*.4));margin:0 -5px -3px 0;border-radius:50%;background:var(--deep);color:var(--tone,var(--muted));box-shadow:0 0 0 1.5px currentColor;}
 .cc-figs{flex:none;display:flex;} .cc-figs>.cc-fig+.cc-fig{margin-left:calc(var(--fig,64px)*-.26);}
 /* A few numbers of an entry, each its emblem and its figure in a dark lozenge; the words are for a screen reader and the pointer */
+/* Somebody as a figure over their name (tokenEl): the whole of it is their link; .cc-toks lays them on a board */
+.cc-tok{--fig:54px;position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0;min-height:44px;padding:4px 0;border-radius:var(--r-sm);text-align:center;color:var(--title);transition:background var(--mo-quick) ease;}
+.cc-tok:hover{background:var(--wash);} .cc-tok:active{background:var(--elev);} .cc-tok:hover .cc-tok-n{text-decoration:underline;text-decoration-color:var(--gilt);text-underline-offset:3px;}
+.cc-tok-n{max-width:100%;font-size:var(--fs-sec);font-weight:600;line-height:1.2;overflow-wrap:break-word;} .cc-tok-s{font-size:var(--fs-fine);line-height:1.25;color:var(--muted);}
+.cc-toks{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(50% - 4px,110px),1fr));gap:12px 4px;}
 .cc-pips{display:flex;flex-wrap:wrap;gap:7px;}
 .cc-pip{--em:17px;display:inline-flex;align-items:center;gap:5px;min-height:28px;padding:0 10px 0 7px;border-radius:999px;background:var(--deep);box-shadow:0 0 0 1px var(--tile-line);font-size:var(--fs-meta);font-weight:700;line-height:1;font-variant-numeric:lining-nums;color:var(--title);}
 .cc-pip .cc-em{color:var(--tone,var(--gilt));}
@@ -500,6 +506,8 @@ a.cc-fact{min-height:var(--tap);} a.cc-fact:hover .cc-fact-v{text-decoration:und
 .cc-evrow:hover,.cc-relrow:hover{background:var(--card-bg-hover);}
 .cc-evrow:active,.cc-relrow:active,.cc-evrow.is-sel{background:var(--card-bg-sel);}
 .cc-evrow .cc-evico{margin-top:1px;}
+.cc-relrow.cc-tile{gap:14px;padding:9px 14px;} .cc-relrow.cc-tile:is(:hover,:active){background-color:var(--tile-h);} .cc-relrow.cc-tile>.cc-sig{--em:22px;width:38px;height:38px;}     /* a row with an emblem: a tile */
+.cc-rows:has(>.cc-relrow.cc-tile){display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));}
 .cc-evrow-b,.cc-relrow-b{display:flex;flex-direction:column;gap:2px;min-width:0;}
 .cc-evrow-m,.cc-relkind{font-size:var(--fs-fine);line-height:1.4;color:var(--muted);}
 .cc-evrow-t{font-size:var(--fs-body);font-weight:600;color:var(--title);line-height:1.3;overflow-wrap:break-word;}
@@ -517,6 +525,9 @@ a.cc-fact{min-height:var(--tap);} a.cc-fact:hover .cc-fact-v{text-decoration:und
 .cc-beats-l{margin-left:6px;padding-left:16px;border-left:1px solid var(--line);}
 .cc-beat{position:relative;margin:0 0 8px;}
 .cc-beat::before{content:"";position:absolute;left:-21px;top:16px;width:9px;height:9px;border-radius:50%;background:var(--ev,var(--gilt-dim));}
+/* What a moment was, on the line: its emblem in a medal, instead of the dot */
+.cc-beat-m{--em:18px;position:absolute;left:-40px;top:7px;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--deep);box-shadow:0 0 0 1px var(--tile-line);color:var(--gilt-pale);} .cc-beat:has(>.cc-beat-m)::before{content:none;}
+.cc-beats:has(.cc-beat-m) .cc-beats-l{margin-left:15px;padding-left:25px;} .cc-beats:has(.cc-beat-m) .cc-beat::before{left:-30px;}
 .cc-beat-a{display:block;padding:8px 12px;border:1px solid transparent;border-radius:var(--r-sm);color:var(--body);transition:border-color var(--mo-quick) ease,background var(--mo-quick) ease;}
 .cc-beat-a:hover{border-color:var(--line);background:var(--card-bg-hover);}
 .cc-beat-a.is-sel{border-color:var(--card-border-sel);background:var(--card-bg-sel);}

@@ -27,6 +27,8 @@
       beats: { one: "{count} momento", other: "{count} momentos" },
       openCount: { one: "{count} sin resolver", other: "{count} sin resolver" },
       protagonist: "Protagonista",
+      protagonists: "Protagonistas",
+      group: { open: "Abiertos", over: "Cerrados" },
       participant: "Aparece",
       // En la página de un personaje: los que protagoniza y los que solo lo incluyen.
       leads: "Como protagonista",

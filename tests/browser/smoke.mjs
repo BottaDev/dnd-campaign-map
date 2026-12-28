@@ -3173,6 +3173,7 @@ await check("touch · names in a session's notes, in the graph's list and in a b
   for (const [width, height] of [[768, 1024], [1024, 768], [844, 390]]) for (const [hash, box] of [["#/sessions/session/12/threads", ".cc-plot-npcs"], ["#/characters/graph", ".cc-galt"], ["#/battles/battle/hunt-for-elias", ".cc-bt-rewards"]]) {
     const { ctx, page } = await open({ viewport: { width, height }, hasTouch: true, isMobile: width === 844 }, hash), at = `${width} px, ${hash}`;
     await page.waitForSelector(box, { state: "attached" });
+    if (box === ".cc-bt-rewards") await page.click(".cc-bt-tabs [data-tab=consequences]");     // the part of the page they are in
     await page.evaluate(() => document.querySelectorAll(".cc-app details:not([open])").forEach(d => { d.open = true; }));
     await page.setViewportSize({ width, height: 7000 }); await page.waitForTimeout(600);
     // The area that answers for each control, sampled every 3 px. A row that is all one link may touch the next

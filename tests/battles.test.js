@@ -559,6 +559,20 @@ test("16b · every result has an icon of its own: «Inconcluso» and «Ambiguo»
   for (const f of ["index.html", "js/chronicle-battles-view.js"]) assert.ok(!/\{\s*(?:survived:"survived",\s*)?dead:\s*"died"/.test(readText(f)), f);
 });
 
+test("16c · emblems: each way of ending and each kind of moment has one; the battle wears its result's, never one worked out from anybody's fate", () => {
+  const { EMBLEM_SHAPES } = require("../js/chronicle-icons.js"), known = names => names.filter(n => !EMBLEM_SHAPES[n]);
+  assert.deepEqual(Object.keys(B.FATE_ICON), Object.keys(B.FATE_EMBLEM), "one table beside the other");
+  assert.deepEqual(known([...Object.values(B.FATE_EMBLEM), ...Object.values(B.ROLE_EMBLEM), ...Object.values(B.RESULTS)]), [], "all of them drawn");
+  assert.equal(new Set(Object.values(B.FATE_EMBLEM)).size, Object.keys(B.FATE_EMBLEM).length, "no two ways of ending look the same");
+  assert.equal(Model.peer("battles").FATE_EMBLEM, B.FATE_EMBLEM, "the one the other pages take");
+  const of = (status, ...outcomes) => ({ status, outcomes });
+  Object.keys(B.RESULTS).forEach(r => assert.equal(B.emblemOf(of("finished", { side: "a", result: r, tone: B.RESULTS[r] })), B.RESULTS[r], r));
+  assert.equal(B.emblemOf(of("ongoing")), "combat"); assert.equal(B.emblemOf(of("finished")), "unknown", "no result recorded: that is what it says");
+  const won = of("finished", { side: "a", result: "victory", tone: "victory" });
+  assert.deepEqual(["prelude", "start", "outcome", "aftermath"].map(r => B.momentEmblem(won, r)), [null, "combat", "victory", null], "what surrounds the fight has none; its end wears the result's");
+  assert.equal(B.momentEmblem(of("finished"), "outcome"), "combat", "an end without a recorded result claims none");
+});
+
 test("17 · the shipped data (D8/D9): one hunt for Elías, the dragon at Kraghammer; both languages; no battles.* issue", () => {
   const raw = loadFrozenData(), content = loadFrozenContent("es-AR");
   assert.deepEqual(raw.battles.map(b => b.id), ["hunt-for-elias", "kraghammer-dragon"]);

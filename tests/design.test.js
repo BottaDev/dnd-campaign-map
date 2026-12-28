@@ -84,7 +84,7 @@ test("1f · a drawing is used for its one meaning: where each of these may stand
     objective: ["quest.objectives"],
     // Take the view there: the map to a place, the graph to a person, the calendar to the current day
     target: ["common.map", "common.viewOnMap", "event.openFullMap", "places.onMap", "calendar.today", "graph.card.centreHere", "graph.find.centreOn", "graph.fit"],
-    open: ["event.unresolved", "session.unresolved", "recap.pending", "recap.fromEvents"],
+    open: ["event.unresolved", "session.unresolved", "recap.pending", "recap.fromEvents", "cc-arc-open-b"],      // the last: an arc's open question, under that heading
     recap: ["recap.entry", "recap.short"],
     recent: ["saved.recent", "graph.history.title", "lastChange"],
     layers: ["map.partyFilters"],
