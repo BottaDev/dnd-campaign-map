@@ -250,8 +250,7 @@
     // ── How each one came out ── a board: one group per outcome, its emblem, its words and how many; everyone in it as a figure
     // with their name, and the event that tells it. Whose side they were on, when an outcome befell several.
     const mark = fate => B.FATE_EMBLEM[fate];
-    const token = (pid, fate, more) => { const p = person(ui, pid);
-      return h("a", { key: pid, className: "cc-bt-tok", href: ui.href("character", pid) }, ui.figure(p, { mark: fate === "survived" || fate === "unknown" ? null : mark(fate) }), h("span", { className: "cc-bt-name" }, p.name), more); };
+    const token = (pid, fate, more) => ui.token(person(ui, pid), { mark: fate === "survived" || fate === "unknown" ? null : mark(fate) }, more);
     const ends = endsOf(b), told = new Set(), known = b.personIds.length;
     const board = ends.map(g => { const several = new Set(g.lines.map(l => l.side)).size > 1;
       return h("li", { key: g.fate, className: `cc-bt-end tone-${mark(g.fate)}`, style: { "--n": g.count } },

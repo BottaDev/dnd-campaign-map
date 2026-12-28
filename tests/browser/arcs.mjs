@@ -382,7 +382,7 @@ await check("arcs · a screen reader hears a card's title and state as its name,
       assert((lang === "en" ? /\d+ moments?.*Latest news: session \d+/ : /\d+ momentos?.*Última novedad: sesión \d+/).test(l.desc) && !l.desc.includes(l.state), `${lang} «${l.name}»: its facts in full, the state once: ${l.desc}`);
     }
     await density(page, "detailed");
-    await page.waitForSelector(".cc-qcard.cc-arccard");
+    await page.waitForSelector(".cc-arccard.is-full");
     const all = await page.$$eval("a.cc-arccard", as => as.map(a => { const x = s => { const e = a.querySelector(s); return e ? e.textContent.trim().replace(/\s+/g, " ") : ""; };
       return { name: `${x(".cc-ctitle")} ${x(".cc-badge")}`, text: x(".cc-ctext"), meta: x(".cc-cmeta"), said: (a.getAttribute("aria-describedby") || "").split(" ").map(id => { const e = document.getElementById(id); return e ? e.textContent.trim().replace(/\s+/g, " ") : ""; }).join(" | ") }; }));
     assert(all.length > 1, "cards to read");
@@ -424,8 +424,8 @@ await check("arcs · compact: a line per arc with its facts whole — nothing cu
     const { ctx, page } = await open(width < 720 ? { ...PHONE, viewport: { width, height: 812 } } : { viewport: { width, height: 820 } }, "#/arcs", { lang });
     await page.waitForSelector(".cc-line.cc-arccard");
     const r = await page.evaluate(() => { const all = [...document.querySelectorAll(".cc-line.cc-arccard")];
-      const cut = all.flatMap(a => [...a.querySelectorAll("*")].filter(e => { const s = getComputedStyle(e); return !e.closest(".cc-sr") && (s.textOverflow === "ellipsis" || s.webkitLineClamp !== "none" || (s.overflow === "hidden" && e.scrollWidth > e.clientWidth + 1 && !e.matches(".cc-seal"))); }).map(e => e.className));
-      return { n: all.length, cut, low: all.filter(a => a.getBoundingClientRect().height < 44).length, out: all.flatMap(a => { const b = a.getBoundingClientRect(); return [...a.querySelectorAll(".cc-fact,.cc-seals,.cc-line-t")].filter(e => { const x = e.getBoundingClientRect(); return x.width && (x.right > b.right + 1 || x.left < b.left - 1); }).map(e => e.textContent); }),
+      const cut = all.flatMap(a => [...a.querySelectorAll("*")].filter(e => { const s = getComputedStyle(e); return !e.closest(".cc-sr") && (s.textOverflow === "ellipsis" || s.webkitLineClamp !== "none" || (s.overflow === "hidden" && e.scrollWidth > e.clientWidth + 1 && !e.matches(".cc-fig-p") && e.clientWidth > 1)); }).map(e => e.className));     // 1 px wide: only read, beside the figure that shows it
+      return { n: all.length, cut, low: all.filter(a => a.getBoundingClientRect().height < 44).length, out: all.flatMap(a => { const b = a.getBoundingClientRect(); return [...a.querySelectorAll(".cc-fact,.cc-fig,.cc-sig,.cc-line-t")].filter(e => { const x = e.getBoundingClientRect(); return x.width && (x.right > b.right + 1 || x.left < b.left - 1); }).map(e => e.textContent); }),
         icons: all.every(a => a.querySelector(".cc-arc-state .cc-ico") && a.querySelector(".cc-arc-state .cc-fact-v").textContent.trim()) }; });
     eq([r.n, r.cut, r.low, r.out, r.icons, await fits(page)], [3, [], 0, [], true, true], `${lang} ${width}: whole lines, each state its icon and its word`);
     await ctx.close();
@@ -438,7 +438,7 @@ await check("arcs · the density switch: Detallada shows each arc's summary, Com
   eq([await page.locator(".cc-arcs .cc-density").count(), await page.locator(".cc-arccard .cc-ctext").count()], [1, 0], "compact first: no summary");
   const order = await cards(page);
   await density(page, "detailed");
-  await page.waitForSelector(".cc-qcard.cc-arccard");
+  await page.waitForSelector(".cc-arccard.is-full");
   eq([await cards(page), await page.locator(".cc-arccard .cc-ctext").count()], [order, 3], "the same arcs in the same order, with their summaries");
   const read = async () => { await page.click(".cc-arccard:has-text('Arco de prueba de Sorfon')"); await page.waitForSelector(".cc-arc-strip"); const s = await page.evaluate(() => document.querySelector(".cc-arc").innerHTML);
     await page.goBack(); await page.waitForFunction(() => location.hash === "#/arcs"); return s; };
@@ -469,7 +469,7 @@ await check("arcs · a long arc: each session folds but the latest, saying what 
   const { ctx, page } = await open(PHONE, "#/arcs", { arcs: [{ id: "fx-long", title: "Fixture long arc", summary: "Fixture.", status: "active", scope: "individual", protagonistIds: ["sorfon"], beats }] });
   await page.evaluate(() => { location.hash = "#/arcs/arc/fx-long"; });
   await page.waitForSelector(".cc-arc-fold");
-  const folds = await page.$$eval(".cc-arc-fold", ds => ds.map(d => [d.open, d.querySelectorAll(".cc-arc-key .cc-ico").length, d.querySelectorAll(".cc-beat-a").length, d.querySelector("a.cc-beats-h").getAttribute("href")]));
+  const folds = await page.$$eval(".cc-arc-fold", ds => ds.map(d => [d.open, d.querySelectorAll(".cc-arc-key .cc-em").length, d.querySelectorAll(".cc-beat-a").length, d.querySelector("a.cc-beats-h").getAttribute("href")]));
   eq(folds, [[false, 1, 2, "#/arcs/session/1"], [false, 2, 2, "#/arcs/session/2"], [false, 1, 2, "#/arcs/session/12"], [true, 1, 2, "#/arcs/session/16"]], "the latest open; the marks of what weighed; each session's own page");
   eq(await page.$$eval(".cc-arc-fold .cc-beat-a", as => as.map(a => a.getAttribute("href").split("/").pop())), beats.map(b => b.eventId), "all of them, in order");
   assert(/Decisión: /.test(await page.locator(".cc-arc-fold summary").nth(1).innerText()), "the word goes with the mark");

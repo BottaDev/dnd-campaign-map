@@ -2223,6 +2223,9 @@ class Component extends DCLogic {
     const cat=FRAMES[p.category]?p.category:"person", em=Icons.personEmblem(p);
     return h("span",{key,className:`cc-fig cat-${cat}`+(x.cls?` ${x.cls}`:""),style,"aria-hidden":"true"},FRAME_ELS[cat],em==="person"?h("span",{className:"cc-fig-i"},this.mono(p)):emblemOf(em),mark);
   }
+  // Somebody as a figure over their name, the whole of it their link. o = {size, mark, sub (a quiet line under the name), key};
+  // whatever else is said of them only to a screen reader goes in kids. Its place says how large (--fig on .cc-tok) without a size.
+  tokenEl(p,o,...kids){ const x=o||{}; return h("a",{key:x.key||p.id,className:"cc-tok",href:this.href("character",p.id)},this.figureEl(p,{size:x.size,mark:x.mark}),h("span",{className:"cc-tok-n"},p.name),x.sub?h("span",{className:"cc-tok-s"},x.sub):null,...kids); }
   mono(p)         { return p&&!p.sealImg?((p.name.replace(/^(the|an?|el|la|los|las|un|una)\s+/i,"").match(/[A-Za-zÀ-ÿ]/)||["?"])[0].toUpperCase()):""; }
   // Every event is identified the same way everywhere (cards, rows, map popups): its type icon,
   // tinted by the type's family (.ev-<family> → --ev), next to the type label.
@@ -2297,7 +2300,7 @@ class Component extends DCLogic {
       dueFact:(st,o)=>app.dueFact(st,o), seals:(ids,size,o)=>app.sealsEl(ids,size,o),
       seal:p=>styleOf(app.seal(p)), sealCls:(p,x)=>app.sealCls(p,x), mono:p=>app.mono(p),
       // The codex's emblems (ui.emblem("heart",{size:68})), of a person or a place, and somebody as a framed figure.
-      emblem:emblemOf, personEmblem:p=>Icons.personEmblem(p), placeEmblem:pl=>Icons.placeEmblem(pl), figure:(p,o)=>app.figureEl(p,o),
+      emblem:emblemOf, personEmblem:p=>Icons.personEmblem(p), placeEmblem:pl=>Icons.placeEmblem(pl), figure:(p,o)=>app.figureEl(p,o), token:(p,o,...kids)=>app.tokenEl(p,o,...kids),
       panelHead:(emblem,title,o)=>app.panelHeadEl(emblem,title,o), entryHead:(o,...kids)=>app.entryHeadEl(o,...kids), tabs:o=>app.tabsEl(o), tabPanel:(o,...kids)=>app.tabPanelEl(o,...kids), more:(text,o)=>app.moreEl(text,o),
       icon:iconOf, eventIcon:ev=>app.evIcon(ev), statusIcon:tone=>app.statusIcon(tone), placeIcon:pl=>app.placeIcon(pl), personIcon:p=>app.personIcon(p),
       // The page's own markup for what the helpers above describe (chips, rows, badges, event timelines).

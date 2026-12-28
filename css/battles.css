@@ -62,11 +62,8 @@
 .cc-bt-endl{flex:9 1 min(100%,calc(var(--n)*78px));min-width:0;display:flex;flex-wrap:wrap;gap:10px 14px;}
 .cc-bt-endl>li{flex:1 1 min(100%,calc(var(--n)*76px));min-width:0;max-width:calc(var(--n)*132px);display:grid;gap:4px;align-content:start;}
 .cc-bt-from{font-size:var(--fs-meta);color:var(--muted);}
-.cc-bt-toks,.cc-bt-ppl{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:10px 4px;} .cc-bt-toks{grid-template-columns:repeat(auto-fit,minmax(74px,1fr));}
+.cc-bt-toks,.cc-bt-ppl{display:grid;gap:10px 4px;} .cc-bt-toks{grid-template-columns:repeat(auto-fit,minmax(74px,1fr));}
 .cc-bt-end .cc-bt-ev{text-align:center;line-height:1.3;}
-.cc-bt-tok{--fig:54px;display:grid;justify-items:center;align-content:start;gap:7px;min-width:0;padding:4px 0;border-radius:var(--r-sm);text-align:center;color:var(--title);transition:background var(--mo-quick) ease;}
-.cc-bt-tok:hover{background:var(--wash);} .cc-bt-tok:active{background:var(--elev);}
-.cc-bt-name{max-width:100%;font-size:var(--fs-sec);font-weight:600;line-height:1.2;} .cc-bt-tok:hover .cc-bt-name{text-decoration:underline;text-decoration-color:var(--gilt);text-underline-offset:3px;}
 .cc-bt-later-l{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));}
 .cc-bt-later{display:flex;align-items:flex-start;gap:14px;padding:12px 14px;border-radius:var(--r-page);background:var(--deep);box-shadow:var(--well-shadow),0 0 0 1px var(--deep-line);}
 .cc-bt-later>div{min-width:0;} .cc-bt-later p{margin:2px 0;font-size:var(--fs-sec);line-height:1.45;color:var(--body);} .cc-bt-later-n{font-weight:600;color:var(--title);text-decoration-color:transparent;}
@@ -80,7 +77,7 @@
 .cc-bt-side-h{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;margin:0;font-family:var(--font-display);font-size:var(--fs-card);font-weight:700;line-height:1.15;color:var(--title);} .cc-bt-side-h .cc-badge{font-family:var(--font-ui);}
 .cc-bt-side-r{--em:20px;display:flex;align-items:flex-start;gap:8px;margin:6px 0 0;font-size:var(--fs-sec);line-height:1.4;color:var(--body);} .cc-bt-side-r>.cc-em{color:var(--tone);} .cc-bt-side-r b{color:var(--title);} .cc-bt-side-r.is-none{color:var(--muted);}
 .cc-bt-side>.cc-bt-note{margin:8px 0 0;} .cc-bt-note{font-size:var(--fs-sec);line-height:1.45;color:var(--body);}
-.cc-bt-ppl{grid-template-columns:repeat(auto-fill,minmax(66px,1fr));} .cc-bt-ppl .cc-bt-tok{--fig:46px;} .cc-bt-p{min-width:0;} .cc-bt-side .cc-plot-k{margin:14px 0 0;}
+.cc-bt-ppl{grid-template-columns:repeat(auto-fill,minmax(66px,1fr));} .cc-bt-ppl>li>.cc-tok{--fig:46px;} .cc-bt-p{min-width:0;} .cc-bt-side .cc-plot-k{margin:14px 0 0;}
 .cc-bt-p.is-uncertain .cc-fig{opacity:.75;} .cc-bt-inv{display:block;font-size:var(--fs-fine);line-height:1.25;text-align:center;color:var(--muted);}
 .cc-bt-moves,.cc-bt-told{display:grid;gap:8px;font-size:var(--fs-sec);line-height:1.4;color:var(--body);} .cc-bt-moves{padding-top:10px;border-top:1px solid var(--line);}
 .cc-bt-moves>li{--em:18px;display:flex;align-items:flex-start;gap:9px;} .cc-bt-moves .cc-em{color:var(--muted);} .cc-bt-side b{font-weight:600;color:var(--title);}
@@ -114,7 +111,7 @@
   .cc-bt .cc-h2{margin-top:22px;} .cc-bt-banner{margin-bottom:4px;} .cc-bt>.cc-byline{margin-bottom:8px;column-gap:18px;} .cc-by:has(>.cc-bt-short){column-gap:0;}
   .cc-bt-ev .cc-a,.cc-bt-later .cc-a,.cc-bt-moves .cc-a{position:relative;display:inline-flex;align-items:center;min-height:44px;}
   .cc-bt-outs .cc-bt-ev .cc-a{margin-block:-8px;} .cc-bt-end .cc-bt-ev .cc-a{justify-content:center;margin-block:-4px;}
-  .cc-bt-later .cc-a{min-width:44px;margin-block:-10px;} .cc-bt-refs{gap:0 14px;padding-top:12px;} .cc-bt-refs>.cc-sep{display:none;}
+  .cc-bt-later .cc-a{min-width:44px;margin-block:-10px;} .cc-bt-later .cc-bt-later-n+.cc-bt-refs{padding-top:20px;} .cc-bt-refs{gap:0 14px;padding-top:12px;} .cc-bt-refs>.cc-sep{display:none;}
   .cc-bt-moves{gap:0;} .cc-bt-moves>li{align-items:center;min-height:44px;} .cc-bt-moves .cc-a{display:inline;padding-block:12px;min-height:0;}
-  .cc-bt .cc-beats-h{min-height:44px;}
+  .cc-bt .cc-beats-h{min-height:44px;} .cc-bt-side>.cc-disc>summary{min-height:48px;} .cc-bt-side>.cc-bt-moves+.cc-disc{margin-top:20px;}
 }

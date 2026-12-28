@@ -27,6 +27,8 @@
       beats: { one: "{count} momento", other: "{count} momentos" },
       openCount: { one: "{count} sin resolver", other: "{count} sin resolver" },
       protagonist: "Protagonista",
+      protagonists: "Protagonistas",
+      group: { open: "Abiertos", over: "Cerrados" },
       participant: "Aparece",
       alsoIn: { one: "Aparece en {count} arco más", other: "Aparece en {count} arcos más" },
       // La marca de un momento: duda de su vínculo con ESTE arco, nunca del acontecimiento.

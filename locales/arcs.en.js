@@ -27,6 +27,8 @@
       beats: { one: "{count} moment", other: "{count} moments" },
       openCount: { one: "{count} unresolved", other: "{count} unresolved" },
       protagonist: "Protagonist",
+      protagonists: "Protagonists",
+      group: { open: "Open", over: "Closed" },
       participant: "Appears",
       alsoIn: { one: "Appears in {count} more arc", other: "Appears in {count} more arcs" },
       // A moment's mark: the doubt is about its link with THIS arc, never about the event.
