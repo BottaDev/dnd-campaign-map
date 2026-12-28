@@ -221,7 +221,7 @@ One shared version of each, in `css/base.css` (sheets in `css/overlays.css`). Us
 
 | Piece | Markup | Notes |
 |---|---|---|
-| Section header | `.cc-sechead` > `h1.cc-sec-h` + `.cc-sec-sub` | One band: 44 px high from 720 px up, 48 at most on phones. Controls (`.cc-seg`, `.cc-btn`) go at the end. Keep the subtitle under some 60 characters: on a phone a longer one takes a second line (it is never cut). Beside an open entry only the title and its fact stay. In a feature's view: `ui.sectionHead(title, sub)`. |
+| Section header | `.cc-sechead` > `h1.cc-sec-h` + `.cc-sec-sub` | One band: 44 px high from 720 px up, 48 at most on phones; the controls always beside the title, with their words from 720 px up. The Chronicle's, which has three views and the recap, gives its fact a line of its own while the page is narrower than 776 px. Controls (`.cc-seg`, `.cc-btn`) go at the end. Keep the subtitle under some 60 characters: on a phone a longer one takes a second line (it is never cut). Beside an open entry only the title and its fact stay. In a feature's view: `ui.sectionHead(title, sub)`. |
 | …with a fact and notes | inside `.cc-sec-sub`: `span.cc-sec-facts` > `.cc-sec-fact`, `.cc-sec-note`, `.cc-sec-note.is-end` | The fact is large, beside the title; on phones the notes go under both. |
 | Block heading | `h2.cc-h2`, with a count in `.n` | Cormorant with the ✦. An icon as its direct child takes the ✦'s place. The mark holds to the first line of a long title, in a left padding of its own: set margins on a heading, not padding. In an entry it stands 32 px under the block before and 8 over its own (24 on phones in a battle's page, the longest one). |
 | Part of a block | `h3.cc-h3` | Source Sans 600. |
@@ -292,7 +292,7 @@ A fact is an icon and few words: *≈ Día 41 · hora no registrada*, *S17*, *3*
 
 ### Compact and detailed
 
-One choice for every list, *Compacta* (the default) or *Detallada*, kept in this browser (`chronicle-prefs.view`, written only when chosen ✓). In a view: `ui.view` says which, `ui.density()` draws the switch. In the Chronicle it shares the switch with the calendar: *Compacta · Detallada · Calendario*.
+One choice for every list, *Compacta* (the default) or *Detallada*, kept in this browser (`chronicle-prefs.view`, written only when chosen ✓, and always then: pressing the one already lit is a choice too ✓). In a view: `ui.view` says which, `ui.density()` draws the switch. In the Chronicle it shares the switch with the calendar: *Compacta · Detallada · Calendario*.
 
 **The compact line**, `ui.line({href, ids, icon, icoCls, kind, title, end, facts, why, open, current, data})`, is an `a.cc-line`: a tile with the icon (`.cc-evico`), the title, and at the end (`.cc-line-e`) what tells it from the others: portraits, facts.
 
@@ -385,8 +385,12 @@ Five sets of 24 px stroke paths in one style, drawn for this site, in `js/chroni
 | `character` | two figures | | `side` | a shield |
 | `place` | a map marker | | `relation` | linked points |
 | `map` | a folded map | | `recap`, `recent`, `favourite`, `lore` | arrows back, a clock, a star, a globe |
+| `note` | a sheet with its corner turned up: the notes of a thread | | `objective` | a list of empty boxes: what a quest asks for, never ticked off |
+| `open` | a question mark on a lozenge: still unresolved | | | |
 
-And one per kind of event, state, result, fate, kind of place and kind of person, by its own name (`rest` is the event type `downtime`; `unknown`, the state `other`), and per thing a commitment can be about: `heart`, `gem`, `page`, `castle`, `forge`, `axe`.
+And one per kind of event, state, result, fate, kind of place and kind of person, by its own name (`rest` is the event type `downtime`; `unknown`, the state `other`), and per thing a commitment can be about: `heart`, `gem`, `page`, `castle`, `forge`, `axe` (`page` is page 666, never the log's notes). Among the controls, `target` takes the view there — the map to a place, the graph to a person, the calendar to the current day — and stands for nothing else.
+
+`design.test.js` 1f holds where each of these may stand, by the words beside it ✓: an icon beside other words is a second meaning, so it needs its own concept (or, if it means the same, its place on that list). A fact's icon, and any control that says no word on a phone, is explained in *Icons & colours* ✓.
 
 Four drawings are in two sets, the same array in both, because they are one concept seen from two places ✓: the quest flag (section and *quest milestone*), the swords (Battle Log and *combat*), the map marker (Places and a place of no known kind), the lozenge (events and one of no kind in particular). In the month grid a day's deadline is marked with the hourglass: the clock does not read at 12 px. The Taller's warning (`warn`) is a triangle of its own, for its notices only.
 

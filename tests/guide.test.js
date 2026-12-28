@@ -116,6 +116,13 @@ test("5 · glossary: every event type, every colour family and every quest statu
   assert.deepEqual(used.filter(k => !listed.includes(k)), [], "every icon of a fact is explained");
   listed.forEach(k => assert.ok(Icons.shapeOf(k), `${k}: a drawing`));
   for (const code of ["es-AR", "en"]) assert.deepEqual(Object.keys(I18N.dicts[code].glossary.fact).sort(), [...listed].sort(), `${code}: a word for each`);
+  // …nor any a page or a view asks for by its name (a side and a person always come with their words, never with a number).
+  const asked = [html, ...["calendar", "arcs", "battles", "graph", "now"].map(f => readText(`js/chronicle-${f}-view.js`))].flatMap(s => [...s.matchAll(/\b(?:factEl|ui\.fact)\("(\w+)"/g)].map(m => m[1]));
+  assert.ok(asked.length > 15); assert.deepEqual([...new Set(asked)].filter(k => !listed.includes(k) && !["side", "person"].includes(k)), [], "every icon of a fact is explained");
+  // The controls that say no word on a phone: their drawing, and the name each one has in the page.
+  const controls = JSON.parse(/const controls=Object\.entries\((\{[^}]+\})\)/.exec(html)[1].replace(/(\w+):"/g, '"$1":"'));
+  assert.deepEqual(Object.keys(controls).sort(), ["calendar", "compact", "detailed", "filter", "graph", "search", "star", "target", "undo"]);
+  for (const [k, key] of Object.entries(controls)) { assert.ok(Icons.shapeOf(k), k); if (!/^(calendar|graph)\./.test(key)) for (const code of ["es-AR", "en"]) assert.ok(key.split(".").reduce((o, p) => o && o[p], I18N.dicts[code]), `${code}: ${key}`); }
   // Built from the vocabularies themselves, so a new type or status appears without editing the glossary.
   assert.match(html, /Object\.keys\(M\.EVENT_TYPES\)\.filter\(k=>M\.EVENT_TYPES\[k\]\.family===f\)/);
   assert.match(html, /const statuses=Object\.keys\(M\.QUEST_STATUS\)/);

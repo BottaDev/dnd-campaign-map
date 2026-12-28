@@ -695,9 +695,10 @@
       facts: "In the lists",
       fact: {
         commitment: "Commitments", deadline: "Deadline", quest: "Quests", arc: "Narrative arcs", combat: "Battles", event: "Events",
-        session: "Session", played: "When it was played", calendar: "Day in the world", rest: "Last long rest", place: "Place", character: "Characters", open: "Unresolved", relation: "Relationships",
-        captured: "Was captured", escaped: "Escaped", died: "Died",
+        session: "Session", played: "When it was played", calendar: "Day in the world", rest: "Last long rest", place: "Place", character: "Characters", open: "Unresolved", note: "The session's notes", relation: "Relationships",
+        captured: "Was captured", escaped: "Escaped", died: "Died", late: "Past its deadline",
       },
+      controls: "The buttons",                              // the ones that say no word on a phone
       events: "Kinds of event",
       family: {
         conflict: "Conflict",

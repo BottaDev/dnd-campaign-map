@@ -155,7 +155,7 @@ Codes added beyond the plan: `unknown-certainty`, `duplicate-participant`, `no-s
     `#/chronicle/calendar/<dateKey>`, with the calendar's `labelFor` date when it is loaded), at which sessions and where, each after its
     own mark (`.cc-by`) —; *N participantes conocidos*; *Al terminar el combate* (`endings`): a line per outcome, its icon and how many, then
     the people, each a link, with the event that tells it, and their side when an outcome befell several sides (for an ongoing battle only what
-    is recorded so far). On a phone it ends within the first screen;
+    is recorded so far) — beside the outcome, or under it in a narrow entry (beside the list on a small screen). On a phone it ends within the first screen;
   - the battle's text; then what came of it: *Consecuencias* (stored, then "Según los acontecimientos") and *Recompensas*,
     each with its event as a source;
   - *Bandos* (with how many): one `section` per side, with the record's note about its result ("Victoria: …") unless one of its people's
