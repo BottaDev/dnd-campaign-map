@@ -2824,7 +2824,7 @@ await check("text · notes and help lines stop at 80 characters on wide screens"
   const NOTES = ".cc-graph-hint,.cc-lore-foot,.cc-cal-kinds,.cc-hint,.cc-bt-card .cc-cmeta,.cc-plot-npcs li,.cc-mini-cap>span,.cc-relrow-b .cc-row-sub", seen = new Set();
   for (const [width, height] of [[1366, 768], [1920, 1080]]) for (const lang of ["es-AR", "en"]) {
     const { ctx, page } = await open({ viewport: { width, height } }, "#/saved");
-    await page.evaluate(l => localStorage.setItem("chronicle-lang", l), lang); await page.reload();
+    await page.evaluate(l => { localStorage.setItem("chronicle-lang", l); localStorage.setItem("chronicle-prefs", JSON.stringify({ view: "detailed" })); }, lang); await page.reload();     // the cards, which hold the longest lines
     for (const hash of ["#/saved", "#/characters/graph", "#/chronicle/calendar", "#/battles", "#/places/place/whitestone", "#/places/place/vasselheim", "#/chronicle/event/s1_02", "#/sessions/session/12", "#/sessions/recap/12"]) {
       await page.evaluate(h => { location.hash = h; }, hash); await page.waitForTimeout(700);
       await page.evaluate(() => document.querySelectorAll(".cc-app details:not([open])").forEach(d => { d.open = true; })); await page.waitForTimeout(150);
