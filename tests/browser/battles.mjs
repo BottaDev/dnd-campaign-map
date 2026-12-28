@@ -509,6 +509,17 @@ await check("length · the hunt at 375 and 1280 px, both languages: the summary 
   }
 });
 
+await check("people · beside the list at 1024 px how each one came out of it has the page's width: no name broken nor squeezed into a column", async () => {
+  for (const lang of ["es-AR", "en"]) for (const id of ["kraghammer-dragon", "hunt-for-elias"]) {
+    const { ctx, page } = await open({ viewport: { width: 1024, height: 800 } }, `#/battles/battle/${id}`, { data: "real", lang });
+    await page.waitForSelector(".cc-detail .cc-bt-end"); await page.evaluate(() => document.fonts.ready); await page.waitForTimeout(100);
+    const m = await page.evaluate(() => { const box = document.querySelector(".cc-detail .cc-bt-sum").getBoundingClientRect(), names = [...document.querySelectorAll(".cc-detail :is(.cc-bt-endl,.cc-bt-side) a[href*='/character/']")].filter(a => a.getClientRects().length);
+      return { n: names.length, broken: names.filter(a => a.getClientRects().length > 1 || a.getBoundingClientRect().height > 48).map(a => a.textContent), out: names.filter(a => a.getBoundingClientRect().right > box.right - 8).map(a => a.textContent), narrow: Math.round(Math.min(...[...document.querySelectorAll(".cc-detail .cc-bt-endl")].map(e => e.getBoundingClientRect().width / box.width)) * 100) }; });
+    assert(m.n > 2 && m.narrow > 80, `${id}, ${lang}: ${JSON.stringify(m)}`); eq([m.broken, m.out], [[], []], `${id}, ${lang}: names`);
+    noErrors(page); await ctx.close();
+  }
+});
+
 await check("keyboard · the folds open with Enter and Space, and their moments are reached with Tab", async () => {
   const { ctx, page } = await open(DESKTOP, "#/battles/battle/hunt-for-elias", { data: "real" });
   await page.waitForSelector(".cc-bt .cc-doc-h");

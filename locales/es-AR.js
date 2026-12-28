@@ -695,9 +695,10 @@
       facts: "En las listas",
       fact: {
         commitment: "Compromisos", deadline: "Plazo", quest: "Misiones", arc: "Arcos narrativos", combat: "Combates", event: "Acontecimientos",
-        session: "Sesión", played: "Cuándo se jugó", calendar: "Día en el mundo", rest: "Último descanso largo", place: "Lugar", character: "Personajes", open: "Sin resolver", relation: "Relaciones",
-        captured: "Cayó en cautiverio", escaped: "Escapó", died: "Murió",
+        session: "Sesión", played: "Cuándo se jugó", calendar: "Día en el mundo", rest: "Último descanso largo", place: "Lugar", character: "Personajes", open: "Sin resolver", note: "Notas de la sesión", relation: "Relaciones",
+        captured: "Cayó en cautiverio", escaped: "Escapó", died: "Murió", late: "Plazo vencido",
       },
+      controls: "Los botones",                              // los que en un teléfono no llevan palabra
       events: "Tipos de acontecimiento",
       family: {
         conflict: "Conflicto",

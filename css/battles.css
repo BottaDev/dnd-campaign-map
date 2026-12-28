@@ -49,6 +49,7 @@
 .cc-bt-end{display:grid;grid-template-columns:15em minmax(0,1fr);gap:0 12px;padding:6px 0;line-height:1.45;}
 .cc-bt-end+.cc-bt-end{border-top:1px solid var(--line);}
 .cc-bt-endl{display:grid;gap:4px;min-width:0;margin:0;padding:0;list-style:none;font-size:var(--fs-sec);}
+@container entry (max-width:499px){ .cc-bt-end{grid-template-columns:minmax(0,1fr);gap:2px;} .cc-bt-endl{padding-left:24px;} }     /* beside the list on a small screen: who, under how they ended, across the page */
 .cc-bt-from{color:var(--muted);}
 .cc-bt-end>.cc-bt-fate{font-size:var(--fs-sec);font-weight:600;color:var(--title);}
 .cc-bt-fate{display:inline-flex;align-items:flex-start;gap:7px;}

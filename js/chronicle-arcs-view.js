@@ -32,7 +32,7 @@
   const badge = (ui, arc, id) => ui.h("span", { className: `cc-badge tone-${arc.statusTone}`, id }, ui.icon(STATUS_ICON[arc.status]), arc.statusLabel);
   // ── An arc's facts, one icon each: the same ones in the list, on its page and on the others'.
   // Its state: an icon and its word, in the quiet ink. Only what is over takes a colour: six arcs under way are no news.
-  const stateFact = (ui, arc) => ui.fact(STATUS_ICON[arc.status], arc.statusLabel, { key: "state", cls: "cc-arc-state", tone: arc.status === "resolved" ? "good" : undefined });
+  const stateFact = (ui, arc, label) => ui.fact(STATUS_ICON[arc.status], arc.statusLabel, { key: "state", cls: "cc-arc-state", tone: arc.status === "resolved" ? "good" : undefined, label });
   // A count and its word ("9 momentos"); where there is no room the word goes (css: .cc-arc-w), and it is still read and named.
   const counted = (ui, icon, key, count) => { const text = ui.t(`arcs.${key}`, { count }), at = text.indexOf(" ");
     return ui.fact(icon, at < 0 ? text : [text.slice(0, at), ui.h("span", { key: "w", className: "cc-arc-w" }, text.slice(at))], { key, cls: `cc-arc-${key}`, label: text }); };
@@ -40,6 +40,11 @@
   const beatsFact = (ui, arc, n) => counted(ui, "event", "beats", n == null ? arc.beats.length : n);
   const openFact = (ui, arc) => (openOf(arc) ? counted(ui, "open", "openCount", openOf(arc)) : null);
   const sessionsFact = (ui, arc) => (arc.sessionNos.length ? ui.fact("session", sessionsText(ui, arc.sessionNos), { key: "sessions" }) : null);
+  // On another page's rows, what kind of arc it is goes with its state: written when nobody leads it (as in the list), and
+  // otherwise in the state's whole wording (its title, and what a screen reader hears).
+  const stateFacts = (ui, arc) => (arc.protagonistIds.length || !arc.scopeLabel
+    ? [stateFact(ui, arc, ui.metaLine([arc.statusLabel, arc.scopeLabel]))]
+    : [stateFact(ui, arc), ui.h("span", { key: "scope" }, arc.scopeLabel)]);
   const roleFact = (ui, arc, personId) => ui.fact("character", ui.t(`arcs.${A.roleOf(arc, personId)}`), { key: "role", cls: "cc-arc-as" });
   // An arc as a row on another page: its title over its facts.
   const arcRow = (ui, arc, sub) => ui.relRow({ key: arc.id, href: ui.href("arc", arc.id), title: arc.title, sub });
@@ -282,16 +287,16 @@
   const blocks = {
     // Protagonist or participant — never confused: the arcs this person leads go first.
     character: (ui, p) => { const role = a => A.roleOf(a, p.id);
-      return block(ui, "character", p.arcIds, a => ui.facts([roleFact(ui, a, p.id), stateFact(ui, a), openFact(ui, a)]), a => role(a) === "protagonist"); },
+      return block(ui, "character", p.arcIds, a => ui.facts([roleFact(ui, a, p.id), ...stateFacts(ui, a), openFact(ui, a)]), a => role(a) === "protagonist"); },
     // The event's part in each arc: its role, whether its link with that arc is unconfirmed, and the arc's note.
     event: (ui, ev) => block(ui, "event", ev.arcIds, a => { const b = a.beats.find(x => x.eventId === ev.id);
-      return [ui.facts([ui.fact(ROLE_ICON[b.role] || "event", roleText(ui, b), { key: "role" }), b.certainty === "suspected" ? ui.h("span", { key: "u" }, ui.t("arcs.unsure")) : null, stateFact(ui, a)]),
+      return [ui.facts([ui.fact(ROLE_ICON[b.role] || "event", roleText(ui, b), { key: "role" }), b.certainty === "suspected" ? ui.h("span", { key: "u" }, ui.t("arcs.unsure")) : null, ...stateFacts(ui, a)]),
         b.note ? ui.h("span", { key: "n", className: "cc-arc-note" }, b.note) : null]; }),
-    quest: (ui, q) => block(ui, "quest", q.arcIds, a => ui.facts([stateFact(ui, a), sessionsFact(ui, a), openFact(ui, a)])),
-    place: (ui, pl) => block(ui, "place", pl.arcIds, a => ui.facts([stateFact(ui, a), sessionsFact(ui, a), openFact(ui, a)])),
+    quest: (ui, q) => block(ui, "quest", q.arcIds, a => ui.facts([...stateFacts(ui, a), sessionsFact(ui, a), openFact(ui, a)])),
+    place: (ui, pl) => block(ui, "place", pl.arcIds, a => ui.facts([...stateFacts(ui, a), sessionsFact(ui, a), openFact(ui, a)])),
     // The arcs with a beat in this session, and how many.
     session: (ui, s) => block(ui, "session", arcsOf(ui.model).filter(a => a.sessionNos.includes(s.no)).map(a => a.id),
-      a => ui.facts([beatsFact(ui, a, a.beats.filter(b => ui.model.eventById.get(b.eventId).session === s.no).length), stateFact(ui, a)])),
+      a => ui.facts([beatsFact(ui, a, a.beats.filter(b => ui.model.eventById.get(b.eventId).session === s.no).length), ...stateFacts(ui, a)])),
   };
 
   Views.register({
