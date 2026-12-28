@@ -1056,6 +1056,17 @@
     return [...groups.filter(g => g.key !== "d?").reverse(), ...undated];
   }
 
+  // The events a story's own record marks as a turn in it: a beat an arc records as "turning" or "revelation" (its own word:
+  // a role worked out from the event's type says nothing), a moment a battle records as "turn" or "outcome".
+  // → Map(eventId → [{ kind: "arc" | "battle", id, title, role, suspected }]). Nothing else is ever singled out.
+  function turningPoints(model) {
+    const out = new Map(), add = (eventId, x) => { if (!out.has(eventId)) out.set(eventId, []); out.get(eventId).push(x); };
+    const of = (kind, x, m) => add(m.eventId, { kind, id: x.id, title: x.title, role: m.role, suspected: m.certainty === "suspected" });
+    (model.arcs || []).forEach(a => a.beats.forEach(b => { if (!b.roleDerived && (b.role === "turning" || b.role === "revelation")) of("arc", a, b); }));
+    (model.battles || []).forEach(b => b.moments.forEach(m => { if (m.role === "turn" || m.role === "outcome") of("battle", b, m); }));
+    return out;
+  }
+
   // The Sessions list: sessions by number (numeric, never by label), with a gap marker for
   // every run of session numbers that has no entry. "desc" reverses the whole list.
   function sessionListItems(model, { order = DEFAULT_ORDER.sessions } = {}) {
@@ -1438,7 +1449,7 @@
     SEARCH_KINDS, resolveRef, latestSession, recapOf, guideExamples,
     placeIndex, placeOrder, placeTreeView, isPlaceOpen, revealPlace,
     activeFilterCount, matchesCharacters, selectedCharacterIds, toggleVisibleCharacter,
-    chronicleGroups, sessionListItems, normalizePrefs, sortOrders, DEFAULT_ORDER, VIEWS, DEFAULT_VIEW,
+    chronicleGroups, turningPoints, sessionListItems, normalizePrefs, sortOrders, DEFAULT_ORDER, VIEWS, DEFAULT_VIEW,
     checkTranslations, normalizeRoutes, normalizeLore, safeExternalUrl, fold, FILTER_PREDICATES, EMPTY_FILTERS, NO_CHARACTER, NO_ONE,
     EVENT_TYPES, QUEST_STATUS, PERSON_CATEGORIES, PLACE_KINDS, MAP_PRECISION, LORE_FACTS, fmtDate, parseDay, parseRecorded, splitIgLabel };
 });

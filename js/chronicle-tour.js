@@ -81,15 +81,14 @@
       side: "bottom" },
     // ③ Sessions: always explained — a real session as the example, the heading while there is none
     sessions: { screen: list("sessions"), ui: CALM,
-      target: ($, c, env) => env.inView(".cc-list [data-se]") || $(".cc-sechead"),
+      target: ($, c, env) => env.inView(".cc-page [data-se]") || $(".cc-sechead"),
       text: (c, el) => (is(el, "[data-se]") ? (c.isMobile ? "sessionsPhone" : "sessions") : "sessionsNone"), variants: ["sessions", "sessionsPhone", "sessionsNone"],
       side: "bottom" },
-    // ④ Quests: grouped by status; the status filter is the real control and can be used. On phones and low windows it is in
-    // a sheet, which would open under the tour: the button that opens it is shown, not pressed
+    // ④ Quests: their tabs are the real control and can be used
     quests: { screen: list("quests"), ui: CALM,
-      target: ($, c) => (c.hasQuests && ($(".cc-statusbar") || $("[aria-controls=cc-quests-filters]"))) || $(".cc-sechead"),
-      text: (c, el) => (is(el, ".cc-statusbar") ? "quests" : is(el, "[aria-controls=cc-quests-filters]") ? "questsPhone" : "questsNone"), variants: ["quests", "questsPhone", "questsNone"],
-      side: "bottom", align: c => (c.isMobile ? "end" : "start"), interactive: c => !!c.hasQuests && !c.sheets },
+      target: ($, c) => (c.hasQuests && $(".cc-qtabs")) || $(".cc-sechead"),
+      text: (c, el) => (is(el, ".cc-qtabs") ? "quests" : "questsNone"), variants: ["quests", "questsNone"],
+      side: "bottom", align: "start", interactive: c => !!c.hasQuests },
     // ⑤ ⑥ The map: a real marker to tap, then the card it opens (and that the map has its own tour)
     map: { ...MARKER, text: "map",
       fallback: { target: $ => $(".cc-vp"), text: c => (c.mapHasMarkers ? "mapNone" : "mapEmpty"), variants: ["mapNone", "mapEmpty"] } },

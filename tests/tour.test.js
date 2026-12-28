@@ -55,15 +55,14 @@ test("2 · Sessions is always explained; every step adapts to what the campaign 
   assert.equal(S.chronicle.text(ctx(), el(".cc-group")), "chronicle");
   assert.equal(S.chronicle.text(ctx(), el("[data-ev]")), "chronicle");
   assert.equal(S.chronicle.text(ctx({ hasEvents: false }), el(".cc-empty")), "chronicleNone");
-  assert.equal(S.quests.text(ctx(), el(".cc-statusbar")), "quests");
+  assert.equal(S.quests.text(ctx(), el(".cc-qtabs")), "quests");
   assert.equal(S.quests.text(ctx({ hasQuests: false }), el(".cc-sechead")), "questsNone");
-  assert.equal(S.quests.interactive(ctx()), true, "the status filter can be used");
+  assert.equal(S.quests.interactive(ctx()), true, "the tabs can be used");
   assert.equal(S.quests.interactive(ctx({ hasQuests: false })), false);
-  // Phones and low windows: the filter is in a sheet; the step shows the button that opens it, without pressing it.
-  const sheets = ctx({ isMobile: true, sheets: true }), btn = "[aria-controls=cc-quests-filters]";
-  assert.equal(S.quests.target(sel => (sel === btn ? "button" : null), sheets), "button");
-  assert.equal(S.quests.text(sheets, el(btn)), "questsPhone");
-  assert.equal(S.quests.interactive(sheets), false, "a sheet would open under the tour");
+  // Phones: the same tabs, under the search.
+  const phone = ctx({ isMobile: true });
+  assert.equal(S.quests.target(sel => (sel === ".cc-qtabs" ? "tabs" : null), phone), "tabs");
+  assert.equal(S.quests.target(sel => (sel === ".cc-sechead" ? "head" : null), phone), "head");
   // No located event: no "what a marker opens" — decided before the tour, so the count stays true.
   const noMap = Tour.plan("main", ctx({ mapHasMarkers: false }));
   assert.deepEqual(ids(noMap), MAIN.filter(id => id !== "mapCard"));
@@ -277,7 +276,7 @@ function harness({ isMobile = false, events = true, sessions = true, quests = tr
   const E = {
     tabs: new El("tabs"), bottom: new El("bottom"), group: new El("group", { is: [".cc-group"] }), card: new El("card", { is: ["[data-ev]"] }),
     empty: new El("empty", { is: [".cc-empty"] }), chead: new El("chead"), scard: new El("scard", { is: ["[data-se]"] }),
-    sechead: new El("sechead", { is: [".cc-sechead"] }), statusbar: new El("statusbar", { is: [".cc-statusbar"] }),
+    sechead: new El("sechead", { is: [".cc-sechead"] }), qtabs: new El("qtabs", { is: [".cc-qtabs"] }),
     searchbtn: new El("searchbtn"), helpBtn: new El("help?"), sheetHelp: new El("More→Help"),
     marker: new El("marker", { rect: [630, 400, 26, 26], is: [".cc-marker"], attrs: { "data-ev": "s12_07", "data-kind": "pin" } }), others: [],
     mapbar: new El("mapbar", { rect: [0, 60, 1280, 50] }), zoom: new El("zoom", { rect: [1200, 700, 60, 90] }), popupEl: new El("popup", { rect: [560, 430, 300, 160] }),
@@ -291,8 +290,8 @@ function harness({ isMobile = false, events = true, sessions = true, quests = tr
       ".cc-top .cc-searchbtn": [E.searchbtn], ".cc-searchbtn": [E.searchbtn],
       ".cc-top [data-tour=help]": isMobile ? [] : [E.helpBtn], ".cc-sheet [data-tour=help]": isMobile && s.more ? [E.sheetHelp] : [],
       ...(home ? { ".cc-group": events ? [E.group] : [], ".cc-evlist [data-ev]": events ? [E.card] : [], ".cc-empty": events ? [] : [E.empty], ".cc-sechead": [E.chead] } : {}),
-      ...(sec === "sessions" ? { ".cc-list [data-se]": sessions ? [E.scard] : [], ".cc-sechead": [E.sechead] } : {}),
-      ...(sec === "quests" ? { ".cc-statusbar": [E.statusbar], ".cc-sechead": [E.sechead] } : {}),
+      ...(sec === "sessions" ? { ".cc-page [data-se]": sessions ? [E.scard] : [], ".cc-sechead": [E.sechead] } : {}),
+      ...(sec === "quests" ? { ".cc-qtabs": [E.qtabs], ".cc-sechead": [E.sechead] } : {}),
       ...(onMap ? { ".cc-vp": [E.vp], ".cc-marker": E.vp.q[".cc-marker"], ".cc-mapbar": [E.mapbar], ".cc-zoom": [E.zoom], ".cc-vp [data-popup]": s.popup ? [E.popupEl] : [] } : {}),
     };
   };
@@ -354,7 +353,7 @@ test("11 · runtime: “Siguiente” walks the eight steps on the real elements,
   await new Promise(r => setTimeout(r, 20));
   assert.equal(h.log.length, n0, "nothing before the first step: nothing happens");
   for (let i = 1; i < 8; i++) steps.push(await h.next());
-  assert.deepEqual(steps.map(x => x.el), ["tabs", "group", "scard", "statusbar", "marker", "popup", "searchbtn", "help?"]);
+  assert.deepEqual(steps.map(x => x.el), ["tabs", "group", "scard", "qtabs", "marker", "popup", "searchbtn", "help?"]);
   assert.deepEqual(steps.map(x => x.progress), [1, 2, 3, 4, 5, 6, 7, 8].map(n => `Paso ${n} de 8`));
   assert.deepEqual(steps[0].buttons, ["next", "close"], "no Anterior on the first step");
   assert.deepEqual(steps[3].buttons, ["next", "close", "previous"]);

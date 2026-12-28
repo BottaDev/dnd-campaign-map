@@ -54,12 +54,16 @@ Feature id `calendar`, order 10, file `commitments`, kind `commitment`. Why it i
   `campaignDay` | `igLabel` | `inferred` (a day the base model filled in from the event's neighbours in its session,
   `dayApprox`; `approximate`) | `null` (`precision: "unknown"`). `label` = the recorded `igDate`, verbatim — **to show a
   date use `labelFor`, never `label`**; `key` = `dateKey(from)`.
-- **`model.calendar`** = `{def, labelDays, sessionSpans, current, index, first, last, L}`.
+- **`model.calendar`** = `{def, labelDays, sessionSpans, read, current, index, first, last, L}`.
 - **The `api`** other features reach with `ChronicleModel.peer("calendar")` (null when the calendar is not loaded):
   - `spanOf(model, eventIds)` → `{from, to, precision}` (an undated or approximate event makes the span `approximate`;
     none dated → `{from:null,to:null,precision:"unknown"}`); `sessionSpan(model, no)`;
   - `currentDate(model)` → `{day, precision, source:{session}}`, the end of the latest logged session;
   - `dateInfo`, `labelFor` (above), `dateKey(day)` → `"d0040"`;
+  - `monthAt(model, day)` → `{name, year, days, date, first}`, the month the day falls in (its length, the day's date and the
+    campaign day of its 1st), or `null` without a confirmed calendar: what a drawing of the month needs;
+  - `readDay(model, text)` → the campaign day of a date as a log wrote it ("39 Horisal 867 — the night before" → 39), by the
+    logs' own running count, or `null`;
   - `dayIndex(model, events?)` → `Map(day → {day, eventIds, spanIds, sessionNos, dueIds, doneIds})`: a settled commitment
     marks the day it was settled (`doneIds`), no longer its deadline (`dueIds`);
   - `commitmentState`, `openCommitments`, `groupCommitments`, `settledIn` (below).
@@ -76,13 +80,16 @@ Feature id `calendar`, order 10, file `commitments`, kind `commitment`. Why it i
 
 `data/commitments.json`, an array, optional (404 = none). One thing owed = one record:
 
-`{id, icon?, title, summary?, status: pending|fulfilled|overdue|cancelled|unknown, responsibleIds?[], setBy?: {eventId?, day?, personId?},
+`{id, icon?, title, short?, summary?, status: pending|fulfilled|overdue|cancelled|unknown, responsibleIds?[], setBy?: {eventId?, day?, personId?},
 deadline: {day | after:{amount, unit: day|hour}, precision: exact|approximate|unknown, text?}, resolution?: {eventId?, day?, note?},
 characterIds?[], npcIds?[], questIds?[], eventIds?[]}`
 
 - `responsibleIds` = who must keep it; `setBy.personId` = who imposes it; `characterIds` / `npcIds` = who else is
   involved. All may be characters or NPCs. `c.personIds` is their union: the reverse index `commitmentIds` (events, people,
   quests), the search and the people's pages follow it.
+- `short` = its name in few words (`SHORT_MAX` = 28 characters), for the tiles of *Now*; `c.short` is always there: the title when
+  the record has none, or when only the title is translated. Longer or empty: `calendar.commitment.badShort` (a translation:
+  `calendar.i18n.longShort`).
 - `icon` = what it is about, from the closed list `COMMITMENT_ICONS` (`heart`, `gem`, `page`, `castle`, `forge`, `axe`: concepts of
   `js/chronicle-icons.js`); presentation only, always with the name beside it. `c.icon` is `null` without it or with any other
   value, and the views draw the hourglass.

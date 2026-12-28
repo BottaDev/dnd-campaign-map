@@ -258,7 +258,7 @@ test("10 · feature files never read the device clock, never write HTML from str
     // @media / @supports / @container blocks are allowed: their headers are dropped and the rules inside are checked like any other.
     const rules = src.replace(/@(media|supports|container)[^{]*\{/g, "");
     assert.doesNotMatch(rules, /@(?!media|supports|container)[a-z-]+/i, `css/${f}.css: only @media / @supports / @container blocks`);
-    rules.split("}").map(r => r.trim()).filter(Boolean).forEach(r => r.split("{")[0].split(",").forEach(sel =>
+    rules.split("}").map(r => r.trim()).filter(Boolean).forEach(r => r.split("{")[0].split(/,(?![^(]*\))/).forEach(sel =>
       assert.match(sel.trim(), /^(\.cc-app|:where\(\.cc-app\)|\.cc-)/, `css/${f}.css: "${sel.trim()}" is scoped`)));
   });
 });

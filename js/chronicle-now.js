@@ -152,15 +152,16 @@
     return found ? { kind: found[1], ids: roles.filter(r => r[1] === found[0]).map(r => r[0]) } : null;
   }
 
-  // The one party member a line of the log names (by name or alias, whole words), or null: nobody, or several.
-  function namedAlone(model, text) {
+  // The party members a line of the log names (by name or alias, whole words), in the party's order; and the one it names
+  // alone, or null: nobody, or several.
+  function namedIn(model, text) {
     const esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-    const named = partyOf(model).filter(p => {
+    return partyOf(model).filter(p => {
       const names = uniq([p.name, p.nameEn, ...p.aliases, ...p.aliasesEn]).filter(nonEmpty).map(esc);
       return new RegExp(`(^|[^\\p{L}\\p{N}])(${names.join("|")})(?![\\p{L}\\p{N}])`, "u").test(text);
-    });
-    return named.length === 1 ? named[0].id : null;
+    }).map(p => p.id);
   }
+  const namedAlone = (model, text) => { const ids = namedIn(model, text); return ids.length === 1 ? ids[0] : null; };
 
   // The narrative date: the calendar's current date when it is loaded (with what the logs wrote, when it differs), else
   // the latest dated event's own day and recorded in-world label.
@@ -173,6 +174,15 @@
     }
     const dated = model.events.filter(e => typeof e.campaignDay === "number"), e = dated[dated.length - 1];
     return e ? { day: e.campaignDay, label: e.igLabel || "", recorded: "", precision: e.dayApprox ? "approximate" : "exact", session: e.session } : null;
+  }
+
+  // The month the story is in, for the wheel at the head: how many days it has and which one today is, by the calendar's own
+  // definition; `due` = the date of the next recorded deadline (the last day it can fall on), when that is in this month too.
+  function monthOf(model, cal, date, commitments) {
+    const at = date && cal && typeof cal.monthAt === "function" ? cal.monthAt(model, date.day) : null;
+    if (!at) return null;
+    const next = Math.min(...commitments.map(c => c.state.due && c.state.due.to).filter(day => day != null && day >= date.day)), due = next - at.first + 1;
+    return { name: at.name, days: at.days, date: at.date, due: due <= at.days ? due : null };
   }
 
   // Whose commitment it is: only whoever is recorded as responsible. Being named in it is not owing it.
@@ -253,17 +263,17 @@
     // of the past alone is history, not the present (the battle log tells it).
     const ongoing = battles ? battles.ongoing(model).map(b => b.id) : [];
     const fates = battles ? battles.pendingFates(model).filter(f => f.later && nonEmpty(f.later.text)) : [];
-    // How many of them ended each way, the commonest first: what their block says while it is folded.
-    const fateCounts = [...new Set(fates.map(f => f.outcome))].map(outcome => ({ outcome, count: fates.filter(f => f.outcome === outcome).length })).sort((a, b) => b.count - a.count);
 
+    const date = dateOf(model, cal);
     const out = {
       through, sessionTitle: logged ? logged.title : "",
-      date: dateOf(model, cal),
+      date, month: monthOf(model, cal, date, commitments),
       situation: logged && nonEmpty(logged.endedHere) ? { text: logged.endedHere, session: logged.no } : null,
-      // The last long rest, as the latest log gives it (words, not a date: nothing is computed from it).
-      rest: logged && nonEmpty(logged.igRest) ? { text: logged.igRest, session: logged.no } : null,
+      // The last long rest, as the latest log gives it, and its day by the calendar's reading of the logs' dates (null when
+      // it reads none).
+      rest: logged && nonEmpty(logged.igRest) ? { text: logged.igRest, session: logged.no, day: cal && typeof cal.readDay === "function" ? cal.readDay(model, logged.igRest) : null } : null,
       group: groupState(model, members), party,
-      commitments, deadlines, settled, objectives, quests, arcs: arcList, ongoing, fates, fateCounts,
+      commitments, deadlines, settled, objectives, quests, arcs: arcList, ongoing, fates,
       effects: effects.filter(e => !e.owner).map(e => e.text),
       // The markers of the whole map: one per exact position of a recorded event, whatever filter is on.
       spots: new Set(model.events.filter(e => e.hasCoords).map(e => `${e.xp},${e.yp}`)).size,
@@ -349,5 +359,5 @@
   const extension = { id: "now", order: 50, build, validate, api: { questRole, questOwner, memberOf, lastOf, castOf, castFilter, castOptions } };
   if (Model && typeof Model.use === "function") Model.use(extension);
 
-  return { extension, nowOf, has, membersOf, groupState, questRole, questOwner, namedAlone, memberOf, lastOf, castOf, castFilter, castOptions };
+  return { extension, nowOf, has, membersOf, groupState, questRole, questOwner, namedIn, namedAlone, memberOf, lastOf, castOf, castFilter, castOptions };
 });
