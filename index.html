@@ -346,7 +346,7 @@
            button (aria-expanded, aria-controls → its list); each name a link to the place; the map action a
            link of its own. The filter narrows the tree to the places found and the places around them. ═══ -->
       <sc-if value="{{ v.places }}">
-      <div class="cc-page cc-atlas">
+      <div class="cc-page is-desk cc-atlas">
         <div class="cc-sechead">
           <h1 class="cc-sec-h">{{ t.places.title }}</h1>
           <p class="cc-sec-sub"><span class="cc-results-t" id="cc-atlas-status" aria-live="polite">{{ pll.status }}</span></p>
@@ -363,13 +363,15 @@
           </div>
           {{ pll.underBar }}
         </sc-if>
+        <div class="cc-atlas-grps">
         <sc-for list="{{ pll.groups }}" as="g">
           <section class="{{ g.cls }}" aria-labelledby="{{ g.hid }}">
-            <h2 class="cc-h2" id="{{ g.hid }}">{{ g.icon }}{{ g.label }} <span class="n">{{ g.count }}</span></h2>
+            {{ g.head }}
             <sc-if value="{{ g.note }}"><p class="cc-atlas-note">{{ g.note }}</p></sc-if>
             {{ g.tree }}
           </section>
         </sc-for>
+        </div>
         <sc-if value="{{ pll.none }}">
           <div class="cc-empty"><p style="margin:0 0 4px;">{{ pll.noneText }}</p><button class="cc-linkbtn" onClick="{{ pll.onClear }}">{{ t.places.clearFind }}</button> <button class="cc-linkbtn" onClick="{{ pll.onSearchAll }}">{{ t.places.searchAll }}</button></div>
         </sc-if>
@@ -379,13 +381,15 @@
 
       <!-- ═══ SAVED (favourites + recently viewed; this browser only) ═══ -->
       <sc-if value="{{ v.saved }}">
-      <div class="cc-page">
+      <div class="cc-page is-desk">
         <div class="cc-sechead">
           <h1 class="cc-sec-h">{{ t.saved.title }}</h1>
           <p class="cc-sec-sub">{{ t.saved.sub }}</p>
         </div>
-        <sc-if value="{{ sv.noStorage }}"><p class="cc-lore-warn" style="margin:0 0 6px;">{{ t.saved.noStorage }}</p></sc-if>
-        <h2 class="cc-h2" style="margin-top:14px;">{{ icons.star }}{{ t.saved.favorites }} <span class="n">{{ sv.favCount }}</span></h2>
+        <sc-if value="{{ sv.noStorage }}"><p class="cc-lore-warn" style="margin:0;">{{ t.saved.noStorage }}</p></sc-if>
+        <div class="cc-saved">
+        <section class="cc-panel is-featured">
+        {{ sv.favHead }}
         <sc-if value="{{ sv.noFav }}"><p class="cc-muted" style="margin:0;">{{ t.saved.noFavorites }}</p></sc-if>
         <div class="cc-hits">
           <sc-for list="{{ sv.favorites }}" as="it">
@@ -395,14 +399,18 @@
             </div>
           </sc-for>
         </div>
-        <h2 class="cc-h2">{{ icons.recent }}{{ t.saved.recent }}<span class="cc-flex"></span><sc-if value="{{ sv.hasRecent }}"><button class="cc-linkbtn" onClick="{{ sv.onClearRecent }}">{{ t.saved.clearRecent }}</button></sc-if></h2>
+        </section>
+        <section class="cc-panel">
+        {{ sv.recentHead }}
         <sc-if value="{{ sv.noRecent }}"><p class="cc-muted" style="margin:0;">{{ t.saved.noRecent }}</p></sc-if>
         <div class="cc-hits">
           <sc-for list="{{ sv.recent }}" as="it">
             <div class="cc-savedrow"><a class="{{ it.cls }}" href="{{ it.href }}"><span class="{{ it.icoCls }}" style="{{ it.icoStyle }}">{{ it.icon }}</span><span class="cc-hit-b"><span class="cc-hit-t">{{ it.title }}</span><span class="cc-hit-s">{{ it.sub }}</span></span></a></div>
           </sc-for>
         </div>
-        <p class="cc-lore-foot" style="margin-top:22px;">{{ t.saved.localNote }}</p>
+        </section>
+        </div>
+        <p class="cc-lore-foot">{{ t.saved.localNote }}</p>
       </div>
       </sc-if>
 
@@ -778,9 +786,7 @@
               <ol><sc-for list="{{ pp.crumbs }}" as="cr"><li><a class="cc-crumb" href="{{ cr.href }}">{{ cr.icon }}<span>{{ cr.label }}</span></a></li></sc-for><li><span class="cc-crumb is-here" aria-current="location">{{ pp.icon }}<span>{{ pp.name }}</span></span></li></ol>
             </nav>
           </sc-if>
-          <div class="{{ pp.kickCls }}">{{ pp.icon }}<span>{{ pp.kindLabel }}</span></div>
-          <h1 class="cc-doc-h" tabIndex="-1" ref="{{ headRef }}">{{ pp.name }}</h1>
-          <sc-if value="{{ pp.aliases }}"><p class="cc-byline">{{ pp.aliases }}</p></sc-if>
+          {{ pp.head }}
           <sc-if value="{{ pp.canFilter }}"><div class="cc-actrow"><button class="cc-act" onClick="{{ pp.onFilter }}">{{ icons.chronicle }}{{ t.common.showInChronicle }}</button></div></sc-if>
           <sc-if value="{{ pp.hasMap }}">
             <div class="cc-placemap">
@@ -1433,6 +1439,7 @@ class Component extends DCLogic {
     // A sheet takes the focus when it opens and gives it back to what opened it (unless it led to another page, or
     // something else has taken it). During a tour the focus is the tour's.
     this.sheetRef = el=>{
+      if(el) this._sheetNode=el; else this._leave(this._sheetNode);
       if(el){ if(this.state.tourOn) return;
         const a=document.activeElement; this._sheetFrom={el:a&&a!==document.body?a:null,at:location.hash}; el.focus({preventScroll:true}); return; }
       const from=this._sheetFrom; this._sheetFrom=null; if(!from||!from.el) return;
@@ -1721,6 +1728,7 @@ class Component extends DCLogic {
     if(main&&listVisible&&r.section!=="map"&&opened) main.scrollTop=this._scroll[view]||0;
     if(det&&r.kind&&(!prev||routeHash(prev)!==routeHash(r))) det.scrollTop=this._dscroll[routeHash(r)]||0;
     requestAnimationFrame(()=>{ this._restoring=false; });
+    if(prev&&isEntryRoute(r)&&(prev.kind!==r.kind||String(prev.id)!==String(r.id))) this._enter();
     // A mode opened at another argument (the calendar at a day): what its view marks as chosen comes into view. The same
     // argument again (Back from an entry opened there), or a view come back to, keeps the scroll as the reader left it.
     const at=r.mode?`${r.section}/${r.mode}/${r.modeId||""}`:null;
@@ -1889,6 +1897,22 @@ class Component extends DCLogic {
     requestAnimationFrame(()=>{ const to=el.isConnected&&el.getClientRects().length?el:this._shown("[data-more]"); if(to&&to.focus) to.focus({preventScroll:true}); });
   }
 
+  // ── Movement the stylesheets cannot give: only opacity and transform, short, and none for who asks for none ──
+  _still(){ return !Element.prototype.animate||matchMedia("(prefers-reduced-motion:reduce)").matches; }
+  _move(el,frames,ms,easing){ return el&&!this._still()?el.animate(frames,{duration:ms,easing:easing||"cubic-bezier(.2,.7,.2,1)"}):null; }
+  // Another entry in the reading pane: what is under its bar comes in, the bar stays.
+  _enter(){ const doc=this._detailEl&&this._detailEl.querySelector(".cc-doc"); if(doc) [...doc.children].forEach(c=>{ if(!c.classList.contains("cc-docbar")) this._move(c,[{opacity:0},{opacity:1}],200); }); }
+  // A sheet is taken off the page at once (its state, its history entry and the focus never wait): what is seen going down is
+  // a picture of it, that nothing can touch or read.
+  _leave(el){
+    this._sheetNode=null; if(!el||!el.isConnected||this._still()||this.state.tourOn) return;
+    const root=el.closest(".cc-app"), body=el.querySelector(".cc-sheet-b"), g=el.cloneNode(true); if(!root) return;
+    [g,...g.querySelectorAll("*")].forEach(n=>["id","role","data-dialog","data-tour","aria-modal"].forEach(a=>n.removeAttribute(a)));
+    g.className="cc-sheet-ghost"; g.inert=true; g.setAttribute("aria-hidden","true"); root.appendChild(g);
+    if(body) g.querySelector(".cc-sheet-b").scrollTop=body.scrollTop;
+    const a=this._move(g,[{opacity:1,transform:"none"},{opacity:0,transform:"translateY(28px)"}],170,"ease-in"); a.onfinish=a.oncancel=()=>g.remove();
+  }
+
   // ── Help centre: guided tours, frequent questions, glossary ───────────────
   openHelp(view){
     if(this.state.tourOn) return;
@@ -2044,7 +2068,7 @@ class Component extends DCLogic {
 
   // ── Favourites + history ──────────────────────────────────────────────────
   _say(msg){ this.setState(s=>({liveMsg:s.liveMsg===msg?msg+" ":msg})); }
-  toggleFav(ref){ const on=this.lib.toggleFavorite(ref); this.setState(s=>({libRev:s.libRev+1})); this._say(this.t(on?"saved.added":"saved.removed")); }
+  toggleFav(ref){ const on=this.lib.toggleFavorite(ref); if(on) this._move(document.querySelector(".cc-docbar .cc-favbtn .cc-ico"),[{transform:"none"},{transform:"scale(1.25)"},{transform:"none"}],240); this.setState(s=>({libRev:s.libRev+1})); this._say(this.t(on?"saved.added":"saved.removed")); }
   removeFav(ref){ if(this.lib.removeFavorite(ref)){ this.setState(s=>({libRev:s.libRev+1})); this._say(this.t("saved.removed")); } }
   clearRecent(){ this.lib.clearRecent(); this.setState(s=>({libRev:s.libRev+1})); }
   // Stored references → live entries (current language); references without an entry are skipped.
@@ -2274,7 +2298,7 @@ class Component extends DCLogic {
       seal:p=>styleOf(app.seal(p)), sealCls:(p,x)=>app.sealCls(p,x), mono:p=>app.mono(p),
       // The codex's emblems (ui.emblem("heart",{size:68})), of a person or a place, and somebody as a framed figure.
       emblem:emblemOf, personEmblem:p=>Icons.personEmblem(p), placeEmblem:pl=>Icons.placeEmblem(pl), figure:(p,o)=>app.figureEl(p,o),
-      panelHead:(emblem,title,o)=>app.panelHeadEl(emblem,title,o), tabs:o=>app.tabsEl(o), tabPanel:(o,...kids)=>app.tabPanelEl(o,...kids),
+      panelHead:(emblem,title,o)=>app.panelHeadEl(emblem,title,o), entryHead:(o,...kids)=>app.entryHeadEl(o,...kids), tabs:o=>app.tabsEl(o), tabPanel:(o,...kids)=>app.tabPanelEl(o,...kids),
       icon:iconOf, eventIcon:ev=>app.evIcon(ev), statusIcon:tone=>app.statusIcon(tone), placeIcon:pl=>app.placeIcon(pl), personIcon:p=>app.personIcon(p),
       // The page's own markup for what the helpers above describe (chips, rows, badges, event timelines).
       chip:vm=>app.chipEl(vm), relRow:vm=>app.relRowEl(vm), evRowEl:vm=>app.evRowEl(vm), badge:(tone,label,id)=>app.badgeEl(tone,label,id), cardIds:(kind,id,more)=>app.cardIds(kind,id,more),
@@ -2410,6 +2434,16 @@ class Component extends DCLogic {
       o.end?h("span",{className:"cc-line-e",id:`${x.did}-e`},o.end):null,
       o.facts?h("span",{className:"cc-line-f",id:`${x.did}-f`},o.facts):null,
       o.why?h("span",{className:"cc-line-w",id:x.did},o.why):null);
+  }
+  // The head of an entry's page: what it is, large — an emblem in its medallion or a figure —, over a faint one, its kind, its
+  // name (the h1 the focus goes to) and a line or two (kids). o = {emblem | figure, water (another emblem behind), tone | tint
+  // (a recorded colour), kick, title, cls}.
+  entryHeadEl(o,...kids){
+    const w=o.water||o.emblem;
+    return h("header",{className:"cc-ehead"+(o.tone?` tone-${o.tone}`:"")+(o.cls?` ${o.cls}`:""),style:o.tint?{"--tint":o.tint}:undefined},
+      w?h("span",{className:"cc-ehead-w"},emblemOf(w)):null,
+      o.figure||(o.emblem?h("span",{className:"cc-sig is-lg"},emblemOf(o.emblem)):null),
+      h("div",{className:"cc-ehead-b"},o.kick?h("div",{className:"cc-kick"},o.kick):null,h("h1",{className:"cc-doc-h",tabIndex:-1,ref:this.headRef},o.title),...kids));
   }
   // The heading of a panel: the emblem of what it holds in a medallion, its title and how much there is. o = {n, nLabel (the
   // number said whole), end (what goes at the end of the row), id, tag ("h2"), tone, figure (instead of the emblem)}.
@@ -2920,7 +2954,7 @@ class Component extends DCLogic {
             onClick:()=>this.togglePlace(n.id)},ICONS.next)
         :h("span",{className:"cc-twisty none","aria-hidden":"true"});
       const link=h("a",{className:"cc-node-a",href:this.href("place",n.id),"aria-current":isSel?"true":undefined,"aria-label":[p.name,p.kindLabel,evText,folded].filter(Boolean).join(listSep)},
-        h("span",{className:"cc-node-ico"},this.placeIcon(p)),
+        h("span",{className:"cc-node-ico"},emblemOf(Icons.placeEmblem(p))),
         h("span",{className:"cc-node-b"},h("span",{className:"cc-node-n"},q?this.hl(p.name,q):p.name),h("span",{className:"cc-node-k"},folded?`${p.kindLabel} · ${folded}`:p.kindLabel)),
         events?h("span",{className:"cc-node-lead","aria-hidden":"true"}):null,
         events?h("span",{className:"cc-node-ev",title:evText},iconOf("event"),String(events)):null);
@@ -2933,8 +2967,8 @@ class Component extends DCLogic {
     // The Atlas (the world on the map) and, apart, the other planes — split by the recorded kind "plane" only.
     const groups=view.groups.map(g=>{
       const planes=g.key==="planes";
-      return { key:g.key, hid:`cc-atlas-${g.key}`, cls:"cc-atlas-grp"+(planes?" is-planes":""), icon:PLACE_ICONS[planes?"plane":"continent"],
-        label:planes?t("places.planes"):t("places.atlas"), count:String(view.searching?g.matchCount:g.count), note:planes?t("places.planesNote"):"",
+      return { key:g.key, hid:`cc-atlas-${g.key}`, cls:"cc-panel cc-atlas-grp"+(planes?" is-planes tone-magic":""),
+        head:this.panelHeadEl(planes?"portal":"continent",planes?t("places.planes"):t("places.atlas"),{id:`cc-atlas-${g.key}`,n:view.searching?g.matchCount:g.count}), note:planes?t("places.planesNote"):"",
         tree:h("ul",{className:"cc-tree",role:"list"},g.nodes.map(n=>node(n,""))) };
     });
     const query=st.placesQuery;
@@ -3085,8 +3119,9 @@ class Component extends DCLogic {
     const t=this.t;
     const favorites=this._resolveRefs(this.lib.favorites()).map(({ref,ent})=>{ const row=this.entityRow(ref.kind,ent,""); return { ...row, removeLabel:t("saved.removeNamed",{name:row.title}), onRemove:()=>this.removeFav(ref) }; });
     const recent=this._resolveRefs(this.lib.recent()).map(({ref,ent})=>this.entityRow(ref.kind,ent,""));
-    return { favorites, favCount:String(favorites.length), noFav:!favorites.length, recent, hasRecent:recent.length>0, noRecent:!recent.length,
-      onClearRecent:()=>this.clearRecent(), noStorage:!this.lib.persistent };
+    const clear=recent.length?h("button",{type:"button",className:"cc-linkbtn",onClick:()=>this.clearRecent()},t("saved.clearRecent")):null;
+    return { favorites, favHead:this.panelHeadEl(null,t("saved.favorites"),{n:favorites.length,figure:h("span",{className:"cc-sig is-ico"},ICONS.star)}), noFav:!favorites.length, recent, noRecent:!recent.length,
+      recentHead:this.panelHeadEl(null,t("saved.recent"),{end:clear,figure:h("span",{className:"cc-sig is-ico"},ICONS.recent)}), noStorage:!this.lib.persistent };
   }
 
   // ── "Previously on…" for one session ────────────────────────────────────────
@@ -3407,11 +3442,11 @@ class Component extends DCLogic {
     const fe=!own&&pl.focusEventId?m.eventById.get(pl.focusEventId):null, feAt=fe&&fe.locationId!==pl.id?m.placeById.get(fe.locationId):null;
     const wide=pl.kindKey==="continent"||pl.kindKey==="region"||pl.kindKey==="sea";
     return {
-      name:pl.name, kindLabel:pl.kindLabel, icon:this.placeIcon(pl), kickCls:"cc-kick"+(pl.isPlanar?" ev-arcane":""),
+      name:pl.name, icon:this.placeIcon(pl),
+      head:this.entryHeadEl({emblem:Icons.placeEmblem(pl),tone:pl.isPlanar?"magic":null,kick:pl.kindLabel,title:pl.name},aliasList?h("p",{className:"cc-byline"},t("place.aka",{list:aliasList})):null),
       // Its recorded parents, from the top: each one a link one level up (none is ever inferred).
       crumbs:pl.ancestorIds.slice().reverse().map(id=>{ const a=m.placeById.get(id); return { href:this.href("place",id), label:a.name, icon:this.placeIcon(a) }; }),
       hasCrumbs:pl.ancestorIds.length>0, crumbsCls:"cc-crumbs"+(pl.isPlanar?" is-planar":""),
-      aliases:aliasList?t("place.aka",{list:aliasList}):"",
       mapHref:this.placeMapHref(pl), canFilter:pl.allEventIds.length>0, onFilter:()=>this.filterBy("place",pl.id),
       hasMap:!!mp&&this.state.route.section!=="map", mapAria:t("places.onMap",{name:pl.name}),     // beside the full map, no preview
       mini:mp?{ at:`--x:${mp.xp};--y:${mp.yp};${wide?"--z:1.8;":""}`, caption:own?t(mp.precision==="exact"?"place.mapRef":"place.mapRefApprox"):feAt?t("place.mapByIn",{event:this.title(fe),place:feAt.name}):t("place.mapBy",{event:this.title(fe)}) }:{},
