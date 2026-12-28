@@ -51,12 +51,26 @@ test("1b · other features reach the calendar through Model.peer(\"calendar\"): 
   const api = Model.peer("calendar");
   assert.ok(api, "registered");
   assert.equal(api.spanOf, Cal.spanOf);
-  assert.deepEqual(Object.keys(api).sort(), ["commitmentState", "currentDate", "dateInfo", "dateKey", "dayIndex", "groupCommitments", "labelFor", "openCommitments", "sessionSpan", "settledIn", "spanOf"]);
+  assert.deepEqual(Object.keys(api).sort(), ["commitmentState", "currentDate", "dateInfo", "dateKey", "dayIndex", "groupCommitments", "labelFor", "monthAt", "openCommitments", "readDay", "sessionSpan", "settledIn", "spanOf"]);
   Object.keys(api).forEach(k => assert.equal(api[k], Cal[k], k));
   const m = realBuild("en");
   assert.equal(api.dateKey(40), "d0040");
   assert.equal(api.labelFor(m, 40, "date"), "11 Misuthar 867", "the date in Exandria's calendar (the DM's answer to D1)");
   assert.equal(api.dateInfo(m, 40).recorded, "40 Horisal 867", "and what the logs wrote, beside it");
+});
+
+test("1c · the month of a day, and the day of a date as a log wrote it: from the definition and the logs' own table, never a constant", () => {
+  const m = realBuild("en"), last = CANON.months.length - 1, year = CANON.months.reduce((n, x) => n + x.days, 0);
+  assert.deepEqual(Cal.monthAt(m, 40), { name: CANON.months[1].name, year: 867, days: CANON.months[1].days, date: 11, first: 30 });
+  assert.deepEqual(Cal.monthAt(m, 29), { name: "Horisal", year: 867, days: 29, date: 29, first: 1 }, "a month's last day is still its own");
+  assert.deepEqual(Cal.monthAt(m, year), { name: CANON.months[last].name, year: 867, days: CANON.months[last].days, date: CANON.months[last].days, first: year - CANON.months[last].days + 1 });
+  [null, undefined, 0, 2.5, "40", 1e7].forEach(d => assert.equal(Cal.monthAt(m, d), null, String(d)));
+  withDef(OPEN, () => assert.equal(Cal.monthAt(realBuild("en"), 40), null, "an unconfirmed calendar's months are never shown"));
+  withDef(LONG, () => assert.deepEqual(Cal.monthAt(realBuild("en"), 40), { name: "Horisal", year: 867, days: 45, date: 40, first: 1 }));
+  assert.equal(Cal.readDay(m, "40 Horisal 867 — dusk"), 40, "a day the logs went on counting");
+  assert.equal(Cal.readDay(m, "39 Horisal 867 — the night before"), 39, "one no event recorded, by the same count");
+  ["", null, undefined, "some night", "39 Nowhere 867"].forEach(x => assert.equal(Cal.readDay(m, x), null, String(x)));
+  assert.equal(Cal.monthAt({}, 40), null); assert.equal(Cal.readDay({}, "40 Horisal 867"), null);
 });
 
 test("2 · definition arithmetic: day ↔ date round trip across months and years; month grids; any definition", () => {
@@ -572,6 +586,26 @@ test("13b · a commitment's icon: from the closed list, drawn by the shared set;
   loadRealData().commitments.filter(c => c.icon !== undefined).forEach(c => assert.ok(Cal.COMMITMENT_ICONS.includes(c.icon), c.id));
   const plain = Model.build(cRaw({ commitments: [ok] })).commitmentById.get("ok"), drawn = Model.build(cRaw({ commitments: [{ ...ok, icon: "axe" }] })).commitmentById.get("ok");
   assert.deepEqual({ ...drawn, icon: null }, plain);
+});
+
+test("13c · a commitment's short name: for a tile, in the language on screen; without one, the title; the title is never touched", () => {
+  const ok = { id: "ok", title: "Hand over a piece of the white stone", status: "pending", deadline: { precision: "unknown" } }, title = "Entregar un trozo de la piedra";
+  const cOf = (short, es, locale = "es-AR") => Model.build(cRaw({ commitments: [short === undefined ? ok : { ...ok, short }] }), { locale, translations: { "es-AR": { commitments: es ? { ok: es } : {} } }, t: I18N.createTranslator(locale) }).commitmentById.get("ok");
+  assert.equal(cOf(undefined, { title }).short, title, "optional: without it, the title");
+  assert.equal(cOf(" White stone ", { title, short: "Piedra blanca" }).short, "Piedra blanca");
+  assert.equal(cOf("White stone", { title, short: "Piedra blanca" }, "en").short, "White stone");
+  assert.equal(cOf("White stone", { title }).short, title, "the title translated and the short name not: never a word of English");
+  assert.equal(cOf("White stone").short, "White stone", "nothing translated: the English one, like the title");
+  assert.equal(cOf("White stone", { title, short: "x".repeat(Cal.SHORT_MAX + 1) }).short, title, "too long for a tile");
+  assert.equal(cOf("White stone", { title, short: "Piedra blanca" }).title, title);
+  const codes = (short, es) => Model.validateData(cRaw({ commitments: [{ ...ok, ...(short === undefined ? {} : { short }) }] }), { translations: { "es-AR": { commitments: { ok: { title, ...es } } } } }).issues.filter(i => i.code && /[sS]hort|noSource/.test(i.code)).map(i => `${i.level} ${i.code}`);
+  assert.deepEqual(codes(undefined), []); assert.deepEqual(codes("á".repeat(Cal.SHORT_MAX), { short: "Piedra" }), []);
+  ["", " ", 3, "x".repeat(Cal.SHORT_MAX + 1)].forEach(x => { assert.deepEqual(codes(x), ["error calendar.commitment.badShort"], JSON.stringify(x)); assert.equal(cOf(x, { title }).short, title); });
+  assert.deepEqual(codes("White stone", { short: "x".repeat(Cal.SHORT_MAX + 1) }), ["warn calendar.i18n.longShort"]);
+  assert.deepEqual(codes(undefined, { short: "Piedra" }), ["warn calendar.i18n.noSource"]);
+  // The search finds it by either name; the frozen campaign, written before the field, reads as it always did.
+  assert.ok(cOf("White stone", { title, short: "Piedra blanca" }).searchText.includes("piedra blanca"));
+  realBuild().commitments.forEach(c => assert.equal(c.short, c.title));
 });
 
 test("14 · commitments' translations are checked: unknown ids, texts with no English source", () => {

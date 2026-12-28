@@ -420,6 +420,7 @@ Read by the calendar feature. An array. It holds the five the DM approved (D2): 
 | Field | Notes |
 |---|---|
 | `id`, `title` | Required. |
+| `short` | Optional: its name in few words (28 characters at most), for the tiles of *Now*: "White stone". Presentation only: the title is its name everywhere else, and goes with the short one for a screen reader. Without it, or not translated when the title is, the title. |
 | `icon` | Optional: what it is about, as a drawing beside its name wherever it is listed: `heart`, `gem`, `page`, `castle`, `forge` or `axe` (the list is `COMMITMENT_ICONS` in `js/chronicle-calendar.js`; the drawings, `js/chronicle-icons.js`). Presentation only. Without it, or with another value (a warning), the hourglass. |
 | `status` | `pending`, `fulfilled`, `overdue`, `cancelled` or `unknown` (the sources do not say how it stands: neither open nor overdue). The recorded status is never rewritten: a `pending` one whose deadline is before the campaign's current date is *shown* as overdue (and warned about). |
 | `responsibleIds` | Optional: who must keep it (characters or NPCs). |
@@ -428,7 +429,7 @@ Read by the calendar feature. An array. It holds the five the DM approved (D2): 
 | `resolution` | Optional `{ eventId?, day?, note? }`: how it was settled. |
 | `characterIds`, `npcIds`, `questIds`, `eventIds` | Links: who else is involved, its quests and events (unknown ids are errors). |
 
-One thing owed is one record. Spanish: `commitments.<id>` → `title`, `summary`, `deadline.text`, `resolution.note`.
+One thing owed is one record. Spanish: `commitments.<id>` → `title`, `short`, `summary`, `deadline.text`, `resolution.note`.
 
 ## `arcs.json` — narrative arcs
 
@@ -504,7 +505,7 @@ Spanish of Argentina (`es-AR`) is the interface's default language; English is t
   "people":   { "sorfons-mother": { "aliases": ["La madre de Sorfon"], "race": "humana", "relations": [ { "label": "…", "reverseLabel": "…" } ] } },
   "places":   { "gilmores-shop": { "name": "La tienda de Gilmore" } },
   "lore":     { "pelor": { "summary": "…", "facts": { "domains": "Vida, Luz, Naturaleza" } } },
-  "commitments": { "<id>": { "title": "…", "summary": "…", "deadline": { "text": "…" }, "resolution": { "note": "…" } } },
+  "commitments": { "<id>": { "title": "…", "short": "…", "summary": "…", "deadline": { "text": "…" }, "resolution": { "note": "…" } } },
   "arcs":        { "<id>": { "title": "…", "summary": "…", "situation": "…", "beats": [ { "note": "…" } ], "open": [ { "text": "…" } ] } },
   "battles":     { "<id>": { "title": "…", "context": "…", "sides": [ { "label": "…" } ], "moments": [ { "note": "…" } ] } }
 }
@@ -551,7 +552,7 @@ Each feature module adds its own rules to `validateData` and `checkTranslations`
 
 | Prefix | Errors | Warnings |
 |---|---|---|
-| `calendar.*` | `notArray`; `commitment.noId`, `.duplicateId`, `.noTitle`, `.badStatus`, `.unknownRef`, `.badDeadline`, `.deadlineBeforeStart`; `event.badDay`, `event.badDayEnd`, `event.badPrecision` | `commitment.overdueNotMarked`, `.overdueNotDue`, `.resolvedWithoutEvent`; `unknownIcon` (a commitment's `icon` that is not in the list); `sessionIgUnparsed`, `sessionIgReversed` (the session's span then comes from its events); `eventOutsideSession`; `igDateMismatch` (an `igDate` that fits its `campaignDay` neither by the calendar nor by the logs' running count); translations `i18n.unknown`, `i18n.noSource` |
+| `calendar.*` | `notArray`; `commitment.noId`, `.duplicateId`, `.noTitle`, `.badStatus`, `.unknownRef`, `.badDeadline`, `.badShort`, `.deadlineBeforeStart`; `event.badDay`, `event.badDayEnd`, `event.badPrecision` | `commitment.overdueNotMarked`, `.overdueNotDue`, `.resolvedWithoutEvent`; `unknownIcon` (a commitment's `icon` that is not in the list); `sessionIgUnparsed`, `sessionIgReversed` (the session's span then comes from its events); `eventOutsideSession`; `igDateMismatch` (an `igDate` that fits its `campaignDay` neither by the calendar nor by the logs' running count); translations `i18n.unknown`, `i18n.noSource`, `i18n.longShort` |
 | `arcs.*` | `notArray`, `noId`, `dupId`, `badId`, `noTitle`, `noSummary`, `badStatus`, `badScope`, `noBeats`, `unknownEvent`, `dupEvent`, `badRole`, `badCertainty`, `unknownPerson`, `unknownQuest`, `unknownOpenEvent`, `parentSelf`, `unknownParent`, `parentLoop`, `unknownRelated` | `protagonistAbsent` (in no beat), `sameAsQuest` (one quest holding every event), `questDisjoint`, `scopeMismatch`, `oneSession`, `resolvedNoResolution`, `resolutionNotResolved`, `relatedIsParent`, `emptyOpen`; translations `i18n.unknownArc`, `i18n.beatsLength`, `i18n.openLength`, `i18n.noSource` |
 | `battles.*` | `file-shape`, `no-id`, `duplicate-id`, `no-title`, `no-status`, `unknown-status`, `unknown-scale`, `unknown-result`, `unknown-involvement`, `unknown-personal-outcome`, `unknown-role`, `unknown-certainty`, `unknown-event`, `duplicate-moment`, `unknown-person`, `duplicate-participant`, `no-side-id`, `duplicate-side-id`, `outcome-no-perspective`, `unknown-side`, `duplicate-perspective`, `participant-two-sides` (no recorded change), `change-not-moment`, `change-order`, `ongoing-with-outcome`, `unknown-place`, `later-no-text` | `no-moments`, `side-empty`, `outcome-no-evidence`, `evidence-before-battle`, `participant-not-in-events` (a confirmed fighter in none of its events), `later-before-outcome`, `unknown-field`; translations `i18n-unknown`, `i18n-length` |
 | `graph.*` | `self`, `duplicate` (two typed records of one type between one pair agreeing in direction and certainty), `badRole`, `membershipInRelations`, `unknownEvent` (those of `changes` too), `unknownSession`, `badChange` | `notSuspected` (a `confirm` or `refute` on a tie not recorded as suspected), `unknownType`, `missingRole`, `roleOnSymmetric`, `contradiction` (same type, disagreeing direction or certainty), `badCertainty`, `dupEvent`, `translatedField`, `untranslated` (a person whose relations have no Spanish pairs, once others do) |
