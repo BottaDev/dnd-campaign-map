@@ -107,6 +107,12 @@
 .cc-lore-foot{max-width:var(--m-card);margin:12px 0 0;font-size:var(--fs-fine);line-height:1.5;color:var(--muted);}
 /* The rest of a long summary: under its first sentences, where it goes on */
 .cc-lead-more>summary{width:fit-content;gap:6px;color:var(--gilt);font-size:var(--fs-meta);} .cc-lead:has(+.cc-lead-more){margin-bottom:0;} .cc-lead-more>.cc-lead{margin-top:4px;}
+/* A long text, short (moreEl): its first clause; opened, the whole of it takes that place and the way back stands under it */
+.cc-more>summary{display:block;} .cc-more>summary::after{margin-left:-14px;vertical-align:-5px;} .cc-more .cc-more-t{margin:0;}
+.cc-more-b{padding-right:16px;font-size:var(--fs-meta);font-weight:600;white-space:nowrap;color:var(--gilt);} .cc-more>summary:active .cc-more-b{color:var(--title);}
+.cc-more[open]>summary>.cc-more-t,.cc-more:not([open]) .is-less,.cc-more[open] .cc-more-b:not(.is-less){display:none;}
+.cc-more[open]{display:flex;flex-direction:column-reverse;} .cc-more[open]>summary{align-self:flex-start;} .cc-more>p{margin-block:0;}
+@media (max-width:719px),(pointer:coarse){ .cc-more>summary{min-height:44px;} .cc-more[open]>summary{display:flex;align-items:center;min-height:48px;} }
 /* A session, in short: where it began and ended (a line of the log each, the scene in its fold), its events by place, its
    threads opened one by one */
 .cc-ends{margin:0 0 14px;} .cc-end,.cc-disc.is-end>summary{display:flex;align-items:flex-start;gap:10px;min-height:44px;padding:11px 4px;font-size:var(--fs-meta);line-height:1.4;}
@@ -173,7 +179,4 @@ a.cc-crumb:hover>span{text-decoration-color:var(--gilt);}
 .cc-where-t{max-width:var(--m-card);margin:0;font-size:var(--fs-body);line-height:1.55;color:var(--body);}
 @media (max-width:419px){ .cc-docmap{width:44px;padding:0;justify-content:center;} .cc-docmap span{display:none;} }
 /* A long entry's index: its blocks, one tap away. A block's own quiet line under its heading. */
-.cc-idx{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px;}
-.cc-idx-i{display:inline-flex;align-items:center;gap:6px;min-height:var(--ctl);padding:0 12px;border:1px solid var(--control-border);border-radius:var(--r-sm);font-size:var(--fs-meta);font-weight:500;color:var(--title);cursor:pointer;transition:border-color var(--mo-quick) ease;}
-.cc-idx-i:hover{border-color:var(--gilt-dim);} .cc-idx-i:active{background:var(--elev);} .cc-idx-i .n{color:var(--muted);}
 .cc-blocksub{margin:-4px 0 8px;font-size:var(--fs-meta);line-height:1.4;color:var(--muted);}

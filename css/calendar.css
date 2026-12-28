@@ -72,12 +72,13 @@
 .cc-cal-told{margin:12px 0 0;font-size:var(--fs-fine);color:var(--muted);}
 .cc-cal-block .cc-h2 .cc-ico{width:18px;height:18px;}
 .cc-cal-span{margin:0 0 8px;font-size:var(--fs-body);color:var(--body);}
-/* A commitment's page: how it stands, its deadline, who answers for it and who demands it, each with its icon or portrait */
-.cc-cal-status{gap:4px 18px;margin:4px 0 14px;}
+/* A commitment's page: how it stands and its deadline in the head; under it, who demands it and who answers for it, facing each other */
+.cc-cal-status{gap:6px 18px;margin-top:8px;}
 .cc-cal-status .cc-fact{font-size:var(--fs-sec);}
-.cc-cal-person{gap:8px;}
-.cc-cal-person .cc-flabel{display:inline;margin:0;}
-.cc-cal-person .cc-fact-v{text-decoration:underline;text-decoration-color:var(--gilt-dim);text-underline-offset:3px;}
+.cc-commit .cc-defs{margin-top:18px;}
+.cc-cal-parties{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));margin:0 0 16px;}
+.cc-cal-person{--fig:52px;align-items:center;gap:14px;padding:12px 14px;} .cc-cal-person-b{min-width:0;} .cc-cal-person .cc-flabel{display:block;margin:0 0 2px;} .cc-cal-person .cc-fact-v{font-size:var(--fs-read);font-weight:600;line-height:1.2;overflow-wrap:break-word;color:var(--title);}
+@container entry (max-width:449px){ .cc-cal-person{--fig:40px;gap:10px;padding:10px;} .cc-cal-person .cc-fact-v{font-size:var(--fs-body);} }
 .cc-cal-computed{margin:-8px 0 14px;font-size:var(--fs-meta);}
 .cc-cal-undated{margin-top:22px;}
 .cc-cal-open{margin-top:24px;}

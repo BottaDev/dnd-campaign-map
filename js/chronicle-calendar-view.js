@@ -341,22 +341,24 @@
     const dayOf = (e, day) => (day != null ? day : e ? e.when.from : null), said = new Set();
     // What the logs wrote for a day, the first time the page gives its date.
     const wrote = day => { const w = day == null || said.has(day) ? "" : wroteText(ui, day); said.add(day); return sub(w); };
-    // Who must keep it and who imposes it stand at the top, with their portraits; the chips are everybody else involved.
+    // Who must keep it and who imposes it stand under the head, as figures; the board below is everybody else involved.
     const person = pid => m.personById.get(pid), named = [...c.responsibleIds, c.setBy.personId].filter(Boolean), nobody = whose(ui, [], st.display);
-    const mark = p => (p.kind === "pc" || p.category === "person" ? ui.mono(p) : ui.personIcon(p));      // a deity, a creature or a faction: its symbol
-    const who = (key, label, ids) => ids.map((pid, i) => h("a", { key: `${key}:${pid}`, className: "cc-fact cc-cal-person", href: ui.href("character", pid), "data-as": key },
-      h("span", { className: ui.sealCls(person(pid), "sm"), style: ui.seal(person(pid)), "aria-hidden": "true" }, mark(person(pid))), h("span", null, i ? null : [h("span", { key: "k", className: "cc-flabel" }, label), " "], h("span", { className: "cc-fact-v" }, person(pid).name))));
+    const who = (key, label, ids) => ids.map(pid => h("a", { key: `${key}:${pid}`, className: "cc-tile cc-cal-person", href: ui.href("character", pid), "data-as": key }, ui.figure(person(pid)),
+      h("span", { className: "cc-cal-person-b" }, h("span", { className: "cc-flabel" }, label), " ", h("span", { className: "cc-fact-v" }, person(pid).name))));
+    const parties = [...who("by", t("calendar.imposedBy"), c.setBy.personId ? [c.setBy.personId] : []), ...who("resp", t("calendar.responsible", { count: 1 }), c.responsibleIds)];
     const people = c.personIds.filter(pid => !named.includes(pid)).map(person);
     const anchor = st.due.day != null ? st.due.day : set && set.when.from;
-    // The facts, each with its icon; then what was promised, in its own words; then where every fact comes from.
+    // What it is about, large, and how it stands: in ember while its deadline runs, else in its state's colour. Then who
+    // demands it of whom, what was promised in its own words, and where every fact comes from.
+    const running = st.due.day != null && ["pending", "overdue"].includes(st.display);
     const el = h("article", { className: "cc-commit" },
-      h("div", { className: "cc-kick" }, ui.icon(about(c)), h("span", { className: "cc-kick-k" }, t("kinds.commitment"))),
-      h("h1", { className: "cc-doc-h", tabIndex: -1, ref: ui.headRef }, c.title),
-      h("div", { className: "cc-facts cc-cal-status" }, ui.badge(st.tone, st.label), ui.dueFact(st), ...who("resp", t("calendar.responsible", { count: c.responsibleIds.length }), c.responsibleIds),
-        !c.responsibleIds.length && nobody ? ui.fact("person", nobody, { tone: "unknown", label: `${t("calendar.responsible", { count: 1 })}: ${nobody}` }) : null, ...who("by", t("calendar.imposedBy"), c.setBy.personId ? [c.setBy.personId] : [])),
+      ui.entryHead({ emblem: about(c), tint: running ? "var(--ember)" : undefined, tone: running || st.display === "pending" ? undefined : st.tone, title: c.title, kick: h("span", { className: "cc-kick-k" }, t("kinds.commitment")) },
+        h("div", { className: "cc-facts cc-cal-status" }, ui.badge(st.tone, st.label), ui.dueFact(st),
+          !c.responsibleIds.length && nobody ? ui.fact("person", nobody, { tone: "unknown", label: `${t("calendar.responsible", { count: 1 })}: ${nobody}` }) : null)),
+      parties.length ? h("div", { className: "cc-cal-parties" }, parties) : null,
       st.computed ? h("p", { className: "cc-cal-sub cc-cal-computed" }, st.leftText) : null,
       anchor != null ? h("div", { className: "cc-actrow" }, ui.action(calHref(ui, anchor), "calendar", t("calendar.viewOnCalendar"))) : null,
-      c.summary ? h("p", { className: "cc-lead" }, c.summary) : null,
+      c.summary ? ui.more(c.summary, { key: c.id, cls: "cc-lead" }) : null,
       h("dl", { className: "cc-defs" },
         fact("dl", t("calendar.deadline"), Cal.dueWhen(m, st.due) || t("calendar.dueUnknown"), st.due.precision === "approximate" ? h("span", { className: "cc-sr" }, ` (${t("calendar.approx")})`) : null, ...(st.due.day != null && st.due.from === st.due.to ? [sub(Cal.labelFor(m, st.due.day, "date")), wrote(st.due.day)] : []),
           c.deadline.text ? sub(t("calendar.inSource", { text: c.deadline.text })) : null),
@@ -364,9 +366,9 @@
         set || c.setBy.day != null ? fact("set", t("calendar.setBy"), evLink(set, c.setBy.day), sub(Cal.labelFor(m, dayOf(set, c.setBy.day))), wrote(dayOf(set, c.setBy.day))) : null,
         done || c.resolution.day != null || c.resolution.note ? fact("done", t("calendar.settled"), evLink(done, c.resolution.day) || c.resolution.note,
           sub(Cal.labelFor(m, dayOf(done, c.resolution.day))), wrote(dayOf(done, c.resolution.day)), (done || c.resolution.day != null) && c.resolution.note ? sub(c.resolution.note) : null) : null),
-      people.length ? h("section", null, h("h2", { className: "cc-h2" }, ui.icon("character"), t(named.length ? "calendar.whoElse" : "calendar.who")), h("div", { className: "cc-chips" }, people.map(p => ui.chip({ ...ui.personChip(p), key: p.id })))) : null,
+      people.length ? h("section", null, h("h2", { className: "cc-h2" }, ui.icon("character"), t(named.length ? "calendar.whoElse" : "calendar.who")), h("div", { className: "cc-toks" }, people.map(p => ui.token(p)))) : null,
       c.questIds.length ? h("section", null, h("h2", { className: "cc-h2" }, ui.icon("quest"), t("calendar.quests")),
-        h("div", { className: "cc-rows" }, c.questIds.map(qid => ui.relRow({ ...ui.questRow(m.questById.get(qid)), key: qid })))) : null,
+        h("div", { className: "cc-rows" }, c.questIds.map(qid => ui.relRow({ ...ui.questRow(m.questById.get(qid)), key: qid, emblem: "quest" })))) : null,
       c.linkedEventIds.length ? h("section", null, h("h2", { className: "cc-h2" }, ui.icon("event"), t("calendar.events")),
         h("div", { className: "cc-rows" }, c.linkedEventIds.map(eid => ui.evRowEl({ ...ui.evRow(m.eventById.get(eid)), key: eid })))) : null);
     return [{ kindLabel: t("kinds.commitment") }, el];

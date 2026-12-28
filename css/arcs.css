@@ -1,6 +1,6 @@
 /* Chronicle arcs — styles. Only the Grimorio's tokens (css/tokens.css); selectors scoped under
    .cc-; no new colours (tests/extensions.test.js scans this file). Everything else reuses the page's own plates:
-   .cc-qcard (cards), .cc-filters (the panel), .cc-seg, .cc-select, .cc-beats (the timeline), .cc-relrow, .cc-chip. */
+   .cc-tile, .cc-well, figures and emblems, .cc-filters (the panel), .cc-seg, .cc-select, .cc-beats (the timeline), .cc-relrow. */
 
 /* The filters' panel: three across on wide pages; on phones status and kind share a line and the character, whose names
    are longer, takes its own; one per line on the smallest. */
@@ -11,57 +11,59 @@
   .cc-arcs-filters .cc-select{padding:0 26px 0 10px;}
   .cc-sheet-b.cc-arcs-filters .cc-fgrid{grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));}     /* at 320 one under the other: two would cut «Suspendido (1)» */
 }
-.cc-arcs .cc-results{margin-bottom:12px;}
 
-/* Compact: a line per arc — its book, its title and, under it, its facts; whose it is at the end. Where the page is wide the
-   facts stand beside the title, each in a column of its own, so that they read down the list. */
-.cc-arcs .cc-line .cc-line-e{display:contents;}
-.cc-arcs .cc-line .cc-line-t{align-self:end;}
-.cc-arcs .cc-line>.cc-evico{grid-row:1/3;}
-.cc-arc-line{grid-area:2/2/3/4;}
-.cc-arc-whose{grid-area:1/3;display:inline-flex;align-items:center;justify-content:flex-end;font-size:var(--fs-meta);color:var(--muted);}
+.cc-arc-list{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;} .cc-arc-group>.cc-plot-k{margin:0 0 10px;} .cc-arc-group .n{font-weight:400;}
+/* Compact: whose it is as a figure, the title over its facts, and their name (or what kind of arc it is) at the end. */
+.cc-line.cc-arccard{display:grid;grid-template-columns:44px minmax(0,1fr);gap:2px 14px;min-height:68px;padding:10px 14px;border:1px solid var(--tile-line);}
+.cc-line.cc-arccard.is-sel{border-color:var(--card-border-sel);} .cc-line.cc-arccard.is-sel::before{content:none;}
+.cc-arc-lead{--fig:44px;display:grid;justify-items:center;align-self:center;} .cc-arc-lead>.cc-figs{--fig:30px;}
+.cc-line.cc-arccard>.cc-arc-lead{grid-row:1/3;} .cc-arccard .cc-line-t{align-self:end;} .cc-arccard .cc-line-e{display:contents;}
+.cc-arc-line,.cc-line.cc-arccard .cc-line-w{grid-column:2;}
 .cc-arc-line .cc-facts{gap:2px 14px;} .cc-arc-line [aria-hidden]:has(>.cc-arc-state){display:contents;}
-.cc-arc-line .cc-fact,.cc-arcs .cc-cmeta .cc-fact{color:var(--muted);}
-@container page (min-width:400px) and (max-width:759px){ .cc-arc-whose{grid-area:1/3/3/4;} .cc-arc-line{grid-area:2/2;} }
+.cc-arccard .cc-fact{color:var(--muted);} .cc-arccard .cc-arc-openCount{--tone:var(--gilt-pale);color:var(--body);}
+.cc-arc-whose{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;}     /* beside the figure, only read */
 @container page (max-width:619px){ .cc-arccard :is(.cc-arc-line,.cc-cmeta) .cc-arc-beats .cc-arc-w,.cc-arc-line:has(.cc-arc-as) .cc-arc-w{display:none;} }     /* with a character chosen, their part in it takes the room of the words */
 @container page (max-width:449px){ .cc-arccard .cc-cmeta .cc-arc-w{display:none;} }
 @container page (max-width:349px){ .cc-arc-line .cc-arc-w{display:none;} .cc-arc-line .cc-facts{gap:2px 12px;} }
 @container page (min-width:760px){
-  .cc-arcs .cc-line{grid-template-columns:auto minmax(0,1fr) auto minmax(58px,auto);min-height:52px;}
-  .cc-arcs .cc-line .cc-line-t{align-self:center;}
-  .cc-arcs .cc-line>.cc-evico{grid-row:1;}
-  .cc-arc-line{grid-area:1/3;}
-  .cc-arc-whose{grid-area:1/4;}
-  .cc-arc-line .cc-facts{gap:2px 20px;}
-  .cc-arc-line .cc-arc-state{min-width:78px;} .cc-arc-line .cc-arc-beats{min-width:104px;} .cc-arc-line .cc-arc-openCount{min-width:112px;}
+  .cc-line.cc-arccard{grid-template-columns:44px minmax(0,1fr) auto;padding-inline:16px;}
+  .cc-arc-whose{position:static;grid-area:1/3/3/4;align-self:center;width:auto;height:auto;clip-path:none;font-size:var(--fs-meta);font-weight:600;color:var(--body);}
 }
-
-/* A card's second line: the kind of arc and its protagonists' seals and names. */
-.cc-arc-who{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;font-size:var(--fs-fine);line-height:1.35;color:var(--muted);}
-.cc-arc-scope{font-weight:600;}
-.cc-arc-prot{display:inline-flex;align-items:center;gap:6px;color:var(--body);}
-.cc-arc-prot .cc-seal{flex:none;}
+/* Detailed: each arc a chapter, bound at its left edge. */
+.cc-arccard.is-full{--em:52px;overflow:hidden;isolation:isolate;align-items:flex-start;gap:18px;padding:20px 20px 18px 30px;}
+.cc-arccard.is-full::before{content:"";position:absolute;inset:0 auto 0 0;width:12px;border-right:1px solid var(--tile-line);background:linear-gradient(90deg,color-mix(in srgb,var(--gilt) 34%,var(--deep)),var(--deep));}
+.cc-arccard.is-over::before{background:var(--deep);} .cc-arccard.is-over .cc-ctitle{color:var(--body);}
+.cc-arccard.is-full>.cc-arc-lead{--fig:72px;align-self:flex-start;} .cc-arccard.is-full .cc-arc-lead>.cc-sig{--em:40px;width:72px;height:72px;} .cc-arccard.is-full .cc-arc-lead>.cc-figs{--fig:52px;}
+.cc-arc-water{--em:150px;position:absolute;z-index:-1;inset:0;overflow:hidden;color:var(--gilt);opacity:.055;} .cc-arc-water>.cc-em{position:absolute;right:-26px;bottom:-34px;}
+.cc-arccard-b{flex:1;min-width:0;display:grid;gap:5px;align-self:stretch;grid-template-rows:auto auto 1fr auto;}
+.cc-arccard.is-full .cc-ctitle{font-family:var(--font-display);font-size:var(--fs-sect);font-weight:700;line-height:1.1;color:var(--title);}
+.cc-arc-who{font-size:var(--fs-meta);line-height:1.35;color:var(--muted);}
+.cc-arccard.is-full .cc-ctext{display:block;margin:2px 0 6px;}
+.cc-arc-foot{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;} .cc-arc-foot .cc-cmeta .cc-facts{gap:2px 14px;}
+@container page (min-width:900px){ .cc-arc-list{grid-template-columns:repeat(2,minmax(0,1fr));} .cc-arc-list.is-full{gap:14px;} }
+@container page (max-width:499px){ .cc-line.cc-arccard{padding-inline:12px;column-gap:12px;} .cc-arc-line .cc-facts{gap:2px 10px;} .cc-arccard.is-full{gap:14px;padding:16px 14px 16px 26px;} .cc-arccard.is-full>.cc-arc-lead{--fig:52px;} .cc-arccard.is-full .cc-arc-lead>.cc-sig{--em:30px;width:52px;height:52px;} }
 
 /* An arc's page. */
 .cc-arc-strip{margin:0 0 14px;line-height:1.4;}
 .cc-arc-strip .cc-arc-span{position:relative;z-index:1;min-height:0;padding-block:calc((var(--tap) - 1lh)/2);margin-block:calc((1lh - var(--tap))/2);}     /* the link's target lies over the lines around it, whether the days take one line or two: every line steps the same */
 .cc-arc-strip .cc-facts{gap:2px 18px;}
 .cc-arc-span[href] .cc-fact-v{text-decoration:underline;text-decoration-color:var(--gilt-dim);text-underline-offset:3px;}
-.cc-arc-prots{margin:14px 0 4px;}
+.cc-arc-head .cc-figs{--fig:92px;} .cc-arc-head .cc-figs.is-many{--fig:64px;}
+.cc-arc-sec.is-situation{margin-top:20px;padding:16px 18px;border-left:3px solid var(--gilt);} .cc-arc-sec.is-situation>.cc-h2{margin-top:0;} .cc-arc-sec.is-situation>.cc-prose{margin:0;}
 .cc-arc-fine{margin:6px 0 0;font-size:var(--fs-meta);}
-.cc-arc-open li{align-items:flex-start;}
-.cc-arc-open-b{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;min-width:0;}
+/* What is still open: a plate each, with its mark */
+.cc-arc-open{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin:0;padding:0;list-style:none;}
+.cc-arc-q{display:flex;align-items:flex-start;gap:12px;padding:12px 14px;border:1px solid var(--tile-line);border-radius:var(--r-page);background:var(--tile-light),var(--tile);line-height:1.45;color:var(--title);}
+.cc-arc-q>.cc-ico{flex:none;width:22px;height:1lh;color:var(--gilt);}
+.cc-arc-open-b{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;min-width:0;} .cc-arc-open-b>*{min-width:0;}
+.cc-rows.cc-arc-places:has(>.cc-tile){grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));}
 .cc-arc-refs{display:flex;flex-wrap:wrap;gap:2px 12px;flex-basis:100%;font-size:var(--fs-meta);}
 .cc-arc-sec .cc-plot-k{margin-top:16px;}
 .cc-arc .cc-arc-facts{margin-top:22px;}
 /* The timeline. On its line, a medal with what the moment did to the arc — a revelation, a conflict, a decision, a turning
    point — and a dot for a plain step; beside its word, the kind of event and its day. A turning point stands on a plate of its
    own. The word always says it too. An event's summary (used when the arc has no note for it) stays short; a note fits whole. */
-.cc-arc-tl .cc-beats-l{margin-left:13px;padding-left:22px;}
-.cc-arc-tl .cc-beat::before{left:-27px;}
-.cc-arc-mark{position:absolute;left:-36px;top:7px;display:flex;align-items:center;justify-content:center;width:27px;height:27px;border:1px solid var(--control-border);border-radius:50%;background:var(--elev);color:var(--title);}
-.cc-arc-mark .cc-ico{width:16px;height:16px;}
-.cc-arc-tl .cc-beat:has(>.cc-arc-mark)::before{content:none;}
+.cc-arc-tl .cc-beats-l{margin-left:15px;padding-left:25px;} .cc-arc-tl .cc-beat::before{left:-30px;}
 .cc-arc-tl .cc-beat-n{display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden;}
 .cc-arc-tl .cc-arc-then{display:flex;gap:6px;margin-top:4px;color:var(--title);}
 .cc-arc-then .cc-ico{flex:none;width:14px;height:1lh;color:var(--muted);}
@@ -73,19 +75,18 @@
 .cc-arc-tl .cc-beat[data-role=step] .cc-arc-role{font-weight:400;color:var(--muted);}
 .cc-arc-tl .cc-beat[data-role=step] .cc-beat-t{font-size:var(--fs-body);font-weight:500;color:var(--body);}
 .cc-arc-tl .cc-beat[data-role=turning]{margin:14px 0 16px;}
-.cc-arc-tl .cc-beat[data-role=turning] .cc-arc-mark{top:12px;border-color:var(--ev-turning);color:var(--ev-turning);}
+.cc-arc-tl .cc-beat[data-role=turning] .cc-arc-mark{top:12px;box-shadow:0 0 0 1px var(--gilt);color:var(--gilt);}
 .cc-arc-tl .cc-beat[data-role=turning] .cc-beat-a{padding:12px 14px;border-color:var(--line);border-left:3px solid var(--ev-turning);background:var(--card-bg);}
 .cc-arc-tl .cc-beat[data-role=turning] .cc-beat-a.is-sel{background:var(--card-bg-sel);}
 .cc-arc-tl .cc-beat[data-role=turning] .cc-arc-role{color:var(--ev-turning);}
 .cc-arc-tl .cc-beat[data-role=turning] .cc-beat-t{font-size:var(--fs-read);}
 /* Its sessions folded: the name and the count, then each moment that weighed, with its mark. */
-.cc-arc-tl>.cc-disc:first-child{margin-top:0;}
-.cc-disc.cc-arc-fold>summary{min-height:48px;padding:8px 4px;}
-.cc-arc-fold-h{display:grid;gap:5px;min-width:0;}
+.cc-arc-tl>.cc-arc-fold{margin:0;border:1px solid var(--sec-line);border-radius:var(--r-page);background:var(--sec);} .cc-arc-tl>.cc-arc-fold+.cc-arc-fold{margin-top:8px;border-top:1px solid var(--sec-line);}
+.cc-disc.cc-arc-fold>summary{min-height:56px;padding:10px 14px;} .cc-arc-fold>.cc-disc-b{padding:2px 12px 12px;}
+.cc-arc-fold-h{flex:1;display:grid;grid-template-columns:minmax(0,1fr);gap:5px;min-width:0;} .cc-arc-key>span{min-width:0;}
 .cc-arc-fold-h .n{margin-left:6px;}
 .cc-arc-key{display:flex;align-items:flex-start;gap:8px;font-size:var(--fs-sec);font-weight:400;line-height:1.35;color:var(--body);}
-.cc-arc-key .cc-ico{flex:none;width:16px;height:1lh;color:var(--muted);}
-.cc-arc-key[data-role=turning] .cc-ico,.cc-arc-key[data-role=turning] .cc-arc-role{color:var(--ev-turning);}
+.cc-arc-key{--em:18px;} .cc-arc-key .cc-em{color:var(--gilt-pale);} .cc-arc-key[data-role=turning] .cc-arc-role{color:var(--ev-turning);}
 .cc-arc-fold[open] .cc-arc-key{display:none;}     /* below, in full */
 .cc-arc-fold .cc-beats-h{gap:8px;margin-top:4px;}
 .cc-arc-fold .cc-beats-h .cc-ico{flex:none;width:17px;height:17px;color:var(--muted);}
@@ -96,9 +97,9 @@
    around them (`position` puts the link on top), never over another link; an open item's moments stack in lines of 44 px. */
 @media (max-width:719px),(pointer:coarse){
   .cc-arc-strip{margin-bottom:24px;}
-  .cc-arc .cc-def dd>.cc-a,.cc-arc .cc-note-k a,.cc-arc .cc-where-t .cc-a,.cc-arc .cc-arc-refs .cc-a{position:relative;min-height:44px;padding-block:0;}
+  .cc-arc .cc-def dd>.cc-a,.cc-arc .cc-where-t .cc-a,.cc-arc .cc-arc-refs .cc-a{position:relative;min-height:44px;padding-block:0;}
   .cc-arc .cc-def dd>.cc-a:only-of-type{padding-block:var(--tap-pad);}
-  .cc-arc .cc-def dd>.cc-a,.cc-arc .cc-note-k a,.cc-arc .cc-where-t .cc-a{display:inline-flex;align-items:center;margin-block:-10px;}
+  .cc-arc .cc-def dd>.cc-a,.cc-arc .cc-where-t .cc-a{display:inline-flex;align-items:center;margin-block:-10px;}
   .cc-arc .cc-arc-refs{gap:0 16px;margin-block:-10px;}
   .cc-arc .cc-arc-refs .cc-a{display:inline-flex;align-items:center;}
   .cc-arc-tl .cc-beats-h{min-height:44px;margin-top:-12px;padding-top:12px;}

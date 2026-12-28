@@ -1695,7 +1695,7 @@ await check("density · Sessions and Quests open compact: a tile each, nothing c
 });
 await check("session · its page: the facts whole, where it began and ended, the events by place, each thread opened on its own; 44 px for a finger, whatever is open", async () => {
   const { ctx, page } = await open(PHONE, "#/sessions/session/17");
-  await page.waitForSelector(".cc-doc .is-thread");
+  await page.waitForSelector(".cc-doc .cc-evparts");
   const facts = (await page.$$eval(".cc-doc .cc-byline .cc-fact", fs => fs.map(f => (f.querySelector(".cc-sr") || f).textContent))).map(s => s.replace(/\u00a0/g, " "));
   eq([facts.length, /^Jugada el /.test(facts[0]), /^En el mundo: Día 40 · 11 Misuthar 867$/.test(facts[1]), /^Último descanso largo: /.test(facts[2])], [3, true, true, true], `its facts: ${facts}`);
   // Two views of its events: a line each under their place, or with what happened. The same ones.
@@ -1705,15 +1705,16 @@ await check("session · its page: the facts whole, where it began and ended, the
   await page.click(".cc-h2row .cc-density button:last-child"); await page.waitForSelector(".cc-doc .cc-evrow-s");
   eq([await hrefs(".cc-doc .cc-evrow"), await page.locator(".cc-evparts").count()], [lines, 0], "detailed: the same, with what happened");
   await page.click(".cc-h2row .cc-density button:first-child"); await page.waitForSelector(".cc-evparts");
-  // Folded as it opens; one at a time.
+  eq(await page.$$eval(".is-end", ds => ds.map(d => d.open)), [false, false], "how it began and ended, folded");
+  await page.locator(".is-end summary").last().click(); assert((await page.textContent(".is-end[open] p")).length > 100, "the whole scene");
+  // The threads, in their tab: folded as it opens; one at a time.
+  await page.click(".cc-doctabs [data-tab=threads]"); await page.waitForSelector("#cc-entry-p-threads .is-thread");
   const open1 = () => page.$$eval(".cc-doc .is-thread", ds => ds.map(d => d.open));
   eq(await open1(), Array(7).fill(false), "every thread folded");
   await page.locator(".is-thread summary").first().click();
   eq([await open1(), await page.isVisible(".is-thread .cc-plot-q")], [[true, ...Array(6).fill(false)], true], "one opens, the others stay");
   assert(/^Misión: /.test(await page.textContent(".is-thread[open] a.cc-act")), "its quest, by its name");
-  eq(await page.$$eval(".is-end", ds => ds.map(d => d.open)), [false, false], "how it began and ended, folded");
-  await page.locator(".is-end summary").last().click(); assert((await page.textContent(".is-end[open] p")).length > 100, "the whole scene");
-  for (const hash of ["#/sessions/session/17", "#/sessions/recap/17", "#/quests/quest/ashardalon", "#/chronicle/event/s17_13"]) {
+  for (const hash of ["#/sessions/session/17", ...["threads", "quests", "effects", "cast"].map(x => `#/sessions/session/17/${x}`), "#/sessions/recap/17", "#/quests/quest/ashardalon", "#/quests/quest/ashardalon/story", "#/chronicle/event/s17_13"]) {
     await page.evaluate(h => { location.hash = h; }, hash); await page.waitForTimeout(300);
     for (let n = 1; n;) n = await page.evaluate(() => { const ds = [...document.querySelectorAll(".cc-doc details:not([open])")]; ds.forEach(d => { d.open = true; }); return ds.length; });
     await page.waitForTimeout(150);
@@ -2516,17 +2517,26 @@ await check("entries · what is current comes first, the long lists are folded w
     eq(f.map(x => x[2]), f.map((_, i) => i === 0), `${id}: the latest session open`);
   }
   // A quest: its state and what is owed, then what it is about, then its story from the latest session back.
-  await page.evaluate(() => { location.hash = "#/quests/quest/cassandra"; }); await page.waitForTimeout(150);
+  await page.evaluate(() => { location.hash = "#/quests/quest/ashardalon"; }); await page.waitForTimeout(150);
+  assert(await y(".cc-doc .cc-xblocks") <= 900, "its commitments near the top");
+  await page.click(".cc-doctabs [data-tab=story]"); await page.waitForSelector("#cc-entry-p-story");
   const steps = await page.$$eval(".cc-steps > .cc-disc", ds => ds.map(d => [+d.querySelector(".cc-no").textContent, d.open]));
   eq(steps.map(s => s[0]), steps.map(s => s[0]).sort((a, b) => b - a), "newest session first");
   eq(steps.map(s => s[1]), steps.map((_, i) => i === 0), "the latest one open");
-  assert(await y(".cc-doc .cc-xblocks") <= 900, "its commitments near the top");
-  // A session: an index of its blocks that takes you there.
+  // A session: what happened first, and a tab with its count for each thing its log holds besides.
   await page.evaluate(() => { location.hash = "#/sessions/session/17"; }); await page.waitForTimeout(150);
-  const idx = await page.$$eval(".cc-idx-i", bs => bs.map(b => b.textContent.trim()));
-  assert(idx.length >= 5 && /^Qué pasó 17$/.test(idx[0]) && idx.some(x => /^Hilos sin resolver 6$/.test(x)), `the index: ${idx}`);
-  await page.click(".cc-idx-i:has-text('Hilos sin resolver')");
-  eq(await page.evaluate(() => { const a = document.activeElement, r = a.getBoundingClientRect(), d = document.querySelector(".cc-detail").getBoundingClientRect(); return [a.dataset.blk, r.top >= d.top && r.top < d.top + 160]; }), ["active", true], "the block is on top, with the focus");
+  const idx = await page.$$eval(".cc-doctabs [role=tab]", ts => ts.map(x => `${x.querySelector(".cc-leaf-l").textContent} ${(x.querySelector(".cc-leaf-n") || {}).textContent}`));
+  eq(idx, ["Qué pasó 17", "Hilos 7", "Misiones 6", "Arcos 3", "Efectos 8", "Elenco 23"], "what the log of session 17 holds; no tab for what it does not");
+  for (const [id, sel, n] of [["threads", ".is-thread", 7], ["quests", ".cc-ptile", 6], ["effects", ".cc-bullets li", 8], ["cast", ":is(.cc-folk-p,.cc-cast-at .cc-chip)", 23]]) {
+    await page.click(`.cc-doctabs [data-tab=${id}]`); await page.waitForSelector(`#cc-entry-p-${id}`);
+    eq([await page.locator(`#cc-entry-p-${id} ${sel}`).count(), await page.evaluate(() => location.hash)], [n, `#/sessions/session/17/${id}`], `${id}: as many as it says, and in the address`);
+  }
+  // What the features draw of a session has its tab too, only where there is something.
+  for (const [hash, tab] of [["#/sessions/session/16", "arcs"], ["#/sessions/session/15", "battles"], ["#/quests/quest/temple-sarenrae", "arcs"]]) {
+    await page.evaluate(h => { location.hash = h; }, hash); await page.waitForSelector(`.cc-doctabs [data-tab=${tab}]`);
+    const n = +(await page.textContent(`.cc-doctabs [data-tab=${tab}] .cc-leaf-n`)); await page.click(`.cc-doctabs [data-tab=${tab}]`); await page.waitForSelector(`#cc-entry-p-${tab} .cc-xblocks`);
+    eq(await page.locator(`#cc-entry-p-${tab} .cc-xblocks a[href*="/${tab === "arcs" ? "arc" : "battle"}/"]`).count(), n, `${hash}: the tab counts what it shows`);
+  }
   await ctx.close();
 });
 
@@ -3160,9 +3170,10 @@ await check("text · notes and help lines stop at 80 characters on wide screens"
   assert(seen.size >= 7, `every kind of note was found: ${[...seen]}`);
 });
 await check("touch · names in a session's notes, in the graph's list and in a battle's rewards: 44 px, 8 px apart, on a tablet and a phone on its side", async () => {
-  for (const [width, height] of [[768, 1024], [1024, 768], [844, 390]]) for (const [hash, box] of [["#/sessions/session/12", ".cc-plot-npcs"], ["#/characters/graph", ".cc-galt"], ["#/battles/battle/hunt-for-elias", ".cc-bt-rewards"]]) {
+  for (const [width, height] of [[768, 1024], [1024, 768], [844, 390]]) for (const [hash, box] of [["#/sessions/session/12/threads", ".cc-plot-npcs"], ["#/characters/graph", ".cc-galt"], ["#/battles/battle/hunt-for-elias", ".cc-bt-rewards"]]) {
     const { ctx, page } = await open({ viewport: { width, height }, hasTouch: true, isMobile: width === 844 }, hash), at = `${width} px, ${hash}`;
     await page.waitForSelector(box, { state: "attached" });
+    if (box === ".cc-bt-rewards") await page.click(".cc-bt-tabs [data-tab=consequences]");     // the part of the page they are in
     await page.evaluate(() => document.querySelectorAll(".cc-app details:not([open])").forEach(d => { d.open = true; }));
     await page.setViewportSize({ width, height: 7000 }); await page.waitForTimeout(600);
     // The area that answers for each control, sampled every 3 px. A row that is all one link may touch the next

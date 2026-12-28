@@ -159,9 +159,11 @@ badStatus,unknownRef,badDeadline,deadlineBeforeStart}`, `calendar.event.{badDay,
   the whole month for a link; a cell chosen in the grid moves nothing.
 - Blocks: event/character/quest → their commitments with state (a character's, in the *Compromisos* tab: tiles, those they
   answer for, those that name them, the closed ones); session → "Days a–b · N days", its dates and *View on the
-  calendar*. Event action → *View on the calendar* on its day. Commitment page: at the top, each with its icon or
-  portrait, status (+ computed note), deadline, who is responsible, who imposes it; then its text; then where each fact comes
-  from — the deadline's date and the source's own wording, time left, set by, settled —, who else, quests, events.
+  calendar*. Event action → *View on the calendar* on its day. Commitment page: its head (`ui.entryHead`) has
+  its emblem (`icon`, else the hourglass), status and deadline, in ember while a known deadline runs and in its state's colour
+  otherwise (+ the computed note); under it who imposes it and who is responsible, facing each other as figures; then its text
+  (`ui.more`); then where each fact comes from — the deadline's date and the source's own wording, time left, set by, settled —,
+  who else, quests, events.
 
 ## The content decisions
 

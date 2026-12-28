@@ -121,7 +121,7 @@ test("page · the session log ends with its global notes, names linked only on a
   const html = readText("index.html"), js = readText("js/chronicle-taller.js");
   assert.match(html, /<sc-if value="\{\{ s\.hasGlobal \}\}">\s*<h2 class="cc-h2" data-blk="global" tabIndex="-1">\{\{ t\.session\.global \}\}<\/h2>/);
   for (const k of ["achievements", "allies", "enemies"]) assert.match(html, new RegExp(`\\{\\{ t\\.session\\.${k} \\}\\}`), k);
-  assert.ok(html.indexOf("s.hasGlobal") > html.indexOf("s.hasCompleted") && html.indexOf("s.hasGlobal") < html.indexOf("s.hasCast"), "after the closed threads");
+  assert.ok(html.indexOf("s.hasGlobal") > html.indexOf("s.hasCompleted") && html.indexOf("s.hasGlobal") < html.indexOf("{{ s.effects }}"), "after the closed threads");
   assert.match(html, /const glob=this\.globalVm\(s\.global\)[\s\S]*?\.\.\.glob,\n    \};/);
   assert.match(html, /globalVm\(g\)\{[\s\S]*?m\.resolveName\(en\|\|text\)/, "linked through the exact-name index");
   for (const k of ["achievements", "allies", "enemies"]) assert.match(js, new RegExp(`globalList\\(ctx, "${k}"\\)`), `the Taller edits ${k}`);

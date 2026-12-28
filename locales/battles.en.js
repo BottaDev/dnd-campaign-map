@@ -35,6 +35,13 @@
       noOutcome: "Outcome not recorded",
       // How the battle ended for a side, and for each person in it: what happened then, never their state today.
       resultFrom: "{side}: {result}",
+      // When the record calls that side just this (the page's own name for it), its result reads as said.
+      party: "The party",
+      partyResult: { victory: "Victory for the party", defeat: "Defeat for the party", retreat: "Retreat of the party" },
+      parts: "Parts of the battle",
+      afterwards: "What is recorded later",
+      vs: "vs",
+      whatEach: "What each one did",
       involvement: { confirmed: "Confirmed", indirect: "Took part indirectly", unknown: "Involvement unknown" },
       personal: { survived: "Survived", defeated: "Lost", dead: "Died", captured: "Was captured", escaped: "Escaped", left: "Withdrew before the end", unknown: "Outcome not recorded" },
       inBattle: "In the battle: {fate}",

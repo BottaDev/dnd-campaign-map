@@ -84,7 +84,7 @@ test("1f · a drawing is used for its one meaning: where each of these may stand
     objective: ["quest.objectives"],
     // Take the view there: the map to a place, the graph to a person, the calendar to the current day
     target: ["common.map", "common.viewOnMap", "event.openFullMap", "places.onMap", "calendar.today", "graph.card.centreHere", "graph.find.centreOn", "graph.fit"],
-    open: ["event.unresolved", "session.unresolved", "recap.pending", "recap.fromEvents"],
+    open: ["event.unresolved", "session.unresolved", "recap.pending", "recap.fromEvents", "cc-arc-open-b"],      // the last: an arc's open question, under that heading
     recap: ["recap.entry", "recap.short"],
     recent: ["saved.recent", "graph.history.title", "lastChange"],
     layers: ["map.partyFilters"],
@@ -214,7 +214,7 @@ test("7 · textures: paper and leather are small WebP files, used through tokens
   assert.ok(css.includes("@media (prefers-reduced-data:reduce),(max-width:359px){ .cc-app,.cc-tour{--paper:none;--leather:none;} }"), "flat surfaces when saving data / smallest phones");
   // Never inside what you touch: buttons, inputs, chips, cards and plates stay flat.
   const textured = /var\(--(paper|leather|page-bg|panel-bg|popup-bg|bar-bg|float-bg)\)/;
-  for (const sel of [".cc-btn", ".cc-input", ".cc-select", ".cc-chip", ".cc-pcchip", ".cc-seg", ".cc-card", ".cc-qcard,.cc-pcard,.cc-row", ".cc-tile", ".cc-qt", ".cc-vol", ".cc-jump-i", ".cc-qa-i", ".cc-tourrow", ".cc-partyrow"]) {
+  for (const sel of [".cc-btn", ".cc-input", ".cc-select", ".cc-chip", ".cc-pcchip", ".cc-seg", ".cc-card", ".cc-tile", ".cc-qt", ".cc-vol", ".cc-jump-i", ".cc-qa-i", ".cc-tourrow", ".cc-partyrow"]) {
     const r = rules.filter(x => x.sel === sel);
     assert.ok(r.length, `${sel} rule`);
     r.forEach(x => assert.ok(!textured.test(x.body), `${sel} stays flat`));

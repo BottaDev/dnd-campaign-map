@@ -582,15 +582,17 @@
         <!-- SESSION -->
         <sc-if value="{{ d.session }}">
           {{ s.head }}
+          <sc-if value="{{ s.strip }}">{{ s.strip }}</sc-if>
+          <div class="{{ s.bodyCls }}" key="{{ s.bodyKey }}" id="{{ s.panelId }}" role="{{ s.panelRole }}" aria-labelledby="{{ s.panelBy }}">
+          <sc-if value="{{ s.home }}">
           <div class="cc-actrow"><a class="cc-act" href="{{ s.recapHref }}">{{ icons.recap }}{{ t.recap.short }}</a><button class="cc-act" onClick="{{ s.onFilter }}">{{ icons.chronicle }}{{ t.common.showInChronicle }}</button></div>
           <sc-if value="{{ s.isStub }}"><p class="cc-muted">{{ t.session.noLog }}</p></sc-if>
           <sc-if value="{{ s.ends }}"><div class="cc-ends">{{ s.ends }}</div></sc-if>
-          <sc-if value="{{ s.hasIndex }}">
-            <nav class="cc-idx" aria-label="{{ t.common.onThisPage }}"><sc-for list="{{ s.index }}" as="ix"><button class="cc-idx-i" onClick="{{ ix.go }}">{{ ix.label }} <span class="n">{{ ix.count }}</span></button></sc-for></nav>
-          </sc-if>
           <div class="cc-h2row"><h2 class="cc-h2" data-blk="events" tabIndex="-1">{{ icons.event }}{{ t.session.whatHappened }} <span class="n">{{ s.eventCount }}</span></h2>{{ s.density }}</div>
           <sc-if value="{{ s.noEvents }}"><p class="cc-muted">{{ t.session.noEvents }}</p></sc-if>
           {{ s.events }}
+          <sc-if value="{{ xb.summary }}"><div class="cc-xblocks">{{ xb.summary }}</div></sc-if>
+          </sc-if>
           <sc-if value="{{ s.hasActive }}">
             <h2 class="cc-h2" data-blk="active" tabIndex="-1">{{ icons.open }}{{ t.session.unresolved }}</h2>
             <div class="cc-threads">{{ s.activePlots }}</div>
@@ -601,11 +603,10 @@
           </sc-if>
           <sc-if value="{{ s.hasQuests }}">
             <h2 class="cc-h2" data-blk="quests" tabIndex="-1">{{ icons.quests }}{{ t.session.questsInPlay }}</h2>
-            <div class="cc-rows">
-              <sc-for list="{{ s.quests }}" as="q"><a class="cc-relrow" href="{{ q.href }}"><span class="cc-relrow-b"><span class="cc-evrow-t">{{ q.title }}</span></span><span class="cc-flex"></span><span class="{{ q.badgeCls }}">{{ q.badgeIcon }}{{ q.badge }}</span></a></sc-for>
-            </div>
+            <div class="cc-ptiles">{{ s.quests }}</div>
           </sc-if>
-          <sc-if value="{{ xb.story }}"><div class="cc-xblocks">{{ xb.story }}</div></sc-if>
+          <sc-if value="{{ xb.arcs }}"><div class="cc-xblocks">{{ xb.arcs }}</div></sc-if>
+          <sc-if value="{{ xb.battles }}"><div class="cc-xblocks">{{ xb.battles }}</div></sc-if>
           <sc-if value="{{ s.hasGlobal }}">
             <h2 class="cc-h2" data-blk="global" tabIndex="-1">{{ t.session.global }}</h2>
             <sc-if value="{{ s.hasAchievements }}">
@@ -621,35 +622,27 @@
               <ul class="cc-ties tone-failed"><sc-for list="{{ s.enemies }}" as="r"><li class="cc-tie"><sc-if value="{{ r.href }}"><a class="cc-a cc-tie-n" href="{{ r.href }}">{{ r.name }}</a></sc-if><sc-if value="{{ r.plain }}"><span class="cc-tie-n">{{ r.name }}</span></sc-if><sc-if value="{{ r.hasMeta }}"><span class="cc-tie-m"><sc-for list="{{ r.meta }}" as="x"><sc-if value="{{ x.sep }}"><span class="cc-sep">·</span></sc-if><sc-if value="{{ x.href }}"><a class="cc-a" href="{{ x.href }}">{{ x.text }}</a></sc-if><sc-if value="{{ x.plain }}"><span>{{ x.text }}</span></sc-if></sc-for></span></sc-if><sc-if value="{{ r.hasNotes }}"><span class="cc-tie-x">{{ r.notes }}</span></sc-if></li></sc-for></ul>
             </sc-if>
           </sc-if>
-          <sc-if value="{{ xb.calendar }}"><div class="cc-xblocks">{{ xb.calendar }}</div></sc-if>
-          <sc-if value="{{ s.hasEffects }}">
-            <details class="cc-disc" data-blk="effects" key="{{ s.effectsKey }}">
-              <summary>{{ icons.effects }}{{ t.session.effects }} <span class="n">{{ s.effectCount }}</span></summary>
-              <div class="cc-disc-b"><ul class="cc-bullets"><sc-for list="{{ s.effects }}" as="x"><li>{{ x }}</li></sc-for></ul></div>
-            </details>
-          </sc-if>
-          <sc-if value="{{ s.hasCast }}">
-            <details class="cc-disc" data-blk="cast" key="{{ s.castKey }}">
-              <summary>{{ icons.characters }}{{ t.session.cast }} <span class="n">{{ s.castCount }}</span></summary>
-              <div class="cc-disc-b">
-                {{ s.people }}
-                <sc-if value="{{ s.hasPlaces }}"><div class="cc-chips" style="margin-top:12px;"><sc-for list="{{ s.places }}" as="it"><a class="cc-chip plain is-place" href="{{ it.href }}"><span class="{{ it.icoCls }}">{{ it.icon }}</span><span class="cc-chip-l">{{ it.label }}</span></a></sc-for></div></sc-if>
-              </div>
-            </details>
-          </sc-if>
+          {{ s.effects }}
+          {{ s.cast }}
+          </div>
         </sc-if>
 
         <!-- QUEST -->
         <sc-if value="{{ d.quest }}">
           {{ q.head }}
+          <sc-if value="{{ q.strip }}">{{ q.strip }}</sc-if>
+          <div class="{{ q.bodyCls }}" key="{{ q.bodyKey }}" id="{{ q.panelId }}" role="{{ q.panelRole }}" aria-labelledby="{{ q.panelBy }}">
+          <sc-if value="{{ q.home }}">
           <div class="cc-actrow"><button class="cc-act" onClick="{{ q.onFilter }}">{{ icons.chronicle }}{{ t.common.showInChronicle }}</button></div>
-          <sc-if value="{{ xb.calendar }}"><div class="cc-xblocks">{{ xb.calendar }}</div></sc-if>
-          {{ q.lead }}
+          <sc-if value="{{ xb.summary }}"><div class="cc-xblocks">{{ xb.summary }}</div></sc-if>
+          <div class="cc-quest-lead">{{ q.lead }}</div>
+          </sc-if>
           <sc-if value="{{ q.hasObjectives }}">
             <h2 class="cc-h2">{{ icons.objective }}{{ t.quest.objectives }}</h2>
             <ul class="cc-goals"><sc-for list="{{ q.objectives }}" as="x"><li>{{ x }}</li></sc-for></ul>
           </sc-if>
           <!-- Session by session, the latest first and open: what is new comes before how it began. -->
+          <sc-if value="{{ q.hasStory }}">
           <h2 class="cc-h2">{{ icons.sessions }}{{ t.quest.story }}</h2>
           <div class="cc-steps">
             <sc-for list="{{ q.steps }}" as="st">
@@ -670,6 +663,7 @@
               </details>
             </sc-for>
           </div>
+          </sc-if>
           <sc-if value="{{ q.hasPeople }}">
             <h2 class="cc-h2">{{ icons.characters }}{{ t.quest.who }}</h2>
             {{ q.people }}
@@ -678,7 +672,9 @@
             <h2 class="cc-h2">{{ icons.places }}{{ t.quest.places }}</h2>
             <div class="cc-chips"><sc-for list="{{ q.places }}" as="it"><a class="cc-chip plain is-place" href="{{ it.href }}"><span class="{{ it.icoCls }}">{{ it.icon }}</span><span class="cc-chip-l">{{ it.label }}</span></a></sc-for></div>
           </sc-if>
-          <sc-if value="{{ xb.story }}"><div class="cc-xblocks">{{ xb.story }}</div></sc-if>
+          <sc-if value="{{ xb.arcs }}"><div class="cc-xblocks">{{ xb.arcs }}</div></sc-if>
+          <sc-if value="{{ xb.battles }}"><div class="cc-xblocks">{{ xb.battles }}</div></sc-if>
+          </div>
         </sc-if>
 
         <!-- CHARACTER — who they are, over a strip of tabs, one for each thing the records hold of them; the parts of the tab in
@@ -1204,12 +1200,12 @@ const TALLER_SCRIPTS = ["js/chronicle-editor.js",...I18N.LOCALES.map(l=>`locales
 const TALLER_STYLE = "css/taller.css";
 // The tabs an entry's page is divided in, by kind: the last part of its address (#/characters/character/sorfon/quests). Its
 // summary is the page's plain address, and so is a tab that this entry has nothing for.
-const ENTRY_TABS = { character:["commitments","quests","relations","arcs","battles","history"] };
+const ENTRY_TABS = { character:["commitments","quests","relations","arcs","battles","history"], session:["threads","quests","arcs","battles","effects","global","cast"], quest:["story","arcs","battles"], battle:["sides","development","consequences"] };
 // Where each feature's block stands on an entry's page, by feature: a named place in the template; any other one comes last.
 const XB_PLACES = {
   event:{ calendar:"calendar", arcs:"story", battles:"story" },
-  session:{ calendar:"calendar", arcs:"story", battles:"story" },
-  quest:{ calendar:"calendar", arcs:"story", battles:"story" },
+  session:{ calendar:"summary", arcs:"arcs", battles:"battles" },
+  quest:{ calendar:"summary", arcs:"arcs", battles:"battles" },
   character:{ calendar:"commitments", arcs:"arcs", graph:"relations", battles:"battles" },     // each in its tab
   place:{ arcs:"story", battles:"story" },
 };
@@ -1219,6 +1215,8 @@ const FOLD_FROM = 6;
 const LEAD_MAX = 110, LEAD_MIN = 45;
 // The quests' tabs — a status, or whose the ones in progress are — and each one's emblem, which its panel and its tiles repeat.
 const QUEST_TABS = { active:"quest", group:"faction", members:"person", pending:"rest", completed:"victory", failed:"defeat", all:"note" };
+// A feature's text (moreEl) of more words than max shows its first clauses, min words of them at least.
+const MORE = { max:30, min:6, clause:true };
 // A map caption's width per letter, px (small capitals at 11px, spaced): enough to tell which captions would touch.
 const CAPTION_CH = 7.8;
 const FAV_KINDS = { event:1, session:1, quest:1, character:1, place:1, arc:1, battle:1, commitment:1 };
@@ -1237,7 +1235,7 @@ const GROUP_ICON = { character:"character", event:"event", quest:"quest", place:
 const FACT_ICON = { session:"session", updated:"session", seen:"session", played:"played", day:"calendar", noDeadline:"deadline", events:"event",
   quests:"quest", objectives:"objective", commitments:"commitment", arcs:"arc", combats:"combat", places:"place", people:"character", members:"character", sessions:"session" };
 // The emblem of each tab of a character's page, and of a party member's numbers.
-const TAB_EMBLEM = { commitments:"commitment", quests:"quest", relations:"bond", arcs:"arc", battles:"combat", history:"note" };
+const TAB_EMBLEM = { commitments:"commitment", quests:"quest", relations:"bond", arcs:"arc", battles:"combat", history:"note", threads:"thread", effects:"effect", global:"note", cast:"person", story:"session" };
 // The emblem over each group of a person's ties (js/chronicle-graph.js: GROUPS), and how many tiles of a kind their summary shows.
 const TIE_EMBLEM = { family:"family", bond:"bond", faith:"deity", pact:"pact", care:"protection", enmity:"combat", group:"faction", known:"person", other:"unknown" };
 const PROFILE_FEW = 3;
@@ -2102,11 +2100,6 @@ class Component extends DCLogic {
     el.focus({preventScroll:true});
   }
   // A long entry's index: the block comes to the top of the page with the focus on its heading (a folded one opens).
-  _goBlock(id){
-    const el=this._detailEl&&this._detailEl.querySelector(`[data-blk="${id}"]`); if(!el) return;
-    if(el.tagName==="DETAILS") el.open=true;
-    el.scrollIntoView({block:"start"}); (el.tagName==="DETAILS"?el.querySelector("summary"):el).focus({preventScroll:true});
-  }
   // A marker's card or list closes; when the focus was inside, it goes back to its marker.
   closePopup(){
     const r=this.state.route, list=this.state.mapList, onRoute=r.kind==="at"||r.kind==="event", id=list?list[0]:onRoute?r.id:this.state.mapSelId;
@@ -2188,6 +2181,9 @@ class Component extends DCLogic {
     const cat=FRAMES[p.category]?p.category:"person", em=Icons.personEmblem(p);
     return h("span",{key,className:`cc-fig cat-${cat}`+(x.cls?` ${x.cls}`:""),style,"aria-hidden":"true"},FRAME_ELS[cat],em==="person"?h("span",{className:"cc-fig-i"},this.mono(p)):emblemOf(em),mark);
   }
+  // Somebody as a figure over their name, the whole of it their link. o = {size, mark, sub (a quiet line under the name), key};
+  // whatever else is said of them only to a screen reader goes in kids. Its place says how large (--fig on .cc-tok) without a size.
+  tokenEl(p,o,...kids){ const x=o||{}; return h("a",{key:x.key||p.id,className:"cc-tok",href:this.href("character",p.id)},this.figureEl(p,{size:x.size,mark:x.mark}),h("span",{className:"cc-tok-n"},p.name),x.sub?h("span",{className:"cc-tok-s"},x.sub):null,...kids); }
   mono(p)         { return p&&!p.sealImg?((p.name.replace(/^(the|an?|el|la|los|las|un|una)\s+/i,"").match(/[A-Za-zÀ-ÿ]/)||["?"])[0].toUpperCase()):""; }
   // Every event is identified the same way everywhere (cards, rows, map popups): its type icon,
   // tinted by the type's family (.ev-<family> → --ev), next to the type label.
@@ -2263,8 +2259,8 @@ class Component extends DCLogic {
       dueFact:(st,o)=>app.dueFact(st,o), seals:(ids,size,o)=>app.sealsEl(ids,size,o),
       seal:p=>styleOf(app.seal(p)), sealCls:(p,x)=>app.sealCls(p,x), mono:p=>app.mono(p),
       // The codex's emblems (ui.emblem("heart",{size:68})), of a person or a place, and somebody as a framed figure.
-      emblem:emblemOf, personEmblem:p=>Icons.personEmblem(p), placeEmblem:pl=>Icons.placeEmblem(pl), figure:(p,o)=>app.figureEl(p,o),
-      panelHead:(emblem,title,o)=>app.panelHeadEl(emblem,title,o), tile:(o,...kids)=>app.tileEl(o,...kids), entryHead:(o,...kids)=>app.entryHeadEl(o,...kids), tabs:o=>app.tabsEl(o), tabPanel:(o,...kids)=>app.tabPanelEl(o,...kids),
+      emblem:emblemOf, personEmblem:p=>Icons.personEmblem(p), placeEmblem:pl=>Icons.placeEmblem(pl), figure:(p,o)=>app.figureEl(p,o), token:(p,o,...kids)=>app.tokenEl(p,o,...kids), tile:(o,...kids)=>app.tileEl(o,...kids),
+      panelHead:(emblem,title,o)=>app.panelHeadEl(emblem,title,o), entryHead:(o,...kids)=>app.entryHeadEl(o,...kids), tabs:o=>app.tabsEl(o), openTab:id=>app._openTab(id||"summary"), tabHref:id=>routeHash({...app.state.route,tab:id||null}), tabPanel:(o,...kids)=>app.tabPanelEl(o,...kids), more:(text,o)=>app.moreEl(text,o),
       icon:iconOf, eventIcon:ev=>app.evIcon(ev), statusIcon:tone=>app.statusIcon(tone), placeIcon:pl=>app.placeIcon(pl), personIcon:p=>app.personIcon(p),
       // The page's own markup for what the helpers above describe (chips, rows, badges, event timelines).
       chip:vm=>app.chipEl(vm), relRow:vm=>app.relRowEl(vm), evRowEl:vm=>app.evRowEl(vm), badge:(tone,label,id)=>app.badgeEl(tone,label,id), cardIds:(kind,id,more)=>app.cardIds(kind,id,more),
@@ -2329,7 +2325,7 @@ class Component extends DCLogic {
   }
   // A quest row (questRow) or any title + badge row, as the event and character pages draw them.
   relRowEl(q){
-    return h("a",{key:q.key||q.href,className:"cc-relrow",href:q.href},h("span",{className:"cc-relrow-b"},h("span",{className:"cc-evrow-t"},q.title),q.sub?h("span",{className:"cc-row-sub"},q.sub):null),
+    return h("a",{key:q.key||q.href,className:"cc-relrow"+(q.emblem?` cc-tile${q.tone?` tone-${q.tone}`:""}`:""),href:q.href},q.emblem?h("span",{className:"cc-sig"},emblemOf(q.emblem)):null,h("span",{className:"cc-relrow-b"},h("span",{className:"cc-evrow-t"},q.title),q.sub?h("span",{className:"cc-row-sub"},q.sub):null),
       h("span",{className:"cc-flex"}),q.badge?h("span",{className:q.badgeCls},q.badgeIcon,q.badge):null);
   }
   // An event row (evRow), as the character page lists appearances.
@@ -2431,16 +2427,24 @@ class Component extends DCLogic {
         x.figure||emblemOf(x.emblem),h("span",{className:"cc-leaf-l"},x.label),x.n!=null?h("span",{className:"cc-leaf-n","aria-label":x.nLabel},x.n):null); }));
   }
   tabPanelEl(o,...kids){ return h("div",{key:o.key||o.tab,className:"cc-leafp"+(o.cls?` ${o.cls}`:""),id:`${o.id}-p-${o.tab}`,role:"tabpanel","aria-labelledby":`${o.id}-t-${o.tab}`,hidden:!o.on,tabIndex:o.focusable?0:undefined},...kids); }
+  // A long text, short: how it begins (leadOf, MORE) and, once opened, the whole of it in its place. o = {key, cls (the
+  // paragraph's), lang}. One that is not long is its paragraph.
+  moreEl(text,o){
+    const x=o||{}, [start,rest]=this.leadOf(text,MORE), p=s=>h("p",{key:"p",className:x.cls||"cc-prose",lang:x.lang},s);
+    return !rest?p(text):h("details",{key:x.key||"more",className:"cc-more"},h("summary",null,h("span",{className:`cc-more-t ${x.cls||"cc-prose"}`,lang:x.lang},start.replace(/[.;:\s]+$/,""),"…")," ",h("span",{className:"cc-more-b"},this.t("quest.readOn")),h("span",{className:"cc-more-b is-less"},this.t("common.readLess"))),p(text));
+  }
   // A status / result badge: the tone's icon and its label (never colour alone).
   badgeEl(tone,label,id){ return h("span",{className:`cc-badge tone-${tone||"other"}`,id},this.statusIcon(tone),label); }
   // An event-reference timeline — [{eventId, role?, note?, certainty?}] in their recorded order, grouped by session:
   // each beat its role's label (opts.roles[role]), the event's title and the note, else the event's summary.
+  // `opts.mark(ref, ev)` = the emblem of what it was, in a medal on the line instead of the dot (null = the dot).
   // Unknown events are skipped (the feature's validator reports them). Shared by arcs and battles.
   beatsEl(refs,o){
-    const opts=o||{}, m=this.model, t=this.t, roles=opts.roles||{}, items=[];
+    const opts=o||{}, m=this.model, t=this.t, roles=opts.roles||{}, mark=opts.mark, items=[];
     (Array.isArray(refs)?refs:[]).forEach((ref,i)=>{ const ev=ref&&m.eventById.get(ref.eventId); if(ev) items.push({ref,ev,i}); });
     if(!items.length) return null;
     const beat=({ref,ev,i})=>h("li",{key:`${ev.id}:${i}`,className:`cc-beat ${this.evFamily(ev)}`+(ref.certainty==="suspected"?" is-suspected":""),"data-role":ref.role||undefined},
+      mark&&mark(ref,ev)?h("span",{className:"cc-beat-m","aria-hidden":"true"},mark(ref,ev)):null,
       h("a",{className:"cc-beat-a"+(this.isOpen("event",ev.id)?" is-sel":""),href:this.href("event",ev.id),"aria-current":this.curOf("event",ev.id)},
         h("span",{className:"cc-beat-k"},this.evIcon(ev),h("span",null,this.metaLine([roles[ref.role]||"",this.dayText(ev),ref.certainty==="suspected"?(opts.suspected||t("common.suspected")):""]))),
         h("span",{className:"cc-beat-t"},this.title(ev)),
@@ -3200,9 +3204,9 @@ class Component extends DCLogic {
     if(r.kind==="session"){
       const s=m.sessionByNo.get(Number(r.id)); if(!s) return [notFound,{}];
       const firstMapped=s.eventIds.map(id=>m.eventById.get(id)).find(e=>e.hasCoords);
-      return [{...base,session:true,mapHref:firstMapped?this.mapHref(firstMapped):null,...this._pn(s.prevNo!=null&&this.href("session",s.prevNo),s.prevNo!=null&&this.sessLabel(s.prevNo),s.nextNo!=null&&this.href("session",s.nextNo),s.nextNo!=null&&this.sessLabel(s.nextNo),t("common.prevSession"),t("common.nextSession"))},this._sessionVm(s)];
+      return [{...base,session:true,mapHref:firstMapped?this.mapHref(firstMapped):null,...this._pn(s.prevNo!=null&&this.href("session",s.prevNo),s.prevNo!=null&&this.sessLabel(s.prevNo),s.nextNo!=null&&this.href("session",s.nextNo),s.nextNo!=null&&this.sessLabel(s.nextNo),t("common.prevSession"),t("common.nextSession"))},this._sessionVm(s,r.tab||"summary")];
     }
-    if(r.kind==="quest"){ const q=m.questById.get(r.id); return q?[{...base,quest:true},this._questVm(q)]:[notFound,{}]; }
+    if(r.kind==="quest"){ const q=m.questById.get(r.id); return q?[{...base,quest:true},this._questVm(q,r.tab||"summary")]:[notFound,{}]; }
     if(r.kind==="character"){ const p=m.personById.get(r.id); if(!p) return [notFound,{}];
       const vm=this._personVm(p,r.tab||"summary"); return [{...base,character:true,kindLabel:t(`personCategoryOne.${p.category}`),lore:vm.shows.includes("summary")?this._loreVm(p,r.kind):null},vm]; }
     if(r.kind==="place"){ const p=m.placeById.get(r.id); return p?[{...base,place:true,mapHref:this.placeMapHref(p),lore:this._loreVm(p,r.kind)},this._placeVm(p)]:[notFound,{}]; }
@@ -3268,28 +3272,27 @@ class Component extends DCLogic {
       plots, hasPlots:plots.length>0, fromLog:t("event.fromLog",{n:ev.session}),
     };
   }
-  _sessionVm(s){
+  _sessionVm(s,tab){
     const m=this.model, t=this.t, evs=s.eventIds.map(id=>m.eventById.get(id));
     const people=[...s.characterIds,...s.npcIds];
-    // What the page holds, in its order: each block with its count, one tap away.
-    const glob=this.globalVm(s.global), index=[["events","session.whatHappened",evs.length],["active","session.unresolved",s.activePlots.length],["closed","session.closedThis",s.completedPlots.length],
-      ["quests","session.questsInPlay",s.questIds.length],["global","session.global",glob.achievements.length+glob.allies.length+glob.enemies.length],["effects","session.effects",s.effects.length],
-      ["cast","session.cast",people.length+s.placeIds.length]].filter(x=>x[2]).map(([id,key,count])=>({ label:t(key), count:String(count), go:()=>this._goBlock(id) }));
+    // What happened first; what the log holds besides, each thing in its tab.
+    const glob=this.globalVm(s.global), {whole,has,...body}=this._tabbed(`s${s.no}`,this.sessLabel(s.no),tab,{ label:t("session.whatHappened"), emblem:"session", n:evs.length||null },
+      this._entryTabs("session",s,{ threads:s.activePlots.length+s.completedPlots.length, quests:s.questIds.length, global:glob.achievements.length+glob.allies.length+glob.enemies.length, effects:s.effects.length, cast:people.length+s.placeIds.length }));
+    if(!has("global")) glob.hasGlobal=false;
     return {
-      index, hasIndex:index.length>2,
+      ...body, home:has("summary"),
       head:this.sessionHead(s,{title:s.title||this.sessLabel(s.no),facts:[...this.sessionFacts(s,true), s.igRest?this.factEl("rest",s.igRest,{label:`${t("session.lastRest")}: ${s.igRest}`}):null]}),
       isStub:s.isStub, recapHref:this.href("recap",s.no),
       onFilter:()=>this.filterBy("session",String(s.no)),
-      ends:s.startedHere||s.endedHere||s.igStart||s.igEnd?[this.endEl(s,"began",s.startedHere,s.igStart),this.endEl(s,"ended",s.endedHere,s.igEnd)]:null,
-      events:this.sessionEvents(evs), density:evs.length?this._densityEl():null,
+      ends:has("summary")&&(s.startedHere||s.endedHere||s.igStart||s.igEnd)?[this.endEl(s,"began",s.startedHere,s.igStart),this.endEl(s,"ended",s.endedHere,s.igEnd)]:null,
+      events:has("summary")?this.sessionEvents(evs):null, density:evs.length?this._densityEl():null,
       eventCount:evs.length, noEvents:evs.length===0,
-      quests:s.questIds.map(id=>m.questById.get(id)).sort((a,b)=>a.statusOrder-b.statusOrder).map(q=>this.questRow(q)), hasQuests:s.questIds.length>0,
-      people:this.castEl(people),
-      places:s.placeIds.map(id=>this.placeChip(m.placeById.get(id))), hasPlaces:s.placeIds.length>0,
-      hasCast:people.length+s.placeIds.length>0, castCount:`${people.length+s.placeIds.length}`, castKey:`sc:${s.no}`,
-      effects:s.effects, hasEffects:s.effects.length>0, effectCount:String(s.effects.length), effectsKey:`sx:${s.no}`,
-      activePlots:s.activePlots.map((p,i)=>this.threadEl(p,`sa:${s.no}:${i}`)), hasActive:s.activePlots.length>0,
-      completedPlots:s.completedPlots.map((p,i)=>this.threadEl(p,`sd:${s.no}:${i}`)), hasCompleted:s.completedPlots.length>0,
+      quests:s.questIds.map(id=>m.questById.get(id)).sort((a,b)=>a.statusOrder-b.statusOrder).map(q=>this.questTile(q)), hasQuests:has("quests"),
+      cast:has("cast")&&people.length+s.placeIds.length?this._partEl(whole,"cast",`sc:${s.no}`,ICONS.characters,t("session.cast"),people.length+s.placeIds.length,this.castEl(people),
+        s.placeIds.length?h("div",{key:"places",className:"cc-chips cc-cast-at"},s.placeIds.map(id=>{ const x=this.placeChip(m.placeById.get(id)); return h("a",{key:id,className:"cc-chip plain is-place",href:x.href},h("span",{className:x.icoCls},x.icon),h("span",{className:"cc-chip-l"},x.label)); })):null):null,
+      effects:has("effects")&&s.effects.length?this._partEl(whole,"effects",`sx:${s.no}`,iconOf("active"),t("session.effects"),s.effects.length,h("ul",{className:"cc-bullets"},s.effects.map((x,i)=>h("li",{key:i},x)))):null,
+      activePlots:s.activePlots.map((p,i)=>this.threadEl(p,`sa:${s.no}:${i}`)), hasActive:has("threads")&&s.activePlots.length>0,
+      completedPlots:s.completedPlots.map((p,i)=>this.threadEl(p,`sd:${s.no}:${i}`)), hasCompleted:has("threads")&&s.completedPlots.length>0,
       ...glob,
     };
   }
@@ -3357,13 +3360,14 @@ class Component extends DCLogic {
           p.hasNotes?h("div",{className:"cc-plot-k"},t("session.notes")):null,p.hasNotes?h("ul",{className:"cc-bullets notes"},p.notes.map((x,i)=>h("li",{key:i},x))):null):null));
   }
   // A long text for a page's lead: its first sentences, whole, and the rest (nothing when it is short enough to show at once).
-  leadOf(text){
-    const words=s=>s.split(/\s+/).filter(Boolean).length; if(words(text||"")<=LEAD_MAX) return [text,""];
+  // o = other limits: {max, min} words, `clause` = it may also stop at a «;» or a «:».
+  leadOf(text,o){
+    const {max,min,clause}=o||{max:LEAD_MAX,min:LEAD_MIN}, words=s=>s.split(/\s+/).filter(Boolean).length; if(words(text||"")<=max) return [text,""];
     let at=0;
     while(at<text.length){
       const left=text.slice(at).trimStart(), c=M.firstClause(left), dot=/\.[)\]}»”"'’]*$/.test(c.text);     // a clause that ends in «;» or «:» comes without it
       if(!c.cut) return [text,""];
-      at=text.length-left.length+c.text.length+(dot?0:1); if(dot&&words(text.slice(0,at))>=LEAD_MIN) break;
+      at=text.length-left.length+c.text.length+(dot?0:1); if((dot||clause)&&words(text.slice(0,at))>=min) break;
     }
     return [text.slice(0,at).trim(),text.slice(at).trim()];
   }
@@ -3382,8 +3386,8 @@ class Component extends DCLogic {
     const allies=(g.allies||[]).map(row), enemies=(g.enemies||[]).map(row);
     return { hasGlobal:!!g.has, achievements:ach, hasAchievements:ach.length>0, allies, hasAllies:allies.length>0, enemies, hasEnemies:enemies.length>0 };
   }
-  _questVm(q){
-    const m=this.model, t=this.t;
+  _questVm(q,tab){
+    const m=this.model, t=this.t, {whole,has,...body}=this._tabbed(q.id,q.title,tab,{ label:t("person.tab.summary"), emblem:"quest" },this._entryTabs("quest",q,{ story:q.progress.length }));
     const giver=q.giverId&&m.personById.get(q.giverId);
     const people=[...q.characterIds,...q.npcIds.filter(id=>!q.characterIds.includes(id))], own=this.questOwner(q);
     const steps=q.progress.map(stp=>{
@@ -3397,7 +3401,7 @@ class Component extends DCLogic {
     const C=M.peer("calendar"), owed=C?C.openCommitments(m,{questId:q.id}):[], due=owed.map(c=>C.commitmentState(m,c)).find(x=>x.dueShort), [start,rest]=this.leadOf(q.summary);
     const range=q.firstSession==null?t("quest.notLinked"):q.firstSession===q.lastSession?t("quest.tableOne",{n:q.firstSession}):t("quest.tableRange",{a:q.firstSession,b:q.lastSession,count:q.progress.length});
     return {
-      onFilter:()=>this.filterBy("quest",q.id),
+      ...body, home:has("summary"), hasStory:has("story"), onFilter:()=>this.filterBy("quest",q.id),
       head:this.entryHeadEl({ cls:"is-tale", emblem:QUEST_TABS[q.status]||QUEST_TABS.all, tone:q.statusTone, title:q.title,
           kick:[h("span",{key:"k",className:"cc-kick-k"},t("kinds.quest")),h("span",{key:"s",className:`cc-badge tone-${q.statusTone}`},this.statusIcon(q.statusTone),q.statusLabel)] },
         h("div",{className:"cc-byline"},this.factsEl([due?this.dueFact(due):null, owed.length?this.factEl("commitment",t("fact.commitmentsFull",{count:owed.length})):null,
@@ -3405,9 +3409,9 @@ class Component extends DCLogic {
           this.factEl("session",range), q.dayText?this.factOf("day",{day:q.dayText}):null])),
         own?h("div",{className:"cc-ehead-who"},this.ownerFigs(own,40),h("span",null,this.ownerWords(own))):null),
       lead:[h("p",{key:"lead",className:"cc-lead"},start),rest?h("details",{key:`more:${q.id}`,className:"cc-disc is-plain cc-lead-more"},h("summary",null,t("quest.readOn")),h("p",{className:"cc-lead"},rest)):null],
-      objectives:q.objectives, hasObjectives:q.objectives.length>0,
-      people:this.castEl(people,p=>p.id===q.giverId?t("quest.gaveQuest"):""), hasPeople:people.length>0,
-      places:q.placeIds.map(id=>this.placeChip(m.placeById.get(id))), hasPlaces:q.placeIds.length>0,
+      objectives:q.objectives, hasObjectives:has("summary")&&q.objectives.length>0,
+      people:this.castEl(people,p=>p.id===q.giverId?t("quest.gaveQuest"):""), hasPeople:has("summary")&&people.length>0,
+      places:q.placeIds.map(id=>this.placeChip(m.placeById.get(id))), hasPlaces:has("summary")&&q.placeIds.length>0,
       steps,
     };
   }
@@ -3416,6 +3420,28 @@ class Component extends DCLogic {
   // ── A character's page: who they are, over a strip of tabs — one for each thing the records hold of them ──
   // What there is of somebody, as tabs. The number of each is, of a party member, what is their own — the same as in Now and
   // on their tile; with none of it the tab says no number, and its panel says whose the rest is —; of anybody else, all of it.
+  // An entry's page in parts: its first tab (home: {label, emblem, n}) and the others that hold something; `tab` = the one in the
+  // address. `has(id)` = what is drawn now. Without `tab` (the Taller's preview), or with one part at most, all of it and no strip.
+  _tabbed(key,name,tab,home,tabs){
+    const whole=tab===undefined||tabs.length<2, on=whole?"":tabs.some(x=>x.id===tab)?tab:"summary";
+    const shows=whole?["summary",...tabs.map(x=>x.id)]:[on], has=id=>shows.includes(id)&&(id==="summary"||tabs.some(x=>x.id===id));
+    const strip=whole?null:this.tabsEl({ id:"cc-entry", label:this.t("person.tabs",{name}), cls:"cc-doctabs", on, pick:id=>this._openTab(id),
+      tabs:[{ id:"summary", ...home },...tabs].map(x=>({...x,href:this._tabLink(x.id).href})) });
+    return { whole, has, strip, shows, bodyCls:"cc-prof"+(whole?" is-whole":" cc-leafp"), bodyKey:`${key}:${on}`,
+      ...(whole?{}:{ panelId:`cc-entry-p-${on}`, panelRole:"tabpanel", panelBy:`cc-entry-t-${on}` }) };
+  }
+  // A part of the page that a fold holds when everything is on it, and that stands open under its heading in a tab of its own.
+  _partEl(whole,id,key,icon,title,n,...kids){
+    return whole?h("details",{key,className:"cc-disc","data-blk":id},h("summary",null,icon,title," ",h("span",{className:"n"},n)),h("div",{className:"cc-disc-b"},...kids))
+      :h("section",{key,"data-blk":id},h("h2",{className:"cc-h2"},icon,title," ",h("span",{className:"n"},n)),...kids);
+  }
+  // The tabs of a session or a quest: how much there is of each thing ({id: count}), and what the features draw on its page.
+  _entryTabs(kind,ent,counts){
+    const t=this.t, drawn=id=>Views.blocksFor(kind).some(x=>XB_PLACES[kind][x.owner]===id), of=(id,has)=>drawn(id)?(this.model[id]||[]).filter(has).length:0;
+    const n=kind==="session"?{ arcs:of("arcs",a=>a.sessionNos.includes(ent.no)), battles:of("battles",b=>(ent.battleIds||[]).includes(b.id)), ...counts }
+      :{ arcs:of("arcs",a=>a.questIds.includes(ent.id)), battles:of("battles",b=>b.questIds.includes(ent.id)), ...counts };
+    return ENTRY_TABS[kind].filter(id=>n[id]).map(id=>({ id, n:n[id], emblem:TAB_EMBLEM[id], label:t(id==="global"?"session.global":`${/^(quests|arcs|battles)$/.test(id)?"person":kind}.tab.${id}`) }));
+  }
   _personTabs(p){
     const t=this.t, own=this._ownCounts(p), ln=x=>(x||[]).length, drawn=id=>Views.blocksFor("character").some(x=>XB_PLACES.character[x.owner]===id);
     const all={ commitments:drawn("commitments")?ln(p.commitmentIds):0, quests:p.questIds.length, relations:p.relations.length+p.factionIds.length+p.memberIds.length,
@@ -3426,13 +3452,9 @@ class Component extends DCLogic {
   // The page's parts for the tab in the address (`tab`; the summary for one this person has nothing for). Whoever has a
   // single one needs no strip: it stands under the summary. Without `tab` — the Taller's preview — everything, one under another.
   _personVm(p,tab){
-    const t=this.t, tabs=this._personTabs(p), whole=tab===undefined||tabs.length<2, on=whole?"":tabs.some(x=>x.id===tab)?tab:"summary";
-    const shows=whole?["summary",...tabs.map(x=>x.id)]:[on], has=id=>shows.includes(id)&&(id==="summary"||tabs.some(x=>x.id===id));
-    const strip=whole?null:this.tabsEl({ id:"cc-entry", label:t("person.tabs",{name:p.name}), cls:"cc-doctabs", on, pick:id=>this._openTab(id),
-      tabs:[{ id:"summary", label:t("person.tab.summary"), emblem:Icons.personEmblem(p) },...tabs].map(x=>({...x,href:this._tabLink(x.id).href})) });
+    const t=this.t, tabs=this._personTabs(p), {whole,has,...body}=this._tabbed(p.id,p.name,tab,{ label:t("person.tab.summary"), emblem:Icons.personEmblem(p) },tabs);
     return {
-      head:this._personHead(p), strip, shows, bodyCls:"cc-prof"+(whole?" is-whole":" cc-leafp"), bodyKey:`${p.id}:${on}`,
-      ...(whole?{}:{ panelId:`cc-entry-p-${on}`, panelRole:"tabpanel", panelBy:`cc-entry-t-${on}` }),
+      head:this._personHead(p), ...body,
       summary:has("summary")?this._personSummary(p,whole?null:tabs):null, quests:has("quests")?this._personQuests(p):null, relations:has("relations")?this._personTies(p):null, history:has("history")?this._personHistory(p):null,
       canFilter:has("summary")&&p.eventIds.length>0, onFilter:()=>p.kind==="pc"?this.filterBy("pcs",[p.id]):this.filterBy("npc",p.id),
       isSparse:has("summary")&&!tabs.length,

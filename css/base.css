@@ -90,7 +90,7 @@ html,body{height:100%;margin:0;background:#0e0d0c;color-scheme:dark;}
 .cc-main{position:relative;min-width:0;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;}
 .cc-main.is-map{overflow:hidden;}
 .cc-main,.cc-detail{overflow-wrap:break-word;}     /* a word longer than its line is cut there: it never pushes the page. In a row, its box also needs min-width:0 */
-:where(.cc-fact>span,.cc-ctitle,.cc-evrow-t,.cc-disc-t,.cc-linkrow,.cc-bullets>li>span,.cc-beats-h>span){min-width:0;} :where(.cc-act,.cc-a,.cc-beats-h,.cc-cbody,.cc-pcchip){max-width:100%;} :where(.cc-act,.cc-a){overflow-wrap:anywhere;} :where(.cc-defs,.cc-bullets){grid-template-columns:minmax(0,1fr);}
+:where(.cc-fact>span,.cc-ctitle,.cc-evrow-t,.cc-disc-t,.cc-linkrow,.cc-bullets>li>span,.cc-beats-h>span){min-width:0;} :where(.cc-act,.cc-a,.cc-beats-h,.cc-pcchip){max-width:100%;} :where(.cc-act,.cc-a){overflow-wrap:anywhere;} :where(.cc-defs,.cc-bullets){grid-template-columns:minmax(0,1fr);}
 .cc-detail{display:none;position:relative;min-width:0;min-height:0;overflow-y:auto;overflow-x:hidden;background:var(--panel-bg);overscroll-behavior:contain;}
 .cc-body.has-detail .cc-detail{display:block;}
 .cc-page{--w:var(--w-page);position:relative;container:page/inline-size;margin:0 auto;padding:12px max(var(--page-x),env(safe-area-inset-right)) 32px max(var(--page-x),env(safe-area-inset-left));}
@@ -142,28 +142,22 @@ html,body{height:100%;margin:0;background:#0e0d0c;color-scheme:dark;}
 .cc-bn.is-on .cc-ico{color:var(--gilt);}
 .cc-bn.is-on::before{content:"";position:absolute;top:0;left:50%;margin-left:-7px;width:14px;height:14px;background:var(--ribbon);clip-path:polygon(0 0,100% 0,100% 100%,50% 75%,0 100%);}
 
-/* ── Section header: one band — the title, a useful fact beside it, the section's controls at the end ──
-   The fact is plain words, or an element: <span class="cc-sec-facts"> holding .cc-sec-fact (said large, beside the title) and
-   .cc-sec-note (quiet; .is-end at the far side). Where they do not fit, the notes go under both. */
+/* ── Section header: one band — the title, a useful fact beside it, the section's controls at the end ── */
 .cc-sechead{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 24px;margin:0 0 12px;}
 .cc-sec-h{margin:0;font-family:var(--font-display);font-weight:700;font-size:var(--fs-page);line-height:1.15;color:var(--title);}
 .cc-sec-sub{flex:0 1 auto;min-width:0;margin:0;font-size:var(--fs-sec);line-height:1.4;color:var(--muted);}
-.cc-sec-sub:has(>.cc-sec-facts),.cc-sec-facts{display:contents;}
-.cc-sec-fact{position:relative;font-size:var(--fs-card);font-weight:600;line-height:1.3;color:var(--title);}
-.cc-sec-note{font-size:var(--fs-meta);line-height:1.4;color:var(--muted);}
-.cc-sec-note.is-end,.cc-sechead>:is(.cc-seg,.cc-btn,.cc-latest,.cc-iconbtn){margin-left:auto;}
+
+.cc-sechead>:is(.cc-seg,.cc-btn,.cc-latest,.cc-iconbtn){margin-left:auto;}
 .cc-sechead>:is(.cc-seg,.cc-btn,.cc-latest,.cc-iconbtn){align-self:center;}
 .cc-sechead>:is(.cc-seg,.cc-btn,.cc-latest,.cc-iconbtn)~:is(.cc-seg,.cc-btn,.cc-iconbtn){margin-left:0;}
 h1.cc-kicker{margin:0;font-size:var(--fs-sec);font-weight:600;line-height:1.4;color:var(--muted);}
 h1.cc-kicker a{display:inline-flex;align-items:center;min-height:var(--tap);} h1.cc-kicker a:hover{color:var(--title);}     /* the Taller's inner pages: their one h1 */
-@media (min-width:1024px){ .cc-body.has-detail:not(.is-map) .cc-sechead>:not(h1,:has(>.cc-sec-facts)){display:none;} }  /* beside an open entry, the title and its fact */
+@media (min-width:1024px){ .cc-body.has-detail:not(.is-map) .cc-sechead>:not(h1){display:none;} }  /* beside an open entry, the title and its fact */
 @media (max-width:719px){
   .cc-sechead{gap:0 12px;margin:0 0 8px;}
   .cc-sec-h{line-height:1;}
   .cc-sec-sub{max-width:100%;font-size:var(--fs-fine);line-height:1.3;}
-  .cc-sec-note{font-size:var(--fs-fine);line-height:1.3;} .cc-sec-note.is-end{margin-left:0;}
 }
-@container page (max-width:319px){ .cc-sec-fact{font-size:var(--fs-read);} }
 
 /* ── Headings inside a page ── a block (gilt ✦, the ornament) */
 .cc-h2{position:relative;display:flex;flex-wrap:wrap;padding-left:19px;align-items:baseline;gap:0 12px;margin:32px 0 8px;font-family:var(--font-display);font-size:var(--fs-sect);font-weight:700;line-height:1.25;color:var(--title);}
@@ -342,20 +336,15 @@ a.cc-fact{min-height:var(--tap);} a.cc-fact:hover .cc-fact-v{text-decoration:und
 .cc-empty-hint{margin:0 0 8px;font-size:var(--fs-sec);}
 .cc-notfound{padding:48px 8px;text-align:center;} .cc-notfound .cc-btnrow{justify-content:center;}
 
-/* ── The plate: every card and panel that lies on a page ──
-   .is-press = the whole of it leads somewhere; .is-open = its fold is open; .is-sel = the open entry (raised, a gilt edge
-   and the reading ribbon hanging over its top edge). The event, session, quest and person cards are plates. */
-.cc-plate{padding:12px 16px;}
-.cc-plate,.cc-card,.cc-qcard,.cc-pcard,.cc-row{position:relative;border-radius:var(--r-sm);border:1px solid var(--card-border);background:var(--card-bg);box-shadow:var(--card-shadow);transition:border-color var(--mo-quick) ease,background var(--mo-quick) ease,box-shadow var(--mo-quick) ease;}
-.cc-plate.is-press:hover,.cc-card:hover,.cc-qcard:hover,.cc-pcard:hover{border-color:var(--card-border-hover);background:var(--card-bg-hover);box-shadow:var(--card-shadow-hover);}
-.cc-plate.is-press:active,.cc-card:active,.cc-qcard:active,.cc-pcard:active,.cc-row:active,.cc-plate.is-open{background:var(--elev);}
-:is(.cc-card,.cc-qcard):hover .cc-go,:is(.cc-card,.cc-qcard).is-sel .cc-go{color:var(--gilt);}
-.cc-plate.is-sel,.cc-card.is-sel,.cc-qcard.is-sel,.cc-pcard.is-sel,.cc-row.is-sel{border-color:var(--card-border-sel);background:var(--card-bg-sel);box-shadow:var(--card-shadow-sel);}
+/* ── An event's card ── .is-sel = the open entry: raised, a gilt edge and the reading ribbon hanging over its top edge */
+.cc-card{position:relative;border-radius:var(--r-sm);border:1px solid var(--card-border);background:var(--card-bg);box-shadow:var(--card-shadow);transition:border-color var(--mo-quick) ease,background var(--mo-quick) ease,box-shadow var(--mo-quick) ease;}
+.cc-card:hover{border-color:var(--card-border-hover);background:var(--card-bg-hover);box-shadow:var(--card-shadow-hover);}
+.cc-card:active{background:var(--elev);}
+.cc-card:hover .cc-go,.cc-card.is-sel .cc-go{color:var(--gilt);}
+.cc-card.is-sel{border-color:var(--card-border-sel);background:var(--card-bg-sel);box-shadow:var(--card-shadow-sel);}
 /* The ribbon is drawn with borders, not a clip, so it can cast its small shadow. */
-.cc-plate.is-sel::after,.cc-card.is-sel::after,.cc-qcard.is-sel::after,.cc-pcard.is-sel::after,.cc-row.is-sel::after{content:"";position:absolute;top:-3px;right:46px;width:0;height:32px;border:8px solid var(--ribbon);border-top:0;border-bottom-color:transparent;filter:var(--ribbon-shadow);pointer-events:none;}
-.cc-pcard.is-sel::after,.cc-plate.is-sel::after{right:18px;}
-.cc-qcard.is-sel::after{right:13px;}   /* over the chevron, clear of the status badge */
-.cc-row.is-sel::after{right:14px;height:20px;border-width:0 6px 6px;}
+.cc-card.is-sel::after{content:"";position:absolute;top:-3px;right:46px;width:0;height:32px;border:8px solid var(--ribbon);border-top:0;border-bottom-color:transparent;filter:var(--ribbon-shadow);pointer-events:none;}
+
 /* A line inside a plate or a list that leads to one page: the words, and something quiet or a chevron at the end */
 .cc-linkrow{display:flex;align-items:center;gap:12px;min-height:var(--tap);padding:4px 0;line-height:1.3;color:var(--body);transition:color var(--mo-quick) ease;}
 .cc-linkrow:hover,.cc-linkrow:active{color:var(--title);}
@@ -390,6 +379,7 @@ a.cc-fact{min-height:var(--tap);} a.cc-fact:hover .cc-fact-v{text-decoration:und
 .cc-ehead-w{--em:210px;position:absolute;inset:0;z-index:-1;overflow:hidden;border-radius:inherit;color:var(--tint);opacity:.1;pointer-events:none;}     /* the drawing is cut, never the text */
 .cc-ehead-w>.cc-em{position:absolute;right:-30px;top:calc(50% - var(--em)/2);}
 .cc-ehead-b{min-width:0;flex:1;} .cc-ehead .cc-kick,.cc-ehead .cc-doc-h,.cc-ehead .cc-byline{margin:0;} .cc-ehead .cc-doc-h{margin:2px 0 6px;} .cc-ehead .cc-byline:last-child{margin:0;}
+@container entry (max-width:449px){ .cc-ehead{gap:14px;padding:14px;} .cc-sig.is-lg{--em:38px;width:62px;height:62px;} }     /* beside the list on a small screen, as on a phone */
 .cc-tile{position:relative;display:flex;min-width:0;border:1px solid var(--tile-line);border-radius:var(--r-page);background:var(--tile-light),var(--tile);color:var(--body);text-align:inherit;cursor:pointer;box-shadow:var(--sec-edge),var(--tile-shadow);transition:transform var(--mo-state) var(--ease),border-color var(--mo-state) ease,background-color var(--mo-state) ease,box-shadow var(--mo-state) ease;}
 .cc-tile:hover{border-color:var(--tile-line-h);background-color:var(--tile-h);box-shadow:var(--sec-edge),var(--tile-shadow-h);}
 @media (hover:hover){ .cc-tile:hover{transform:translateY(-2px);} }
@@ -409,6 +399,11 @@ a.cc-fact{min-height:var(--tap);} a.cc-fact:hover .cc-fact-v{text-decoration:und
 .cc-fig-m{--em:62%;align-self:end;justify-self:end;display:grid;place-items:center;width:max(22px,calc(var(--fig,64px)*.4));height:max(22px,calc(var(--fig,64px)*.4));margin:0 -5px -3px 0;border-radius:50%;background:var(--deep);color:var(--tone,var(--muted));box-shadow:0 0 0 1.5px currentColor;}
 .cc-figs{flex:none;display:flex;} .cc-figs>.cc-fig+.cc-fig{margin-left:calc(var(--fig,64px)*-.26);}
 /* A few numbers of an entry, each its emblem and its figure in a dark lozenge; the words are for a screen reader and the pointer */
+/* Somebody as a figure over their name (tokenEl): the whole of it is their link; .cc-toks lays them on a board */
+.cc-tok{--fig:54px;position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0;min-height:44px;padding:4px 0;border-radius:var(--r-sm);text-align:center;color:var(--title);transition:background var(--mo-quick) ease;}
+.cc-tok:hover{background:var(--wash);} .cc-tok:active{background:var(--elev);} .cc-tok:hover .cc-tok-n{text-decoration:underline;text-decoration-color:var(--gilt);text-underline-offset:3px;}
+.cc-tok-n{max-width:100%;font-size:var(--fs-sec);font-weight:600;line-height:1.2;overflow-wrap:break-word;} .cc-tok-s{font-size:var(--fs-fine);line-height:1.25;color:var(--muted);}
+.cc-toks{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(50% - 4px,110px),1fr));gap:12px 4px;}
 .cc-pips{display:flex;flex-wrap:wrap;gap:7px;}
 .cc-pip{--em:17px;display:inline-flex;align-items:center;gap:5px;min-height:28px;padding:0 10px 0 7px;border-radius:999px;background:var(--deep);box-shadow:0 0 0 1px var(--tile-line);font-size:var(--fs-meta);font-weight:700;line-height:1;font-variant-numeric:lining-nums;color:var(--title);}
 .cc-pip .cc-em{color:var(--tone,var(--gilt));}
@@ -436,45 +431,28 @@ a.cc-fact{min-height:var(--tap);} a.cc-fact:hover .cc-fact-v{text-decoration:und
 /* Event card: ① kind (icon + type) ② title and two lines of summary ③ a quiet chevron.
    The family colour marks the left edge and the icon only. */
 .cc-card{display:block;padding:12px 40px 12px 20px;cursor:pointer;}
-.cc-card::before,.cc-qcard::before{content:"";position:absolute;left:-1px;top:12px;bottom:12px;width:3px;}
+.cc-card::before{content:"";position:absolute;left:-1px;top:12px;bottom:12px;width:3px;}
 .cc-card::before{background:var(--ev,var(--ev-neutral));}
-.cc-qcard::before{background:var(--tone,var(--muted));}
+
 .cc-card .cc-kind{margin-bottom:4px;}
 .cc-card-f{display:flex;align-items:center;gap:4px 12px;margin-top:6px;} .cc-card-f>.cc-facts+.cc-seals{margin-left:auto;}
 @container page (min-width:760px){     /* where there is room, beside its words instead */
   .cc-card:has(>.cc-card-f){display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 24px;} .cc-card>:not(.cc-card-f,.cc-go){grid-column:1;}
   .cc-card>.cc-card-f{grid-area:1/2/4;flex-direction:column-reverse;justify-content:flex-end;align-items:flex-end;gap:10px;margin:0 16px 0 0;} .cc-card-f>.cc-facts+.cc-seals{margin:0;}
 }
-     /* its facts, and who, at the end */
 .cc-card-t,.cc-ctitle{display:block;font-size:var(--fs-read);font-weight:600;line-height:1.25;color:var(--title);overflow-wrap:break-word;}
 .cc-card-t{margin-bottom:4px;font-family:var(--font-display);font-size:var(--fs-card);font-weight:700;line-height:1.12;}
 .cc-card-s,.cc-ctext{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;max-width:var(--m-card);font-size:var(--fs-body);line-height:1.45;color:var(--body);}
 /* ── Lists: sessions, quests, people, places — the same plates ── */
 .cc-list{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;}
-.cc-qcard,.cc-pcard,.cc-row{display:flex;gap:12px;padding:12px 16px;}
-.cc-cbody{display:flex;flex-direction:column;gap:4px;min-width:0;flex:1;}
+
 .cc-cmeta,.cc-row-sub{font-size:var(--fs-meta);line-height:1.4;color:var(--muted);}
-.cc-qcard{flex-direction:column;gap:4px;padding:12px 40px 12px 20px;}
-/* The title, and its status badge on the right — under the title on the narrowest phones, which leave the title too little room */
-.cc-qcard-h{display:flex;flex-wrap:wrap;align-items:flex-start;gap:4px 10px;}
-.cc-qcard-h .cc-ctitle{flex:1 1 0;min-width:0;}
-.cc-qcard-h .cc-badge{flex:none;margin-top:1px;}
-@media (max-width:359px){ .cc-qcard-h .cc-ctitle{flex-basis:100%;} }
-/* What is closed steps back: a darker plate, quieter text (still well above 4.5:1). Only quests and arcs: a battle's
-   result is not a closed task (.tone-victory and the rest never dim). */
-.cc-qcard:is(.tone-done,.tone-failed){background:var(--card-bg-quiet);box-shadow:none;}
-.cc-qcard:is(.tone-done,.tone-failed) .cc-ctitle{color:var(--body);}
-.cc-qcard:is(.tone-done,.tone-failed) .cc-ctext{color:var(--muted);}
-.cc-qcard:is(.tone-done,.tone-failed):hover{background:var(--card-bg-hover);}
-.cc-qcard:is(.tone-done,.tone-failed).is-sel{background:var(--card-bg-sel);}
-@media (max-width:719px){ .cc-card,.cc-qcard{padding:12px 32px 12px 16px;} .cc-go{right:8px;} }
+
+@media (max-width:719px){ .cc-card{padding:12px 32px 12px 16px;} .cc-go{right:8px;} }
 /* While searching, a card's own line says where the words were found: a quiet label, then the words in their sentence, marked. */
 .cc-why-k::after{content:"\00B7";content:"\00B7" / "";margin:0 .4em;font-weight:400;}
-/* A row: a name and a quiet line, no plate until it is touched or open */
-.cc-row{align-items:center;padding:6px 8px;min-height:52px;border-color:transparent;background:none;box-shadow:none;}
-.cc-row:hover{background:var(--card-bg-hover);}
-.cc-row .cc-ctitle{font-size:var(--fs-body);}
-.cc-row .cc-cbody{gap:0;}
+/* A row's quiet line */
+
 .cc-row-sub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 /* An entry in one line (lineEl), in every list's compact view: icon, title, what is at the end. A rule between them, no
    plate; what a search found goes under the title. The open one keeps the ribbon, as its left edge. */
@@ -500,6 +478,8 @@ a.cc-fact{min-height:var(--tap);} a.cc-fact:hover .cc-fact-v{text-decoration:und
 .cc-evrow:hover,.cc-relrow:hover{background:var(--card-bg-hover);}
 .cc-evrow:active,.cc-relrow:active,.cc-evrow.is-sel{background:var(--card-bg-sel);}
 .cc-evrow .cc-evico{margin-top:1px;}
+.cc-relrow.cc-tile{gap:14px;padding:9px 14px;} .cc-relrow.cc-tile:is(:hover,:active){background-color:var(--tile-h);} .cc-relrow.cc-tile>.cc-sig{--em:22px;width:38px;height:38px;}     /* a row with an emblem: a tile */
+.cc-rows:has(>.cc-relrow.cc-tile){display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));}
 .cc-evrow-b,.cc-relrow-b{display:flex;flex-direction:column;gap:2px;min-width:0;}
 .cc-evrow-m,.cc-relkind{font-size:var(--fs-fine);line-height:1.4;color:var(--muted);}
 .cc-evrow-t{font-size:var(--fs-body);font-weight:600;color:var(--title);line-height:1.3;overflow-wrap:break-word;}
@@ -517,6 +497,9 @@ a.cc-fact{min-height:var(--tap);} a.cc-fact:hover .cc-fact-v{text-decoration:und
 .cc-beats-l{margin-left:6px;padding-left:16px;border-left:1px solid var(--line);}
 .cc-beat{position:relative;margin:0 0 8px;}
 .cc-beat::before{content:"";position:absolute;left:-21px;top:16px;width:9px;height:9px;border-radius:50%;background:var(--ev,var(--gilt-dim));}
+/* What a moment was, on the line: its emblem in a medal, instead of the dot */
+.cc-beat-m{--em:18px;position:absolute;left:-40px;top:7px;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--deep);box-shadow:0 0 0 1px var(--tile-line);color:var(--gilt-pale);} .cc-beat:has(>.cc-beat-m)::before{content:none;}
+.cc-beats:has(.cc-beat-m) .cc-beats-l{margin-left:15px;padding-left:25px;} .cc-beats:has(.cc-beat-m) .cc-beat::before{left:-30px;}
 .cc-beat-a{display:block;padding:8px 12px;border:1px solid transparent;border-radius:var(--r-sm);color:var(--body);transition:border-color var(--mo-quick) ease,background var(--mo-quick) ease;}
 .cc-beat-a:hover{border-color:var(--line);background:var(--card-bg-hover);}
 .cc-beat-a.is-sel{border-color:var(--card-border-sel);background:var(--card-bg-sel);}
@@ -567,11 +550,10 @@ a.cc-fact{min-height:var(--tap);} a.cc-fact:hover .cc-fact-v{text-decoration:und
 .cc-disc-t{min-width:0;}
 .cc-disc-s{font-size:var(--fs-meta);font-weight:400;line-height:1.4;color:var(--muted);}
 .cc-disc-b{padding:4px 4px 16px;}
-/* Without its rules: .is-block when the summary is a block's own heading (.cc-h2), .is-plain inside something else; and as a
-   plate (.cc-disc.cc-plate) */
+/* Without its rules: .is-block when the summary is a block's own heading (.cc-h2), .is-plain inside something else */
 .cc-disc:is(.is-block,.is-plain){margin:0;border:0;}
-.cc-disc.cc-plate{margin:0;border:1px solid var(--card-border);}
-.cc-disc:is(.is-block,.is-plain,.cc-plate)>summary{min-height:44px;padding:0;}
+
+.cc-disc:is(.is-block,.is-plain)>summary{min-height:44px;padding:0;}
 .cc-disc.is-block>summary>.cc-h2{flex:1;min-width:0;margin:0;}
 /* A session in a list of folds: its number, its title, the mark. The heading that holds a fold's button adds nothing. */
 .cc-disc.is-sess>summary{min-height:44px;gap:0 10px;}
@@ -608,7 +590,7 @@ a.cc-fact{min-height:var(--tap);} a.cc-fact:hover .cc-fact-v{text-decoration:und
 
 /* ── Pressed ── a finger has no hover: this is the answer it gets, so every control gives it. What has a body is raised,
    words that act turn ivory, solid gold darkens. Each stylesheet says it for its own pieces. */
-.cc-app :is(.cc-tab,.cc-bn,.cc-menu-i,.cc-iconbtn,.cc-seg button,.cc-lang button,.cc-chip,.cc-pcchip,.cc-active,.cc-search-x,.cc-beat-a,.cc-row,.cc-line,a.cc-badge):active:not(:disabled,[aria-disabled=true]){background:var(--elev);}
+.cc-app :is(.cc-tab,.cc-bn,.cc-menu-i,.cc-iconbtn,.cc-seg button,.cc-lang button,.cc-chip,.cc-pcchip,.cc-active,.cc-search-x,.cc-beat-a,.cc-line,a.cc-badge):active:not(:disabled,[aria-disabled=true]){background:var(--elev);}
 .cc-app :is(.cc-linkbtn,.cc-act):active:not(:disabled,[aria-disabled=true]){color:var(--title);}
 
 /* ── Forced colours (Windows' contrast themes) ── the system drops fills and shadows, which is all that tells a chosen
