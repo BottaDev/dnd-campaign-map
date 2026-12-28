@@ -85,7 +85,7 @@ test("1f · a drawing is used for its one meaning: where each of these may stand
     // Take the view there: the map to a place, the graph to a person, the calendar to the current day
     target: ["common.map", "common.viewOnMap", "event.openFullMap", "places.onMap", "calendar.today", "graph.card.centreHere", "graph.find.centreOn", "graph.fit"],
     open: ["event.unresolved", "session.unresolved", "recap.pending", "recap.fromEvents"],
-    recap: ["recap.entry", "recap.kicker"],
+    recap: ["recap.entry", "recap.short"],
     recent: ["saved.recent", "graph.history.title", "lastChange"],
     layers: ["map.partyFilters"],
     lore: ["lore.heading"],
@@ -163,14 +163,15 @@ test("3 · every quest status tone has an icon, a token and a class (never colou
     assert.match(css, new RegExp(`\\.tone-${t}\\{--tone:var\\(`), `.tone-${t}`);
   }
   assert.match(html, /badgeIcon:this\.statusIcon\(q\.statusTone\)/, "status chips carry their icon");
-  // …and in the Quests section the heading of each group gives the status with its icon and its word, right above its
-  // cards: the colour on their edge never says it alone, and no card repeats it (its place is for whose the quest is).
-  assert.match(html, /<h2 class="\{\{ grp\.cls \}\}">\{\{ grp\.icon \}\}\{\{ grp\.label \}\}/, "the group heading carries its icon and its word");
-  assert.match(html, /return \{label:labelOf\(st\),[^\n]*icon:this\.statusIcon\(toneOf\(st\)\),cls:`cc-h2 tone-\$\{toneOf\(st\)\}`\}/, "one status, one icon, one colour per group");
-  const qcard = html.slice(html.indexOf('<span class="cc-qcard-h">'), html.indexOf("</a>", html.indexOf('<span class="cc-qcard-h">')));
-  assert.match(qcard, /\{\{ q\.title \}\}[^\n]*\{\{ q\.own \}\}/, "the card says whose it is beside its title");
-  assert.ok(!qcard.includes("q.badge"), "and does not repeat the status");
-  assert.match(html, /const card=\(q,said\)=>\(\{ \.\.\.this\.questRow\(q\),/, "built like every other quest row");
+  // …and in the Quests section each status is a tab with its emblem and its word, repeated by the heading of its group when
+  // all are seen at once: a tile never says it by its colour alone, nor says it again (its place is for whose the quest is).
+  const statuses = Object.keys(Model.QUEST_STATUS).filter(k => k !== "other"), tabs = Function(`return {${html.match(/^const QUEST_TABS = \{([^}]*)\}/m)[1]}}`)();
+  statuses.concat("group", "members", "all").forEach(k => { assert.ok(Icons.EMBLEM_SHAPES[tabs[k]], `${k}: an emblem`); for (const code of ["es-AR", "en"]) assert.ok(I18N.dicts[code].quests.tab[k], `${code}: a word for ${k}`); });
+  assert.equal(new Set(Object.values(tabs)).size, Object.keys(tabs).length, "one emblem each");
+  const at = html.indexOf("  _buildQuests(){"), quests = html.slice(at, html.indexOf("\n  }\n", at));
+  assert.ok(quests.includes("this.panelHeadEl(QUEST_TABS[s],t(`quests.tab.${s}`)"), "the group's heading: its emblem and its word");
+  assert.ok(quests.includes("this.ownerFigs(own,") && quests.includes("this.ownerWords(own)"), "a tile says whose it is, as a figure and to a screen reader");
+  assert.ok(!quests.includes("statusLabel"), "and does not repeat the status");
 });
 
 test("4 · one dark theme: no light tokens, no toggle, no theme strings", () => {
@@ -213,7 +214,7 @@ test("7 · textures: paper and leather are small WebP files, used through tokens
   assert.ok(css.includes("@media (prefers-reduced-data:reduce),(max-width:359px){ .cc-app,.cc-tour{--paper:none;--leather:none;} }"), "flat surfaces when saving data / smallest phones");
   // Never inside what you touch: buttons, inputs, chips, cards and plates stay flat.
   const textured = /var\(--(paper|leather|page-bg|panel-bg|popup-bg|bar-bg|float-bg)\)/;
-  for (const sel of [".cc-btn", ".cc-input", ".cc-select", ".cc-chip", ".cc-pcchip", ".cc-seg", ".cc-card", ".cc-scard,.cc-qcard,.cc-pcard,.cc-row", ".cc-qa-i", ".cc-tourrow", ".cc-partyrow"]) {
+  for (const sel of [".cc-btn", ".cc-input", ".cc-select", ".cc-chip", ".cc-pcchip", ".cc-seg", ".cc-card", ".cc-qcard,.cc-pcard,.cc-row", ".cc-tile", ".cc-qt", ".cc-vol", ".cc-jump-i", ".cc-qa-i", ".cc-tourrow", ".cc-partyrow"]) {
     const r = rules.filter(x => x.sel === sel);
     assert.ok(r.length, `${sel} rule`);
     r.forEach(x => assert.ok(!textured.test(x.body), `${sel} stays flat`));

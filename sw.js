@@ -25,7 +25,7 @@ const PRECACHE = [
   "js/chronicle-calendar.js", "js/chronicle-arcs.js", "js/chronicle-battles.js", "js/chronicle-graph.js", "js/chronicle-now.js",
   "js/chronicle-views.js", "js/chronicle-calendar-view.js", "js/chronicle-arcs-view.js", "js/chronicle-battles-view.js",
   "js/chronicle-graph-view.js", "js/chronicle-now-view.js",
-  "css/tokens.css", "css/base.css", "css/sections.css", "css/entry.css", "css/map.css", "css/overlays.css",
+  "css/tokens.css", "css/base.css", "css/sections.css", "css/lists.css", "css/entry.css", "css/map.css", "css/overlays.css",
   "css/calendar.css", "css/arcs.css", "css/battles.css", "css/graph.css", "css/now.css",
   "locales/calendar.en.js", "locales/calendar.es-AR.js", "locales/arcs.en.js", "locales/arcs.es-AR.js",
   "locales/battles.en.js", "locales/battles.es-AR.js", "locales/graph.en.js", "locales/graph.es-AR.js",

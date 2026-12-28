@@ -285,21 +285,21 @@ test("14 · index.html: one search field per section, the same markup and behavi
 
 test("15 · index.html: header → search → order/status → list, as asked", () => {
   const sessions = between("<!-- ═══ SESSIONS", "<!-- ═══ QUESTS");
-  const order = ["cc-sechead", "sl.find.inputRef", "sl.inBar", "sl.underBar", "sl.items", "sl.none"].map(s => sessions.indexOf(s));
+  const order = ["cc-sechead", "sl.find.inputRef", "sl.order", "cc-sessions-status", "sl.cover", "sl.items", "sl.none"].map(s => sessions.indexOf(s));
   assert.ok(order.every((x, i) => x >= 0 && (!i || x > order[i - 1])), `Sessions: ${order}`);
   const quests = between("<!-- ═══ QUESTS", "<!-- ═══ CHARACTERS");
-  const qorder = ["cc-sechead", "ql.find.inputRef", "ql.inBar", "ql.underBar", "cc-quests-status", "ql.groups", "ql.none"].map(s => quests.indexOf(s));
+  const qorder = ["cc-sechead", "ql.tabsIn", "ql.find.inputRef", "ql.whose", "ql.filterBtn", "ql.tabsUnder", "cc-quests-status", "ql.body", "ql.none"].map(s => quests.indexOf(s));
   assert.ok(qorder.every((x, i) => x >= 0 && (!i || x > qorder[i - 1])), `Quests: ${qorder}`);
-  // The quest list's headings stay right above their cards: the status, then (for the active ones) those with a deadline and whose they are.
-  assert.match(quests, /<h2 class="\{\{ grp\.cls \}\}">[^\n]*\n\s*<div class="\{\{ grp\.colsCls \}\}">\s*<sc-for list="\{\{ grp\.cols \}\}" as="col">\s*<div class="\{\{ col\.cls \}\}">\s*<sc-if value="\{\{ col\.label \}\}"><h3[^\n]*\n\s*<div class="cc-list">/);
+  // Each panel's heading stays right above its tiles: those with a deadline, then whose they are.
+  assert.match(html, /h\("section",\{key,className:`cc-qcol cc-panel[^\n]*this\.panelHeadEl\([^\n]*\),list\(items,o\)\)/);
 });
 
 test("16 · index.html: status AND words; the tabs keep their counts; the words never stored", () => {
-  assert.ok(html.includes("m.quests.filter(q=>q.status===st&&found(q)).filter(theirs)"), "a quest shows when it has the status AND holds the words");
-  assert.ok(html.includes("count:m.quests.filter(q=>q.status===st).length"), "the tabs still count every quest of their status");
-  assert.ok(html.includes('onClick:()=>pickOnly({questStatus:tb.key})'), "changing the status does not touch the words");
+  assert.ok(html.includes("m.quests.filter(q=>q.status===s&&isOf(q,pick)&&found(q))"), "a quest shows when it has the status, is theirs AND holds the words");
+  assert.ok(html.includes('n:m.quests.filter(q=>(x.status==="all"||q.status===x.status)&&isOf(q,x.whose)).length'), "a tab counts what it shows without any words");
+  assert.ok(html.includes('this.setState({questStatus:x.status,questWhose:x.whose})'), "changing the status does not touch the words");
   assert.ok(html.includes("const pickOnly=patch=>this.setState(patch,"), "…in the bar or in the phones' sheet: only what was picked changes");
-  assert.ok(html.includes('onAllStatuses:()=>this.setState({questStatus:"all"})'), "…and seeing every status keeps them too");
+  assert.ok(html.includes('onEverything:()=>this.setState({questStatus:"all",questWhose:"all"})'), "…and seeing every quest, whoever's it is, keeps them too");
   assert.match(html, /sessionsQuery:"", questsQuery:"",/, "this visit only, like the Characters and Places filters");
   assert.ok(!/(Prefs\.\w+|localStorage\.\w+|sessionStorage\.\w+)\([^)]*(sessionsQuery|questsQuery|peopleQuery|placesQuery)/.test(html), "never written to storage");
   assert.match(html, /setFind\(key,q,focus\)\{[\s\S]*?setTimeout\([\s\S]*?this\._say\(msg\)[\s\S]*?FIND_SAY\);/, "the count is said once typing pauses");
