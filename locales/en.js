@@ -338,6 +338,22 @@
       // The section's own search (index.html, _buildPeople); the count follows the total: "1 of 42 characters".
       found: { one: "{shown} of {count} character", other: "{shown} of {count} characters" },
       none: "We couldn't find any characters matching your search.",
+      // The filters (only what is recorded: they never say how anybody is today).
+      filters: "Filters",
+      filtersAria: "Filters for the characters",
+      filtersOn: { one: "{count} filter on", other: "{count} filters on" },
+      clearFilters: "Clear the filters",
+      show: { one: "Show {count} character", other: "Show {count} characters" },
+      noneFiltered: "No character meets every filter.",
+      filter: { kind: "Kind", tie: "Tie with the party", fate: "How a battle ended for them", now: "In the present" },
+      any: { kind: "Every kind", tie: "Tied or not", fate: "Any outcome", now: "In the whole chronicle" },
+      tieAny: "With someone in the party",
+      tieWith: "With {name}",
+      tiedTo: "Tied to {names}",
+      now: { session: "In the latest session ({n})", commitment: "In an open commitment" },
+      inOpen: { one: "In {count} open commitment", other: "In {count} open commitments" },
+      after: "then S{n}",
+      later: "Later, {session}",
     },
     places: {
       title: "Places",
@@ -437,6 +453,10 @@
       mentioned: "Mentioned",
       recordedAs: "Recorded as “{name}”",
       viewGraph: "See in the relationship graph",
+      index: { commitments: "Commitments", arcs: "Arcs", quests: "Quests", relations: "Relationships", combats: "Battles", events: "Appearances" },
+      situation: "At the close of session {n}",
+      at: "Place",
+      lastKnown: "Last on record",
     },
     place: {
       crumbsAria: "Location",

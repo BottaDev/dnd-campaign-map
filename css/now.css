@@ -1,11 +1,13 @@
-/* Chronicle now — the dashboard «Ahora»: a reference desk. Only the Grimorio's tokens and shared pieces (docs/DESIGN_SYSTEM.md);
-   selectors start with .cc-. Its columns follow the width of its own page (@container), which is narrower than the screen
-   beside an open entry: one, two cards side by side from 480px, four in a row from 1100px. */
-.cc-now .cc-sec-fact .cc-a::after{content:"";position:absolute;inset:-11px 0;}     /* a 44 px target that takes no room */
-.cc-now-src{font-size:var(--fs-meta);font-weight:400;line-height:1.45;color:var(--muted);}
+/* Chronicle now — the dashboard «Ahora»: the situation at a glance. Only the Grimorio's tokens and shared pieces
+   (docs/DESIGN_SYSTEM.md); selectors start with .cc-. Its columns follow the width of its own page (@container), which is
+   narrower than the screen beside an open entry: one, two cards side by side from 480px, four in a row from 1000px. */
+.cc-now .cc-sec-fact .cc-a::after{content:"";position:absolute;inset:-11px -4px;}     /* a 44 px target that takes no room */
+.cc-now-date{font-size:var(--fs-sec);font-weight:400;color:var(--body);}
+.cc-now .cc-sec-note.is-end{margin-left:auto;}
+@media (max-width:719px){ .cc-now .cc-sec-fact{line-height:1.2;} .cc-now-wrote{order:1;flex:1 0 100%;} }     /* under the date and its session */
+.cc-now-src{max-width:var(--m-card);font-size:var(--fs-meta);font-weight:400;line-height:1.45;color:var(--muted);}
 .cc-now-src:is(p){margin:var(--sp-1) 0 0;}
 .cc-now-src .cc-a{color:var(--body);}
-.cc-now-src.is-end{flex:none;}
 .cc-now-src .cc-sep{margin:0 var(--sp-2);}
 .cc-now-b{min-width:0;margin:0 0 var(--sp-5);}
 .cc-now-b:has(>.cc-disc:not([open])){margin-bottom:var(--sp-1);}
@@ -14,105 +16,121 @@
 .cc-now-bh>*,.cc-now-bh>.cc-now-src:is(p){margin:0;}
 .cc-now-list{display:grid;}
 .cc-now-row-b{flex:1;min-width:0;display:grid;gap:2px;}
-.cc-now-list .cc-linkrow-t{font-weight:600;}
+.cc-now-list .cc-linkrow-t{font-weight:600;overflow-wrap:anywhere;}
+.cc-now-list .cc-linkrow>:is(.cc-facts,.cc-fact){flex:none;}
+.cc-now-ico{--tone:var(--muted);flex:none;display:inline-flex;color:var(--tone);}
+.cc-now-ico .cc-ico{width:20px;height:20px;}
 .cc-now-fx{max-width:var(--m-card);margin:0;padding:0 0 0 18px;display:grid;gap:var(--sp-2);line-height:1.5;}
 .cc-now-fx>li::marker{color:var(--muted);}
 
-/* 1 · Commitments: a card for each deadline; what has none beside them, or below. */
-.cc-now-due{display:grid;gap:var(--sp-2) var(--sp-5);align-items:start;}
-.cc-now-dated{display:grid;gap:var(--sp-2);}
-.cc-now-g{flex:1;min-width:0;display:grid;gap:var(--sp-1);place-content:start stretch;justify-items:start;}
-.cc-now-g .n{display:inline-block;}
-.cc-now-g .n,.cc-now-due .cc-flabel .n{font-size:var(--fs-meta);font-weight:400;color:var(--muted);}
-.cc-now-due .is-group>summary{align-items:flex-start;}
-.cc-now-g-l{display:grid;gap:var(--sp-1);margin:var(--sp-1) calc(-1*var(--sp-5)) 0 0;font-weight:400;line-height:1.35;}     /* under the arrow too */
-.cc-now-g-l>span{display:list-item;margin-left:18px;list-style:disc;}
-.cc-now-g-l>span::marker{color:var(--muted);}
-.cc-now-due .is-group .cc-now-list{margin-top:var(--sp-1);}
-.cc-now-due .cc-linkrow-t{font-weight:400;}
-.cc-now-due .is-plain>summary>.cc-flabel{flex:1;margin:0;}
+/* How much there is: four numbers, each the way to what it counts. */
+.cc-now-counts ul{display:flex;margin:0 0 var(--sp-3);padding:0;list-style:none;border:1px solid var(--card-border);border-radius:var(--r-sm);background:var(--card-bg);}
+.cc-now-counts li{flex:1 1 auto;}
+.cc-now-counts li+li{border-left:1px solid var(--line);}
+.cc-now-count{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:0 var(--sp-2);width:100%;min-height:58px;padding:var(--sp-1);border:0;background:none;font:inherit;font-size:var(--fs-fine);line-height:1.3;text-align:center;color:var(--muted);cursor:pointer;transition:background .15s ease,color .15s ease;}
+.cc-now-count:hover{background:var(--card-bg-hover);color:var(--title);}
+.cc-now-count:active{background:var(--elev);}
+.cc-now-count:focus-visible{outline-offset:-3px;}
+.cc-now-counts .cc-ico{width:19px;height:19px;color:var(--gilt);}
+.cc-now-counts b{font-size:var(--fs-card);font-weight:600;line-height:1.2;color:var(--title);font-variant-numeric:lining-nums tabular-nums;}
+.cc-now-counts span:not(.cc-sr){flex:1 0 100%;}
 
-/* 2 · The party: a place over whoever is there. One column; two cards side by side; and, where the four fit in a row, one
-   rule for each place across its cards, with what a card opens under the whole row. */
+/* 1 · Commitments with a deadline: a plate for each group, its edge the deadline's colour (red once it has passed). */
+.cc-now-b.is-deadlines{margin-bottom:var(--sp-2);}
+.cc-now-b.is-deadlines:focus-visible{outline:2px solid var(--gilt);outline-offset:4px;border-radius:var(--r-sm);}
+.cc-now-dated{display:grid;gap:var(--sp-2);}
+.cc-now-g{--edge:var(--sem-urgent);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 var(--sp-3);align-items:start;padding:10px 14px 6px;border-left:3px solid var(--edge);}
+.cc-now-g.is-late{--edge:var(--sem-danger);}
+.cc-now-gh{display:grid;gap:2px;justify-items:start;}
+.cc-now-gh .cc-fact{font-size:var(--fs-sec);}
+.cc-now-gh .cc-fact .cc-ico{width:18px;height:18px;}
+.cc-now-g h3{display:flex;gap:var(--sp-2);margin:0;font-size:var(--fs-body);font-weight:600;line-height:1.35;color:var(--title);}
+.cc-now-g h3 a{position:relative;}
+.cc-now-g h3 a::after{content:"";position:absolute;inset:-22px -4px -1px;}     /* 44 px, over the deadline above it */
+.cc-now-g h3 a:hover{text-decoration:underline;text-decoration-color:var(--gilt);text-underline-offset:3px;}
+.cc-now-g>.cc-now-list{position:relative;grid-column:1/-1;}
+.cc-now-g .cc-linkrow{gap:10px;}
+.cc-now-g .cc-linkrow+.cc-linkrow{border-top:0;}
+.cc-now-g .cc-linkrow-t{font-weight:400;}
+.cc-now-who{display:inline-flex;}
+.cc-now-rest{margin-top:var(--sp-1);padding:4px 2px;color:var(--gilt);}
+.cc-now-rest .cc-ico{width:18px;height:18px;}
+
+/* 2 · The party. A phone's card: the portrait, beside it the name with the class, the place, and at the end how much more it
+   holds; under them, how the log leaves them. The whole card opens in place. */
 .cc-now-b.is-party .cc-h2 .n{font-size:var(--fs-sec);font-weight:600;color:var(--body);}
-.cc-now-pcs,.cc-now-pcs ul{list-style:none;margin:0;padding:0;}
-.cc-now-pcs{display:flex;flex-wrap:wrap;gap:var(--sp-1) var(--sp-3);}
-.cc-now-at{--n:1;flex:1 1 100%;min-width:0;}     /* --n: how many are there, set by the view */
-.cc-now-at>h3{min-height:var(--tap);display:flex;flex-wrap:wrap;align-items:center;gap:0 var(--sp-3);margin:0;font-size:var(--fs-sec);font-weight:400;}
-.cc-now-at>h3>a{display:inline-flex;align-items:center;gap:var(--sp-2);min-height:var(--tap);color:var(--body);}
-.cc-now-at>h3>a .cc-ico{width:18px;height:18px;color:var(--muted);}
-.cc-now-at>h3>a b{font-weight:600;text-decoration:underline;text-decoration-color:var(--gilt-dim);text-underline-offset:3px;}
-.cc-now-at>h3>a:hover b{color:var(--title);text-decoration-color:var(--gilt);}
-.cc-now-at>ul{display:grid;gap:var(--sp-2);align-items:start;}
+.cc-now-pcs{display:grid;gap:var(--sp-2);margin:0;padding:0;list-style:none;}
+.cc-now-pc ul{list-style:none;margin:0;padding:0;}
+.cc-now-pc .cc-now-fx{padding-left:18px;list-style:disc;}
 .cc-now-pc{min-width:0;}
-.cc-now-pc>.cc-plate{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr);gap:var(--sp-1) var(--sp-3);padding-block:var(--sp-2);}
-.cc-now-pc>.cc-plate>*{grid-column:1/-1;}
-.cc-now-pc>.cc-plate>h4{grid-area:1/1;}
-.cc-now-pc>.cc-plate>.cc-now-more{grid-area:1/1/2/-1;align-items:flex-end;min-height:44px;padding:23px 0 0 56px;line-height:1.35;}     /* under the name, however many lines */
-.cc-now-pc>.cc-plate>.cc-now-more>.cc-caret{align-self:center;margin-top:-23px;}
-.cc-now-pc>.cc-plate>.cc-due{margin:0;}
-.cc-now-pc h4{z-index:1;margin:0;font:inherit;}
-.cc-now-pc .cc-a{position:relative;z-index:1;}
-.cc-now-pc .cc-now-more::before{content:"";position:absolute;inset:0;border-radius:var(--r-sm);}
+.cc-now-pc>.cc-plate{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:0 var(--sp-3);align-content:start;padding:10px 12px;}
+.cc-now-pc>.cc-plate>.cc-seal{grid-area:1/1/3/2;}
+.cc-now-pc-h{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 var(--sp-2);min-width:0;}
+.cc-now-pc h3{margin:0;font:inherit;}
+.cc-now-pc-n{position:relative;z-index:2;font-size:var(--fs-read);font-weight:600;line-height:1.35;color:var(--title);}
+.cc-now-pc-n::before{content:"";position:absolute;inset:0 -6px -22px -56px;}     /* the name and the portrait, 44 px tall */
+.cc-now-pc-n:hover{text-decoration:underline;text-decoration-color:var(--gilt);text-underline-offset:3px;}
+.cc-now-pc-n:focus-visible{outline:none;} .cc-now-pc-n:focus-visible::before{outline:2px solid var(--gilt);outline-offset:2px;border-radius:var(--r-sm);}
+.cc-now-pc-k{font-size:var(--fs-meta);line-height:1.35;color:var(--muted);}
+.cc-now-at{grid-column:2/-1;display:flex;gap:5px;margin:0;font-size:var(--fs-meta);line-height:1.4;color:var(--muted);}
+.cc-now-at .cc-ico{flex:none;width:16px;height:16px;margin-top:2px;}
+.cc-now-pc-s{grid-column:1/-1;margin:var(--sp-2) 0 0;font-size:var(--fs-sec);line-height:1.45;}
+.cc-now-pc>.cc-plate>.cc-due{grid-column:1/-1;margin:var(--sp-1) 0 0;}
+.cc-now-more{display:flex;align-items:center;gap:var(--sp-2);padding:0;border:0;background:none;font:inherit;font-size:var(--fs-meta);font-weight:600;text-align:left;color:var(--muted);cursor:pointer;}
+.cc-now-more:hover{color:var(--title);}
+.cc-now-more .cc-facts{flex-wrap:nowrap;gap:12px;}
+.cc-now-more .cc-fact{font-size:var(--fs-sec);font-weight:600;}
+.cc-now-pc .cc-now-more{grid-area:1/3;align-self:start;min-height:24px;}
+.cc-now-pc .cc-now-more::before{content:"";position:absolute;inset:0;z-index:1;border-radius:var(--r-sm);}
 .cc-now-pc .cc-now-more:focus-visible{outline:none;}
 .cc-now-pc .cc-now-more:focus-visible::before{outline:2px solid var(--gilt);outline-offset:2px;}
-.cc-now-pc-n{display:flex;align-items:flex-start;gap:var(--sp-3);min-height:44px;pointer-events:none;}     /* only the seal and the name lead to the character */
-.cc-now-pc-n>*{pointer-events:auto;}
-.cc-now-pc-n:hover .cc-ctitle{text-decoration:underline;text-decoration-color:var(--gilt);text-underline-offset:3px;}
-.cc-now-pc-s{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin:0;font-size:var(--fs-sec);line-height:1.45;}
-.cc-now-more{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-2);width:100%;min-height:var(--tap);padding:0;border:0;background:none;font:inherit;font-size:var(--fs-meta);font-weight:600;text-align:left;color:var(--muted);cursor:pointer;}
-.cc-now-more:hover{color:var(--title);}
 .cc-now-pc-d:not([hidden]){display:flex;flex-direction:column;gap:var(--sp-3) var(--sp-5);padding:var(--sp-3) var(--sp-4) var(--sp-2);border-left:2px solid var(--line);}
 .cc-now-pc-d>.cc-ctitle{display:none;margin:0;}
 .cc-now-pc-d dl{display:grid;gap:var(--sp-2) var(--sp-4);align-content:start;margin:0;}
-.cc-now-pc-d .is-due li{display:flex;flex-wrap:wrap;align-items:center;gap:0 var(--sp-1);}
+.cc-now-pc-d .is-due li{display:flex;flex-wrap:wrap;align-items:center;gap:0 var(--sp-2);}
 .cc-now-pc-d dl.is-rest{grid-template-columns:repeat(auto-fit,minmax(min(100%,130px),1fr));}
 .cc-now-pc-d dd{max-width:var(--m-card);margin:0;overflow-wrap:anywhere;}
 .cc-now-pc-d .cc-a{display:inline-flex;align-items:center;min-height:var(--tap);line-height:1.3;}
 
-/* 4 · The last session. */
-.cc-now-end p{max-width:var(--m-read);margin:0;}
-.cc-now-end{position:relative;}
-.cc-now-end .cc-flabel{margin:0 0 2px;}
-.cc-now-end.is-cut .cc-now-more::before{content:"";position:absolute;inset:0;}
-.cc-now-end.is-cut p{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;}
-.cc-now-links{display:flex;flex-wrap:wrap;gap:0 var(--sp-5);margin-top:var(--sp-1);}
+/* 3, 4 · To remember; the last session. */
+.cc-now-rested{margin:var(--sp-2) 0 0;}
+.cc-now-rested .cc-fact{gap:var(--sp-2);font-size:var(--fs-sec);}
+.cc-now-b .cc-h2 .cc-facts{gap:4px 10px;}
+.cc-now-links{display:flex;flex-wrap:wrap;gap:0 var(--sp-5);}
+.cc-now-links .cc-now-more{min-height:44px;}
+.cc-now-closing{max-width:var(--m-read);margin:0 0 var(--sp-2);}
 
-@container (max-width:759px){ .cc-now-src{max-width:var(--m-card);} }     /* from 760px a column holds it, and a line more would part the two columns' ends */
-@container (max-width:479px){ .cc-now-due .is-links>span{display:block;} .cc-now-due .is-links>.cc-sep{display:none;} }
 @media (max-width:719px),(pointer:coarse){ .cc-now-src.is-links .cc-a{display:inline-flex;align-items:center;min-height:44px;} }
 
-@container (min-width:480px){
-  .cc-now-pcs{gap:var(--sp-3);}
-  .cc-now-at{flex:1 1 calc(var(--n)*50% - var(--sp-3));}
-  .cc-now-at>ul{grid-template-columns:repeat(auto-fit,minmax(calc(50% - var(--sp-3)),1fr));gap:var(--sp-3);}
-  .cc-now-at>ul:not(:has(.is-open))>.cc-now-pc{display:grid;}
-  .cc-now-at>ul:not(:has(.is-open)){align-items:stretch;}
-  .cc-now-pc>.cc-plate{display:flex;flex-direction:column;gap:var(--sp-1);padding-block:var(--sp-3) var(--sp-2);}
-  .cc-now-pc>.cc-plate>.cc-now-more{align-items:center;min-height:var(--tap);margin-top:auto;padding:0;}
-  .cc-now-pc>.cc-plate>.cc-now-more>.cc-caret{margin-top:0;}
-  .cc-now-pc-n{align-items:center;}
-  .cc-now-pc-s{-webkit-line-clamp:3;}
+@container (max-width:479px){     /* the facts of the last session, under its title */
+  .cc-now-b.is-last .cc-linkrow{flex-wrap:wrap;gap:0 10px;padding:var(--sp-1) 0;}
+  .cc-now-b.is-last .cc-now-row-b{flex:1 1 calc(100% - 30px);}
+  .cc-now-b.is-last .cc-linkrow>.cc-facts{padding-left:30px;}
 }
-@container (min-width:480px) and (max-width:1099px){     /* cards side by side are as tall as each other, until one is open */
-  .cc-now-pcs:not(:has(.is-open))>.cc-now-at{display:grid;grid-template-rows:auto 1fr;}
+@container (min-width:480px){
+  .cc-now-pcs{grid-template-columns:1fr 1fr;gap:var(--sp-3);}
+  .cc-now-pc{display:grid;grid-template-rows:1fr;}
+  .cc-now-pcs:has(.is-open){align-items:start;}
+  .cc-now-pc>.cc-plate{grid-template-columns:44px minmax(0,1fr);grid-template-rows:auto auto auto 1fr;}
+  .cc-now-pc .cc-now-more{grid-area:auto/1/auto/-1;align-self:end;justify-content:space-between;margin-top:var(--sp-2);}
+  .cc-now-gh{display:flex;flex-wrap:wrap;align-items:center;gap:0 var(--sp-4);min-height:44px;}
+  .cc-now-g h3 a::after{inset:-11px -4px;}
 }
 @container (min-width:640px){
-  .cc-now-due .is-group .cc-now-list{grid-template-columns:1fr 1fr;column-gap:var(--sp-5);}
-  .cc-now-due .is-group .cc-now-list>.cc-linkrow{border-top:1px solid var(--line);}
+  .cc-now-g>.cc-now-list{grid-template-columns:1fr 1fr;column-gap:var(--sp-5);}
+  .cc-now-count{min-height:48px;font-size:var(--fs-meta);}
+  .cc-now-counts span:not(.cc-sr){flex:none;}
 }
 @container (min-width:760px){
-  .cc-now-due.is-two{grid-template-columns:minmax(0,2fr) minmax(0,1fr);}
   .cc-now-dated:has(>:nth-child(2)){grid-template-columns:1fr 1fr;}
-  .cc-now-due .is-group:not(:only-child) .cc-now-list{grid-template-columns:1fr;}
+  .cc-now-g:not(:only-child)>.cc-now-list{grid-template-columns:1fr;}
   .cc-now-cols.is-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 var(--sp-6);align-items:start;}
 }
-@container (min-width:1100px){
-  .cc-now-pcs.is-four{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 var(--sp-3);}
-  .cc-now-pcs.is-four .cc-now-at,.cc-now-pcs.is-four .cc-now-at>ul,.cc-now-pcs.is-four .cc-now-at>ul>.cc-now-pc{display:contents;}
-  .cc-now-pcs.is-four .cc-now-at>h3{grid-row:1;grid-column:span var(--n);margin-bottom:var(--sp-1);border-bottom:1px solid var(--line);}
-  .cc-now-pcs.is-four .cc-now-pc>.cc-plate{grid-row:2;padding-block:var(--sp-2) var(--sp-1);}
-  .cc-now-pcs.is-four .cc-now-pc-d:not([hidden]){grid-column:1/-1;flex-flow:row wrap;margin-top:var(--sp-3);}
+@container (min-width:1000px){     /* four in a row; what a card opens, under the whole row */
+  .cc-now-pcs.is-four{grid-template-columns:repeat(4,minmax(0,1fr));align-items:stretch;}
+  .cc-now-pcs.is-four>.cc-now-pc{display:contents;}
+  .cc-now-pcs.is-four .cc-now-pc>.cc-plate{grid-row:1;}
+  .cc-now-pcs.is-four .cc-now-pc-d:not([hidden]){grid-column:1/-1;flex-flow:row wrap;}
   .cc-now-pcs.is-four .cc-now-pc-d>.cc-ctitle{display:block;flex:1 1 100%;}
   .cc-now-pcs.is-four .cc-now-pc-d>dl{flex:4 1 0;min-width:0;}
   .cc-now-pcs.is-four .cc-now-pc-d>.is-state{flex-grow:5;}

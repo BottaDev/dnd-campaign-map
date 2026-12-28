@@ -449,8 +449,8 @@
 
   const extension = {
     id: "battles", order: 30, files: ["battles"], kinds: { battle: m => m.battleById },
-    // What other features read (ChronicleModel.peer("battles")): the dashboard.
-    api: { ongoing, pendingFates, recent, mainOutcome },
+    // What other features read (ChronicleModel.peer("battles")): the dashboard, and the cast it gathers (fateOf).
+    api: { ongoing, pendingFates, recent, mainOutcome, fateOf },
     build, validate, checkTranslations,
     search: { kind: "battle", entries: all, tie: b => b.titleEn,
       // "15" / "s15": the battles of session 15; a bare number with no such session = a campaign day.

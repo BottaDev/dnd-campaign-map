@@ -151,8 +151,9 @@ test("6 · unknown is never fact, and the strings: every one used, in both langu
   // The keys built at run time: the group's states.
   ["together", "samePlace"].forEach(k => ["", "Log"].forEach(x => assert.ok(en.group[k + x] && es.group[k + x])));
   ["partial", "several", "unknown", "apart", "apartLog", "src", "srcLog"].forEach(k => assert.ok(en.group[k] && es.group[k], k));
-  ["due", "quests", "arcs"].forEach(k => ["one", "other"].forEach(n => assert.ok(en.holds[k][n] && es.holds[k][n], `holds.${k}`)));     // what a card says it holds
-  const dynamic = /^(group\.(together|samePlace|partial|several|unknown|apart|src)|holds\.)/, leaves = (o, p = "") => Object.entries(o).flatMap(([k, v]) => (typeof v === "object" && !("other" in v) ? leaves(v, `${p}${k}.`) : [`${p}${k}`]));
+  // The counters at the head: a short word on screen, the whole phrase for a screen reader.
+  ["commitments", "quests", "arcs", "places"].forEach(k => [en, es].forEach(o => assert.ok(o.count[k] && o.count[`${k}Full`].one && o.count[`${k}Full`].other, `count.${k}`)));
+  const dynamic = /^(group\.(together|samePlace|partial|several|unknown|apart|src)|count\.)/, leaves = (o, p = "") => Object.entries(o).flatMap(([k, v]) => (typeof v === "object" && !("other" in v) ? leaves(v, `${p}${k}.`) : [`${p}${k}`]));
   assert.deepEqual(leaves(en).filter(k => !used.includes(k) && !dynamic.test(k)), [], "no unused string");
   // A deadline's and a fate's words are the calendar's and the battle log's: also how many were captured or escaped, and that
   // nobody is recorded as answering for a commitment.
@@ -345,4 +346,55 @@ test("16 · the Taller keeps both fields through an edit, and catches the edit t
   assert.deepEqual([quest.status, quest.protagonistIds, out.sessions[no].partyAt], ["completed", ["ereldra"], partyAt]);
   edit("quest", "soul-forge", ["characterIds"], ["mortis"]);
   assert.ok(E.validate(base, draft).errors.some(e => /protagonistIds/.test(JSON.stringify(e))), "taking the protagonist out of the quest is reported");
+});
+
+// ── The cast: what the Characters section lists and filters ─────────────────
+test("17 · castOf: ties, how battles left them, the present — recorded only, each with its doubt and its session", () => {
+  const m = build(loadFrozenData()), cast = N.castOf(m), of = id => cast.byId.get(id);
+  assert.equal(N.castOf(m), cast, "one derivation per model");
+  assert.deepEqual(cast.people.map(p => p.id), m.people.map(p => p.id), "everybody, the party too");
+  assert.equal(cast.through, latestOf(loadFrozenData()));
+  // Ties are the party member's own relations, in the log's words.
+  assert.deepEqual(of("elias").ties.map(t => t.id), ["ayante", "ereldra"]);
+  m.people.filter(p => p.kind === "pc").forEach(pc => cast.people.forEach(x => { const t = x.ties.find(k => k.id === pc.id), said = pc.relations.filter(r => r.id === x.id).map(r => r.label);
+    assert.deepEqual(t ? t.labels : [], x.id === pc.id ? [] : said, `${pc.id} · ${x.id}`); }));
+  assert.deepEqual(cast.people.filter(x => x.ties.some(t => t.suspected)).map(x => x.id).sort(), ["gerard-cousland", "la-toma"], "suspected when no tie between the two is confirmed");
+  assert.equal(of("fungrim").ties[0].suspected, false, "one confirmed tie is enough");
+  // How a battle left them: the battle log's outcome, its session and what was documented later; nothing when unknown.
+  assert.deepEqual(of("hungar").fates.map(f => [f.battleId, f.fate, f.session, f.later]), [["hunt-for-elias", "dead", 15, null]]);
+  assert.deepEqual(of("cassandra").fates.map(f => [f.fate, f.session, f.later.session]), [["dead", 8, 13]], "an old death never stands alone");
+  assert.deepEqual(of("fungrim").fates.map(f => f.battleId), ["hunt-for-elias"], "an outcome nobody recorded is not one");
+  const last = Model.latestSession(m);
+  cast.people.forEach(x => { assert.equal(x.inLast, last.npcIds.includes(x.id) || last.characterIds.includes(x.id), x.id); x.commitmentIds.forEach(id => assert.ok(m.commitmentById.get(id).personIds.includes(x.id) && m.commitmentById.get(id).status === "pending", id)); });
+  assert.doesNotMatch(JSON.stringify(cast.people.map(x => Object.keys(x))), /alive|active|status/, "nobody is said to be alive or active");
+});
+
+test("18 · castFilter and castOptions: combined, among a search's matches, only values that match somebody, with how many", () => {
+  const m = build(loadFrozenData()), all = m.people.map(p => p.id), F = f => N.castFilter(m, f), O = (f, ids) => N.castOptions(m, f, ids);
+  assert.deepEqual([F({}), F(null)], [all, all], "no filter: everybody");
+  assert.deepEqual(F({ tie: "ereldra", fate: "captured" }), ["elias", "eskliga"]);
+  assert.deepEqual(F({ fate: "dead" }).sort(), ["cassandra", "hungar"]);
+  assert.deepEqual(N.castFilter(m, { tie: "any" }, ["pike", "elias", "melissa"]), ["elias", "melissa"], "words AND filters");
+  assert.deepEqual(F({ kind: "deity", fate: "dead" }), [], "nobody");
+  const o = O({});
+  assert.equal(o.kind.reduce((n, x) => n + x.count, 0), all.length, "each one has one kind");
+  assert.deepEqual(o.kind.map(x => x.value), ["party", "person", "deity", "creature", "faction"]);
+  assert.deepEqual(o.tie.map(x => x.value), ["any", ...m.people.filter(p => p.kind === "pc").map(p => p.id)]);
+  // Every value offered gives exactly as many as it says, whatever else is chosen.
+  for (const f of [{}, { kind: "person" }, { tie: "sorfon", now: "session" }, { fate: "survived" }]) Object.entries(O(f)).forEach(([k, list]) => list.forEach(x => {
+    assert.ok(x.count > 0 || f[k] === x.value, `${k} ${x.value}`); assert.equal(F({ ...f, [k]: x.value }).length, x.count, `${JSON.stringify(f)} + ${k} ${x.value}`); }));
+  assert.deepEqual(O({ kind: "faction" }).fate, [], "no value that would leave nobody");
+  assert.ok(O({ kind: "faction", fate: "dead" }).fate.some(x => x.value === "dead" && x.count === 0), "the one chosen stays, to be taken back");
+  assert.deepEqual(O({}, ["pike"]).kind, [{ value: "person", count: 1 }], "among the search's matches");
+});
+
+test("19 · the cast without the other features, and memberOf: the dashboard's own record", () => {
+  const raw = loadFrozenData();
+  const m = build(raw), n = N.nowOf(m);
+  assert.equal(N.memberOf(m, "mortis"), n.party.find(p => p.id === "mortis")); assert.equal(N.memberOf(m, "pike"), null);
+  assert.deepEqual([Model.peer("now").castOf, Model.peer("now").castFilter, Model.peer("now").castOptions, Model.peer("now").memberOf], [N.castOf, N.castFilter, N.castOptions, N.memberOf]);
+  // The last long rest is the log's own words, or nothing.
+  assert.equal(n.rest ? n.rest.text : "", m.sessionByNo.get(n.through).igRest || "");
+  withPeers({ calendar: {}, battles: {} }, () => { const bare = build(raw), x = N.castOf(bare).byId.get("elias");
+    assert.deepEqual([x.fates, x.commitmentIds, x.ties.length], [[], [], 2], "no battles nor commitments: the base model's relations alone"); assert.deepEqual(N.castOptions(bare, {}).fate, []); });
 });
