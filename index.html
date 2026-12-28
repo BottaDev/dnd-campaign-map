@@ -707,6 +707,9 @@
             </nav>
           </sc-if>
           {{ pp.head }}
+          <sc-if value="{{ pp.strip }}">{{ pp.strip }}</sc-if>
+          <div class="{{ pp.bodyCls }}" key="{{ pp.bodyKey }}" id="{{ pp.panelId }}" role="{{ pp.panelRole }}" aria-labelledby="{{ pp.panelBy }}">
+          <sc-if value="{{ pp.home }}">
           <sc-if value="{{ pp.canFilter }}"><div class="cc-actrow"><button class="cc-act" onClick="{{ pp.onFilter }}">{{ icons.chronicle }}{{ t.common.showInChronicle }}</button></div></sc-if>
           <sc-if value="{{ pp.hasMap }}">
             <div class="cc-placemap">
@@ -723,24 +726,27 @@
             <h2 class="cc-h2">{{ icons.places }}{{ t.place.within }} <span class="n">{{ pp.childCount }}</span></h2>
             <div class="cc-chips"><sc-for list="{{ pp.children }}" as="it"><a class="cc-chip plain is-place" href="{{ it.href }}"><span class="{{ it.icoCls }}">{{ it.icon }}</span><span class="cc-chip-l">{{ it.label }}</span><sc-if value="{{ it.sub }}"><span class="cc-chip-sub">{{ it.sub }}</span></sc-if></a></sc-for></div>
           </sc-if>
+          <sc-if value="{{ pp.hasQuests }}">
+            <h2 class="cc-h2">{{ icons.quests }}{{ t.place.quests }}</h2>
+            <div class="cc-ptiles">{{ pp.quests }}</div>
+          </sc-if>
+          <sc-if value="{{ pp.hasPeople }}">
+            <h2 class="cc-h2">{{ icons.characters }}{{ t.place.seen }}</h2>
+            {{ pp.people }}
+          </sc-if>
+          </sc-if>
           <sc-if value="{{ pp.hasEvents }}">
             <h2 class="cc-h2">{{ icons.event }}{{ t.place.happened }} <span class="n">{{ pp.eventCount }}</span></h2>
             {{ pp.events }}
           </sc-if>
-          <sc-if value="{{ pp.hasQuests }}">
-            <h2 class="cc-h2">{{ icons.quests }}{{ t.place.quests }}</h2>
-            <div class="cc-rows"><sc-for list="{{ pp.quests }}" as="q"><a class="cc-relrow" href="{{ q.href }}"><span class="cc-relrow-b"><span class="cc-evrow-t">{{ q.title }}</span></span><span class="cc-flex"></span><span class="{{ q.badgeCls }}">{{ q.badgeIcon }}{{ q.badge }}</span></a></sc-for></div>
-          </sc-if>
-          <sc-if value="{{ pp.hasPeople }}">
-            <h2 class="cc-h2">{{ icons.characters }}{{ t.place.seen }}</h2>
-            <div class="cc-chips"><sc-for list="{{ pp.people }}" as="it"><a class="{{ it.cls }}" href="{{ it.href }}"><span class="{{ it.sealCls }}" style="{{ it.seal }}">{{ it.mono }}</span><span class="cc-chip-b"><span class="cc-chip-l">{{ it.label }}</span><sc-if value="{{ it.sub }}"><span class="cc-chip-sub">{{ it.sub }}</span></sc-if></span></a></sc-for></div>
-          </sc-if>
-          <sc-if value="{{ xb.story }}"><div class="cc-xblocks">{{ xb.story }}</div></sc-if>
+          <sc-if value="{{ xb.arcs }}"><div class="cc-xblocks">{{ xb.arcs }}</div></sc-if>
+          <sc-if value="{{ xb.battles }}"><div class="cc-xblocks">{{ xb.battles }}</div></sc-if>
           <sc-if value="{{ pp.hasNotes }}">
             <details class="cc-disc" key="{{ pp.notesKey }}" open="{{ pp.notesOpen }}"><summary>{{ icons.sessions }}{{ t.place.fromLogs }} <span class="n">{{ pp.noteCount }}</span></summary>
             <div class="cc-disc-b"><div class="cc-rows"><sc-for list="{{ pp.notes }}" as="n"><div class="cc-note"><div class="cc-note-k"><a href="{{ n.href }}">{{ n.sessionLabel }}</a> · {{ n.plot }}</div><div class="cc-note-t">{{ n.text }}</div><sc-if value="{{ n.recordedAs }}"><div class="cc-note-r">{{ n.recordedAs }}</div></sc-if></div></sc-for></div></div></details>
           </sc-if>
           <sc-if value="{{ pp.isSparse }}"><p class="cc-muted">{{ t.place.sparse }}</p></sc-if>
+          </div>
         </sc-if>
 
         <!-- PREVIOUSLY ON… (recap of one session — the latest from the Chronicle and Sessions):
@@ -1200,14 +1206,14 @@ const TALLER_SCRIPTS = ["js/chronicle-editor.js",...I18N.LOCALES.map(l=>`locales
 const TALLER_STYLE = "css/taller.css";
 // The tabs an entry's page is divided in, by kind: the last part of its address (#/characters/character/sorfon/quests). Its
 // summary is the page's plain address, and so is a tab that this entry has nothing for.
-const ENTRY_TABS = { character:["commitments","quests","relations","arcs","battles","history"], session:["threads","quests","arcs","battles","effects","global","cast"], quest:["story","arcs","battles"], battle:["sides","development","consequences"] };
+const ENTRY_TABS = { character:["commitments","quests","relations","arcs","battles","history"], session:["threads","quests","arcs","battles","effects","global","cast"], quest:["story","arcs","battles"], battle:["sides","development","consequences"], place:["events","arcs","battles","notes"], arc:["story","links"] };
 // Where each feature's block stands on an entry's page, by feature: a named place in the template; any other one comes last.
 const XB_PLACES = {
   event:{ calendar:"calendar", arcs:"story", battles:"story" },
   session:{ calendar:"summary", arcs:"arcs", battles:"battles" },
   quest:{ calendar:"summary", arcs:"arcs", battles:"battles" },
   character:{ calendar:"commitments", arcs:"arcs", graph:"relations", battles:"battles" },     // each in its tab
-  place:{ arcs:"story", battles:"story" },
+  place:{ arcs:"arcs", battles:"battles" },
 };
 // A list of events longer than this is folded by session (an entry's appearances, a day told in several sessions).
 const FOLD_FROM = 6;
@@ -1235,7 +1241,7 @@ const GROUP_ICON = { character:"character", event:"event", quest:"quest", place:
 const FACT_ICON = { session:"session", updated:"session", seen:"session", played:"played", day:"calendar", noDeadline:"deadline", events:"event",
   quests:"quest", objectives:"objective", commitments:"commitment", arcs:"arc", combats:"combat", places:"place", people:"character", members:"character", sessions:"session" };
 // The emblem of each tab of a character's page, and of a party member's numbers.
-const TAB_EMBLEM = { commitments:"commitment", quests:"quest", relations:"bond", arcs:"arc", battles:"combat", history:"note", threads:"thread", effects:"effect", global:"note", cast:"person", story:"session" };
+const TAB_EMBLEM = { commitments:"commitment", quests:"quest", relations:"bond", arcs:"arc", battles:"combat", history:"note", threads:"thread", effects:"effect", global:"note", cast:"person", story:"session", events:"session", notes:"note" };
 // The emblem over each group of a person's ties (js/chronicle-graph.js: GROUPS), and how many tiles of a kind their summary shows.
 const TIE_EMBLEM = { family:"family", bond:"bond", faith:"deity", pact:"pact", care:"protection", enmity:"combat", group:"faction", known:"person", other:"unknown" };
 const PROFILE_FEW = 3;
@@ -3209,7 +3215,7 @@ class Component extends DCLogic {
     if(r.kind==="quest"){ const q=m.questById.get(r.id); return q?[{...base,quest:true},this._questVm(q,r.tab||"summary")]:[notFound,{}]; }
     if(r.kind==="character"){ const p=m.personById.get(r.id); if(!p) return [notFound,{}];
       const vm=this._personVm(p,r.tab||"summary"); return [{...base,character:true,kindLabel:t(`personCategoryOne.${p.category}`),lore:vm.shows.includes("summary")?this._loreVm(p,r.kind):null},vm]; }
-    if(r.kind==="place"){ const p=m.placeById.get(r.id); return p?[{...base,place:true,mapHref:this.placeMapHref(p),lore:this._loreVm(p,r.kind)},this._placeVm(p)]:[notFound,{}]; }
+    if(r.kind==="place"){ const p=m.placeById.get(r.id); return p?[{...base,place:true,mapHref:this.placeMapHref(p),lore:!r.tab?this._loreVm(p,r.kind):null},this._placeVm(p,r.tab||"summary")]:[notFound,{}]; }
     if(r.kind==="recap"){
       const s=m.sessionByNo.get(Number(r.id)); if(!s) return [notFound,{}];
       const pn=n=>n!=null&&this.href("recap",n), pl=n=>n!=null&&this.sessLabel(n);
@@ -3438,8 +3444,8 @@ class Component extends DCLogic {
   // The tabs of a session or a quest: how much there is of each thing ({id: count}), and what the features draw on its page.
   _entryTabs(kind,ent,counts){
     const t=this.t, drawn=id=>Views.blocksFor(kind).some(x=>XB_PLACES[kind][x.owner]===id), of=(id,has)=>drawn(id)?(this.model[id]||[]).filter(has).length:0;
-    const n=kind==="session"?{ arcs:of("arcs",a=>a.sessionNos.includes(ent.no)), battles:of("battles",b=>(ent.battleIds||[]).includes(b.id)), ...counts }
-      :{ arcs:of("arcs",a=>a.questIds.includes(ent.id)), battles:of("battles",b=>b.questIds.includes(ent.id)), ...counts };
+    const mine=(x,ids,own)=>kind==="quest"?x.questIds.includes(ent.id):own||(ids||[]).includes(x.id);
+    const n={ arcs:of("arcs",a=>mine(a,ent.arcIds,kind==="session"&&a.sessionNos.includes(ent.no))), battles:of("battles",b=>mine(b,ent.battleIds)), ...counts };
     return ENTRY_TABS[kind].filter(id=>n[id]).map(id=>({ id, n:n[id], emblem:TAB_EMBLEM[id], label:t(id==="global"?"session.global":`${/^(quests|arcs|battles)$/.test(id)?"person":kind}.tab.${id}`) }));
   }
   _personTabs(p){
@@ -3564,12 +3570,13 @@ class Component extends DCLogic {
       !notes.length?null:events.length?h("details",{key:`no:${p.id}`,className:"cc-disc"},h("summary",null,iconOf("session"),t("person.fromLogs")," ",h("span",{className:"n"},notes.length)),h("div",{className:"cc-disc-b"},list))
         :h("section",{className:"cc-prof-s"},this.panelHeadEl("note",t("person.fromLogs"),{n:notes.length}),list));
   }
-  _placeVm(pl){
+  _placeVm(pl,tab){
     const m=this.model, t=this.t, same=(a,b)=>M.fold(a)===M.fold(b);
     const events=pl.allEventIds.map(id=>m.eventById.get(id)), inside=(ev,row)=>{ const sub=ev.locationId!==pl.id&&m.placeById.get(ev.locationId); return sub?{...row,when:`${row.when} · ${sub.name}`}:row; };
     const notes=pl.notes.map(n=>({ session:n.session, sessionLabel:this.sessLabel(n.session), href:this.href("session",n.session), plot:n.plot, text:n.text||t("place.mentioned"),
       recordedAs:n.recordedAs&&!same(n.recordedAs,pl.nameEn)&&!same(n.recordedName,pl.name)?t("person.recordedAs",{name:n.recordedName}):"" }));
-    const people=pl.personIds.map(id=>m.personById.get(id)).sort((a,b)=>(a.kind==="pc"?0:1)-(b.kind==="pc"?0:1)).map(p=>this.personChip(p));
+    const people=pl.personIds.map(id=>m.personById.get(id)).sort((a,b)=>(a.kind==="pc"?0:1)-(b.kind==="pc"?0:1)).map(p=>p.id);
+    const {whole,has,...body}=this._tabbed(pl.id,pl.name,tab,{ label:t("person.tab.summary"), emblem:Icons.placeEmblem(pl) },this._entryTabs("place",pl,{ events:events.length, notes:notes.length }));
     const aliasList=pl.aliases.filter(a=>!same(a,pl.name)).map(a=>`“${a}”`).join(t("common.listSep"));
     // On the map: where its first event with a position happened (the same spot "Ver en el mapa" opens). A
     // continent, region or sea is framed wider. Planes and places without such an event say so instead.
@@ -3578,19 +3585,19 @@ class Component extends DCLogic {
     const fe=!own&&pl.focusEventId?m.eventById.get(pl.focusEventId):null, feAt=fe&&fe.locationId!==pl.id?m.placeById.get(fe.locationId):null;
     const wide=pl.kindKey==="continent"||pl.kindKey==="region"||pl.kindKey==="sea";
     return {
-      name:pl.name, icon:this.placeIcon(pl),
+      ...body, home:has("summary"), name:pl.name, icon:this.placeIcon(pl),
       head:this.entryHeadEl({emblem:Icons.placeEmblem(pl),tone:pl.isPlanar?"magic":null,kick:pl.kindLabel,title:pl.name},aliasList?h("p",{className:"cc-byline"},t("place.aka",{list:aliasList})):null),
       // Its recorded parents, from the top: each one a link one level up (none is ever inferred).
       crumbs:pl.ancestorIds.slice().reverse().map(id=>{ const a=m.placeById.get(id); return { href:this.href("place",id), label:a.name, icon:this.placeIcon(a) }; }),
       hasCrumbs:pl.ancestorIds.length>0, crumbsCls:"cc-crumbs"+(pl.isPlanar?" is-planar":""),
-      mapHref:this.placeMapHref(pl), canFilter:pl.allEventIds.length>0, onFilter:()=>this.filterBy("place",pl.id),
+      mapHref:this.placeMapHref(pl), canFilter:has("summary")&&pl.allEventIds.length>0, onFilter:()=>this.filterBy("place",pl.id),
       hasMap:!!mp&&this.state.route.section!=="map", mapAria:t("places.onMap",{name:pl.name}),     // beside the full map, no preview
       mini:mp?{ at:`--x:${mp.xp};--y:${mp.yp};${wide?"--z:1.8;":""}`, caption:own?t(mp.precision==="exact"?"place.mapRef":"place.mapRefApprox"):feAt?t("place.mapByIn",{event:this.title(fe),place:feAt.name}):t("place.mapBy",{event:this.title(fe)}) }:{},
       planarNote:pl.isPlanar?t("place.planar"):"", noPosition:!mp&&!pl.isPlanar?t("place.noPosition"):"",
       children:this._placeIndex().childIds.get(pl.id).map(id=>this.placeChip(m.placeById.get(id))), hasChildren:pl.childIds.length>0, childCount:String(pl.childIds.length),
-      events:this.eventsEl(events,`pl:${pl.id}`,inside), eventCount:events.length, hasEvents:events.length>0,
-      quests:pl.questIds.map(id=>this.questRow(m.questById.get(id))), hasQuests:pl.questIds.length>0,
-      people, hasPeople:people.length>0, notes, hasNotes:notes.length>0, noteCount:String(notes.length), notesKey:`no:${pl.id}`, notesOpen:!events.length&&notes.length<=FOLD_FROM||undefined,
+      events:this.eventsEl(events,`pl:${pl.id}`,inside), eventCount:events.length, hasEvents:has("events"),
+      quests:pl.questIds.map(id=>this.questTile(m.questById.get(id))), hasQuests:pl.questIds.length>0,
+      people:this.castEl(people), hasPeople:people.length>0, notes, hasNotes:has("notes"), noteCount:String(notes.length), notesKey:`no:${pl.id}`, notesOpen:!whole||!events.length&&notes.length<=FOLD_FROM||undefined,
       isSparse:!events.length&&!notes.length&&!pl.childIds.length,
     };
   }

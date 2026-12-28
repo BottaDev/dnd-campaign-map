@@ -342,6 +342,8 @@ function stubUi(model, locale, extra) {
     M: Model, emblem: name => el("svg", { "data-em": name }), figure: p => el("span", { className: "cc-fig", "data-p": p.id }), placeEmblem: () => "place",
     more: (s, o = {}) => el("p", { className: o.cls, lang: o.lang }, s), token: (p, o = {}) => el("a", { href: href("character", p.id), className: "cc-tok" }, p.name, o.sub),
     entryHead: (o, ...kids) => el("header", { className: `cc-ehead ${o.cls || ""}` }, o.figure || el("svg", { "data-em": o.emblem }), el("div", { className: "cc-kick" }, o.kick), el("h1", null, o.title), ...kids),
+    // Its parts: a strip of links, and all of them on the page.
+    openTab: () => {}, tabHref: id => `#/arcs/tab/${id || ""}`, tabs: o => el("div", { role: "tablist" }, o.tabs.map(x => el("a", { role: "tab", href: x.href, "aria-selected": x.id === o.on }, x.label))), tabPanel: (o, ...kids) => el("div", { className: `cc-leafp ${o.cls || ""}`, hidden: !o.on }, ...kids),
     chip: vm => el("a", { href: vm.href, className: "cc-chip" }, vm.label, vm.sub ? ` (${vm.sub})` : ""),
     personChip: (p, sub) => ({ href: href("character", p.id), label: p.name, sub }), placeChip: pl => ({ href: href("place", pl.id), label: pl.name }),
     questRow: q => ({ href: href("quest", q.id), title: q.title, badge: q.statusLabel }),
@@ -499,7 +501,7 @@ test("17 · view: an arc's page — pure of the visit state; timeline, open item
   assert.match(s, /Arcos secundariosA World Thread/); assert.match(s, /Arcos relacionadosThe Past of Mortis Suspendido · Sesiones 1–3/, "no moment in common: its state and sessions");
   assert.doesNotMatch(s, /Resolución/, "an active arc shows no resolution");
   assert.match(s, /A World Thread Comparten: Back to the chapel/, "what ties two arcs: the moments both hold");
-  assert.match(text(V.details.arc.render(ui, "world-thread")[1]), /ResoluciónIt was settled\.Evolución/);
+  assert.match(text(V.details.arc.render(ui, "world-thread")[1]), /ResoluciónIt was settled\.[\s\S]*Evolución/);
   assert.match(text(V.details.arc.render(ui, "mortis-past")[1]), /Abierto en sus acontecimientos.*Who was Caval to him\?/);
 });
 

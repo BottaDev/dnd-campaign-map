@@ -301,7 +301,7 @@ await check("detail · beside the list at 1280: sides, moments grouped by sessio
   assert(await page.isVisible(".cc-bt-block a[href$='/battle/fx-clearing']"), "and back: the character's battles, in their tab");
   await page.goBack();
   await page.waitForSelector(".cc-bt .cc-doc-h");
-  eq(hashOf(page), "#/battles/battle/fx-clearing", "Back returns to the battle");
+  eq(hashOf(page), "#/battles/battle/fx-clearing/sides", "Back returns to the battle");
   assert(await page.isVisible(".cc-bt-sides"), "to the part that was open");
   await tab(page, "development");
   await page.click(".cc-bt-development a[href$='/event/s15_04']");
@@ -365,7 +365,7 @@ await check("blocks · a character, an event, a session and a place (with what l
   const aft = await block("#/chronicle/event/s15_08", "Parte de un enfrentamiento");
   assert(/Después/.test(aft[0]), "an aftermath event knows its battle");
   await block("#/sessions/session/15/battles", "Enfrentamientos de la sesión");
-  const place = await block("#/places/place/vasselheim-mountain", "Enfrentamientos acá");
+  const place = await block("#/places/place/vasselheim-mountain/battles", "Enfrentamientos acá");
   assert(/en The clearing on the mountain|en El claro/i.test(place[0]), `inside: ${place[0]}`);
   await go(page, "#/sessions/session/16");
   await page.waitForSelector(".cc-doc-h");
@@ -477,7 +477,7 @@ await check("undated · placed by what bounds it in both orders, found by its pl
   await tab(page, "development");
   assert(await page.isVisible(".cc-bt-development .cc-muted:has-text('no hay momentos registrados')"), "says that the fight itself is not recorded");
   assert(await page.isVisible(".cc-bt-fold[open] a[href$='/event/s8_01']"), "what is known stays open");
-  for (const [hash, title] of [["#/places/place/kraghammer", "Enfrentamientos acá"], ["#/sessions/session/8/battles", "Enfrentamientos de la sesión"], ["#/quests/quest/cassandra/battles", "Enfrentamientos de esta misión"]]) {
+  for (const [hash, title] of [["#/places/place/kraghammer/battles", "Enfrentamientos acá"], ["#/sessions/session/8/battles", "Enfrentamientos de la sesión"], ["#/quests/quest/cassandra/battles", "Enfrentamientos de esta misión"]]) {
     await go(page, hash);
     await page.waitForSelector(".cc-doc-h");
     const row = (await heard(page, `.cc-bt-block:has(.cc-h2:has-text('${title}')) a[href$='/battle/fx-undated']`))[0];
@@ -698,7 +698,7 @@ await check("page · a long text starts short and opens whole in its place; a wo
     await page.evaluate(() => { location.hash = "#/battles/battle/fx-long"; }); await page.waitForSelector(".cc-bt-tabs");
     for (const id of PARTS) { await tab(page, id); await page.$$eval(".cc-bt details", ds => ds.forEach(d => { d.open = true; })); await noOverflow(page); }
   }
-  await page.reload(); await page.waitForSelector(".cc-more");
+  await tab(page, "outcome"); await page.reload(); await page.waitForSelector(".cc-more");
   const shown = () => page.$eval(".cc-bt-story", e => e.innerText.replace(/\s+/g, " ").trim());
   const short = await shown(); assert(!short.includes("until it was over") && /… Seguir leyendo$/.test(short), `short: ${short}`);
   await page.focus(".cc-more > summary"); await page.keyboard.press("Enter");

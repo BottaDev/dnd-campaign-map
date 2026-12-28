@@ -90,7 +90,7 @@
 
 /* The strip of tabs, stuck under the entry's bar; narrower than its tabs, it scrolls by itself */
 .cc-doctabs{--at:61px;position:sticky;top:var(--at);z-index:5;margin:0 0 20px;padding:0 8px;border:1px solid var(--sec-line);border-top-color:var(--deep-line);border-radius:0 0 var(--r-panel) var(--r-panel);background:var(--sec);box-shadow:var(--panel-shadow);}
-.cc-doctabs>.cc-leaf{padding:0 12px;}
+.cc-doctabs>.cc-leaf{padding:0 12px;} .cc-doctabs:not(.cc-ehead+.cc-doctabs){margin-top:14px;border-radius:var(--r-panel);}     /* under something else than the banner, a strip of its own */
 @container entry (max-width:899px){
   .cc-doctabs{gap:2px;} .cc-doctabs>.cc-leaf{--em:23px;flex:1 0 auto;flex-flow:row wrap;justify-content:center;align-content:center;gap:4px 5px;min-height:62px;padding:4px 9px;font-size:var(--fs-meta);line-height:1.15;} .cc-doctabs>.cc-leaf>.cc-em{flex:none;margin:0 calc(50% - 11.5px);}
 }

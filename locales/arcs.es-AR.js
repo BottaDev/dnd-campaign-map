@@ -49,6 +49,7 @@
       hypothesis: "Hipótesis",
       resolution: "Resolución",
       evolution: "Evolución",
+      tab: { aria: "Partes del arco", now: "Situación", links: "Vínculos" },
       alsoInvolved: "También nombra a",
       inBeats: { one: "en {count} momento", other: "en {count} momentos" },
       more: { one: "Ver 1 más", other: "Ver {count} más" },

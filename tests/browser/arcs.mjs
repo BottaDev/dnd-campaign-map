@@ -72,6 +72,7 @@ const pick = async (page, key, value) => { await openFilters(page); await page.s
 const shut = async page => { if (await page.locator(".cc-sheet-f").count()) { await page.click(".cc-sheet-f .cc-btn:last-child"); await page.waitForSelector(".cc-sheet", { state: "detached" }); } };
 const fits = page => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1);
 
+const part = async (page, id) => { await page.click(`.cc-arc [role=tab][data-tab=${id}]`); await page.waitForSelector(`.cc-arc-part.is-${id}:visible`); };     // one of an arc's parts
 await check("arcs · no file (404) or an empty one: no tab, the empty state, the rest of the chronicle intact", async () => {
   for (const arcs of [404, []]) {
     const { ctx, page } = await open(DESKTOP, "#/chronicle", { arcs });
@@ -195,16 +196,18 @@ await check("arcs · an arc beside the list: timeline, open items, links keep th
   eq(await page.locator(".cc-arc-sec.is-related .cc-relrow").count(), 1, "related arc");
   assert(/Fixture arc of Mortis/.test(await page.textContent(".cc-arc-sec.is-related")), "which one");
   assert(/Suspendido, Sesiones 2, 10, 12, 16/.test(clean(await page.textContent(".cc-arc-sec.is-related"))), "with no moment in common: its state and sessions");
+  eq(await page.$$eval(".cc-arc [role=tab]", ts => ts.map(x => [x.dataset.tab, document.getElementById(x.getAttribute("aria-controls")).checkVisibility()])), [["now", true], ["story", false], ["links", false]], "one part at a time, where it stands first; all of them on the page");
+  await part(page, "story");
   await page.click(".cc-arc-tl .cc-beat-a >> nth=0");
   await page.waitForFunction(() => /^#\/arcs\/event\//.test(location.hash));
   assert(/En los arcos narrativos/.test(await page.textContent(".cc-detail")), "the event page's block");
   await page.goBack();
-  await page.waitForFunction(() => location.hash === "#/arcs/arc/fx-sorfon");
+  await page.waitForFunction(() => location.hash === "#/arcs/arc/fx-sorfon/story");
   await page.click(".cc-arc-tl .cc-beat.is-suspected .cc-beat-a");
   await page.waitForSelector(".cc-arc-block.is-event");
   assert(/Paso, vínculo con el arco sin confirmar, Activo/.test(clean(await page.textContent(".cc-arc-block.is-event"))), "the event's page words the mark the same way");
   await page.goBack();
-  await page.waitForFunction(() => location.hash === "#/arcs/arc/fx-sorfon");
+  await page.waitForFunction(() => location.hash === "#/arcs/arc/fx-sorfon/story");
   await page.screenshot({ path: path.join(OUT, "arcs-desktop-detail.png") });
   await ctx.close();
 });
@@ -244,7 +247,7 @@ await check("arcs · blocks on character, quest, session and place pages; protag
   assert(sorfon.some(r => /Arco de prueba de Sorfon.*Protagonista/.test(r)) && sorfon.some(r => /Fixture arc of Mortis.*Aparece/.test(r)), `Sorfon: ${sorfon}`);
   eq(sorfon.filter(r => !/Individual|Mundo/.test(r)), [], "each row says what kind of arc it is");
   eq(await page.$$eval(".cc-arc-block .cc-arc-state", els => els.map(e => e.title.replace(/\s/g, " ")).filter(Boolean).every(x => /^(Activo|Suspendido) · Individual$/.test(x))), true, "and so does the state's title");
-  for (const [hash, title] of [["#/quests/quest/temple-sarenrae/arcs", "Forma parte de los arcos"], ["#/sessions/session/16/arcs", "Arcos que avanzaron"], ["#/places/place/temple-of-sarenrae", "Arcos que pasan por acá"]]) {
+  for (const [hash, title] of [["#/quests/quest/temple-sarenrae/arcs", "Forma parte de los arcos"], ["#/sessions/session/16/arcs", "Arcos que avanzaron"], ["#/places/place/temple-of-sarenrae/arcs", "Arcos que pasan por acá"]]) {
     await page.evaluate(h => { location.hash = h; }, hash);
     await page.waitForFunction(t => [...document.querySelectorAll(".cc-arc-block .cc-h2")].some(e => e.textContent.includes(t)), title);
   }
@@ -413,7 +416,7 @@ await check("arcs · phone: everything that can be tapped on an arc's page takes
   assert(await page.locator(".cc-arc-refs .cc-a").count() > 0 && await page.locator(".cc-arc-facts .cc-a").count() > 1 && await page.locator(".cc-arc-tl .cc-beats-h").count() > 1 && await page.locator(".cc-arc-sec.is-situation .cc-a").count() === 1, "every kind of link is on the page");
   for (const width of [375, 390, 320]) {
     await page.setViewportSize({ width, height: 812 });
-    eq([await small(), await fits(page)], [[], true], `${width} px`);
+    for (const id of ["now", "links", "story"]) { await part(page, id); eq([await small(), await fits(page)], [[], true], `${width} px, ${id}`); }
   }
   assert(await page.locator(".cc-beat-k .cc-facts > *").count() > 5, "marks to measure");
   const over = await page.$$eval(".cc-beat-k .cc-facts > :not(.cc-sr)", els => els.filter(e => e.getBoundingClientRect().right > e.closest(".cc-beat-a").getBoundingClientRect().right + .5).map(e => e.textContent));
@@ -470,7 +473,7 @@ await check("arcs · where an arc stands, at the top of its page: state, session
 await check("arcs · a long arc: each session folds but the latest, saying what weighed in it; every moment stays one tap away, none lost", async () => {
   const beats = [["s1_02", "revelation"], ["s1_03", "step"], ["s2_01", "decision"], ["s2_04", "conflict"], ["s12_01", "turning"], ["s12_02", "step"], ["s16_01", "revelation"], ["s16_02", "step"]].map(([eventId, role]) => ({ eventId, role }));
   const { ctx, page } = await open(PHONE, "#/arcs", { arcs: [{ id: "fx-long", title: "Fixture long arc", summary: "Fixture.", status: "active", scope: "individual", protagonistIds: ["sorfon"], beats }] });
-  await page.evaluate(() => { location.hash = "#/arcs/arc/fx-long"; });
+  await page.evaluate(() => { location.hash = "#/arcs/arc/fx-long/story"; });
   await page.waitForSelector(".cc-arc-fold");
   const folds = await page.$$eval(".cc-arc-fold", ds => ds.map(d => [d.open, d.querySelectorAll(".cc-arc-key .cc-em").length, d.querySelectorAll(".cc-beat-a").length, d.querySelector("a.cc-beats-h").getAttribute("href")]));
   eq(folds, [[false, 1, 2, "#/arcs/session/1"], [false, 2, 2, "#/arcs/session/2"], [false, 1, 2, "#/arcs/session/12"], [true, 1, 2, "#/arcs/session/16"]], "the latest open; the marks of what weighed; each session's own page");
@@ -491,8 +494,8 @@ await check("arcs · a long summary starts short and opens whole; a word longer 
     await page.setViewportSize({ width, height });
     await page.evaluate(() => { location.hash = "#/arcs"; }); await page.waitForSelector(".cc-arccard:visible");
     for (const view of ["detailed", "compact"]) { await density(page, view); eq(await wide(), [], `${width}, ${view}`); }
-    await page.evaluate(() => { location.hash = "#/arcs/arc/fx-sorfon"; }); await page.waitForSelector(".cc-arc-strip"); await page.$$eval(".cc-arc details", ds => ds.forEach(d => { d.open = true; }));
-    eq(await wide(), [], `${width}, the page`);
+    await page.evaluate(() => { location.hash = "#/arcs/arc/fx-sorfon"; }); await page.waitForSelector(".cc-arc-strip");
+    for (const id of ["story", "links", "now"]) { await part(page, id); await page.$$eval(".cc-arc details", ds => ds.forEach(d => { d.open = true; })); eq(await wide(), [], `${width}, the page, ${id}`); }
   }
   await page.reload(); await page.waitForSelector(".cc-arc .cc-more");
   const shown = () => page.$eval(".cc-arc .cc-more", e => e.innerText.replace(/\s+/g, " ").trim());

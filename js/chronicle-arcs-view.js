@@ -279,9 +279,16 @@
     const rel = (cls, key, ids) => (ids.length ? part(ui, cls, t(key), null,
       h("div", { className: "cc-rows" }, ids.map(x => arcRow(ui, m.arcById.get(x), tie(m.arcById.get(x)))))) : null);
 
-    return [{ kindLabel: t("kinds.arc") }, h("div", { className: "cc-arc" }, head, strip, byline, lead, english,
-      situation, open, resolution, unfolded, involved, quests, places, facts,
-      rel("is-parent", "arcs.parent", arc.parentId ? [arc.parentId] : []), rel("is-children", "arcs.children", arc.childIds), rel("is-related", "arcs.related", arc.relatedIds))];
+    // Its parts, one at a time, the open one in the address (ui.tabs): where it stands, how it unfolded, and who and what it ties.
+    const links = [involved, quests, places, rel("is-parent", "arcs.parent", arc.parentId ? [arc.parentId] : []), rel("is-children", "arcs.children", arc.childIds), rel("is-related", "arcs.related", arc.relatedIds)].filter(Boolean);
+    const pages = [{ id: "now", label: t("arcs.tab.now"), emblem: "arc", body: [byline, lead, english, situation, open, resolution, facts] },
+      unfolded ? { id: "story", label: t("arcs.evolution"), emblem: "turning", n: arc.beats.length, body: [unfolded] } : null,
+      links.length ? { id: "links", label: t("arcs.tab.links"), emblem: "bond", body: links } : null].filter(Boolean);
+    const at = pages.some(p => p.id === ui.route.tab) ? ui.route.tab : "now", tid = `cc-arc-${arc.id}`;
+    const parts = pages.length < 2 ? pages[0].body : [ui.tabs({ id: tid, label: t("arcs.tab.aria"), on: at, cls: "cc-doctabs", pick: x => ui.openTab(x === "now" ? null : x),
+      tabs: pages.map(({ id: pid, label, emblem, n }) => ({ id: pid, label, emblem, n, href: ui.tabHref(pid === "now" ? null : pid) })) }),
+      ...pages.map(p => ui.tabPanel({ id: tid, tab: p.id, on: p.id === at, cls: `cc-arc-part is-${p.id}` }, ...p.body))];
+    return [{ kindLabel: t("kinds.arc") }, h("div", { className: "cc-arc" }, head, strip, ...parts)];
   }
 
   // ── Blocks at the end of other pages: the arcs an entry belongs to (none → nothing), latest update first; beyond

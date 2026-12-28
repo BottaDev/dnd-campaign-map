@@ -491,6 +491,7 @@
       allTies: { one: "Ver {count} relación", other: "Ver las {count} relaciones" },
     },
     place: {
+      tab: { events: "Qué pasó", notes: "Registros" },
       crumbsAria: "Ubicación",
       aka: "También registrado como {list}",
       planar: "Otro plano de existencia: no tiene lugar en el mapa de Exandria.",

@@ -49,6 +49,7 @@
       hypothesis: "Hypothesis",
       resolution: "Resolution",
       evolution: "How it unfolded",
+      tab: { aria: "Parts of the arc", now: "Situation", links: "Ties" },
       alsoInvolved: "Also names",
       inBeats: { one: "in {count} moment", other: "in {count} moments" },
       more: { one: "Show 1 more", other: "Show {count} more" },

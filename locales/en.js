@@ -491,6 +491,7 @@
       allTies: { one: "See {count} relationship", other: "See all {count} relationships" },
     },
     place: {
+      tab: { events: "What happened", notes: "Logs" },
       crumbsAria: "Location",
       aka: "Also recorded as {list}",
       planar: "Another plane of existence — it has no place on the map of Exandria.",
