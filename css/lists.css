@@ -3,7 +3,7 @@
 /* ── Quests ── one bar: the tabs, the search, whose (the party's seal and a portrait each). Where they do not fit in one
    line the tabs keep the first; on phones they stand under the bar, which stays one line tall. */
 .cc-toolbar.is-tabbed{gap:6px 14px;}
-.cc-toolbar.is-tabbed>.cc-searchrow{flex:1 1 400px;}
+.cc-toolbar.is-tabbed>.cc-searchrow{flex:1 1 400px;flex-wrap:nowrap;} .cc-toolbar.is-tabbed>.cc-searchrow>.cc-search{flex:1 1 0;}     /* the portraits beside the search, also beside an entry */
 .cc-toolbar>.cc-qtabs{flex:none;max-width:100%;margin:-8px 0;border:0;} .cc-toolbar>.cc-qtabs .cc-leaf{min-height:60px;padding:0 11px;gap:8px;border-radius:0;}
 @container page (max-width:1199px){ .cc-toolbar>.cc-qtabs{flex:1 0 calc(100% + 16px);max-width:none;margin:-8px -8px 0;border-bottom:1px solid var(--sec-line);} .cc-toolbar>.cc-qtabs .cc-leaf{min-height:50px;} }
 .cc-who{flex:none;display:flex;gap:4px;}

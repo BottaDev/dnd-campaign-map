@@ -1799,7 +1799,7 @@ await check("tour · the main tour: eight steps by real clicks and “Siguiente�
   s = await tourStepNext(page);
   eq([s.title, s.hash, s.progress], ["Sesiones", "#/sessions", "Paso 3 de 8"], "Sessions — always explained");
   assert(/^cc-cover/.test(s.active.cls), "a real session: the latest");
-  assert(s.text.includes("Anteriormente en…"), "and where to catch up");
+  assert(s.text.includes("La última está arriba, con su resumen"), "and where to catch up");
   s = await tourStepNext(page);
   eq([s.title, s.hash], ["Misiones", "#/quests"], "Quests");
   assert(/cc-qtabs/.test(s.active.cls) && !s.active.inert, "the tabs, usable");
@@ -2202,7 +2202,7 @@ await check("help · centre: three tours with “Hecho”, answers that fold, ev
   eq(await page.$$eval(".cc-gl-facts:not(.is-controls) .cc-gl-row", rs => [rs.length, rs.every(r => r.querySelector("svg.cc-ico") && r.textContent.trim()), new Set(rs.map(r => r.querySelector("svg").innerHTML)).size]), [20, true, 20], "what each icon of the lists stands for: a drawing and its words");
   // A finger has no tooltip: any control of the lists that says no word on a phone is explained here, by the same drawing.
   const listed = await page.$$eval(".cc-gl-facts svg", ss => ss.map(s => s.innerHTML));
-  eq(await page.$$eval(".cc-gl-facts.is-controls .cc-gl-row", rs => rs.map(r => r.textContent.trim().split(":")[0])), ["Compacta", "Detallada", "Calendario", "Grafo", "Filtros", "Ver en el mapa", "Buscar en toda la crónica", "Guardar en favoritos", "Restablecer vista"], "the buttons");
+  eq(await page.$$eval(".cc-gl-facts.is-controls .cc-gl-row", rs => rs.map(r => r.textContent.trim().split(":")[0])), ["Compacta", "Detallada", "Calendario", "Grafo", "Filtros", "Ordenar sesiones", "Ver en el mapa", "Buscar en toda la crónica", "Guardar en favoritos", "Restablecer vista"], "the buttons");
   const lists = await ctx.newPage(), mute = [];
   for (const hash of ["#/now", "#/chronicle", "#/chronicle/calendar", "#/sessions", "#/quests", "#/characters", "#/characters/graph", "#/places", "#/arcs", "#/battles", "#/quests/quest/ashardalon", "#/battles/battle/hunt-for-elias"]) {
     await lists.goto(BASE + hash); await lists.waitForSelector(":is(.cc-main,.cc-detail) h1", { state: "attached" }); await lists.waitForTimeout(150);

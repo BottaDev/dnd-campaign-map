@@ -3097,7 +3097,7 @@ class Component extends DCLogic {
     // What the lists say with an icon and a number or a date (ui.fact): a finger has no tooltip, so each has its word here.
     const facts=["commitment","deadline","quest","objective","arc","combat","event","session","played","calendar","rest","place","character","open","note","relation","captured","escaped","died","late"].map(k=>({ icon:iconOf(k), label:t(`glossary.fact.${k}`) }));
     // The controls that say no word on a phone, by the name each one has in the page.
-    const controls=Object.entries({ compact:"view.compact", detailed:"view.detailed", calendar:"calendar.mode", graph:"graph.mode", filter:"chronicle.filters", target:"common.viewOnMap", search:"search.dialogAria", star:"saved.add", undo:"graph.resetView" })
+    const controls=Object.entries({ compact:"view.compact", detailed:"view.detailed", calendar:"calendar.mode", graph:"graph.mode", filter:"chronicle.filters", sort:"sessions.orderAria", target:"common.viewOnMap", search:"search.dialogAria", star:"saved.add", undo:"graph.resetView" })
       .map(([k,s])=>({ icon:iconOf(k), label:t(s)+(M.VIEWS.includes(k)?`: ${t(`view.${k}Title`)}`:"") }));
     return { families, statuses, map, facts, controls, approx:t("common.dayApprox",{n:12}) };
   }
