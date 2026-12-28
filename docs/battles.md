@@ -80,7 +80,8 @@ use. With core events `bound` is null and `knownFrom` empty.
 **How everyone ended:** `fateOf(b, personId)` → `{fate, side, participant}`, the last outcome recorded for them, else `left`
 (a recorded `leftAt` and no outcome), else `unknown`; `tally(b)` → `{count, sides: [{side, count, moved, fates: [{fate,
 personIds}]}]}`, each person once, on the side they ended on (`moved` = those who left it for another), fates in
-`FATE_TONES` order. Nothing is inferred: a missing outcome is `unknown`, never `survived`. `endings(b)` → `[{fate, count, lines:
+`FATE_TONES` order. Nothing is inferred: a missing outcome is `unknown`, never `survived`. `FATE_ICON` gives each way of ending its icon, one
+table for every page (`peer("battles").FATE_ICON` for Characters and the character's page). `endings(b)` → `[{fate, count, lines:
 [{side, eventId, personIds}]}]` is the same people by outcome, the gravest first (`dead`, `captured`, `defeated`, `escaped`, `left`,
 `moved`, `survived`, `unknown`; none empty): a line is the people of one side whom the same event tells of — the recorded evidence, or
 the event they withdrew in; `null` when none is recorded —; whoever changed sides is under `moved` too.

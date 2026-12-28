@@ -3,6 +3,8 @@
 > Etapa 5 · QA independiente, sin participación en el desarrollo. **Informe final**, 28-12-2026: segunda ronda, sobre `c6ae9da`, comparada con lo publicado (`e039161`).
 > Casos: [QA_TEST_CASES.md](QA_TEST_CASES.md). Metas: [plan, §9](../plans/UX_IMPLEMENTATION_PLAN.md#9-criterios-de-aceptación).
 
+> **Después de esta ronda (Team Lead, 28-12-2026).** QA-15, QA-16, QA-17 y QA-18 quedaron corregidos, y pasaron otra vez todas las pruebas del proyecto. Los tres primeros tienen una prueba automática nueva; el cuarto se revisó en pantalla. El QA independiente no volvió a mirarlos. QA-07 queda como está: lo que resta en Ahora son títulos, nombres y frases del registro, y acortarlas sería recortar lo escrito. El resto del informe describe la versión que se probó.
+
 ## 1. Resumen
 
 **Se puede publicar.** No queda ningún hallazgo alto. Conviene corregir antes dos detalles medianos, porque son textos que dicen algo inexacto:

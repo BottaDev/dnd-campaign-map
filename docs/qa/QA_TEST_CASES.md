@@ -90,6 +90,8 @@
 | A-09 | Contraste de íconos y bordes | 247 íconos y 78 bordes contra el fondo dibujado; se pide 3 : 1 | PASA: íconos 5,2 y campos 3,7 como mínimo. El borde de los botones da 2,3 o menos, pero su ícono o palabra alcanza. No incluye los dibujos sobre el mapa ni el grafo |
 | A-10 | Íconos con número | En listas, comprobar que el mismo ícono no cuente cosas distintas sin decirlo | FALLA: QA-18 |
 
+> **Después de esta ronda:** QA-15 a QA-18 se corrigieron ([informe](QA_UX_REPORT.md)). Los resultados de estas tablas son los de la versión que se probó.
+
 ## Fallas y casos límite
 
 | Id | Qué | Cómo | Resultado |

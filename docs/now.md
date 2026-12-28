@@ -8,7 +8,7 @@ now, `docs/plans/UX_IMPLEMENTATION_PLAN.md`; its criteria (AC-20 to AC-27): `doc
 
 | File | Role |
 |---|---|
-| `js/chronicle-now.js` | `ChronicleNow`: pure module, registered with `ChronicleModel.use` (`id:"now"`, `order:50`; hooks `build`, `validate`; `api`: `questRole`, `questOwner`, `memberOf`, `castOf`, `castFilter`, `castOptions`) |
+| `js/chronicle-now.js` | `ChronicleNow`: pure module, registered with `ChronicleModel.use` (`id:"now"`, `order:50`; hooks `build`, `validate`; `api`: `questRole`, `questOwner`, `memberOf`, `lastOf`, `castOf`, `castFilter`, `castOptions`) |
 | `js/chronicle-now-view.js` | `ChronicleViews.register`: the section `now` |
 | `locales/now.{en,es-AR}.js` | the `now` namespace (same keys in both; every key is used) |
 | `css/now.css` | `.cc-now-*`: only the arrangement, tokens only. The head, plates, folds, rows and deadlines are the shared pieces of `css/base.css` (`docs/DESIGN_SYSTEM.md`) |
@@ -72,7 +72,8 @@ party) · `direct` (named with some others) · `secondary` (not named, in one of
 when it names no member. Both are the feature's `api`: other sections read them through `ChronicleModel.peer("now")`.
 
 On a card a `direct` quest reads in one of two ways (`shared[].theirs`): *Compartido con …* when no protagonist is recorded,
-*En un objetivo de …* when it is recorded as somebody else's own goal and only names this member too.
+*En un objetivo de …* when it is recorded as somebody else's own goal and only names this member too. The latter goes last on
+the card and is never in the number: `questIds` = their goals and the shared ones, the same quests as *De quién* finds in Quests.
 
 ## The page, in order
 
@@ -172,9 +173,9 @@ record per character, cached per model, nothing written on the people.
 `castOptions(model, filters, ids?)` = what each filter offers with the others as they stand: only values that match somebody,
 each with how many (the one chosen stays, to be taken back). `memberOf(model, id)` = a party member's record in `nowOf`, for
 their counters in Characters, the index of their page and its first block: one source, so the same number stands beside the same
-icon everywhere. `lastOf(model, id)` = the latest event that has somebody, `{eventId, session, present, placeId}`: a party member
-was there, and has its place (*Última escena*); anyone else is only named by it, and never gets a place from it (*Última
-mención*). Without this feature Characters has its list and search, no
+icon everywhere. `lastOf(model, id)` = the last the records say of somebody, `{eventId, session, present, placeId}`: a party member
+was in their latest event, and has its place (*Última escena*); anyone else is only named by it, and never gets a place from it
+(*Última mención*) — or by the log of a later session, which is then the last word (`eventId` null). Without this feature Characters has its list and search, no
 filters.
 
 ## When a session is added
