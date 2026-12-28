@@ -81,7 +81,10 @@ use. With core events `bound` is null and `knownFrom` empty.
 (a recorded `leftAt` and no outcome), else `unknown`; `tally(b)` → `{count, sides: [{side, count, moved, fates: [{fate,
 personIds}]}]}`, each person once, on the side they ended on (`moved` = those who left it for another), fates in
 `FATE_TONES` order. Nothing is inferred: a missing outcome is `unknown`, never `survived`. `FATE_ICON` gives each way of ending its icon, one
-table for every page (`peer("battles").FATE_ICON` for Characters and the character's page). `endings(b)` → `[{fate, count, lines:
+table for every page (`peer("battles").FATE_ICON` for Characters and the character's page), and `FATE_EMBLEM`, beside it, its
+filled emblem (the same names; `moved` → `faction`). `emblemOf(b)` = the battle's: its main result's tone, `combat` while it goes on,
+`unknown` when no result is recorded — never worked out from how anybody ended; `momentEmblem(b, role)` = what a moment wears on the
+timeline (`ROLE_EMBLEM`; the outcome wears the result's; what surrounds the fight, none). `endings(b)` → `[{fate, count, lines:
 [{side, eventId, personIds}]}]` is the same people by outcome, the gravest first (`dead`, `captured`, `defeated`, `escaped`, `left`,
 `moved`, `survived`, `unknown`; none empty): a line is the people of one side whom the same event tells of — the recorded evidence, or
 the event they withdrew in; `null` when none is recorded —; whoever changed sides is under `moved` too.
@@ -98,11 +101,11 @@ Soft dependencies: the calendar through `ChronicleModel.peer("calendar")` (contr
 the same in the page and in Node — never required from here; no calendar, a calendar without `spanOf`, or one that
 throws leaves `when` null. Arcs through `ev.arcIds` / `model.arcById` only.
 
-API: `STATUS`, `SCALES`, `RESULTS` (result → tone), `INVOLVEMENT`, `PERSONAL_OUTCOMES`, `MOMENT_ROLES`, `CORE_ROLES`, `FATE_TONES`, `FIELDS`;
+API: `STATUS`, `SCALES`, `RESULTS` (result → tone), `INVOLVEMENT`, `PERSONAL_OUTCOMES`, `MOMENT_ROLES`, `CORE_ROLES`, `FATE_TONES`, `FATE_ICON`, `FATE_EMBLEM`, `FATE_ORDER`, `ROLE_EMBLEM`, `FIELDS`;
 `has`, `all`, `find(model, q)` (`findIn`; a number = that session), `list(model, {query, session, person, place, result,
 scale, order})` (AND; place includes sub-places; `result`: a result of the main outcome, `"ongoing"`, `"none"`; the scale never changes
 the order), `filterOptions` (only what the data holds),
-`mainOutcome`, `roleIn`, `sidesOf` (a person's sides in the order they joined them), `sideOf`, `sessionsOf`, `fateOf`, `tally`, `endings`,
+`mainOutcome`, `emblemOf`, `momentEmblem`, `roleIn`, `sidesOf` (a person's sides in the order they joined them), `sideOf`, `sessionsOf`, `fateOf`, `tally`, `endings`,
 `mentionOf`, `byFirst(order)`, `forEvent`/`forPerson`/`forSession`/`forPlace`/`forQuest`/`forArc`, and for the dashboard
 `ongoing(model)`, `recent(model, n=3)` (dated battles only) and `pendingFates(model)` (contract v1.5) → `[{battleId, personId,
 sideId, outcome, evidence, session, later: {eventId, session, text} | null, mention: {eventId, session} | null}]`: the
@@ -135,15 +138,18 @@ Codes added beyond the plan: `unknown-certainty`, `duplicate-participant`, `no-s
   once the data holds both — visit state in `ui.local`, a count on the button, *Borrar filtros*), *Antiguos / Recientes
   primero*. The count names what the list is narrowed to ("1 de 2 enfrentamientos · Ayante"); with the panel folded, *Borrar
   filtros* stands beside it.
-- The list has two densities (`ui.view`; the switch, `ui.density()`, in the heading's band). **Compact**: `ui.line`, the swords, the title and
-  one quiet line of facts — each recorded result with its icon, its word and its side, "Escaramuza", the date or what bounds it, the place
-  ("Templo de Sarenrae +2" when there are more than two, all of them for a screen reader and the mouse) —, the party's portraits at the end;
-  from 760 px of page width the facts stand beside the title. **Detailed**: the card with the text and the same facts. Only what was won,
-  lost or died takes a colour (`loud`): a withdrawal or a prisoner keeps the quiet ink, the warm orange being a deadline's. Cards reuse
-  `.cc-qcard` with the verdict's tone: ongoing → `active`, inconclusive → `undecided`, none → `other`, and every
-  other result its own name (`victory`, `defeat`, `retreat`, `interrupted`, `ambiguous`), each with its icon; fates have theirs too (`survived`, `died`,
-  `captured`, `escaped`), never a quest's: a victory is not a finished task and its card does not dim. The badge always names the side, first: "El grupo: victoria",
-  "Haftifaflmorhen: retirada" — a bare "Retirada" on the dragon's card read as the party's.
+- The page is a desk (`.cc-page.is-desk`). Every battle is a tile lit from its emblem in the colour of its result
+  (`.cc-bt-card.tone-<tone>`), in two densities (`ui.view`; the switch, `ui.density()`, in the heading's band). **Compact**: `ui.line`
+  with the emblem in a medallion, the title, a quiet line of facts — each recorded result, "Escaramuza", the date or what bounds it,
+  the place ("Templo de Sarenrae +2" when there are more than two, all of them for a screen reader and the mouse) —, how many
+  ended it each way (`.cc-pip`, an emblem and a number, said whole to a screen reader) and the party's figures. **Detailed**
+  (`.is-full`): the emblem large, the result in words, the first clause of the text and everyone as a figure under how they
+  ended it.
+- **Whose result it is.** The page's own party, named exactly as the page names it, with a victory, a defeat or a withdrawal reads
+  «Victoria del grupo»; any other side keeps its name first: "Haftifaflmorhen: retirada" — a bare "Retirada" on the dragon's
+  card read as the party's. Tones: ongoing → `active`, inconclusive → `undecided`, none → `other`, and every other result its own name.
+  Fates have theirs too (`survived`, `died`, `captured`, `escaped`), never a quest's. `retreat`, `interrupted` and `escaped`
+  share the cool ink: the warm orange is a deadline's.
 - A skirmish says *Escaramuza* on its card (with a lesser title), its page's kicker, its rows and its search result; a battle
   needs no word.
 - Without a date: "Fecha desconocida · a más tardar el Día 32" / "Date unknown · Day 32 at the latest" (it may have been
@@ -151,28 +157,31 @@ Codes added beyond the plan: `unknown-certainty`, `duplicate-participant`, `no-s
   session it was fought in — on the page (linked to the event that bounds it, never to a calendar day) and the search result;
   a line, a card or a row says only what bounds it, and the whole phrase to a screen reader and the mouse.
 - `#/<section>/battle/<id>`, in this order:
-  - kicker, title;
-  - the **summary** (`.cc-bt-sum`): every recorded result, with the event that proves it; the byline — when (linked to
-    `#/chronicle/calendar/<dateKey>`, with the calendar's `labelFor` date when it is loaded), at which sessions and where, each after its
-    own mark (`.cc-by`) —; *N participantes conocidos*; *Al terminar el combate* (`endings`): a line per outcome, its icon and how many, then
-    the people, each a link, with the event that tells it, and their side when an outcome befell several sides (for an ongoing battle only what
-    is recorded so far) — beside the outcome, or under it in a narrow entry (beside the list on a small screen). On a phone it ends within the first screen;
-  - the battle's text; then what came of it: *Consecuencias* (stored, then "Según los acontecimientos") and *Recompensas*,
-    each with its event as a source;
-  - *Bandos* (with how many): one `section` per side, with the record's note about its result ("Victoria: …") unless one of its people's
-    notes says just that; the party's own first, then "Junto al grupo en este combate"; per person the portrait and the name, how the battle ended for them, their note, the linked facts (involvement, joined, withdrew or changed
-    side, evidence — unless the summary has it already —, last mention) and "Después: …" when `later` is recorded; neutral sides dashed and labelled;
-    One linked fact stands beside the name when there is room, several take their own line;
-  - *Desarrollo* (`ui.beats`): over `FOLD_OVER` (8) moments in several sessions, each session is a closed fold naming its turning
-    points and outcome; *Antes del combate* / *Después del combate* are folds of their own, open when nothing of the fight
-    itself is recorded. The article is keyed by battle, so a fold never stays open on the next one. Turning points and the
-    outcome are marked through `data-role`. No internal index: `#anchors` belong to the router, and the folds do that job;
-  - *Contexto*, *Misiones*, *Arcos narrativos* (`ui.entityRow("arc", …)` when arcs are loaded).
+  - the **banner** (`ui.entryHead`, `.cc-bt-banner`): the result's emblem, kicker, title and every recorded result with the event that
+    proves it (`.cc-bt-outs`); under it, the byline — when (linked to `#/chronicle/calendar/<dateKey>`, with the calendar's
+    `labelFor` date when it is loaded), at which sessions (S13 on a phone, whole for a screen reader) and where, each after its own mark (`.cc-by`);
+  - up to four **tabs** (`ui.tabs`), the open one in `ui.local.at` = `{id, tab}`: this visit's, never in the URL, and
+    another battle starts at its first. One part only = no tabs. The parts are all in the page, the others hidden:
+    - *Desenlace*: *Al terminar el combate* (`endings`), a tray per outcome with its emblem, its word and how many; inside, each
+      person a figure over their name (`ui.token`, with the outcome's mark for whoever did not simply survive), the event that tells
+      it and their side when an outcome befell several; *N participantes conocidos*. Then *Qué se supo después*: the recorded
+      `later` or only the last mention, apart, so that how the battle ended for somebody is never read as how they are. Then the text
+      (`ui.more`). With nobody's outcome the tab is not there and the text stands above the parts;
+    - *Bandos*: the first side against the others («vs»), side by side from 460 px of the entry's width; the neutral ones under them, dashed and
+      labelled. A side without a recorded result says so, quietly, and nothing else: no defeat follows from another's victory. In
+      each, the party's own first, then "Junto al grupo en este combate"; who joined, withdrew or changed side, and when; the notes
+      about each one folded under *Qué hizo cada quien* when they are long (`NOTES_OPEN`);
+    - *Desarrollo*: *Contexto* and the moments (`ui.beats` with `mark`: an emblem per role on the line). Over `FOLD_OVER` (8) moments in several
+      sessions, each session is a closed fold naming its turning points and outcome; *Antes del combate* / *Después del combate*
+      are folds of their own, open when nothing of the fight itself is recorded. The article is keyed by battle, so a fold
+      never stays open on the next one. No internal index: `#anchors` belong to the router;
+    - *Consecuencias*: a tile per consequence (stored, then "Según los acontecimientos") and per reward, in the record's words, each
+      opening its event;
+  - under the tabs, always: *Misiones* and *Arcos narrativos*, as tiles with their emblem (`ui.relRow({emblem})`).
   - Touch: on phones every link of the page gives 44 px and none lies over another's words (checked at 320, 375 and 390 px).
-    The names, the sources and a participant's facts are 44 px boxes, several side by side; a "Después: …" is its link whole
-    (`::after` over the entry), and a second link inside it keeps its own area above;
-  - Length: the hunt for Elías, the longest, stays within 3,700 px at 375 px (checked by the browser suite; 3,500 before its
-    arc and what became of its fighters were recorded).
+    A figure and its name are one link;
+  - Length: at 375 and 1280 px the result and the first of its people are on the first screen, and at 375 px the hunt for
+    Elías, the longest, takes at most 2,600 px as it opens (checked by the browser suite; 3,700 before the tabs).
 - A character's page leads to their battles from its top (`actions.character`): *Ver su combate* opens the only one, *Ver sus N
   combates* opens the section filtered by them (its own filter, so it is named, counted and cleared like any other; the old
   search and filters are dropped). The block with the detail is at the page's foot.

@@ -285,8 +285,9 @@ the same modules through `tools/feature-modules.js` (`FEATURES`, `FEATURE_MODULE
   and active-filter chips stay; Characters: the search field stays). `arg` is the route's optional id.
 - `details: { <kind>: { render(ui, id) → [meta, element] | null } }` — `meta` may set `kindLabel`, `mapHref`,
   `prevHref/nextHref…`; `null` = not found. The element must put `ref: ui.headRef` on its `h1` (focus on phones).
-  **The reading pane is memoized** on route, language, layout, model and the section's mode: details and blocks must
-  be pure functions of `(model, id/entity)` — never of `ui.local`.
+  **The reading pane is memoized** on route, language, layout, model and the section's mode: blocks must
+  be pure functions of `(model, id/entity)` — never of `ui.local`; a detail may also read its own feature's `ui.local`
+  (V2: the open tab of its page), which the pane is memoized on too.
 - `blocks` / `actions` per kind return an element or `null`; actions render in the event page's action row (under the
   byline) and in the character page's row (beside *Show in the Chronicle*). Use `ui.action(href, icon, label)`.
 - `searchRow(ui, kind, ent, q)` → `{title, sub, icon?, icoCls?}` or `null` (default icon: `GROUP_ICON[kind]`).

@@ -416,10 +416,10 @@ a.cc-fact{min-height:var(--tap);} a.cc-fact:hover .cc-fact-v{text-decoration:und
 .cc-figs{flex:none;display:flex;} .cc-figs>.cc-fig+.cc-fig{margin-left:calc(var(--fig,64px)*-.26);}
 /* A few numbers of an entry, each its emblem and its figure in a dark lozenge; the words are for a screen reader and the pointer */
 /* Somebody as a figure over their name (tokenEl): the whole of it is their link; .cc-toks lays them on a board */
-.cc-tok{--fig:54px;position:relative;display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;align-content:start;gap:6px;min-width:0;min-height:44px;padding:4px 0;border-radius:var(--r-sm);text-align:center;color:var(--title);transition:background var(--mo-quick) ease;}
+.cc-tok{--fig:54px;position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0;min-height:44px;padding:4px 0;border-radius:var(--r-sm);text-align:center;color:var(--title);transition:background var(--mo-quick) ease;}
 .cc-tok:hover{background:var(--wash);} .cc-tok:active{background:var(--elev);} .cc-tok:hover .cc-tok-n{text-decoration:underline;text-decoration-color:var(--gilt);text-underline-offset:3px;}
 .cc-tok-n{max-width:100%;font-size:var(--fs-sec);font-weight:600;line-height:1.2;overflow-wrap:break-word;} .cc-tok-s{font-size:var(--fs-fine);line-height:1.25;color:var(--muted);}
-.cc-toks{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(33.3% - 4px,100px),1fr));gap:12px 4px;}
+.cc-toks{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(50% - 4px,110px),1fr));gap:12px 4px;}
 .cc-pips{display:flex;flex-wrap:wrap;gap:7px;}
 .cc-pip{--em:17px;display:inline-flex;align-items:center;gap:5px;min-height:28px;padding:0 10px 0 7px;border-radius:999px;background:var(--deep);box-shadow:0 0 0 1px var(--tile-line);font-size:var(--fs-meta);font-weight:700;line-height:1;font-variant-numeric:lining-nums;color:var(--title);}
 .cc-pip .cc-em{color:var(--tone,var(--gilt));}

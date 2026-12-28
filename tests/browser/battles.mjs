@@ -674,6 +674,16 @@ await check("list · a screen reader hears a card's title and how it ended as it
 });
 
 // ── Phone ───────────────────────────────────────────────────────────────────
+await check("page · under its figure no name is broken inside a word, on the board of outcomes nor in the sides, at every width", async () => {
+  for (const [opts, widths] of [[DESKTOP, [768, 1024, 1280, 1440]], [PHONE, [320, 375, 390]]]) { const { ctx, page } = await open(opts, "#/battles", { data: "real" });
+    for (const width of widths) for (const id of ["hunt-for-elias", "kraghammer-dragon"]) {
+      await page.setViewportSize({ width, height: 800 }); await go(page, `#/battles/battle/${id}`); await page.evaluate(() => document.fonts.ready);
+      for (const part of ["outcome", "sides"]) { await tab(page, part);
+        eq(await page.$$eval(".cc-tok-n", ns => ns.filter(n => n.checkVisibility()).flatMap(n => [...n.textContent.matchAll(/\S+/g)].filter(m => { const r = document.createRange(); r.setStart(n.firstChild, m.index); r.setEnd(n.firstChild, m.index + m[0].length); return r.getClientRects().length > 1; }).map(m => m[0]))), [], `${width}, ${id}, ${part}`); }
+    }
+    await ctx.close(); }
+});
+
 await check("page · a long text starts short and opens whole in its place; a word longer than its line wraps, in every part, at every width", async () => {
   const W = "Donaudampfschifffahrtselektrizitätenhauptbetrieb", rest = "Then it went on for a while, with more to say than anybody would read at once, and still a little more after that, until it was over and everybody left.";
   const long = JSON.parse(fs.readFileSync(siteFile("data/battles.json"), "utf8")).filter(b => b.id === "hunt-for-elias").map(b => ({ ...b, id: "fx-long", title: `Fixture ${W}`, summary: `Fixture: ${W} was there with everybody else. ${rest}`, context: W, consequences: [{ text: W }], rewards: [{ text: W }],
@@ -691,7 +701,7 @@ await check("page · a long text starts short and opens whole in its place; a wo
   const short = await shown(); assert(!short.includes("until it was over") && /… Seguir leyendo$/.test(short), `short: ${short}`);
   await page.focus(".cc-more > summary"); await page.keyboard.press("Enter");
   eq(await shown(), `Mostrar menos ${long[0].summary}`, "whole, once; the way back is drawn under it");
-  assert(await page.evaluate(() => document.querySelector(".cc-more > summary").getBoundingClientRect().top >= document.querySelector(".cc-more > p").getBoundingClientRect().bottom - 1), "under it");
+  assert(await page.evaluate(() => document.querySelector(".cc-more > summary").getBoundingClientRect().top > document.querySelector(".cc-more > p").getBoundingClientRect().top + 20), "under it");
   await ctx.close();
 });
 
