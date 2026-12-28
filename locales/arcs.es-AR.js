@@ -28,7 +28,12 @@
       openCount: { one: "{count} sin resolver", other: "{count} sin resolver" },
       protagonist: "Protagonista",
       participant: "Aparece",
-      alsoIn: { one: "Aparece en {count} arco más", other: "Aparece en {count} arcos más" },
+      // En la página de un personaje: los que protagoniza y los que solo lo incluyen.
+      leads: "Como protagonista",
+      takesPart: "También aparece en",
+      countOwn: { one: "{count} propio", other: "{count} propios" },
+      countNoneOwn: "ninguno propio en curso",
+      countIn: { one: "{count} más con su nombre", other: "{count} más con su nombre" },
       // La marca de un momento: duda de su vínculo con ESTE arco, nunca del acontecimiento.
       unsure: "vínculo con el arco sin confirmar",
       // La página de un arco.

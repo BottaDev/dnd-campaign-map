@@ -25,7 +25,7 @@ const readText = rel => fs.readFileSync(fileOf(rel), "utf8").replace(/\r\n/g, "\
 
 // The shared stylesheets in the order index.html loads them (after Driver.js's, before the features' css/<feature>.css);
 // the Taller's comes with its scripts, on demand.
-const SHARED_CSS = ["tokens", "base", "sections", "entry", "map", "overlays"].map(f => `css/${f}.css`), TALLER_CSS = "css/taller.css";
+const SHARED_CSS = ["tokens", "base", "sections", "entry", "people", "map", "overlays"].map(f => `css/${f}.css`), TALLER_CSS = "css/taller.css";
 const sharedCss = () => [...SHARED_CSS, TALLER_CSS].map(readText).join("\n");
 
 const PCS = [

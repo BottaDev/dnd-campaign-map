@@ -272,24 +272,31 @@
   }
 
   // ── Blocks at the end of other pages: the arcs an entry belongs to (none → nothing), latest update first; beyond
-  // MORE_ARCS they fold. `first(arc)` = the ones that go before the others. `own(arc)` = a party member's own (the number
-  // beside their name): those are the block, and the arcs that only name them are said in words where they fold.
-  function block(ui, kind, ids, subOf, first, own) {
+  // MORE_ARCS they fold.
+  function block(ui, kind, ids, subOf) {
     const { h, t } = ui, set = new Set(ids || []);
     if (!set.size) return null;
-    const all = A.listArcs(ui.model, {}).filter(a => set.has(a.id));
-    if (!all.length) return null;
-    const list = first ? [...all.filter(first), ...all.filter(a => !first(a))] : all;
-    const mine = own ? list.filter(own) : [], lead = mine.length ? mine : list.slice(0, MORE_ARCS), rest = list.filter(a => !lead.includes(a));
+    const list = A.listArcs(ui.model, {}).filter(a => set.has(a.id)), lead = list.slice(0, MORE_ARCS), rest = list.slice(MORE_ARCS);
+    if (!list.length) return null;
     const rows = arcs => h("div", { className: "cc-rows" }, arcs.map(a => arcRow(ui, a, subOf(a))));
-    return h("div", { className: `cc-arc-block is-${kind}` }, heading(ui, t(`arcs.block.${kind}`), mine.length || list.length, "arc"), rows(lead),
+    return h("div", { className: `cc-arc-block is-${kind}` }, heading(ui, t(`arcs.block.${kind}`), list.length, "arc"), rows(lead),
       rest.length ? h("details", { key: `more:${list.map(a => a.id).join()}`, className: "cc-disc cc-arc-more" },
-        h("summary", null, t(mine.length ? "arcs.alsoIn" : "arcs.more", { count: rest.length })), h("div", { className: "cc-disc-b" }, rows(rest))) : null);
+        h("summary", null, t("arcs.more", { count: rest.length })), h("div", { className: "cc-disc-b" }, rows(rest))) : null);
+  }
+  // On a character's page, as tiles: the arcs they lead first — never confused with those they only take part in, or that
+  // name them —; the heading counts a party member's own (the active ones they lead: the number on their tab) and the rest.
+  function personBlock(ui, p) {
+    const { h, t } = ui, set = new Set(p.arcIds || []), list = A.listArcs(ui.model, {}).filter(a => set.has(a.id));
+    if (!list.length) return null;
+    const role = a => A.roleOf(a, p.id), leads = list.filter(a => role(a) === "protagonist"), rest = list.filter(a => !leads.includes(a)), own = p.kind === "pc" ? leads.filter(a => a.status === "active").length : null;
+    const n = own == null ? list.length : [own ? t("arcs.countOwn", { count: own }) : t("arcs.countNoneOwn"), list.length > own ? t("arcs.countIn", { count: list.length - own }) : ""].filter(Boolean).join(" · ");
+    const tile = a => ui.tile({ key: a.id, href: ui.href("arc", a.id), emblem: "arc", tone: a.statusTone, title: a.title, cls: "cc-arc-tile" }, ui.facts([roleFact(ui, a, p.id), ...stateFacts(ui, a), openFact(ui, a)]));
+    return h("section", { className: "cc-arc-block is-character cc-prof-p", "data-blk": "arcs" }, ui.panelHead("arc", t("arcs.block.character"), { n }),
+      [["leads", leads], ["takesPart", rest]].filter(x => x[1].length).map(([key, arcs], i, all) => h("section", { key, className: "cc-prof-s", "data-grp": key },
+        all.length > 1 ? h("h3", { className: "cc-prof-h" }, t(`arcs.${key}`), " ", h("span", { className: "n" }, arcs.length)) : null, h("div", { className: "cc-ptiles" }, arcs.map(tile)))));
   }
   const blocks = {
-    // Protagonist or participant — never confused: the arcs this person leads go first.
-    character: (ui, p) => { const role = a => A.roleOf(a, p.id);
-      return block(ui, "character", p.arcIds, a => ui.facts([roleFact(ui, a, p.id), ...stateFacts(ui, a), openFact(ui, a)]), a => role(a) === "protagonist", p.kind === "pc" ? a => a.status === "active" && role(a) === "protagonist" : null); },
+    character: personBlock,
     // The event's part in each arc: its role, whether its link with that arc is unconfirmed, and the arc's note.
     event: (ui, ev) => block(ui, "event", ev.arcIds, a => { const b = a.beats.find(x => x.eventId === ev.id);
       return [ui.facts([ui.fact(ROLE_ICON[b.role] || "event", roleText(ui, b), { key: "role" }), b.certainty === "suspected" ? ui.h("span", { key: "u" }, ui.t("arcs.unsure")) : null, ...stateFacts(ui, a)]),

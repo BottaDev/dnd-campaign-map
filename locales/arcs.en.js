@@ -28,7 +28,12 @@
       openCount: { one: "{count} unresolved", other: "{count} unresolved" },
       protagonist: "Protagonist",
       participant: "Appears",
-      alsoIn: { one: "Appears in {count} more arc", other: "Appears in {count} more arcs" },
+      // On a character's page: the ones they lead and the ones that only include them.
+      leads: "As protagonist",
+      takesPart: "Also appears in",
+      countOwn: { one: "{count} their own", other: "{count} their own" },
+      countNoneOwn: "none of their own under way",
+      countIn: { one: "{count} more that names them", other: "{count} more that name them" },
       // A moment's mark: the doubt is about its link with THIS arc, never about the event.
       unsure: "link with this arc unconfirmed",
       // An arc's page.

@@ -222,7 +222,7 @@
       report("warning", "graph.untranslated", `people ${missing.map(p => `"${p.id}"`).join(", ")}: relations without their pairs here (one entry each, in the same order) — English is shown`);
   }
 
-  const extension = { id: "graph", order: 40, build, validate, checkTranslations };
+  const extension = { id: "graph", order: 40, build, validate, checkTranslations, api: { relationGroups } };
   if (Model && typeof Model.use === "function") Model.use(extension);
 
   // ── Filters ───────────────────────────────────────────────────────────────

@@ -87,6 +87,11 @@
       whoElse: "También nombra a",
       // En la ficha de un personaje, aparte de lo que tiene a su cargo.
       others: "Otros compromisos",
+      // En la página de un miembro del grupo: lo suyo y lo que solo lo nombra.
+      own: "A su cargo",
+      countOwn: { one: "{count} a su cargo", other: "{count} a su cargo" },
+      countNoneOwn: "ninguno a su cargo",
+      countIn: { one: "{count} más con su nombre", other: "{count} más con su nombre" },
       closed: "Resueltos",
       quests: "Misiones",
       events: "Acontecimientos",
