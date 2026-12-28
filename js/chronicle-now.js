@@ -263,8 +263,6 @@
     // of the past alone is history, not the present (the battle log tells it).
     const ongoing = battles ? battles.ongoing(model).map(b => b.id) : [];
     const fates = battles ? battles.pendingFates(model).filter(f => f.later && nonEmpty(f.later.text)) : [];
-    // How many of them ended each way, the commonest first: what their block says while it is folded.
-    const fateCounts = [...new Set(fates.map(f => f.outcome))].map(outcome => ({ outcome, count: fates.filter(f => f.outcome === outcome).length })).sort((a, b) => b.count - a.count);
 
     const date = dateOf(model, cal);
     const out = {
@@ -275,7 +273,7 @@
       // it reads none).
       rest: logged && nonEmpty(logged.igRest) ? { text: logged.igRest, session: logged.no, day: cal && typeof cal.readDay === "function" ? cal.readDay(model, logged.igRest) : null } : null,
       group: groupState(model, members), party,
-      commitments, deadlines, settled, objectives, quests, arcs: arcList, ongoing, fates, fateCounts,
+      commitments, deadlines, settled, objectives, quests, arcs: arcList, ongoing, fates,
       effects: effects.filter(e => !e.owner).map(e => e.text),
       // The markers of the whole map: one per exact position of a recorded event, whatever filter is on.
       spots: new Set(model.events.filter(e => e.hasCoords).map(e => `${e.xp},${e.yp}`)).size,
