@@ -4,7 +4,7 @@
 "use strict";
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { Model, I18N, PCS, ev, loadFrozenData, loadFrozenContent, readText } = require("./helpers");
+const { Model, I18N, PCS, ev, loadFrozenData, loadFrozenContent, loadRealData, readText } = require("./helpers");
 
 const { baseView, EXTENSION_PROPS } = require("../tools/feature-modules.js");
 const realBuild = (locale = "es-AR") => Model.build(loadFrozenData(), { locale, t: I18N.createTranslator(locale),
@@ -557,6 +557,21 @@ test("13 · commitments validation: every code, positive and negative", () => {
   const lv = Model.validateData(cRaw({ commitments: [{ ...ok, deadline: { day: 35, precision: "exact" } }, { ...ok, id: "x", status: "done" }] })).issues;
   assert.equal(lv.find(i => i.code === "calendar.commitment.overdueNotMarked").level, "warn");
   assert.equal(lv.find(i => i.code === "calendar.commitment.badStatus").level, "error");
+});
+
+test("13b · a commitment's icon: from the closed list, drawn by the shared set; anything else is reported and shown as the hourglass", () => {
+  const ok = { id: "ok", title: "Fine", status: "pending", deadline: { precision: "unknown" } };
+  const iconOf = icon => Model.build(cRaw({ commitments: [{ ...ok, icon }] })).commitmentById.get("ok").icon;
+  const issues = icon => Model.validateData(cRaw({ commitments: [icon === undefined ? ok : { ...ok, icon }] })).issues.filter(i => i.code === "calendar.unknownIcon");
+  assert.deepEqual(Cal.COMMITMENT_ICONS, ["heart", "gem", "page", "castle", "forge", "axe"]);
+  const Icons = require("../js/chronicle-icons.js");
+  Cal.COMMITMENT_ICONS.forEach(k => { assert.equal(iconOf(k), k); assert.deepEqual(issues(k), [], k); assert.ok(Icons.shapeOf(k), `${k} is drawn`); });
+  assert.deepEqual([iconOf(undefined), issues(undefined)], [null, []], "optional: without it, nothing to report");
+  ["sword", "", 3, "Heart", "toString"].forEach(k => { assert.equal(iconOf(k), null, `${k}: the hourglass`); assert.deepEqual(issues(k).map(i => i.level), ["warn"], `${k}: a warning, never an error`); });
+  // The published records only use the list, and the field changes nothing else.
+  loadRealData().commitments.filter(c => c.icon !== undefined).forEach(c => assert.ok(Cal.COMMITMENT_ICONS.includes(c.icon), c.id));
+  const plain = Model.build(cRaw({ commitments: [ok] })).commitmentById.get("ok"), drawn = Model.build(cRaw({ commitments: [{ ...ok, icon: "axe" }] })).commitmentById.get("ok");
+  assert.deepEqual({ ...drawn, icon: null }, plain);
 });
 
 test("14 · commitments' translations are checked: unknown ids, texts with no English source", () => {

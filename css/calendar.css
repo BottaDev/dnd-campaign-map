@@ -6,8 +6,9 @@
 /* Two rows before the days: the month and how it is seen; the current date and whose events */
 .cc-cal-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;}
 .cc-cal-line{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin-top:8px;}
-.cc-cal-now{display:flex;align-items:center;gap:8px;flex:1 1 260px;margin:0;font-size:var(--fs-meta);line-height:1.4;color:var(--body);}
-.cc-cal-now .cc-ico{flex:none;width:18px;height:18px;color:var(--muted);}
+.cc-cal-now{display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px;flex:1 1 260px;margin:0;font-size:var(--fs-meta);line-height:1.4;color:var(--body);}
+.cc-cal-now>.cc-ico{flex:none;width:18px;height:18px;color:var(--muted);}
+.cc-cal-now .cc-fact{margin-left:6px;}
 .cc-cal-sub{color:var(--muted);}
 .cc-cal-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
 .cc-cal-today{min-height:44px;}
@@ -30,10 +31,13 @@
 .cc-cal-row.is-sel>.cc-cal-dayl::before,.cc-cal-row.is-sel>.cc-cal-gap::before{content:"";position:absolute;left:0;top:8px;bottom:8px;width:3px;background:var(--ribbon);}
 .cc-cal-dn{font-family:var(--font-display);font-size:var(--fs-card);font-weight:700;line-height:1.1;color:var(--title);}
 .cc-cal-dl{font-size:var(--fs-fine);color:var(--muted);}
-.cc-cal-n{font-size:var(--fs-fine);font-weight:600;color:var(--body);}
+.cc-cal-dayl-e{display:flex;align-items:center;gap:4px 12px;margin-left:auto;}
+.cc-cal-n{display:inline-flex;align-items:center;justify-content:flex-end;gap:5px;min-width:42px;font-size:var(--fs-meta);font-weight:600;font-variant-numeric:tabular-nums;color:var(--body);}
+.cc-cal-n .cc-ico{width:16px;height:16px;color:var(--muted);}
+.cc-cal-dayl .cc-fact{font-size:var(--fs-fine);color:var(--muted);}
 .cc-cal-n.is-zero{font-weight:400;color:var(--muted);}
 .cc-cal-curtag{padding:2px 8px;border:1px solid var(--gilt);border-radius:var(--r-sm);font-size:var(--fs-fine);font-weight:600;color:var(--gilt);}
-.cc-cal-mark{display:inline-flex;align-items:center;gap:5px;font-size:var(--fs-fine);font-weight:600;color:var(--tone);}
+.cc-cal-mark{display:inline-flex;align-items:center;gap:5px;font-size:var(--fs-meta);font-weight:600;font-variant-numeric:tabular-nums;color:var(--tone);}
 .cc-cal-mark .cc-ico{width:16px;height:16px;}
 .cc-cal-gap{position:relative;margin:0;padding:10px 14px;font-size:var(--fs-fine);color:var(--muted);}
 .cc-cal-row.is-sel>.cc-cal-gap{background:var(--elev);}
@@ -56,6 +60,7 @@
 /* Where the folded session took place, and each scene's place and people once it is open */
 .cc-cal-where{flex:1 0 100%;font-size:var(--fs-fine);font-weight:400;line-height:1.4;color:var(--muted);}
 .cc-cal-sess[open] .cc-cal-where{display:none;}
+.cc-cal-sb .cc-facts{align-self:center;}
 .cc-cal-scene+.cc-cal-scene{margin-top:12px;}
 .cc-cal-sceneh{display:flex;gap:7px;margin:4px 0 6px;font-size:var(--fs-fine);font-weight:600;line-height:1.4;color:var(--body);}
 .cc-cal-sceneico{flex:none;display:inline-flex;margin-top:1px;color:var(--muted);}
@@ -67,18 +72,30 @@
 .cc-cal-told{margin:12px 0 0;font-size:var(--fs-fine);color:var(--muted);}
 .cc-cal-block .cc-h2 .cc-ico{width:18px;height:18px;}
 .cc-cal-span{margin:0 0 8px;font-size:var(--fs-body);color:var(--body);}
-.cc-cal-status{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:4px 0 16px;font-size:var(--fs-fine);}
+/* A commitment's page: how it stands, its deadline, who answers for it and who demands it, each with its icon or portrait */
+.cc-cal-status{gap:4px 18px;margin:4px 0 14px;}
+.cc-cal-status .cc-fact{font-size:var(--fs-sec);}
+.cc-cal-person{gap:8px;}
+.cc-cal-person .cc-flabel{display:inline;margin:0;}
+.cc-cal-person .cc-fact-v{text-decoration:underline;text-decoration-color:var(--gilt-dim);text-underline-offset:3px;}
+.cc-cal-computed{margin:-8px 0 14px;font-size:var(--fs-meta);}
 .cc-cal-undated{margin-top:22px;}
 .cc-cal-open{margin-top:24px;}
-/* A commitment's line is a sentence: it wraps, and its badge stays whole beside it */
-.cc-cal-commits .cc-row-sub{white-space:normal;line-height:1.4;}
-.cc-cal-commits .cc-badge{flex:none;}
+/* A commitment in a list: what it is about, its name — whole — and, at the end or under it, its facts */
+.cc-cal-crow{flex-wrap:wrap;gap:0 10px;min-height:44px;padding:6px 4px;}
+.cc-cal-commits>:is(.cc-cal-cgroup,.cc-cal-crow)+*{border-top:1px solid var(--line);}
+.cc-cal-what{flex:none;display:inline-flex;color:var(--muted);} .cc-cal-what .cc-ico{width:20px;height:20px;}
+.cc-cal-crow .cc-linkrow-t{flex:1 1 14em;min-width:0;font-weight:600;overflow-wrap:anywhere;color:var(--title);}
+.cc-cal-crow-e{display:flex;flex-wrap:wrap;align-items:center;gap:2px 12px;padding-left:30px;font-size:var(--fs-meta);}
+.cc-cal-who{display:inline-flex;}
+@container (min-width:560px){ .cc-cal-crow{flex-wrap:nowrap;} .cc-cal-crow-e{flex:none;padding-left:0;} }
 /* Commitments that belong together: what they share once, above them */
 .cc-cal-cgh{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;padding:8px 4px 4px;}
-.cc-cal-cgt{flex:1 1 0;min-width:0;margin:0;font-size:var(--fs-body);font-weight:600;line-height:1.25;color:var(--title);}
-.cc-cal-cgs{flex:1 0 100%;margin:0;padding-right:max(0px,100% - var(--m-card));font-size:var(--fs-fine);line-height:1.4;color:var(--muted);}
-.cc-cal-cgroup .cc-relrow{min-height:44px;margin-left:8px;padding:5px 4px 5px 10px;border-left:1px solid var(--line);}
-.cc-cal-cgroup .cc-relrow .cc-evrow-t{font-size:var(--fs-body);font-weight:500;}
+.cc-cal-cgt{flex:0 1 auto;min-width:0;margin:0;font-size:var(--fs-body);font-weight:600;line-height:1.25;color:var(--title);}
+.cc-cal-cgh .cc-cal-who{margin-left:auto;}
+.cc-cal-cgroup .cc-cal-crow{min-height:44px;margin-left:8px;padding:5px 4px 5px 10px;border-left:1px solid var(--line);}
+.cc-cal-cgroup .cc-cal-crow+.cc-cal-crow{border-top:0;}
+.cc-cal-cgroup .cc-cal-crow .cc-linkrow-t{font-weight:400;color:var(--body);}
 
 /* Month grid: rows of the definition's week length, no weekday names */
 .cc-cal-month{margin-top:8px;}

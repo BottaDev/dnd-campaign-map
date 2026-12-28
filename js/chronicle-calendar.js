@@ -333,6 +333,9 @@
   // reuses the quests' (cancelled → other, contracts CCR-4).
   const STATUS = { pending: "pending", fulfilled: "done", overdue: "failed", cancelled: "other", unknown: "other" };
   const STATUS_EN = { pending: "Pending", fulfilled: "Fulfilled", overdue: "Overdue", cancelled: "Cancelled", unknown: "Status unknown" };
+  // What a commitment is about, drawn beside its name (the DM's decision): the only values `icon` may take, each a
+  // drawing of js/chronicle-icons.js. Without one, or with any other: the hourglass.
+  const COMMITMENT_ICONS = ["heart", "gem", "page", "castle", "forge", "axe"];
   const UNITS = ["day", "hour"];
   const isDay = v => dateKey(v) != null;
   const isSettled = c => c.status === "fulfilled" || c.status === "cancelled";
@@ -487,7 +490,7 @@
       const c = {
         id: r.id, title: ctx.pickStr(tr, "title", titleEn), titleEn,
         summary: summaryEn ? ctx.pickStr(tr, "summary", summaryEn) : "", summaryEn,
-        status: str(r.status),
+        status: str(r.status), icon: COMMITMENT_ICONS.includes(r.icon) ? r.icon : null,
         responsibleIds: known(r.responsibleIds, model.personById),
         setBy: { eventId: ev(sb.eventId), day: isDay(sb.day) ? sb.day : null, personId: known(sb.personId, model.personById)[0] || null },
         deadline: { day: isDay(dl.day) ? dl.day : null, after: isObj(dl.after) ? { amount: dl.after.amount, unit: dl.after.unit } : null,
@@ -535,6 +538,7 @@
       seen.add(r.id);
       if (!nonEmpty(r.title)) report("error", "calendar.commitment.noTitle", `${at}: a commitment needs a title (not shown without one)`);
       if (!STATUS[r.status]) report("error", "calendar.commitment.badStatus", `${at}: status must be one of ${Object.keys(STATUS).join(", ")}`);
+      if (r.icon != null && !COMMITMENT_ICONS.includes(r.icon)) report("warning", "calendar.unknownIcon", `${at}: icon "${r.icon}" is not one of ${COMMITMENT_ICONS.join(", ")} (shown with the hourglass)`);
       const unknown = (what, ids, has) => arr(ids).forEach(id => { if (!has(str(id))) report("error", "calendar.commitment.unknownRef", `${at}: unknown ${what} "${id}"`); });
       const sb = isObj(r.setBy) ? r.setBy : {}, rs = isObj(r.resolution) ? r.resolution : {};
       [r.responsibleIds, sb.personId, r.characterIds, r.npcIds].forEach(ids => unknown("person", ids, id => model.personById.has(id)));
@@ -671,6 +675,6 @@
     extension, CALENDARS, ACTIVE, PRECISION,
     dateKey, monthKey, parseDateKey, yearLength, resolveDay, dayOf, monthGrid, parseIgDay, formatDate,
     whenOf, spanOf, sessionSpan, currentDate, dayIndex, dayKind, dayScenes, agendaRows, dateInfo, recordedWhy, labelFor, dateMismatches,
-    STATUS, commitmentState, orderCommitments, openCommitments, groupCommitments, settledIn, dueWhen,
+    STATUS, COMMITMENT_ICONS, commitmentState, orderCommitments, openCommitments, groupCommitments, settledIn, dueWhen,
   };
 });
