@@ -222,9 +222,8 @@ One shared version of each, in `css/base.css` (sheets in `css/overlays.css`). Us
 | Piece | Markup | Notes |
 |---|---|---|
 | Section header | `.cc-sechead` > `h1.cc-sec-h` + `.cc-sec-sub` | One band: 44 px high from 720 px up, 48 at most on phones; the controls always beside the title, with their words from 720 px up. The Chronicle's, which has three views and the recap, gives its fact a line of its own while the page is narrower than 776 px. Controls (`.cc-seg`, `.cc-btn`) go at the end. Keep the subtitle under some 60 characters: on a phone a longer one takes a second line (it is never cut). Beside an open entry only the title and its fact stay. In a feature's view: `ui.sectionHead(title, sub)`. |
-| …with a fact and notes | inside `.cc-sec-sub`: `span.cc-sec-facts` > `.cc-sec-fact`, `.cc-sec-note`, `.cc-sec-note.is-end` | The fact is large, beside the title; on phones the notes go under both. |
 | Block heading | `h2.cc-h2`, with a count in `.n` | Cormorant with the ✦. An icon as its direct child takes the ✦'s place. The mark holds to the first line of a long title, in a left padding of its own: set margins on a heading, not padding. In an entry it stands 32 px under the block before and 8 over its own (24 on phones in a battle's page, the longest one). |
-| Part of a block | `h3.cc-h3` | Source Sans 600. |
+| Part of a block | `h3.cc-h3` | Source Sans 600. In an entry's tab, `.cc-prof-h`: quiet, over tiles. |
 | Field label | `.cc-flabel`; `dt` in `.cc-def`; `.cc-note-k`, `.cc-why-k`, `.cc-where-k`, `.cc-plot-k`, `.cc-pn-k`… | The one label style, whatever it names: add a new name to that rule in `base.css`. Never gold. |
 | "Sesión N" | see the right | Never broken in two, and one look for each use ✓. **A label** (over a title, at the head of its events, on a fold): `.cc-sess`, 600 in `--body` with lining figures, at the size of the line it is in; 15 px at the head of its events. **A link** to the session: a link's look (`.cc-a`), with the size and weight of its line. **Inside a sentence or a row of data**: it inherits everything. A button or a tile that leads to a session keeps the look of that button. |
 | Link in text | `a.cc-a` | Ivory over a gold underline. |
@@ -241,7 +240,7 @@ One shared version of each, in `css/base.css` (sheets in `css/overlays.css`). Us
 | Words that act | `.cc-act` (with an icon), `.cc-linkbtn` | Gold because they can be pressed. A row of them: `.cc-actrow`. |
 | Switch, order, view | `.cc-seg` > `button`; current `.is-on` | The current one is raised, brighter and has a gold line under it, and so has the language in **ES / EN** (`.cc-lang`) ✓; say it with `aria-pressed` too. A section's change of view (`.cc-modes`) goes at the end of its header, not among the tools; on phones, and three of them in a narrow page, as icons alone, each with its name and `title`. |
 | How much a list says | `.cc-seg.cc-density`: `ui.density()` | [Compact or detailed](#compact-and-detailed). |
-| Index of an entry's page | `nav.cc-idx` > `button.cc-idx-i`; a character's, `.cc-idx.is-facts` | The way to each block, with its count. A character's carries the block's icon and, on phones, stands like Now's counters: icon and number, the word under them, three to a row. Never the icon without its word: a finger has no tooltip. |
+| Parts of an entry's page | `ui.tabs` (`.cc-leaves.cc-doctabs` > `.cc-leaf`) | Real tabs, each with its emblem, its word and its count; stuck under the entry's bar, in the address ([V2, tabs](UX_V2_DESIGN_SYSTEM.md#4-pestañas)). Never the emblem without its word: a finger has no tooltip. |
 | Count in a button | `.cc-count` | How many filters are on. |
 
 ### Fields, search and filters
@@ -260,20 +259,20 @@ One shared version of each, in `css/base.css` (sheets in `css/overlays.css`). Us
 
 | Piece | Class | Notes |
 |---|---|---|
-| Plate | `.cc-plate`; `.is-press` when all of it leads somewhere; `.is-open` when its fold is open; `.is-sel` when it is the open entry | The base of every card and panel that lies on a page. |
+| Panel, tile, well | `.cc-panel`, `.cc-tile`, `.cc-well` | The three surfaces of a section's desk (`.cc-page.is-desk`): [UX_V2_DESIGN_SYSTEM.md](UX_V2_DESIGN_SYSTEM.md#1-tres-superficies). A `.cc-tile` always leads somewhere. |
 | Event card | `.cc-card.ev-<family>` | ① kind: icon and type (and the day or session only when the group header does not already say it) ② title and two lines of summary ③ a quiet chevron. The colour only tints the icon and the left edge. |
 | Compact line | `a.cc-line` | An entry in one line: [Compact and detailed](#compact-and-detailed). |
-| Session, quest, person | `.cc-scard`, `.cc-qcard.tone-<tone>`, `.cc-pcard` | |
+| Session, quest, person | `.cc-tile.cc-vol` (and `.cc-cover`, the latest), `.cc-tile.cc-qt.tone-<tone>`, `.cc-tile.cc-face` | The volume with its number on the spine; the quest with whoever gave it and whose it is; the figure over its name. |
 | Line that leads to a page | `.cc-linkrow` > `.cc-linkrow-t` | Inside a plate or a list, with rules between. |
-| Rows | `.cc-row` (people); `.cc-rows` > `.cc-evrow`, `.cc-relrow` | No plate until touched or open. |
+| Rows | `.cc-rows` > `.cc-evrow`, `.cc-relrow` | No surface until touched or open. |
 | Timeline | `.cc-beats` | Arcs and battles; built by `ui.beats`. |
 | Definitions | `dl.cc-defs` > `.cc-def` | A label and its value, on an entry's page. |
 | List of points | `ul.cc-bullets` | |
 | Nothing here | `.cc-empty` | What is missing, in words, and the way out when there is one. |
 
-- **Quest cards** say whose the quest is on the right of the title (`.cc-own`: the party's seal, or the portrait and name of whoever it is about). The status is said by the heading of their group, with its icon and its word, so it never rests on the edge colour alone ✓ and no card repeats it.
+- **Quest tiles** say whose the quest is with a figure at the end (the party's seal, or the portrait of whoever it is about) and in words for a screen reader, unless the panel they lie in already does. The status is said by the tab, with its emblem and its word, so it never rests on colour alone ✓ and no tile repeats it.
 - **People chips** (`.cc-chip`) stack the name over a quieter line: what the person did there when the page says so (*gave the quest*), else their role, else what they are. A role too long for the chip ends in an ellipsis; a long name wraps. Pills are reserved for people; a place's chip is square (`.is-place`).
-- **Medallions**: `.cc-seal`, `.sm` 24, 34, `.md` 44, `.lg` 72 px; `.mono` shows an initial; `.is-party` is Bund Der Vier's seal. Whose something is: `.cc-own`, `.is-personal`. Several people at once: `ui.seals(ids, size)` (`.cc-seals`), one over the edge of the other, with their names for a screen reader and the mouse; `{quiet: true}` when the words beside it already give them.
+- **Medallions**: `.cc-seal`, `.sm` 24, 34, `.md` 44, `.lg` 72 px; `.mono` shows an initial; `.is-party` is Bund Der Vier's seal. Several people at once: `ui.seals(ids, size)` (`.cc-seals`), one over the edge of the other, with their names for a screen reader and the mouse; `{quiet: true}` when the words beside it already give them.
 - **The atlas index** (Places) is rows, not cards: the fold mark, the kind's icon, the name, the kind in quiet text and, like an index's page references, dotted leaders to the number of events. Hairline guides run from each open mark down to its places; the way to the open place is drawn in `--gilt-dim`. On phones the kind goes under the name and the leaders go.
 
 ### Facts
@@ -322,7 +321,6 @@ One choice for every list, *Compacta* (the default) or *Detallada*, kept in this
 | `details.cc-disc` | A disclosure between two rules. |
 | `.cc-disc.is-block` | The summary is a block's heading (`.cc-h2`). |
 | `.cc-disc.is-plain` | Inside something else, no rules. |
-| `.cc-disc.cc-plate` | As a card. |
 | `.cc-disc-t`, `.cc-disc-s`, `.cc-disc-b` | The title, a quiet note beside it, what it holds. An icon that is a direct child of the summary is quiet; one inside a badge or a deadline keeps its colour. |
 
 ### Over the page

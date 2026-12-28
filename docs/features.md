@@ -56,8 +56,8 @@ They never add a tab or a permanent bar.
 
 - Opening anything (an event, session, quest, person or place — or a commitment, arc or battle) shows its full page: beside the list on wide screens (the "open book"), full screen with a **Back** button on phones.
 - Everything links to everything else, and **Back** (the app button, the browser button or Android's back gesture) returns to where you were, with filters and scroll position kept. On a touch screen Back first closes what is open over the page — *More*, the filters, the map's panel, the card of a marker or of the graph — and stays in the section.
-- What is current comes first: a character's page opens on its summary; a quest's commitments before its text, then its story from the latest session back. Long lists — a character's appearances, a place's events, a quest's story — are folded by session with their counts, the latest one open.
-- A session's page opens with its facts (when it was played, the in-world days, the last long rest), where it began and ended — a line each, the whole scene in its fold — and an index of its own blocks. Its events stand under the place they happened in, a line each; the *Compact · Detailed* switch beside them adds what happened in each one. Its threads, open and closed, are folds opened one by one: how the thread stands, its quest, who is in it and the notes. The recap uses the same pieces. The entry you open stays in view in the list beside it.
+- What is current comes first: a character's page opens on its summary; a quest's commitments before its text, and its story, from the latest session back, in the tab *By session* (*Summary · By session · Arcs · Battles*; a quest with a single one has no tabs). Long lists — a character's appearances, a place's events, a quest's story — are folded by session with their counts, the latest one open.
+- A session's page opens with its facts (when it was played, the in-world days, the last long rest) over **tabs**, each with its count and only those with something in them: *What happened*, *Threads*, *Quests*, *Arcs*, *Battles*, *Effects*, *Global notes*, *Cast*. The first has where the session began and ended — a line each, the whole scene in its fold — and its events, which stand under the place they happened in, a line each; the *Compact · Detailed* switch beside them adds what happened in each one. The threads, open and closed, are folds opened one by one: how the thread stands, its quest, who is in it and the notes. The recap uses the same pieces. The entry you open stays in view in the list beside it.
 - An event with a location offers **View on map** and, under *Where & when*, a small preview of the map, downloaded only when it comes near; the map is never opened automatically.
 - Every entry opens under the same head: what it is (its emblem, its number or its figure), its name, its facts. The people in an entry are figures over their names; what they are (their role, or their kind) is said to a screen reader and on hovering, and the part they played — who gave the quest — is written.
 - An important event can carry a longer account, *What changed* and *Still unresolved* ([narrative depth](data-model.md#narrative-depth-description-consequences-unresolved)).
@@ -215,6 +215,9 @@ Every page has a shareable URL. The language is a personal preference, never par
 | `#/quests/quest/cassandra` | A quest. |
 | `#/characters/character/locus` | A character. |
 | `#/characters/character/sorfon/quests` | One tab of a character's page (`commitments`, `quests`, `relations`, `arcs`, `battles`, `history`); one they have nothing for opens the summary. |
+| `#/sessions/session/17/threads` | One tab of a session's page (`threads`, `quests`, `arcs`, `battles`, `effects`, `global`, `cast`). |
+| `#/quests/quest/ashardalon/story` | One tab of a quest's page (`story`, `arcs`, `battles`). |
+| `#/battles/battle/hunt-for-elias/sides` | One part of a battle's page (`sides`, `development`, `consequences`). |
 | `#/places/place/vasselheim` | A place. |
 | `#/map/at/s11_06` | The map, focused on an event's pin. |
 | `#/chronicle/recap/12` | *Previously on…*, session 12. |

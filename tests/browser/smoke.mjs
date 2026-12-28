@@ -2526,7 +2526,7 @@ await check("entries · what is current comes first, the long lists are folded w
   // A session: what happened first, and a tab with its count for each thing its log holds besides.
   await page.evaluate(() => { location.hash = "#/sessions/session/17"; }); await page.waitForTimeout(150);
   const idx = await page.$$eval(".cc-doctabs [role=tab]", ts => ts.map(x => `${x.querySelector(".cc-leaf-l").textContent} ${(x.querySelector(".cc-leaf-n") || {}).textContent}`));
-  eq(idx, ["Qué pasó 17", "Hilos 7", "Misiones 6", "Efectos 8", "Elenco 23"], "what the log of session 17 holds; no tab for what it does not");
+  eq(idx, ["Qué pasó 17", "Hilos 7", "Misiones 6", "Arcos 3", "Efectos 8", "Elenco 23"], "what the log of session 17 holds; no tab for what it does not");
   for (const [id, sel, n] of [["threads", ".is-thread", 7], ["quests", ".cc-ptile", 6], ["effects", ".cc-bullets li", 8], ["cast", ":is(.cc-folk-p,.cc-cast-at .cc-chip)", 23]]) {
     await page.click(`.cc-doctabs [data-tab=${id}]`); await page.waitForSelector(`#cc-entry-p-${id}`);
     eq([await page.locator(`#cc-entry-p-${id} ${sel}`).count(), await page.evaluate(() => location.hash)], [n, `#/sessions/session/17/${id}`], `${id}: as many as it says, and in the address`);
