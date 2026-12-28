@@ -35,6 +35,10 @@
   // `leftAt` with no outcome), else "unknown". Each with its own tone and icon.
   const FATE_TONES = { survived: "survived", dead: "died", captured: "captured", defeated: "defeat", escaped: "escaped", left: "other", unknown: "other" };
   const FATE_ICON = { survived: "survived", dead: "died", captured: "captured", defeated: "defeat", escaped: "escaped", left: "retreat", moved: "side", unknown: "unknown" };
+  // Its emblem (ChronicleIcons.EMBLEM_SHAPES) goes by the icon's name: the mark over a figure's edge, and with it its colour (.tone-<it>).
+  const FATE_EMBLEM = { ...FATE_ICON, moved: "faction" };
+  // What a moment was, on the timeline: what surrounds the fight has no emblem (a dot), and its outcome wears the result's (momentEmblem).
+  const ROLE_EMBLEM = { start: "combat", join: "join", action: "sword", turn: "turning", revelation: "revelation" };
   const FATE_ORDER = Object.keys(FATE_TONES);
   // The fields a record may hold: anything else (hp, initiative…) is outside the battle log's scope.
   const FIELDS = {
@@ -215,6 +219,9 @@
   const all = model => (model && Array.isArray(model.battles) ? model.battles : []);
   const has = model => all(model).length > 0;
   const mainOutcome = b => (b && b.outcomes && b.outcomes.length ? b.outcomes[0] : null);
+  // The emblem a battle is known by: its main result's own (the names are the tones'), crossed swords while it goes on, else the unknown's.
+  const emblemOf = b => { const o = mainOutcome(b); return b.status === "ongoing" ? "combat" : o ? o.tone : "unknown"; };
+  const momentEmblem = (b, role) => (role === "outcome" ? (mainOutcome(b) ? emblemOf(b) : "combat") : ROLE_EMBLEM[role] || null);
   const roleIn = (b, eventId) => { const m = b && b.moments.find(x => x.eventId === eventId); return m ? m.role : null; };
   // Where a person stood: every side they are on (a side change = two entries, in the story's order).
   const sidesOf = (b, personId) => b.sides.flatMap(s => s.participants.filter(p => p.personId === personId).map(p => ({ side: s, participant: p })))
@@ -466,8 +473,8 @@
   const extension = {
     id: "battles", order: 30, files: ["battles"], kinds: { battle: m => m.battleById },
     // What other features read (ChronicleModel.peer("battles")): the dashboard, and the cast it gathers (fateOf, and
-    // the icon of each way of ending, one for every page).
-    api: { ongoing, pendingFates, recent, mainOutcome, fateOf, FATE_ICON },
+    // the icon and the emblem of each way of ending, one for every page).
+    api: { ongoing, pendingFates, recent, mainOutcome, fateOf, emblemOf, FATE_ICON, FATE_EMBLEM },
     build, validate, checkTranslations,
     search: { kind: "battle", entries: all, tie: b => b.titleEn,
       // "15" / "s15": the battles of session 15; a bare number with no such session = a campaign day.
@@ -475,7 +482,7 @@
   };
   if (Model && typeof Model.use === "function") Model.use(extension);
 
-  return { extension, calendar, STATUS, SCALES, RESULTS, INVOLVEMENT, PERSONAL_OUTCOMES, MOMENT_ROLES, CORE_ROLES, FATE_TONES, FATE_ICON, FIELDS,
-    has, all, find, list, filterOptions, mainOutcome, roleIn, sidesOf, sideOf, sessionsOf, fateOf, tally, endings, byFirst,
+  return { extension, calendar, STATUS, SCALES, RESULTS, INVOLVEMENT, PERSONAL_OUTCOMES, MOMENT_ROLES, CORE_ROLES, FATE_TONES, FATE_ICON, FATE_EMBLEM, FATE_ORDER, ROLE_EMBLEM, FIELDS,
+    has, all, find, list, filterOptions, mainOutcome, emblemOf, momentEmblem, roleIn, sidesOf, sideOf, sessionsOf, fateOf, tally, endings, byFirst,
     forEvent, forPerson, forSession, forPlace, forQuest, forArc, ongoing, pendingFates, mentionOf, recent };
 });
