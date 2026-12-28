@@ -160,8 +160,8 @@ Codes added beyond the plan: `unknown-certainty`, `duplicate-participant`, `no-s
   - the **banner** (`ui.entryHead`, `.cc-bt-banner`): the result's emblem, kicker, title and every recorded result with the event that
     proves it (`.cc-bt-outs`); under it, the byline — when (linked to `#/chronicle/calendar/<dateKey>`, with the calendar's
     `labelFor` date when it is loaded), at which sessions (S13 on a phone, whole for a screen reader) and where, each after its own mark (`.cc-by`);
-  - up to four **tabs** (`ui.tabs`), the open one in `ui.local.at` = `{id, tab}`: this visit's, never in the URL, and
-    another battle starts at its first. One part only = no tabs. The parts are all in the page, the others hidden:
+  - up to four **tabs** (`ui.tabs`), the open one in the address (`ENTRY_TABS.battle`: `#/battles/battle/<id>/sides`; the first
+    has none), so another battle starts at its first. One part only = no tabs. The parts are all in the page, the others hidden:
     - *Desenlace*: *Al terminar el combate* (`endings`), a tray per outcome with its emblem, its word and how many; inside, each
       person a figure over their name (`ui.token`, with the outcome's mark for whoever did not simply survive), the event that tells
       it and their side when an outcome befell several; *N participantes conocidos*. Then *Qué se supo después*: the recorded

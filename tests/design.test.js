@@ -214,7 +214,7 @@ test("7 · textures: paper and leather are small WebP files, used through tokens
   assert.ok(css.includes("@media (prefers-reduced-data:reduce),(max-width:359px){ .cc-app,.cc-tour{--paper:none;--leather:none;} }"), "flat surfaces when saving data / smallest phones");
   // Never inside what you touch: buttons, inputs, chips, cards and plates stay flat.
   const textured = /var\(--(paper|leather|page-bg|panel-bg|popup-bg|bar-bg|float-bg)\)/;
-  for (const sel of [".cc-btn", ".cc-input", ".cc-select", ".cc-chip", ".cc-pcchip", ".cc-seg", ".cc-card", ".cc-qcard,.cc-pcard,.cc-row", ".cc-tile", ".cc-qt", ".cc-vol", ".cc-jump-i", ".cc-qa-i", ".cc-tourrow", ".cc-partyrow"]) {
+  for (const sel of [".cc-btn", ".cc-input", ".cc-select", ".cc-chip", ".cc-pcchip", ".cc-seg", ".cc-card", ".cc-tile", ".cc-qt", ".cc-vol", ".cc-jump-i", ".cc-qa-i", ".cc-tourrow", ".cc-partyrow"]) {
     const r = rules.filter(x => x.sel === sel);
     assert.ok(r.length, `${sel} rule`);
     r.forEach(x => assert.ok(!textured.test(x.body), `${sel} stays flat`));

@@ -559,6 +559,7 @@ await check("keyboard · the folds open with Enter and Space, and their moments 
   await page.focus(".cc-bt-tabs [aria-selected=true]");
   await page.keyboard.press("ArrowRight"); await page.keyboard.press("ArrowRight"); await page.waitForTimeout(60);
   eq([await page.evaluate(() => document.activeElement.dataset.tab), await page.isVisible(".cc-bt-development")], ["development", true], "the arrows reach the story");
+  eq(await page.evaluate(() => location.hash), "#/battles/battle/hunt-for-elias/development", "and the address says which part it is");
   const second = ".cc-bt-fold:nth-of-type(3)";
   await page.focus(`${second} > summary`);
   await page.keyboard.press("Enter");

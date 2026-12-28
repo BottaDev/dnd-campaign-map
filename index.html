@@ -1200,7 +1200,7 @@ const TALLER_SCRIPTS = ["js/chronicle-editor.js",...I18N.LOCALES.map(l=>`locales
 const TALLER_STYLE = "css/taller.css";
 // The tabs an entry's page is divided in, by kind: the last part of its address (#/characters/character/sorfon/quests). Its
 // summary is the page's plain address, and so is a tab that this entry has nothing for.
-const ENTRY_TABS = { character:["commitments","quests","relations","arcs","battles","history"], session:["threads","quests","arcs","battles","effects","global","cast"], quest:["story","arcs","battles"] };
+const ENTRY_TABS = { character:["commitments","quests","relations","arcs","battles","history"], session:["threads","quests","arcs","battles","effects","global","cast"], quest:["story","arcs","battles"], battle:["sides","development","consequences"] };
 // Where each feature's block stands on an entry's page, by feature: a named place in the template; any other one comes last.
 const XB_PLACES = {
   event:{ calendar:"calendar", arcs:"story", battles:"story" },
@@ -2260,7 +2260,7 @@ class Component extends DCLogic {
       seal:p=>styleOf(app.seal(p)), sealCls:(p,x)=>app.sealCls(p,x), mono:p=>app.mono(p),
       // The codex's emblems (ui.emblem("heart",{size:68})), of a person or a place, and somebody as a framed figure.
       emblem:emblemOf, personEmblem:p=>Icons.personEmblem(p), placeEmblem:pl=>Icons.placeEmblem(pl), figure:(p,o)=>app.figureEl(p,o), token:(p,o,...kids)=>app.tokenEl(p,o,...kids), tile:(o,...kids)=>app.tileEl(o,...kids),
-      panelHead:(emblem,title,o)=>app.panelHeadEl(emblem,title,o), entryHead:(o,...kids)=>app.entryHeadEl(o,...kids), tabs:o=>app.tabsEl(o), tabPanel:(o,...kids)=>app.tabPanelEl(o,...kids), more:(text,o)=>app.moreEl(text,o),
+      panelHead:(emblem,title,o)=>app.panelHeadEl(emblem,title,o), entryHead:(o,...kids)=>app.entryHeadEl(o,...kids), tabs:o=>app.tabsEl(o), openTab:id=>app._openTab(id||"summary"), tabHref:id=>routeHash({...app.state.route,tab:id||null}), tabPanel:(o,...kids)=>app.tabPanelEl(o,...kids), more:(text,o)=>app.moreEl(text,o),
       icon:iconOf, eventIcon:ev=>app.evIcon(ev), statusIcon:tone=>app.statusIcon(tone), placeIcon:pl=>app.placeIcon(pl), personIcon:p=>app.personIcon(p),
       // The page's own markup for what the helpers above describe (chips, rows, badges, event timelines).
       chip:vm=>app.chipEl(vm), relRow:vm=>app.relRowEl(vm), evRowEl:vm=>app.evRowEl(vm), badge:(tone,label,id)=>app.badgeEl(tone,label,id), cardIds:(kind,id,more)=>app.cardIds(kind,id,more),
@@ -3175,10 +3175,9 @@ class Component extends DCLogic {
     const r=this.state.route, st=this.state;
     // Memoized: the pane does not change while the map beside it is panned or zoomed.
     const key=[routeHash(r),st.lang,st.isWide,st.isMobile,st.density,routeHash(this.sectionRoute(r.section))].join("|"), c=this._memo.detail;
-    const dv=Views.detailOf(r.kind), own=dv&&st.local[dv.owner];     // a feature's entry may read its own visit state: the tab it is on
-    if(c&&c.key===key&&c.model===this.model&&c.docs===st.docs&&c.own===own) return c.val;
+    if(c&&c.key===key&&c.model===this.model&&c.docs===st.docs) return c.val;
     const val=this._buildDetailNow();
-    this._memo.detail={key,model:this.model,docs:st.docs,own,val};
+    this._memo.detail={key,model:this.model,docs:st.docs,val};
     return val;
   }
   // The entry's page, then what the campaign features add to it: their blocks where the page needs them (XB_PLACES), their
