@@ -533,7 +533,7 @@ await check("dates · day 40 is 11 Misuthar 867 on every page, in both languages
 // ── The home ────────────────────────────────────────────────────────────────
 await check("home · an empty or unknown address and the brand open Ahora; every old address still opens what it named; Back works", async () => {
   const { ctx, page } = await open(DESKTOP, "");
-  const at = () => page.evaluate(() => [document.querySelector(".cc-tab.is-on").getAttribute("href"), (document.querySelector(".cc-main .cc-sec-h") || {}).textContent]);
+  const at = () => page.evaluate(() => [document.querySelector(".cc-tab.is-on").getAttribute("href"), (document.querySelector(".cc-main :is(.cc-sec-h,.cc-now-h)") || {}).textContent]);
   await page.waitForSelector(".cc-now");
   eq(await at(), ["#/now", "Ahora"], "no address");
   for (const h of ["#/", "#/nope", "#/nope/event/s1_01"]) { await page.evaluate(x => { location.hash = x; }, h); await page.waitForTimeout(80); eq((await at())[0], "#/now", h); }
