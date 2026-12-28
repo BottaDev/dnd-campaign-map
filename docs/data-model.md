@@ -289,7 +289,7 @@ An NPC (`npcs.json`):
 ```
 
 - PCs: `color` (`#RRGGBB`) draws the pin, the party toggle and the journey line; `sealImg` is the round portrait (a relative path to a file in `assets/`, checked by the validator).
-- NPCs: `category` is `person`, `deity`, `creature` or `faction`. Optional `sealImg` / `role`; without a portrait a monogram is shown.
+- NPCs: `category` is `person`, `deity`, `creature` or `faction`. Optional `sealImg` / `role`; without a portrait their emblem is shown, else a monogram of two letters.
 - `emblem` (optional, NPCs; presentation only) — the drawing that stands for them where there is no portrait: a name of `EMBLEM_SHAPES` in `js/chronicle-icons.js` (`phoenix`, `feather`, `dragon`, `hands`…). Give one only when the records or their canon symbol say so; without it the emblem follows the recorded class or race, else the category. It is a symbol, never a likeness.
 - `aliases` — other recorded names, used for the exact-match linking of session-log notes and for search.
 - `factionIds` — factions (entries with `category: "faction"`) the person belongs to; the faction lists its members automatically.

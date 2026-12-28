@@ -727,7 +727,7 @@
         survived: "Sobrevivió", captured: "Cayó en cautiverio", escaped: "Escapó", retreat: "Se retiró antes del final", died: "Murió", late: "Plazo vencido",
       },
       frames: "Quién es quién",                             // el marco de una figura dice qué es
-      frame: { pc: "Alguien del grupo: su retrato", npc: "Un personaje: círculo, con su inicial", deity: "Una deidad: aro con puntas", creature: "Una criatura o un espíritu: rombo", faction: "Una facción o una orden: estandarte" },
+      frame: { party: "Alguien del grupo: su retrato", person: "Un personaje: círculo, con sus letras o su emblema", deity: "Una deidad: aro con puntas", creature: "Una criatura o un espíritu: rombo", faction: "Una facción o una orden: estandarte" },
       controls: "Los botones",                              // los que en un teléfono no llevan palabra
       events: "Tipos de acontecimiento",
       family: {

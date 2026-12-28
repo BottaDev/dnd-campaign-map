@@ -18,10 +18,11 @@
 ## Decisiones de diseño
 
 - **Dos familias de íconos.** Línea fina para los controles; emblemas de dos tonos para las cosas de la campaña. Son 63, dibujados para este sitio.
-- **No se inventan retratos.** Quien no tiene uno lleva su inicial o un emblema en el marco de su categoría.
+- **No se inventan retratos.** Quien no tiene uno lleva un emblema o dos letras en el marco de su categoría.
 - **El panel de brasas es de los plazos registrados.** Nada más lo lleva.
 - **«Cayó en cautiverio», nunca «sigue cautivo».** El desenlace de un combate y lo que se supo después van por separado.
 - **Resultado y destino no se mezclan.** Que un bando gane no dice que el otro perdió, si nadie lo registró.
+- **Si se supo algo después, se dice eso.** Cassandra murió en un combate y Pike la trajo de vuelta: su tarjeta dice lo segundo.
 - **Volver sale de la ficha.** Cambiar de pestaña no agrega pasos.
 - **El texto de un hecho se muestra entero** en su propia ficha: es el lugar para leer.
 - **El atlas y el mapa cambiaron poco**: ya se reconocían.
@@ -29,10 +30,10 @@
 ## Piezas nuevas y modificadas
 
 - **Estilos:** `css/lists.css` y `css/people.css` son nuevos; `tokens`, `base`, `entry`, `overlays` y los de cada función cambiaron. Se borraron las tarjetas viejas que ya no usaba nadie.
-- **Página (`index.html`):** `emblemOf`, `figureEl`, `tokenEl`, `panelHeadEl`, `entryHeadEl`, `tileEl`, `moreEl`, `tabsEl`, `tabPanelEl`, `_tabbed`; direcciones con pestaña (`ENTRY_TABS`); movimiento (`_enter`, `_leave`, `_move`, `_still`).
+- **Página (`index.html`):** `emblemOf`, `figureEl`, `tokenEl`, `panelHeadEl`, `entryHeadEl`, `tileEl`, `moreEl`, `tabsEl`, `tabPanelEl`, `_tabbed`, `_overOf`; el aviso de que una tira sigue (`stripEdges`); direcciones con pestaña (`ENTRY_TABS`); movimiento (`_enter`, `_leave`, `_move`, `_still`).
 - **Íconos (`js/chronicle-icons.js`):** `EMBLEM_SHAPES`, `personEmblem`, `placeEmblem`.
 - **Modelo:** `turningPoints`; en el calendario, `readDay` y `monthAt`.
-- **Pruebas:** `tests/lists.test.js` y `tests/people.test.js` son nuevas; las que fijaban la estructura vieja ahora comprueban lo mismo en la nueva.
+- **Pruebas:** `tests/lists.test.js` y `tests/people.test.js` son nuevas; las que fijaban la estructura vieja ahora comprueban lo mismo en la nueva. El peso de la página tiene su propia prueba (`tests/pwa.test.js`).
 
 ## Datos
 

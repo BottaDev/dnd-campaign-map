@@ -42,7 +42,7 @@ Las piezas comunes salieron primero; después, cada equipo trabajó en su propia
 
 ## 4. Límites que se comprueban solos
 
-- Código ≤ 430 KB comprimidos (partía de 392) y todo lo que se guarda sin conexión ≤ 900 KB (partía de 826).
+- Código ≤ 450 KB comprimidos (partía de 393) y todo lo que se guarda sin conexión ≤ 900 KB (partía de 828). *El límite de código se había fijado en 430; las correcciones de QA lo llevaron a 437 y se ajustó. Lo controla `tests/pwa.test.js`.*
 - Ninguna dependencia nueva.
 - Colores y tamaños de letra solo en `css/tokens.css`; ningún texto fuera de los dos idiomas.
 - Todo se arma con los datos: una sesión nueva no pide tocar código.

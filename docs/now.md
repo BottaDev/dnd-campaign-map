@@ -111,10 +111,10 @@ party's: it only decides whether the party's heading links to the map.
 3. **Combate en curso** — only when the log records one.
 4. **Bund Der Vier** — a camp for each place, its band of a colour for each kind of emblem (`ui.placeEmblem`) and linked to the
    place; in it, whoever is there: portrait on a wash of their recorded `color`, name, class (`M.classOf`), what of theirs is late.
-   All of it leads to their page but the numbers of what is theirs (`memberOf`), a button that opens the rest under the camps:
-   the log's active effects that name them **alone**, whole, with their source; every commitment (`responsibleIds`: being named in
-   one is not owing it); their personal goals, the shared ones and those of somebody else that name them; own arcs (as
-   protagonist); the place, with whom, and the latest scene.
+   All of it leads to their page but the numbers of what is theirs (`memberOf`), a button that opens the rest under the camps,
+   a tile each: every commitment (`responsibleIds`: being named in one is not owing it); then their personal goals, the shared
+   ones and those of somebody else that name them; own arcs (as protagonist); the place, with whom, and the latest scene. Last, in
+   a fold that says how many, the log's active effects that name them **alone**, whole, with their source.
 5. **Para recordar** — the active effects that name nobody, or several members, as recorded, with the portraits of whom each one
    names (`namedIn`; the party's seal when it names nobody or everybody) — one of more than 160 characters by its first clause,
    opening in place —; and the last long rest (`rest`, from the session's `ig.rest`), its date said as the campaign's day when the
@@ -152,7 +152,7 @@ tile is a link, all of it. A member is the link to their page, all of it but the
 |---|---|
 | What has a deadline, a battle under way | always in view |
 | *Sin plazo* | in view from 720 px; on a phone, folded under what has a deadline, with its count and emblems |
-| What a member holds | shut: their numbers are the button (*Más* when nothing is theirs) |
+| What a member holds | shut: their numbers are the button (*Más* when nothing is theirs); inside, the log's lines about them are shut too |
 | How the latest session ended; an effect longer than 160 characters | shut: a button (`aria-expanded`) opens it in place |
 | The tabs | the first one that has something |
 

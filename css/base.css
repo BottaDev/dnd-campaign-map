@@ -412,10 +412,10 @@ a.cc-fact{min-height:var(--tap);} a.cc-fact:hover .cc-fact-v{text-decoration:und
 .cc-leaves{position:relative;display:flex;gap:4px;border-bottom:1px solid var(--tile-line);overflow-x:auto;overflow-y:hidden;scrollbar-width:none;overscroll-behavior-x:contain;}
 .cc-leaves::-webkit-scrollbar{display:none;}
 /* Wider than its place: a mark over the edge that hides more (data-more: stripEdges) */
-.cc-leaves-m{position:sticky;z-index:1;flex:none;display:none;place-items:center;width:46px;cursor:pointer;color:var(--gilt);--strip:var(--sec);} .cc-leaves-m>.cc-ico{width:18px;height:18px;}
-.cc-leaves-m.is-end{right:calc(-1*var(--strip-pad,0px));order:1;margin-left:-46px;justify-items:end;background:linear-gradient(90deg,transparent,var(--strip) 62%);}
-.cc-leaves-m.is-start{left:calc(-1*var(--strip-pad,0px));margin-right:-46px;justify-items:start;background:linear-gradient(-90deg,transparent,var(--strip) 62%);} .cc-leaves-m.is-start>.cc-ico{transform:rotate(180deg);}
-.cc-leaves:is([data-more=end],[data-more=both])>.is-end,.cc-leaves:is([data-more=start],[data-more=both])>.is-start{display:grid;}
+.cc-leaves-m{position:sticky;z-index:1;flex:none;display:none;place-items:center;width:46px;cursor:pointer;color:var(--gilt);--strip:var(--sec);} @media (pointer:coarse){ .cc-leaves-m{pointer-events:none;} } .cc-leaves-m>.cc-ico{width:18px;height:18px;}
+.cc-leaves-m.at-end{right:calc(-1*var(--strip-pad,0px));order:1;margin-left:-46px;justify-items:end;background:linear-gradient(90deg,transparent,var(--strip) 62%);}
+.cc-leaves-m.at-start{left:calc(-1*var(--strip-pad,0px));margin-right:-46px;justify-items:start;background:linear-gradient(-90deg,transparent,var(--strip) 62%);} .cc-leaves-m.at-start>.cc-ico{transform:rotate(180deg);}
+.cc-leaves:is([data-more=end],[data-more=both])>.at-end,.cc-leaves:is([data-more=start],[data-more=both])>.at-start{display:grid;}
 .cc-leaf{--em:24px;position:relative;flex:none;display:inline-flex;align-items:center;gap:9px;min-height:52px;padding:0 15px;border-radius:var(--r-page) var(--r-page) 0 0;font-size:var(--fs-body);font-weight:600;line-height:1.2;white-space:nowrap;color:var(--muted);cursor:pointer;transition:color var(--mo-quick) ease,background var(--mo-quick) ease;}
 .cc-leaf:hover,.cc-leaf:active{color:var(--title);background:var(--wash);}
 .cc-leaf:focus-visible{outline-offset:-3px;}

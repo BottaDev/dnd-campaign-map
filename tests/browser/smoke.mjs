@@ -1217,7 +1217,7 @@ await check("characters · compact and detailed: the same people in the same ord
       if (["deity", "creature", "faction"].includes(x.id)) eq(await page.$$eval(".cc-face>.cc-fig", es => es.every(e => e.querySelectorAll("svg").length > 1 && !e.textContent)), true, `${at}, ${x.name}: a symbol in its frame`); }
     await to("person");
     assert((await page.textContent('.cc-main a[href$="/gerard-cousland"] .cc-cast-ties')).includes("Vínculo con Sorfon (?)"), `${at}: a suspected tie says so`);
-    eq(await page.textContent('.cc-main a[href$="/pike"] .cc-fig'), "P", `${at}: a person, the initial`);
+    eq(await page.textContent('.cc-main a[href$="/pike"] .cc-fig'), "PT", `${at}: a person, their initials`);
     await page.click(".cc-density button:nth-child(2), .cc-modes button:nth-child(2)");
     assert((await page.textContent('.cc-main a[href$="/elira"], .cc-main a[href$="/sorfons-mother"]')).includes("Sorfon: Su madre"), `${at}: the tie in words`);
     assert(/Murió · S8.*Después, Sesión 13: Pike la trae de vuelta: vuelve a respirar/.test((await page.textContent('.cc-main a[href$="/cassandra"]')).replace(/\u00a0/g, " ")), `${at}: what came later, whole`);
@@ -1735,9 +1735,9 @@ await check("quest · its page: what is owed first; a long summary shows its fir
     const texts = await page.evaluate(async l => { const q = await (await fetch("data/quests.json")).json(); if (l === "EN") return q.map(x => [x.id, x.summary]); const tr = (await (await fetch("data/i18n/es-AR.json")).json()).quests; return q.map(x => [x.id, (tr[x.id] || {}).summary || x.summary]); }, lang);
     for (const [id, whole] of texts) {
       await page.evaluate(h => { location.hash = h; }, `#/quests/quest/${id}`); await page.waitForTimeout(60);
-      const parts = await page.$$eval(".cc-doc .cc-lead", ps => ps.map(p => p.textContent)); folded += parts.length > 1;
-      eq(parts.join(" ").replace(/\s+/g, " "), whole.replace(/\s+/g, " ").trim(), `${lang} ${id}: the whole summary`);
-      assert(parts.length === 1 || (/[.]["'’”»)]*$/.test(parts[0]) && await page.$eval(".cc-lead-more", d => !d.open)), `${lang} ${id}: cut at the end of a sentence, the rest folded`);
+      const one = s => s.replace(/\s+/g, " ").trim(), paras = await page.$$eval(".cc-doc p.cc-lead", ps => ps.map(p => p.textContent)), start = await page.$$eval(".cc-doc .cc-more-t.cc-lead", ts => ts.map(x => [x.textContent, x.closest("details").open])); folded += start.length;
+      eq(paras.map(one), [one(whole)], `${lang} ${id}: the whole summary, once`);
+      assert(!start.length || (!start[0][1] && start[0][0].endsWith("…") && one(whole).startsWith(one(start[0][0]).slice(0, -1)) && /^[.;:]/.test(one(whole).slice(one(start[0][0]).length - 1))), `${lang} ${id}: begins with whole clauses, the rest a tap away: ${start}`);
     }
   }
   assert(folded > 4, `some summaries are long (${folded})`);
@@ -2633,7 +2633,7 @@ await check("character · phone: the strip of tabs scrolls by itself, each whole
     for (const id of ["summary", "relations", "history", "commitments"]) {
       await page.evaluate(x => document.getElementById(`cc-entry-t-${x}`).click(), id); await page.waitForSelector(`#cc-entry-p-${id}`); await page.waitForTimeout(250);
       const x = await page.evaluate(() => { const s = document.querySelector(".cc-doctabs"), a = s.querySelector("[aria-selected=true]"), r = a.getBoundingClientRect(), d = document.querySelector(".cc-detail");
-        return { on: a.dataset.tab, seen: r.left >= -1 && r.right <= innerWidth + 1, small: [...s.children].filter(t => { const q = t.getBoundingClientRect(); return q.height < 44 || q.width < 44 || t.scrollWidth > t.clientWidth + 1; }).length, wide: d.scrollWidth > d.clientWidth, scrolls: s.scrollWidth > s.clientWidth }; });
+        return { on: a.dataset.tab, seen: r.left >= -1 && r.right <= innerWidth + 1, small: [...s.querySelectorAll(".cc-leaf")].filter(t => { const q = t.getBoundingClientRect(); return q.height < 44 || q.width < 44 || t.scrollWidth > t.clientWidth + 1; }).length, wide: d.scrollWidth > d.clientWidth, scrolls: s.scrollWidth > s.clientWidth }; });
       eq(x, { on: id, seen: true, small: 0, wide: false, scrolls: true }, `${lang}, ${id}`);
     }
     await page.evaluate(() => document.getElementById("cc-entry-t-summary").click()); await page.waitForSelector(".cc-say");

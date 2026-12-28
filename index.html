@@ -1224,7 +1224,7 @@ const QUEST_TABS = { active:"quest", group:"faction", members:"person", pending:
 // A strip of tabs wider than its place: which edge hides more of them (data-more), and the mark over that edge, which brings
 // them; with a keyboard the arrows do, so it is only drawn.
 const stripEdges = s=>{ const max=s.scrollWidth-s.clientWidth, a=s.scrollLeft>4, b=max>4&&s.scrollLeft<max-4, at=a&&b?"both":a?"start":b?"end":""; if((s.dataset.more||"")!==at) s.dataset.more=at; };
-const stripMark = side=>h("span",{key:`m-${side}`,className:`cc-leaves-m is-${side}`,"aria-hidden":"true",onClick:e=>{ const s=e.currentTarget.parentElement; s.scrollBy({left:(side==="end"?1:-1)*s.clientWidth*.7,behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"}); }},iconOf("next"));
+const stripMark = side=>h("span",{key:`m-${side}`,className:`cc-leaves-m at-${side}`,"aria-hidden":"true",onClick:e=>{ const s=e.currentTarget.parentElement; s.scrollBy({left:(side==="end"?1:-1)*s.clientWidth*.7,behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"}); }},iconOf("next"));
 // A long text (moreEl) of more words than max shows its first clauses, min words of them at least.
 const MORE = { max:30, min:6 };
 // A sentence of the log up to this long is shown whole: cutting it would save nothing (sayEl).
@@ -3166,7 +3166,7 @@ class Component extends DCLogic {
     const controls=Object.entries({ compact:"view.compact", detailed:"view.detailed", calendar:"calendar.mode", graph:"graph.mode", filter:"chronicle.filters", sort:"sessions.orderAria", target:"common.viewOnMap", search:"search.dialogAria", star:"saved.add", undo:"graph.resetView" })
       .map(([k,s])=>({ icon:iconOf(k), label:t(s)+(M.VIEWS.includes(k)?`: ${t(`view.${k}Title`)}`:"") }));
     // Who is who by the frame of their figure, wherever they are drawn.
-    const frames=m?["pc","npc","deity","creature","faction"].map(id=>({ id, p:m.people.find(p=>this.catOf(p)===(id==="pc"?"party":id)) })).filter(x=>x.p).map(({id,p})=>({ icon:this.figureEl(p,{size:34}), label:t(`glossary.frame.${id}`) })):[];
+    const frames=m?["party","person","deity","creature","faction"].map(id=>({ id, p:m.people.find(p=>this.catOf(p)===id) })).filter(x=>x.p).map(({id,p})=>({ icon:this.figureEl(p,{size:34}), label:t(`glossary.frame.${id}`) })):[];
     return { families, statuses, map, facts, frames, controls, approx:t("common.dayApprox",{n:12}) };
   }
 

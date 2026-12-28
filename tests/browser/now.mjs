@@ -242,12 +242,13 @@ await check("now · every width, both languages: the camps in a row where they f
         over: [...document.querySelectorAll(".cc-now-rem .cc-figs,.cc-now-rem .cc-seal")].filter(e => box(e).right > box(e.parentElement.querySelector("p")).left).length };
     });
     eq([look.rows, look.level], [phone ? 2 : 1, true], `${at}: the camps' rows, their portraits level`);
-    eq([look.cut, look.over, look.numbers], [0, 0, width === 320 || width === 768 || width === 844 ? 2 : 1], `${at}: no text cut, no portrait over the words; the four numbers in a row, two and two where they do not fit`);
+    eq([look.cut, look.over, look.numbers], [0, 0, width === 320 || width === 768 ? 2 : 1], `${at}: no text cut, no portrait over the words; the four numbers in a row, two and two where they do not fit`);
     assert(look.strip <= (phone ? 112 : 200) && look.head <= (width === 320 ? 130 : phone ? 125 : 200), `${at}: the numbers and the head: ${look.strip}, ${look.head}`);
     eq(look.beside, width >= 1024, `${at}: the last session beside what has a deadline`);
     if (width >= 1024) assert(look.party <= 350, `${at}: the party in at most 350 px: ${look.party}`);
     if (width === 390) assert(look.party <= 470, `${at}: and 470 on a phone (600 before): ${look.party}`);
     eq([await outside(page), await fits(page)], [[], []], `${at}: nothing sticks out`);
+    if (h < 480) assert(await page.evaluate(() => document.querySelector(".cc-now-demands").getBoundingClientRect().bottom <= innerHeight), `${at}: on its side, what has a deadline whole on the first screen`);
     await openAll(page);
     for (const x of ["quests", "arcs", "fates"]) { await pick(page, x);
       eq([await outside(page), await fits(page)], [[], []], `${at}, everything open, ${x}: nothing sticks out`);
@@ -269,7 +270,7 @@ await check("now · links open their entry beside the dashboard, which still fit
   await page.goBack();
   await page.waitForFunction(() => location.hash === "#/now");
   eq(await page.locator(".cc-now-more[aria-expanded=true]").count(), 4, "what was open stays open, for the visit");
-  // A card by keyboard: the member, its button, and what it opens — how they stand, the goals and, last, the latest scene.
+  // A card by keyboard: the member, its button, and what it opens — the goals, the place, the latest scene and, last, the log's own lines in their fold.
   await foldAll(page);
   await card(page, "ayante").locator("h4 a").focus();
   await page.keyboard.press("Tab");
@@ -278,10 +279,9 @@ await check("now · links open their entry beside the dashboard, which still fit
   await page.keyboard.press("Enter");
   eq(await page.evaluate(() => { const e = document.activeElement; return [e.getAttribute("aria-expanded"), document.getElementById(e.getAttribute("aria-controls")).checkVisibility()]; }), ["true", true], "it opens in place and the focus stays");
   const seen = [];
-  for (let i = 0; i < 5; i++) { await page.keyboard.press("Tab"); seen.push([await page.evaluate(() => document.activeElement.getAttribute("href").split("/")[2]), await drawn()]); }
-  eq(seen, [["session", true], ["quest", true], ["quest", true], ["place", true], ["event", true]], "reading order, focus shown");
-  await page.keyboard.press("Shift+Tab");
-  await page.keyboard.press("Shift+Tab");
+  for (let i = 0; i < 5; i++) { await page.keyboard.press("Tab"); seen.push([await page.evaluate(() => (document.activeElement.getAttribute("href") || "//fold").split("/")[2]), await drawn()]); }
+  eq(seen, [["quest", true], ["quest", true], ["place", true], ["event", true], ["fold", true]], "reading order, focus shown");
+  for (let i = 0; i < 3; i++) await page.keyboard.press("Shift+Tab");
   await page.keyboard.press("Enter");
   await page.waitForFunction(() => /^#\/now\/quest\//.test(location.hash));
   await page.waitForSelector(".cc-detail .cc-doc-h");

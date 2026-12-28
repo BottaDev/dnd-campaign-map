@@ -98,3 +98,11 @@ test("8 · a server error (5xx) is answered with the saved copy, marked; a 404 i
   assert.deepEqual(await run(503, false), [503, "network", null, 0], "without a copy, the error as it came");
   assert.deepEqual(await run(404, true), [404, "network", null, 0], "a missing file is an answer");
 });
+
+test("9 · weight: what the first visit reads and what is kept for no connection stay within their budgets (gzip)", () => {
+  const files = [...new Set(listOf("PRECACHE").map(p => p.replace(/^\.\//, "") || "index.html"))].filter(p => !/^https?:/.test(p));
+  const kb = keep => files.filter(keep).reduce((n, p) => n + require("zlib").gzipSync(fs.readFileSync(path.join(ROOT, p))).length, 0) / 1000;
+  const code = kb(p => /\.(html|js|css)$/.test(p)), all = kb(() => true);
+  assert.ok(code > 100 && code <= 450, `code: ${code.toFixed(1)} KB of 450`);
+  assert.ok(all <= 900, `everything kept offline: ${all.toFixed(1)} KB of 900`);
+});

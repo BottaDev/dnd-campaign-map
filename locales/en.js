@@ -727,7 +727,7 @@
         survived: "Survived", captured: "Was captured", escaped: "Escaped", retreat: "Left before the end", died: "Died", late: "Past its deadline",
       },
       frames: "Who is who",                             // the frame of a figure says what they are
-      frame: { pc: "Somebody in the party: their portrait", npc: "A character: a circle, with their initial", deity: "A deity: a ring with points", creature: "A creature or a spirit: a diamond", faction: "A faction or an order: a banner" },
+      frame: { party: "Somebody in the party: their portrait", person: "A character: a circle, with their letters or emblem", deity: "A deity: a ring with points", creature: "A creature or a spirit: a diamond", faction: "A faction or an order: a banner" },
       controls: "The buttons",                              // the ones that say no word on a phone
       events: "Kinds of event",
       family: {
