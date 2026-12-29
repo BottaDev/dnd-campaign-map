@@ -1,17 +1,10 @@
 // ── Chronicle now — the campaign dashboard «Now»: where the story stands
 // Pure data module (no DOM; window.ChronicleNow in the page, module.exports in Node). Notes: docs/now.md; contracts:
 // docs/plans/SHARED_ARCHITECTURE.md (§3, v1.3 peer(), v1.5).
-//
-// Everything here is DERIVED from the model at read time: nothing is copied into data, so a new session moves every
-// block by itself and nothing goes stale. What it shows is recorded text (the latest session log's closing line and
-// active effects) or recorded links; what is not recorded is said to be unknown — never inferred:
-//   - where the party is: the log's own word (partyAt) or each member's latest scene ("last seen", never "is at");
-//     being last seen in one place is not being together (groupState);
-//   - whose quest it is: from whom the quest names, or its recorded protagonists — not from who was there (questRole);
-//     a goal recorded as somebody else's is not "shared" with the others it names;
-//   - no priority and no next step exist in the data, so none is shown (a quest's recorded objectives are);
-//   - the other features (calendar, arcs, battles) are read only through ChronicleModel.peer: absent = block omitted;
-//     the words for a deadline or a fate are theirs, never written again here, and so is which commitments go together.
+// Everything here is DERIVED from the model at read time, so a new session moves every block by itself. What it shows is
+// recorded text or recorded links; what is not recorded is said to be unknown, never inferred — no priority and no next step
+// exist in the data, so none is shown. The other features are read only through ChronicleModel.peer: absent = block omitted;
+// the words for a deadline or a fate are theirs, and so is which commitments go together.
 (function (root, factory) {
   const Model = root.ChronicleModel || (typeof require === "function" ? require("./chronicle-model.js") : null);
   const api = factory(Model);
@@ -33,8 +26,11 @@
   // is skipped here, so the page never breaks on a bad record.
   const partyOf = model => model.people.filter(p => p.kind === "pc");
   function build(model, raw) {
-    const pcs = new Set(partyOf(model).map(p => p.id)), partyAt = new Map(), protagonists = new Map();
+    const pcs = new Set(partyOf(model).map(p => p.id)), partyAt = new Map(), protagonists = new Map(), restAt = new Map();
     Object.entries(isObj(raw.sessions) ? raw.sessions : {}).forEach(([no, s]) => {
+      // The effect that tells the last long rest: in the log's own language, it names the long rest and the day `ig.rest` does.
+      const night = /^\d+ \w+/.exec((s && isObj(s.ig) && s.ig.rest) || "");
+      if (night) restAt.set(Number(no), arr(s.effects).findIndex(x => /\blong rest\b/i.test(x) && new RegExp(`\\b${night[0]}\\b`, "i").test(x)));
       const seen = new Set();
       const groups = arr(s && s.partyAt).filter(g => isObj(g) && model.placeById.has(g.locationId))
         .map(g => ({ placeId: g.locationId, characterIds: arr(g.characterIds).filter(id => pcs.has(id) && !seen.has(id) && seen.add(id)) }))
@@ -46,7 +42,7 @@
       const ids = quest ? uniq(arr(q.protagonistIds)).filter(id => pcs.has(id) && quest.characterIds.includes(id)) : [];
       if (ids.length) protagonists.set(q.id, ids);
     });
-    model.now = { partyAt, protagonists };
+    model.now = { partyAt, protagonists, restAt };
   }
   function validate(raw, model, report) {
     const err = (code, msg) => report("error", `now.${code}`, msg);
@@ -236,6 +232,7 @@
 
     // The latest log's active effects: those naming one member go on their card, the others stay for the whole party.
     const effects = (logged ? logged.effects.filter(nonEmpty) : []).map(text => ({ text, owner: namedAlone(model, text) }));
+    const said = logged && model.now ? effects.find(e => !e.owner && e.text === logged.effects[model.now.restAt.get(logged.no)]) : null;
 
     // A member's card: where they were left, then only what is theirs — never every quest or arc they took part in. In
     // `shared`, the quests that name them with others: `theirs` = the goal is recorded as those others' (`withIds`), and
@@ -269,9 +266,8 @@
       through, sessionTitle: logged ? logged.title : "",
       date, month: monthOf(model, cal, date, commitments),
       situation: logged && nonEmpty(logged.endedHere) ? { text: logged.endedHere, session: logged.no } : null,
-      // The last long rest, as the latest log gives it, and its day by the calendar's reading of the logs' dates (null when
-      // it reads none).
-      rest: logged && nonEmpty(logged.igRest) ? { text: logged.igRest, session: logged.no, day: cal && typeof cal.readDay === "function" ? cal.readDay(model, logged.igRest) : null } : null,
+      // The last long rest: its day by the calendar's reading (null when it reads none), and the active effect that tells it too.
+      rest: logged && nonEmpty(logged.igRest) ? { text: logged.igRest, effect: said ? said.text : null, session: logged.no, day: cal && typeof cal.readDay === "function" ? cal.readDay(model, logged.igRest) : null } : null,
       group: groupState(model, members), party,
       commitments, deadlines, settled, objectives, quests, arcs: arcList, ongoing, fates,
       effects: effects.filter(e => !e.owner).map(e => e.text),
