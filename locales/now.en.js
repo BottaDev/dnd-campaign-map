@@ -68,7 +68,6 @@
       mentioned: "named again in session {n}",
       remember: "To remember",
       effectsSrc: "Session {n} log",
-      recap: "Recap",
     },
   };
   register("en", dict);
