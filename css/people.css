@@ -116,7 +116,7 @@
 .cc-say-m{display:inline-block;font-size:var(--fs-sec);font-weight:600;color:var(--gilt);} .cc-say>summary:is(:hover,:active) .cc-say-m{text-decoration:underline;text-underline-offset:3px;}
 .cc-say[open] :is(.is-short,.is-more),.cc-say:not([open]) .is-less{display:none;}
 .cc-say[open]>summary{margin-bottom:6px;}
-@media (pointer:coarse){ .cc-say>summary{min-height:44px;} .cc-say-m{padding:var(--tap-pad) 0;margin-block:calc(-1*var(--tap-pad));} .cc-prof-src{padding:var(--tap-pad) 0;margin-bottom:calc(-1*var(--tap-pad) + 2px);} .cc-well>.cc-prof-src:first-child{margin-block:calc(-1*var(--tap-pad)) calc(6px - var(--tap-pad));} }
+@media (pointer:coarse){ .cc-say>summary{min-height:44px;} .cc-say-m{padding:var(--tap-pad) 0;margin-block:calc(-1*var(--tap-pad));} .cc-prof-src{padding:var(--tap-pad) 0;margin-bottom:calc(-1*var(--tap-pad) + 2px);} .cc-well>.cc-prof-src:first-child{margin-block:calc(-1*var(--tap-pad)) 0;} }
 
 /* What leads to a page of its own: its emblem or its figure, its name, and a line or two */
 .cc-ptiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,262px),1fr));gap:10px;} .cc-ptiles.is-one{grid-template-columns:minmax(0,1fr);}

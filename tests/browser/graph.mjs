@@ -818,7 +818,7 @@ await check("small phones · nobody starts under the zoom buttons, at any centre
     const centres = await page.$$eval(".cc-graph-pick option", os => os.map(o => o.value).filter(Boolean)), under = [];
     for (const c of centres) {
       await page.evaluate(id => { location.hash = `#/characters/graph/${id}`; }, c);
-      await page.waitForSelector(`[data-graph='${c}'] [data-node='${c}'].is-centre`); await settle(page);
+      await page.waitForSelector(`[data-graph='${c}'] [data-node='${c}'].is-centre`); await page.waitForTimeout(50);
       under.push(...await page.evaluate(id => { const R = e => e.getBoundingClientRect(), hit = (a, b) => a.left < b.right - 1 && a.right > b.left + 1 && a.top < b.bottom - 1 && a.bottom > b.top + 1;
         const btn = [...document.querySelectorAll(".cc-graph-ctl button")].map(R), plate = R(document.querySelector(".cc-graph-plate")), mid = R(document.querySelector(".cc-gn.is-centre .cc-gn-ring"));
         return [...document.querySelectorAll(".cc-graph-plate [data-node]")].filter(n => btn.some(b => hit(R(n.querySelector(".cc-gn-shape, .cc-gn-rim")), b) || hit(R(n.querySelector(".cc-gn-l")), b))).map(n => `${id}: ${n.dataset.node}`).concat(mid.bottom <= plate.bottom && mid.top >= plate.top ? [] : [`${id}: not in sight`]); }, c));
