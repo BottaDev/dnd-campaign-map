@@ -40,7 +40,7 @@
 .cc-back:active{background:var(--elev);}
 .cc-docbar .cc-iconbtn.sm{width:44px;height:44px;}
 /* Phones: the search comes down here, the only bar over an entry; the one before and the one after are at the page's foot, by name */
-@media (min-width:720px){ .cc-docsearch{display:none;} }
+@media (min-width:1024px),(min-width:720px) and (min-height:481px){ .cc-docsearch{display:none;} }
 @media (max-width:719px){ .cc-docstep{display:none;} }
 .cc-docmap{flex:none;padding:0 12px 0 10px;gap:6px;}
 .cc-docmap .cc-ico{width:18px;height:18px;color:var(--gilt);}
@@ -50,6 +50,17 @@
 @media (max-width:719px){
   .cc-app.has-entry>.cc-top{display:none;}
   .cc-docbar{padding-top:calc(6px + env(safe-area-inset-top));}
+}
+/* A low window (a phone on its side): what an entry says starts on its first screen. Up to 1023px its bar takes the site's place. */
+@media (max-height:480px){
+  .cc-detail .cc-doc .cc-ehead{gap:14px;margin-top:0;padding-block:8px;align-items:center;} .cc-detail .cc-doc :is(.cc-ehead,.cc-ehead .cc-figs){--fig:52px;}
+  .cc-detail .cc-ehead .cc-sig.is-lg{--em:28px;width:46px;height:46px;}
+  .cc-detail .cc-ehead-b{display:flex;flex-wrap:wrap;align-items:center;gap:2px 16px;} .cc-detail .cc-ehead .cc-ehead-b>*{margin:0;}
+  .cc-detail .cc-doctabs>.cc-leaf{display:inline-flex;min-height:44px;gap:6px;}
+}
+@media (min-width:720px) and (max-width:1023px) and (max-height:480px){
+  .cc-app.has-entry>.cc-top{display:none;}
+  .cc-docbar{position:sticky;margin-bottom:0;padding-block:calc(2px + env(safe-area-inset-top)) 2px;} .cc-detail .cc-doctabs{top:calc(49px + env(safe-area-inset-top));}
 }
 /* Document header: one kind line, the title, one byline — then the story */
 .cc-kick{display:flex;align-items:center;gap:6px 8px;flex-wrap:wrap;margin-top:22px;font-size:var(--fs-fine);line-height:1.4;color:var(--muted);}
