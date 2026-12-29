@@ -15,7 +15,8 @@
 .cc-minimap img{position:absolute;left:var(--l);top:var(--t);width:calc(var(--z) * 100%);max-width:none;height:auto;display:block;filter:var(--map-filter);user-select:none;-webkit-user-drag:none;}
 .cc-minimap::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:radial-gradient(110% 100% at 50% 50%,transparent 40%,var(--vignette));outline:1px solid var(--gilt-hair);outline-offset:-7px;}
 a.cc-minimap:hover::after{outline-color:var(--gilt-line);}
-.cc-minipin{position:absolute;z-index:2;left:calc(var(--l) + var(--x) * var(--z) * 1%);top:calc(var(--t) + var(--dy));width:24px;height:24px;transform:translate(-50%,-50%) rotate(-45deg);border-radius:50% 50% 50% 0;background:var(--ribbon);border:2px solid var(--gilt);box-shadow:var(--float-shadow);animation:chr-pulse 1.6s ease-in-out 2;}
+.cc-minipin{position:absolute;z-index:2;left:calc(var(--l) + var(--x) * var(--z) * 1%);top:calc(var(--t) + var(--dy));width:24px;height:24px;transform:translate(-50%,-50%) rotate(-45deg);border-radius:50% 50% 50% 0;background:var(--ribbon);border:2px solid var(--gilt);box-shadow:var(--float-shadow);}
+.cc-minipin::after{content:"";position:absolute;inset:-2px;border-radius:inherit;background:var(--pin-pulse);opacity:0;animation:chr-pulse .9s ease-out 2;}
 .cc-mini-cap{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:10px;font-size:var(--fs-fine);color:var(--muted);} .cc-mini-cap>span{max-width:var(--m-card);}
 
 /* ── Full map ── a plate in a dark mount: gilt lines and a diamond at each corner, drawn around the
@@ -31,7 +32,7 @@ a.cc-minimap:hover::after{outline-color:var(--gilt-line);}
   .cc-vp{inset:4px;}
 }
 .cc-map-img{display:block;width:100%;height:auto;-webkit-user-drag:none;user-select:none;pointer-events:none;filter:var(--map-filter);}
-.cc-map-hi{position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;-webkit-user-drag:none;filter:var(--map-filter);animation:chr-pop var(--mo-panel) ease both;}
+.cc-map-hi{position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;-webkit-user-drag:none;filter:var(--map-filter);animation:cc-fade var(--mo-panel) ease both;}
 .cc-routes{position:absolute;inset:0;pointer-events:none;}
 .cc-vignette{position:absolute;inset:0;pointer-events:none;background:radial-gradient(120% 105% at 50% 50%,transparent 50%,var(--vignette));}
 .cc-mapbar{position:absolute;top:36px;left:max(36px,env(safe-area-inset-left));right:max(36px,env(safe-area-inset-right));z-index:12;display:flex;align-items:flex-start;gap:8px;pointer-events:none;}

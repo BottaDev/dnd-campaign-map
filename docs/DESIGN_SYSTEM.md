@@ -4,7 +4,7 @@ The visual language of Crónica de Exandria: one dark theme, the *Grimorio*, des
 
 ← [Back to the README](../README.md) · Related: [Architecture](architecture.md) · [Map system](map-system.md)
 
-**Contents:** [Concept](#concept) · [Where the styles live](#where-the-styles-live) · [Colour](#colour) · [Typography](#typography) · [Space, sizes and layout](#space-sizes-and-layout) · [Surfaces and textures](#surfaces-and-textures) · [Components](#components) · [States](#states) · [Navigation](#navigation) · [Icons](#icons) · [Kinds of event](#kinds-of-event) · [Map marks](#map-marks) · [Accessibility](#accessibility) · [Do and don't](#do-and-dont) · [Adding something](#adding-something)
+**Contents:** [Concept](#concept) · [Where the styles live](#where-the-styles-live) · [Colour](#colour) · [Typography](#typography) · [Space, sizes and layout](#space-sizes-and-layout) · [Surfaces and textures](#surfaces-and-textures) · [Components](#components) · [States](#states) · [Motion](#motion) · [Navigation](#navigation) · [Icons](#icons) · [Kinds of event](#kinds-of-event) · [Map marks](#map-marks) · [Accessibility](#accessibility) · [Do and don't](#do-and-dont) · [Adding something](#adding-something)
 
 ![The Chronicle as an open book: the list on the left page, an event on the right one](images/chronicle-desktop.webp)
 
@@ -162,7 +162,7 @@ Two families ✓, loaded from Google Fonts in the weights in use: Cormorant Gara
 | `--ctl` | 40 px; 44 px on touch and phones | the height of a button |
 | `--tap` | 36 px; 44 px on touch and phones | the least any target takes |
 | `--tap-pad` | from the line's height | the padding that takes a link alone in its line to 44 px. Give that link `position:relative; z-index:1`, so a heading beside it does not cover part of the target, and the same amount as a negative `margin-block`, so its line is no taller than the others |
-| `--h-top` | 64 px; 54 on phones; 48 in a low window | the top bar (a phone's entry has none) |
+| `--h-top` | 64 px; 54 on phones; 48 in a low window | the top bar (an open entry has none on phones, nor in a low window up to 1023 px) |
 | `--h-bottom` | 60 px on phones, 44 in a low window, else 0 | the bottom bar |
 | `--w-page` · `--w-mid` · `--w-wide` · `--w-read` | 900 · 1060 · 1160 · 800 px | a page's content: `.cc-page`, `.is-mid`, `.is-wide`; an entry |
 | `--page-x` | 44 px; 16 on phones | a page's side margin |
@@ -197,7 +197,11 @@ The guided tour is Driver.js's and lies over them all. Inside a page, the map or
 
 **What is always there has a row of its own.** `.cc-app` is a grid of four: `top` (the bar), `page`, `note` (the offline note, while it shows) and `bar` (the bottom bar). The page ends where the note begins ✓, so the note never covers a button and nothing has to know its height. What floats over the page only (the welcome) is placed inside the `page` area.
 
-**The screen's own edges** (a notch, the home strip). Whatever touches an edge of the window keeps clear of it with `max(<its margin>, env(safe-area-inset-<side>))` on that side ✓: bars, pages, sheets, the map's controls and card, the map editor's sheet.
+**The screen's own edges** (a notch, the home strip). Whatever touches an edge of the window keeps clear of it with `max(<its margin>, env(safe-area-inset-<side>))` on that side ✓: bars, pages, sheets, the map's controls and card, the map editor's sheet. A section's page does it by its width (`.cc-page.is-desk`), so on a phone on its side it is some 750 px wide: a step of `@container page` that such a phone should reach goes under that.
+
+**The keyboard.** A phone's keyboard lies over the page, which stays as tall as it was. `--kb`, on the root element, is how much of it is covered (from `visualViewport`; 0 with no keyboard): what scrolls behind an open keyboard leaves that room at its end, as the search's results do, or its last rows can never be reached ✓.
+
+**A low window** (480 px high or less: a phone on its side, where Safari leaves 844 × 280). The search takes the whole screen, as on phones ✓. An entry's head lies down — the drawing small, the title and the facts in rows beside it — and its tabs take one line of 44 px, so that they are whole on the first screen ✓ and what the entry says starts there. Up to 1023 px its own bar takes the place of the site's, as on a phone upright: *Back*, the search and the star stay in sight as it is read ✓. Beside a list, from 1024 px, the site's bar stays.
 
 ## Surfaces and textures
 
@@ -349,6 +353,17 @@ One choice for every list, *Compacta* (the default) or *Detallada*, kept in this
 | Failed | `.cc-banner`, `.cc-tl-note.is-error`: a `--danger` edge over a faint wash of it, the words in ivory. A field: the edge, and an icon and the reason under it. |
 | Offline | `.cc-offline`: a strip under the page, which can be put away. |
 | Closed quest or arc | A darker plate and quieter text, still over 4.5:1. |
+
+## Motion
+
+Three durations: `--mo-quick` (130 ms, the answer to a touch), `--mo-state` (200 ms, a tab, a fold, an entry) and `--mo-panel` (260 ms, a panel coming in, the welcome included). Only `transform` and `opacity` move, nothing repeats for ever, and nothing waits for a movement to end.
+
+- **What is opened can be read from its first frame** ✓: it comes in from half its strength (`cc-in`, `cc-up`, `chr-pop`, `_enter`), never from nothing. A section is there at once, with no fade.
+- **Never a fade under another** ✓: two at half strength leave a quarter. A tab's panel (`.cc-leafp`) has its own, so `_enter` passes over it; a fold may open inside it, so it only moves (`cc-fold`), and from below: never over the control just pressed.
+- **From nothing** (`cc-fade`) comes only what lies behind or over something already in sight: a sheet's backdrop, the sharp map over the soft one.
+- **The line under the chosen tab slides** there from the tab left (`_slide`), and from wherever it was on its way when another tab is chosen first.
+- **Pressing the section on screen again**, in either bar, takes its list back to its top.
+- With `prefers-reduced-motion`, none of it: the stylesheets' by one rule in `base.css`, the code's by `_still()`.
 
 ## Navigation
 

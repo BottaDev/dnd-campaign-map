@@ -16,11 +16,11 @@
 .cc-qbody:not([hidden]),.cc-qcols,.cc-qgroup{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--gap);align-content:start;}
 .cc-qgroup>.cc-ph{margin:0;} .cc-qgroup+.cc-qgroup{margin-top:8px;}
 .cc-qcol:not(.is-ember){container:page/inline-size;} .cc-qcols>.is-ember{grid-column:1/-1;}
-@container page (min-width:760px){ .cc-qcols.is-two{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;} }
+@container page (min-width:740px){ .cc-qcols.is-two{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;} }
 .cc-sig.is-party,.cc-fig-p.is-party{background:url("../assets/icon-bund-der-vier.png") center/cover,var(--pin-bg);}
 /* A quest's tile: who gave it, its title, whose it is. Alone in its place, two or three side by side */
 .cc-qts{align-items:stretch;}
-@container page (min-width:760px){ .cc-qts{grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:10px;} }
+@container page (min-width:740px){ .cc-qts{grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:10px;} }
 .cc-qt{--em:26px;align-items:center;gap:4px 13px;min-height:58px;padding:8px 14px 8px 11px;}
 .cc-qt-lead{flex:none;align-self:flex-start;display:grid;place-items:center;width:40px;min-height:40px;color:var(--tone);}
 .cc-qt-b{flex:1;display:grid;gap:3px;min-width:0;align-self:center;} .cc-qt .cc-ctitle{font-size:var(--fs-body);line-height:1.25;} .cc-qt .cc-ctext{font-size:var(--fs-sec);line-height:1.4;-webkit-line-clamp:3;}
@@ -28,7 +28,7 @@
 .cc-qt.is-closed{background:var(--card-bg-quiet);box-shadow:none;} .cc-qt.is-closed .cc-ctitle{color:var(--body);} .cc-qt.is-closed:hover{background:var(--tile-h);} .cc-qt.is-closed .cc-fig{opacity:.8;}
 .is-ember>.cc-qts .cc-qt{padding-block:12px;} .is-ember>.cc-qts .cc-qt-lead{width:56px;} .is-ember>.cc-qts .cc-qt .cc-ctitle{font-family:var(--font-display);font-size:var(--fs-sect);line-height:1.1;} .is-ember>.cc-qts .cc-qt .cc-qt-b{gap:6px;}
 /* One heading and one or two things that run out: in a line */
-@container page (min-width:760px){ .cc-qcol.is-ember:not(:has(.cc-qt:nth-child(3))){display:flex;align-items:center;gap:26px;padding:14px 22px;} .cc-qcol.is-ember:not(:has(.cc-qt:nth-child(3)))>.cc-ph{flex:none;margin:0;} .cc-qcol.is-ember:not(:has(.cc-qt:nth-child(3)))>.cc-qts{flex:1;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));} }
+@container page (min-width:740px){ .cc-qcol.is-ember:not(:has(.cc-qt:nth-child(3))){display:flex;align-items:center;gap:26px;padding:14px 22px;} .cc-qcol.is-ember:not(:has(.cc-qt:nth-child(3)))>.cc-ph{flex:none;margin:0;} .cc-qcol.is-ember:not(:has(.cc-qt:nth-child(3)))>.cc-qts{flex:1;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));} }
 .cc-dues{display:grid;gap:4px;margin-top:4px;} .cc-dues>.cc-due{display:grid;justify-items:start;gap:2px;}
 .cc-dues .cc-due-i{display:list-item;margin-left:36px;font-weight:400;color:var(--body);list-style:"\2013\00A0\00A0";}     /* several things due at once: the deadline said once, then each of them */
 @media (max-width:719px){
@@ -69,7 +69,7 @@
 .cc-groups{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;min-width:0;}
 .cc-group{--gh:88px;--eh:50px;--oh:56px;--sh:56px;scroll-margin-top:78px;padding:6px 18px 10px;border:1px solid var(--sec-line);border-radius:var(--r-panel);background:var(--sec);box-shadow:var(--sec-edge),var(--panel-shadow);content-visibility:auto;contain-intrinsic-size:auto calc(var(--gh) + var(--n)*var(--eh) + var(--open)*var(--oh) + var(--shut)*var(--sh));}
 .cc-group.is-cards{--eh:166px;} .cc-group.is-closed{padding-bottom:6px;}
-@container page (min-width:760px){ .cc-group.is-cards{--eh:134px;} }
+@container page (min-width:740px){ .cc-group.is-cards{--eh:134px;} }
 .cc-ghead,.cc-sesshead{position:relative;display:flex;align-items:center;gap:0 14px;width:100%;text-align:left;cursor:pointer;}
 .cc-ghead{min-height:62px;padding:4px 0;} .cc-group:not(.is-closed) .cc-ghead{border-bottom:1px solid var(--sec-line);}
 .cc-glabel{flex:none;display:flex;align-items:baseline;gap:7px;min-width:92px;font-size:var(--fs-meta);font-weight:600;color:var(--muted);white-space:pre;}
@@ -92,7 +92,7 @@
 @media (min-width:720px){ .cc-group .cc-card{padding-left:74px;} .cc-group .cc-card .cc-kind>.cc-ico{position:absolute;left:18px;top:16px;box-sizing:border-box;width:42px;height:42px;padding:9px;border-radius:50%;background:radial-gradient(circle at 35% 25%,color-mix(in srgb,var(--ev,var(--ev-neutral)) 32%,var(--sec)),var(--deep));box-shadow:0 0 0 1px color-mix(in srgb,var(--ev,var(--ev-neutral)) 45%,transparent);} }
 /* Where the line has room: the place, then the day, each in its column */
 .cc-line-p{display:none;} .cc-line-p>.cc-fact{color:var(--muted);}
-@container page (min-width:760px){ .cc-line-p{display:flex;width:232px;} .cc-line-d{min-width:72px;} .cc-evlist>.cc-line .cc-seals{min-width:88px;justify-content:flex-end;} }
+@container page (min-width:740px){ .cc-line-p{display:flex;width:232px;} .cc-line-d{min-width:72px;} .cc-evlist>.cc-line .cc-seals{min-width:88px;justify-content:flex-end;} }
 /* The way to each day: their numbers, beside the list where there is room, else over it in a strip that goes by with the page */
 .cc-chron{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;}
 .cc-jump{display:flex;align-items:center;gap:6px;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain;padding:2px 0;} .cc-jump::-webkit-scrollbar{display:none;}

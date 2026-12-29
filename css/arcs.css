@@ -25,7 +25,7 @@
 @container page (max-width:619px){ .cc-arccard :is(.cc-arc-line,.cc-cmeta) .cc-arc-beats .cc-arc-w,.cc-arc-line:has(.cc-arc-as) .cc-arc-w{display:none;} }     /* with a character chosen, their part in it takes the room of the words */
 @container page (max-width:449px){ .cc-arccard .cc-cmeta .cc-arc-w{display:none;} }
 @container page (max-width:349px){ .cc-arc-line .cc-arc-w{display:none;} .cc-arc-line .cc-facts{gap:2px 12px;} }
-@container page (min-width:760px){
+@container page (min-width:740px){
   .cc-line.cc-arccard{grid-template-columns:44px minmax(0,1fr) auto;padding-inline:16px;}
   .cc-arc-whose{position:static;grid-area:1/3/3/4;align-self:center;width:auto;height:auto;clip-path:none;font-size:var(--fs-meta);font-weight:600;color:var(--body);}
 }

@@ -81,7 +81,7 @@
     <nav class="cc-tabs" aria-label="{{ t.app.sectionsAria }}">
       <div class="cc-tabs-in">
       <sc-for list="{{ nav }}" as="n">
-        <a class="{{ n.cls }}" href="{{ n.href }}" aria-current="{{ n.current }}" title="{{ n.title }}">{{ n.icon }}<span class="cc-tab-label">{{ n.label }}</span></a>
+        <a class="{{ n.cls }}" href="{{ n.href }}" onClick="{{ onRetap }}" aria-current="{{ n.current }}" title="{{ n.title }}">{{ n.icon }}<span class="cc-tab-label">{{ n.label }}</span></a>
       </sc-for>
       </div>
       <sc-if value="{{ moreTab.show }}">
@@ -585,12 +585,12 @@
           <sc-if value="{{ s.strip }}">{{ s.strip }}</sc-if>
           <div class="{{ s.bodyCls }}" key="{{ s.bodyKey }}" id="{{ s.panelId }}" role="{{ s.panelRole }}" aria-labelledby="{{ s.panelBy }}">
           <sc-if value="{{ s.home }}">
-          <div class="cc-actrow"><a class="cc-act" href="{{ s.recapHref }}">{{ icons.recap }}{{ t.recap.short }}</a><button class="cc-act" onClick="{{ s.onFilter }}">{{ icons.chronicle }}{{ t.common.showInChronicle }}</button></div>
           <sc-if value="{{ s.isStub }}"><p class="cc-muted">{{ t.session.noLog }}</p></sc-if>
           <sc-if value="{{ s.ends }}"><div class="cc-ends">{{ s.ends }}</div></sc-if>
           <div class="cc-h2row"><h2 class="cc-h2" data-blk="events" tabIndex="-1">{{ icons.event }}{{ t.session.whatHappened }} <span class="n">{{ s.eventCount }}</span></h2>{{ s.density }}</div>
           <sc-if value="{{ s.noEvents }}"><p class="cc-muted">{{ t.session.noEvents }}</p></sc-if>
           {{ s.events }}
+          <div class="cc-actrow"><a class="cc-act" href="{{ s.recapHref }}">{{ icons.recap }}{{ t.recap.short }}</a><button class="cc-act" onClick="{{ s.onFilter }}">{{ icons.chronicle }}{{ t.common.showInChronicle }}</button></div>
           <sc-if value="{{ xb.summary }}"><div class="cc-xblocks">{{ xb.summary }}</div></sc-if>
           </sc-if>
           <sc-if value="{{ s.hasActive }}">
@@ -850,7 +850,7 @@
   <!-- ═══ BOTTOM NAV (phones): five fixed places. «Más» keeps its name and its place whatever is open. ═══ -->
   <nav class="cc-bottom" aria-label="{{ t.app.sectionsAria }}">
     <sc-for list="{{ bottomNav }}" as="n">
-      <sc-if value="{{ n.isLink }}"><a class="{{ n.cls }}" href="{{ n.href }}" aria-current="{{ n.current }}">{{ n.icon }}<span>{{ n.label }}</span></a></sc-if>
+      <sc-if value="{{ n.isLink }}"><a class="{{ n.cls }}" href="{{ n.href }}" onClick="{{ onRetap }}" aria-current="{{ n.current }}">{{ n.icon }}<span>{{ n.label }}</span></a></sc-if>
       <sc-if value="{{ n.isMore }}"><button class="{{ n.cls }}" onClick="{{ onOpenMore }}" aria-haspopup="dialog" aria-expanded="{{ moreSheet }}" aria-current="{{ n.current }}" data-more="sheet">{{ n.icon }}<span>{{ n.label }}</span></button></sc-if>
     </sc-for>
   </nav>
@@ -1378,10 +1378,12 @@ class Component extends DCLogic {
     this.findRefs = Object.fromEntries(Object.keys(FIND_STATE).map(k=>[k,el=>{ this._findEls[k]=el; }]));
     this.headRef   = el=>{ this._headEl=el; };
     // The chosen tab, brought whole into a strip wider than its place (a phone's): only the strip moves, never the page.
-    this._tabInView = el=>{ const s=el&&el.parentElement; if(!s||s.scrollWidth<=s.clientWidth) return; const a=el.offsetLeft-28, b=el.offsetLeft+el.offsetWidth+28; if(a<s.scrollLeft) s.scrollLeft=a; else if(b>s.scrollLeft+s.clientWidth) s.scrollLeft=b-s.clientWidth; };
+    this._tabInView = el=>{ const s=el&&el.parentElement; if(s) this._slide(s,el); if(!s||s.scrollWidth<=s.clientWidth) return; const a=el.offsetLeft-28, b=el.offsetLeft+el.offsetWidth+28; if(a<s.scrollLeft) s.scrollLeft=a; else if(b>s.scrollLeft+s.clientWidth) s.scrollLeft=b-s.clientWidth; };
     // A strip wider than its place says so at the edge that hides something (stripEdges), from its first size on.
     this._stripRO = typeof ResizeObserver==="undefined"?null:new ResizeObserver(es=>es.forEach(e=>{ const s=e.target.closest(".cc-leaves"); if(s&&s.isConnected) stripEdges(s); else this._stripRO.unobserve(e.target); }));
     this._stripRef = el=>{ if(el&&this._stripRO) [el,...el.querySelectorAll(".cc-leaf")].forEach(x=>this._stripRO.observe(x)); };
+    // The section on screen, pressed again in either bar: back to its top.
+    this.onRetap = e=>{ if(this._mainEl&&e.currentTarget.getAttribute("href")===routeHash(this.state.route)) this._mainEl.scrollTo({top:0,behavior:this._still()?"auto":"smooth"}); };
     this.helpHeadRef = el=>{ this._helpHead=el; };
     // The first-visit welcome takes the focus once, the first time it appears and only while nothing
     // else has it: keyboard and screen-reader visitors land in it (Tab → its buttons); nothing moves.
@@ -1410,6 +1412,10 @@ class Component extends DCLogic {
     this._mqH=()=>{ this.setState({isMobile:this._mqMobile.matches,isWide:this._mqWide.matches,isTouch:this._mqTouch.matches,isLow:this._mqLow.matches}); this.reflow(); };
     [this._mqMobile,this._mqWide,this._mqTouch,this._mqLow].forEach(mq=>{ if(mq.addEventListener) mq.addEventListener("change",this._mqH); else mq.addListener(this._mqH); });
     window.addEventListener("resize",this.reflow);
+    // --kb: how much of the page the phone's keyboard lies over.
+    const vv=window.visualViewport, root=document.documentElement;
+    this._onVv=()=>root.style.setProperty("--kb",`${Math.max(0,Math.round(root.clientHeight-vv.height*vv.scale))}px`);
+    if(vv) vv.addEventListener("resize",this._onVv);
     this._onHash=()=>this._routeChanged();
     window.addEventListener("hashchange",this._onHash);
     this._onKey=e=>this._handleKey(e);
@@ -1539,6 +1545,7 @@ class Component extends DCLogic {
     this.viewport.detach();
     [this._mqMobile,this._mqWide,this._mqTouch,this._mqLow].forEach(mq=>{ if(mq.removeEventListener) mq.removeEventListener("change",this._mqH); else mq.removeListener(this._mqH); });
     window.removeEventListener("resize",this.reflow);
+    if(window.visualViewport) window.visualViewport.removeEventListener("resize",this._onVv);
     window.removeEventListener("hashchange",this._onHash);
     document.removeEventListener("keydown",this._onKey);
     ["keydown","pointerdown","click"].forEach(n=>document.removeEventListener(n,this._onModality,true));
@@ -1691,6 +1698,13 @@ class Component extends DCLogic {
     if(det&&r.kind&&!same) det.scrollTop=this._dscroll[routeHash(r)]||0;
     else if(det&&same&&prev.tab!==r.tab) this._tabTop(this._dscroll[routeHash(prev)]);
     requestAnimationFrame(()=>{ this._restoring=false; });
+    // An entry's cards in the list: Now has two of some.
+    const cardsOf=e=>[...main.querySelectorAll("a[href]")].filter(a=>a.getAttribute("href")===entryHash(e)&&a.getClientRects().length).map(a=>a.closest("[data-place]")||a);
+    const inSight=bar=>c=>{ const a=c.getBoundingClientRect(), b=main.getBoundingClientRect(); return a.top>=b.top+bar&&a.bottom<=b.bottom; };
+    // Closed on a wide screen: the list goes back to where the reader left it, if the entry's card is in sight there.
+    if(main&&listVisible&&!opened&&prev&&isEntryRoute(prev)&&!isEntryRoute(r)&&r.section!=="map"){
+      const now=main.scrollTop; main.scrollTop=this._scroll[view]||0; if(!cardsOf(prev).some(inSight(0))) main.scrollTop=now;
+    }
     if(prev&&isEntryRoute(r)&&(prev.kind!==r.kind||String(prev.id)!==String(r.id))) this._enter();
     // A mode opened at another argument (the calendar at a day): what its view marks as chosen comes into view. The same
     // argument again (Back from an entry opened there), or a view come back to, keeps the scroll as the reader left it.
@@ -1699,8 +1713,7 @@ class Component extends DCLogic {
     if(at) this._revealedAt=at; else if(!r.kind&&String(this._revealedAt||"").startsWith(r.section+"/")) this._revealedAt=null;
     // Keep the open entry visible in the list beside the reading pane, in every section: its card, or its row in the index.
     if(this.state.isWide&&isEntryRoute(r)&&r.section!=="map"&&main&&!(same&&prev.tab!==r.tab)){
-      const hash=entryHash(r), link=[...main.querySelectorAll("a[href]")].find(a=>a.getAttribute("href")===hash&&a.getClientRects().length), card=link&&(link.closest("[data-place]")||link);
-      if(card){ const a=card.getBoundingClientRect(), b=main.getBoundingClientRect(); if(a.top<b.top+120||a.bottom>b.bottom) card.scrollIntoView({block:"center"}); }
+      const cards=cardsOf(r); if(cards[0]&&!cards.some(inSight(120))) cards[0].scrollIntoView({block:"center"});
     }
     // On phones the reading pane replaces the list: move focus to its heading for screen readers (and on every screen
     // when the entry was opened from the search or the guide, or with the keyboard: beside the list, nothing else says it
@@ -1876,9 +1889,15 @@ class Component extends DCLogic {
 
   // ── Movement the stylesheets cannot give: only opacity and transform, short, and none for who asks for none ──
   _still(){ return !Element.prototype.animate||matchMedia("(prefers-reduced-motion:reduce)").matches; }
-  _move(el,frames,ms,easing){ return el&&!this._still()?el.animate(frames,{duration:ms,easing:easing||"cubic-bezier(.2,.7,.2,1)"}):null; }
-  // Another entry in the reading pane: what is under its bar comes in, the bar stays.
-  _enter(){ const doc=this._detailEl&&this._detailEl.querySelector(".cc-doc"); if(doc) [...doc.children].forEach(c=>{ if(!c.classList.contains("cc-docbar")) this._move(c,[{opacity:0},{opacity:1}],200); }); }
+  _move(el,frames,ms,easing,pseudoElement){ return el&&!this._still()?el.animate(frames,{duration:ms,easing:easing||"cubic-bezier(.2,.7,.2,1)",pseudoElement}):null; }
+  // Another entry in the reading pane: what is under its bar comes in, the bar stays (and .cc-leafp, that comes in by itself).
+  _enter(){ const doc=this._detailEl&&this._detailEl.querySelector(".cc-doc"); if(doc) [...doc.children].forEach(c=>{ if(!c.matches(".cc-docbar,.cc-leafp,:has(.cc-leafp)")) this._move(c,[{opacity:.5},{opacity:1}],200); }); }
+  // The line under a strip's chosen tab slides there from the tab left, or from where it was on its way.
+  _slide(s,el){
+    const o=s._on, go=s._go, mid=x=>x.offsetLeft+x.offsetWidth/2; s._on=el; if(!o||o===el||!o.isConnected||o.offsetTop!==el.offsetTop) return;
+    const m=go&&go.playState==="running"?new DOMMatrix(getComputedStyle(o,"::after").transform):{e:0,a:1}; if(go) go.cancel();
+    s._go=this._move(el,[{transform:`translateX(${mid(o)+m.e-mid(el)}px) scaleX(${m.a*o.offsetWidth/el.offsetWidth})`},{transform:"none"}],200,null,"::after");
+  }
   // A sheet is taken off the page at once (its state, its history entry and the focus never wait): what is seen going down is
   // a picture of it, that nothing can touch or read.
   _leave(el){
@@ -3952,7 +3971,7 @@ class Component extends DCLogic {
       appCls:"cc-app"+(isEntryRoute(r)&&!st.dataError?" has-entry":""), topTools:!st.isMobile,
       bodyCls:"cc-body"+(hasDetail?" has-detail":"")+(sec==="map"?" is-map":"")+(hasDetail&&d.character&&sec!=="map"&&sec!=="taller"?" is-person":""),   // is-map: the map plate stays full size beside an entry (no open book)
       mainCls:"cc-main cc-scroll"+(sec==="map"?" is-map":""),
-      icons:PAGE_ICONS, nav, moreTab, bottomNav,
+      icons:PAGE_ICONS, nav, moreTab, bottomNav, onRetap:this.onRetap,
       moreItems:secondary.filter(s=>!s.hidden).map(s=>item(s,"cc-sheet-item")),
       moreMenu:st.moreOpen&&!st.isMobile, moreSheet:st.moreOpen&&st.isMobile,
       onOpenMore:()=>this.setState(s=>({moreOpen:!s.moreOpen})), onCloseMore:()=>this.setState({moreOpen:false}), sheetRef:this.sheetRef,

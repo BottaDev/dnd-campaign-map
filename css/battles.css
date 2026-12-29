@@ -19,7 +19,7 @@
 .cc-bt-card .cc-line-t{align-self:end;} .cc-bt-card .cc-line-e{display:contents;}
 .cc-bt-line1 .cc-facts{gap:2px 14px;} .cc-bt-line1 [aria-hidden]:has(>.cc-fact){display:contents;} .cc-bt-line1 [aria-hidden]>.cc-fact{font-weight:600;color:var(--title);} .cc-bt-line1 [aria-hidden]>.cc-fact>.cc-ico{display:none;}     /* the emblem beside it says it */
 .cc-line.cc-bt-card :is(.cc-bt-line1,.cc-bt-pips,.cc-line-w){grid-column:2/4;} .cc-bt-pips{margin-top:7px;} .cc-bt-who{--fig:26px;grid-area:1/3;display:flex;}
-@container page (min-width:760px){
+@container page (min-width:740px){
   .cc-line.cc-bt-card{grid-template-columns:auto minmax(0,1fr) auto auto;gap:0 18px;padding-inline:16px;}
   .cc-line.cc-bt-card>.cc-sig{grid-row:1/3;align-self:center;}
   .cc-line.cc-bt-card .cc-bt-line1{grid-column:2;} .cc-line.cc-bt-card .cc-bt-pips{grid-area:1/3/3/4;align-self:center;margin:0;} .cc-bt-who{--fig:32px;grid-area:1/4/3/5;align-self:center;}

@@ -3284,6 +3284,102 @@ await check("a11y · with the system's own colours (forced-colors) what is chose
   }
 });
 
+// ── The phone as Safari shows it: its bars always there (390×699 upright, 844×280 on its side), the notch at the sides, the keyboard over the page ──
+const SAFARI = { ...PHONE, viewport: { width: 390, height: 699 } }, SIDEWAYS = { ...PHONE, viewport: { width: 844, height: 280 } };
+const notch = async (ctx, page, { left = 47, right = 47, bottom = 20 } = {}) => (await ctx.newCDPSession(page)).send("Emulation.setSafeAreaInsetsOverride", { insets: { top: 0, left, right, bottom, topMax: 0, leftMax: left, rightMax: right, bottomMax: bottom } });
+await check("search · phone: with the keyboard over the page the last result can still be brought above it; a phone on its side gets the whole screen too", async () => {
+  for (const [opts, keys] of [[SAFARI, 259], [SIDEWAYS, 0]]) {
+    const { ctx, page } = await open(opts, "#/now"), low = opts === SIDEWAYS, { width, height } = opts.viewport;
+    if (low) await notch(ctx, page);
+    await page.locator("[aria-keyshortcuts*='K'], .cc-searchbtn").first().click(); await page.waitForSelector("[data-dialog=search]");
+    await page.keyboard.type("dragon"); await page.waitForTimeout(300);
+    // Safari's keyboard: the visual viewport shrinks, the page does not.
+    await page.evaluate(h => { Object.defineProperty(visualViewport, "height", { configurable: true, get: () => h }); visualViewport.dispatchEvent(new Event("resize")); }, height - keys);
+    const r = await page.evaluate(() => { const at = s => { const q = document.querySelector(s).getBoundingClientRect(); return [q.left, q.top, q.right, q.bottom].map(Math.round); }, b = document.querySelector(".cc-sbody"); b.scrollTop = 1e6;
+      return { panel: at(".cc-spanel"), body: b.clientHeight, back: at(".cc-sback"), field: at(".cc-spanel input"), last: Math.round([...b.querySelectorAll("[role=option]")].at(-1).getBoundingClientRect().bottom) }; });
+    eq(r.panel, [0, 0, width, height], `${width}×${height}: the whole screen`);
+    assert(r.last <= height - keys, `${width}×${height}: the last result ends at ${r.last}, over ${height - keys}`);
+    assert(r.back[2] - r.back[0] >= 44 && r.back[3] - r.back[1] >= 44, `${width}×${height}: the way back ${r.back}`);
+    if (low) assert(r.body >= 200 && r.back[0] >= 47 && r.field[2] <= width - 47, `on its side: ${JSON.stringify(r)}`);
+    await page.evaluate(h => { Object.defineProperty(visualViewport, "height", { configurable: true, get: () => h }); visualViewport.dispatchEvent(new Event("resize")); }, height);
+    eq(await page.evaluate(() => document.documentElement.style.getPropertyValue("--kb")), "0px", "the keyboard gone, so is its room");
+    await ctx.close();
+  }
+});
+await check("edges · phone on its side: every section and every kind of entry keeps clear of the notch, with no sideways scroll; upright neither", async () => {
+  for (const opts of [SIDEWAYS, SAFARI]) {
+    const { ctx, page } = await open(opts, "#/now"), low = opts === SIDEWAYS, bad = [];
+    if (low) await notch(ctx, page);
+    for (const hash of ["#/now", "#/chronicle", "#/chronicle/calendar", "#/sessions", "#/quests", "#/characters", "#/places", "#/arcs", "#/battles", "#/saved", "#/chronicle/event/s11_04", "#/sessions/session/17", "#/quests/quest/cassandra", "#/characters/character/sorfon", "#/places/place/vasselheim", "#/arcs/arc/sorfon-origin", "#/battles/battle/kraghammer-dragon"]) {
+      await page.evaluate(h => { location.hash = h; }, hash); await page.waitForTimeout(220);
+      const r = await page.evaluate(() => { const box = [...document.querySelectorAll(".cc-doc,.cc-page")].find(e => e.getClientRects().length), q = box.getBoundingClientRect(), s = getComputedStyle(box), m = box.closest(".cc-scroll") || document.documentElement;
+        return { in: [Math.round(q.left + parseFloat(s.paddingLeft)), Math.round(innerWidth - q.right + parseFloat(s.paddingRight))], over: m.scrollWidth - m.clientWidth }; });
+      if (r.over > 0 || (low && Math.min(...r.in) < 47)) bad.push(`${hash} ${JSON.stringify(r)}`);
+    }
+    eq(bad, [], `${opts.viewport.width}×${opts.viewport.height}`);
+    await ctx.close();
+  }
+});
+await check("entries · a phone on its side: the head and every tab whole on the first screen; Back, the search and the star stay in sight, 44 px, as it is read; on a wide low window the site's bar stays", async () => {
+  const { ctx, page } = await open(SIDEWAYS, "#/now"); await notch(ctx, page);
+  for (const hash of ["#/characters/character/sorfon", "#/characters/character/elias", "#/sessions/session/17", "#/quests/quest/cassandra", "#/places/place/vasselheim", "#/arcs/arc/sorfon-origin", "#/battles/battle/kraghammer-dragon"]) {
+    await page.evaluate(h => { location.hash = h; }, hash); await page.waitForFunction(h => location.hash === h && document.querySelector(".cc-doctabs"), hash); await page.waitForTimeout(260);
+    const r = await page.evaluate(() => { const t = document.querySelector(".cc-doctabs").getBoundingClientRect(); return { top: !!document.querySelector(".cc-top").getClientRects().length, bottom: Math.round(t.bottom), tab: Math.round(document.querySelector(".cc-doctabs .cc-leaf").getBoundingClientRect().height) }; });
+    assert(!r.top && r.bottom <= 280 && r.tab >= 44, `${hash}: ${JSON.stringify(r)}`);
+  }
+  await page.evaluate(() => { document.querySelector(".cc-detail").scrollTop = 400; }); await page.waitForTimeout(120);
+  eq(await page.evaluate(() => [".cc-back", ".cc-docsearch", ".cc-docbar [aria-pressed]"].map(s => { const e = document.querySelector(".cc-docbar " + s.replace(".cc-docbar ", "")), q = e.getBoundingClientRect(), hit = document.elementFromPoint(q.left + q.width / 2, q.top + q.height / 2); return q.height >= 44 && q.width >= 44 && q.top >= 0 && q.left >= 47 && e.contains(hit); })), [true, true, true], "[Back, the search, the star] in sight after reading on");
+  await page.locator(".cc-docsearch").tap(); await page.waitForSelector("[data-dialog=search]"); await page.locator(".cc-sback").tap(); await page.waitForSelector("[data-dialog=search]", { state: "detached" });
+  assert(await page.evaluate(() => document.activeElement.matches(".cc-docsearch")), "the search gives the focus back to its button");
+  await page.locator(".cc-docbar .cc-back").tap(); await page.waitForFunction(() => !/battle\//.test(location.hash));
+  await ctx.close();
+  const wide = await open({ viewport: { width: 1180, height: 460 } }, "#/characters/character/sorfon"); await wide.page.waitForSelector(".cc-doctabs");
+  eq(await wide.page.evaluate(() => [".cc-top", ".cc-docsearch"].map(s => !!(document.querySelector(s) || document.body.appendChild(new Image())).getClientRects().length)), [true, false], "wide and low: [the site's bar, a second search]");
+  await wide.ctx.close();
+});
+await check("bar · the section on screen pressed again goes back to its top, without a step of its own; another section, and coming back, keep their place", async () => {
+  const { ctx, page } = await open(SAFARI, "#/chronicle"), y = () => page.evaluate(() => Math.round(document.querySelector(".cc-main").scrollTop)), down = () => page.evaluate(() => { document.querySelector(".cc-main").scrollTop = 900; });
+  await down(); await page.waitForTimeout(120);
+  await page.locator(".cc-bottom a[href='#/quests']").tap(); await page.waitForTimeout(250); await page.locator(".cc-bottom a[href='#/chronicle']").tap(); await page.waitForTimeout(300);
+  eq(await y(), 900, "come back to");
+  const steps = await page.evaluate(() => history.length);
+  await page.locator(".cc-bottom a[href='#/chronicle']").tap(); await page.waitForFunction(() => document.querySelector(".cc-main").scrollTop === 0, null, { timeout: 3000 });
+  eq([await page.evaluate(() => history.length), await page.evaluate(() => location.hash)], [steps, "#/chronicle"], "pressed again: [steps, address]");
+  await ctx.close();
+});
+await check("scroll · desktop: closing an entry gives the list back at the place it was left, whichever card was opened", async () => {
+  for (const [width, height, at] of [[1024, 768, 0], [1280, 800, 0], [1280, 800, 400]]) {
+    const { ctx, page } = await open({ viewport: { width, height } }, "#/now"), moved = [];
+    const sight = (v, h) => page.evaluate(([v, h]) => { const M = document.querySelector(".cc-main"); if (v != null) M.scrollTop = v; const m = M.getBoundingClientRect(), as = [...M.querySelectorAll("a[href]")].filter(a => { const q = a.getBoundingClientRect(); return q.height && q.top >= m.top && q.bottom <= m.bottom && /^#\/now\/[a-z]+\//.test(a.getAttribute("href")); });
+      if (h) as.find(a => a.getAttribute("href") === h).click(); return [...new Set(as.map(a => a.getAttribute("href")))]; }, [v, h]);
+    const cards = (await sight(at)).filter((x, i, all) => i % Math.ceil(all.length / 7) === 0); assert(cards.length > 3, `${cards.length} cards`);
+    for (const hash of cards) {
+      await sight(at); await page.waitForTimeout(60); await sight(null, hash); await page.waitForSelector(".cc-doc-h"); await page.waitForTimeout(200);
+      if (hash === cards[0]) await page.locator(".cc-docbar .cc-wide-only").click(); else await page.goBack();
+      await page.waitForFunction(() => location.hash === "#/now"); await page.waitForTimeout(200);
+      const y = await page.evaluate(() => Math.round(document.querySelector(".cc-main").scrollTop)); if (y !== at) moved.push(`${hash}: ${at} → ${y}`);
+    }
+    eq(moved, [], `${width}×${height}`);
+    await ctx.close();
+  }
+});
+await check("motion · what is opened can be read from its first frame, and no fade lies under another; the chosen tab's line slides within 200 ms; reduced motion moves nothing", async () => {
+  const { ctx, page } = await open(SAFARI, "#/now");
+  // The lowest strength (its own and its ancestors') `sel` has on screen in the 14 frames after `act`.
+  const faint = (act, sel) => page.evaluate(async ([act, sel]) => { const was = document.querySelector(sel); act.startsWith("#") ? (location.hash = act) : document.querySelector(act).click(); let low = 9;
+    for (let i = 0; i < 14; i++) { await new Promise(r => requestAnimationFrame(r)); const e = [...document.querySelectorAll(sel)].find(x => x.getClientRects().length); if (!e || (i < 3 && e === was)) continue; let o = 1; for (let n = e; n; n = n.parentElement) o *= +getComputedStyle(n).opacity; low = Math.min(low, o); } return +low.toFixed(2); }, [act, sel]);
+  for (const [act, sel, what] of [["#/chronicle", ".cc-page .cc-group", "a section"], ["#/quests/quest/cassandra", ".cc-doc-h", "an entry"], ["#/quests/quest/ashardalon", ".cc-detail .cc-leafp", "an entry from another"], [".cc-doctabs .cc-leaf:nth-child(2)", ".cc-detail .cc-leafp", "a tab"], ["#/places/place/vasselheim/notes", ".cc-detail .cc-leafp details[open]>:not(summary), .cc-detail .cc-leafp", "a tab with a fold"], ["#/quests", ".cc-page .cc-qt", "back in the list"]]) {
+    const low = await faint(act, sel); assert(low >= .5 && low <= 1, `${what}: down to ${low}`); await page.waitForTimeout(260);
+  }
+  const slide = () => page.evaluate(async () => { [...document.querySelectorAll(".cc-doctabs .cc-leaf:not(.is-on)")].pop().click(); await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+    return document.getAnimations().filter(a => a.effect.pseudoElement === "::after" && a.effect.target.matches(".cc-leaf.is-on")).map(a => a.effect.getTiming().duration); });
+  await page.evaluate(() => { location.hash = "#/characters/character/sorfon"; }); await page.waitForSelector(".cc-doctabs"); await page.waitForTimeout(300);
+  eq(await slide(), [200], "the line under the chosen tab");
+  await page.waitForTimeout(300); await page.emulateMedia({ reducedMotion: "reduce" });
+  eq(await slide(), [], "reduced motion");
+  await ctx.close();
+});
+
 await check("no console errors or page errors", async () => { eq(errors, [], "errors"); }, { always: true });
 
 await browser.close();

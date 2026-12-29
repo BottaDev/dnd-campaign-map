@@ -32,7 +32,7 @@
 /* A small tablet's band: the pieces closer together; the Chronicle's, which has three words and the recap, gives its fact a line of its own */
 @media (min-width:720px){
   @container page (max-width:919px){ .cc-sechead:has(>.cc-latest){column-gap:16px;} }
-  @container page (max-width:775px){ .cc-sechead:has(>.cc-latest):has(>.cc-modes>button:nth-child(3)){display:grid;grid-template-columns:minmax(0,1fr) auto auto;column-gap:12px;} .cc-sechead:has(>.cc-latest):has(>.cc-modes>button:nth-child(3))>.cc-sec-sub{grid-area:2/1/3/-1;} }
+  @container page (max-width:739px){ .cc-sechead:has(>.cc-latest):has(>.cc-modes>button:nth-child(3)){display:grid;grid-template-columns:minmax(0,1fr) auto auto;column-gap:12px;} .cc-sechead:has(>.cc-latest):has(>.cc-modes>button:nth-child(3))>.cc-sec-sub{grid-area:2/1/3/-1;} }
   @container page (max-width:619px){ .cc-sechead:has(>:is(.cc-latest,.cc-modes)){column-gap:12px;} .cc-sechead:has(>.cc-modes>button:nth-child(3)){display:grid;grid-template-columns:minmax(0,1fr) auto auto;} }
 }
 /* With three and the recap (the Chronicle), a phone's band has no room for the fact under the title: it goes under it all, whole */
@@ -71,7 +71,7 @@
 /* A finger's fields are larger: two by two, «Desde el comienzo» would be cut */
 @media (pointer:coarse) and (min-width:720px) and (max-width:1023px){ .cc-filters.is-chron>.cc-fsec{grid-column:1/-1;} }
 @media (pointer:coarse){ @container page (max-width:719px){ .cc-filters.is-chron>.cc-fsec{grid-column:1/-1;} } }
-@container page (min-width:760px){ .cc-filters.is-chron .cc-fgrid{grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;} .cc-filters.is-chron .cc-fgrid .cc-select{padding:0 28px 0 10px;} }
+@container page (min-width:740px){ .cc-filters.is-chron .cc-fgrid{grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;} .cc-filters.is-chron .cc-fgrid .cc-select{padding:0 28px 0 10px;} }
 .cc-quick{margin:12px 0 4px;padding-bottom:12px;border-bottom:1px solid var(--line-faint);}
 .cc-quick-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px;}
 .cc-quick-k{min-width:70px;}
