@@ -651,7 +651,7 @@
     const mid = side > 2 ? 2 * fig + 34 : MINI.row, apart = r => 2 * fig + tall[r] + 8;
     for (let r = ups; r < side; r++) ys[r] = r === ups ? (side % 2 ? 0 : mid / 2) + low : ys[r - 1] + apart(r - 1);
     for (let r = ups - 1; r >= 0; r--) ys[r] = r === ups - 1 ? ys[ups] - mid : ys[r + 1] - apart(r + 1);
-    const away = r => Math.max(56, tall[r] - 14), first = Math.min(low - 108, ys[0] - away(0)), last = Math.max(108, ys[side - 1] + away(side - 1)), ry = Math.max(-first, last);
+    const away = r => Math.max(56, tall[r] - 14), first = Math.min(low / 2 - 108, ys[0] - away(0)), last = Math.max(108, ys[side - 1] + away(side - 1)), ry = Math.max(-first, last);
     nodes.forEach((p, i) => {
       const end = !i ? first : !odd && i === side + 1 ? last : 0, y = end || ys[(i <= side ? i : n - i) - 1];
       Object.assign(p, { x: end ? 0 : Math.round((i <= side ? 100 : -100) * Math.sqrt(1 - (y / ry / 1.15) ** 2)) / 100, y, up: y < 0 });

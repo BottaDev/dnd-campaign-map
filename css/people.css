@@ -132,9 +132,9 @@
 .cc-ptile .cc-bt-line{font-size:var(--fs-sec);line-height:1.45;color:var(--body);}
 
 /* The people somebody is tied to, by their figures */
-.cc-bonds{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:12px 6px;}
-.cc-bond{--fig:52px;display:flex;flex-direction:column;align-items:center;gap:8px;min-width:0;padding:6px 2px;border-radius:var(--r-page);font-size:var(--fs-meta);font-weight:600;line-height:1.25;text-align:center;color:var(--title);cursor:pointer;transition:background-color var(--mo-quick) ease;}
-.cc-bond:is(:hover,:active){background:var(--wash);} .cc-bond-n{max-width:100%;overflow-wrap:anywhere;}
+.cc-bonds{display:grid;grid-template-columns:repeat(auto-fill,minmax(97px,1fr));gap:12px 4px;}
+.cc-bond{--fig:52px;display:flex;flex-direction:column;align-items:center;min-width:0;padding:6px 0;border-radius:var(--r-page);font-size:var(--fs-meta);font-weight:600;line-height:1.25;text-align:center;color:var(--title);cursor:pointer;transition:background-color var(--mo-quick) ease;} .cc-bond>.cc-fig{margin-bottom:8px;}
+.cc-bond:is(:hover,:active){background:var(--wash);} .cc-bond-n{max-width:100%;overflow-wrap:break-word;}
 
 @media (max-width:719px){
   .cc-ehead.is-person{--fig:88px;gap:16px;margin:8px calc(-1*var(--page-x)) 0;padding:18px var(--page-x);border-width:1px 0;border-radius:0;} .cc-ehead:has(+.cc-doctabs){margin:8px calc(-1*var(--page-x)) 0;padding-inline:var(--page-x);border-width:1px 0;border-radius:0;}
