@@ -54,7 +54,7 @@
 /* A low window (a phone on its side): what an entry says starts on its first screen. Up to 1023px its bar takes the site's place. */
 @media (max-height:480px){
   .cc-detail .cc-doc .cc-ehead{gap:14px;margin-top:0;padding-block:8px;align-items:center;} .cc-detail .cc-doc :is(.cc-ehead,.cc-ehead .cc-figs){--fig:52px;}
-  .cc-detail .cc-ehead .cc-sig.is-lg{--em:28px;width:46px;height:46px;}
+  .cc-detail .cc-ehead .cc-sig.is-lg{--em:28px;width:46px;height:46px;} .cc-detail .cc-sig.is-lg>.cc-ico{width:24px;height:24px;}
   .cc-detail .cc-ehead-b{display:flex;flex-wrap:wrap;align-items:center;gap:2px 16px;} .cc-detail .cc-ehead .cc-ehead-b>*{margin:0;}
   .cc-detail .cc-doctabs>.cc-leaf{display:inline-flex;min-height:44px;gap:6px;}
 }
