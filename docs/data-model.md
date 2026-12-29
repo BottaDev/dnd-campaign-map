@@ -288,9 +288,11 @@ An NPC (`npcs.json`):
 }
 ```
 
-- PCs: `color` (`#RRGGBB`) draws the pin, the party toggle and the journey line; `sealImg` is the round portrait (a relative path to a file in `assets/`, checked by the validator).
-- NPCs: `category` is `person`, `deity`, `creature` or `faction`. Optional `sealImg` / `role`; without a portrait their emblem is shown, else a monogram of two letters.
+- PCs: `color` (`#RRGGBB`) draws the pin, the party toggle and the journey line; `sealImg` is their round symbol (a relative path to a file in `assets/`, checked by the validator): pins, seals, chips, lists and the graph always show it.
+- NPCs: `category` is `person`, `deity`, `creature` or `faction`. Optional `sealImg` / `role`; without a picture their emblem is shown, else a monogram of two letters.
 - `emblem` (optional, NPCs; presentation only) — the drawing that stands for them where there is no portrait: a name of `EMBLEM_SHAPES` in `js/chronicle-icons.js` (`phoenix`, `feather`, `dragon`, `hands`…). Give one only when the records or their canon symbol say so; without it the emblem follows the recorded class or race, else the category. It is a symbol, never a likeness.
+- `portrait` (optional) — somebody's portrait: a relative path to a square WebP in `assets/portraits/<id>.webp`, 512 px a side (256 at least), 40 KB at most. An NPC's is shown wherever they are drawn; a party member's only in the large figures (gallery, detailed cards, the banner of their page), their symbol everywhere else. It lies over the frame, the emblem or the letters, which stay if it does not load. It is never precached. Step by step, for the DM: [portraits.md](portraits.md).
+- `portraitCredit` (with `portrait`) — who made it and under which licence, shown at the foot of the page's summary. Never translated.
 - `aliases` — other recorded names, used for the exact-match linking of session-log notes and for search.
 - `factionIds` — factions (entries with `category: "faction"`) the person belongs to; the faction lists its members automatically.
 - `relations` — written once, on either person. `label` describes the *other* person as seen from this one (shown on this person's page); `reverseLabel` describes this person as seen from the other (shown on the other's page; defaults to `label`).
@@ -536,11 +538,11 @@ How interface strings (not content) are translated is described in [Architecture
 - coordinates outside 0–100 (events, places, route waypoints), a waypoint without numeric `xp`/`yp`, a malformed `leg`, `break` or `session` on a waypoint;
 - a `recap` that is not an object;
 - lore: a source without label, a non-https URL, an entry for an unknown entity, a summary or facts without a valid reference;
-- a portrait path (`sealImg`) that does not exist; a file listed in `sw.js`'s `PRECACHE` that does not exist.
+- a picture's path (`sealImg`, `portrait`) that does not exist; a file listed in `sw.js`'s `PRECACHE` that does not exist.
 
 **Warnings** (softer inconsistencies, they do not fail):
 
-- unknown event type; incomplete coordinates (only `xp` or only `yp`); a planar place with coordinates (ignored); an unknown `mapPrecision`; an unknown `emblem` (its kind's is shown);
+- unknown event type; incomplete coordinates (only `xp` or only `yp`); a planar place with coordinates (ignored); an unknown `mapPrecision`; an unknown `emblem` (its kind's is shown); a `portrait` that is not a WebP, is not square, is under 256 px a side, weighs over 40 KB or has no `portraitCredit`;
 - an NPC id in `characterIds`; an event whose session has no log; an event or plot linking a quest whose `sessions[]` does not list that session; a quest listing a session without a log;
 - recap highlights of another session or more than five;
 - a `leg` used by one character only; an unknown character or `locationId` in `routes.json`; an invalid waypoint (skipped, the route is broken there);
