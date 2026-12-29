@@ -3526,12 +3526,14 @@ class Component extends DCLogic {
   _personSummary(p,tabs){
     const m=this.model, t=this.t, N=M.peer("now"), own=N&&N.memberOf?N.memberOf(m,p.id):null, x=!own&&N&&N.castOf?N.castOf(m).byId.get(p.id):null, last=N&&N.lastOf?N.lastOf(m,p.id):null;
     const block=(key,title,...kids)=>h("section",{key,className:`cc-prof-s is-${key}`},h("h2",{className:"cc-prof-h"},title),...kids), more=(id,label)=>tabs&&tabs.some(y=>y.id===id)?h("a",{className:"cc-linkbtn",...this._tabLink(id)},label):null;
-    const a=[], b=[];
+    const a=[], b=[], told=(key,no,src,texts)=>h("div",{className:"cc-well"},no!=null?h("a",{className:"cc-a cc-prof-src",href:this.href("session",no)},src):null,h("div",{className:"cc-say-b"},texts.map((x,i)=>this.sayEl(`${key}:${i}`,[x]))));
     if(own&&own.effects.length){ const n=N.castOf(m).through; a.push(block("now",t("person.situation",{n}),h("div",{className:"cc-well"},this.sayEl(`st:${p.id}`,own.effects),h("a",{className:"cc-a cc-prof-src",href:this.href("session",n)},t("person.logSrc",{n}))))); }
     if(x&&x.fates.length) a.push(block("now",t("person.lastKnown"),x.fates.map(k=>{ const bt=m.battleById.get(k.battleId), icon=M.peer("battles").FATE_ICON[k.fate];
       const parts=[this.tileEl({ href:this.href("battle",bt.id), emblem:icon, tone:k.fate==="dead"&&k.later?"unknown":icon, title:t(`battles.personal.${k.fate}`) },h("span",{className:"cc-ptile-s"},[bt.title,k.session!=null?this.sessLabel(k.session):""].filter(Boolean).join(" · "))),
-        k.later?h("div",{className:"cc-well"},k.later.session!=null?h("a",{className:"cc-a cc-prof-src",href:this.href("session",k.later.session)},t("characters.later",{session:this.sessLabel(k.later.session)})):null,this.sayEl(`la:${p.id}:${k.battleId}`,[k.later.text])):null];
+        k.later?told(`la:${p.id}:${k.battleId}`,k.later.session,t("characters.later",{session:this.sessLabel(k.later.session)}),[k.later.text]):null];
       return h("div",{key:k.battleId,className:"cc-prof-fate"},...(this._overOf(k)?parts.reverse():parts)); })));
+    // Whom no battle records: what the latest log that notes something of them says, note by note.
+    else if(p.kind!=="pc"){ const notes=p.notes.filter(n=>n.text), n=Math.max(...notes.map(k=>k.session)); if(notes.length) a.push(block("now",t("person.lastKnown"),told(`la:${p.id}`,n,t("person.logSrc",{n}),notes.filter(k=>k.session===n).map(k=>k.text)))); }
     // What a party member answers for and pursues, still open; a few of each, and the way to the rest.
     const cal=M.peer("calendar"), due=own&&cal&&cal.commitmentState?own.commitmentIds.map(id=>m.commitmentById.get(id)):[], goals=own?own.questIds.map(id=>m.questById.get(id)):[], few=due.length&&goals.length?PROFILE_FEW:2*PROFILE_FEW;
     if(due.length||goals.length) a.push(block("mine",t(due.length&&goals.length?"person.mineBoth":due.length?"person.mineDue":"person.mineGoals"),
@@ -3545,8 +3547,8 @@ class Component extends DCLogic {
     if(bonds.length) b.push(block("bonds",t("person.bonds"),h("div",{className:"cc-bonds"},bonds.slice(0,2*PROFILE_FEW).map(k=>{ const o=m.personById.get(k.id);
       return h("a",{key:k.id,className:"cc-bond",href:this.href("character",k.id),title:k.label||undefined},this.figureEl(o),h("span",{className:"cc-bond-n"},o.name),k.label?h("span",{className:"cc-sr"},`: ${k.label}`):null); })),
       total>1?h("div",{className:"cc-prof-more"},more("relations",t("person.allTies",{count:total}))):null));
-    // Their other names; and, for whom no event names, the sessions whose log does.
-    const aliases=p.aliases.filter(z=>M.fold(z)!==M.fold(p.name)).join(t("common.listSep")), sn=p.sessionNos, facts=[
+    // Their other names, those that say more than the name; and, for whom no event names, the sessions whose log does.
+    const wordsOf=z=>M.fold(z).match(/[\p{L}\d]+/gu)||[], named=wordsOf(p.name), aliases=p.aliases.filter(z=>wordsOf(z).some(w=>!named.includes(w))).join(t("common.listSep")), sn=p.sessionNos, facts=[
       aliases?[t("person.aka"),aliases]:null, p.eventIds.length||!sn.length||last?null:[t("person.appears"),sn.length>3?t("person.appearsIn",{count:sn.length,n:sn[sn.length-1]}):sn.map(n=>this.sessLabel(n)).join(t("common.listSep"))]].filter(Boolean);
     if(facts.length) b.push(h("dl",{key:"facts",className:"cc-defs cc-prof-s"},facts.map(([k,v])=>h("div",{key:k,className:"cc-def"},h("dt",null,k),h("dd",null,v)))));
     return a.length||b.length?h("div",{className:"cc-prof-cols"+(a.length&&b.length?" is-two":"")},a.length?h("div",{key:"a",className:"cc-prof-col"},a):null,b.length?h("div",{key:"b",className:"cc-prof-col"},b):null):null;
