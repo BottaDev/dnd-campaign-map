@@ -1694,6 +1694,13 @@ class Component extends DCLogic {
     if(det&&r.kind&&!same) det.scrollTop=this._dscroll[routeHash(r)]||0;
     else if(det&&same&&prev.tab!==r.tab) this._tabTop(this._dscroll[routeHash(prev)]);
     requestAnimationFrame(()=>{ this._restoring=false; });
+    // An entry's cards in the list: Now has two of some.
+    const cardsOf=e=>[...main.querySelectorAll("a[href]")].filter(a=>a.getAttribute("href")===entryHash(e)&&a.getClientRects().length).map(a=>a.closest("[data-place]")||a);
+    const inSight=bar=>c=>{ const a=c.getBoundingClientRect(), b=main.getBoundingClientRect(); return a.top>=b.top+bar&&a.bottom<=b.bottom; };
+    // Closed on a wide screen: the list goes back to where the reader left it, if the entry's card is in sight there.
+    if(main&&listVisible&&!opened&&prev&&isEntryRoute(prev)&&!isEntryRoute(r)&&r.section!=="map"){
+      const now=main.scrollTop; main.scrollTop=this._scroll[view]||0; if(!cardsOf(prev).some(inSight(0))) main.scrollTop=now;
+    }
     if(prev&&isEntryRoute(r)&&(prev.kind!==r.kind||String(prev.id)!==String(r.id))) this._enter();
     // A mode opened at another argument (the calendar at a day): what its view marks as chosen comes into view. The same
     // argument again (Back from an entry opened there), or a view come back to, keeps the scroll as the reader left it.
@@ -1702,8 +1709,7 @@ class Component extends DCLogic {
     if(at) this._revealedAt=at; else if(!r.kind&&String(this._revealedAt||"").startsWith(r.section+"/")) this._revealedAt=null;
     // Keep the open entry visible in the list beside the reading pane, in every section: its card, or its row in the index.
     if(this.state.isWide&&isEntryRoute(r)&&r.section!=="map"&&main&&!(same&&prev.tab!==r.tab)){
-      const hash=entryHash(r), link=[...main.querySelectorAll("a[href]")].find(a=>a.getAttribute("href")===hash&&a.getClientRects().length), card=link&&(link.closest("[data-place]")||link);
-      if(card){ const a=card.getBoundingClientRect(), b=main.getBoundingClientRect(); if(a.top<b.top+120||a.bottom>b.bottom) card.scrollIntoView({block:"center"}); }
+      const cards=cardsOf(r); if(cards[0]&&!cards.some(inSight(120))) cards[0].scrollIntoView({block:"center"});
     }
     // On phones the reading pane replaces the list: move focus to its heading for screen readers (and on every screen
     // when the entry was opened from the search or the guide, or with the keyboard: beside the list, nothing else says it
