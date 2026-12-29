@@ -2190,6 +2190,11 @@ class Component extends DCLogic {
   // A campaign day's in-world date as the calendar gives it (the only place dates are computed); without the calendar, the
   // one its events recorded. "" when none is known.
   dateOf(day)     { const C=M.peer("calendar"); return day==null?"":C&&C.dateInfo?C.dateInfo(this.model,day).date:this.model.dayLabels[day]||""; }
+  // The last long rest: the campaign's day, and the log's own wording one step away.
+  restFact(text,few){
+    const C=M.peer("calendar"), n=C?C.readDay(this.model,text):null, day=this.t("common.day",{n}), said=n==null?text:text.replace(/^\s*\d+\s+\S+\s+\d+/,day);
+    return this.factEl("rest",few&&n!=null?day:said,{label:`${this.t("session.lastRest")}: ${said}${said===text?"":` (${this.t("calendar.recordedAs",{date:text})})`}`});
+  }
   dayText(ev)     { return ev.campaignDay!=null?this.t(ev.dayApprox?"common.dayApprox":"common.day",{n:ev.campaignDay}):(ev.whenLabel||this.t("common.dateUnknown")); }
   cmp(a,b)        { return String(a).localeCompare(String(b),this.state.lang); }
   seal(p)         { return p&&p.sealImg?`background-image:url("${p.sealImg}");`:""; }
@@ -2283,7 +2288,7 @@ class Component extends DCLogic {
       get view(){ return app.state.density; }, density:()=>app._densityEl(), line:o=>app.lineEl(o),
       // One fact with its icon, some side by side, the ones every list shares (locales › fact), a deadline, a stack of portraits.
       fact:(icon,value,o)=>app.factEl(icon,value,o), facts:(list,id)=>app.factsEl(list,id), factOf:(name,params,o)=>app.factOf(name,params,o),
-      dueFact:(st,o)=>app.dueFact(st,o), seals:(ids,size,o)=>app.sealsEl(ids,size,o),
+      restFact:(text,few)=>app.restFact(text,few), dueFact:(st,o)=>app.dueFact(st,o), seals:(ids,size,o)=>app.sealsEl(ids,size,o),
       seal:p=>styleOf(app.seal(p)), sealCls:(p,x)=>app.sealCls(p,x), mono:p=>app.mono(p),
       // The codex's emblems (ui.emblem("heart",{size:68})), of a person or a place, and somebody as a framed figure.
       emblem:emblemOf, personEmblem:p=>Icons.personEmblem(p), placeEmblem:pl=>Icons.placeEmblem(pl), figure:(p,o)=>app.figureEl(p,o), token:(p,o,...kids)=>app.tokenEl(p,o,...kids), tile:(o,...kids)=>app.tileEl(o,...kids),
@@ -3313,7 +3318,7 @@ class Component extends DCLogic {
     if(!has("global")) glob.hasGlobal=false;
     return {
       ...body, home:has("summary"),
-      head:this.sessionHead(s,{title:s.title||this.sessLabel(s.no),facts:[...this.sessionFacts(s,true), s.igRest?this.factEl("rest",s.igRest,{label:`${t("session.lastRest")}: ${s.igRest}`}):null]}),
+      head:this.sessionHead(s,{title:s.title||this.sessLabel(s.no),facts:[...this.sessionFacts(s,true), s.igRest?this.restFact(s.igRest):null]}),
       isStub:s.isStub, recapHref:this.href("recap",s.no),
       onFilter:()=>this.filterBy("session",String(s.no)),
       ends:has("summary")&&(s.startedHere||s.endedHere||s.igStart||s.igEnd)?[this.endEl(s,"began",s.startedHere,s.igStart),this.endEl(s,"ended",s.endedHere,s.igEnd)]:null,
