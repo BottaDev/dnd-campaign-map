@@ -379,6 +379,7 @@ test("22 · movement: only transform and opacity; what is to be read starts from
   // From nothing: only what lies behind or over something in sight, and the pulse round a pin.
   assert.deepEqual(frames.filter(x => /(?<!\d)0%\{[^}]*opacity:0[;}]/.test(x.body)).map(x => x.name), ["cc-fade"], "from nothing");
   const uses = every.filter(r => /animation:[^;]*cc-fade/.test(r.body)).map(r => r.sel); assert.ok(uses.length && uses.every(s => /^\.cc-(sheet-back|map-hi)/.test(s)), `cc-fade: ${uses}`);
+  assert.match(css, /@keyframes cc-fold\{0%\{transform:translateY\(\d+px\)\}\}/, "from below: never over the control just pressed");
   says(".cc-app details[open]>:not(summary)", /animation:cc-fold /, "a fold only moves: it may open inside a tab's panel, which fades");
   assert.match(html, /c\.matches\("\.cc-docbar,\.cc-leafp,:has\(\.cc-leafp\)"\)\) this\._move\(c,\[\{opacity:\.5\}/, "an entry comes in the same way, and leaves out the panel that has its own");
 });

@@ -359,7 +359,7 @@ One choice for every list, *Compacta* (the default) or *Detallada*, kept in this
 Three durations: `--mo-quick` (130 ms, the answer to a touch), `--mo-state` (200 ms, a tab, a fold, an entry) and `--mo-panel` (260 ms, a panel coming in, the welcome included). Only `transform` and `opacity` move, nothing repeats for ever, and nothing waits for a movement to end.
 
 - **What is opened can be read from its first frame** ✓: it comes in from half its strength (`cc-in`, `cc-up`, `chr-pop`, `_enter`), never from nothing. A section is there at once, with no fade.
-- **Never a fade under another** ✓: two at half strength leave a quarter. A tab's panel (`.cc-leafp`) has its own, so `_enter` passes over it; a fold may open inside it, so it only moves (`cc-fold`).
+- **Never a fade under another** ✓: two at half strength leave a quarter. A tab's panel (`.cc-leafp`) has its own, so `_enter` passes over it; a fold may open inside it, so it only moves (`cc-fold`), and from below: never over the control just pressed.
 - **From nothing** (`cc-fade`) comes only what lies behind or over something already in sight: a sheet's backdrop, the sharp map over the soft one.
 - **The line under the chosen tab slides** there from the tab left (`_slide`), and from wherever it was on its way when another tab is chosen first.
 - **Pressing the section on screen again**, in either bar, takes its list back to its top.

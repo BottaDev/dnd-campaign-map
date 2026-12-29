@@ -10,7 +10,7 @@ html,body{height:100%;margin:0;background:#0e0d0c;color-scheme:dark;}
 @keyframes chr-pop{0%{opacity:.5}}
 @keyframes cc-up{0%{transform:translateY(24px);opacity:.5}}
 @keyframes cc-in{0%{transform:translateY(4px);opacity:.5}}
-@keyframes cc-fold{0%{transform:translateY(-4px)}}
+@keyframes cc-fold{0%{transform:translateY(4px)}}
 .cc-app details[open]>:not(summary){animation:cc-fold var(--mo-state) var(--ease);}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;}}
 @media (prefers-reduced-motion:reduce){ .cc-app ::before,.cc-app ::after,.cc-tour ::before,.cc-tour ::after{animation:none!important;transition:none!important;} }     /* what is drawn, which * does not reach: the folds' marks */
