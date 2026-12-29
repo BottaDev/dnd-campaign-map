@@ -155,7 +155,7 @@
 .cc-say-m{display:inline-block;font-size:var(--fs-sec);font-weight:600;color:var(--gilt);} .cc-say>summary:is(:hover,:active) .cc-say-m{text-decoration:underline;text-underline-offset:3px;}
 .cc-say[open] :is(.is-short,.is-more),.cc-say:not([open]) .is-less{display:none;}
 .cc-say[open]>summary{margin-bottom:6px;}
-@media (pointer:coarse){ .cc-say>summary{min-height:44px;} .cc-say-m{padding:var(--tap-pad) 0;margin-block:calc(-1*var(--tap-pad));} .cc-prof-src{padding:var(--tap-pad) 0;margin-bottom:calc(-1*var(--tap-pad) + 2px);} .cc-well>.cc-prof-src:first-child{margin-block:calc(-1*var(--tap-pad)) calc(6px - var(--tap-pad));} }
+@media (pointer:coarse){ .cc-say>summary{min-height:44px;} .cc-say-m{padding:var(--tap-pad) 0;margin-block:calc(-1*var(--tap-pad));} .cc-prof-src{padding:var(--tap-pad) 0;margin-bottom:calc(-1*var(--tap-pad) + 2px);} .cc-well>.cc-prof-src:first-child{margin-block:calc(-1*var(--tap-pad)) 0;} }
 
 /* What leads to a page of its own: its emblem or its figure, its name, and a line or two */
 .cc-ptiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,262px),1fr));gap:10px;} .cc-ptiles.is-one{grid-template-columns:minmax(0,1fr);}
@@ -171,9 +171,9 @@
 .cc-ptile .cc-bt-line{font-size:var(--fs-sec);line-height:1.45;color:var(--body);}
 
 /* The people somebody is tied to, by their figures */
-.cc-bonds{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:12px 6px;}
-.cc-bond{--fig:52px;display:flex;flex-direction:column;align-items:center;gap:8px;min-width:0;padding:6px 2px;border-radius:var(--r-page);font-size:var(--fs-meta);font-weight:600;line-height:1.25;text-align:center;color:var(--title);cursor:pointer;transition:background-color var(--mo-quick) ease;}
-.cc-bond:is(:hover,:active){background:var(--wash);} .cc-bond-n{max-width:100%;overflow-wrap:anywhere;}
+.cc-bonds{display:grid;grid-template-columns:repeat(auto-fill,minmax(97px,1fr));gap:12px 4px;}
+.cc-bond{--fig:52px;display:flex;flex-direction:column;align-items:center;min-width:0;padding:6px 0;border-radius:var(--r-page);font-size:var(--fs-meta);font-weight:600;line-height:1.25;text-align:center;color:var(--title);cursor:pointer;transition:background-color var(--mo-quick) ease;} .cc-bond>.cc-fig{margin-bottom:8px;}
+.cc-bond:is(:hover,:active){background:var(--wash);} .cc-bond-n{max-width:100%;overflow-wrap:break-word;}
 
 @media (max-width:719px){
   .cc-ehead.is-person{--fig:88px;gap:16px;margin:8px calc(-1*var(--page-x)) 0;padding:18px var(--page-x);border-width:1px 0;border-radius:0;} .cc-ehead:has(+.cc-doctabs){margin:8px calc(-1*var(--page-x)) 0;padding-inline:var(--page-x);border-width:1px 0;border-radius:0;}

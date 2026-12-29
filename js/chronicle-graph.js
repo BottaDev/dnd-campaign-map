@@ -222,7 +222,7 @@
       report("warning", "graph.untranslated", `people ${missing.map(p => `"${p.id}"`).join(", ")}: relations without their pairs here (one entry each, in the same order) — English is shown`);
   }
 
-  const extension = { id: "graph", order: 40, build, validate, checkTranslations, api: { relationGroups } };
+  const extension = { id: "graph", order: 40, build, validate, checkTranslations, api: { relationGroups, tiedTo, miniMap } };
   if (Model && typeof Model.use === "function") Model.use(extension);
 
   // ── Filters ───────────────────────────────────────────────────────────────
@@ -612,15 +612,53 @@
       .sort((a, b) => n(b.id) - n(a.id) || (a.kind === "pc" ? 0 : 1) - (b.kind === "pc" ? 0 : 1) || a.name.localeCompare(b.name, model.locale));
     return list.length ? list[0].id : null;
   }
-  // A person's ties by what they mean: [{ id (GROUPS), ties: [{ edge, personId, label }] }], only the groups that hold one. In
+  // A person's ties by what they mean: [{ id (GROUPS), ties: [{ edge, personId, label, family }] }], only the groups that hold one. In
   // each, the party's members first and then the order they are recorded in; `label` = this person's words for the other ("" for
   // a membership, whose words are the page's).
   function relationGroups(model, id) {
     const p = model && model.graph && model.personById.get(id);
     if (!p) return [];
     const party = x => (model.personById.get(x.personId).kind === "pc" ? 0 : 1);
-    const ties = arr(model.graph.edgesOf.get(id)).map(k => model.graph.edgeById.get(k)).map(edge => ({ edge, personId: otherEnd(edge, id), label: labelFrom(edge, id) }));
+    const ties = arr(model.graph.edgesOf.get(id)).map(k => model.graph.edgeById.get(k)).map(edge => ({ edge, personId: otherEnd(edge, id), label: labelFrom(edge, id), family: RELATION_TYPES[edge.type].family }));
     return GROUPS.map(g => ({ id: g, ties: ties.filter(x => RELATION_TYPES[x.edge.type].group === g).sort((a, b) => party(a) - party(b)) })).filter(g => g.ties.length);
+  }
+
+  // ── The small map on a person's page ──────────────────────────────────────
+  const MINI = { few: 6, from: 3, most: 12, fig: 24, row: 102, line: 17, chars: 17, words: 20 };
+  // A label in a word or two, { words, doubt }: its first clause; "" (the page names the kind) when that is long, or when what
+  // is left out doubts it («Su asesino, según dicen»): the doubt is then marked.
+  const HEDGE = /seg[uú]n|dice|quiz|tal vez|proba|posib|possib|parece|supuest|presunt|perhaps|maybe|likely|said|suppos|alleg|apparent|seem|\?/i;
+  function shortTie(label, suspected) {
+    const s = str(label).split(/[,;:.]/)[0].trim(), hedged = HEDGE.test(label), words = s.length > MINI.words || (hedged && !HEDGE.test(s)) ? "" : s;
+    return { words, doubt: !!suspected || (hedged && !words) };
+  }
+  // Everyone somebody is tied to, each once with all their ties: by what the first means, the party before the rest; the ties in
+  // doubt or over last, those ruled out never. None is recorded as more important than another.
+  function tiedTo(model, id) {
+    const out = new Map(), late = k => k.edge.state === "past" || k.edge.certainty === "suspected";
+    const ties = relationGroups(model, id).flatMap(g => g.ties.map(k => ({ ...k, group: g.id, ...shortTie(k.label, k.edge.certainty === "suspected") }))).filter(k => k.edge.state !== "refuted");
+    [...ties.filter(k => !late(k)), ...ties.filter(late)].forEach(k => { const x = out.get(k.personId); if (x) x.ties.push(k); else out.set(k.personId, { id: k.personId, group: k.group, ties: [k] }); });
+    return [...out.values()];
+  }
+  // The first of them (o.all: up to `most`) on an oval, clockwise by meaning: one above, one below when they are even, the rest in
+  // rows at both sides, as far apart as their words need (o.say(tie)). Pixels, but x = -1 … 1; cy = the centre. Null for fewer than three.
+  function miniMap(model, id, o) {
+    const { fig, line, chars } = MINI, everyone = tiedTo(model, id);
+    const nodes = everyone.slice(0, o.all ? MINI.most : MINI.few).sort((a, b) => GROUPS.indexOf(a.group) - GROUPS.indexOf(b.group)), n = nodes.length;
+    if (n < MINI.from) return null;
+    nodes.forEach(p => { p.tall = 7 + line * p.ties.reduce((a, k) => a + Math.ceil((o.say(k).length + (k.doubt ? 2 : 0)) / chars), nameLines(model.personById.get(p.id).name).length); });
+    const side = (n - 1) >> 1, odd = n % 2, ups = side >> 1, low = odd ? 24 : 0, tall = Array.from({ length: side }, (_, r) => Math.max(nodes[r + 1].tall, nodes[n - 1 - r].tall)), ys = [];
+    const mid = side > 2 ? 2 * fig + 34 : MINI.row, apart = r => 2 * fig + tall[r] + 8;
+    for (let r = ups; r < side; r++) ys[r] = r === ups ? (side % 2 ? 0 : mid / 2) + low : ys[r - 1] + apart(r - 1);
+    for (let r = ups - 1; r >= 0; r--) ys[r] = r === ups - 1 ? ys[ups] - mid : ys[r + 1] - apart(r + 1);
+    const away = r => Math.max(56, tall[r] - 14), first = Math.min(low / 2 - 108, ys[0] - away(0)), last = Math.max(108, ys[side - 1] + away(side - 1)), ry = Math.max(-first, last);
+    nodes.forEach((p, i) => {
+      const end = !i ? first : !odd && i === side + 1 ? last : 0, y = end || ys[(i <= side ? i : n - i) - 1];
+      Object.assign(p, { x: end ? 0 : Math.round((i <= side ? 100 : -100) * Math.sqrt(1 - (y / ry / 1.15) ** 2)) / 100, y, up: y < 0 });
+    });
+    const top = Math.max(...nodes.map(p => fig - p.y + (p.up ? p.tall : 0))), end = Math.max(...nodes.map(p => p.y + fig + (p.up ? 0 : p.tall)));
+    nodes.forEach(p => { p.y = Math.round(p.y + top); });
+    return { nodes, height: Math.round(end + top), cy: Math.round(top), rest: everyone.length - n };
   }
   // The other person's side, a person's own words about the other, the direction as seen from `id`.
   const labelFrom = (edge, id) => (edge && edge.labels[id]) || "";
@@ -633,7 +671,7 @@
     return text.charAt(0).toUpperCase() + text.slice(1);
   }
 
-  return { extension, RELATION_TYPES, TYPES, GROUPS, relationGroups, CHANGE_KINDS, CHANGE_STATES, FILTER_DEFAULTS, CERTAINTY_FILTERS, LAYOUT: L,
+  return { extension, RELATION_TYPES, TYPES, GROUPS, MINI, relationGroups, shortTie, tiedTo, miniMap, CHANGE_KINDS, CHANGE_STATES, FILTER_DEFAULTS, CERTAINTY_FILTERS, LAYOUT: L,
     build, validate, checkTranslations, normalizeFilters, isDefault, activeFilterCount, ego, applyFilters, filterOptions, listOf, changesOf, historyOf, expand, collapse,
     nameLines, layout, bounds, badgeOf, edgeGeometry, extent, labelPlaces, nearestInDirection, relationsOf, edgesAmong, stats, graphHref, defaultCenter, labelFrom, inSpanish, otherEnd };
 });

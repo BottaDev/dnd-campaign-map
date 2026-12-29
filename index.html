@@ -1251,6 +1251,7 @@ const FACT_ICON = { session:"session", updated:"session", seen:"session", played
 const TAB_EMBLEM = { commitments:"commitment", quests:"quest", relations:"bond", arcs:"arc", battles:"combat", history:"note", threads:"thread", effects:"effect", global:"note", cast:"person", story:"session", events:"session", notes:"note" };
 // The emblem over each group of a person's ties (js/chronicle-graph.js: GROUPS), and how many tiles of a kind their summary shows.
 const TIE_EMBLEM = { family:"family", bond:"bond", faith:"deity", pact:"pact", care:"protection", enmity:"combat", group:"faction", known:"person", other:"unknown" };
+const tieCls = k=>k.family==="member"?"cc-gf-member":`ev-${k.family}`;
 const PROFILE_FEW = 3;
 // How a battle ended for somebody when that is news: said on their tile and marked on their figure.
 const LOUD_FATES = ["dead","captured","escaped"];
@@ -1306,6 +1307,7 @@ class Component extends DCLogic {
       questStatus:"active", questWhose:"all",
       peopleQuery:"",
       questsOpen:false, cast:{}, castOpen:false,     // the Characters' filters { tie, fate, now } and their panel: this visit only, like the words
+      ties:null,                                     // whose small map of ties shows everyone (this visit only)
       peopleCat:null, peopleIn:"",                   // the category the Characters are open at (null = the first); the one a search or the filters are narrowed to ("" = all of them)
       placesQuery:"",                                // the Places filter (this visit only, like the Characters one)
       sessionsQuery:"", questsQuery:"",              // the Sessions and Quests searches (this visit only too: see setFind)
@@ -3230,7 +3232,7 @@ class Component extends DCLogic {
   _buildDetail(){
     const r=this.state.route, st=this.state;
     // Memoized: the pane does not change while the map beside it is panned or zoomed.
-    const key=[routeHash(r),st.lang,st.isWide,st.isMobile,st.density,routeHash(this.sectionRoute(r.section))].join("|"), c=this._memo.detail;
+    const key=[routeHash(r),st.lang,st.isWide,st.isMobile,st.density,st.ties,routeHash(this.sectionRoute(r.section))].join("|"), c=this._memo.detail;
     if(c&&c.key===key&&c.model===this.model&&c.docs===st.docs) return c.val;
     const val=this._buildDetailNow();
     this._memo.detail={key,model:this.model,docs:st.docs,val};
@@ -3550,12 +3552,14 @@ class Component extends DCLogic {
   _personSummary(p,tabs){
     const m=this.model, t=this.t, N=M.peer("now"), own=N&&N.memberOf?N.memberOf(m,p.id):null, x=!own&&N&&N.castOf?N.castOf(m).byId.get(p.id):null, last=N&&N.lastOf?N.lastOf(m,p.id):null;
     const block=(key,title,...kids)=>h("section",{key,className:`cc-prof-s is-${key}`},h("h2",{className:"cc-prof-h"},title),...kids), more=(id,label)=>tabs&&tabs.some(y=>y.id===id)?h("a",{className:"cc-linkbtn",...this._tabLink(id)},label):null;
-    const a=[], b=[];
+    const a=[], b=[], told=(key,no,src,texts)=>h("div",{className:"cc-well"},no!=null?h("a",{className:"cc-a cc-prof-src",href:this.href("session",no)},src):null,h("div",{className:"cc-say-b"},texts.map((x,i)=>this.sayEl(`${key}:${i}`,[x]))));
     if(own&&own.effects.length){ const n=N.castOf(m).through; a.push(block("now",t("person.situation",{n}),h("div",{className:"cc-well"},this.sayEl(`st:${p.id}`,own.effects),h("a",{className:"cc-a cc-prof-src",href:this.href("session",n)},t("person.logSrc",{n}))))); }
     if(x&&x.fates.length) a.push(block("now",t("person.lastKnown"),x.fates.map(k=>{ const bt=m.battleById.get(k.battleId), icon=M.peer("battles").FATE_ICON[k.fate];
       const parts=[this.tileEl({ href:this.href("battle",bt.id), emblem:icon, tone:k.fate==="dead"&&k.later?"unknown":icon, title:t(`battles.personal.${k.fate}`) },h("span",{className:"cc-ptile-s"},[bt.title,k.session!=null?this.sessLabel(k.session):""].filter(Boolean).join(" · "))),
-        k.later?h("div",{className:"cc-well"},k.later.session!=null?h("a",{className:"cc-a cc-prof-src",href:this.href("session",k.later.session)},t("characters.later",{session:this.sessLabel(k.later.session)})):null,this.sayEl(`la:${p.id}:${k.battleId}`,[k.later.text])):null];
+        k.later?told(`la:${p.id}:${k.battleId}`,k.later.session,t("characters.later",{session:this.sessLabel(k.later.session)}),[k.later.text]):null];
       return h("div",{key:k.battleId,className:"cc-prof-fate"},...(this._overOf(k)?parts.reverse():parts)); })));
+    // Whom no battle records: what the latest log that notes something of them says, note by note.
+    else if(p.kind!=="pc"){ const notes=p.notes.filter(n=>n.text), n=Math.max(...notes.map(k=>k.session)); if(notes.length) a.push(block("now",t("person.lastKnown"),told(`la:${p.id}`,n,t("person.logSrc",{n}),notes.filter(k=>k.session===n).map(k=>k.text)))); }
     // What a party member answers for and pursues, still open; a few of each, and the way to the rest.
     const cal=M.peer("calendar"), due=own&&cal&&cal.commitmentState?own.commitmentIds.map(id=>m.commitmentById.get(id)):[], goals=own?own.questIds.map(id=>m.questById.get(id)):[], few=due.length&&goals.length?PROFILE_FEW:2*PROFILE_FEW;
     if(due.length||goals.length) a.push(block("mine",t(due.length&&goals.length?"person.mineBoth":due.length?"person.mineDue":"person.mineGoals"),
@@ -3567,21 +3571,43 @@ class Component extends DCLogic {
         :this.tileEl({ href:this.href("session",last.session), emblem:"session", title:s&&s.title||this.sessLabel(last.session) },h("span",{className:"cc-ptile-s"},this.sessLabel(last.session))))); }
     const bonds=this._bondsOf(p), total=p.relations.length+p.factionIds.length+p.memberIds.length;
     if(bonds.length) b.push(block("bonds",t("person.bonds"),h("div",{className:"cc-bonds"},bonds.slice(0,2*PROFILE_FEW).map(k=>{ const o=m.personById.get(k.id);
-      return h("a",{key:k.id,className:"cc-bond",href:this.href("character",k.id),title:k.label||undefined},this.figureEl(o),h("span",{className:"cc-bond-n"},o.name),k.label?h("span",{className:"cc-sr"},`: ${k.label}`):null); })),
+      return h("a",{key:k.id,className:"cc-bond",href:this.href("character",k.id),title:this._tieWords(k)},this.figureEl(o),h("span",{className:"cc-bond-n"},o.name),k.ties.map(x=>x.edge?this._tieEl(x):null)); })),
       total>1?h("div",{className:"cc-prof-more"},more("relations",t("person.allTies",{count:total}))):null));
-    // Their other names; and, for whom no event names, the sessions whose log does.
-    const aliases=p.aliases.filter(z=>M.fold(z)!==M.fold(p.name)).join(t("common.listSep")), sn=p.sessionNos, facts=[
+    // Their other names, those that say more than the name; and, for whom no event names, the sessions whose log does.
+    const wordsOf=z=>M.fold(z).match(/[\p{L}\d]+/gu)||[], named=wordsOf(p.name), aliases=p.aliases.filter(z=>wordsOf(z).some(w=>!named.includes(w))).join(t("common.listSep")), sn=p.sessionNos, facts=[
       aliases?[t("person.aka"),aliases]:null, p.eventIds.length||!sn.length||last?null:[t("person.appears"),sn.length>3?t("person.appearsIn",{count:sn.length,n:sn[sn.length-1]}):sn.map(n=>this.sessLabel(n)).join(t("common.listSep"))]].filter(Boolean);
     if(facts.length) b.push(h("dl",{key:"facts",className:"cc-defs cc-prof-s"},facts.map(([k,v])=>h("div",{key:k,className:"cc-def"},h("dt",null,k),h("dd",null,v)))));
     return a.length||b.length?h("div",{className:"cc-prof-cols"+(a.length&&b.length?" is-two":"")},a.length?h("div",{key:"a",className:"cc-prof-col"},a):null,b.length?h("div",{key:"b",className:"cc-prof-col"},b):null):null;
   }
-  // Who somebody is tied to, each once: the party's members first, then as recorded — no tie is recorded as more important
-  // than another —; last, their groups, or a group's members. A tie that was ruled out is none.
+  // Who somebody is tied to, each once, in the graph's order (tiedTo); without that feature, the party first and then as recorded.
   _bondsOf(p){
-    const m=this.model, out=new Map(), ruled=rl=>{ const es=(p.relationEdges||[]).filter(e=>e.otherId===rl.id&&e.label===rl.label).map(e=>m.graph&&m.graph.edgeById.get(e.edgeId)).filter(Boolean); return es.length>0&&es.every(e=>e.state==="refuted"); };
-    p.relations.filter(rl=>!ruled(rl)).forEach(rl=>{ if(!out.has(rl.id)) out.set(rl.id,{id:rl.id,label:rl.label}); });
-    [...p.factionIds,...p.memberIds].forEach(id=>{ if(!out.has(id)) out.set(id,{id,label:""}); });
-    const party=k=>m.personById.get(k.id).kind==="pc"?0:1; return [...out.values()].sort((x,y)=>party(x)-party(y));
+    const m=this.model, G=M.peer("graph"), out=new Map(), pc=k=>m.personById.get(k.id).kind==="pc"?0:1; if(G&&G.tiedTo) return G.tiedTo(m,p.id);
+    [...p.relations,...[...p.factionIds,...p.memberIds].map(id=>({id}))].forEach(k=>{ if(!out.has(k.id)) out.set(k.id,{id:k.id,ties:[k]}); });
+    return [...out.values()].sort((x,y)=>pc(x)-pc(y));
+  }
+  _tieWords(n){ return n.ties.map(k=>k.label).filter(Boolean).join(" · ")||undefined; }
+  // A tie in a word or two: the log's, else its kind; whether it is over or strained, and «?» in doubt.
+  _tieSaid(k){ const t=this.t, s=k.edge.state, said=k.words||t(`graph.type.${k.edge.type}`); return s==="past"||s==="strained"?`${said} (${t(`graph.state.${s}`).replace(" ","\u00a0")})`:said; }
+  _tieEl(k){ return h("span",{key:k.edge.id,className:`cc-mm-w ${tieCls(k)}`},this._tieSaid(k),k.doubt?h(Fragment,null,h("span",{"aria-hidden":"true"},"\u00a0?"),h("span",{className:"cc-sr"},`, ${this.t("graph.state.suspected")}`)):null); }
+  // The small map: around them the first six they are tied to (state.ties: everyone), each a link with what the tie is; the
+  // lines and their seals are only drawn. Who and where: the graph's miniMap.
+  _tieMap(p){
+    const m=this.model, t=this.t, G=M.peer("graph"), all=this.state.ties===p.id, map=G&&G.miniMap?G.miniMap(m,p.id,{all,say:k=>this._tieSaid(k)}):null; if(!map) return null;
+    const {nodes,cy}=map, N=nodes.length, lines=[], seals=[], ry=Math.max(...nodes.map(n=>Math.abs(n.y-cy))), far=Math.max(cy,map.height-cy)+12;
+    const at=nodes.map(n=>{ const dx=n.x*120, dy=n.y-cy, len=Math.hypot(dx,dy), mid=Math.min(.5+6/len,66/len);
+      n.ties.forEach((k,i)=>{ const off=i-(n.ties.length-1)/2, ox=-dy/len*off, oy=dx/len*off, cls=tieCls(k)+(k.doubt?" is-suspected":"")+(k.edge.state==="past"?" is-past":"");     // two ties of one person: side by side
+        lines.push(h("line",{key:k.edge.id,className:`cc-mm-l ${cls}`,x1:"50%",y1:cy,x2:`${50+50*n.x}%`,y2:n.y,transform:`translate(${ox*14} ${oy*14})`}));
+        seals.push(h("span",{key:k.edge.id,className:`cc-mm-s ${cls}`,style:{left:`calc(${50+50*n.x*mid}% + ${ox*27}px)`,top:cy+dy*mid+oy*27}},emblemOf(TIE_EMBLEM[k.group]))); });
+      return (Math.atan2(dy,dx)*180/Math.PI+450)%360; });
+    // Each lights its part of the ground, halfway to its neighbours.
+    const cut=i=>{ const a=at[(i+N)%N], b=at[(i+1)%N]; return (a+(b<a?b+360:b))/2%360; }, from=cut(-1), turn=i=>Math.round((cut(i)-from+360)%360);
+    const wash=nodes.map((n,i)=>`color-mix(in srgb,var(--${n.ties[0].family==="member"?"gilt-dim":`ev-${n.ties[0].family}`}) 30%,transparent) ${turn(i-1)}deg ${i===N-1?360:turn(i)}deg`);
+    return h("section",{className:"cc-mm","aria-label":t("person.bonds")},
+      map.rest||all?h("button",{type:"button",className:"cc-mm-k","aria-expanded":all,onClick:()=>this.setState({ties:all?null:p.id})},all?t("graph.mini.less"):t("graph.mini.more",{n:map.rest})):null,
+      h("div",{key:N,className:"cc-mm-sky",style:{height:map.height}},h("div",{className:"cc-mm-wash",style:{top:cy-far,height:2*far,background:`conic-gradient(from ${from}deg,${wash})`}}),
+        h("div",{className:"cc-mm-in","aria-hidden":"true"},h("svg",null,h("ellipse",{className:"cc-mm-o is-ticks",cx:"50%",cy,rx:"50%",ry}),h("ellipse",{className:"cc-mm-o",cx:"50%",cy,rx:"50%",ry}),h("circle",{className:"cc-mm-o",cx:"50%",cy,r:45}),lines),seals,h("span",{className:"cc-mm-c",style:{top:cy}},this.figureEl(p))),
+        h("ul",{className:"cc-mm-in",role:"list"},nodes.map(n=>{ const o=m.personById.get(n.id);
+          return h("li",{key:n.id,className:"cc-mm-n"+(n.up?" is-up":""),style:{left:`${50+50*n.x}%`,top:n.y}},h("a",{href:this.href("character",o.id),title:this._tieWords(n)},this.figureEl(o),h("span",{className:"cc-mm-t"},h("span",{className:"cc-mm-nm"},o.name),n.ties.map(k=>this._tieEl(k))))); }))));
   }
   // Their quests: first the active ones that are their own (or, for anyone outside the party, the active ones), then the rest —
   // the party's, those that only name them, the closed ones.
@@ -3594,17 +3620,18 @@ class Component extends DCLogic {
       grp("own",rest.length?t(theirs?own.length?"person.ownQuests":"person.otherQuests":own.length?"person.activeQuests":"person.quests"):"",first),grp("rest",t(own.length?"person.otherQuests":"person.quests"),rest));
   }
   // Everyone they are tied to, by what the tie means (the relationship graph's own table, read from the recorded kind of each;
-  // without that feature, one list): who, in the log's words, and what kind of tie it is, with its doubts and its end.
+  // without that feature, one list): who, in the log's words, and what kind of tie it is, with its doubts and its end. With
+  // the small map a line each: the figures are on it, and the kind is said only of a tie in doubt or over.
   _personTies(p){
-    const m=this.model, t=this.t, G=M.peer("graph"), faction=o=>o.category==="faction", total=p.relations.length+p.factionIds.length+p.memberIds.length;
+    const m=this.model, t=this.t, G=M.peer("graph"), map=this._tieMap(p), total=p.relations.length+p.factionIds.length+p.memberIds.length;
     const groups=G&&G.relationGroups?G.relationGroups(m,p.id):[{ id:"", ties:[...p.relations.map(rl=>({personId:rl.id,label:rl.label})),...[...p.factionIds,...p.memberIds].map(id=>({personId:id,label:"",group:true}))] }];
     const tile=(k,i)=>{ const o=m.personById.get(k.personId), e=k.edge, member=e?e.origin==="faction":k.group, doubt=!!e&&e.certainty==="suspected"&&e.state!=="refuted";
-      const kind=!e||member?"":[e.type==="unknown"?"":t(`graph.type.${e.type}`),["past","strained","refuted"].includes(e.state)?t(`graph.state.${e.state}`):"",doubt?t("graph.state.suspected"):""].filter(Boolean).join(" · ");
-      return this.tileEl({ key:`${k.personId}:${i}`, href:this.href("character",o.id), figure:this.figureEl(o), title:o.name, cls:"cc-ptie"+(e&&["past","refuted"].includes(e.state)?" is-past":""), data:{"data-tie":e?e.id:undefined} },
+      const type=!e||member||e.type==="unknown"?"":t(`graph.type.${e.type}`), state=!e||member?[]:[["past","strained","refuted"].includes(e.state)?t(`graph.state.${e.state}`):"",doubt?t("graph.state.suspected"):""].filter(Boolean), kind=map&&!state.length?"":[type,...state].filter(Boolean).join(" · ");
+      return this.tileEl({ key:`${k.personId}:${i}`, href:this.href("character",o.id), figure:map?[]:this.figureEl(o), title:o.name, cls:"cc-ptie"+(e&&["past","refuted"].includes(e.state)?" is-past":""), data:{"data-tie":e?e.id:undefined,title:map&&type||undefined} },
         h("span",{className:"cc-ptile-s"},member?t(p.memberIds.includes(o.id)&&!p.factionIds.includes(o.id)?"person.isMember":"person.belongs"):k.label),kind?h("span",{className:"cc-relkind"},kind):null); };
     const graph=G&&Views.modesOf("characters").some(x=>x.id==="graph")?h("a",{className:"cc-btn ghost",href:routeHash({section:"characters",mode:"graph",modeId:p.id})},iconOf("relation"),t("person.openGraph")):null;
-    return h("div",{className:"cc-prof-p","data-blk":"relations"},this.panelHeadEl("bond",t("person.relationships"),{n:total,end:graph}),
-      h("div",{className:"cc-tiegrps"},groups.map(g=>h("section",{key:g.id||"all",className:"cc-prof-s","data-grp":g.id||undefined},g.id?h("h3",{className:"cc-prof-h"},emblemOf(TIE_EMBLEM[g.id]),h("span",null,t(`graph.group.${g.id}`))):null,h("div",{className:"cc-ptiles"},g.ties.map(tile))))));
+    const list=h("div",{className:"cc-tiegrps"},groups.map(g=>h("section",{key:g.id||"all",className:"cc-prof-s","data-grp":g.id||undefined},g.id?h("h3",{className:`cc-prof-h ${tieCls(g.ties[0])}`},emblemOf(TIE_EMBLEM[g.id]),h("span",null,t(`graph.group.${g.id}`))):null,h("div",{className:"cc-ptiles"},g.ties.map(tile)))));
+    return h("div",{className:"cc-prof-p","data-blk":"relations"},this.panelHeadEl("bond",t("person.relationships"),{n:total,end:graph}),map?h("div",{className:"cc-ties"},map,list):list);
   }
   // Their history: the events by session, where they happened, and what the session logs note of them.
   _personHistory(p){

@@ -4,7 +4,8 @@
 // dashed suspected lines, the card and the edge panel, the keyboard path, wheel / drag / touch, Back restoring the
 // expansion, zoom, selection and filters, the language switch, the character page's link and block, the list unchanged;
 // nobody and no words on top of anybody at the busiest centres, nothing resized or left under the card, two ties between
-// one pair and an ended one, where the focus goes, the list and the drawing the same.
+// one pair and an ended one, where the focus goes, the list and the drawing the same; the small map on a person's page, what
+// their summary says of their ties, and nobody under the zoom buttons on a small phone.
 // The classified relations are fixtures served through page.route (data/ is never written). Screenshots → test-results/.
 import http from "node:http";
 import fs from "node:fs";
@@ -71,7 +72,7 @@ async function open(opts, hash, { lang = "es-AR", fixtures = true } = {}) {
   page.on("console", m => { if (m.type() === "error" && !/Failed to load resource/.test(m.text())) errors.push(`${hash}: ${m.text()}`); });
   page.on("response", r => { if (r.status() >= 400 && !/favicon.ico$/.test(r.url())) errors.push(`${hash}: ${r.status()} ${r.url()}`); });
   await page.goto(BASE + hash);
-  await page.waitForSelector(".cc-page, .cc-doc", { timeout: 15000 });
+  await page.waitForSelector(".cc-page:visible, .cc-doc:visible", { timeout: 15000 });
   if (/graph/.test(hash)) await page.waitForSelector(".cc-graph", { timeout: 5000 });
   return { ctx, page };
 }
@@ -509,8 +510,8 @@ await check("one pair, two ties · drawn apart, the ended one thin and in words;
   // Her own page says the same of each: one tie is over, the other is not.
   await page.goto(BASE + "#/characters/character/ereldra/relations");
   await page.waitForSelector(".cc-detail .cc-doc-h");
-  const kinds = await page.$$eval(".cc-detail a[href$='/character/eskliga']", as => as.map(a => a.textContent.replace(/\s+/g, " ")));
-  assert(kinds.some(x => /Vínculo mágico · terminó/.test(x)) && kinds.some(x => /Enemistad/.test(x) && !/terminó/.test(x)), `the character's page: ${kinds}`);
+  const kinds = await page.$$eval(".cc-ptie[href$='/character/eskliga']", as => as.map(a => `${a.closest("[data-grp]").querySelector("h3").textContent}: ${a.textContent}`.replace(/\s+/g, " ")));
+  assert(kinds.some(x => /Vínculo mágico · terminó/.test(x)) && kinds.some(x => /^Enemistades: /.test(x) && !/terminó/.test(x)), `the character's page: ${kinds}`);
   await ctx.close();
 });
 
@@ -704,6 +705,128 @@ await check("list · the same people and the same ties as drawn, with and withou
     await page.waitForTimeout(60);
   }
   await ctx.close();
+});
+
+// Every name, word, figure and seal of the small map, and which of them lie on another's (a touch of `slack` px is none).
+const mapHits = (page, slack) => page.evaluate(max => {
+  const all = [...document.querySelectorAll(".cc-mm-nm, .cc-mm-w, .cc-mm-n .cc-fig, .cc-mm-c .cc-fig, .cc-mm-k")].map(e => ({ of: e.closest(".cc-mm-n") || e, say: e.textContent, r: e.getBoundingClientRect() })), out = [];
+  all.forEach((a, i) => all.slice(i + 1).forEach(b => { const x = Math.min(a.r.right, b.r.right) - Math.max(a.r.left, b.r.left), y = Math.min(a.r.bottom, b.r.bottom) - Math.max(a.r.top, b.r.top); if (a.of !== b.of && x > max && y > max) out.push(`${a.say} × ${b.say} ${x.toFixed()}×${y.toFixed()}`); }));
+  return out;
+}, slack);
+
+await check("small map · whole on a phone under its bars; every tie also in the list; a person of two ties or none has none", async () => {
+  const phone = { ...PHONE, viewport: { width: 390, height: 699 } }, es = await open(phone, "#/characters/character/sorfon/relations", { fixtures: false }), en = await open(phone, "#/characters/character/sorfon/relations", { fixtures: false, lang: "en" });
+  for (const [id, lang] of [["sorfon", "es"], ["ereldra", "es"], ["raven-queen", "es"], ["mortis", "es"], ["elias", "es"], ["sorfon", "en"], ["ereldra", "en"]]) {
+    const { page } = lang === "en" ? en : es;
+    await page.evaluate(i => { location.hash = `#/characters/character/${i}/relations`; }, id);
+    await page.waitForFunction(i => location.hash.includes(i) && document.querySelector(".cc-mm") && document.querySelector(`.cc-prof-p[data-blk=relations]`), id);
+    await settle(page);
+    const box = await page.evaluate(() => { const R = q => document.querySelector(q).getBoundingClientRect(), mm = R(".cc-mm"), free = R(".cc-bottom").top - 57 - R(".cc-doctabs").height;
+      return { h: mm.height, free, side: document.documentElement.scrollWidth - innerWidth, n: document.querySelectorAll(".cc-mm-n").length }; });
+    assert(box.h <= box.free, `${id} ${lang}: ${box.h} px of ${box.free}`); eq(box.side, 0, `${id}: nothing sideways`);
+    assert(box.n >= 3 && box.n <= 6, `${id}: ${box.n} people`);
+    eq(await mapHits(page, 1), [], `${id} ${lang}: nobody on anybody`);
+    // The drawing is never the only way: its people are links with a name and a word, and the list has every tie.
+    const said = await page.$$eval(".cc-mm li a", as => as.map(a => [a.getAttribute("href"), a.querySelector(".cc-mm-nm").textContent, [...a.querySelectorAll(".cc-mm-w")].every(w => w.textContent.trim())]));
+    const listed = await page.$$eval(".cc-ptie", as => as.map(a => a.getAttribute("href")));
+    assert(said.every(([href, name, words]) => name && words && listed.includes(href)), `${id}: ${JSON.stringify(said)}`);
+    eq(await page.$$eval(".cc-mm-in svg, .cc-mm-s", es => es.every(e => e.closest("[aria-hidden=true]"))), true, "lines and seals are only drawn");
+  }
+  await en.ctx.close();
+  for (const id of ["percy", "gilmore"]) {
+    const { page } = es;
+    await page.evaluate(i => { location.hash = `#/characters/character/${i}`; }, id); await page.waitForFunction(i => location.hash.endsWith(i), id); await settle(page);
+    if (await page.$(".cc-doctabs [data-tab=relations]")) { await page.click(".cc-doctabs [data-tab=relations]"); await settle(page); assert(await page.$(".cc-ptie .cc-fig"), `${id}: tiles with their figures`); }
+    eq(await page.$(".cc-mm"), null, `${id}: no map`);
+  }
+  await es.ctx.close();
+});
+
+await check("small map · «+N more» stays where it is with the focus on it, whole at 320 px, still as it was after a visit elsewhere", async () => {
+  const { ctx, page } = await open({ ...PHONE, viewport: { width: 320, height: 640 } }, "#/characters/character/sorfon/relations", { fixtures: false });
+  await page.waitForSelector(".cc-mm-k");
+  const at = () => page.$eval(".cc-mm-k", b => { const r = b.getBoundingClientRect(); return [r.right, r.top, r.width >= 44 && r.height >= 44].map(x => (typeof x === "number" ? Math.round(x) : x)); });
+  await page.focus(".cc-mm-k"); await settle(page);
+  const before = await at(), top = await page.$eval(".cc-mm", e => Math.round(e.getBoundingClientRect().top));
+  eq(before[2], true, "44 px"); eq(await page.textContent(".cc-mm-k"), "+3 más", "how many more"); eq(await page.getAttribute(".cc-mm-k", "aria-expanded"), "false", "shut");
+  eq(await mapHits(page, 7), [], "at 320 px nobody on anybody");
+  await page.keyboard.press("Enter"); await settle(page);
+  eq([await at(), await page.$eval(".cc-mm", e => Math.round(e.getBoundingClientRect().top))], [before, top], "it did not move, nor what is over it");
+  eq(await page.evaluate(() => [document.activeElement.className, document.activeElement.getAttribute("aria-expanded"), document.querySelectorAll(".cc-mm-n").length]), ["cc-mm-k", "true", 9], "the focus is still on it, everyone is there");
+  await page.keyboard.press("Tab");
+  eq(await page.evaluate(() => document.activeElement.closest(".cc-mm-n") !== null), true, "then the people");
+  await page.evaluate(() => { location.hash = "#/characters/character/percy"; }); await settle(page);
+  await page.goBack(); await page.waitForSelector(".cc-mm-k"); await settle(page);
+  eq(await page.$$eval(".cc-mm-n", ns => ns.length), 9, "as it was left");
+  eq(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0, "nothing sideways");
+  await ctx.close();
+});
+
+await check("small map · a tie in doubt dashed, with «?» and in words; the reduced motion; without the feature's map, the list alone", async () => {
+  const { ctx, page } = await open({ ...DESKTOP, reducedMotion: "reduce" }, "#/characters/character/mortis/relations", { fixtures: false });
+  await page.waitForSelector(".cc-mm");
+  const dash = await page.$$eval(".cc-mm-l", ls => ls.map(l => [l.classList.contains("is-suspected"), getComputedStyle(l).strokeDasharray !== "none"]));
+  assert(dash.some(d => d[0]) && dash.every(d => d[0] === d[1]), "dashed: only what is suspected");
+  assert(await page.$$eval(".cc-mm li a", as => as.some(a => /\?/.test(a.textContent) && /sin confirmar/.test(a.textContent))), "said, not only drawn");
+  eq(await page.$eval(".cc-mm-sky", e => getComputedStyle(e).animationName), "none", "nothing moves");
+  // Beside the list where the page is wide; every tie of the tab in it, a line each.
+  eq(await page.evaluate(() => { const a = document.querySelector(".cc-mm").getBoundingClientRect(), b = document.querySelector(".cc-tiegrps").getBoundingClientRect(); return a.right < b.left && Math.abs(a.top - b.top) < 2; }), true, "side by side");
+  // A page without the graph's map (an older or missing file): the list, with its figures, and the summary's bonds.
+  await page.route("**/js/chronicle-graph*.js", r => r.fulfill({ status: 200, contentType: "text/javascript", body: "" })); await page.reload(); await page.waitForSelector(".cc-ptie");
+  eq([await page.$(".cc-mm"), await page.$$eval(".cc-ptie", ts => ts.length > 0 && ts.every(t => t.querySelector(".cc-fig")))], [null, true], "the list alone");
+  await page.click(".cc-doctabs [data-tab=summary]"); await settle(page);
+  assert(await page.$$eval(".cc-bond", bs => bs.length >= 3 && bs.every(b => b.textContent.trim())), "the bonds, by name");
+  await ctx.close();
+});
+
+await check("summary · the ties with what each is; the last a log notes of whom no battle records; no alias the name already says; no name cut in two", async () => {
+  const { ctx, page } = await open({ viewport: { width: 1440, height: 900 } }, "#/characters/character/sorfon", { fixtures: false });
+  await page.waitForSelector(".cc-bond");
+  const map = await page.$$eval(".cc-bond", bs => bs.map(b => [b.getAttribute("href"), [...b.querySelectorAll(".cc-mm-w")].map(w => w.textContent)]));
+  eq(map.length, 6, "six"); assert(map.every(x => x[1].length && x[1].every(Boolean)), "each with its words");
+  await page.click(".cc-doctabs [data-tab=relations]"); await page.waitForSelector(".cc-mm");
+  eq((await page.$$eval(".cc-mm li a", as => as.map(a => a.getAttribute("href")))).sort(), map.map(x => x[0]).sort(), "the same six as the map");
+  const on = async id => { await page.evaluate(i => { location.hash = `#/characters/character/${i}`; }, id); await page.waitForFunction(i => location.hash.endsWith(i), id); await settle(page); return (await page.textContent(".cc-detail .cc-prof")).replace(/\s+/g, " "); };
+  let says = await on("gilmore");
+  assert(/Lo último registrado/.test(says) && /Registro de la sesión 1(?!\d)/.test(says), `the latest log: ${says}`);
+  says = await on("tessa"); assert(!/Tessa(?! \(\?\))/.test(says.split("También registrado como")[1] || ""), `only the other names: ${says}`);
+  assert(/También registrado como ?La suma sacerdotisa de Sarenrae/.test(says), says);
+  assert(!/También registrado como/.test(await on("pike")), "Pike Trickfoot: «Pike» is no other name");
+  assert(/Después, Sesión 1\d/.test(await on("elias")), "whom a battle records: as before");
+  for (const width of [1440, 390]) {
+    await page.setViewportSize({ width, height: 900 }); await on("haftifaflmorhen"); await on("torog");
+    eq(await page.$$eval(".cc-bond-n", ns => ns.filter(n => /Haftifaflmorhen/.test(n.textContent)).map(n => n.getClientRects().length + Math.round(n.offsetHeight / parseFloat(getComputedStyle(n).lineHeight)))), [2], `${width}: the name on one line`);
+  }
+  await ctx.close();
+});
+
+await check("small map · in the Taller's preview: the draft's people, and nothing on it leads anywhere", async () => {
+  const { ctx, page } = await open({ viewport: { width: 1440, height: 900 } }, "#/characters", { fixtures: false });
+  await page.evaluate(() => { location.hash = "#/taller/character/sorfons-mother"; });
+  const name = page.locator(".cc-main input[type=text], .cc-main input:not([type])").first();
+  await name.fill("Elira del borrador"); await page.waitForTimeout(900);
+  await page.evaluate(() => { location.hash = "#/taller/character/sorfon"; });
+  await page.waitForSelector(".cc-detail .cc-mm"); await settle(page);
+  assert((await page.textContent(".cc-detail .cc-mm")).includes("Elira del borrador"), "the draft's name");
+  await page.click(".cc-detail .cc-mm li a"); await page.click(".cc-detail .cc-mm-k"); await settle(page);
+  eq([await page.evaluate(() => location.hash), await page.$$eval(".cc-detail .cc-mm-n", ns => ns.length)], ["#/taller/character/sorfon", 6], "inert");
+  await ctx.close();
+});
+
+await check("small phones · nobody starts under the zoom buttons, at any centre, and the centre is in sight", async () => {
+  for (const [width, height] of [[320, 640], [360, 640], [375, 667], [390, 699]]) {
+    const { ctx, page } = await open({ ...PHONE, viewport: { width, height } }, "#/characters/graph/sorfon", { fixtures: false });
+    const centres = await page.$$eval(".cc-graph-pick option", os => os.map(o => o.value).filter(Boolean)), under = [];
+    for (const c of centres) {
+      await page.evaluate(id => { location.hash = `#/characters/graph/${id}`; }, c);
+      await page.waitForSelector(`[data-graph='${c}'] [data-node='${c}'].is-centre`); await page.waitForTimeout(50);
+      under.push(...await page.evaluate(id => { const R = e => e.getBoundingClientRect(), hit = (a, b) => a.left < b.right - 1 && a.right > b.left + 1 && a.top < b.bottom - 1 && a.bottom > b.top + 1;
+        const btn = [...document.querySelectorAll(".cc-graph-ctl button")].map(R), plate = R(document.querySelector(".cc-graph-plate")), mid = R(document.querySelector(".cc-gn.is-centre .cc-gn-ring"));
+        return [...document.querySelectorAll(".cc-graph-plate [data-node]")].filter(n => btn.some(b => hit(R(n.querySelector(".cc-gn-shape, .cc-gn-rim")), b) || hit(R(n.querySelector(".cc-gn-l")), b))).map(n => `${id}: ${n.dataset.node}`).concat(mid.bottom <= plate.bottom && mid.top >= plate.top ? [] : [`${id}: not in sight`]); }, c));
+    }
+    assert(centres.length > 30, `${centres.length} centres`); eq(under, [], `${width}×${height}`);
+    await ctx.close();
+  }
 });
 
 await browser.close();

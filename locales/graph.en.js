@@ -119,6 +119,7 @@
         unknown: "There is nobody called “{id}” in the chronicle.",
         pick: "Choose someone to centre the graph on:",
       },
+      mini: { more: "+{n} more", less: "Show fewer" },
       block: {
         title: "Relations in detail",
         changed: { one: "{count} with a history", other: "{count} with a history" },

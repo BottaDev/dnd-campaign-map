@@ -13,8 +13,8 @@ The Characters section's second mode: who is tied to whom, drawn from what the c
 | `js/chronicle-graph.js` | `window.ChronicleGraph` / `module.exports`, registered with `ChronicleModel.use({id:"graph", order:40})`. Pure: no DOM, no storage, no clock. |
 | `js/chronicle-graph-view.js` | `ChronicleViews.register({id:"graph", order:40, modes, actions, blocks})`: the graph mode, the character page's action and block. `ui.*` only. |
 | `locales/graph.{en,es-AR}.js` | The `graph` namespace (identical keys; a test checks every key the view uses). |
-| `css/graph.css` | `.cc-graph*`, `.cc-g*` rules, tokens only. The phone layout hangs on `.cc-graph.is-phone` (set from `ui.isMobile`, the same breakpoint the page uses). |
-| `tests/graph.test.js`, `tests/browser/graph.mjs` | Unit tests (every rule both ways, the list = the drawing, nobody overlapping at any centre) and browser tests at 1280 and 375 px on classified fixtures served through `page.route`. |
+| `css/graph.css` | `.cc-graph*`, `.cc-g*` rules and the small map's (`.cc-mm*`, `.cc-ties`), tokens only. The phone layout hangs on `.cc-graph.is-phone` (set from `ui.isMobile`, the same breakpoint the page uses). |
+| `tests/graph.test.js`, `tests/browser/graph.mjs` | Unit tests (every rule both ways, the list = the drawing, nobody overlapping at any centre, on the small map either) and browser tests at 1280 and 375 px on classified fixtures served through `page.route`; the small map at 390 × 699, 320 × 640, 1280 and 1440 on the frozen campaign. |
 
 ## Data (optional fields on `relations[]`)
 
@@ -192,7 +192,9 @@ Performance (Node, test 14): 300 people / 600 relations, build + ego + filters +
 - `freeArea()` = the plate without the open card (beside or below) and, on a phone, without the buttons' row. Fitting,
   zooming and `reveal(ids)` use it: whoever is chosen, focused or just expanded is never left under the card. The first
   view fits everybody (up to 1.35 px per unit); where that would be too small to read (a small phone) it starts readable
-  (0.8): whole across or down where it fits, around the centre where it does not. Filters lay the graph out anew, so they
+  (0.8): whole across or down where it fits, around the centre where it does not. With the buttons' row over it, a graph
+  taller than the plate starts from its top instead, so nobody starts under them: it runs over at the bottom only, the
+  centre always in sight (at 320 × 640, up to two of the nine around Sorfon are a drag away). Filters lay the graph out anew, so they
   drop the saved poses. The page's `data-reveal` is the bar with the plate, or the plate alone while a card or the filters
   are open: another centre chosen in the graph, or a card opened on a phone, brings it into view. It is marked `inside`:
   opening the graph scrolls nothing, so its title and the *Lista / Grafo* switch are on screen, and from 768 px of height
@@ -228,8 +230,34 @@ Performance (Node, test 14): 300 people / 600 relations, build + ego + filters +
   relations, the folded block *Relaciones en detalle* in the *Relaciones* tab: what happened to each (those that changed
   first, and how many they are on the fold) and where it is recorded.
 - That tab's list is the page's own, grouped by `relationGroups(model, id)` (also in `api`): `[{id, ties: [{personId, label,
-  edge}]}]` in the order of `GROUPS`, none empty, the party first and then the recorded order. Each type names its group in
+  edge, family}]}]` in the order of `GROUPS`, none empty, the party first and then the recorded order. Each type names its group in
   `RELATION_TYPES` (`group`; `unknown` → `other`), and `graph.group.<id>` names it in both languages: a new type needs one.
+
+## The small map on a character's page
+
+Over that list (beside it from 600 px of page), for whoever is tied to three people or more: the person in the middle, six
+others around them. It answers *who, and what are they to them*; how a tie came to be, and who else they know, is the
+graph's. With one or two people the list keeps its tiles with their figures. The page draws it (`index.html` › `_tieMap`,
+rules `.cc-mm*` / `.cc-ties` in `css/graph.css`) from three pure functions here, of which `api` has the first and the last:
+
+- `tiedTo(model, id)` → `[{id, group, ties: [{edge, personId, label, family, group, words, doubt}]}]`: everyone, each once
+  with all their ties, by what the first one means (`GROUPS`), the party first in each. Ties in doubt or over come after
+  the ones that stand, one that was ruled out never. This order is all the "importance" there is: none is recorded. The
+  first six are on the map and in the summary's *Vínculos*.
+- `shortTie(label, suspected)` → `{words, doubt}`: the label's first clause, up to 20 letters; `""` = the page names the kind
+  instead (`graph.type.*`). A clause whose doubt is in the part left out («Su asesino, según dicen») is not used either: the
+  kind, with «?». `HEDGE` lists the words of doubt of both languages; a third language adds its own there.
+- `miniMap(model, id, {all, say})` → `{nodes, height, cy, rest}`, `null` under three: where each stands, in pixels but `x`
+  (−1 … 1 across). One above, one below when they are even, the others in rows at both sides, as far apart as the words
+  `say(tie)` returns need. `all` = up to twelve (`MINI`). Deterministic; at 390 px no name reaches another's (test 15c), at
+  320 px a seal may touch a figure.
+
+The drawing — the oval, the lines, the seal of each kind over its line, the light of its colour — is `aria-hidden`; what it
+says is in the people's links (name, words, «?» read as «sin confirmar») and in the list, which holds **every** tie with the
+log's whole words, a line each, and the kind again only for one in doubt, strained or over. Dashed = suspected, thin = over, two
+lines = two ties. *+N más* (`state.ties`, this visit only, part of the pane's memo key) stands in the corner the layout
+leaves free, so neither it nor anything over it moves when the map grows, and the focus stays on it. Without this feature
+the page has the plain list and the bonds by name.
 
 ## D10 — answered on 2026-12-23
 

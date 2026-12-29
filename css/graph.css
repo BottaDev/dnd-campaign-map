@@ -171,3 +171,30 @@
 .cc-gblock-r+.cc-gblock-r{border-top:1px solid var(--line);}
 .cc-gblock-h{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:0 0 2px;font-size:var(--fs-read);font-weight:600;}
 .cc-gedge-l{flex-basis:100%;font-size:var(--fs-sec);color:var(--body);}
+
+/* The small map of a person's ties (index.html: _tieMap). Its button stands in the corner, always free: it stays there when the map grows */
+.cc-ties{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;}
+.cc-mm{--fig:48px;position:relative;align-self:start;min-width:0;overflow:hidden;border:1px solid var(--deep-line);border-radius:var(--r-page);background:var(--deep);box-shadow:var(--well-shadow);}
+.cc-mm-sky{position:relative;margin:12px 0;animation:cc-in var(--mo-state) var(--ease);}
+.cc-mm-wash{position:absolute;width:100%;mask:radial-gradient(56% 54%,black 15%,transparent);}
+.cc-mm-in{position:absolute;inset:0;width:min(100% - 110px,320px);margin:0 auto;padding:0;list-style:none;}
+.cc-mm-in>svg{position:absolute;width:100%;height:100%;overflow:visible;}
+.cc-mm-o{fill:none;stroke:var(--gilt-hair);} .cc-mm-o.is-ticks{stroke-width:7;stroke-dasharray:1 9;}
+.cc-mm-l{stroke:var(--ev);stroke-width:2;opacity:.8;} .cc-mm-l.is-suspected{stroke-dasharray:5 6;} .cc-mm-l.is-past{stroke-width:1;}
+.cc-mm-s{--em:15px;position:absolute;display:grid;place-items:center;width:25px;height:25px;margin:-12.5px;border:1.5px solid;border-radius:50%;background:var(--deep);color:var(--ev);} .cc-mm-s.is-suspected{border-style:dashed;} .cc-mm-s.is-past{border-width:1px;}
+.cc-mm-c{--fig:72px;position:absolute;left:50%;transform:translate(-50%,-50%);}
+.cc-mm-n{position:absolute;}
+.cc-mm-n>a{position:absolute;left:-54px;top:-26px;display:flex;flex-direction:column;align-items:center;gap:6px;width:108px;padding:2px 0;border-radius:var(--r-page);text-align:center;color:var(--title);}
+.cc-mm-n.is-up>a{top:auto;bottom:-26px;flex-direction:column-reverse;}
+.cc-mm-t{display:grid;justify-items:center;text-wrap:balance;text-shadow:0 0 5px var(--deep),0 0 3px var(--deep);}
+.cc-mm-nm{max-width:100%;font-size:var(--fs-meta);font-weight:600;line-height:1.2;overflow-wrap:break-word;} .cc-mm-n>a:hover .cc-mm-nm{text-decoration:underline;text-decoration-color:var(--gilt);text-underline-offset:3px;}
+.cc-mm-w{font-size:var(--fs-fine);font-weight:600;line-height:1.25;color:var(--ev);} .cc-mm-w.cc-gf-member{color:var(--gilt);}
+.cc-mm-k{position:absolute;top:0;right:0;z-index:1;min-width:44px;min-height:44px;padding:0 10px;border:0;border-radius:var(--r-page);background:none;font-size:var(--fs-meta);font-weight:600;color:var(--gilt);cursor:pointer;} .cc-mm-k:hover{text-decoration:underline;text-underline-offset:3px;}
+/* The list with it: a line each, beside it where the page is wide */
+.cc-ties .cc-tiegrps{grid-template-columns:minmax(0,1fr);gap:14px;} .cc-ties .cc-tiegrps>.cc-prof-s{grid-column:auto;}
+.cc-ties .cc-prof-h{margin:0;padding-bottom:5px;border-bottom:1px solid var(--line);} .cc-ties .cc-prof-h>.cc-em{color:var(--ev);}
+.cc-ties .cc-tiegrps .cc-ptiles.cc-ptiles{gap:0;grid-template-columns:minmax(0,1fr);}
+.cc-ties .cc-ptie{min-height:44px;padding:7px 4px;border:0;border-radius:var(--r-sm);background:none;box-shadow:none;transform:none;} .cc-ties .cc-ptie+.cc-ptie{border-top:1px solid var(--line-faint);border-radius:0;} .cc-ties .cc-ptie:hover{background:var(--card-bg-hover);}
+.cc-ties .cc-ptile-b{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 10px;}
+@container entry (min-width:600px){ .cc-ties{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:20px;} }
+@media (min-height:760px){ .cc-mm{position:sticky;top:150px;} }

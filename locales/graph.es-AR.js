@@ -119,6 +119,7 @@
         unknown: "No hay nadie llamado «{id}» en la crónica.",
         pick: "Elegí a alguien para centrar el grafo:",
       },
+      mini: { more: "+{n} más", less: "Ver menos" },
       block: {
         title: "Relaciones en detalle",
         changed: { one: "{count} con historia", other: "{count} con historia" },
