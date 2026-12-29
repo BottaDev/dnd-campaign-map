@@ -37,7 +37,7 @@ Los dos están en [js/chronicle-icons.js](../js/chronicle-icons.js) (63 emblemas
 
 ## 3. Figuras
 
-`figureEl(persona, {size, mark})` dibuja a cualquiera: el retrato en su anillo dorado, o el marco de su categoría con su emblema o sus dos letras.
+`figureEl(persona, {size, mark})` dibuja a cualquiera: el retrato en su anillo dorado, o el marco de su categoría con su emblema o sus dos letras. El retrato de una deidad, una criatura o una facción va dentro de ese marco, que sigue a la vista: qué es alguien nunca depende solo del color.
 
 | Categoría | Marco | Color |
 |---|---|---|
