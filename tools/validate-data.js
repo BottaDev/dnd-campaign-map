@@ -18,6 +18,7 @@ const path = require("path");
 // The model with every campaign feature registered (tools/feature-modules.js: the list the tests load too).
 const Model = require("./feature-modules.js").loadFeatures();
 const I18N = require("../js/i18n.js");
+const { portraitIssues } = require("./portrait.js");
 
 const ROOT = path.resolve(__dirname, "..");
 const FILES = {
@@ -85,6 +86,7 @@ m.people.forEach(p => ["sealImg", "portrait"].forEach(k => {
   if (!p[k]) return;
   if (/^(\/|[a-z]+:)/i.test(p[k])) warn(`Person "${p.id}": ${k} "${p[k]}" is absolute — use a relative path for GitHub Pages`);
   else if (!fs.existsSync(path.join(ROOT, p[k]))) err(`Person "${p.id}": ${k} "${p[k]}" not found`);
+  else if (k === "portrait") portraitIssues(fs.readFileSync(path.join(ROOT, p[k])), p.portraitCredit).forEach(w => warn(`Person "${p.id}": portrait "${p[k]}" ${w}`));
 }));
 // Session-log notes that did not match any person/place (informational).
 const unmatched = new Set();
