@@ -99,11 +99,13 @@
     return aim(area, Math.min(ZOOM.fit, (area.x1 - area.x0 - 2 * PAD) / (b.x1 - b.x0), (area.y1 - area.y0 - 2 * PAD) / (b.y1 - b.y0)), midOf(b));
   }
   // The view before anyone moves it: fitted, or on a plate too small to read it so (a phone), readable: whole across, or
-  // down, where it fits, around the centre where it does not. A card opening does not change it.
+  // down, where it fits, around the centre where it does not — or, with the buttons over it, from its top: nobody starts
+  // under them, and the centre stays in sight. A card opening does not change it.
   function startPose() {
     const area = freeArea(true), f = fitPose(area), s = g.api.d.lay.size, b = g.api.d.box, all = midOf(b), k = ZOOM.read;
     if (f.k >= k) return f;
-    return aim(area, k, { x: (b.x1 - b.x0) * k <= area.x1 - area.x0 ? all.x : s / 2, y: (b.y1 - b.y0) * k <= area.y1 - area.y0 ? all.y : s / 2 });
+    const half = (area.y1 - area.y0) / 2 / k;
+    return aim(area, k, { x: (b.x1 - b.x0) * k <= area.x1 - area.x0 ? all.x : s / 2, y: b.y1 - b.y0 <= 2 * half ? all.y : area.y0 ? Math.max(b.y0 - PAD / k + half, s / 2 - half + 70 / k) : s / 2 });
   }
   // Never past the graph: the middle of the free area stays on it. Never smaller than needed to see it all.
   function bound(p) {
