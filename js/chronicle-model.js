@@ -1012,6 +1012,10 @@
   // How much every list says of an entry: a line (`compact`) or a card (`detailed`). One choice for all of them, stored
   // like the orders above: only when the reader makes it.
   const VIEWS = Object.freeze(["compact", "detailed"]), DEFAULT_VIEW = "compact";
+  // How the Characters are seen, a choice of their own (`people`): neither this one nor `view` moves the other. "auto" = nobody
+  // has chosen: the gallery where there is room for it, the list on a phone or in a low window.
+  const PEOPLE_VIEWS = Object.freeze(["gallery", "list", "detailed"]);
+  const peopleView = (choice, small) => (PEOPLE_VIEWS.includes(choice) ? choice : small ? "list" : "gallery");
 
   function normalizePrefs(stored) {
     const p = stored && typeof stored === "object" ? stored : {};
@@ -1021,6 +1025,14 @@
     if (isOrder(p.sessionsOrder)) out.sessionsOrder = p.sessionsOrder;
     else if (p.sessionsDesc === true) out.sessionsOrder = "desc";
     if (VIEWS.includes(p.view)) out.view = p.view;
+    if (p.people === "auto" || PEOPLE_VIEWS.includes(p.people)) out.people = p.people;
+    return out;
+  }
+  // The preferences as the page takes them up. Before `people` existed, `view` was the Characters' choice too: whoever read
+  // every list detailed keeps the Characters so. Settled once and stored — from then on `view` says nothing about them.
+  function migratePrefs(stored) {
+    const out = normalizePrefs(stored);
+    if (!out.people) out.people = out.view === "detailed" && stored.people === undefined ? "detailed" : "auto";
     return out;
   }
 
@@ -1449,7 +1461,7 @@
     SEARCH_KINDS, resolveRef, latestSession, recapOf, guideExamples,
     placeIndex, placeOrder, placeTreeView, isPlaceOpen, revealPlace,
     activeFilterCount, matchesCharacters, selectedCharacterIds, toggleVisibleCharacter,
-    chronicleGroups, turningPoints, sessionListItems, normalizePrefs, sortOrders, DEFAULT_ORDER, VIEWS, DEFAULT_VIEW,
+    chronicleGroups, turningPoints, sessionListItems, normalizePrefs, migratePrefs, sortOrders, DEFAULT_ORDER, VIEWS, DEFAULT_VIEW, PEOPLE_VIEWS, peopleView,
     checkTranslations, normalizeRoutes, normalizeLore, safeExternalUrl, fold, FILTER_PREDICATES, EMPTY_FILTERS, NO_CHARACTER, NO_ONE,
     EVENT_TYPES, QUEST_STATUS, PERSON_CATEGORIES, PLACE_KINDS, MAP_PRECISION, LORE_FACTS, fmtDate, parseDay, parseRecorded, splitIgLabel };
 });

@@ -173,11 +173,11 @@
   }
 
   // ── The SVG: edges, then nodes ────────────────────────────────────────────
-  // (its emblem where the records give one, as everywhere else; for anybody else, two letters)
+  // (its emblem where the records give one, as everywhere else; for anybody else, two letters; a picture lies over them)
   function nodeShape(h, p, r, ui) {
-    const cat = p.category, em = ui && ui.personEmblem(p);
-    if (p.sealImg) return [h("circle", { key: "bg", className: "cc-gn-shape", r }), h("image", { key: "img", href: p.sealImg, x: -r, y: -r, width: 2 * r, height: 2 * r, clipPath: "url(#cc-gclip)", preserveAspectRatio: "xMidYMid slice" }), h("circle", { key: "rim", className: "cc-gn-rim", r })];
-    const e = r * 1.05, letter = !ui ? null : em !== "person" ? h("g", { key: "m", className: "cc-gn-e", transform: `translate(${-e / 2} ${-e / 2})` }, ui.emblem(em, { size: e })) : h("text", { key: "m", className: "cc-gn-m", dy: "0.35em" }, ui.mono(p));
+    const cat = p.category, em = ui && ui.personEmblem(p), src = ui && ui.picOf(p);
+    const e = r * 1.05, letter = !ui ? null : em !== "person" ? h("g", { key: "m", className: "cc-gn-e", transform: `translate(${-e / 2} ${-e / 2})` }, ui.emblem(em, { size: e })) : h("text", { key: "m", className: "cc-gn-m", dy: "0.35em" }, ui.letters(p));
+    if (src) return [h("circle", { key: "bg", className: "cc-gn-shape", r }), letter, h("image", { key: src, href: src, x: -r, y: -r, width: 2 * r, height: 2 * r, clipPath: "url(#cc-gclip)", preserveAspectRatio: "xMidYMid slice", onError: ev => { ev.currentTarget.style.display = "none"; } }), h("circle", { key: "rim", className: "cc-gn-rim", r })];
     if (cat === "deity") return [h("circle", { key: "o", className: "cc-gn-shape", r }), h("circle", { key: "i", className: "cc-gn-inner", r: r - 5 }), letter];
     if (cat === "creature") return [h("path", { key: "d", className: "cc-gn-shape", d: `M0 ${-r}L${r} 0L0 ${r}L${-r} 0Z` }), letter];
     if (cat === "faction") return [h("path", { key: "s", className: "cc-gn-shape", d: `M${-r * 0.85} ${-r * 0.8}H${r * 0.85}V${r * 0.05}C${r * 0.85} ${r * 0.55} ${r * 0.4} ${r * 0.85} 0 ${r}C${-r * 0.4} ${r * 0.85} ${-r * 0.85} ${r * 0.55} ${-r * 0.85} ${r * 0.05}Z` }), letter];

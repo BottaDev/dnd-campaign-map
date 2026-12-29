@@ -1108,7 +1108,8 @@ await check("quests · status and words survive opening a quest and Back (phone)
 });
 
 // Whoever is on screen; and everybody: what each category's tile opens, one after the other, ending where it was.
-const cast = page => page.$$eval(".cc-main .cc-face", as => as.map(a => a.getAttribute("href").split("/").pop()));
+const PEOPLE = ".cc-main :is(.cc-faces,.cc-pls)>a";
+const cast = page => page.$$eval(PEOPLE, as => as.map(a => a.getAttribute("href").split("/").pop()));
 const catTiles = page => page.$$eval(".cc-cats [role=tab]", ts => ts.map(t => ({ id: t.dataset.tab, on: t.getAttribute("aria-selected") === "true", off: t.disabled, name: t.querySelector(".cc-leaf-l").textContent, n: +t.querySelector(".cc-leaf-n").textContent })));
 const everyone = async page => { const out = [], tiles = await catTiles(page), was = tiles.find(t => t.on).id; for (const t of tiles) { await page.click(`.cc-cats [data-tab=${t.id}]`); const got = await cast(page); eq(got.length, t.n, `${t.name}: as many as its tile says`); out.push(...got); } await page.click(`.cc-cats [data-tab=${was}]`); return out; };
 await check("characters · search: the same matches with a count; the reason on a row's quiet line (alias, kind, role); names marked; no results with its way out; ES ↔ EN", async () => {
@@ -1130,7 +1131,9 @@ await check("characters · search: the same matches with a count; the reason on 
   await page.click(".cc-modes button:has-text('Detallada')");
   await typeIn(page, charFind, "nigromancia");
   eq([await rows(), await sub("mortis")], [["mortis"], { label: "", text: "Mago · Escuela de Nigromancia / Clérigo · Dominio de la Muerte", marks: ["Nigromancia"] }], "detailed: the role the card already shows, just marked");
-  await page.click(".cc-modes button:has-text('Compacta')");
+  await page.click(".cc-modes button:has-text('Lista')");
+  await typeIn(page, charFind, "clérigo");
+  eq(await sub("mortis"), { label: "", text: "Mago / Clérigo", marks: ["Clérigo"] }, "and so does the list");
   await typeIn(page, charFind, "dampiro");
   eq([await rows(), await sub("locus")], [["locus"], { label: "", text: "dampiro", marks: ["dampiro"] }], "the kind the row already shows, just marked");
   await typeIn(page, charFind, "custodio");
@@ -1191,7 +1194,7 @@ await check("characters · filters: tie with the party, how a battle ended, the 
   await page.click(".cc-results .cc-linkbtn");
   eq([(await everyone(page)).length, (await catTiles(page)).some(x => x.id === "all")], [55, false], "everybody again, a category at a time");
   await pick("now", "session");
-  const words = await page.$$eval(".cc-main .cc-face .cc-fact-v", fs => [...new Set(fs.map(f => f.textContent))]);
+  const words = await page.$$eval(`${PEOPLE} .cc-fact-v`, fs => [...new Set(fs.map(f => f.textContent))]);
   eq(words, ["Mención en la sesión 17"], "each row says what the filter looks for: that it names them, not that they were there");
   eq(await offered("now"), ["Nombrados en la sesión 17, la última (19)", "Nombrados en un compromiso abierto (8)"], "and so do its options");
   eq(await page.evaluate(() => Object.keys(sessionStorage).concat(Object.keys(localStorage)).filter(k => /cast/.test(k))), [], "never stored");
@@ -1206,24 +1209,99 @@ await check("characters · filters: tie with the party, how a battle ended, the 
   await ph.ctx.close();
 });
 
-await check("characters · compact and detailed: the same people in the same order; one quiet fact or everything recorded; a symbol per kind; doubts in sight; nothing cut, 320 to 1440", async () => {
+await check("characters · gallery, list and detailed: the same people in the same order; one quiet fact or everything recorded; a symbol per kind; doubts in sight; what came later speaks for a death; nothing cut, 320 to 1440", async () => {
   for (const [w, height] of [[320, 640], [390, 844], [1440, 900]]) {
     const { ctx, page } = await open({ viewport: { width: w, height } }, "#/characters"), at = `${w} px`;
     const cut = () => page.$$eval(".cc-main .cc-ctitle, .cc-main .cc-row-sub, .cc-main .cc-cast-tie", es => es.filter(e => e.scrollWidth > e.clientWidth + 1 || e.scrollHeight > e.clientHeight + 2).map(e => e.textContent));
     const wide = () => page.evaluate(() => document.documentElement.scrollWidth > innerWidth || document.querySelector(".cc-main").scrollWidth > document.querySelector(".cc-main").clientWidth);
-    const to = async id => { await page.click(`.cc-cats [data-tab=${id}]`); await page.waitForSelector(`#cc-cat-p-${id}`); }, short = {};
+    const to = async id => { await page.click(`.cc-cats [data-tab=${id}]`); await page.waitForSelector(`#cc-cat-p-${id}`); }, short = {}, see = n => page.click(`.cc-modes button:nth-child(${n})`);
+    await see(1); await page.waitForSelector(".cc-faces.is-party");
     eq(await page.$$eval(".cc-face.is-hero", cs => cs.map(c => c.querySelector(".cc-row-sub").textContent)), ["Guerrero", "Bruja", "Mago / Clérigo", "Paladín"], `${at}: the class`);
-    for (const x of await catTiles(page)) { await to(x.id); short[x.id] = await cast(page); eq([short[x.id].length, await cut(), await wide()], [x.n, [], false], `${at}, ${x.name}: compact`);
+    for (const x of await catTiles(page)) { await to(x.id); short[x.id] = await cast(page); eq([short[x.id].length, await cut(), await wide()], [x.n, [], false], `${at}, ${x.name}: the gallery`);
       if (["deity", "creature", "faction"].includes(x.id)) eq(await page.$$eval(".cc-face>.cc-fig", es => es.every(e => e.querySelectorAll("svg").length > 1 && !e.textContent)), true, `${at}, ${x.name}: a symbol in its frame`); }
     await to("person");
     assert((await page.textContent('.cc-main a[href$="/gerard-cousland"] .cc-cast-ties')).includes("Vínculo con Sorfon (?)"), `${at}: a suspected tie says so`);
     eq(await page.textContent('.cc-main a[href$="/pike"] .cc-fig'), "PT", `${at}: a person, their initials`);
-    await page.click(".cc-density button:nth-child(2), .cc-modes button:nth-child(2)");
+    assert(!/compromiso/.test(await page.textContent(".cc-main .cc-faces")), `${at}: an open commitment is not news of anybody`);
+    await see(2); await page.waitForSelector(".cc-pls");
+    for (const id of Object.keys(short)) { await to(id); eq([await cast(page), await cut(), await wide()], [short[id], [], false], `${at}, ${id}: the list`);
+      eq(await page.$$eval(PEOPLE, as => as.filter(a => a.getBoundingClientRect().height < 44 || !a.querySelector(".cc-pl-s").textContent.trim()).map(a => a.textContent)), [], `${at}, ${id}: a line each, to press, and never a name alone`); }
+    await to("person");
+    assert((await page.textContent('.cc-main a[href$="/gerard-cousland"] .cc-cast-ties')).includes("Vínculo con Sorfon (?)"), `${at}: a suspected tie, in the list too`);
+    await see(3); await page.waitForSelector(".cc-faces.is-full");
     assert((await page.textContent('.cc-main a[href$="/elira"], .cc-main a[href$="/sorfons-mother"]')).includes("Sorfon: Su madre"), `${at}: the tie in words`);
-    assert(/Murió · S8.*Después, Sesión 13: Pike la trae de vuelta: vuelve a respirar/.test((await page.textContent('.cc-main a[href$="/cassandra"]')).replace(/\u00a0/g, " ")), `${at}: what came later, whole`);
+    const cass = (await page.textContent('.cc-main a[href$="/cassandra"]')).replace(/\u00a0/g, " ");
+    assert(/Sesión 13 · Pike la trae de vuelta: vuelve a respirar/.test(cass) && !/Murió/.test(cass), `${at}: what came later speaks for her: ${cass}`);
+    eq(await page.$$eval(`${PEOPLE} .cc-said`, es => es.filter(e => !/^S\d+Sesión \d+ · ./.test(e.textContent)).map(e => e.textContent)), [], `${at}: the log's words, always with their session`);
+    eq(await page.$$eval(PEOPLE, as => as.filter(a => { const b = a.querySelector(".cc-face-b"), l = b.lastElementChild.getBoundingClientRect(), r = a.getBoundingClientRect(), f = a.querySelector(".cc-fig").getBoundingClientRect(); return b.children.length < 1 || r.bottom - Math.max(l.bottom, f.bottom) > 30; }).map(a => a.textContent)), [], `${at}: as tall as what it says`);
     for (const id of Object.keys(short)) { await to(id); eq([await cast(page), await cut(), await wide()], [short[id], [], false], `${at}, ${id}: detailed`); }
     await ctx.close();
   }
+});
+
+await check("characters · three views of their own: the gallery where there is room, the list where there is not; chosen, kept, and apart from the other lists' density; the switch in one row, 320 to 1280", async () => {
+  const on = page => page.$eval(".cc-modes button[aria-pressed=true]", b => b.textContent.trim()), prefs = page => page.evaluate(() => JSON.parse(localStorage.getItem("chronicle-prefs")));
+  const go = async (page, hash, sel) => { await page.evaluate(h => { location.hash = h; }, hash); await page.waitForSelector(sel); };
+  const row = page => page.$$eval(".cc-modes button", bs => { const r = bs.map(b => b.getBoundingClientRect()); return [bs.length, new Set(r.map(b => Math.round(b.top))).size, r.every(b => b.width >= 43.5 && b.height >= 38), r[3].right <= innerWidth]; });
+  let { ctx, page } = await open(DESKTOP, "#/characters");
+  eq(await page.$$eval(".cc-modes button", bs => bs.map(b => [b.textContent.trim(), b.title.includes(": "), !!b.querySelector("svg")])), ["Galería", "Lista", "Detallada", "Grafo"].map((n, i) => [n, i < 3, true]), "the four, each with its drawing and what it gives");
+  eq([await on(page), (await prefs(page)).people], ["Galería", "auto"], "where there is room, the gallery; nothing written as if it were chosen");
+  // Whoever is on screen stays there as the cards become lines.
+  await page.click(".cc-cats [data-tab=person]"); await page.evaluate(() => { document.querySelector(".cc-main").scrollTop = 900; }); await page.waitForTimeout(100);
+  const who = await page.evaluate(s => { const t = document.querySelector(".cc-main .cc-toolbar").getBoundingClientRect().bottom; return [...document.querySelectorAll(s)].find(a => a.getBoundingClientRect().top >= t).getAttribute("href"); }, PEOPLE);
+  await page.evaluate(() => document.querySelectorAll(".cc-modes button")[1].click()); await page.waitForSelector(".cc-pls"); await page.waitForTimeout(100);
+  assert(await page.evaluate(h => { const r = document.querySelector(`.cc-pls>a[href="${h}"]`).getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight; }, who), `${who} still on screen`);
+  eq([await on(page), (await prefs(page)).people, (await prefs(page)).view], ["Lista", "list", undefined], "chosen, and only for the Characters");
+  await go(page, "#/quests", ".cc-density"); eq(await page.$eval(".cc-density button[aria-pressed=true]", b => b.textContent.trim()), "Compacta", "the quests as they were");
+  await page.click(".cc-density button:nth-child(2)"); await go(page, "#/characters", PEOPLE); eq(await on(page), "Lista", "and the other way round");
+  await page.click(".cc-modes button:nth-child(4)"); await page.waitForSelector(".cc-graph-svg"); await page.click(".cc-modes button:nth-child(3)"); await page.waitForSelector(".cc-faces.is-full");
+  eq(await page.evaluate(() => location.hash), "#/characters", "from the graph, back to them in the view chosen");
+  await page.reload(); await page.waitForSelector(PEOPLE); eq([await on(page), (await prefs(page)).people, (await prefs(page)).view], ["Detallada", "detailed", "detailed"], "both kept");
+  await ctx.close();
+  // Before the views had a choice of their own: whoever read every list detailed goes on so, whatever the lists do next.
+  ({ ctx, page } = await open(DESKTOP, "#/quests")); await page.evaluate(() => localStorage.setItem("chronicle-prefs", '{"view":"detailed"}')); await page.reload(); await page.waitForSelector(".cc-density");
+  await page.click(".cc-density button:nth-child(1)"); await page.reload(); await page.waitForSelector(".cc-density"); await go(page, "#/characters", PEOPLE); eq(await on(page), "Detallada", "settled once");
+  await ctx.close();
+  for (const [opts, view] of [[PHONE, "Lista"], [{ viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true }, "Lista"], [{ viewport: { width: 768, height: 1024 } }, "Galería"]]) {
+    ({ ctx, page } = await open(opts, "#/characters")); eq(await on(page), view, `${opts.viewport.width} × ${opts.viewport.height}`); await ctx.close(); }
+  for (const lang of ["ES", "EN"]) { ({ ctx, page } = await open({ viewport: { width: 1280, height: 820 } }, "#/characters")); if (lang === "EN") await switchLang(page, lang); await page.evaluate(() => document.fonts.ready);
+    for (const width of [320, 340, 360, 390, 719, 720, 760, 800, 1024, 1280]) { await page.setViewportSize({ width, height: 820 }); await page.waitForTimeout(60);
+      eq([await row(page), await page.$eval(".cc-main", m => m.scrollWidth - m.clientWidth)], [[4, 1, true, true], 0], `${lang} ${width}: one row, big enough, nothing sideways`);
+      if (width >= 720) assert(await page.$eval(".cc-sechead", h => h.getBoundingClientRect().height) < 60, `${lang} ${width}: beside the name`); }
+    await ctx.close(); }
+});
+
+// The pictures are made here (a dark gradient: nobody's face) and the records changed on their way to the page: never in data/.
+await check("characters · portraits: shown in the directory, the page, a seal and the graph; one that does not come leaves the letters or the symbol; whoever has none, as ever; a member's only where large", async () => {
+  const { ctx, page } = await open({ ...DESKTOP, serviceWorkers: "block" }, "#/now"), broken = ["cassandra", "bahamut"], good = ["percy", "pike", "mortis"];
+  const webp = Buffer.from(await page.evaluate(() => { const k = document.createElement("canvas"); k.width = k.height = 256; const g = k.getContext("2d"), f = g.createLinearGradient(0, 0, 256, 256); f.addColorStop(0, "#1f4d48"); f.addColorStop(1, "#123"); g.fillStyle = f; g.fillRect(0, 0, 256, 256); return k.toDataURL("image/webp", .8).split(",")[1]; }), "base64");
+  await page.route("**/assets/portraits/*", r => (broken.some(id => r.request().url().includes(id)) ? r.fulfill({ status: 404, body: "" }) : r.fulfill({ contentType: "image/webp", body: webp })));
+  for (const f of ["npcs", "characters"]) await page.route(`**/data/${f}.json`, async r => { const response = await r.fetch(), people = await response.json(); people.forEach(p => { if (broken.includes(p.id) || good.includes(p.id)) Object.assign(p, { portrait: `assets/portraits/${p.id}.webp` }, p.id === "cassandra" ? {} : { portraitCredit: "Taller de pruebas, CC0" }); }); await r.fulfill({ response, body: JSON.stringify(people) }); });
+  // Bright ink in the middle of a figure: its letters or its symbol. The stand-in has none.
+  const ink = async loc => { await loc.evaluate(e => e.scrollIntoView({ block: "center" })); await page.waitForTimeout(150); const png = (await loc.screenshot()).toString("base64");
+    return page.evaluate(async d => { const im = new Image(); im.src = `data:image/png;base64,${d}`; await im.decode(); const k = document.createElement("canvas"), w = k.width = im.width, h = k.height = im.height, g = k.getContext("2d"); g.drawImage(im, 0, 0); const a = g.getImageData(w * .3, h * .3, w * .4, h * .4).data; let n = 0; for (let i = 0; i < a.length; i += 4) if (a[i] + a[i + 1] + a[i + 2] > 420) n++; return n > 3; }, png); };
+  const fig = id => page.locator(`${PEOPLE}[href$="/${id}"]>.cc-fig`), size = loc => loc.evaluate(e => { const r = e.getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height)]; });
+  await page.evaluate(() => { location.hash = "#/characters"; }); await page.reload(); await page.waitForSelector(PEOPLE);
+  for (const [n, view] of [[1, "gallery"], [2, "list"], [3, "detailed"]]) {
+    await page.click(`.cc-modes button:nth-child(${n})`); await page.click(".cc-cats [data-tab=person]"); await page.waitForTimeout(300);
+    eq([await ink(fig("pike")), await ink(fig("percy")), await ink(fig("cassandra")), await ink(fig("caval"))], [false, false, true, true], `${view}: two portraits; the one that did not come and whoever has none, their letters`);
+    eq([await fig("caval").locator("img").count(), await fig("cassandra").locator("img").isVisible(), await size(fig("cassandra")), await size(fig("pike"))], [0, false, await size(fig("caval")), await size(fig("caval"))], `${view}: the same place for all`);
+    eq(await fig("pike").locator("img").evaluate(i => [i.alt, i.loading, i.closest("[aria-hidden=true]") !== null, i.naturalWidth]), ["", "lazy", true, 256], `${view}: a picture beside a name, said once`);
+    await page.click(".cc-cats [data-tab=deity]"); await page.waitForTimeout(150); eq(await ink(fig("bahamut")), true, `${view}: a deity's symbol`);
+    await page.click(".cc-cats [data-tab=party]"); await page.waitForTimeout(150); eq([await ink(fig("mortis")), await ink(fig("sorfon"))], [view === "list", true], `${view}: a member's portrait only where the figure is large, their symbol elsewhere`);
+  }
+  // Their pages: the portrait and who made it.
+  const head = async id => { await page.evaluate(h => { location.hash = h; }, `#/characters/character/${id}`); await page.waitForSelector(`${PEOPLE}[aria-current][href$="/${id}"]`); await page.waitForTimeout(300); const f = page.locator(".cc-detail .cc-ehead .cc-fig").first(), c = page.locator(".cc-detail .cc-credit"); return [await ink(f), await c.count() ? await c.textContent() : ""]; };
+  eq([await head("pike"), await head("cassandra"), await head("mortis"), await head("caval")], [[false, "Retrato: Taller de pruebas, CC0"], [true, ""], [false, "Retrato: Taller de pruebas, CC0"], [true, ""]], "pages");
+  // The graph: Cassandra among her own, Percy one of them.
+  await page.evaluate(() => { location.hash = "#/characters/graph/cassandra"; }); await page.waitForSelector(".cc-graph-svg image"); await page.waitForTimeout(400);
+  const node = id => page.locator(`.cc-graph-svg image[href*="${id}.webp"] + .cc-gn-rim`).first();
+  eq([await ink(node("cassandra")), await ink(node("percy"))], [true, false], "nodes");
+  // A seal (the graph's panel): the ground over two letters.
+  const seal = async id => { await node(id).click(); const s = page.locator(`.cc-gpanel-h .cc-seal[style*="portraits/${id}"]`); await s.waitFor(); await page.waitForTimeout(300); return ink(s); };
+  eq([await seal("cassandra"), await seal("percy")], [true, false], "seals");
+  const lost = errors.filter(e => broken.some(id => e.endsWith(`assets/portraits/${id}.webp`))); assert(lost.length > 0, "they were asked for"); errors.splice(0, errors.length, ...errors.filter(e => !lost.includes(e)));      // the only failures meant
+  await ctx.close();
 });
 
 await check("characters · the page: tabs whose numbers hold; where the records leave them, first; everything else under its emblem", async () => {
@@ -1268,7 +1346,7 @@ await check("characters · a member's numbers are the same in Now, on their card
   eq(now.ereldra, { Compromisos: 4, Misiones: 3, Arcos: 1 }, "in Now");
   for (const id of Object.keys(now)) {
     await page.evaluate(h => { location.hash = h; }, "#/characters"); await page.waitForSelector(".cc-face.is-hero"); await page.waitForTimeout(80);
-    eq(await of(`.cc-face[href$="/${id}"]`, KEYS), now[id], `${id}: on the card`);
+    eq(await of(`.cc-main .cc-face[href$="/${id}"]`, KEYS), now[id], `${id}: on the card`);
     await page.evaluate(h => { location.hash = h; }, `#/characters/character/${id}`); await page.waitForSelector(`.cc-main a[href$="/${id}"][aria-current]`); await page.waitForTimeout(80);
     // On their page: the number of each tab, whose it is said with it, and as many in its panel under their own; with none, no number, and the panel says so.
     const KINDS = { Compromisos: ["commitments", "own"], Misiones: ["quests", "own"], Arcos: ["arcs", "leads"] };
@@ -1325,7 +1403,7 @@ await check("characters · the words over a colour of their own read well: every
   // Colours come from the records (a member's) and from the tokens (a category's): measured on the picture, with the words taken away.
   const worst = async (page, sel) => {
     const els = await page.$$eval(sel, es => es.filter(e => e.textContent.trim() && e.checkVisibility()).map(e => { const r = document.createRange(); r.selectNodeContents(e); const b = r.getBoundingClientRect(); return { t: e.textContent.trim().slice(0, 24), c: getComputedStyle(e).color, x: b.left, y: b.top, w: b.width, h: b.height, box: e.closest(".cc-detail,.cc-main").getBoundingClientRect() }; }).filter(b => b.y >= b.box.top && b.y + b.h <= b.box.bottom));     // what the bars leave in view
-    const style = await page.addStyleTag({ content: ".cc-ehead-b,.cc-face-b{opacity:0!important}" }), out = [];
+    const style = await page.addStyleTag({ content: ".cc-ehead-b,.cc-face-b,.cc-pl-b>*{opacity:0!important}" }), out = [];
     for (const e of els) {
       const png = (await page.screenshot({ clip: { x: Math.max(0, e.x), y: e.y, width: Math.max(1, e.w), height: Math.max(1, e.h) } })).toString("base64");
       out.push([e.t, await page.evaluate(async ([d, c]) => { const im = new Image(); im.src = `data:image/png;base64,${d}`; await im.decode(); const k = document.createElement("canvas"); k.width = im.width; k.height = im.height; const g = k.getContext("2d"); g.drawImage(im, 0, 0);
@@ -1335,12 +1413,14 @@ await check("characters · the words over a colour of their own read well: every
     await style.evaluate(n => n.remove()); return out;
   };
   for (const opt of [{ viewport: { width: 1440, height: 900 } }, PHONE]) {
-    const { ctx, page } = await open(opt, "#/characters"); await page.waitForSelector(".cc-face.is-hero");
-    const said = [], tiles = await page.locator(".cc-face.is-hero").count();
-    for (let i = 0; i < tiles; i++) { await page.locator(".cc-face.is-hero").nth(i).evaluate(e => e.scrollIntoView({ block: "center" })); await page.waitForTimeout(60); const x = await worst(page, `.cc-face.is-hero:nth-child(${i + 1}) .cc-face-b>span:not(.cc-pips)`); assert(x.length >= 2, `tile ${i + 1}: its name and its class`); said.push(...x); }
+    const { ctx, page } = await open(opt, "#/characters"), HERO = ":is(.cc-face,.cc-pl).is-hero", TEXT = ":is(.cc-ctitle,.cc-row-sub,.cc-face-at)"; await page.waitForSelector(HERO);
+    const said = [];
+    for (const n of [2, 1]) { await page.click(`.cc-modes button:nth-child(${n})`); await page.waitForTimeout(250);         // the list, then the gallery
+    const tiles = await page.locator(HERO).count();
+    for (let i = 0; i < tiles; i++) { await page.locator(HERO).nth(i).evaluate(e => e.scrollIntoView({ block: "center" })); await page.waitForTimeout(60); const x = await worst(page, `${HERO}:nth-child(${i + 1}) ${TEXT}`); assert(x.length >= 2, `tile ${i + 1}: its name and its class`); said.push(...x); } }
     const ids = [...(await cast(page))]; for (const t of await catTiles(page)) if (t.id !== "party") { await page.click(`.cc-cats [data-tab=${t.id}]`); ids.push((await cast(page))[0]); }
     for (const id of ids) { await page.evaluate(h => { location.hash = h; }, `#/characters/character/${id}`); await page.waitForTimeout(350); const x = await worst(page, ".cc-ehead.is-person h1, .cc-ehead.is-person .cc-ehead-role, .cc-ehead.is-person .cc-kick"); assert(x.length, id); said.push(...x);
-      if (opt !== PHONE) said.push(...await worst(page, ".cc-face.is-hero.is-sel .cc-face-b>span:not(.cc-pips)")); }     // and the chosen tile beside it
+      if (opt !== PHONE) said.push(...await worst(page, `${HERO}.is-sel ${TEXT}`)); }     // and the chosen tile beside it
     eq(said.filter(x => x[1] < 4.5).map(x => `${x[0]}: ${x[1].toFixed(2)}`), [], `${opt.viewport.width} px`);
     await ctx.close();
   }
@@ -1398,7 +1478,7 @@ for (const [w, h] of [[320, 640], [360, 740], [390, 844], [720, 1000], [768, 102
       assert(box[0] >= 40 && box[1] >= 40 && box[2], `${name}: ✕ ${box}`);
       const sw = await page.evaluate(() => [document.documentElement.scrollWidth, document.querySelector(".cc-main").scrollWidth - document.querySelector(".cc-main").clientWidth]);
       assert(sw[0] <= w && sw[1] <= 0, `${name}: horizontal scroll ${sw}`);
-      assert((await page.locator(`.cc-shelf>[data-se], ${QUEST}, .cc-main .cc-row, .cc-main .cc-face`).count()) > 0, `${name}: results`);
+      assert((await page.locator(`.cc-shelf>[data-se], ${QUEST}, .cc-main .cc-row, ${PEOPLE}`).count()) > 0, `${name}: results`);
       await page.screenshot({ path: path.join(OUT, `find-${name}-${w}.png`) });
     }
     if (w >= 1024) {                                                             // the open book: the list keeps its search beside the entry
@@ -2311,7 +2391,7 @@ await check("help · centre: three tours with “Hecho”, answers that fold, ev
   // A finger has no tooltip: any control of the lists that says no word on a phone is explained here, by the same drawing.
   eq(await page.$$eval(".cc-gl-facts.is-frames .cc-gl-row", rs => rs.map(r => !!r.querySelector(".cc-fig") && !!r.textContent.trim())), Array(5).fill(true), "and whose each frame is");
   const listed = await page.$$eval(".cc-gl-facts svg", ss => ss.map(s => s.innerHTML));
-  eq(await page.$$eval(".cc-gl-facts.is-controls .cc-gl-row", rs => rs.map(r => r.textContent.trim().split(":")[0])), ["Compacta", "Detallada", "Calendario", "Grafo", "Filtros", "Ordenar sesiones", "Ver en el mapa", "Buscar en toda la crónica", "Guardar en favoritos", "Restablecer vista"], "the buttons");
+  eq(await page.$$eval(".cc-gl-facts.is-controls .cc-gl-row", rs => rs.map(r => r.textContent.trim().split(":")[0])), ["Galería", "Compacta · Lista", "Detallada", "Calendario", "Grafo", "Filtros", "Ordenar sesiones", "Ver en el mapa", "Buscar en toda la crónica", "Guardar en favoritos", "Restablecer vista"], "the buttons");
   const lists = await ctx.newPage(), mute = [];
   for (const hash of ["#/now", "#/chronicle", "#/chronicle/calendar", "#/sessions", "#/quests", "#/characters", "#/characters/graph", "#/places", "#/arcs", "#/battles", "#/quests/quest/ashardalon", "#/battles/battle/hunt-for-elias"]) {
     await lists.goto(BASE + hash); await lists.waitForSelector(":is(.cc-main,.cc-detail) h1", { state: "attached" }); await lists.waitForTimeout(150);
@@ -2994,7 +3074,7 @@ await check("scroll · each view of a section keeps its own: Chronicle ↔ calen
   const { ctx, page } = await open(DESKTOP, "#/chronicle");
   const top = () => page.evaluate(() => Math.round(document.querySelector(".cc-main").scrollTop));
   const scroll = async y => { await page.evaluate(y => { document.querySelector(".cc-main").scrollTop = y; }, y); await page.waitForTimeout(120); return top(); };
-  for (const [list, mode, deep, at] of [["#/chronicle", "calendar", 3000, 2], ["#/characters", "graph", 900, 2]]) {
+  for (const [list, mode, deep, at] of [["#/chronicle", "calendar", 3000, 2], ["#/characters", "graph", 900, 3]]) {
     await page.evaluate(h => { location.hash = h; }, list);
     await page.waitForFunction(h => location.hash === h && !!document.querySelector(".cc-modes"), list); await page.waitForTimeout(80);
     if (list === "#/characters") await page.click(".cc-cats [data-tab=person]");

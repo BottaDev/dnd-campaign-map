@@ -121,7 +121,7 @@ test("5 · glossary: every event type, every colour family and every quest statu
   assert.ok(asked.length > 15); assert.deepEqual([...new Set(asked)].filter(k => !listed.includes(k) && !["side", "person"].includes(k)), [], "every icon of a fact is explained");
   // The controls that say no word on a phone: their drawing, and the name each one has in the page.
   const controls = JSON.parse(/const controls=Object\.entries\((\{[^}]+\})\)/.exec(html)[1].replace(/(\w+):"/g, '"$1":"'));
-  assert.deepEqual(Object.keys(controls).sort(), ["calendar", "compact", "detailed", "filter", "graph", "search", "sort", "star", "target", "undo"]);
+  assert.deepEqual(Object.keys(controls).sort(), ["calendar", "compact", "detailed", "filter", "gallery", "graph", "search", "sort", "star", "target", "undo"]);
   for (const [k, key] of Object.entries(controls)) { assert.ok(Icons.shapeOf(k), k); if (!/^(calendar|graph)\./.test(key)) for (const code of ["es-AR", "en"]) assert.ok(key.split(".").reduce((o, p) => o && o[p], I18N.dicts[code]), `${code}: ${key}`); }
   // Built from the vocabularies themselves, so a new type or status appears without editing the glossary.
   assert.match(html, /Object\.keys\(M\.EVENT_TYPES\)\.filter\(k=>M\.EVENT_TYPES\[k\]\.family===f\)/);

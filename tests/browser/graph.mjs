@@ -98,24 +98,25 @@ const clashes = page => page.evaluate(() => {
   return out;
 });
 
+const PEOPLE = ":is(.cc-faces,.cc-pls)>a";      // the directory, in any of its views
 await check("switch · List | Graph in the Characters toolbar; the URL follows; the search field stays; the list comes back unchanged", async () => {
   const { ctx, page } = await open(DESKTOP, "#/characters");
-  const before = await page.$$eval(".cc-face", ns => ns.length);
+  const before = await page.$$eval(PEOPLE, ns => ns.length);
   assert(before > 0 && await page.$$eval(".cc-cats .cc-leaf-n", ns => ns.reduce((n, x) => n + +x.textContent, 0)) > 40, `a category on screen (${before}), everyone in the strip`);
   eq(await page.getAttribute(".cc-modes button[aria-pressed=true]", "aria-pressed"), "true", "one pressed");
   await page.click(".cc-modes button:has-text('Grafo')");
   await page.waitForSelector(".cc-graph-svg");
   eq(await hashOf(page), "#/characters/graph", "mode route");
   assert(await page.isVisible(".cc-toolbar input[type=search]"), "the Characters search stays above");
-  eq(await page.$$eval(".cc-face", ns => ns.length), 0, "the list is replaced");
+  eq(await page.$$eval(PEOPLE, ns => ns.length), 0, "the list is replaced");
   const ids = await nodeIds(page);
   eq(ids[0], "sorfon", "default centre: the most connected");
   eq(ids.length, 10, "Sorfon and his nine direct relations");
   await page.screenshot({ path: path.join(OUT, "graph-desktop.png") });
-  await page.click(".cc-modes button:has-text('Compacta')");
-  await page.waitForSelector(".cc-face");
+  await page.click(".cc-modes button:has-text('Lista')");
+  await page.waitForSelector(".cc-pls>a");
   eq(await hashOf(page), "#/characters", "back to the list");
-  eq(await page.$$eval(".cc-face", ns => ns.length), before, "the same list");
+  eq(await page.$$eval(PEOPLE, ns => ns.length), before, "the same people");
   await ctx.close();
 });
 
@@ -243,7 +244,7 @@ await check("Back · the person's page and back: centre, expansion, zoom, select
   await page.waitForFunction(() => location.hash === "#/characters/graph/ereldra");
   eq((await nodeIds(page))[0], "ereldra", "previous centre");
   // The bare mode route returns to the centre used last.
-  await page.click(".cc-modes button:has-text('Compacta')");
+  await page.click(".cc-modes button:has-text('Galería')");
   await page.click(".cc-modes button:has-text('Grafo')");
   await page.waitForSelector(".cc-graph-svg");
   eq((await nodeIds(page))[0], "ereldra", "the last centre of this visit");
