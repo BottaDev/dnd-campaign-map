@@ -7,8 +7,8 @@
   .cc-byline:not(.is-marked){margin-block:-6px 8px;}
   .cc-byline:not(.is-marked):has(>.cc-a){margin-block:calc(var(--tap-pad) - 6px) calc(var(--tap-pad) + 8px);}     /* the target's room */
   .cc-byline.is-marked:has(.cc-a)+.cc-actrow{margin-top:0;}
-  .cc-byline:not(.is-marked)>.cc-a,.cc-step-more .cc-a,.cc-help-foot .cc-a{display:inline-block;padding-block:var(--tap-pad);}
-  .cc-step-more{margin-bottom:0;} .cc-help-foot .cc-a{margin-block:calc(-1*var(--tap-pad));}
+  .cc-byline:not(.is-marked)>.cc-a,.cc-step-more .cc-a,.cc-help-foot .cc-a{display:inline-block;min-width:44px;padding-block:var(--tap-pad);}
+  .cc-doc .cc-bt-refs{row-gap:28px;} .cc-step-more{margin-bottom:0;} .cc-help-foot .cc-a{margin-block:calc(-1*var(--tap-pad));}
 }
 /* The line of facts under a title: an icon and a few words each. A link among them answers on 44px of its own, over its neighbours. */
 .cc-byline>.cc-facts{gap:4px 18px;} .cc-byline .cc-fact{align-items:flex-start;line-height:1.35;}

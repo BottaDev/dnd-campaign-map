@@ -81,7 +81,7 @@
     <nav class="cc-tabs" aria-label="{{ t.app.sectionsAria }}">
       <div class="cc-tabs-in">
       <sc-for list="{{ nav }}" as="n">
-        <a class="{{ n.cls }}" href="{{ n.href }}" aria-current="{{ n.current }}" title="{{ n.title }}">{{ n.icon }}<span class="cc-tab-label">{{ n.label }}</span></a>
+        <a class="{{ n.cls }}" href="{{ n.href }}" onClick="{{ onRetap }}" aria-current="{{ n.current }}" title="{{ n.title }}">{{ n.icon }}<span class="cc-tab-label">{{ n.label }}</span></a>
       </sc-for>
       </div>
       <sc-if value="{{ moreTab.show }}">
@@ -585,12 +585,12 @@
           <sc-if value="{{ s.strip }}">{{ s.strip }}</sc-if>
           <div class="{{ s.bodyCls }}" key="{{ s.bodyKey }}" id="{{ s.panelId }}" role="{{ s.panelRole }}" aria-labelledby="{{ s.panelBy }}">
           <sc-if value="{{ s.home }}">
-          <div class="cc-actrow"><a class="cc-act" href="{{ s.recapHref }}">{{ icons.recap }}{{ t.recap.short }}</a><button class="cc-act" onClick="{{ s.onFilter }}">{{ icons.chronicle }}{{ t.common.showInChronicle }}</button></div>
           <sc-if value="{{ s.isStub }}"><p class="cc-muted">{{ t.session.noLog }}</p></sc-if>
           <sc-if value="{{ s.ends }}"><div class="cc-ends">{{ s.ends }}</div></sc-if>
           <div class="cc-h2row"><h2 class="cc-h2" data-blk="events" tabIndex="-1">{{ icons.event }}{{ t.session.whatHappened }} <span class="n">{{ s.eventCount }}</span></h2>{{ s.density }}</div>
           <sc-if value="{{ s.noEvents }}"><p class="cc-muted">{{ t.session.noEvents }}</p></sc-if>
           {{ s.events }}
+          <div class="cc-actrow"><a class="cc-act" href="{{ s.recapHref }}">{{ icons.recap }}{{ t.recap.short }}</a><button class="cc-act" onClick="{{ s.onFilter }}">{{ icons.chronicle }}{{ t.common.showInChronicle }}</button></div>
           <sc-if value="{{ xb.summary }}"><div class="cc-xblocks">{{ xb.summary }}</div></sc-if>
           </sc-if>
           <sc-if value="{{ s.hasActive }}">
@@ -849,7 +849,7 @@
   <!-- ═══ BOTTOM NAV (phones): five fixed places. «Más» keeps its name and its place whatever is open. ═══ -->
   <nav class="cc-bottom" aria-label="{{ t.app.sectionsAria }}">
     <sc-for list="{{ bottomNav }}" as="n">
-      <sc-if value="{{ n.isLink }}"><a class="{{ n.cls }}" href="{{ n.href }}" aria-current="{{ n.current }}">{{ n.icon }}<span>{{ n.label }}</span></a></sc-if>
+      <sc-if value="{{ n.isLink }}"><a class="{{ n.cls }}" href="{{ n.href }}" onClick="{{ onRetap }}" aria-current="{{ n.current }}">{{ n.icon }}<span>{{ n.label }}</span></a></sc-if>
       <sc-if value="{{ n.isMore }}"><button class="{{ n.cls }}" onClick="{{ onOpenMore }}" aria-haspopup="dialog" aria-expanded="{{ moreSheet }}" aria-current="{{ n.current }}" data-more="sheet">{{ n.icon }}<span>{{ n.label }}</span></button></sc-if>
     </sc-for>
   </nav>
@@ -1378,6 +1378,8 @@ class Component extends DCLogic {
     // A strip wider than its place says so at the edge that hides something (stripEdges), from its first size on.
     this._stripRO = typeof ResizeObserver==="undefined"?null:new ResizeObserver(es=>es.forEach(e=>{ const s=e.target.closest(".cc-leaves"); if(s&&s.isConnected) stripEdges(s); else this._stripRO.unobserve(e.target); }));
     this._stripRef = el=>{ if(el&&this._stripRO) [el,...el.querySelectorAll(".cc-leaf")].forEach(x=>this._stripRO.observe(x)); };
+    // The section on screen, pressed again in either bar: back to its top.
+    this.onRetap = e=>{ if(this._mainEl&&e.currentTarget.getAttribute("href")===routeHash(this.state.route)) this._mainEl.scrollTo({top:0,behavior:this._still()?"auto":"smooth"}); };
     this.helpHeadRef = el=>{ this._helpHead=el; };
     // The first-visit welcome takes the focus once, the first time it appears and only while nothing
     // else has it: keyboard and screen-reader visitors land in it (Tab → its buttons); nothing moves.
@@ -3912,7 +3914,7 @@ class Component extends DCLogic {
       appCls:"cc-app"+(isEntryRoute(r)&&!st.dataError?" has-entry":""), topTools:!st.isMobile,
       bodyCls:"cc-body"+(hasDetail?" has-detail":"")+(sec==="map"?" is-map":"")+(hasDetail&&d.character&&sec!=="map"&&sec!=="taller"?" is-person":""),   // is-map: the map plate stays full size beside an entry (no open book)
       mainCls:"cc-main cc-scroll"+(sec==="map"?" is-map":""),
-      icons:PAGE_ICONS, nav, moreTab, bottomNav,
+      icons:PAGE_ICONS, nav, moreTab, bottomNav, onRetap:this.onRetap,
       moreItems:secondary.filter(s=>!s.hidden).map(s=>item(s,"cc-sheet-item")),
       moreMenu:st.moreOpen&&!st.isMobile, moreSheet:st.moreOpen&&st.isMobile,
       onOpenMore:()=>this.setState(s=>({moreOpen:!s.moreOpen})), onCloseMore:()=>this.setState({moreOpen:false}), sheetRef:this.sheetRef,
