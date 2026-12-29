@@ -42,6 +42,21 @@ test("3b · how much the lists say: one stored choice, compact until there is on
   assert.deepEqual(Model.sortOrders({ view: "detailed" }), { chronicle: "desc", sessions: "asc" }, "it orders nothing");
 });
 
+test("3c · how the Characters are seen: a choice of its own, settled once from what the lists said before", () => {
+  assert.deepEqual([...Model.PEOPLE_VIEWS], ["gallery", "list", "detailed"]);
+  const from = stored => { const p = Model.migratePrefs(stored); return [p.view, p.people]; };
+  for (const [stored, view, people, why] of [
+    [null, undefined, "auto", "a first visit"], ["garbage", undefined, "auto", "unreadable"], [{ groupBy: "session" }, undefined, "auto", "nobody chose a density"],
+    [{ view: "compact" }, "compact", "auto", "compact was the default too"], [{ view: "detailed" }, "detailed", "detailed", "every list detailed, the Characters among them"],
+    [{ view: "detailed", people: "auto" }, "detailed", "auto", "settled already: the other lists say nothing of them"], [{ view: "compact", people: "detailed" }, "compact", "detailed", "each its own"],
+    [{ people: "gallery" }, undefined, "gallery", "chosen"], [{ people: "list" }, undefined, "list", "chosen"], [{ people: "cards" }, undefined, "auto", "a view that does not exist"],
+    [{ view: "detailed", people: "cards" }, "detailed", "auto", "nor is it guessed"],
+  ]) { assert.deepEqual(from(stored), [view, people], why); assert.deepEqual(Model.migratePrefs(Model.migratePrefs(stored)), Model.migratePrefs(stored), `${why}: once`); }
+  assert.deepEqual(Model.normalizePrefs({ people: "list", view: "detailed" }), { people: "list", view: "detailed" }, "neither moves the other");
+  assert.deepEqual([["auto", false], ["auto", true], ["gallery", true], ["list", false], ["detailed", true], [undefined, false], ["cards", true]].map(([c, small]) => Model.peopleView(c, small)),
+    ["gallery", "list", "gallery", "list", "detailed", "gallery", "list"], "until there is a choice: the gallery where there is room, the list where there is not");
+});
+
 test("4 · Chronicle latest first: newest day on top, each day still in narrative order", () => {
   const m = buildFrozen("es-AR");
   const desc = Model.chronicleGroups(m.events, { groupBy: "day", order: "desc" });
