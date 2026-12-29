@@ -1435,7 +1435,7 @@ await check("character · tabs: in the address without a step of their own; Back
   eq(await page.getAttribute("#cc-entry-p-quests", "aria-labelledby"), "cc-entry-t-quests", "its panel is named by it");
   eq(await page.locator(".cc-main .cc-face.is-sel[aria-current][href$='/sorfon']").count(), 1, "the card stays marked");
   for (const [key, tab] of [["ArrowRight", "relations"], ["End", "history"], ["ArrowRight", "summary"], ["ArrowLeft", "history"], ["Home", "summary"]]) {
-    await page.keyboard.press(key); await page.waitForTimeout(80);
+    await page.keyboard.press(key); await page.waitForFunction(x => document.activeElement.dataset.tab === x, tab, { timeout: 3000 }).catch(() => {});
     eq([await at(), await page.evaluate(() => document.activeElement.dataset.tab)], [[tab === "summary" ? S : `${S}/${tab}`, tab], tab], `${key}: the focus stays in the strip`);
   }
   // Read further down, another tab starts right under the strip, which stays in sight.
@@ -3348,10 +3348,11 @@ await check("bar · the section on screen pressed again goes back to its top, wi
   await ctx.close();
 });
 await check("scroll · desktop: closing an entry gives the list back at the place it was left, whichever card was opened", async () => {
-  for (const [width, height, at] of [[1024, 768, 0], [1280, 800, 0], [1280, 800, 400]]) {
+  for (const [width, height, to] of [[1024, 768, 0], [1280, 800, 0], [1280, 800, 300]]) {
     const { ctx, page } = await open({ viewport: { width, height } }, "#/now"), moved = [];
     const sight = (v, h) => page.evaluate(([v, h]) => { const M = document.querySelector(".cc-main"); if (v != null) M.scrollTop = v; const m = M.getBoundingClientRect(), as = [...M.querySelectorAll("a[href]")].filter(a => { const q = a.getBoundingClientRect(); return q.height && q.top >= m.top && q.bottom <= m.bottom && /^#\/now\/[a-z]+\//.test(a.getAttribute("href")); });
       if (h) as.find(a => a.getAttribute("href") === h).click(); return [...new Set(as.map(a => a.getAttribute("href")))]; }, [v, h]);
+    await sight(to); const at = await page.evaluate(() => Math.round(document.querySelector(".cc-main").scrollTop)); assert(to ? at > 200 : !at, `${width}×${height} scrolls to ${at}`);     // no further than the page is long
     const cards = (await sight(at)).filter((x, i, all) => i % Math.ceil(all.length / 7) === 0); assert(cards.length > 3, `${cards.length} cards`);
     for (const hash of cards) {
       await sight(at); await page.waitForTimeout(60); await sight(null, hash); await page.waitForSelector(".cc-doc-h"); await page.waitForTimeout(200);
