@@ -56,7 +56,6 @@
     modes: {
       aria: "Vista",
       chronicle: "Cronología",
-      characters: "Lista",
     },
     // Cuánto dice cada lista de una entrada (una sola elección para todas); los títulos siguen a dos puntos.
     view: {
@@ -361,6 +360,14 @@
       namedIn: "Mención en la sesión {n}",
       inOpen: { one: "Mención en {count} compromiso abierto", other: "Mención en {count} compromisos abiertos" },
       later: "Después, {session}",
+      ties: { one: "{count} relación", other: "{count} relaciones" },
+      // Las formas de verlos: una elección propia, aparte de cuánto dicen las otras listas; los títulos siguen a dos puntos.
+      view: {
+        gallery: "Galería", list: "Lista", detailed: "Detallada",
+        galleryTitle: "la figura de cada uno, en grande",
+        listTitle: "una línea por personaje",
+        detailedTitle: "lo último que se anotó de cada uno",
+      },
     },
     places: {
       title: "Lugares",
@@ -443,6 +450,7 @@
       openSession: "Abrir la sesión {n} ›",
     },
     person: {
+      portraitBy: "Retrato: {credit}",
       raceIs: "Especie: {race}",
       aka: "También registrado como",
       appears: "Se nombra en",

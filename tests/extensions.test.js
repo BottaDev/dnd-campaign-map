@@ -229,7 +229,7 @@ test("9 · the shared locale keys exist in every language, and each feature's st
   for (const code of codes) {
     const t = I18N.createTranslator(code), missing = [];
     ["nav.arcs", "nav.battles", "nav.now", "nav.desc.arcs", "nav.desc.battles", "nav.desc.now", "kinds.arc", "kinds.battle", "kinds.commitment",
-      "person.viewGraph", "search.group.arc", "search.group.battle", "search.group.commitment", "modes.aria", "modes.chronicle", "modes.characters",
+      "person.viewGraph", "search.group.arc", "search.group.battle", "search.group.commitment", "modes.aria", "modes.chronicle",
       "common.suspected", "common.nothingYet"].forEach(k => { if (t(k) === k || !t(k)) missing.push(k); });
     assert.deepEqual(missing, [], `${code}: shared keys`);
     ["nav.desc.arcs", "nav.desc.battles", "nav.desc.now"].forEach(k => assert.ok(t(k).length <= 70, `${code} ${k} is one short line`));

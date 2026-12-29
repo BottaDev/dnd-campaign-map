@@ -56,7 +56,6 @@
     modes: {
       aria: "View",
       chronicle: "Timeline",
-      characters: "List",
     },
     // How much every list says of an entry (one choice for all of them); the titles follow a colon.
     view: {
@@ -361,6 +360,14 @@
       namedIn: "Named in session {n}",
       inOpen: { one: "Named in {count} open commitment", other: "Named in {count} open commitments" },
       later: "Later, {session}",
+      ties: { one: "{count} relationship", other: "{count} relationships" },
+      // The ways of seeing them: a choice of their own, apart from how much the other lists say; the titles follow a colon.
+      view: {
+        gallery: "Gallery", list: "List", detailed: "Detailed",
+        galleryTitle: "everyone by their figure, large",
+        listTitle: "one line per character",
+        detailedTitle: "the last thing noted about each one",
+      },
     },
     places: {
       title: "Places",
@@ -443,6 +450,7 @@
       openSession: "Open Session {n} ›",
     },
     person: {
+      portraitBy: "Portrait: {credit}",
       raceIs: "Kind: {race}",
       aka: "Also recorded as",
       appears: "Named in",

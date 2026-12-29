@@ -385,7 +385,7 @@
     const peopleOptions = filter => model().people.filter(p => !filter || filter(p)).map(p => ({ value: p.id, label: p.name, meta: p.kind === "pc" ? t("taller.partyMember") : p.categoryLabel }));
     const questOptions = () => model().quests.map(q => ({ value: q.id, label: q.title, meta: q.statusLabel }));
     const sessionOptions = () => model().sessions.slice().sort((a, b) => b.no - a.no).map(s => ({ value: s.no, label: t("common.session", { n: s.no }) + (s.title ? ` — ${s.title}` : "") }));
-    const pcChips = () => model().pcs.map(p => ({ value: p.id, label: p.name, seal: h("span", { className: app.sealCls(p), style: p.sealImg ? { backgroundImage: `url("${p.sealImg}")` } : undefined }, app.mono(p)) }));
+    const pcChips = () => model().pcs.map(p => ({ value: p.id, label: p.name, seal: h("span", { className: app.sealCls(p), style: app.sealStyle(p) }, app.mono(p)) }));
 
     // ── Map positions in the forms ──────────────────────────────────────────
     const pointOf = en => (en && isNum(en.xp) && isNum(en.yp) ? { xp: en.xp, yp: en.yp } : null);
@@ -777,7 +777,7 @@
         h("p", { className: "cc-tl-count" }, t("taller.countPeople", { count: list.length })),
         groups.length ? groups.map(g => h(React.Fragment, { key: g.cat }, h("h2", { className: "cc-h2" }, t(`personCategory.${g.cat}`)),
           h("div", { className: "cc-tl-rows" }, g.people.map(p => h("a", { key: p.id, className: "cc-tl-row", href: formHref(p.kind === "pc" ? "character" : "npc", p.id) },
-            h("span", { className: app.sealCls(p), style: p.sealImg ? { backgroundImage: `url("${p.sealImg}")` } : undefined }, app.mono(p)),
+            h("span", { className: app.sealCls(p), style: app.sealStyle(p) }, app.mono(p)),
             h("span", { className: "cc-tl-row-b" }, h("span", { className: "cc-tl-row-t" }, p.name), h("span", { className: "cc-tl-row-m" }, p.role || p.categoryLabel)),
             statusBadge(status(p.kind === "pc" ? "character" : "npc", p.id))))))) : h("p", { className: "cc-tl-empty" }, t("taller.noneFound")),
         deletedRows(["npc", "character"]));
