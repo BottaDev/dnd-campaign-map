@@ -68,7 +68,6 @@
       mentioned: "se vuelve a nombrar en la sesión {n}",
       remember: "Para recordar",
       effectsSrc: "Registro de la sesión {n}",
-      recap: "Resumen",
     },
   };
   register("es-AR", dict);

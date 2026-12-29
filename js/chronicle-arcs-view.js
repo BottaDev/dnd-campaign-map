@@ -53,7 +53,8 @@
   const leads = (ui, arc) => { const ps = arc.protagonistIds.map(id => ui.model.personById.get(id));
     return !ps.length ? ui.h("span", { className: "cc-sig", "aria-hidden": "true" }, ui.emblem("arc")) : ps.length === 1 ? ui.figure(ps[0]) : ui.h("span", { className: "cc-figs" }, ps.map(p => ui.figure(p))); };
   const heading = (ui, text, n, icon) => ui.h("h2", { className: "cc-h2" }, icon ? ui.icon(icon) : null, text, n != null ? " " : null, n != null ? ui.h("span", { className: "n" }, String(n)) : null);
-  const part = (ui, cls, title, n, ...body) => ui.h("div", { className: `cc-arc-sec ${cls}` }, heading(ui, title, n), ...body);
+  const PART_ICONS = { open: "open", resolution: "done", timeline: "turning", people: "character", quests: "quest", places: "place" };
+  const part = (ui, cls, title, n, ...body) => ui.h("div", { className: `cc-arc-sec ${cls}` }, heading(ui, title, n, PART_ICONS[/is-(\w+)/.exec(cls)[1]] || "arc"), ...body);
 
   // Why an arc appeared in the section's search: a quiet label naming where the words were, and the words in their
   // sentence, marked. Found in its title, or in the summary a card shows (`card`), those lines are marked instead.

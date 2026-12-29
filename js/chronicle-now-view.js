@@ -1,12 +1,7 @@
-// ── Chronicle now — view: the campaign's operations centre «Ahora» / "Now" (#/now)
-// Browser only. The situation at a glance, in the order it is asked at the table: the date on its month and how much there is
-// of everything (each number, the way to what it counts), what has a recorded deadline, where each member stands, the last
-// session, what to remember and, over one place, the longer lists as tabs; each a link to the entry it comes from. Emblems,
-// portraits and places say it; the log's own sentences open in place. Nothing here is stored or copied —
-// ChronicleNow.nowOf(model) derives it from the model and the features present. What is not recorded is said to be so, never
-// presented as fact; a block with nothing recorded is left out. Its commitments are the chronicle's record of what was
-// promised, never a list to tick off. What has a deadline or is under way lies behind no tab and no fold.
-// What the reader opens, folds or chooses is kept for the visit (ui.local: `open` by key, `tab`).
+// ── Chronicle now — view: «Ahora» / "Now" (#/now), the situation at a glance in the order it is asked at the table
+// Browser only. Each thing is a link to the entry it comes from; ChronicleNow.nowOf(model) derives all of it. What is not
+// recorded is said to be so, never presented as fact; a block with nothing recorded is left out; what has a deadline or is
+// under way lies behind no tab and no fold. What the reader opens is kept for the visit (ui.local: `open` by key, `tab`).
 (function (root) {
   const Views = root.ChronicleViews, N = root.ChronicleNow;
   if (!Views || !N) return;
@@ -32,10 +27,12 @@
     return camps;
   }
 
+  let lit;     // the light on the block a number led to
+
   function renderSection(ui) {
     const { h, t, model: m, M } = ui, now = N.nowOf(m), PAGE = "cc-page is-desk cc-now";
     if (!now || now.through == null) return h("div", { className: PAGE }, ui.sectionHead(t("now.title")), h("section", { className: "cc-panel" }, h("div", { className: "cc-empty" }, t("now.empty"))));
-    const n = now.through, phone = ui.isMobile;
+    const n = now.through, phone = ui.isMobile, narrow = ui.sheets;      // a phone, upright or on its side
 
     const a = (href, label, key) => h("a", { key: key || href, className: "cc-a", href }, label);
     const sr = (...text) => h("span", { className: "cc-sr" }, ...text);
@@ -51,8 +48,13 @@
     const opened = ui.local.open || {}, isOpen = key => !!opened[key];
     const keep = (key, on) => { if (isOpen(key) !== on) ui.setLocal(l => ({ open: { ...l.open, [key]: on } })); };
     const toggle = (key, dom, cls, ...label) => h("button", { key: "more", type: "button", className: `cc-now-more ${cls}`, "aria-expanded": isOpen(key) ? "true" : "false", "aria-controls": dom, onClick: () => keep(key, !isOpen(key)) }, ...label, h("span", { className: "cc-caret", "aria-hidden": "true" }));
-    // To a block of this page: it comes to the top, with the focus on it.
-    const goTo = dom => { const el = document.getElementById(dom); if (el) { el.scrollIntoView({ block: "start" }); el.focus({ preventScroll: true }); } };
+    // To a block of this page: into view, with the focus on it, lit once.
+    const goTo = dom => {
+      const el = document.getElementById(dom), still = matchMedia("(prefers-reduced-motion:reduce)").matches;
+      el.scrollIntoView({ block: el.offsetHeight > el.closest(".cc-main").clientHeight ? "start" : "nearest", behavior: still ? "auto" : "smooth" }); el.focus({ preventScroll: true });
+      if (lit) lit.cancel();
+      lit = still ? null : el.animate({ opacity: [0, 1, 0] }, { duration: 900, pseudoElement: "::after" });
+    };
     const block = (key, cls, ...body) => h("section", { key, id: `cc-now-${key}`, className: `cc-now-b is-${key} ${cls}`, tabIndex: -1, "aria-labelledby": `cc-now-${key}-h` }, ...body);
 
     // The head: the narrative date (its day on the calendar) on the wheel of its month, what the logs wrote for that day where
@@ -119,7 +121,7 @@
       : h("div", { key: "undated", className: "cc-now-undated" }, noDate, minis());
     // The one who demands it all, faint behind the panel.
     const lone = dated.length === 1 && dated[0].by && dated[0].by.kind === "character" ? person(dated[0].by.id) : null;
-    const deadlines = now.deadlines.length || now.settled.length ? block("deadlines", `cc-panel${dated.length ? " is-ember is-featured" : ""}`,
+    const deadlines = now.deadlines.length || now.settled.length ? block("deadlines", `cc-panel${dated.length ? " is-ember is-featured" : ""}${dated.length === 1 && dated[0].by && undated.length && undated.length < 3 ? " is-beside" : ""}`,
       lone ? h("span", { className: "cc-now-wmark", "aria-hidden": "true" }, ui.emblem(ui.personEmblem(lone))) : null,
       dated.length === 1 ? h("h2", { id: "cc-now-deadlines-h", className: "cc-sr" }, `${t("now.deadlines")} (${now.commitments.length})`) : ui.panelHead("commitment", t("now.deadlines"), { id: "cc-now-deadlines-h", n: now.commitments.length || null }),
       dated.length ? h("div", { className: "cc-now-dated" }, dated.map(dueGroup)) : null, someday,
@@ -172,19 +174,21 @@
     };
     const camps = widen([...g.places.map(p => ({ key: p.placeId, place: m.placeById.get(p.placeId), groups: p.groups.map(x => x.characterIds) })), ...(g.unknown.length ? [{ key: "?", place: null, groups: [g.unknown] }] : [])]
       .map(c => ({ ...c, size: c.groups.flat().length })));
+    // A row holds four; of five or six, three, or all on a wide page. On a phone two, where a name is too long for four.
+    const size = now.party.length, most = size < 5 ? 4 : ui.isWide && !ui.route.kind ? 6 : 3, tight = size < 5 && !now.party.some(p => /[^\s-]{9}/.test(nameOf(p.id))), cols = k => ({ "--n": Math.min(k, most) });
     const camp = c => {
       const em = c.place ? ui.placeEmblem(c.place) : "unknown", sure = !c.place || c.groups.flat().every(id => pcOf.get(id).place.confirmed);
       const mark = [ui.emblem(em, { key: "e" }), h("span", { key: "n" }, sure ? null : h("small", null, t("now.lastPlace")), c.place ? c.place.name : t("now.group.missing", { n })), h("span", { key: "w", className: "cc-now-wm", "aria-hidden": "true" }, ui.emblem(em))];
-      return [h("li", { key: c.key, className: `cc-now-camp${c.size > 1 ? " is-many" : c.wide ? " is-wide" : ""}${c.groups.length > 1 && c.size > 2 ? " is-tall" : ""}`, "data-at": em, style: { "--n": Math.min(c.size, 4) } },
+      return [h("li", { key: c.key, className: `cc-now-camp${c.size > 1 ? " is-many" : c.wide ? " is-wide" : ""}${c.groups.length > 1 && c.size > 2 ? " is-tall" : ""}`, "data-at": em, style: cols(c.size) },
         h("h3", null, c.place ? h("a", { className: "cc-now-camp-h", href: ui.href("place", c.place.id) }, mark) : h("span", { className: "cc-now-camp-h" }, mark)),
         h("div", { className: "cc-now-in" }, c.groups.flatMap((ids, i) => [i ? h("span", { key: `a${i}`, className: "cc-now-apart" }, h("span", null, t(`now.group.apart${log}`))) : null,
-          h("ul", { key: i, className: `cc-now-grp${ids.length === 3 ? " is-three" : ""}`, role: "list", style: { "--n": Math.min(ids.length, 4), "--m": ids.length === 4 ? 2 : Math.min(ids.length, 3) } }, ids.map(id => member(id, c.place && c.place.id)))]))), ...c.groups.flat().map(sheet)];
+          h("ul", { key: i, className: "cc-now-grp", role: "list", style: { ...cols(ids.length), "--m": ids.length === 4 ? 2 : Math.min(ids.length, 3) } }, ids.map(id => member(id, c.place && c.place.id)))]))), ...c.groups.flat().map(sheet)];
     };
     // Where it comes from: the log's own word needs no more on screen than the session in the head; anything less is said.
     const party = block("party", "", h("div", { className: "cc-ph" }, crest(), h("h2", { className: "cc-ph-t", id: "cc-now-party-h" }, t("characters.partyName")),
       h("span", { className: "cc-ph-n" }, inFew(stateFew, [stateText, onePlace || !g.places.length ? "" : missing].filter(Boolean).join(" · "))), g.places.length ? h("span", { className: g.confirmed ? "cc-sr" : "cc-now-src" }, t(`now.group.src${log}`, { n })) : null,
       now.spots ? h("span", { className: "cc-ph-e" }, h("a", { className: "cc-act", ...ui.linkTo("map") }, ui.icon("map"), h("span", null, t("nav.map")))) : null),
-      h("ul", { className: "cc-now-camps", role: "list", style: { "--n": Math.min(now.party.length, 4) } }, camps.flatMap(camp)));
+      h("ul", { className: `cc-now-camps${tight ? " is-tight" : ""}`, role: "list", style: cols(size) }, camps.flatMap(camp)));
 
     // 4 · The last session, a volume of the log: its number and title, the way to it; the recap; and where it ended, in the
     // log's words, in place.
@@ -193,19 +197,19 @@
         h("div", { className: "cc-now-vol-b" }, h("h2", { className: "cc-now-l", id: "cc-now-last-h" }, t("now.last")),
           h("a", { className: "cc-now-vol-t", href: ui.href("session", n) }, now.sessionTitle ? sr(`${sess(n)}: `) : null, now.sessionTitle || sess(n)),
           h("p", { className: "cc-now-vol-f" }, played ? h("span", null, inFew(played, t("fact.playedFull", { date: played }))) : null, s && s.eventIds.length ? h("span", null, t("fact.eventsFull", { count: s.eventIds.length })) : null))),
-      h("div", { className: "cc-now-links" }, h("a", { className: "cc-btn", href: ui.href("recap", n) }, t("now.recap")), end ? toggle("closing", "cc-now-closing", "cc-btn ghost", h("span", null, t("now.closing"))) : null),
+      h("div", { className: "cc-now-links" }, h("a", { className: "cc-btn", href: ui.href("recap", n) }, ui.icon("recap"), t("recap.short")), end ? toggle("closing", "cc-now-closing", "cc-btn ghost", h("span", null, t("now.closing"))) : null),
       end ? h("p", { id: "cc-now-closing", className: "cc-now-closing", hidden: !isOpen("closing") }, end) : null);
 
     // 5 · To remember: the latest log's active effects that are nobody's alone, as written, with whom each one names (the party's
-    // seal when it names nobody: it is everybody's), and the last long rest, its day by the calendar's reading.
+    // seal when it names nobody: it is everybody's), and the last long rest when none of them tells it.
+    const rest = now.rest;
     const effect = (text, i) => {
       const ids = N.namedIn(m, text), key = `fx:${n}:${i}`, first = M.firstClause(text), cut = first.cut && text.length > 160, dom = `cc-now-fx-${i}`;      // a long one, by its first words, opens here
       return h("li", { key: i, className: "cc-well" }, ids.length && ids.length < now.party.length ? h("span", { className: "cc-figs" }, ids.map(id => ui.figure(person(id)))) : crest(),
-        h("p", { id: dom }, cut && !isOpen(key) ? `${first.text}…` : text), cut ? toggle(key, dom, "is-fx", sr(t("now.more"))) : null);
+        h("p", { id: dom }, cut && !isOpen(key) ? `${first.text}…` : text, rest && rest.effect === text ? [" ", ui.restFact(rest.text, true)] : null), cut ? toggle(key, dom, "is-fx", sr(t("now.more"))) : null);
     };
-    const rest = now.rest, restDay = !rest ? "" : rest.day == null ? rest.text : rest.text.replace(/^\s*\d+\s+\S+\s+\d+/, t("common.day", { n: rest.day }));
     const remember = now.effects.length || rest ? block("remember", "cc-panel", ui.panelHead("note", t("now.remember"), { id: "cc-now-remember-h" }), h("ul", { className: "cc-now-rem", role: "list" }, now.effects.map(effect),
-      rest ? h("li", { key: "rest", className: "cc-now-rest", title: rest.text }, ui.emblem("rest"), h("p", null, `${t("session.lastRest")}: `, h("b", null, restDay), restDay !== rest.text ? sr(` (${t("calendar.recordedAs", { date: rest.text })})`) : null)) : null)) : null;
+      rest && !rest.effect ? h("li", { key: "rest", className: "cc-well cc-now-rest" }, crest(), h("p", null, h("span", { "aria-hidden": "true" }, `${t("session.lastRest")}:`), ui.restFact(rest.text))) : null)) : null;
 
     // 6 · The longer lists, as tabs over one place, only those with something in them: how battles left whoever was captured or
     // escaped, with the event that says where they stand since; the open stories that are no member's own (theirs are with
@@ -228,10 +232,9 @@
     const open = tabs.length ? block("open", "cc-panel", h("h2", { id: "cc-now-open-h", className: "cc-sr" }, t("now.open")), ui.tabs({ id: "cc-now-tab", label: t("now.open"), on: tab, pick: id => ui.setLocal({ tab: id }), tabs }),
       tabs.map(x => ui.tabPanel({ id: "cc-now-tab", tab: x.id, on: x.id === tab }, x.id === tab ? x.body() : null))) : null;
 
-    // In the order they are read, on screen as in the page: on a phone the party comes before the last session; on a wide page
-    // that stands beside what has a deadline.
+    // In the order they are read, on screen as in the page: on a phone the party comes before the last session, the numbers last.
     const row = (key, ...els) => { const have = els.filter(Boolean); return have.length ? h("div", { key, className: `cc-now-row is-${key}${have.length > 1 ? " is-two" : ""}` }, ...have) : null; };
-    return h("div", { className: PAGE }, row("top", head, stats), ...(phone ? [deadlines, ongoing, party, last] : [row("due", deadlines, last), ongoing, party]), row("more", remember, open));
+    return h("div", { className: PAGE }, row("top", head, narrow ? null : stats), ...(narrow ? [deadlines, ongoing, party, last, stats] : [row("due", deadlines, last), ongoing, party]), row("more", remember, open));
   }
 
   Views.register({ id: "now", order: 50, section: { id: "now", has: N.has, render: renderSection } });

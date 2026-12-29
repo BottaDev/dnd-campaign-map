@@ -50,7 +50,7 @@
 .cc-bt-part>*+*{margin-top:18px;} .cc-bt-part .cc-plot-k{margin:0 0 10px;}
 
 /* How each one came out of it: a board with a tray per outcome, as wide as those it holds; what is told of them later, apart */
-.cc-bt-ended-h{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:2px 14px;margin-bottom:10px;} .cc-bt-ended-h>.cc-plot-k{margin:0;} .cc-bt-known{color:var(--muted);}
+.cc-bt-ended-h{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:2px 14px;margin-bottom:10px;} .cc-bt-ended-h>.cc-prof-h{margin:0;} .cc-bt-known{color:var(--muted);}
 .cc-bt-ends{display:flex;flex-wrap:wrap;gap:10px;}
 .cc-bt-end{flex:1 1 min(100%,calc(var(--n)*82px + 44px));min-width:0;display:flex;flex-wrap:wrap;align-content:flex-start;gap:12px;padding:12px;border:1px solid color-mix(in srgb,var(--tone,var(--gilt-dim)) 42%,var(--sec-line));border-radius:var(--r-page);
   background:radial-gradient(120% 100% at 0 0,color-mix(in srgb,var(--tone,transparent) 15%,transparent),transparent 72%),var(--sec);box-shadow:var(--sec-edge);}

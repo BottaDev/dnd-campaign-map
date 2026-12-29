@@ -130,6 +130,7 @@ const small = page => page.evaluate(() => [...document.querySelectorAll(".cc-now
 const openAll = async page => { for (let i = 0; i < 40; i++) { const shut = page.locator(".cc-now .cc-disc:not([open])>summary, .cc-now-more[aria-expanded=false]"); if (!await shut.count()) return; await shut.first().click(); } };
 const foldAll = async page => { for (let i = 0; i < 40; i++) { const open = page.locator(".cc-now .cc-disc[open]>summary, .cc-now-more[aria-expanded=true]"); if (!await open.count()) return; await open.first().click(); } };
 // Everything drawn inside the dashboard stays inside its page.
+const settled = page => page.evaluate(() => new Promise(done => { const m = document.querySelector(".cc-main"); let at = m.scrollTop, same = 0; const look = () => { same = m.scrollTop === at ? same + 1 : 0; at = m.scrollTop; if (same > 8) done(at); else requestAnimationFrame(look); }; requestAnimationFrame(look); }));      // a smooth scroll is over
 const outside = page => page.evaluate(() => { const box = document.querySelector(".cc-now").getBoundingClientRect();
   return [...document.querySelectorAll(".cc-now *")].filter(e => { const r = e.getBoundingClientRect(); return r.width && !e.closest(".cc-sr,.cc-now-wm,.cc-now-wmark") && (r.left < box.left - 0.5 || r.right > box.right + 0.5); }).map(e => e.className.baseVal || e.className || e.tagName); });      // the faint emblems behind a band are cut by it on purpose
 // Which of these end on the first screen, over the phones' bottom bar.
@@ -195,8 +196,8 @@ await check("now · as recorded: every block the campaign fills, on a computer a
     const shut = await holds(page), words = await text(page, ".cc-now");
     eq(each(k => /\b1 (arco|arc)$/.test(shut[k])), { Ayante: false, Ereldra: true, Mortis: true, Sorfon: true }, `${at}: an arc with its protagonist`);
     assert(!/undefined|null|\[object/.test(words), `${at}: nothing broken in the words`);
-    // The date, the numbers and what is owed without scrolling; on a computer, the last session and where everybody is too (AC-21).
-    eq(await inSight(page, [".cc-now-head", ".cc-now-stats", group1, ...(desk ? [".is-last", ".cc-now-camp-h"] : [])]), Array(desk ? 5 : 3).fill(true), `${at}: on the first screen`);
+    // The date, what is owed and where everybody is without scrolling; on a computer, the numbers and the last session too (AC-21).
+    eq(await inSight(page, [".cc-now-head", ".is-deadlines", ".cc-now-camp-h", ".cc-now-pc .cc-fig", ".cc-now-pc-n", ...(desk ? [".cc-now-stats", ".is-last"] : [])]), Array(desk ? 7 : 5).fill(true), `${at}: on the first screen`);
     // How battles left whoever is not free or got away, the first tab: a figure with its mark, the outcome in words, its session.
     eq([await tabs(page), await page.getAttribute(".cc-now [role=tab][aria-selected=true]", "data-tab")], [["fates 3", "arcs 1", "quests 7"], "fates"], `${at}: each list says how many it holds`);
     eq((await page.$$eval(".cc-now-fate", as => as.map(a => [!!a.querySelector(".cc-fig-m .cc-em"), a.querySelector(".cc-now-out").firstChild.textContent, a.getAttribute("href").split("/")[2]]))).map(x => x.join()).sort(), (en ? ["true,Escaped,event", "true,Was captured,event", "true,Was captured,event"] : ["true,Cayó en cautiverio,event", "true,Cayó en cautiverio,event", "true,Escapó,event"]), `${at}: what became of each, never "still"`);
@@ -230,7 +231,7 @@ await check("now · nothing said twice, nothing lost: folded, each dated commitm
 });
 
 await check("now · every width, both languages: the camps in a row where they fit, level portraits, nothing sticks out, open or shut", async () => {
-  for (const [width, h] of [[320, 568], [390, 844], [430, 932], [768, 1024], [1024, 768], [1366, 768], [1920, 1080], [844, 390]]) for (const lang of ["es-AR", "en"]) {
+  for (const [width, h] of [[320, 568], [390, 844], [430, 932], [768, 1024], [1024, 768], [1366, 768], [1920, 1080], [844, 390], [844, 280]]) for (const lang of ["es-AR", "en"]) {
     const phone = width < 720, { ctx, page } = await open({ viewport: { width, height: h }, isMobile: phone, hasTouch: width < 1100 }, "#/now", { data: "real", lang }), at = `${width} px, ${lang}`;
     await page.waitForSelector(".cc-now .cc-now-pc"); await height(page);
     if (width < 1100) assert(await page.evaluate(() => matchMedia("(pointer:coarse)").matches), `${at}: a finger`);
@@ -241,14 +242,14 @@ await check("now · every width, both languages: the camps in a row where they f
         cut: [...document.querySelectorAll(".cc-now *")].filter(e => { const s = getComputedStyle(e); return e.checkVisibility() && !e.closest(".cc-sr") && (s.webkitLineClamp !== "none" || s.textOverflow === "ellipsis") && (e.scrollHeight > e.clientHeight + 2 || e.scrollWidth > e.clientWidth + 2); }).length,
         over: [...document.querySelectorAll(".cc-now-rem .cc-figs,.cc-now-rem .cc-seal")].filter(e => box(e).right > box(e.parentElement.querySelector("p")).left).length };
     });
-    eq([look.rows, look.level], [phone ? 2 : 1, true], `${at}: the camps' rows, their portraits level`);
+    eq([look.rows, look.level], [width === 320 ? 2 : 1, true], `${at}: the camps' rows, their portraits level`);
     eq([look.cut, look.over, look.numbers], [0, 0, width === 320 || width === 768 ? 2 : 1], `${at}: no text cut, no portrait over the words; the four numbers in a row, two and two where they do not fit`);
     assert(look.strip <= (phone ? 112 : 200) && look.head <= (width === 320 ? 130 : phone ? 125 : 200), `${at}: the numbers and the head: ${look.strip}, ${look.head}`);
     eq(look.beside, width >= 1024, `${at}: the last session beside what has a deadline`);
     if (width >= 1024) assert(look.party <= 350, `${at}: the party in at most 350 px: ${look.party}`);
     if (width === 390) assert(look.party <= 470, `${at}: and 470 on a phone (600 before): ${look.party}`);
     eq([await outside(page), await fits(page)], [[], []], `${at}: nothing sticks out`);
-    if (h < 480) assert(await page.evaluate(() => document.querySelector(".cc-now-demands").getBoundingClientRect().bottom <= innerHeight), `${at}: on its side, what has a deadline whole on the first screen`);
+    if (h < 480) { eq(await inSight(page, [".cc-now-head", ".is-deadlines"]), [true, true], `${at}: on its side, the date and all that is owed on the first screen`); assert(look.party <= h - 48, `${at}: and the party whole on the next one: ${look.party}`); }
     await openAll(page);
     for (const x of ["quests", "arcs", "fates"]) { await pick(page, x);
       eq([await outside(page), await fits(page)], [[], []], `${at}, everything open, ${x}: nothing sticks out`);
@@ -339,8 +340,8 @@ await check("now · a number opens exactly what it counts: whatever search and f
     eq(said.map(([x]) => +/\d+/.exec(x)[0]), [4, 14, arcs.length - 1, 3], `${at}: the numbers`);
     // The two that stay here: what is owed and where they are, on top with the focus, as many as the number says.
     for (const [i, id, sel, n] of [[0, "cc-now-deadlines", ".is-deadlines a[href*='/commitment/']", 4], [3, "cc-now-party", ".cc-now-camp", 3]]) {
-      await press(i);
-      eq([await page.evaluate(() => { const e = document.activeElement, m = document.querySelector(".cc-main"), top = e.getBoundingClientRect().top - m.getBoundingClientRect().top; return [e.id, (top >= 0 && top < 24) || m.scrollTop + m.clientHeight >= m.scrollHeight - 1]; }), await page.locator(sel).count()], [[id, true], n], `${at}: ${id}`);
+      await press(i); await settled(page);
+      eq([await page.evaluate(() => { const e = document.activeElement, m = document.querySelector(".cc-main").getBoundingClientRect(), r = e.getBoundingClientRect(); return [e.id, (r.top >= m.top && r.top < m.top + 24) || (r.top >= m.top && r.bottom <= m.bottom)]; }), await page.locator(sel).count()], [[id, true], n], `${at}: ${id}`);
     }
     await press(1); await page.waitForSelector(".cc-main a[href*='/quest/']");
     eq([await page.inputValue(".cc-main .cc-search input"), await listed("quest"), hashOf(page)], ["", 14, "#/quests"], `${at}: the 14 in progress, no words left`);
@@ -428,6 +429,25 @@ await check("now · with a feature not loaded, its block is not there and the re
   }
 });
 
+await check("now · the block a number leads to lights up once, moved or not; none of it with reduced motion", async () => {
+  const data = Object.fromEntries(["sessions", "quests", "arcs", "battles", "commitments"].map(f => [f, json(`data/${f}.json`)]));
+  for (const [view, reducedMotion] of [[DESKTOP, "no-preference"], [PHONE, "no-preference"], [PHONE, "reduce"]]) {
+    const { ctx, page } = await open({ ...view, reducedMotion }, "#/now", { data }), at = `${view.viewport.width} px, ${reducedMotion}`, still = reducedMotion === "reduce";
+    await page.waitForSelector(".cc-now-pc"); await height(page);
+    for (const id of ["deadlines", "party"]) {
+      // Pressed from the keyboard's own click, so that nothing scrolls first; what is lit at once, and where the page is by then.
+      const lit = await page.evaluate(i => { const m = document.querySelector(".cc-main"), b = document.querySelectorAll(".cc-now-stats button")[i]; m.scrollTop = m.scrollHeight; const from = m.scrollTop; b.click();
+        return { moved: m.scrollTop !== from, lights: document.querySelector(".cc-now").getAnimations({ subtree: true }).filter(a => a.effect.pseudoElement === "::after" && a.effect.getKeyframes()[0].opacity === "0").map(a => [a.effect.target.id, a.effect.getTiming().duration <= 900, a.effect.getKeyframes().every(k => Object.keys(k).filter(x => !/offset|easing|composite/i.test(x)).join() === "opacity")]) }; }, id === "party" ? 1 : 0);
+      eq([lit.lights, lit.moved], [still ? [] : [[`cc-now-${id}`, true, true]], still], `${at}, ${id}: its light, alone, and a scroll that ${still ? "is over at once" : "takes its time"}`);
+      const end = await settled(page); eq(await page.evaluate(() => document.activeElement.id), `cc-now-${id}`, `${at}: the focus on it`);
+      assert(await page.evaluate(x => { const m = document.querySelector(".cc-main").getBoundingClientRect(), r = document.getElementById(x).getBoundingClientRect(); return r.top >= m.top - 1 && r.top < m.bottom - 100; }, `cc-now-${id}`), `${at}, ${id}: in view (${end})`);
+    }
+    await page.waitForFunction(() => !document.querySelector(".cc-now").getAnimations({ subtree: true }).length, null, { timeout: 3000 });
+    eq(await page.evaluate(() => ["deadlines", "party"].map(x => getComputedStyle(document.getElementById(`cc-now-${x}`), "::after").opacity)), ["0", "0"], `${at}: and nothing left of it`);
+    await ctx.close();
+  }
+});
+
 await check("now · commitments that go together: one block that says once what they share, each item its own icon and page; all of them on the card", async () => {
   const ids = ["ashardalon-heart", "ashardalon-white-stone", "ashardalon-page-666", "ashardalon-dis-castle"], sel = ".is-deadlines .cc-now-g", ICONS = { "ashardalon-heart": "heart", "ashardalon-white-stone": "gem", "ashardalon-page-666": "page", "ashardalon-dis-castle": "castle" };
   const real = json("data/commitments.json"), drawn = (page, at) => page.$$eval(`${at} .cc-em`, es => es.map(e => e.dataset.emblem));
@@ -440,7 +460,7 @@ await check("now · commitments that go together: one block that says once what 
   eq((await texts(page, `${sel} .cc-now-demand`)).filter(x => /Pendiente|Plazo|Ereldra/.test(x)), [], "what they share is not repeated");
   eq([await hrefs(page, `${sel} h3 a`), await page.locator(".cc-now input, .cc-now [role=checkbox]").count()], [["#/now/character/ashardalon"], 0], "who demands them; nothing to tick off");
   // The number leads to them, with the focus; the ones with no known deadline are the next line, once, to unfold there.
-  await page.locator(".cc-now-stats button").first().tap();
+  await page.locator(".cc-now-stats button").first().tap(); await settled(page);
   eq(await page.evaluate(() => [document.activeElement.id, Math.round(document.activeElement.getBoundingClientRect().top - document.querySelector(".cc-main").getBoundingClientRect().top) <= 16]), ["cc-now-deadlines", true], "the block on top, with the focus");
   eq(await text(page, ".is-deadlines .cc-now-undated summary"), "Sin plazoSin plazo conocido2", "right under the ones with a deadline, folded on a phone: how many there are");
   await page.locator(".cc-now-undated summary").tap();
@@ -489,13 +509,14 @@ await check("now · the log's own sentences open in place, all of them: the clos
     eq(await open1.locator(".is-state>a").getAttribute("href"), `#/now/session/${LAST}`, `${at}: and its source`);
     // Under her camp's row, with nobody else's place taken; the button closes it again.
     eq(await page.evaluate(() => { const r = e => document.querySelector(e).getBoundingClientRect(); return [r("#cc-now-pc-ereldra").top >= r(".cc-now-pc[data-pc=ereldra]").bottom, Math.abs(r("#cc-now-pc-ereldra").width - r(".cc-now-camps").width) < 1]; }), [true, true], `${at}: right under her`);
-    // To remember: whole, each with the portraits of those it names, or the party's seal; the last long rest with its day by
-    // the calendar, and the log's own wording for a screen reader and the mouse.
-    const mine = await page.$$eval(".cc-now-rem>.cc-well", ls => ls.map(l => [l.querySelector("p").textContent, l.querySelectorAll(".cc-fig-p").length, l.querySelectorAll(".cc-seal.is-party").length]));
+    // To remember: whole, each with the portraits of those it names, or the party's seal; the last long rest in the
+    // effect that tells it, with its day by the calendar, and the log's own wording for a screen reader and the mouse.
+    const mine = await page.$$eval(".cc-now-rem>.cc-well", ls => ls.map(l => [l.querySelector("p").firstChild.textContent, l.querySelectorAll(".cc-fig-p").length, l.querySelectorAll(".cc-seal.is-party").length]));
     assert(mine.length && mine.every(([x]) => es.sessions[LAST].effects.map(nb).includes(nb(x)) && !effects.includes(x)), `${at}: what is nobody's alone, as written: ${mine.join(" | ")}`);
     eq(mine.map(([x, figs, seal]) => [figs, seal].join()), mine.map(([x]) => { const k = ["Ayante", "Ereldra", "Mortis", "Sorfon"].filter(p => x.includes(p)).length; return k ? `${k},0` : "0,1"; }), `${at}: who each one names`);
     const rest = nb(es.sessions[LAST].ig.rest);
-    eq([await text(page, ".cc-now-rest p"), nb(await page.getAttribute(".cc-now-rest", "title"))], [`Último descanso largo: ${rest.replace(/^39 Horisal 867/, "Día 39")} (registrado como «${rest}»)`, rest], `${at}: the last long rest`);
+    const full = `Último descanso largo: ${rest.replace(/^39 Horisal 867/, "Día 39")} (registrado como «${rest}»)`;
+    eq([await page.locator(".cc-now-rest").count(), await page.$$eval(".cc-now-rem p:has(.cc-fact)", ps => ps.map(p => [p.firstChild.textContent, p.querySelector(".cc-fact-v").textContent, p.querySelector(".cc-sr").textContent, p.querySelector(".cc-fact").title].map(x => x.replace(/\u00a0/g, " "))))], [0, [[nb(es.sessions[LAST].effects.find(x => /^Sigue sin descanso largo/.test(x))), "Día 39", full, full]]], `${at}: the last long rest, once`);
     eq([await outside(page), await fits(page)], [[], []], `${at}: nothing sticks out`);
     await ctx.close();
   }

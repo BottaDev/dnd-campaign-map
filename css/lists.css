@@ -35,7 +35,7 @@
   .cc-page.is-desk:has(>.cc-qtabs)>.cc-sechead{margin:-4px 0 -8px;}
   .cc-page.is-desk>.cc-qtabs{--strip-pad:var(--page-x);margin:-14px calc(-1*var(--page-x)) 0;padding:0 var(--strip-pad);}
   .cc-qts{gap:6px;} .cc-qt{min-height:52px;padding:6px 10px 6px 7px;gap:4px 10px;} .cc-qt>.cc-facts{display:grid;gap:1px;}
-  .cc-qcols .cc-panel{padding:10px 10px 11px;} .cc-qcols .cc-ph{margin:0 2px 8px;} .cc-qcols .cc-sig:not(.cc-qt .cc-sig){--em:19px;width:32px;height:32px;}
+  .cc-qcols .cc-panel{padding:10px 10px 11px;} .cc-qcols .cc-ph{margin:0 2px 8px;}
   .is-ember>.cc-qts .cc-qt{padding-block:9px;} .is-ember>.cc-qts .cc-qt-lead{width:44px;} .is-ember>.cc-qts .cc-qt-lead>.cc-fig{--fig:44px!important;}
 }
 

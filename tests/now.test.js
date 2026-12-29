@@ -128,6 +128,27 @@ test("3c · the wheel's month and the day of the last long rest come from the ca
   assert.deepEqual([N.nowOf(build(vague)).rest.text, N.nowOf(build(vague)).rest.day], ["Some night at the inn", null]);
 });
 
+test("3c2 · the last long rest and the effect that tells it are one line only when the effect names the long rest and the very day the log gives", () => {
+  loadFeatures();
+  const raw = loadFrozenData(), upTo = no => { const r = clone(raw); Object.keys(r.sessions).filter(k => +k > no).forEach(k => delete r.sessions[k]); r.events = r.events.filter(e => e.session <= no); return r; };
+  const told = (r, code) => { const n = N.nowOf(build(r, code)); return { rest: n.rest, i: n.effects.indexOf(n.rest.effect), all: n.effects.length + n.party.reduce((k, p) => k + p.effects.length, 0) }; };
+  // 16 and 17 say "no long rest since the night of 39 Horisal"; 15, only that three of them had none "since the night before", and more.
+  for (const [no, one] of [[15, false], [16, true], [17, true]]) for (const code of ["en", "es-AR"]) {
+    const r = upTo(no), x = told(r, code), at = `session ${no}, ${code}`, es = loadFrozenContent("es-AR").sessions[no].effects;
+    assert.equal(x.rest.session, no); assert.equal(x.i >= 0, one, `${at}: one line, or two`);
+    if (one) assert.equal(x.rest.effect, (code === "en" ? raw.sessions[no].effects : es)[raw.sessions[no].effects.findIndex(e => /no long rest since the night of 39 Horisal/.test(e))], `${at}: the effect, word for word`);
+    else assert.equal(x.rest.effect, null, at);
+    assert.equal(x.all, raw.sessions[no].effects.length, `${at}: no effect lost`); assert.match(x.rest.text, /^39 Horisal 867/, `${at}: the log's own date kept`);
+  }
+  // Another night, a rest that is not the long one, another number that ends the same, or no date in the log: two lines.
+  const last = latestOf(raw), one = (effect, rest = "39 Horisal 867 — the night before") => { const r = clone(raw); Object.assign(r.sessions[last], { effects: [effect], ig: { ...r.sessions[last].ig, rest } }); return N.nowOf(Model.build(r, { locale: "en", t: I18N.createTranslator("en") })).rest.effect; };
+  assert.equal(one("No LONG REST since 39 horisal."), "No LONG REST since 39 horisal.");
+  ["No long rest since 38 Horisal.", "No long rest since 139 Horisal.", "No long rest since 39 Horisalia.", "No short rest since 39 Horisal.", "A long rest heals it."].forEach(x => assert.equal(one(x), null, x));
+  assert.equal(one("No long rest since 39 Horisal.", "Some night at the inn"), null);
+  // What names one member alone is on their card: the last long rest keeps its own line.
+  assert.equal(one("Mortis has had no long rest since 39 Horisal."), null);
+});
+
 test("3d · whoever a line of the log names, all of them, in the party's order; the same in both languages", () => {
   const en = build(loadFrozenData()), es = build(loadFrozenData(), "es-AR");
   assert.deepEqual(N.namedIn(en, "Mortis hears Ereldra, and Morgas answers."), ["ereldra", "mortis"], "once each, by name or alias");

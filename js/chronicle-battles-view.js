@@ -263,14 +263,14 @@
     const laters = [...new Set(ends.flatMap(g => g.lines.flatMap(l => l.personIds)))].map(pid => {
       const at = B.sidesOf(b, pid).map(x => x.participant).filter(x => x.later).pop() || B.fateOf(b, pid).participant;
       return { p: person(ui, pid), ...afterOf(ui, b, at) }; }).filter(x => x.later || x.mention);
-    const later = laters.length ? h("section", { key: "later", className: "cc-bt-laters" }, h("h2", { className: "cc-plot-k" }, tb(ui, "afterwards")),
+    const later = laters.length ? h("section", { key: "later", className: "cc-bt-laters" }, h("h2", { className: "cc-prof-h" }, tb(ui, "afterwards")),
       h("ul", { className: "cc-bt-later-l", role: "list" }, laters.map(({ p, later: l, mention }) => h("li", { key: p.id, className: "cc-bt-later" }, ui.figure(p, { size: 40 }),
         h("div", null, h("a", { className: "cc-a cc-bt-later-n", href: ui.href("character", p.id) }, p.name), l ? h("p", null, l.text) : null,
           h("span", { className: "cc-bt-refs" }, l ? evLink(l.eventId, () => ui.sessLabel(l.session)) : null, l && mention ? h("span", { className: "cc-sep" }, "·") : null, mention ? evLink(mention.eventId, () => tb(ui, "mention", { n: mention.session })) : null)))))) : null;
     const count = known ? ui.fact("character", tb(ui, "known", { count: known }), { cls: "cc-bt-known" }) : null;
     // What it was about: after everyone's outcome or, while it has ended for nobody, before the parts.
     const story = b.summary ? h("div", { key: "sum", className: "cc-bt-story" }, ui.more(b.summary, { key: b.id, cls: "cc-lead" })) : null;
-    const outcome = !ends.length ? [] : [h("div", { key: "ended", className: "cc-bt-ended" }, h("div", { className: "cc-bt-ended-h" }, h("h2", { className: "cc-plot-k" }, tb(ui, b.status === "ongoing" ? "soFar" : "atEnd")), count),
+    const outcome = !ends.length ? [] : [h("div", { key: "ended", className: "cc-bt-ended" }, h("div", { className: "cc-bt-ended-h" }, h("h2", { className: "cc-prof-h" }, tb(ui, b.status === "ongoing" ? "soFar" : "atEnd")), count),
       h("ul", { className: "cc-bt-ends", role: "list" }, board)), later, story].filter(Boolean);
 
     // ── The sides ── the first against the others (whoever is neutral, under them): each its name, its recorded result, its people
@@ -334,7 +334,7 @@
         whose.length ? h("span", { className: "cc-bt-to" }, figs(ui, whose, 26), h("span", { "aria-hidden": "true" }, `${tb(ui, "to")} ${whose.map(pname).join(", ")}`)) : null,
         e ? h("span", { className: "cc-bt-src" }, quote(e.id)) : null)];
       return h("li", { key: i }, e ? h("a", { className: "cc-tile", href: ui.href("event", e.id) }, body) : h("div", { className: "cc-well" }, body)); }));
-    const headed = (emblem, key, list) => (list.length ? h("section", { key, className: `cc-bt-${key}` }, h("h2", { className: "cc-plot-k" }, tb(ui, key)), came(emblem, list)) : null);
+    const headed = (emblem, key, list) => (list.length ? h("section", { key, className: `cc-bt-${key}` }, h("h2", { className: "cc-prof-h" }, tb(ui, key)), came(emblem, list)) : null);
     const changed = b.consequences.length + b.eventConsequences.length + b.rewards.length;
     const consequences = [headed("consequence", "consequences", b.consequences), headed("consequence", "fromEvents", b.eventConsequences), headed("reward", "rewards", b.rewards)];
 
@@ -349,12 +349,12 @@
         ...pages.map(p => ui.tabPanel({ id: tid, tab: p.id, on: p.id === tab, cls: `cc-bt-part cc-bt-${p.id}` }, ...p.body))];
     const quests = b.questIds.map(q => ui.relRow({ ...ui.questRow(m.questById.get(q)), key: q, emblem: "quest" }));
     const arcs = m.arcById ? b.arcIds.map(a => m.arcById.get(a)).filter(Boolean).map(a => { const r = ui.entityRow("arc", a, ""); return ui.relRow({ key: a.id, href: r.href, title: r.title, sub: r.sub, emblem: "arc" }); }) : [];
-    const h2 = (key, label) => h("h2", { key, className: "cc-h2" }, label);
+    const h2 = (icon, label) => h("h2", { key: "h", className: "cc-h2" }, ui.icon(icon), label);
 
     // Keyed by battle: another battle's page starts with its folds closed.
     const el = h("article", { key: b.id, className: "cc-bt" }, banner, h("p", { className: "cc-byline is-marked" }, byline), ends.length ? null : story, parts,
-      part("quests", quests.length, h2("h", tb(ui, "quests")), h("div", { className: "cc-rows" }, quests)),
-      part("arcs", arcs.length, h2("h", tb(ui, "arcs")), h("div", { className: "cc-rows" }, arcs)));
+      part("quests", quests.length, h2("quest", tb(ui, "quests")), h("div", { className: "cc-rows" }, quests)),
+      part("arcs", arcs.length, h2("arc", tb(ui, "arcs")), h("div", { className: "cc-rows" }, arcs)));
     return [{ kindLabel: t("kinds.battle") }, el];
   }
 
