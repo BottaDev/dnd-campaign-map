@@ -628,8 +628,10 @@
   // A label in a word or two, { words, doubt }: its first clause; "" (the page names the kind) when that is long, or when what
   // is left out doubts it («Su asesino, según dicen»): the doubt is then marked.
   const HEDGE = /seg[uú]n|dice|quiz|tal vez|proba|posib|possib|parece|supuest|presunt|perhaps|maybe|likely|said|suppos|alleg|apparent|seem|\?/i;
+  // So is it when the log takes back what the first clause says («Su vieja 'socia', nunca por voluntad de él»), or says it in quotes.
+  const TAKEN_BACK = /(^|\s)['"‘“«]|[,;:.]\s*(nunca|jamás|no|pero|aunque|ya no|never|not|but|though|no longer)\s/i;
   function shortTie(label, suspected) {
-    const s = str(label).split(/[,;:.]/)[0].trim(), hedged = HEDGE.test(label), words = s.length > MINI.words || (hedged && !HEDGE.test(s)) ? "" : s;
+    const s = str(label).split(/[,;:.]/)[0].trim(), hedged = HEDGE.test(label), words = s.length > MINI.words || TAKEN_BACK.test(label) || (hedged && !HEDGE.test(s)) ? "" : s;
     return { words, doubt: !!suspected || (hedged && !words) };
   }
   // Everyone somebody is tied to, each once with all their ties: by what the first means, the party before the rest; the ties in

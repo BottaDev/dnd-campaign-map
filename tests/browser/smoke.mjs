@@ -1233,6 +1233,7 @@ await check("characters · gallery, list and detailed: the same people in the sa
     const cass = (await page.textContent('.cc-main a[href$="/cassandra"]')).replace(/\u00a0/g, " ");
     assert(/Sesión 13 · Pike la trae de vuelta: vuelve a respirar/.test(cass) && !/Murió/.test(cass), `${at}: what came later speaks for her: ${cass}`);
     eq(await page.$$eval(`${PEOPLE} .cc-said`, es => es.filter(e => !/^S\d+Sesión \d+ · ./.test(e.textContent)).map(e => e.textContent)), [], `${at}: the log's words, always with their session`);
+    assert(/ · Alguna vez paladín; traicionado,/.test(await page.textContent('.cc-main a[href$="/zerxus"] .cc-said')), `${at}: a few words alone say too little`);
     eq(await page.$$eval(PEOPLE, as => as.filter(a => { const b = a.querySelector(".cc-face-b"), l = b.lastElementChild.getBoundingClientRect(), r = a.getBoundingClientRect(), f = a.querySelector(".cc-fig").getBoundingClientRect(); return b.children.length < 1 || r.bottom - Math.max(l.bottom, f.bottom) > 30; }).map(a => a.textContent)), [], `${at}: as tall as what it says`);
     for (const id of Object.keys(short)) { await to(id); eq([await cast(page), await cut(), await wide()], [short[id], [], false], `${at}, ${id}: detailed`); }
     await ctx.close();
@@ -3348,6 +3349,9 @@ await check("bar · the section on screen pressed again goes back to its top, wi
   const steps = await page.evaluate(() => history.length);
   await page.locator(".cc-bottom a[href='#/chronicle']").tap(); await page.waitForFunction(() => document.querySelector(".cc-main").scrollTop === 0, null, { timeout: 3000 });
   eq([await page.evaluate(() => history.length), await page.evaluate(() => location.hash)], [steps, "#/chronicle"], "pressed again: [steps, address]");
+  // The name of the site, pressed at home, too.
+  await page.locator(".cc-bottom a[href='#/now']").tap(); await page.waitForSelector(".cc-now"); await page.evaluate(() => { document.querySelector(".cc-main").scrollTop = 300; }); await page.waitForTimeout(120);
+  await page.locator(".cc-brand").tap(); await page.waitForFunction(() => document.querySelector(".cc-main").scrollTop === 0, null, { timeout: 3000 });
   await ctx.close();
 });
 await check("scroll · desktop: closing an entry gives the list back at the place it was left, whichever card was opened", async () => {

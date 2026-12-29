@@ -669,6 +669,9 @@ test("15b · a tie in a word or two: the log's first clause, else the kind's nam
   assert.equal(T("Su padre adoptivo, el minero que lo crió"), "Su padre adoptivo");
   assert.equal(T("Le dio su yelmo a cambio de un mechón de pelo; la besó bajo las estrellas"), "", "too long: the kind");
   assert.equal(T("", false), "");
+  // Nor kept when the log goes on to take it back, or says it in quotes: an old "associate" was never one by choice.
+  ["Su vieja 'socia', nunca por voluntad de él; lo torturó", "His old 'associate', never by choice; tortured him", "Su aliado, pero ya no", "Her friend, though no longer"].forEach(label => assert.equal(T(label), "", label));
+  assert.equal(T("Elías's horse; remembers her from an old camp"), "Elías's horse", "an apostrophe is no quote");
   // What is left out doubts what is kept: the kind's name with its «?», in both languages, however it is recorded.
   ["Su asesino, según dicen", "Su hermano, quizás", "Su patrón: eso parece", "His killer, or so they said", "Her brother, perhaps", "Su dios, probablemente"].forEach(label => [true, false].forEach(sure => assert.equal(T(label, sure), "?", label)));
   assert.equal(T("Dicen que es su presa entre las nieves"), "?", "too long and in doubt: the kind, in doubt");

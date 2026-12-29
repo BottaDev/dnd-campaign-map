@@ -77,7 +77,7 @@
 
   <!-- ═══ TOP BAR ═══ -->
   <header class="cc-top">
-    <a class="cc-brand" href="{{ homeHref }}" aria-label="{{ t.app.homeAria }}"><span class="cc-brand-k">{{ t.app.brandKicker }}</span><span class="cc-brand-t">{{ t.app.brandTitle }}</span></a>
+    <a class="cc-brand" href="{{ homeHref }}" onClick="{{ onRetap }}" aria-label="{{ t.app.homeAria }}"><span class="cc-brand-k">{{ t.app.brandKicker }}</span><span class="cc-brand-t">{{ t.app.brandTitle }}</span></a>
     <nav class="cc-tabs" aria-label="{{ t.app.sectionsAria }}">
       <div class="cc-tabs-in">
       <sc-for list="{{ nav }}" as="n">
@@ -2964,7 +2964,7 @@ class Component extends DCLogic {
       const facts=[...x.fates.map(k=>{ const over=this._overOf(k); return over&&last&&last.text===k.later.text?null:this.fateEl(k,!over); }), x.commitmentIds.length?dueEl(x.commitmentIds.length):null,
         f.now==="session"?nowEl():null, rest>0?this.factEl("relation",(x.ties.length?"+":"")+t("characters.ties",{count:rest})):null].filter(Boolean);
       return face(p,"",undefined,this.figureEl(p,this._markOf(x)),h("span",{className:"cc-face-b"},h("span",{className:"cc-face-h"},name(p),sub(what||(last||facts.length||x.ties.length?"":kind))),
-        last?h("span",{className:"cc-said"},h("b",{"aria-hidden":"true"},t("fact.session",{n:last.session})),h("span",{className:"cc-sr"},this.sessLabel(last.session)),` · ${cap(last.text.length<=SAY?last.text:M.firstClause(last.text).text).replace(/[.;:]$/,"")}`):null,
+        last?h("span",{className:"cc-said"},h("b",{"aria-hidden":"true"},t("fact.session",{n:last.session})),h("span",{className:"cc-sr"},this.sessLabel(last.session)),` · ${cap(last.text.length<=SAY?last.text:this._fewWords(last.text)).replace(/[.;:]$/,"")}`):null,
         tieLines(x),this.factsEl(facts))); };
     const grid=c=>h("div",{className:(mode==="list"?"cc-pls":"cc-faces")+(c.id==="party"?" is-party":"")+(full?" is-full":"")},c.shown.map(c.id==="party"?member:other));
     const list=!shown?null:this.tabPanelEl({ id:"cc-cat", tab:on, on:true, cls:"cc-dir-list" }, one||views.length<2&&!narrowed?grid(views[0])
@@ -2998,6 +2998,8 @@ class Component extends DCLogic {
   // How a battle left somebody, in the battle log's words and with its session: the past, never how they are today. What was
   // documented after a death speaks for it, by its first clause: «Murió» alone would read as if it were so today (_overOf).
   _overOf(x){ return x.fate==="dead"&&x.later&&x.later.session!=null?{ text:M.firstClause(x.later.text).text.replace(/[.;:]$/,""), session:x.later.session }:null; }
+  // A text by its first clause; by two when the first is no more than a few words («el coro», «alguna vez paladín»).
+  _fewWords(text){ const a=M.firstClause(text).text, b=a.length<30?M.firstClause(text.slice(a.length+1).trim()).text:""; return b?text.slice(0,text.indexOf(b,a.length)+b.length):a; }
   // The last words the logs have for somebody: a note, or what was documented after a battle.
   _lastSaid(p,x){ return [...p.notes.filter(n=>n.text),...x.fates.map(k=>k.later).filter(l=>l&&l.session!=null)].reduce((a,n)=>!a||n.session>=a.session?n:a,null); }
   // Somebody's kind as the logs write it; one they only mark as unknown («??») says what it is that they do not know.
@@ -3625,7 +3627,7 @@ class Component extends DCLogic {
     const cut=i=>{ const a=at[(i+N)%N], b=at[(i+1)%N]; return (a+(b<a?b+360:b))/2%360; }, from=cut(-1), turn=i=>Math.round((cut(i)-from+360)%360);
     const wash=nodes.map((n,i)=>`color-mix(in srgb,var(--${n.ties[0].family==="member"?"gilt-dim":`ev-${n.ties[0].family}`}) 30%,transparent) ${turn(i-1)}deg ${i===N-1?360:turn(i)}deg`);
     return h("section",{className:"cc-mm","aria-label":t("person.bonds")},
-      map.rest||all?h("button",{type:"button",className:"cc-mm-k","aria-expanded":all,onClick:()=>this.setState({ties:all?null:p.id},()=>this._move(document.querySelector(".cc-mm-sky"),[{opacity:.5},{opacity:1}],200))},all?t("graph.mini.less"):t("graph.mini.more",{n:map.rest})):null,
+      map.rest||all?h("button",{type:"button",className:"cc-mm-k","aria-expanded":all,onClick:()=>this.setState({ties:all?null:p.id},()=>this._move(document.querySelector(".cc-mm-sky"),[{opacity:.5},{opacity:1}],200))},all?t("graph.mini.less")+(map.rest?` · ${t("graph.mini.left",{n:map.rest})}`:""):t("graph.mini.more",{n:map.rest})):null,
       h("div",{key:N,className:"cc-mm-sky",style:{height:map.height}},h("div",{className:"cc-mm-wash",style:{top:cy-far,height:2*far,background:`conic-gradient(from ${from}deg,${wash})`}}),
         h("div",{className:"cc-mm-in","aria-hidden":"true"},h("svg",null,h("ellipse",{className:"cc-mm-o is-ticks",cx:"50%",cy,rx:"50%",ry}),h("ellipse",{className:"cc-mm-o",cx:"50%",cy,rx:"50%",ry}),h("circle",{className:"cc-mm-o",cx:"50%",cy,r:45}),lines),seals,h("span",{className:"cc-mm-c",style:{top:cy}},this.figureEl(p))),
         h("ul",{className:"cc-mm-in",role:"list"},nodes.map(n=>{ const o=m.personById.get(n.id);

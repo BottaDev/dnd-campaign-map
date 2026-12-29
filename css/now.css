@@ -39,7 +39,7 @@
 /* How much there is: four numbers, each the way to what it counts */
 .cc-now-stats ul{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px;height:100%;}
 .cc-now-stats li{display:grid;min-width:0;}
-.cc-now-stat{--em:24px;width:100%;display:grid;grid-template-columns:1fr 1fr;align-content:center;align-items:center;gap:2px 7px;padding:6px 1px;font:inherit;text-align:center;}
+.cc-now-stat{--em:24px;width:100%;min-height:var(--tap);display:grid;grid-template-columns:1fr 1fr;align-content:center;align-items:center;gap:2px 7px;padding:6px 1px;font:inherit;text-align:center;}
 .cc-now-stat>.cc-em{justify-self:end;color:var(--tone);filter:var(--ribbon-shadow);}
 .cc-now-stat>b{justify-self:start;font-family:var(--font-display);font-size:var(--fs-page);font-weight:700;line-height:.95;font-variant-numeric:lining-nums;color:var(--title);}
 .cc-now-stat>span:not(.cc-sr){grid-column:1/-1;max-width:100%;font-size:var(--fs-fine);font-weight:600;line-height:1.15;hyphens:auto;}

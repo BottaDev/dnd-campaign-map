@@ -332,6 +332,7 @@ await check("now · a number opens exactly what it counts: whatever search and f
     const { ctx, page } = await open(size, "#/quests", { data: asRecorded }), at = `${size.viewport.width} px`, phone = size === PHONE;
     const go = h => page.evaluate(x => { location.hash = x; }, h), leave = async (sel, words) => { await page.fill(sel, words); await page.waitForTimeout(60); };
     const press = i => page.locator(".cc-now-stats li>*").nth(i)[phone ? "tap" : "click"]();
+    if (phone) for (const width of [360, 390]) { await page.setViewportSize({ width, height: 699 }); await go("#/now"); await page.waitForSelector(".cc-now-stats"); eq(await page.$$eval(".cc-now-stats li>*", es => es.filter(e => e.getBoundingClientRect().height < 44).length), 0, `${width} px: to press`); }
     const now = async () => { await go("#/now"); await page.waitForSelector(".cc-now-stats"); return counts(page); };
     const listed = kind => page.evaluate(k => new Set([...document.querySelectorAll(`.cc-main a[href*='/${k}/']`)].map(a => a.getAttribute("href"))).size, kind);
     // Left on in Quests: words that match nothing, a status and whose. In Arcs: words, a status. In the Chronicle, whose
