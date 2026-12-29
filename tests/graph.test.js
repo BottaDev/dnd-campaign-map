@@ -3,7 +3,8 @@
 // validation code both ways; the ego network (expand / collapse), filters that never touch the data and only offer what
 // leaves something, the same people and ties in words as drawn, a deterministic radial layout nobody overlaps in, lines
 // and their words clear of other people, arrow-key navigation, the read helpers for other features, both languages, the
-// Taller keeping the new fields, performance.
+// Taller keeping the new fields, performance; the small map on a person's page: who is on it and in what order, a doubt
+// never lost by a shorter label, nobody on anybody at any width.
 "use strict";
 const test = require("node:test");
 const assert = require("node:assert/strict");
@@ -648,4 +649,58 @@ test("14 · performance: 300 people and 600 relations build, filter and lay out 
   for (let i = 0; i < 15; i++) { const t0 = process.hrtime.bigint(); run(); times.push(Number(process.hrtime.bigint() - t0) / 1e6); }
   times.sort((a, b) => a - b);
   assert.ok(times[7] < 10, `median ${times[7].toFixed(2)} ms`);
+});
+
+test("15 · the small map: everyone once, the ties that stand first, a doubt or an end last, one ruled out never", () => {
+  const m = buildFrozen("es-AR"), ids = id => G.tiedTo(m, id).map(x => x.id);
+  assert.deepEqual(ids("sorfon"), ["sorfons-mother", "dargan", "ayante", "pelor", "sarenrae", "aldis", "locus", "melissa", "gerard-cousland"], "by what the tie means; the suspected one last");
+  assert.deepEqual(G.tiedTo(m, "sorfon")[2].ties.map(k => k.edge.type), ["friend", "pact"], "two ties of one person: one figure");
+  assert.deepEqual(G.tiedTo(m, "ereldra").find(x => x.id === "eskliga").ties.map(k => [k.edge.type, k.edge.state === "past"]), [["enemy", false], ["binding", true]], "placed by the one that stands, not by the one that ended");
+  assert.deepEqual(G.tiedTo(m, "gilmore"), []);
+  assert.deepEqual(G.tiedTo(m, "nobody"), []);
+  // Only what is recorded: every tie is an edge of theirs, and each of theirs is there but those ruled out.
+  m.people.forEach(p => assert.deepEqual(G.tiedTo(m, p.id).flatMap(x => x.ties.map(k => k.edge.id)).sort(), [...(m.graph.edgesOf.get(p.id) || [])].filter(k => m.graph.edgeById.get(k).state !== "refuted").sort(), p.id));
+  const raw = fixture(); raw.npcs[1].relations[1].changes = [{ eventId: "e2", kind: "refute" }];
+  assert.deepEqual(G.tiedTo(build(raw), "fungrim").map(x => x.id), ["ereldra"], "ruled out: not drawn");
+});
+
+test("15b · a tie in a word or two: the log's first clause, else the kind's name; no doubt is ever lost", () => {
+  const T = (label, suspected) => { const x = G.shortTie(label, suspected); return x.words + (x.doubt ? "?" : ""); };
+  assert.equal(T("Su padre adoptivo, el minero que lo crió"), "Su padre adoptivo");
+  assert.equal(T("Le dio su yelmo a cambio de un mechón de pelo; la besó bajo las estrellas"), "", "too long: the kind");
+  assert.equal(T("", false), "");
+  // What is left out doubts what is kept: the kind's name with its «?», in both languages, however it is recorded.
+  ["Su asesino, según dicen", "Su hermano, quizás", "Su patrón: eso parece", "His killer, or so they said", "Her brother, perhaps", "Su dios, probablemente"].forEach(label => [true, false].forEach(sure => assert.equal(T(label, sure), "?", label)));
+  assert.equal(T("Dicen que es su presa entre las nieves"), "?", "too long and in doubt: the kind, in doubt");
+  assert.equal(T("Probable pariente", true), "Probable pariente?", "the words keep it, and the record says it too");
+  assert.equal(T("Probable pariente"), "Probable pariente", "said by the words themselves");
+  assert.equal(T("Su asesino", true), "Su asesino?");
+  // Every suspected tie of both campaigns is marked, and no other.
+  ["es-AR", "en"].forEach(code => [buildReal(code), buildFrozen(code)].forEach(m => m.people.forEach(p => G.tiedTo(m, p.id).forEach(x => x.ties.forEach(k =>
+    assert.equal(k.doubt, k.edge.certainty === "suspected", `${code}: ${p.id} – ${x.id}: ${k.label}`))))));
+});
+
+test("15c · where they stand: nobody on anybody nor on the middle, the button's corner free, the same every time", () => {
+  const crowd = fixture(); crowd.npcs.push(...Array.from({ length: 40 }, (_, i) => ({ id: `x${i}`, name: i % 3 ? `Person number ${i}` : `A person of a long name ${i}`, category: "person",
+    relations: [rel("loner", "A tie with some words", "A tie with some words", { type: G.TYPES[i % 5] === "patronage" ? "ally" : ["family", "romance", "friend", "ally", "rival"][i % 5] })] })));
+  const models = ["es-AR", "en"].flatMap(code => [buildReal(code), buildFrozen(code)]).concat(build(crowd));
+  let maps = 0;
+  models.forEach(m => m.people.forEach(p => [false, true].forEach(all => {
+    const t = I18N.createTranslator(m.locale || "en"), say = k => k.words || t(`graph.type.${k.edge.type}`), map = G.miniMap(m, p.id, { all, say }), n = G.tiedTo(m, p.id).length;
+    if (n < 3) return assert.equal(map, null, `${p.id}: too few to draw`);
+    maps++;
+    assert.equal(map.nodes.length, Math.min(n, all ? 12 : 6)); assert.equal(map.rest, n - map.nodes.length);
+    assert.deepEqual(G.miniMap(m, p.id, { all, say }), map);
+    const box = (q, half) => ({ x0: q.x * half - 54, x1: q.x * half + 54, y0: q.y - 24 - (q.up ? q.tall : 0), y1: q.y + 24 + (q.up ? 0 : q.tall) });
+    map.nodes.forEach(q => { const b = box(q, 124); assert.ok(b.y0 >= 0 && b.y1 <= map.height && Math.abs(q.x) <= 1, `${p.id}: ${q.id} inside`);
+      assert.ok(Math.hypot(q.x * 124, q.y - map.cy) >= 36 + 24 + 20, `${p.id}: ${q.id} clear of the middle`);
+      if (q.x > 0.3) assert.ok(b.y0 + 12 >= 44, `${p.id}: the corner of the button is free`); });
+    // 124: half the drawing on a phone of 390 px, where no name reaches another's (among eight to twelve with names of two full lines, their edges may); 89: of 320, where at least no name lies on a figure.
+    const over = (u, v) => Math.min(Math.min(u.x1, v.x1) - Math.max(u.x0, v.x0), Math.min(u.y1, v.y1) - Math.max(u.y0, v.y0)), fig = (q, half) => ({ x0: q.x * half - 24, x1: q.x * half + 24, y0: q.y - 24, y1: q.y + 24 });
+    map.nodes.forEach(a => map.nodes.filter(c => c !== a).forEach(c => {
+      assert.ok(over(box(a, 124), box(c, 124)) <= (all ? 20 : 0), `${p.id}${all ? " (all)" : ""}: ${a.id} on ${c.id}`);
+      if (!all) assert.ok(over(fig(a, 89), box(c, 89)) <= 0, `${p.id} on the narrowest phone: ${c.id}'s name on ${a.id}`);
+    }));
+  })));
+  assert.ok(maps > 60, `${maps} maps`);
 });
