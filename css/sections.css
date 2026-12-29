@@ -153,9 +153,8 @@
 .cc-node.is-open>.cc-node-row.is-path::before,.cc-tree-sub>.cc-node.is-pathline::before,.cc-tree-sub>.cc-node.is-pathnode::after{background:var(--tpath);}
 .cc-tree-sub>.cc-node.is-pathnode::before{background:linear-gradient(var(--tpath),var(--tpath)) 0 0/1px var(--elbow) no-repeat,var(--tline);}
 /* The open place */
-.cc-node-row.is-sel{border-color:var(--card-border-sel);background:var(--card-bg-sel);box-shadow:var(--card-shadow-sel);}
+.cc-node-row.is-sel{border-color:var(--card-border-sel);background:var(--card-bg-sel);box-shadow:inset 3px 0 0 var(--ribbon),var(--card-shadow-sel);}
 .cc-atlas .cc-node-row.is-sel .cc-node-n{color:var(--title);}
-.cc-node-row.is-sel::after{content:"";position:absolute;top:-3px;right:16px;width:0;height:15px;border:6px solid var(--ribbon);border-top:0;border-bottom-color:transparent;filter:var(--ribbon-shadow);pointer-events:none;}   /* over the map action, clear of the count */
 /* While searching: the places found, and the places around them only as context */
 .cc-atlas .cc-node-row.is-ctx .cc-node-n{color:var(--muted);font-weight:500;}
 .cc-node-row.is-ctx .cc-node-ico{opacity:.55;}
@@ -167,7 +166,6 @@
   .cc-node-lead{display:none;}
   .cc-node-a{gap:8px;padding-right:2px;}
   .cc-node-ev{margin-left:auto;padding-left:8px;}
-  .cc-node-row.is-sel::after{right:15px;}
 }
 /* The smallest phones: the names get the room — the count stays on each place's page */
 @media (max-width:359px){ .cc-atlas{--ind:14px;} .cc-node-ev{display:none;} }
