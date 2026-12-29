@@ -179,7 +179,11 @@
   function nodeShape(h, p, r, ui) {
     const cat = p.category, em = ui && ui.personEmblem(p), src = ui && ui.picOf(p);
     const e = r * 1.05, letter = !ui ? null : em !== "person" ? h("g", { key: "m", className: "cc-gn-e", transform: `translate(${-e / 2} ${-e / 2})` }, ui.emblem(em, { size: e })) : h("text", { key: "m", className: "cc-gn-m", dy: "0.35em" }, ui.letters(p));
-    if (src) return [h("circle", { key: "bg", className: "cc-gn-shape", r }), letter, h("image", { key: src, href: src, x: -r, y: -r, width: 2 * r, height: 2 * r, clipPath: "url(#cc-gclip)", preserveAspectRatio: "xMidYMid slice", onError: ev => { ev.currentTarget.style.display = "none"; } }), h("circle", { key: "rim", className: "cc-gn-rim", r })];
+    // Of anybody but a person the shape stays around the picture, as in the directory (css/people.css).
+    const shaped = cat === "deity" || cat === "creature" || cat === "faction", i = shaped ? r * 0.74 : r;
+    if (src) return [...(shaped ? nodeShape(h, { category: cat }, r) : [h("circle", { key: "bg", className: "cc-gn-shape", r })]), letter,
+      h("image", { key: src, href: src, x: -i, y: -i, width: 2 * i, height: 2 * i, clipPath: "url(#cc-gclip)", preserveAspectRatio: "xMidYMid slice", onError: ev => { ev.currentTarget.style.display = "none"; } }),
+      shaped ? null : h("circle", { key: "rim", className: "cc-gn-rim", r })];
     if (cat === "deity") return [h("circle", { key: "o", className: "cc-gn-shape", r }), h("circle", { key: "i", className: "cc-gn-inner", r: r - 5 }), letter];
     if (cat === "creature") return [h("path", { key: "d", className: "cc-gn-shape", d: `M0 ${-r}L${r} 0L0 ${r}L${-r} 0Z` }), letter];
     if (cat === "faction") return [h("path", { key: "s", className: "cc-gn-shape", d: `M${-r * 0.85} ${-r * 0.8}H${r * 0.85}V${r * 0.05}C${r * 0.85} ${r * 0.55} ${r * 0.4} ${r * 0.85} 0 ${r}C${-r * 0.4} ${r * 0.85} ${-r * 0.85} ${r * 0.55} ${-r * 0.85} ${r * 0.05}Z` }), letter];

@@ -6,7 +6,7 @@ Cómo sumar el retrato de un personaje a la Crónica. **Ninguno es obligatorio**
 
 ## Paso a paso
 
-1. **Prepará la imagen.** Cuadrada, con la cara centrada: se muestra dentro de un círculo, así que las esquinas no se ven.
+1. **Prepará la imagen.** Cuadrada, con la cara centrada: se muestra dentro de un círculo, así que las esquinas no se ven. Que la cara tenga luz: en las listas mide unos 38 px, y una imagen casi negra se pierde sobre el fondo de la página.
 
    | | |
    |---|---|
@@ -47,7 +47,7 @@ No hace falta tocar nada más: ni `sw.js` ni el código. El Taller del Cronista 
 
 ## Dónde se ve
 
-- **NPC, deidades, criaturas y facciones:** en todas partes: la sección Personajes, su ficha, las etiquetas con su nombre y el grafo de relaciones. El aro toma el color de su categoría.
+- **NPC, deidades, criaturas y facciones:** en todas partes: la sección Personajes, su ficha, las etiquetas con su nombre y el grafo de relaciones. El marco de su categoría sigue a la vista alrededor: el aro con puntas de una deidad, el rombo de una criatura, el estandarte de una facción.
 - **Los cuatro del grupo:** su símbolo de clase (`sealImg`) no cambia. Si alguna vez les ponés `portrait`, se usa solo en las figuras grandes (la *Galería*, la vista *Detallada* y su ficha); en el mapa, las listas y las etiquetas sigue su símbolo.
 
 ## Si no hay retrato, o no carga

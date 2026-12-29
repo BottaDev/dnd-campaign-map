@@ -175,7 +175,7 @@
 /* The small map of a person's ties (index.html: _tieMap). Its button stands in the corner, always free: it stays there when the map grows */
 .cc-ties{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;}
 .cc-mm{--fig:48px;position:relative;align-self:start;min-width:0;overflow:hidden;border:1px solid var(--deep-line);border-radius:var(--r-page);background:var(--deep);box-shadow:var(--well-shadow);}
-.cc-mm-sky{position:relative;margin:12px 0;animation:cc-in var(--mo-state) var(--ease);}
+.cc-mm-sky{position:relative;margin:12px 0;}
 .cc-mm-wash{position:absolute;width:100%;mask:radial-gradient(56% 54%,black 15%,transparent);}
 .cc-mm-in{position:absolute;inset:0;width:min(100% - 110px,320px);margin:0 auto;padding:0;list-style:none;}
 .cc-mm-in>svg{position:absolute;width:100%;height:100%;overflow:visible;}
@@ -190,6 +190,7 @@
 .cc-mm-nm{max-width:100%;font-size:var(--fs-meta);font-weight:600;line-height:1.2;overflow-wrap:break-word;} .cc-mm-n>a:hover .cc-mm-nm{text-decoration:underline;text-decoration-color:var(--gilt);text-underline-offset:3px;}
 .cc-mm-w{font-size:var(--fs-fine);font-weight:600;line-height:1.25;color:var(--ev);} .cc-mm-w.cc-gf-member{color:var(--gilt);}
 .cc-mm-k{position:absolute;top:0;right:0;z-index:1;min-width:44px;min-height:44px;padding:0 10px;border:0;border-radius:var(--r-page);background:none;font-size:var(--fs-meta);font-weight:600;color:var(--gilt);cursor:pointer;} .cc-mm-k:hover{text-decoration:underline;text-underline-offset:3px;}
+@media (max-width:374px){ .cc-mm-s{--em:12px;width:20px;height:20px;margin:-10px;} }
 /* The list with it: a line each, beside it where the page is wide */
 .cc-ties .cc-tiegrps{grid-template-columns:minmax(0,1fr);gap:14px;} .cc-ties .cc-tiegrps>.cc-prof-s{grid-column:auto;}
 .cc-ties .cc-prof-h{margin:0;padding-bottom:5px;border-bottom:1px solid var(--line);} .cc-ties .cc-prof-h>.cc-em{color:var(--ev);}

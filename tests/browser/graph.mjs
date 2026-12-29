@@ -753,6 +753,8 @@ await check("small map · «+N more» stays where it is with the focus on it, wh
   await page.keyboard.press("Enter"); await settle(page);
   eq([await at(), await page.$eval(".cc-mm", e => Math.round(e.getBoundingClientRect().top))], [before, top], "it did not move, nor what is over it");
   eq(await page.evaluate(() => [document.activeElement.className, document.activeElement.getAttribute("aria-expanded"), document.querySelectorAll(".cc-mm-n").length]), ["cc-mm-k", "true", 9], "the focus is still on it, everyone is there");
+  eq(await page.$$eval(".cc-mm-s", ss => { const c = ss.map(e => { const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2, r.width]; }); return c.some((a, i) => c.slice(i + 1).some(b => Math.hypot(a[0] - b[0], a[1] - b[1]) < a[2])); }), false, "no seal on another");
+  eq(await page.$eval("[data-blk=relations]>.cc-ph", h => { const a = h.querySelector(".cc-ph-t").getBoundingClientRect(), b = h.querySelector(".cc-ph-e").getBoundingClientRect(); return b.top < a.bottom; }), true, "the way to the graph, beside the heading");
   await page.keyboard.press("Tab");
   eq(await page.evaluate(() => document.activeElement.closest(".cc-mm-n") !== null), true, "then the people");
   await page.evaluate(() => { location.hash = "#/characters/character/percy"; }); await settle(page);
@@ -768,7 +770,7 @@ await check("small map · a tie in doubt dashed, with «?» and in words; the re
   const dash = await page.$$eval(".cc-mm-l", ls => ls.map(l => [l.classList.contains("is-suspected"), getComputedStyle(l).strokeDasharray !== "none"]));
   assert(dash.some(d => d[0]) && dash.every(d => d[0] === d[1]), "dashed: only what is suspected");
   assert(await page.$$eval(".cc-mm li a", as => as.some(a => /\?/.test(a.textContent) && /sin confirmar/.test(a.textContent))), "said, not only drawn");
-  eq(await page.$eval(".cc-mm-sky", e => getComputedStyle(e).animationName), "none", "nothing moves");
+  eq(await page.evaluate(() => document.getAnimations().length), 0, "nothing moves");
   // Beside the list where the page is wide; every tie of the tab in it, a line each.
   eq(await page.evaluate(() => { const a = document.querySelector(".cc-mm").getBoundingClientRect(), b = document.querySelector(".cc-tiegrps").getBoundingClientRect(); return a.right < b.left && Math.abs(a.top - b.top) < 2; }), true, "side by side");
   // A page without the graph's map (an older or missing file): the list, with its figures, and the summary's bonds.

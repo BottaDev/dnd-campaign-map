@@ -183,6 +183,7 @@ await check("now · as recorded: every block the campaign fills, on a computer a
     assert(/^(En 3 lugaresSeparados, en 3 lugares · Como los deja|In 3 placesSplit up, in 3 places · As the session)/.test(group), `${at}: as the log leaves them, not as last seen: ${group}`);
     eq(await camps(page), en ? ["Temple of Sarenrae: Ereldra | separately | Mortis", "The mountain above Vasselheim: Ayante", "Tyr's forge: Sorfon"]
       : ["Templo de Sarenrae: Ereldra | por separado | Mortis", "La montaña sobre Vasselheim: Ayante", "La forja de Tyr: Sorfon"], `${at}: two in one place, that the log leaves as two groups; the others, each at their place`);
+    if (desk) eq(await page.$$eval(".cc-now-camp-h>span:not(.cc-now-wm)", es => new Set(es.map(e => Math.round(e.getBoundingClientRect().top))).size), 1, `${at}: the places' names in one line`);
     // How much there is: each number, what its way leads to shows.
     eq(await counts(page), en ? [["4 open commitments", "BUTTON"], ["14 quests in progress", "#/quests"], ["4 active arcs", "#/arcs"], ["The party is in 3 places", "BUTTON"]]
       : [["4 compromisos abiertos", "BUTTON"], ["14 misiones en curso", "#/quests"], ["4 arcos activos", "#/arcs"], ["El grupo está en 3 lugares", "BUTTON"]], `${at}: the numbers`);

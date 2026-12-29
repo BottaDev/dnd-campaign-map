@@ -1693,7 +1693,10 @@ class Component extends DCLogic {
     try{ document.title=this._docTitle(); }catch(e){}
     this._restoring=true;
     const opened=!prev||this._prevView!==view||(!!prev.kind&&!this.state.isWide);        // the view was not on screen until now
-    if(main&&listVisible&&r.section!=="map"&&opened) main.scrollTop=this._scroll[view]||0;
+    if(main&&listVisible&&r.section!=="map"&&opened){
+      main.scrollTop=this._scroll[view]||0;
+      main.querySelectorAll(".cc-leafp").forEach(e=>e.getAnimations&&e.getAnimations().forEach(a=>a.cancel()));     // a section is there at once: its tabs' panels fade only when the tab changes
+    }
     const same=!!prev&&entryHash(prev)===entryHash(r);          // another tab of the open entry: read from its top, the strip where it was
     if(det&&r.kind&&!same) det.scrollTop=this._dscroll[routeHash(r)]||0;
     else if(det&&same&&prev.tab!==r.tab) this._tabTop(this._dscroll[routeHash(prev)]);
@@ -3001,7 +3004,7 @@ class Component extends DCLogic {
   _raceOf(p){ return !p.race||/\p{L}/u.test(p.race)?p.race||"":this.t("person.raceIs",{race:p.race}); }
   fateEl(x,after){
     const t=this.t, b=this.model.battleById.get(x.battleId), said=t(`battles.personal.${x.fate}`), later=x.later&&x.later.session!=null?x.later:null, over=after?null:this._overOf(x), no=over?over.session:x.session;
-    return this.factEl(over?"note":M.peer("battles").FATE_ICON[x.fate],[over?over.text:said,no!=null?t("fact.session",{n:no}):""].filter(Boolean).join(" ·\u00a0"),
+    return this.factEl(over?"note":M.peer("battles").FATE_ICON[x.fate],[over?over.text:said,no!=null?t("fact.session",{n:no}):""].filter(Boolean).join("\u00a0·\u00a0"),
       { key:`${x.battleId}:${x.fate}`, cls:"cc-fate", tone:over||later&&x.fate==="dead"||!LOUD_FATES.includes(x.fate)?undefined:M.peer("battles").FATE_ICON[x.fate], label:[`${said}: ${b.title}`,x.session!=null?this.sessLabel(x.session):"",later&&!after?`${t("characters.later",{session:this.sessLabel(later.session)})}: ${later.text}`:""].filter(Boolean).join(" · ") });
   }
   // The mark over the edge of somebody's figure: how the last battle that records it left them, when that is news and nothing
@@ -3545,7 +3548,7 @@ class Component extends DCLogic {
     p.factionIds.forEach(id=>{ const o=m.personById.get(id); chip(id," cat-faction",this.href("character",id),emblemOf(Icons.personEmblem(o)),o.name); });
     if(pl) chip("place","",this.href("place",pl.place.id),emblemOf(Icons.placeEmblem(pl.place)),pl.text,{title:t("person.placeFrom",{n:N.memberOf(m,p.id).place.session})});
     if(last){ const over=this._overOf(last), icon=over?"note":M.peer("battles").FATE_ICON[last.fate], no=over?over.session:last.session;
-      chip("fate",` is-fate tone-${over||!LOUD_FATES.includes(last.fate)?"unknown":icon}`,this.href("battle",last.battleId),emblemOf(icon),[over?over.text:t(`battles.personal.${last.fate}`),no!=null?t("fact.session",{n:no}):""].filter(Boolean).join(" ·\u00a0"),{title:m.battleById.get(last.battleId).title}); }
+      chip("fate",` is-fate tone-${over||!LOUD_FATES.includes(last.fate)?"unknown":icon}`,this.href("battle",last.battleId),emblemOf(icon),[over?over.text:t(`battles.personal.${last.fate}`),no!=null?t("fact.session",{n:no}):""].filter(Boolean).join("\u00a0·\u00a0"),{title:m.battleById.get(last.battleId).title}); }
     return this.entryHeadEl({ cls:`is-person cat-${cat}`, water:Icons.personEmblem(p), figure:this.figureEl(p,{big:true,...(x?this._markOf(x):null)}), tint:pc&&p.color?p.color:`var(--cat-${cat})`, title:p.name,
       kick:pc?null:[t(`personCategoryOne.${p.category}`),cap(this._raceOf(p))].filter(Boolean).join(" · ") },
       p.role?h("p",{className:"cc-ehead-role"},emblemOf(Icons.personEmblem(p)),h("span",null,p.role)):null, chips.length?h("div",{className:"cc-hchips"},chips):null);
@@ -3622,7 +3625,7 @@ class Component extends DCLogic {
     const cut=i=>{ const a=at[(i+N)%N], b=at[(i+1)%N]; return (a+(b<a?b+360:b))/2%360; }, from=cut(-1), turn=i=>Math.round((cut(i)-from+360)%360);
     const wash=nodes.map((n,i)=>`color-mix(in srgb,var(--${n.ties[0].family==="member"?"gilt-dim":`ev-${n.ties[0].family}`}) 30%,transparent) ${turn(i-1)}deg ${i===N-1?360:turn(i)}deg`);
     return h("section",{className:"cc-mm","aria-label":t("person.bonds")},
-      map.rest||all?h("button",{type:"button",className:"cc-mm-k","aria-expanded":all,onClick:()=>this.setState({ties:all?null:p.id})},all?t("graph.mini.less"):t("graph.mini.more",{n:map.rest})):null,
+      map.rest||all?h("button",{type:"button",className:"cc-mm-k","aria-expanded":all,onClick:()=>this.setState({ties:all?null:p.id},()=>this._move(document.querySelector(".cc-mm-sky"),[{opacity:.5},{opacity:1}],200))},all?t("graph.mini.less"):t("graph.mini.more",{n:map.rest})):null,
       h("div",{key:N,className:"cc-mm-sky",style:{height:map.height}},h("div",{className:"cc-mm-wash",style:{top:cy-far,height:2*far,background:`conic-gradient(from ${from}deg,${wash})`}}),
         h("div",{className:"cc-mm-in","aria-hidden":"true"},h("svg",null,h("ellipse",{className:"cc-mm-o is-ticks",cx:"50%",cy,rx:"50%",ry}),h("ellipse",{className:"cc-mm-o",cx:"50%",cy,rx:"50%",ry}),h("circle",{className:"cc-mm-o",cx:"50%",cy,r:45}),lines),seals,h("span",{className:"cc-mm-c",style:{top:cy}},this.figureEl(p))),
         h("ul",{className:"cc-mm-in",role:"list"},nodes.map(n=>{ const o=m.personById.get(n.id);
@@ -3648,7 +3651,7 @@ class Component extends DCLogic {
       const type=!e||member||e.type==="unknown"?"":t(`graph.type.${e.type}`), state=!e||member?[]:[["past","strained","refuted"].includes(e.state)?t(`graph.state.${e.state}`):"",doubt?t("graph.state.suspected"):""].filter(Boolean), kind=map&&!state.length?"":[type,...state].filter(Boolean).join(" · ");
       return this.tileEl({ key:`${k.personId}:${i}`, href:this.href("character",o.id), figure:map?[]:this.figureEl(o), title:o.name, cls:"cc-ptie"+(e&&["past","refuted"].includes(e.state)?" is-past":""), data:{"data-tie":e?e.id:undefined,title:map&&type||undefined} },
         h("span",{className:"cc-ptile-s"},member?t(p.memberIds.includes(o.id)&&!p.factionIds.includes(o.id)?"person.isMember":"person.belongs"):k.label),kind?h("span",{className:"cc-relkind"},kind):null); };
-    const graph=G&&Views.modesOf("characters").some(x=>x.id==="graph")?h("a",{className:"cc-btn ghost",href:routeHash({section:"characters",mode:"graph",modeId:p.id})},iconOf("relation"),t("person.openGraph")):null;
+    const graph=G&&Views.modesOf("characters").some(x=>x.id==="graph")?h("a",{className:"cc-btn ghost",href:routeHash({section:"characters",mode:"graph",modeId:p.id}),"aria-label":t("person.openGraph"),title:t("person.openGraph")},iconOf("relation"),t("graph.mode")):null;     // its name alone: beside the heading on any phone
     const list=h("div",{className:"cc-tiegrps"},groups.map(g=>h("section",{key:g.id||"all",className:"cc-prof-s","data-grp":g.id||undefined},g.id?h("h3",{className:`cc-prof-h ${tieCls(g.ties[0])}`},emblemOf(TIE_EMBLEM[g.id]),h("span",null,t(`graph.group.${g.id}`))):null,h("div",{className:"cc-ptiles"},g.ties.map(tile)))));
     return h("div",{className:"cc-prof-p","data-blk":"relations"},this.panelHeadEl("bond",t("person.relationships"),{n:total,end:graph}),map?h("div",{className:"cc-ties"},map,list):list);
   }

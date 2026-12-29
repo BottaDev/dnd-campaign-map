@@ -136,7 +136,7 @@
 .cc-now-rem>.cc-well{padding:10px 12px;}
 .cc-now-rem>li{--fig:32px;--em:24px;display:flex;align-items:center;gap:var(--sp-3);line-height:1.4;}
 .cc-now-rem p{flex:1;min-width:0;margin:0;} .cc-now-rem b{font-weight:600;color:var(--title);}
-.cc-now-rem .cc-fact{margin-left:6px;font-size:var(--fs-meta);color:var(--muted);}
+.cc-now-rem .cc-fact{display:inline-block;margin-left:6px;font-size:var(--fs-meta);line-height:inherit;white-space:nowrap;color:var(--muted);} .cc-now-rem .cc-fact>.cc-ico{display:inline-block;margin-right:5px;vertical-align:-.2em;}     /* on the sentence's line */
 .cc-now-more.is-fx{align-self:stretch;min-width:44px;margin:-10px -12px -10px 0;}
 
 /* 2, 6 · The tabs: how battles left them, the stories, the quests; and a battle under way */
@@ -206,7 +206,7 @@
   .cc-now-undated:is(div){display:flex;align-items:center;gap:14px;margin-top:12px;} .cc-now-undated:is(div) .cc-now-minis{flex:1;display:flex;flex-wrap:wrap;margin:0;gap:10px;}
   .cc-now-b.is-party>.cc-ph{margin-bottom:8px;} .cc-now-b.is-party>.cc-ph .cc-now-crest{--fig:36px;}
   .cc-now-camps{gap:16px;}
-  .cc-now-camp .cc-now-camp-h{--em:32px;gap:12px;min-height:48px;padding:6px 16px;font-size:var(--fs-body);}
+  .cc-now-camp .cc-now-camp-h,.cc-now-camp:has(.cc-now-apart) .cc-now-camp-h{--em:32px;gap:12px;min-height:48px;padding:6px 16px;font-size:var(--fs-body);}
   .cc-now-camp .cc-now-apart>span{top:12px;}
   .cc-now-pc{--fig:80px;padding-top:14px;}
   .cc-now-rem>li{--fig:38px;--em:28px;} .cc-now-rem>.cc-well{padding:13px 14px;} .cc-now-more.is-fx{margin:-13px -14px -13px 0;}
@@ -251,7 +251,7 @@
     .cc-now-b.is-party>.cc-ph{margin-bottom:4px;} .cc-now-b.is-party>.cc-ph .cc-now-crest{--fig:30px;} .cc-now-camps{gap:10px;}
     .cc-now-camp-h,.cc-now-camp:has(.cc-now-apart) .cc-now-camp-h{--em:24px;gap:10px;min-height:44px;padding:4px 12px;font-size:var(--fs-sec);}
     .cc-now-pc{--fig:54px;--halo:70% 90px at 20% 40px;display:grid;grid-template-columns:auto minmax(0,1fr);grid-auto-rows:min-content;align-content:start;gap:0 10px;padding:12px 10px 0;text-align:left;}
-    .cc-now-camp .cc-now-apart>span{top:-13px;} .cc-now-camp:has(.cc-now-apart) .cc-now-camp-h{padding-bottom:12px;}
+    .cc-now-camp .cc-now-apart>span{top:-13px;} .cc-now-camps:has(.cc-now-apart) .cc-now-camp-h.cc-now-camp-h{padding-bottom:12px;}     /* all of them: their words in one line */
     .cc-now-pc>.cc-fig{grid-row:1/5;} .cc-now-pc>:not(.cc-fig){grid-column:2;} .cc-now-pc h4{margin:4px 0 0;} .cc-now-pc .cc-now-more.is-pc{grid-column:1/-1;}
   }
 }
