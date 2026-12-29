@@ -226,7 +226,7 @@ One shared version of each, in `css/base.css` (sheets in `css/overlays.css`). Us
 | Piece | Markup | Notes |
 |---|---|---|
 | Section header | `.cc-sechead` > `h1.cc-sec-h` + `.cc-sec-sub` | One band: 44 px high from 720 px up, 48 at most on phones; the controls always beside the title, with their words from 720 px up. The Chronicle's, which has three views and the recap, gives its fact a line of its own while the page is narrower than 776 px. Controls (`.cc-seg`, `.cc-btn`) go at the end. Keep the subtitle under some 60 characters: on a phone a longer one takes a second line (it is never cut). Beside an open entry only the title and its fact stay. In a feature's view: `ui.sectionHead(title, sub)`. |
-| Block heading | `h2.cc-h2`, with a count in `.n` | Cormorant with the ✦. An icon as its direct child takes the ✦'s place. The mark holds to the first line of a long title, in a left padding of its own: set margins on a heading, not padding. In an entry it stands 32 px under the block before and 8 over its own (24 on phones in a battle's page, the longest one). |
+| Block heading | `h2.cc-h2`, with a count in `.n` | Cormorant with the ✦. An icon as its direct child takes the ✦'s place. The mark holds to the first line of a long title, in a left padding of its own: set margins on a heading, not padding. In an entry it stands 32 px under the block before and 8 over its own (24 on phones in a battle's page, the longest one). The parts of a battle's and an arc's page carry the icon of what they hold; a quiet heading over tiles is `.cc-prof-h`. |
 | Part of a block | `h3.cc-h3` | Source Sans 600. In an entry's tab, `.cc-prof-h`: quiet, over tiles. |
 | Field label | `.cc-flabel`; `dt` in `.cc-def`; `.cc-note-k`, `.cc-why-k`, `.cc-where-k`, `.cc-plot-k`, `.cc-pn-k`… | The one label style, whatever it names: add a new name to that rule in `base.css`. Never gold. |
 | "Sesión N" | see the right | Never broken in two, and one look for each use ✓. **A label** (over a title, at the head of its events, on a fold): `.cc-sess`, 600 in `--body` with lining figures, at the size of the line it is in; 15 px at the head of its events. **A link** to the session: a link's look (`.cc-a`), with the size and weight of its line. **Inside a sentence or a row of data**: it inherits everything. A button or a tile that leads to a session keeps the look of that button. |
@@ -263,7 +263,7 @@ One shared version of each, in `css/base.css` (sheets in `css/overlays.css`). Us
 
 | Piece | Class | Notes |
 |---|---|---|
-| Panel, tile, well | `.cc-panel`, `.cc-tile`, `.cc-well` | The three surfaces of a section's desk (`.cc-page.is-desk`): [UX_V2_DESIGN_SYSTEM.md](UX_V2_DESIGN_SYSTEM.md#1-tres-superficies). A `.cc-tile` always leads somewhere. |
+| Panel, tile, well | `.cc-panel`, `.cc-tile`, `.cc-well` | The three surfaces of a section's desk (`.cc-page.is-desk`): [UX_V2_DESIGN_SYSTEM.md](UX_V2_DESIGN_SYSTEM.md#1-tres-superficies). A `.cc-tile` always leads somewhere. On phones the seal in a panel's head is 32 px, the same in every section. |
 | Event card | `.cc-card.ev-<family>` | ① kind: icon and type (and the day or session only when the group header does not already say it) ② title and two lines of summary ③ a quiet chevron. The colour only tints the icon and the left edge. |
 | Compact line | `a.cc-line` | An entry in one line: [Compact and detailed](#compact-and-detailed). |
 | Session, quest, person | `.cc-tile.cc-vol` (and `.cc-cover`, the latest), `.cc-tile.cc-qt.tone-<tone>`, `.cc-tile.cc-face` | The volume with its number on the spine; the quest with whoever gave it and whose it is; the figure over its name. |
@@ -295,7 +295,7 @@ A fact is an icon and few words: *≈ Día 41 · hora no registrada*, *S17*, *3*
 
 ### Compact and detailed
 
-One choice for every list, *Compacta* (the default) or *Detallada*, kept in this browser (`chronicle-prefs.view`, written only when chosen ✓, and always then: pressing the one already lit is a choice too ✓). In a view: `ui.view` says which, `ui.density()` draws the switch. In the Chronicle it shares the switch with the calendar: *Compacta · Detallada · Calendario*.
+One choice for every list but the Characters', who have three views of their own (*Galería · Lista · Detallada*). *Compacta* (the default) or *Detallada*, kept in this browser (`chronicle-prefs.view`, written only when chosen ✓, and always then: pressing the one already lit is a choice too ✓). In a view: `ui.view` says which, `ui.density()` draws the switch. In the Chronicle it shares the switch with the calendar: *Compacta · Detallada · Calendario*.
 
 **The compact line**, `ui.line({href, ids, icon, icoCls, kind, title, end, facts, why, open, current, data})`, is an `a.cc-line`: a tile with the icon (`.cc-evico`), the title, and at the end (`.cc-line-e`) what tells it from the others: portraits, facts.
 
@@ -346,7 +346,7 @@ One choice for every list, *Compacta* (the default) or *Detallada*, kept in this
 | Pressed | What has a body is raised (`--elev`); words that act turn ivory; the main button darkens. Every button, chip, tab and row has it ✓: it is the answer a finger gets, because the browser's own tap flash is off. A link in text and a fold only brighten, as under the pointer. |
 | Focus (keyboard) | A 2 px gold outline, 2 px away (inside the element where its box clips); ivory over the map. |
 | Current option | Raised (`--elev`), brighter and heavier, a gold line under it. With `forced-colors`, the system's pair for what is selected (`Highlight`, `HighlightText`) ✓. |
-| Open entry | Raised, gilt-edged, with the ribbon hanging from its top edge. |
+| Open entry | Raised, gilt-edged, with the ribbon hanging from its top edge; in a list of rows, Places included, the ribbon runs down its left edge. |
 | Disabled | Half opacity and the "not allowed" cursor, from one rule in `base.css` ✓; the attribute says it too. |
 | Nothing here | `.cc-empty`: a dashed plate, quiet words and the way out. The Taller's lists use the same look (`.cc-tl-empty`). |
 | Loading | `.cc-loading`: one quiet line in the middle of the page, no spinner. |

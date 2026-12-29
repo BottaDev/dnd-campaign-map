@@ -86,14 +86,14 @@ Cada sección tiene una pieza que la hace reconocible:
 | Crónica | El día, con su número grande, y la guía de días al costado, que marca el que se está leyendo |
 | Sesiones | La tapa carmesí de la última y la estantería de tomos con el número en el lomo |
 | Misiones | Pestañas por estado y el panel «Con plazo» |
-| Personajes | Los cuatro retratos y el directorio por categoría, una por vez |
+| Personajes | Las figuras del grupo y el directorio por categoría, una por vez, en galería, lista o fichas detalladas |
 | Combates | El resultado en el color de la pieza y cuántos terminaron cómo |
 | Arcos | El capítulo con quien lo protagoniza |
 | Lugares | El índice del atlas |
 
 **Lo que se supo después manda.** Si alguien murió en un combate y los registros cuentan algo posterior, se muestra eso con su sesión («Pike la trajo de vuelta · S13»), no «Murió». El desenlace del combate sigue en la ficha del combate.
 
-**Una ventana baja** (un teléfono acostado) junta fecha y números en una fila y achica categorías y retratos: lo que vence entra entero en la primera pantalla.
+**Una ventana baja** (un teléfono acostado) deja la fecha en un renglón, pasa los números al final y achica categorías y retratos: lo que vence entra entero en la primera pantalla.
 
 ## 6. Movimiento
 
@@ -106,6 +106,7 @@ Cada sección tiene una pieza que la hace reconocible:
 - Solo se mueven `transform` y `opacity`. Nada se repite sin fin.
 - Un panel que se cierra deja una copia inerte que se va en 170 ms: el estado, el historial y el foco no la esperan.
 - Con `prefers-reduced-motion` no se mueve nada, tampoco lo que anima el código (`_still()`).
+- Lo que se abre se lee desde el primer cuadro: arranca a media opacidad, nunca en cero. El detalle, en [Motion](DESIGN_SYSTEM.md#motion).
 
 ## 7. Cuándo usar qué
 

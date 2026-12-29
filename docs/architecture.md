@@ -157,7 +157,7 @@ Nothing personal leaves the browser. What is kept, and where:
 | Storage | Key | Content |
 |---|---|---|
 | `localStorage` | `chronicle-lang` | Interface language (`es-AR` by default, or `en`). |
-| `localStorage` | `chronicle-prefs` | Chronicle grouping and orders (`groupBy`, `chronicleOrder`, `sessionsOrder`) and how much every list says (`view`: `compact`, the default, or `detailed`; `state.density` in the page), written only when the visitor picks them, so defaults are never frozen — and every time they do, also the option already lit: another tab may have stored a different one. |
+| `localStorage` | `chronicle-prefs` | Chronicle grouping and orders (`groupBy`, `chronicleOrder`, `sessionsOrder`) and how much every list says (`view`: `compact`, the default, or `detailed`; `state.density` in the page), and how the Characters are seen, a choice of their own (`people`: `auto`, `gallery`, `list` or `detailed`; settled once by `migratePrefs`), written only when the visitor picks them, so defaults are never frozen — and every time they do, also the option already lit: another tab may have stored a different one. |
 | `localStorage` | `chronicle-favorites`, `chronicle-recent` | Favourites and recently viewed, stored as `{ v: 1, items }`. |
 | `localStorage` | `chronicle-tour-version`, `chronicle-tour-completed`, `chronicle-tour-invite` | Onboarding flags: the version they refer to (`3`), the completed tours (`["main","map","search"]`), the dismissed welcome (`dismissed`). |
 | `localStorage` | `chronicle-docs` | Legacy per-event title/summary overrides (`DocsStore`), still read if present; no current screen writes them. |
