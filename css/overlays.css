@@ -50,7 +50,7 @@
 .cc-gl-lore{width:22px;height:22px;color:var(--lore);}
 /* ── A sheet: a panel with no room in its place — «Más», the filters on phones and in low windows ──
    From the bottom edge, over the bars: its name and its ✕, what it holds (only this scrolls), its buttons always in view. */
-.cc-sheet-back{position:fixed;inset:0;z-index:var(--z-sheet);background:var(--scrim);animation:chr-pop var(--mo-quick) ease both;}
+.cc-sheet-back{position:fixed;inset:0;z-index:var(--z-sheet);background:var(--scrim);animation:cc-fade var(--mo-quick) ease both;}
 .cc-sheet,.cc-sheet-ghost{position:fixed;left:0;right:0;bottom:0;z-index:calc(var(--z-sheet) + 1);display:flex;flex-direction:column;max-width:720px;max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px - env(safe-area-inset-top));margin:0 auto;padding:0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);overflow:hidden;overscroll-behavior:contain;background:var(--popup-bg);border-radius:var(--r-page) var(--r-page) 0 0;box-shadow:var(--frame),var(--sheet-shadow);animation:cc-up var(--mo-panel) var(--ease) both;}
 .cc-sheet-ghost{animation:none;pointer-events:none;}     /* on its way out (_leave) */
 .cc-app .cc-sheet:focus,.cc-app .cc-sheet:focus-visible{outline:none;}
@@ -78,9 +78,8 @@
 
 /* First visit: a welcome card to the guided tour — not a modal: no backdrop, the page stays usable, two answers (start /
    not now). Above the bottom bar on phones. */
-.cc-welcome{grid-area:page;position:absolute;z-index:var(--z-welcome);right:max(24px,env(safe-area-inset-right));bottom:max(24px,env(safe-area-inset-bottom));width:min(420px,calc(100vw - 48px));max-height:calc(100% - 46px);overflow-y:auto;overscroll-behavior:contain;padding:20px 22px 14px;border-radius:var(--r-sm);border:1px solid var(--popup-border);background:var(--popup-bg);box-shadow:var(--frame-in),var(--dialog-shadow);animation:cc-welcome-in .4s cubic-bezier(.2,.8,.2,1) both;}
+.cc-welcome{grid-area:page;position:absolute;z-index:var(--z-welcome);right:max(24px,env(safe-area-inset-right));bottom:max(24px,env(safe-area-inset-bottom));width:min(420px,calc(100vw - 48px));max-height:calc(100% - 46px);overflow-y:auto;overscroll-behavior:contain;padding:20px 22px 14px;border-radius:var(--r-sm);border:1px solid var(--popup-border);background:var(--popup-bg);box-shadow:var(--frame-in),var(--dialog-shadow);animation:cc-up var(--mo-panel) var(--ease) both;}
 .cc-welcome:focus{outline:none;}
-@keyframes cc-welcome-in{0%{opacity:0;transform:translateY(18px)}100%{opacity:1;transform:none}}
 .cc-welcome-top{display:flex;align-items:center;gap:13px;}
 .cc-welcome-seal{flex:none;width:48px;height:48px;border-radius:50%;background:url("../assets/icon-bund-der-vier.png") center/cover,var(--pin-bg);border:2px solid var(--gilt);box-shadow:0 0 0 4px var(--well),var(--float-shadow);}
 .cc-welcome-k{margin:0;}

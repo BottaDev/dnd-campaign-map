@@ -371,3 +371,14 @@ test("21 · every colour, size or space a page asks for exists: a name nobody de
   // The name is written whole inside var(): one put together on the way could not be checked.
   scripts.forEach(({ f, src }) => assert.doesNotMatch(src, /var\(\$\{/, `${f}: var(\${…})`));
 });
+
+test("22 · movement: only transform and opacity; what is to be read starts from half its strength; one fade never lies under another", () => {
+  const frames = sheets.flatMap(({ f, src }) => [...src.matchAll(/@keyframes ([\w-]+)\{((?:[^{}]*\{[^{}]*\})*)\}/g)].map(m => ({ f, name: m[1], body: m[2] })));
+  assert.ok(frames.length > 4, "found the movements");
+  frames.forEach(({ f, name, body }) => [...body.matchAll(/([\w-]+):/g)].forEach(m => assert.match(m[1], /^(transform|opacity)$/, `${f}: ${name} moves ${m[1]}`)));
+  // From nothing: only what lies behind or over something in sight, and the pulse round a pin.
+  assert.deepEqual(frames.filter(x => /(?<!\d)0%\{[^}]*opacity:0[;}]/.test(x.body)).map(x => x.name), ["cc-fade"], "from nothing");
+  const uses = every.filter(r => /animation:[^;]*cc-fade/.test(r.body)).map(r => r.sel); assert.ok(uses.length && uses.every(s => /^\.cc-(sheet-back|map-hi)/.test(s)), `cc-fade: ${uses}`);
+  says(".cc-app details[open]>:not(summary)", /animation:cc-fold /, "a fold only moves: it may open inside a tab's panel, which fades");
+  assert.match(html, /c\.matches\("\.cc-docbar,\.cc-leafp,:has\(\.cc-leafp\)"\)\) this\._move\(c,\[\{opacity:\.5\}/, "an entry comes in the same way, and leaves out the panel that has its own");
+});

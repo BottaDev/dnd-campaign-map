@@ -3,13 +3,15 @@
 html,body{height:100%;margin:0;background:#0e0d0c;color-scheme:dark;}
 *{box-sizing:border-box;}
 ::selection{background:var(--selection);}
-@keyframes chr-pulse{0%,100%{box-shadow:var(--pin-shadow),0 0 0 0 var(--pin-pulse)}50%{box-shadow:var(--pin-shadow),0 0 0 9px transparent}}
-@keyframes chr-pop{0%{opacity:0}100%{opacity:1}}
-@keyframes cc-up{0%{transform:translateY(24px);opacity:0}100%{transform:none;opacity:1}}
-@keyframes cc-in{0%{transform:translateY(6px);opacity:0}100%{transform:none;opacity:1}}
-/* A section comes in, and so does what a fold holds: once, and short */
-.cc-page{animation:chr-pop var(--mo-state) ease;}
-.cc-app details[open]>:not(summary){animation:cc-in var(--mo-state) var(--ease);}
+/* What is to be read can be read from its first frame: from half its strength, never under a second fade (a fold may open inside a tab
+   that fades: it only moves). Only a backdrop and the sharp map start from nothing: cc-fade. */
+@keyframes chr-pulse{0%{opacity:1}100%{transform:scale(1.7);opacity:0}}
+@keyframes cc-fade{0%{opacity:0}}
+@keyframes chr-pop{0%{opacity:.5}}
+@keyframes cc-up{0%{transform:translateY(24px);opacity:.5}}
+@keyframes cc-in{0%{transform:translateY(4px);opacity:.5}}
+@keyframes cc-fold{0%{transform:translateY(-4px)}}
+.cc-app details[open]>:not(summary){animation:cc-fold var(--mo-state) var(--ease);}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;}}
 @media (prefers-reduced-motion:reduce){ .cc-app ::before,.cc-app ::after,.cc-tour ::before,.cc-tour ::after{animation:none!important;transition:none!important;} }     /* what is drawn, which * does not reach: the folds' marks */
 
@@ -422,7 +424,7 @@ a.cc-fact{min-height:var(--tap);} a.cc-fact:hover .cc-fact-v{text-decoration:und
 .cc-leaf:focus-visible{outline-offset:-3px;}
 .cc-leaf.is-on{color:var(--title);background:linear-gradient(var(--gilt-wash),transparent);}
 .cc-leaf.is-on>.cc-em{color:var(--gilt);}
-.cc-leaf::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--gilt);transform:scaleX(0);transition:transform var(--mo-state) var(--ease);}
+.cc-leaf::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--gilt);transform:scaleX(0);}
 .cc-leaf.is-on::after{transform:none;}
 .cc-leaf-n{font-size:var(--fs-meta);font-variant-numeric:lining-nums;color:var(--muted);}
 .cc-leafp:not([hidden]){animation:cc-in var(--mo-state) var(--ease);}

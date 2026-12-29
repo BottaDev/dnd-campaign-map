@@ -1374,7 +1374,7 @@ class Component extends DCLogic {
     this.findRefs = Object.fromEntries(Object.keys(FIND_STATE).map(k=>[k,el=>{ this._findEls[k]=el; }]));
     this.headRef   = el=>{ this._headEl=el; };
     // The chosen tab, brought whole into a strip wider than its place (a phone's): only the strip moves, never the page.
-    this._tabInView = el=>{ const s=el&&el.parentElement; if(!s||s.scrollWidth<=s.clientWidth) return; const a=el.offsetLeft-28, b=el.offsetLeft+el.offsetWidth+28; if(a<s.scrollLeft) s.scrollLeft=a; else if(b>s.scrollLeft+s.clientWidth) s.scrollLeft=b-s.clientWidth; };
+    this._tabInView = el=>{ const s=el&&el.parentElement; if(s) this._slide(s,el); if(!s||s.scrollWidth<=s.clientWidth) return; const a=el.offsetLeft-28, b=el.offsetLeft+el.offsetWidth+28; if(a<s.scrollLeft) s.scrollLeft=a; else if(b>s.scrollLeft+s.clientWidth) s.scrollLeft=b-s.clientWidth; };
     // A strip wider than its place says so at the edge that hides something (stripEdges), from its first size on.
     this._stripRO = typeof ResizeObserver==="undefined"?null:new ResizeObserver(es=>es.forEach(e=>{ const s=e.target.closest(".cc-leaves"); if(s&&s.isConnected) stripEdges(s); else this._stripRO.unobserve(e.target); }));
     this._stripRef = el=>{ if(el&&this._stripRO) [el,...el.querySelectorAll(".cc-leaf")].forEach(x=>this._stripRO.observe(x)); };
@@ -1872,9 +1872,15 @@ class Component extends DCLogic {
 
   // ── Movement the stylesheets cannot give: only opacity and transform, short, and none for who asks for none ──
   _still(){ return !Element.prototype.animate||matchMedia("(prefers-reduced-motion:reduce)").matches; }
-  _move(el,frames,ms,easing){ return el&&!this._still()?el.animate(frames,{duration:ms,easing:easing||"cubic-bezier(.2,.7,.2,1)"}):null; }
-  // Another entry in the reading pane: what is under its bar comes in, the bar stays.
-  _enter(){ const doc=this._detailEl&&this._detailEl.querySelector(".cc-doc"); if(doc) [...doc.children].forEach(c=>{ if(!c.classList.contains("cc-docbar")) this._move(c,[{opacity:0},{opacity:1}],200); }); }
+  _move(el,frames,ms,easing,pseudoElement){ return el&&!this._still()?el.animate(frames,{duration:ms,easing:easing||"cubic-bezier(.2,.7,.2,1)",pseudoElement}):null; }
+  // Another entry in the reading pane: what is under its bar comes in, the bar stays (and .cc-leafp, that comes in by itself).
+  _enter(){ const doc=this._detailEl&&this._detailEl.querySelector(".cc-doc"); if(doc) [...doc.children].forEach(c=>{ if(!c.matches(".cc-docbar,.cc-leafp,:has(.cc-leafp)")) this._move(c,[{opacity:.5},{opacity:1}],200); }); }
+  // The line under a strip's chosen tab slides there from the tab left, or from where it was on its way.
+  _slide(s,el){
+    const o=s._on, go=s._go, mid=x=>x.offsetLeft+x.offsetWidth/2; s._on=el; if(!o||o===el||!o.isConnected||o.offsetTop!==el.offsetTop) return;
+    const m=go&&go.playState==="running"?new DOMMatrix(getComputedStyle(o,"::after").transform):{e:0,a:1}; if(go) go.cancel();
+    s._go=this._move(el,[{transform:`translateX(${mid(o)+m.e-mid(el)}px) scaleX(${m.a*o.offsetWidth/el.offsetWidth})`},{transform:"none"}],200,null,"::after");
+  }
   // A sheet is taken off the page at once (its state, its history entry and the focus never wait): what is seen going down is
   // a picture of it, that nothing can touch or read.
   _leave(el){
