@@ -1406,6 +1406,10 @@ class Component extends DCLogic {
     this._mqH=()=>{ this.setState({isMobile:this._mqMobile.matches,isWide:this._mqWide.matches,isTouch:this._mqTouch.matches,isLow:this._mqLow.matches}); this.reflow(); };
     [this._mqMobile,this._mqWide,this._mqTouch,this._mqLow].forEach(mq=>{ if(mq.addEventListener) mq.addEventListener("change",this._mqH); else mq.addListener(this._mqH); });
     window.addEventListener("resize",this.reflow);
+    // --kb: how much of the page the phone's keyboard lies over.
+    const vv=window.visualViewport, root=document.documentElement;
+    this._onVv=()=>root.style.setProperty("--kb",`${Math.max(0,Math.round(root.clientHeight-vv.height*vv.scale))}px`);
+    if(vv) vv.addEventListener("resize",this._onVv);
     this._onHash=()=>this._routeChanged();
     window.addEventListener("hashchange",this._onHash);
     this._onKey=e=>this._handleKey(e);
@@ -1535,6 +1539,7 @@ class Component extends DCLogic {
     this.viewport.detach();
     [this._mqMobile,this._mqWide,this._mqTouch,this._mqLow].forEach(mq=>{ if(mq.removeEventListener) mq.removeEventListener("change",this._mqH); else mq.removeListener(this._mqH); });
     window.removeEventListener("resize",this.reflow);
+    if(window.visualViewport) window.visualViewport.removeEventListener("resize",this._onVv);
     window.removeEventListener("hashchange",this._onHash);
     document.removeEventListener("keydown",this._onKey);
     ["keydown","pointerdown","click"].forEach(n=>document.removeEventListener(n,this._onModality,true));
