@@ -3627,11 +3627,12 @@ class Component extends DCLogic {
     const cut=i=>{ const a=at[(i+N)%N], b=at[(i+1)%N]; return (a+(b<a?b+360:b))/2%360; }, from=cut(-1), turn=i=>Math.round((cut(i)-from+360)%360);
     const wash=nodes.map((n,i)=>`color-mix(in srgb,var(--${n.ties[0].family==="member"?"gilt-dim":`ev-${n.ties[0].family}`}) 30%,transparent) ${turn(i-1)}deg ${i===N-1?360:turn(i)}deg`);
     return h("section",{className:"cc-mm","aria-label":t("person.bonds")},
-      map.rest||all?h("button",{type:"button",className:"cc-mm-k","aria-expanded":all,onClick:()=>this.setState({ties:all?null:p.id},()=>this._move(document.querySelector(".cc-mm-sky"),[{opacity:.5},{opacity:1}],200))},all?t("graph.mini.less")+(map.rest?` · ${t("graph.mini.left",{n:map.rest})}`:""):t("graph.mini.more",{n:map.rest})):null,
+      map.rest||all?h("button",{type:"button",className:"cc-mm-k","aria-expanded":all,onClick:()=>this.setState({ties:all?null:p.id},()=>this._move(document.querySelector(".cc-mm-sky"),[{opacity:.5},{opacity:1}],200))},all?t("graph.mini.less"):t("graph.mini.more",{n:map.rest})):null,
       h("div",{key:N,className:"cc-mm-sky",style:{height:map.height}},h("div",{className:"cc-mm-wash",style:{top:cy-far,height:2*far,background:`conic-gradient(from ${from}deg,${wash})`}}),
         h("div",{className:"cc-mm-in","aria-hidden":"true"},h("svg",null,h("ellipse",{className:"cc-mm-o is-ticks",cx:"50%",cy,rx:"50%",ry}),h("ellipse",{className:"cc-mm-o",cx:"50%",cy,rx:"50%",ry}),h("circle",{className:"cc-mm-o",cx:"50%",cy,r:45}),lines),seals,h("span",{className:"cc-mm-c",style:{top:cy}},this.figureEl(p))),
         h("ul",{className:"cc-mm-in",role:"list"},nodes.map(n=>{ const o=m.personById.get(n.id);
-          return h("li",{key:n.id,className:"cc-mm-n"+(n.up?" is-up":""),style:{left:`${50+50*n.x}%`,top:n.y}},h("a",{href:this.href("character",o.id),title:this._tieWords(n)},this.figureEl(o),h("span",{className:"cc-mm-t"},h("span",{className:"cc-mm-nm"},o.name),n.ties.map(k=>this._tieEl(k))))); }))));
+          return h("li",{key:n.id,className:"cc-mm-n"+(n.up?" is-up":""),style:{left:`${50+50*n.x}%`,top:n.y}},h("a",{href:this.href("character",o.id),title:this._tieWords(n)},this.figureEl(o),h("span",{className:"cc-mm-t"},h("span",{className:"cc-mm-nm"},o.name),n.ties.map(k=>this._tieEl(k))))); }))),
+      all&&map.rest?h("p",{className:"cc-mm-r"},t("graph.mini.left",{n:map.rest})):null);
   }
   // Their quests: first the active ones that are their own (or, for anyone outside the party, the active ones), then the rest —
   // the party's, those that only name them, the closed ones.

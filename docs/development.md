@@ -231,7 +231,7 @@ All paths are relative and navigation uses hash URLs, so the app works from the 
 
 ## Updating the screenshots
 
-The screenshots in `docs/images/` are real captures of the app (Spanish interface, headless Chromium), saved as WebP (quality 0.8). `docs/images/redesign/`, `docs/images/ux-overhaul/` and `docs/images/ux-v2/` are not among them: they hold the before/after pictures of [the redesign's report](qa/UI_UX_FINAL_REPORT.md) and of the visual overhauls ([V1](qa/UX_CHANGELOG.md), [V2](qa/UX_V2_CHANGELOG.md)), records that are never retaken.
+The screenshots in `docs/images/` are real captures of the app (Spanish interface, headless Chromium), saved as WebP (quality 0.8). `docs/images/redesign/`, `docs/images/ux-overhaul/`, `docs/images/ux-v2/` and `docs/images/ux-v3/` are not among them: they hold the before/after pictures of [the redesign's report](qa/UI_UX_FINAL_REPORT.md) and of the visual overhauls ([V1](qa/UX_CHANGELOG.md), [V2](qa/UX_V2_CHANGELOG.md), [V3](qa/UX_V3_CHANGELOG.md)), records that are never retaken.
 
 | Image | Route | Viewport |
 |---|---|---|

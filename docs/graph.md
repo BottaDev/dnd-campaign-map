@@ -244,7 +244,7 @@ rules `.cc-mm*` / `.cc-ties` in `css/graph.css`) from three pure functions here,
   with all their ties, by what the first one means (`GROUPS`), the party first in each. Ties in doubt or over come after
   the ones that stand, one that was ruled out never. This order is all the "importance" there is: none is recorded. The
   first six are on the map and in the summary's *Vínculos*.
-- `shortTie(label, suspected)` → `{words, doubt}`: the label's first clause, up to 20 letters; `""` = the page names the kind
+- `shortTie(label, suspected)` → `{words, doubt}`: the label's first clause, up to 20 letters — never one the log then takes back or says in quotes («Su vieja 'socia', nunca por voluntad de él») —; `""` = the page names the kind
   instead (`graph.type.*`). A clause whose doubt is in the part left out («Su asesino, según dicen») is not used either: the
   kind, with «?». `HEDGE` lists the words of doubt of both languages; a third language adds its own there.
 - `miniMap(model, id, {all, say})` → `{nodes, height, cy, rest}`, `null` under three: where each stands, in pixels but `x`
