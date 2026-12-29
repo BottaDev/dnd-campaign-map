@@ -92,8 +92,11 @@ day when it is another date (*registrado como «40 Horisal 867»*) and the sessi
 calendar that does not tell its months: no wheel, and the words say so.
 
 **The numbers** — *Compromisos*, *Misiones en curso*, *Arcos activos*, *Lugares del grupo*: an emblem, a number and a word or
-two, each the way to exactly what it counts: the open commitments (moves to block 1, with the focus), the active quests, the
-arcs under way, the party's places (`group.places`; moves to block 4; *Últimos lugares* when the log does not confirm them). No
+two, each the way to exactly what it counts: the open commitments (block 1), the active quests, the
+arcs under way, the party's places (`group.places`; block 4; *Últimos lugares* when the log does not confirm them). The two that stay on the
+page bring their block into view, no further than needed, and give it the focus; it lights up once (900 ms, opacity only, the
+next press cuts it short), so that where the number leads is seen even when nothing moved. With reduced motion, no light and no
+smooth scroll. No
 filter changes a number, and `ui.linkTo(section, want)` clears the search and the filters left at its destination. One whose
 feature is absent, or that has none, is left out. `spots` (the positions marked on the whole map) is not shown as a number of the
 party's: it only decides whether the party's heading links to the map.
@@ -117,21 +120,32 @@ party's: it only decides whether the party's heading links to the map.
    a fold that says how many, the log's active effects that name them **alone**, whole, with their source.
 5. **Para recordar** — the active effects that name nobody, or several members, as recorded, with the portraits of whom each one
    names (`namedIn`; the party's seal when it names nobody or everybody) — one of more than 160 characters by its first clause,
-   opening in place —; and the last long rest (`rest`, from the session's `ig.rest`), its date said as the campaign's day when the
-   calendar can read it (`rest.day`, `peer("calendar").readDay`: *Día 39*), the log's wording kept for a screen reader and in the
-   tooltip.
+   opening in place —; and the last long rest (`rest`, from the session's `ig.rest`), drawn by `ui.restFact` as on the session's
+   page: the campaign's day when the calendar can read it (`peer("calendar").readDay`: *Día 39*), the log's wording for a screen
+   reader and in the tooltip. When one of those effects already tells it (`rest.effect`) the two are one line: the effect, word
+   for word, and the day after it. It does only when its English original names the *long rest* and the very day of `ig.rest`
+   (*39 Horisal*): sessions 16 and 17, not 15, whose effect gives no date and says more. No effect is ever dropped.
 6. **The tabs** (`ui.tabs`), only those with something in them, each with how many: **Secuelas de combates** (`fates`: whoever was
    captured or got away with a recorded situation since — `later` —, a figure with the mark of its outcome, linked to the event that
    tells it; a past result alone is history and stays in the battle log), **Historias abiertas** (active arcs that are no member's
    own), **Misiones del grupo** (latest update first) and **Objetivos registrados** (`objectives` of active quests; none is today).
    Arcs and quests end with the way to the whole section. No list is cut short.
 
-On a phone the party comes before the last session (1, 3, 4, 2, 5, 6): it is what is asked first at the table.
+On a phone, upright or on its side (`ui.sheets`), the numbers leave the head and close the first part: the date, 1, 3, 4, 2, the
+numbers, 5, 6. What is asked first at the table comes first; two of the numbers only lead to what is over them.
 
-The composition follows the page's width, not the screen's (`@container page`): a phone's (four numbers in a row, demands two by
-two, camps of one side by side, the portrait beside the name from 340 px); from 640 px a tablet's (four demands in a row, all the
-camps in a row); from 940 px the desk's (the volume upright beside the deadlines, *Para recordar* beside the tabs). Below 330 px
-the numbers go two by two and the tabs lose their emblems, so that everything fits.
+The composition follows the page's width, not the screen's (`@container page`):
+
+| Page | Composition |
+|---|---|
+| under 326 px | the demands, the camps and the numbers two by two; the tabs lose their emblems |
+| from 326 px, a phone | the demands, the party and the numbers, each a row of four; a camp's band stands its emblem over the place; a member's numbers are the foot of their card, edge to edge. Where a name has a word of nine letters or more, or the party is five or more, the camps go two by two (`.is-tight` = the row of four) |
+| from 640 px, a tablet | the numbers two by two beside the date; all the camps in a row, five or six members in rows of three |
+| from 940 px, the desk | the last session beside the deadlines, *Para recordar* beside the tabs; up to six members in a row |
+| from 1100 px | one or two commitments with no deadline stand beside the one group that has one, not under it (`.is-beside`) |
+
+In a low window (480 px or less, a phone on its side) the date is one line and the demands one row, so that the day and all that is
+owed fit in 280 px; the party comes next, the portraits beside the names, whole in one more screen.
 
 ### Commitments that go together
 
@@ -202,13 +216,13 @@ person appears in a later session, the tile says so).
 ## Tests
 
 `tests/now.test.js`: stand-in peers with and without the v1.5 and v1.6 additions; the real campaign (every effect once, every
-quest on a card or below, Ashardalon's demands one group); groups whose deadlines or sources differ; the month and the day of the last long rest, by the calendar and only by it; whom a line names; the group after
+quest on a card or below, Ashardalon's demands one group); groups whose deadlines or sources differ; the month and the day of the last long rest, by the calendar and only by it; which effect tells that rest, session by session; whom a line names; the group after
 each recorded session and every state on small fixtures; the cast, its filters and its options, with and without the other features; roles of the real active quests and whose each one is; each `now.*`
 code both ways; the Taller.
 
 `tests/browser/now.mjs`, on the tests' frozen campaign and on fixtures: the order of the blocks at each width; the wheel against the
-calendar's own month; the numbers against their destinations; the first screen; each dated commitment once, with its emblem; every
-width from 320 to 1920 px in both languages, open and shut and in each tab (the camps' rows and level portraits, no portrait over
+calendar's own month; the numbers against their destinations, and the light on the two that stay; the first screen; each dated commitment once, with its emblem; every
+width from 320 to 1920 px and two low windows in both languages, open and shut and in each tab (the camps' rows and level portraits, no portrait over
 the words, nothing cut nor wider than its page, 44 px targets measured as the area that really answers); few records and many
 deadlines; one feature not loaded; a battle under way behind no tab; what opens in place; beside an entry; keyboard; `partyAt` and
 who is where at 320 px; a session without events. The filters are tested on the page in `tests/browser/smoke.mjs`
