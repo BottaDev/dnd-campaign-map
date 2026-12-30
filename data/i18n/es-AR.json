@@ -158,7 +158,7 @@
     },
     "s12_06": {
       "title": "La forja de Tyr",
-      "summary": "Los encargos están listos. Tyr le da a Ayante el Yelmo del Portador de la Ira (?) gratis —hace que los enemigos le teman, mientras su cabeza siga sobre sus hombros— y le entrega a Sorfon una armadura de placas reforjada a partir de su vieja cota de malla, estampada con los ojos de búho dwendalianos. El espíritu de un soldado tuerto, Aldis (?), está atrapado en el metal y puede invocarse como aliado en cada combate; la armadura perteneció alguna vez a Gerard Cousland (?), probablemente pariente de Sorfon.",
+      "summary": "Los encargos están listos. Tyr le da a Ayante el Yelmo del Portador de la Ira (?) gratis —hace que los enemigos le teman, mientras su cabeza siga sobre sus hombros— y le entrega a Sorfon una armadura de placas reforjada a partir de su vieja cota de malla, estampada con los ojos de búho dwendalianos. El espíritu de un soldado tuerto, Aldis (?), está atrapado en el metal y puede invocarse como aliado en cada combate; la armadura perteneció alguna vez a Erik Cousland, probablemente pariente de Sorfon.",
       "igLabel": "Día 40 · La forja de Tyr, High Pass"
     },
     "s12_07": {
@@ -485,6 +485,86 @@
       "title": "Detrás del armario de las escobas",
       "summary": "Adentro huele a ciruelas y frutos del bosque: arbustos, vainas y hojas, una tierra de otro color que la de la montaña, y luz de sol, aunque es de noche. En el piso hay un sátiro tirado, fumado con su pipa, que toma a Sorfon por un guardia que viene a llevárselo: 'estás invadiendo mi privacidad'. Sorfon solo quiere el yelmo de su amigo. ¿Todavía no retiraron esas cosas? ¿Y dónde está? 'En casa': en otro lugar, dice el sátiro. Cuando le preguntan por el yelmo y por la armadura de Sorfon, toca la armadura de placas, y de ella sale un espectro: Aldis. 'Maestro, ¿por qué me sacaste a esta hora?' 'Yo no te dije que salgas.'",
       "igLabel": "Día 40 · La forja de Tyr, High Pass"
+    },
+    "s18_01": {
+      "title": "La mitad de la evidencia",
+      "summary": "El espíritu que salió de la armadura de Sorfon es un soldado pelado, de bigote, con una cicatriz y sin el brazo derecho. ¿Por qué lo invocaron, si no hay combate? Sorfon no lo llamó; fue el sátiro, admite, a través de la armadura, para mostrar que es inocente. El yelmo que buscan ya lo retiraron hace rato, y la armadura también: uno lo tiene el amigo de Sorfon, y la otra la lleva puesta él, la mitad de la evidencia. El armario da al hogar del sátiro: estanterías de madera fina que terminan en espirales, hojas y vainas, piso de tierra, paredes de hojas y, en el centro, en lugar de techo, el cielo de la noche. Acogedor, dice Sorfon. ¿Hay algo para beber?",
+      "igLabel": "Día 40 · La forja de Tyr, High Pass"
+    },
+    "s18_02": {
+      "title": "Un trago que cambia de color",
+      "summary": "Una niebla violeta, y aparecen unos taburetes y una mesa ratona. El sátiro trae limonada; Sorfon quiere licor, y con un gesto su vaso se vuelve del color de la miel y huele a whisky añejo. Se lo toma de un trago y lo disfruta más de lo que le pega (Constitución 18). Hace servir uno para Aldis también, pero lo atraviesa: esos tiempos ya pasaron para él. Después Sorfon presiona al sátiro hasta que bebe con ellos (Intimidación 22). Empieza el hipo, los vasos pasan del púrpura al verde y a un blanco que es leche y licor a la vez, y con uno más alcanza: el vaso se rompe en el piso y el sátiro cae detrás, inconsciente. Sorfon lo acomoda en un asiento y le da unas palmaditas en la cabeza.",
+      "igLabel": "Día 40 · La forja de Tyr, High Pass"
+    },
+    "s18_03": {
+      "title": "Batallas cortas, ejércitos pequeños",
+      "summary": "Acomodado en su asiento, Sorfon le cuenta a Aldis que una diosa le acaba de decir que su padre no es su padre, y le pregunta por el Cousland que conoció. Erik Cousland lideró a sus jinetes hace unos 160 años: era su mano derecha en el frente. Sorfon se crió leyendo las bitácoras de los grandes generales, y mientras hablan entiende con quién está: Aldis Reinhart, el de 'batallas cortas, ejércitos pequeños', que peleaba con diez a doscientos pies, dos por hombre. Defendió el Bastión del Orgullo (?) con cinco hombres mientras Xhorhas (?) avanzaba con jinetes de gusanos gigantes. No fue una hazaña, dice Aldis, fue un fusilamiento: los suyos lo mandaron ahí a morir. Sobrevivió, y lo perdió todo; sus hombres eran sus hijos. Le apoya la mano izquierda en el hombro: 'Sos hijo de tu padre'. Sorfon deja el diario del sátiro sin leer, una nota —'gracias por la bebida'— y una moneda de oro.",
+      "igLabel": "Día 40 · La forja de Tyr, High Pass"
+    },
+    "s18_04": {
+      "title": "El mismo hilo dorado",
+      "summary": "Después de la discusión con Ereldra, Mortis vuelve junto a la cama de Cassandra con algo en claro: seguir al grupo, atado a él por Allura, lo desvió de su misión, y piensa terminarla para su patrona sin el dios de los secretos. Cassandra está despierta. Percy le contó que el esqueleto está tan loco como lo estaba Vax, y es el mismo hilo dorado el que los une, que nadie más ve. De Vox Machina dice que eran un grupo de idiotas, y que el desastre siempre es la ecuación para el éxito. Pike dice que por ahora no va a caminar; lo que le molesta es depender de otros. Mortis no logró protegerla en Kraghammer, dice él; hizo todo lo que pudo, le responde ella. Él tiene la intención de acompañarla a Whitestone. Ella apaga las velas, y él se queda de guardia.",
+      "igLabel": "Día 40 · Templo de Sarenrae"
+    },
+    "s18_05": {
+      "title": "Vos y yo contra el mundo",
+      "summary": "Detrás del templo, donde una vez se despojó de todas sus cosas, Ereldra se sienta frente a un arroyo rápido y transparente y mira su reflejo. Una línea de su pacto no se le va de la cabeza: no puede aceptar la muerte. Piensa en sus hermanos, en Fungrim y su corazón, en Mortis, a quien le acaba de gritar, y se da cuenta de que estuvo siempre sola, sin una diosa a la que preguntarle. Su reflejo le responde. Todos acudieron a ellas, y ellas no tuvieron a quién acudir; ahora hay un grupo, pero nadie las va a conocer del todo. Cada puerta que abre deja que otro ser del abismo amenace todo lo que quiere, y si ni la muerte es un freno, tiene que haber otro. 'Somos vos y yo contra el mundo'. Y si hay dos dioses locos que la necesitan, debe de ser muy importante: algo se puede hacer con eso. Cuando levanta la vista, ya salieron las estrellas.",
+      "igLabel": "Día 40 · Templo de Sarenrae"
+    },
+    "s18_06": {
+      "title": "Por fin, un descanso largo",
+      "summary": "El sueño los alcanza de a uno, a cada cual donde lo dejó la noche. A Ayante, después de una noche con Melissa, sobre la alfombra de ella, que flota a un palmo del pasto bajo la luz de la luna. A Sorfon en el hogar del sátiro, con la dignidad recuperada y sin ganas de volver a salir a la ciudad. A Ereldra junto al arroyo, detrás del templo. A Mortis en la habitación de Cassandra, perdido entre sus propias notas como en un estudio lento y pesado. Para los cuatro es un descanso largo: vuelven los puntos de golpe, los conjuros y los dados de superioridad.",
+      "igLabel": "Día 40 · Vasselheim, de noche"
+    },
+    "s18_07": {
+      "title": "El nombre bajo la tinta",
+      "summary": "En su trance, Mortis recorre su propia caligrafía: las notas de toda una vida, guardadas en las vendas que lo cubren. Busca un caso como el suyo, alguien que no pudiera morir y haya encontrado la forma, para poder liberarse sin acudir al señor de los secretos. A lo que llega, en cambio, es a una página que ya había leído, la 365 del libro de Baba Yaga: un ritual de invocación que nunca decía qué invocaba, porque lo tapaba la tinta. Despierto, una vez intentó sacar esa tinta y no pudo. Acá lo intenta de nuevo con Dar forma al agua, y el óleo se despega del papel: el negro se vuelve lechoso, después de un dorado que enceguece, y con letra fina forma un nombre. Torog. Todo el ritual es para invocarlo. La luz noquea a Mortis.",
+      "igLabel": "Día 40 · Templo de Sarenrae"
+    },
+    "s18_08": {
+      "title": "Cuatro extraños en un cuarto blanco",
+      "summary": "Los cuatro despiertan en el mismo cuarto chico, de cinco por cinco, de cemento blanco por todos lados y sin puerta, y ninguno se ve del todo como es. Ayante tiene bigote y perilla, y habla zemniano. Mortis tiene piel por todo el cuerpo, pero no ojos, pelo ni uñas. Sorfon está pelado, con orejas de elfo y el cuero de un bandido de caminos. Ereldra tiene un ojo normal, anteojos y escamas. Sorfon y Mortis entienden enseguida que es un sueño, y Mortis, que probablemente los metió a todos en él. Sobre un pedestal hay un frasquito con corcho lleno de un metal líquido: mercurio. En sus cuatro caras, en rojo luminoso y en celestial, Mortis lee (Arcano, un 20 natural): no tocar, no mover, no observar, no hablarle. Para entonces ya hicieron casi todo eso.",
+      "igLabel": "Día 40 · El sueño compartido"
+    },
+    "s18_09": {
+      "title": "El ojo en el mercurio",
+      "summary": "Solo Mortis lo ve: un ojo se abre en el metal y le habla. Quiere ser libre. Cada uno esconde algo, dice, y este grupo se esconde entre sí. Mortis entiende quién es, el señor de los secretos (Perspicacia 24), y enseguida por qué nadie debería hablar: a quien él le dirige la palabra se le escapa un secreto, quiera o no. Así que se lo escribe a los demás. Prueban de todo. Ayante corre de cabeza contra la pared; los conjuros no le hacen ni una marca; el sentido divino de Sorfon encuentra en el frasco a un celestial, y profanado; Ayante huele el mechón de pelo de Melissa y grita su nombre al techo a todo pulmón. Una vez Mortis salió de un lugar así muriendo, de modo que se lanza Doblar a muerto a sí mismo. El cráneo le estalla, y se le vuelve a armar. Acá no se puede morir.",
+      "igLabel": "Día 40 · El sueño compartido"
+    },
+    "s18_10": {
+      "title": "El dios de los padres",
+      "summary": "Sorfon pone el símbolo de Pelor junto al frasco, y del otro lado el de Sarenrae, que guardaba Ayante (18, con inspiración): el metal se aleja del vidrio, y adentro el ojo se divide en dos y se quema. Después reza, y encuentra el campo de trigo, la galería y al hombre vestido de campo. Está seco, y Pelor también: ¿qué hizo mal, para que no lo elija en primera instancia? ¿Quién es mi padre?, exige Sorfon. Es cierto que ningún hombre lo engendró, dice el dios; pero ¿quién dice que no tiene padre? ¿Cómo va a creer el dios de los padres en un hijo sin uno? Para Torog no tiene respuesta: lo atravesó con todas las lanzas de luz que tenía, y aún así persigue desde el más allá. Sorfon no quiere saber nada más con él por ahora, y corta la conexión. Abre los ojos sabiendo lo que tiene que decir en voz alta.",
+      "igLabel": "Día 40 · El sueño compartido"
+    },
+    "s18_11": {
+      "title": "Lo que se escondían",
+      "summary": "'Mi padre es Dargan Cousland', dice Sorfon, y recupera su cara, y ve el ojo que lo mira de frente. Así que esa es la salida: un secreto que importe. Ayante cuenta el suyo. En sus primeros años, muerto de hambre, mató a un hombre que pasaba por el camino para robarle; se le va la barba, y ahora él también ve el ojo. Los de Mortis salen uno tras otro: su verdadero nombre es Morgas; su patrona es la Reina Cuervo; lo asesinó su mejor amigo. Ninguno alcanza. Ereldra no pensaba decir nada, pero él le habla, y se le escapa: le prometió a Ashardalon un corazón, y es el de Fungrim. Tampoco alcanza.",
+      "igLabel": "Día 40 · El sueño compartido"
+    },
+    "s18_12": {
+      "title": "Ki",
+      "summary": "Un portal verde se abre en medio del cuarto y se vuelve a cerrar, y deja a un perro, contentísimo de verlos: Ki, el perro intermitente de Melissa. Así que alguien los escuchó afuera. Se deja rascar, con cola y todo, pero no hay forma de irse con él: no abre portales, él es el portal, y solo funciona para él. Los elfos pueden vincularse con estos animales, recuerda Sorfon (Historia 16), aunque apenas uno de cada cien lo logra. Cuando por fin las paredes se vuelven de cristal, Ayante le pide que le avise a Melissa que lo despierte. Ki ladra, salta y desaparece: es el primer mensaje que alguno logra sacar de ahí.",
+      "igLabel": "Día 40 · El sueño compartido"
+    },
+    "s18_13": {
+      "title": "El último secreto",
+      "summary": "Sale el verdadero secreto de Ereldra: acordó usar a Haftifaflmorhen de señuelo para entrar a la guarida de Ashardalon, y dejar entrar también a Torog. Recupera su cara, y con ella ve el ojo, que se ríe a carcajadas: ni siquiera pudo elegir el momento. Más tarde se le escapa que piensa ayudarlo. Mortis tiene más. El amigo que lo mató sigue existiendo, en un pozo junto a Baba Yaga y a Strahd, y Vax'ildan tiene que guiarlo por el Páramo Sombrío para encontrar una parte de Caval y así acabar con él. El que alcanza es el último: la Reina Cuervo y él tienen un amorío. Se pondría rojo de vergüenza, pero la piel ya se le está cayendo. 'Gracias', dice el ojo. El frasco se vacía, y el cuarto también: ahora los rodean paredes de cristal, y detrás hay pasto, un acantilado y un cielo lleno de estrellas.",
+      "igLabel": "Día 40 · El sueño compartido"
+    },
+    "s18_14": {
+      "title": "El juez de sus propios secretos",
+      "summary": "Mortis sale a través del cristal con el frasco en la mano, el ojo flotando adentro y los demás todavía encerrados. ¿Por qué ellos? Porque pueden conseguir lo que él quiere, dice Torog, y él tiene lo que ellos quieren. Liberaría al mundo de su propia existencia; en cuanto a detenerlo, nadie esconde ese secreto, porque no existe. Hasta los dioses mueren, dice Mortis, y obligar a otros a contar sus secretos es una forma sucia de trabajar. Son ustedes los que se esconden entre sí, responde Torog: esconderse es temor, y el temor es odio. Mortis no le teme a ninguno de los tres. Lo que hay entre la Reina Cuervo y él le toca contarlo a él, y es juez de sus propios secretos. Yo también lo soy, dice el dios, de todo lo que sé de vos. No va a haber ningún trato, dice Mortis. Al seguir en este grupo, le contesta, ya hizo uno.",
+      "igLabel": "Día 40 · El sueño compartido"
+    },
+    "s18_15": {
+      "title": "El rey que tuvo miedo",
+      "summary": "En el acantilado, al final de la Calamidad, dos amigos miran caer la tarde: un enano pelado con armadura de mitril, el rey bajo la montaña, y un hombre altísimo, agotado y contento, con cornamenta y ropas grises: Haftifaflmorhen, relevado por fin de sus años de protector. Nunca tuvo dónde estar, dice, y ahora tiene un hogar. Un gas amarillo se escapa del frasco, y el rey dice lo que nunca hubiera dicho: que le tienen miedo; que no sabe si quiere tenerlo ahí; que su hija lo eligió, y él se negó por completo. El hombre alto baja la cabeza. No esperaba que le dijera que sí. Entonces el dragón sale de su cuerpo humano, devora a su mejor amigo y se va volando. Ese es el sueño que tiene desde entonces cada vez que cierra los ojos. Los cuatro lo vieron, y vieron su cara humana.",
+      "igLabel": "Día 40 · El sueño compartido"
+    },
+    "s18_16": {
+      "title": "Nos vemos donde estés",
+      "summary": "¿Cómo se libera al dragón de esto, que no sea matándolo?, pregunta Mortis. Se lo podría matar, o quitarle el sueño, y Torog no va a hacer ninguna de las dos cosas. Ereldra necesita a Haftifaflmorhen bajo control para ayudarlo, dice, y ayudarlo es solo el medio para lo que ella quiere: para ella, Mortis también es una herramienta. Ochocientos años buscando la libertad no fueron suficientes. A Mortis también lo espera una prisión, en otro momento. 'No lo voy a permitir', responde. Nos vemos donde estés, dice el dios; el ojo se desintegra dentro del frasco, y el sueño con él. Los cuatro se despiertan descansados, en un nuevo día, y se acuerdan de todo: de sus secretos y de los de los demás.",
+      "igLabel": "Día 41 · El despertar"
     }
   },
   "sessions": {
@@ -2060,12 +2140,233 @@
           ]
         }
       ]
+    },
+    "18": {
+      "title": "El frasco de los secretos",
+      "startedHere": "De noche, cada uno por su lado: Sorfon detrás del armario de las escobas de la forja de Tyr, donde Aldis acaba de salir de su armadura; Mortis de vuelta hacia la cama de Cassandra, en el Templo de Sarenrae; Ereldra junto al arroyo de detrás del templo; Ayante con Melissa en el bosque de la montaña.",
+      "endedHere": "Los cuatro despiertan después de un descanso largo, cada uno donde se durmió, de un sueño que compartieron: Sorfon en el hogar del sátiro, detrás de la forja de Tyr; Mortis en la habitación de Cassandra; Ereldra junto al arroyo, detrás del Templo de Sarenrae; Ayante sobre la alfombra de Melissa, en la montaña. Ahora conocen los secretos de los demás, y la cara humana de Haftifaflmorhen.",
+      "ig": {
+        "start": "11 Misuthar 867 — de noche: la forja de Tyr, el Templo de Sarenrae y el bosque de la montaña",
+        "end": "12 Misuthar 867 — el despertar del sueño compartido",
+        "rest": "11 Misuthar 867 — esa noche, los cuatro, cada uno en un lugar distinto"
+      },
+      "effects": [
+        "Los cuatro hicieron un descanso largo la noche del 11 de Misuthar: recuperaron los puntos de golpe, los conjuros y los dados de superioridad.",
+        "Todo el grupo conoce los secretos que se contaron en el sueño compartido.",
+        "Mortis sabe que la página 365 del libro de Baba Yaga es el ritual para invocar a Torog.",
+        "El pacto de Ereldra con Torog sigue en pie: Haftifaflmorhen va a ser el señuelo para entrar a la guarida de Ashardalon, y ella piensa dejar entrar al dios.",
+        "Torog le dijo a Mortis que lo espera una prisión, en otro momento.",
+        "El grupo reconocería a Haftifaflmorhen en su forma humana: un hombre altísimo con cornamenta.",
+        "Sorfon no quiere saber nada más con Pelor por ahora.",
+        "Cassandra está despierta, pero por ahora no puede caminar."
+      ],
+      "activePlots": [
+        {
+          "name": "Trama A — Torog y la página 365",
+          "qt": "La página 365 del libro de Baba Yaga, que Mortis había leído sin saber qué invocaba, es un ritual para invocar a Torog: en un trance retiró la tinta que tapaba el nombre. Eso abrió un sueño compartido por los cuatro, con el ojo del dios en un frasco de mercurio, y la única salida era que cada uno contara un secreto importante. Torog quiere liberar al mundo de su propia existencia, dice que los necesita a los cuatro, y le prometió a Mortis una prisión propia, en otro momento.",
+          "npcs": [
+            {
+              "race": "Dios Traidor",
+              "role": "un ojo en el mercurio; el sentido divino de Sorfon encuentra a un celestial profanado"
+            },
+            {
+              "role": "la página 365 de su libro es el ritual"
+            },
+            {
+              "race": "dios",
+              "role": "atravesó a Torog con todas sus lanzas de luz, y no tiene respuesta sobre cómo acabar con él"
+            }
+          ],
+          "notes": [
+            "Mortis no buscaba a Torog, sino un caso como el suyo, para liberarse sin acudir a él.",
+            "Despierto, una vez había intentado sacar la tinta y no pudo; en el sueño lo logró con Dar forma al agua.",
+            "Los símbolos de Pelor y Sarenrae, puestos a cada lado del frasco, hicieron retroceder el metal y quemaron el ojo.",
+            "'El temor es odio', dice Torog. Mortis le contesta que no le teme a ninguno de sus compañeros, y que no va a hacer ningún trato."
+          ]
+        },
+        {
+          "name": "Trama B — La pesadilla del dragón",
+          "qt": "Torog les mostró lo que Haftifaflmorhen revive cada vez que cierra los ojos. Al final de la Calamidad, relevado de sus años de protector, estaba sentado en forma humana junto a su mejor amigo, el rey bajo la montaña. Torog le sacó al rey el miedo que escondía —que le tenían miedo, que su hija lo había elegido y él se había negado—, y el dragón lo devoró. La forma de liberarlo, que no sea matándolo, sería quitarle ese sueño; Torog no lo va a hacer.",
+          "npcs": [
+            {
+              "race": "dragón negro anciano",
+              "role": "en forma humana, un hombre altísimo con cornamenta, vestido de gris"
+            },
+            {
+              "name": "El rey bajo la montaña",
+              "race": "enano",
+              "role": "pelado, con armadura de mitril; su mejor amigo, al que devoró"
+            },
+            {
+              "race": "Dios Traidor",
+              "role": "un gas amarillo salió del frasco, y el rey dijo la verdad"
+            }
+          ],
+          "notes": [
+            "Los cuatro vieron su cara humana: ya no se puede esconder de ellos entre la gente.",
+            "No esperaba que el rey le dijera que sí."
+          ]
+        },
+        {
+          "name": "Trama C — El señuelo de Ereldra",
+          "qt": "Delante de todos, Ereldra tuvo que admitir que acordó usar a Haftifaflmorhen de señuelo para entrar a la guarida de Ashardalon y dejar entrar también a Torog; y, más tarde, que piensa ayudarlo. Ayudarlo, dice Torog, es solo el medio para lo que ella quiere. Junto al arroyo de detrás del templo ya le había dicho a su propio reflejo que no necesita a nadie más.",
+          "npcs": [
+            {
+              "race": "Dios Traidor",
+              "role": "se rió a carcajadas: ella ni siquiera pudo elegir el momento de contarlo"
+            },
+            {
+              "race": "dragón negro anciano",
+              "role": "el señuelo"
+            },
+            {
+              "race": "dragón rojo",
+              "role": "es en su guarida donde tiene que dejar entrar al dios"
+            }
+          ],
+          "notes": [
+            "Una línea de su pacto no se le va de la cabeza: no puede aceptar la muerte.",
+            "'Somos vos y yo contra el mundo', dice su reflejo. Cada puerta que abre deja que un ser del abismo amenace todo lo que quiere."
+          ]
+        },
+        {
+          "name": "Trama D — El corazón de Fungrim",
+          "qt": "El corazón que Ereldra le prometió a Ashardalon es el de su amigo Fungrim, y ahora lo sabe todo el grupo. Las veinticuatro horas que le dio el dragón todavía no se cumplieron.",
+          "npcs": [
+            {
+              "race": "dragón rojo",
+              "role": "a él le prometió el corazón"
+            },
+            {
+              "race": "enano",
+              "role": "amigo de Ereldra; el corazón es el suyo"
+            }
+          ],
+          "notes": [
+            "Pensó en Fungrim y en su corazón junto al arroyo, antes de dormirse."
+          ]
+        },
+        {
+          "name": "Trama E — Una parte de Caval",
+          "qt": "Los secretos de Mortis salieron a la luz: su verdadero nombre es Morgas, su patrona es la Reina Cuervo, lo asesinó su mejor amigo y, el que rompió el sueño, la Reina Cuervo y él tienen un amorío. Ese amigo sigue existiendo, en un pozo junto a Baba Yaga y a Strahd: Vax'ildan tiene que guiar a Mortis por el Páramo Sombrío para encontrar una parte de Caval y así acabar con él.",
+          "npcs": [
+            {
+              "role": "el mejor amigo y asesino de Mortis"
+            },
+            {
+              "role": "tiene que guiar a Mortis por el Páramo Sombrío"
+            },
+            {
+              "name": "La Reina Cuervo",
+              "race": "diosa",
+              "role": "patrona y amante de Mortis"
+            },
+            {
+              "race": "vampiro",
+              "role": "en el mismo pozo, dice Mortis, junto a Baba Yaga"
+            }
+          ],
+          "notes": [
+            "Mortis piensa retomar su propia misión para su patrona: seguir al grupo lo había desviado.",
+            "En el sueño se mató con Doblar a muerto, y el cráneo se le volvió a armar."
+          ]
+        },
+        {
+          "name": "Trama F — El hijo de Dargan Cousland",
+          "qt": "Cuando le pregunta quién es su padre, Pelor admite que ningún hombre engendró a Sorfon; pero ¿quién dice que no tiene uno? Sorfon no quiere saber nada más con él por ahora. Su secreto, dicho en voz alta ante los demás, fue su respuesta: su padre es Dargan Cousland. Aldis le había dicho lo mismo esa noche, a su manera: 'Sos hijo de tu padre'.",
+          "npcs": [
+            {
+              "race": "dios",
+              "role": "preguntó qué hizo mal para que Sorfon no lo eligiera en primera instancia"
+            },
+            {
+              "role": "el padre que Sorfon reconoce como propio"
+            },
+            {
+              "race": "espíritu",
+              "role": "pelado, de bigote, con una cicatriz y sin el brazo derecho; el famoso general de 'batallas cortas, ejércitos pequeños'"
+            },
+            {
+              "role": "lideró a los jinetes de Aldis hace unos 160 años; era su mano derecha en el frente"
+            }
+          ],
+          "notes": [
+            "Aldis defendió el Bastión del Orgullo (?) con cinco hombres contra jinetes de gusanos gigantes de Xhorhas (?); los suyos lo habían mandado ahí a morir.",
+            "Sorfon quiere averiguar más sobre su familia, y cómo nunca supo de un Cousland en el ejército del Imperio.",
+            "Ayante guardaba el talismán de Sarenrae que Sorfon había tirado; sirvió junto al símbolo de Pelor en el sueño."
+          ]
+        },
+        {
+          "name": "Trama G — Ayante, Melissa y Ki",
+          "qt": "Ayante pasó la noche con Melissa y se durmió sobre su alfombra flotante. Desde adentro del sueño olió su mechón de pelo y gritó su nombre, y su perro intermitente, Ki, encontró la forma de entrar; él lo mandó de vuelta a pedirle que lo despertara. El secreto que contó es viejo: en sus primeros años, muerto de hambre, mató a un hombre en el camino para robarle.",
+          "npcs": [
+            {
+              "race": "elfa del bosque",
+              "role": "su mechón de pelo llevó ayuda al sueño"
+            },
+            {
+              "race": "perro intermitente",
+              "role": "el perro de Melissa; entró por un portal verde y sacó un mensaje"
+            }
+          ],
+          "notes": [
+            "Apenas uno de cada cien elfos se vincula con un perro intermitente (Historia 16)."
+          ]
+        },
+        {
+          "name": "Trama H — Cassandra despierta",
+          "qt": "Cassandra está despierta en el Templo de Sarenrae. Pike dice que por ahora no va a caminar, y lo que le molesta es depender de otros. No culpa a Mortis por lo de Kraghammer; él tiene la intención de acompañarla a Whitestone.",
+          "npcs": [
+            {
+              "race": "humana",
+              "role": "últimamente pasó más tiempo muerta que viva, dice"
+            },
+            {
+              "race": "humano",
+              "role": "le contó que el esqueleto está tan loco como lo estaba Vax"
+            },
+            {
+              "role": "el último, antes de Mortis, atado al hilo dorado; ahora está en el Páramo Sombrío"
+            },
+            {
+              "name": "Templo de Sarenrae",
+              "region": "Vasselheim",
+              "role": "donde se recupera; Mortis se queda de guardia en su habitación"
+            }
+          ],
+          "notes": [
+            "De Vox Machina dice que eran un grupo de idiotas, y que el desastre siempre es la ecuación para el éxito."
+          ]
+        }
+      ],
+      "completedPlots": [
+        {
+          "name": "El sátiro detrás del armario de las escobas",
+          "closed": "Cerrada en esta sesión",
+          "qt": "El yelmo y la armadura ya los habían retirado hacía rato: uno lo tiene Ayante, y la otra la llevaba puesta Sorfon. El sátiro había hecho salir a Aldis de la armadura para probar que era inocente. Sorfon lo tumbó bebiendo, le dejó una nota y una moneda de oro, y durmió en su hogar, un claro detrás del armario de la forja de Tyr, abierto al cielo de la noche.",
+          "npcs": [
+            {
+              "name": "El sátiro detrás del armario",
+              "race": "sátiro",
+              "role": "sus tragos cambian de color y de sabor con un gesto"
+            },
+            {
+              "name": "La forja de Tyr",
+              "region": "High Pass, Vasselheim",
+              "role": "el armario da al hogar del sátiro"
+            }
+          ],
+          "notes": [
+            "Sorfon encontró el pequeño diario del sátiro junto a la cama y eligió no leerlo."
+          ]
+        }
+      ]
     }
   },
   "quests": {
     "cassandra": {
       "title": "Traer de vuelta a Cassandra",
-      "summary": "Cassandra de Rolo cayó ante un dragón en Kraghammer y quedó en el limbo mientras el grupo la llevaba a través de Vasselheim. En el Templo de Sarenrae, Pike Trickfoot hundió el diamante de Mortis en su pecho y ella volvió a respirar: pálida, agotada y con migrañas, sin recordar nada de su muerte. Percy llegó volando hasta su cama y les ofreció transporte; el grupo sigue decidido a llevarla a casa, a Whitestone, la última parada de él, después de un breve desvío al antiguo templo de Sarenrae. De vuelta en el templo duerme, y está bien; la Reina Cuervo le dice a Mortis que se vienen cosas en Whitestone y que Cassandra va a ser útil allá."
+      "summary": "Cassandra de Rolo cayó ante un dragón en Kraghammer y quedó en el limbo mientras el grupo la llevaba a través de Vasselheim. En el Templo de Sarenrae, Pike Trickfoot hundió el diamante de Mortis en su pecho y ella volvió a respirar: pálida, agotada y con migrañas, sin recordar nada de su muerte. Percy llegó volando hasta su cama y les ofreció transporte; el grupo sigue decidido a llevarla a casa, a Whitestone, la última parada de él, después de un breve desvío al antiguo templo de Sarenrae. De vuelta en el templo duerme, y está bien; la Reina Cuervo le dice a Mortis que se vienen cosas en Whitestone y que Cassandra va a ser útil allá. Desde entonces despertó, y está lo bastante bien como para charlar de noche con Mortis; Pike dice que por ahora no va a caminar. Mortis tiene la intención de acompañarla a Whitestone."
     },
     "pelor-charge": {
       "title": "El encargo de Pelor",
@@ -2074,7 +2375,7 @@
     "raven-queen": {
       "title": "El hilo de la Reina Cuervo",
       "giver": "La Reina Cuervo",
-      "summary": "Un hilo dorado de la patrona de Mortis sigue señalando lo que él necesita: lo llevó a Greyskull Keep y, en Vasselheim, al pergamino de Hablar con los muertos. Cuando le rezó en el santuario de todos los dioses del palacio, ella respondió a través de sus shadar-kai y reveló el escondite de Pike. Desde entonces, Mortis murió por su propia mano para presentarse ante ella en el Páramo Sombrío y fue devuelto a la vida: fueron amantes cuando ella era mortal y él era Morgas, y ella considera que negarlo fue su único error. Quiere que primero se termine la misión principal: Cassandra revivida, luego Whitestone. Junto a la cama de Cassandra le advirtió sobre Ripley, un alma que vaga por el Páramo Sombrío y sobre la que Percy tiene algo: nunca hay que creerle, y ni una palabra a Percy. Cuando un dios de los secretos usó a Mortis para llegar a ella, lo mandó de vuelta: por ahora no ayudan a nadie. A través de un rubí en su pecho destrozado, Ereldra la vio sin máscara —una mujer preciosa bajo una retorcida corona de metal negro— mientras Mortis rechazaba cualquier trato con el dios de los secretos: solo liberaría a uno de dos presos, y él vive para servirla. Prefiere intentar primero matar a Caval."
+      "summary": "Un hilo dorado de la patrona de Mortis sigue señalando lo que él necesita: lo llevó a Greyskull Keep y, en Vasselheim, al pergamino de Hablar con los muertos. Cuando le rezó en el santuario de todos los dioses del palacio, ella respondió a través de sus shadar-kai y reveló el escondite de Pike. Desde entonces, Mortis murió por su propia mano para presentarse ante ella en el Páramo Sombrío y fue devuelto a la vida: fueron amantes cuando ella era mortal y él era Morgas, y ella considera que negarlo fue su único error. Quiere que primero se termine la misión principal: Cassandra revivida, luego Whitestone. Junto a la cama de Cassandra le advirtió sobre Ripley, un alma que vaga por el Páramo Sombrío y sobre la que Percy tiene algo: nunca hay que creerle, y ni una palabra a Percy. Cuando un dios de los secretos usó a Mortis para llegar a ella, lo mandó de vuelta: por ahora no ayudan a nadie. A través de un rubí en su pecho destrozado, Ereldra la vio sin máscara —una mujer preciosa bajo una retorcida corona de metal negro— mientras Mortis rechazaba cualquier trato con el dios de los secretos: solo liberaría a uno de dos presos, y él vive para servirla. Prefiere intentar primero matar a Caval. En el sueño compartido tuvo que contarles a los demás que ella es su patrona y su amante, que él fue Morgas y que lo asesinó su mejor amigo. Piensa retomar su misión para ella, y Vax'ildan tiene que guiarlo por el Páramo Sombrío para encontrar una parte de Caval, que sigue existiendo en un pozo junto a Baba Yaga y a Strahd, y así acabar con él."
     },
     "hunted": {
       "title": "Cazados y vigilados",
@@ -2086,11 +2387,11 @@
     },
     "corrupted-dragon": {
       "title": "El hacha y el dragón corrompido",
-      "summary": "Bahamut explicó por qué el dragón negro anciano Haftifaflmorhen sigue apareciendo: engañado por Torog y obligado a devorar a su mejor amigo, es una víctima enloquecida que persigue el Barûk-Kazad. El Dragón de Platino se negó a hacerse cargo del hacha: entonces estaba bajo custodia en Kraghammer, pero Ereldra podía llamarla a su lado como su arma de pacto, así que el grupo siguió respondiendo por ella y no le dijo a nadie dónde estaba, más aún porque le serviría a su patrón Ashardalon. La paz solo llegará cuando el hacha vuelva a su creador. Desde entonces, Pelor nombró al corruptor: Torog, el Rey Reptante, el último Dios Traidor que derribó, que actúa desde su prisión en el Reino Lejano; y aconsejó que salvar o matar a Haftifaflmorhen termina igual, ya que su mente ya no está. La decisión del grupo: conservar el hacha, no dársela a ningún dragón, y tenderle una trampa al dragón y concederle descanso cuando sean lo bastante fuertes. Una carta le avisó al Consejo de Kraghammer que el grupo llamaría al hacha para usarla como carnada, con la promesa de devolverla; el permiso se esperaba en un día. Desde entonces, hechizada por Eskeliga, Ereldra llamó al hacha a su mano: un golpe puede levantar el conjuro Amanecer, una columna de luz abrasadora, que redujo a cenizas al orco Hungar (?). Ya no es su arma de pacto y piensa dejarla en Kraghammer; mientras la lleve encima, Haftifaflmorhen vendrá a buscarla, y Ashardalon dice que hablará con Cromo (?), un dragón que lo odia. Torog dice ahora que Haftifaflmorhen era un dragón noble, capaz de dar la vida por su mejor amigo, hasta que rechazó uno de sus tratos, y que puede hacer que acuda al llamado de Ereldra cuando ella necesite una distracción."
+      "summary": "Bahamut explicó por qué el dragón negro anciano Haftifaflmorhen sigue apareciendo: engañado por Torog y obligado a devorar a su mejor amigo, es una víctima enloquecida que persigue el Barûk-Kazad. El Dragón de Platino se negó a hacerse cargo del hacha: entonces estaba bajo custodia en Kraghammer, pero Ereldra podía llamarla a su lado como su arma de pacto, así que el grupo siguió respondiendo por ella y no le dijo a nadie dónde estaba, más aún porque le serviría a su patrón Ashardalon. La paz solo llegará cuando el hacha vuelva a su creador. Desde entonces, Pelor nombró al corruptor: Torog, el Rey Reptante, el último Dios Traidor que derribó, que actúa desde su prisión en el Reino Lejano; y aconsejó que salvar o matar a Haftifaflmorhen termina igual, ya que su mente ya no está. La decisión del grupo: conservar el hacha, no dársela a ningún dragón, y tenderle una trampa al dragón y concederle descanso cuando sean lo bastante fuertes. Una carta le avisó al Consejo de Kraghammer que el grupo llamaría al hacha para usarla como carnada, con la promesa de devolverla; el permiso se esperaba en un día. Desde entonces, hechizada por Eskeliga, Ereldra llamó al hacha a su mano: un golpe puede levantar el conjuro Amanecer, una columna de luz abrasadora, que redujo a cenizas al orco Hungar (?). Ya no es su arma de pacto y piensa dejarla en Kraghammer; mientras la lleve encima, Haftifaflmorhen vendrá a buscarla, y Ashardalon dice que hablará con Cromo (?), un dragón que lo odia. Torog dice ahora que Haftifaflmorhen era un dragón noble, capaz de dar la vida por su mejor amigo, hasta que rechazó uno de sus tratos, y que puede hacer que acuda al llamado de Ereldra cuando ella necesite una distracción. En el sueño compartido el grupo vio cómo pasó. Al final de la Calamidad, Haftifaflmorhen estaba sentado en forma humana, un hombre altísimo con cornamenta, junto a su mejor amigo, el rey bajo la montaña; Torog le hizo decir al rey en voz alta cuánto le temía, y el dragón lo devoró. Lo revive cada vez que cierra los ojos. Para liberarlo sin matarlo habría que quitarle ese sueño, y Torog no lo va a hacer."
     },
     "ashardalon": {
       "title": "El patrón en el tesoro",
-      "summary": "En plena travesía, el dragón rojo anciano Ashardalon alcanzó a Ereldra desde lo alto de un vasto tesoro, proclamándose su patrón y exigiendo saber por qué el grupo se desvió de Whitestone. En ese momento ella le profesó lealtad; el verdadero objetivo del patrón está ligado al linaje de los de Rolo. En el consejo admitió abiertamente que el plan de Ashardalon es un genocidio, y el grupo resolvió que no recibirá ningún hacha de ellos; mientras tanto, en una vieja pesadilla de Mortis, Torog se ofrecía a ocupar el lugar de Ashardalon junto a ella. Después, su alma fue arrastrada en un viaje astral a los Nueve Infiernos, donde Ashardalon asedia Dis con máquinas infernales que queman residuum refinado. Quiere la piedra blanca que hay bajo Whitestone, refinada, y le dio un pergamino negro: si se vierte sobre él la sangre de un cordero, todo el residuum que se le arroje va directo a él. De sus catorce brujos, ella es la que mejor funciona. Percy reconoció en esas máquinas su propio diseño de pólvora negra, y el grupo piensa hacer que ella entregue residuum mezclado para arruinarlas. Con sus máquinas detenidas y tres seres infernales colosales muertos por su propia mano, cerró con ella un nuevo trato: a cambio de protección contra Haftifaflmorhen y de hablar con el dragón Cromo (?), quiere una muestra de la piedra blanca en 24 horas —probablemente el plazo de todo lo que pidió—, la página 666 del libro de Baba Yaga, las indicaciones de Pike para entrar al castillo del señor de Dis, y un corazón: el de Fungrim (?) o el de Elías, no quedó claro. El tomo de pacto de Eskeliga resultó ser un préstamo del tesoro de Ashardalon (?). Fungrim (?) vive sin corazón desde hace unos 25 años —lo perdió en una catacumba de un desierto de Marquet— y él mismo lo entregaría. A solas, Mortis leyó la página 666: eldritch primordial, una puerta para que algo invada este mundo. Lo único que quiere ahora Ereldra es liberarse de él: por su pacto con Torog (La forja de almas), ella lleva a ese dios a la forja de almas del dragón y él la libera. De Torog ya tiene la piedra blanca y una segunda página 666 verdadera que ni el agua ni el fuego pueden dañar. Torog dice que el tesoro donde ella se encuentra con su patrón no es su hogar, que esconde su forja de almas, y que el dragón, que arma un ejército de máquinas de residuum y conquista las capas de los Infiernos, ansía la divinidad."
+      "summary": "En plena travesía, el dragón rojo anciano Ashardalon alcanzó a Ereldra desde lo alto de un vasto tesoro, proclamándose su patrón y exigiendo saber por qué el grupo se desvió de Whitestone. En ese momento ella le profesó lealtad; el verdadero objetivo del patrón está ligado al linaje de los de Rolo. En el consejo admitió abiertamente que el plan de Ashardalon es un genocidio, y el grupo resolvió que no recibirá ningún hacha de ellos; mientras tanto, en una vieja pesadilla de Mortis, Torog se ofrecía a ocupar el lugar de Ashardalon junto a ella. Después, su alma fue arrastrada en un viaje astral a los Nueve Infiernos, donde Ashardalon asedia Dis con máquinas infernales que queman residuum refinado. Quiere la piedra blanca que hay bajo Whitestone, refinada, y le dio un pergamino negro: si se vierte sobre él la sangre de un cordero, todo el residuum que se le arroje va directo a él. De sus catorce brujos, ella es la que mejor funciona. Percy reconoció en esas máquinas su propio diseño de pólvora negra, y el grupo piensa hacer que ella entregue residuum mezclado para arruinarlas. Con sus máquinas detenidas y tres seres infernales colosales muertos por su propia mano, cerró con ella un nuevo trato: a cambio de protección contra Haftifaflmorhen y de hablar con el dragón Cromo (?), quiere una muestra de la piedra blanca en 24 horas —probablemente el plazo de todo lo que pidió—, la página 666 del libro de Baba Yaga, las indicaciones de Pike para entrar al castillo del señor de Dis, y un corazón: él pidió el de Fungrim, y ella ofreció el de Elías. El tomo de pacto de Eskeliga resultó ser un préstamo del tesoro de Ashardalon (?). Fungrim (?) vive sin corazón desde hace unos 25 años —lo perdió en una catacumba de un desierto de Marquet— y él mismo lo entregaría. A solas, Mortis leyó la página 666: eldritch primordial, una puerta para que algo invada este mundo. Lo único que quiere ahora Ereldra es liberarse de él: por su pacto con Torog (La forja de almas), ella lleva a ese dios a la forja de almas del dragón y él la libera. De Torog ya tiene la piedra blanca y una segunda página 666 verdadera que ni el agua ni el fuego pueden dañar. Torog dice que el tesoro donde ella se encuentra con su patrón no es su hogar, que esconde su forja de almas, y que el dragón, que arma un ejército de máquinas de residuum y conquista las capas de los Infiernos, ansía la divinidad. En el sueño compartido, Ereldra admitió ante todo el grupo que el corazón que le prometió es el de Fungrim."
     },
     "strahd": {
       "title": "El vampiro de Ravenloft",
@@ -2104,7 +2405,7 @@
     "temple-sarenrae": {
       "title": "El templo perdido de Sarenrae",
       "giver": "Elira, la madre de Sorfon",
-      "summary": "Sorfon llegó a Tal'Dorei en busca del templo antiguo donde se formó su madre. Sarenrae, enojada por su devoción de toda la vida exclusivamente a Pelor, le dio solo un acertijo: 'El templo es solo un templo; seguí TU luz.' Pike Trickfoot, la que conocía el camino, apareció por fin cuidando los jardines del Templo de Sarenrae en Vasselheim, y marcó el templo antiguo en el mapa de Issylra del grupo: a unos 27 km al norte de la ciudad, en las montañas. Percy aceptó parar allí camino a Whitestone. En Vasselheim, sin embargo, Pike se rió de que las memorias ancestrales estaban ahí mismo, y llevó a Sorfon a un trance donde resultó ser la propia Sarenrae: lo eligió por su buen corazón como su paladín —apenas el segundo que existió—, lo anunció en el vientre de su madre y le dio a Dargan, el minero que lo crió, como padre adoptivo. Sorfon se soltó furioso, y piensa volver con su madre."
+      "summary": "Sorfon llegó a Tal'Dorei en busca del templo antiguo donde se formó su madre. Sarenrae, enojada por su devoción de toda la vida exclusivamente a Pelor, le dio solo un acertijo: 'El templo es solo un templo; seguí TU luz.' Pike Trickfoot, la que conocía el camino, apareció por fin cuidando los jardines del Templo de Sarenrae en Vasselheim, y marcó el templo antiguo en el mapa de Issylra del grupo: a unos 27 km al norte de la ciudad, en las montañas. Percy aceptó parar allí camino a Whitestone. En Vasselheim, sin embargo, Pike se rió de que las memorias ancestrales estaban ahí mismo, y llevó a Sorfon a un trance donde resultó ser la propia Sarenrae: lo eligió por su buen corazón como su paladín —apenas el segundo que existió—, lo anunció en el vientre de su madre y le dio a Dargan, el minero que lo crió, como padre adoptivo. Sorfon se soltó furioso, y piensa volver con su madre. Pelor, consultado en un sueño, admitió que ningún hombre lo engendró, pero no que no tenga padre. Sorfon no quiere saber nada más con ese dios por ahora; ante sus compañeros lo dijo él mismo: su padre es Dargan Cousland."
     },
     "aristeia": {
       "title": "La aristeia de Ayante",
@@ -2114,7 +2415,7 @@
     "tyr-forge": {
       "title": "La forja de Tyr",
       "giver": "Tyr el herrero",
-      "summary": "Los encargos dejados a Tyr volvieron terminados. Ayante recibió el Yelmo del Portador de la Ira (?) sin costo —hace que los enemigos le teman, mientras su cabeza siga sobre sus hombros— y la vieja cota de malla de Sorfon fue reforjada como la Armadura de la Hermandad de los Caballeros (CA 18), estampada con los ojos de búho dwendalianos. El espíritu de un soldado tuerto, Aldis (?), está atrapado en el metal y puede invocarse como aliado en cada combate; sirvió al Imperio y conoció a un Cousland, y la armadura perteneció alguna vez a Gerard Cousland (?), probablemente pariente de Sorfon."
+      "summary": "Los encargos dejados a Tyr volvieron terminados. Ayante recibió el Yelmo del Portador de la Ira (?) sin costo —hace que los enemigos le teman, mientras su cabeza siga sobre sus hombros— y la vieja cota de malla de Sorfon fue reforjada como la Armadura de la Hermandad de los Caballeros (CA 18), estampada con los ojos de búho dwendalianos. El espíritu de un soldado tuerto, Aldis (?), está atrapado en el metal y puede invocarse como aliado en cada combate; sirvió al Imperio y conoció a un Cousland, y la armadura perteneció alguna vez a Erik Cousland, probablemente pariente de Sorfon."
     },
     "shadowfell-audience": {
       "title": "La audiencia en el Páramo Sombrío",
@@ -2146,12 +2447,12 @@
     },
     "voice-beneath-temple": {
       "title": "La voz bajo el templo",
-      "summary": "La página 666 del libro de Baba Yaga —eldritch primordial, una puerta para que algo invada este mundo— le trastornó los sentidos a Mortis y lo llevó hasta una escotilla encadenada en una galería apartada del Templo de Sarenrae. Detrás, un dios de los secretos clavado por mil lanzas de luz solar al final de la Calamidad —Torog, el Dios Traidor que derribó Pelor— le ofreció liberarlo de su larga agonía. Mortis abrió la escotilla, lo atraparon manos grises y se mató para escapar al Páramo Sombrío, donde la Reina Cuervo le advirtió que el dios lo está usando para llegar a ella, para que le obedezca y se enfrente a Pelor. Por ahora no ayudan a nadie. Ereldra, a quien mandó a buscar a Pike, estuvo perdida en un pasillo sin fin del templo —una Prisión mental, según descubrió el ritual de Mortis— y lo vio morir en imágenes congeladas; a través de un rubí que quedó en su pecho, lo oyó rechazar, ante la Reina Cuervo, cualquier trato con ese dios: su lugar en el equilibrio importa más. Solo se liberó con un pacto con el mismo dios (La forja de almas), y sus palabras de después quebraron el vínculo entre ella y Mortis, que teme que nadie pueda contener a ese dios si lo liberan."
+      "summary": "La página 666 del libro de Baba Yaga —eldritch primordial, una puerta para que algo invada este mundo— le trastornó los sentidos a Mortis y lo llevó hasta una escotilla encadenada en una galería apartada del Templo de Sarenrae. Detrás, un dios de los secretos clavado por mil lanzas de luz solar al final de la Calamidad —Torog, el Dios Traidor que derribó Pelor— le ofreció liberarlo de su larga agonía. Mortis abrió la escotilla, lo atraparon manos grises y se mató para escapar al Páramo Sombrío, donde la Reina Cuervo le advirtió que el dios lo está usando para llegar a ella, para que le obedezca y se enfrente a Pelor. Por ahora no ayudan a nadie. Ereldra, a quien mandó a buscar a Pike, estuvo perdida en un pasillo sin fin del templo —una Prisión mental, según descubrió el ritual de Mortis— y lo vio morir en imágenes congeladas; a través de un rubí que quedó en su pecho, lo oyó rechazar, ante la Reina Cuervo, cualquier trato con ese dios: su lugar en el equilibrio importa más. Solo se liberó con un pacto con el mismo dios (La forja de almas), y sus palabras de después quebraron el vínculo entre ella y Mortis, que teme que nadie pueda contener a ese dios si lo liberan. Esa misma noche, buscando un caso como el suyo, Mortis descubrió en un trance qué es la página 365 del mismo libro, bajo la tinta que la tapaba: el ritual para invocar a Torog. Eso arrastró a los cuatro a un mismo sueño, encerrados en un cuarto con el ojo del dios en un frasco de mercurio, y solo salieron contando secretos importantes. Mortis volvió a negarle cualquier trato; Torog dice que los necesita a los cuatro, y que a Mortis lo espera una prisión."
     },
     "soul-forge": {
       "title": "La forja de almas",
       "giver": "Torog, el Rey Reptante",
-      "summary": "Atrapada en una Prisión mental en el Templo de Sarenrae, Ereldra hizo un pacto con la voz que había estado en su cabeza: Torog, el señor de los secretos, 'no de las mentiras'. Quiere entrar en la forja de almas de Ashardalon, escondida en el verdadero hogar del dragón y no junto a su tesoro. Ayudando a la obra del dragón, piensa impedir que las almas que esperan nacer entren en sus cuerpos, para que nadie vuelva a nacer, y después 'liberar' a los vivos de la prisión de la vida; nadie, dice, es la excepción. A cambio, va a liberar a Ereldra de su patrón. Le conjuró una piedra de residuum y una segunda página 666 verdadera del libro de Baba Yaga, se negó a falsificar nada y va a hacer que Haftifaflmorhen acuda a su llamado solo cuando ella necesite una distracción. Le va a abrir una sola ventana de oportunidad, que se llama con tres golpes en el suelo. Mortis, que rechazó al mismo dios, teme que nadie pueda contenerlo si lo liberan."
+      "summary": "Atrapada en una Prisión mental en el Templo de Sarenrae, Ereldra hizo un pacto con la voz que había estado en su cabeza: Torog, el señor de los secretos, 'no de las mentiras'. Quiere entrar en la forja de almas de Ashardalon, escondida en el verdadero hogar del dragón y no junto a su tesoro. Ayudando a la obra del dragón, piensa impedir que las almas que esperan nacer entren en sus cuerpos, para que nadie vuelva a nacer, y después 'liberar' a los vivos de la prisión de la vida; nadie, dice, es la excepción. A cambio, va a liberar a Ereldra de su patrón. Le conjuró una piedra de residuum y una segunda página 666 verdadera del libro de Baba Yaga, se negó a falsificar nada y va a hacer que Haftifaflmorhen acuda a su llamado solo cuando ella necesite una distracción. Le va a abrir una sola ventana de oportunidad, que se llama con tres golpes en el suelo. Mortis, que rechazó al mismo dios, teme que nadie pueda contenerlo si lo liberan. Los demás ya lo saben: en el sueño compartido, Ereldra tuvo que admitir que Haftifaflmorhen va a ser su señuelo para entrar a la guarida del dragón, que va a dejar entrar a Torog y que piensa ayudarlo."
     }
   },
   "people": {
@@ -2276,8 +2577,8 @@
     "caval": {
       "relations": [
         {
-          "label": "Aquel a quien traicionó",
-          "reverseLabel": "Su traidor"
+          "label": "El mejor amigo al que traicionó y asesinó",
+          "reverseLabel": "Su mejor amigo, que lo traicionó y lo asesinó"
         }
       ]
     },
@@ -2336,6 +2637,10 @@
         {
           "label": "Atado a la armadura de placas que él lleva",
           "reverseLabel": "Espíritu atrapado en su armadura de placas"
+        },
+        {
+          "label": "Lideró a sus jinetes; era su mano derecha en el frente",
+          "reverseLabel": "El general cuyos jinetes lideró"
         }
       ]
     },
@@ -2602,7 +2907,9 @@
       "race": "sátiro"
     },
     "melissas-blink-dog": {
-      "name": "El perro intermitente de Melissa",
+      "aliases": [
+        "El perro intermitente de Melissa"
+      ],
       "race": "perro intermitente",
       "relations": [
         {
@@ -2620,6 +2927,16 @@
         {
           "label": "Dicen que es su presa",
           "reverseLabel": "Dicen que lo persigue"
+        }
+      ]
+    },
+    "king-under-the-mountain": {
+      "name": "El rey bajo la montaña",
+      "race": "enano",
+      "relations": [
+        {
+          "label": "Su mejor amigo, el dragón que lo devoró",
+          "reverseLabel": "El mejor amigo al que lo hicieron devorar"
         }
       ]
     }
@@ -3038,9 +3355,9 @@
       }
     },
     "ashardalon-heart": {
-      "title": "Llevarle un corazón a Ashardalon",
+      "title": "Llevarle a Ashardalon el corazón de Fungrim",
       "short": "Un corazón",
-      "summary": "Pidió el de Fungrim; Ereldra se negó y ofreció el de Elías, y no quedó claro cuál vale. Fungrim tiene un hueco donde debería estar su corazón, y ella, al hablar con Torog, no quiso que muriera por eso.",
+      "summary": "Pidió el de Fungrim; al principio Ereldra se negó y ofreció el de Elías. En el sueño que compartió el grupo admitió que el corazón que le prometió es el de Fungrim, su amigo, que tiene un hueco donde debería estar.",
       "deadline": {
         "text": "veinticuatro horas"
       }
@@ -3056,7 +3373,7 @@
     "torog-soul-forge": {
       "title": "Llevar a Torog a la forja de almas de Ashardalon",
       "short": "La forja de almas",
-      "summary": "El trato de Ereldra con el señor de los secretos: ella lo lleva a la forja de almas, él la libera de su patrón y cada uno sigue su rumbo. Él le prometió una sola ventana de oportunidad, que se llama con tres golpes en el suelo; no hay un plazo registrado."
+      "summary": "El trato de Ereldra con el señor de los secretos: ella lo lleva a la forja de almas, él la libera de su patrón y cada uno sigue su rumbo. Él le prometió una sola ventana de oportunidad, que se llama con tres golpes en el suelo; no hay un plazo registrado. El grupo lo sabe desde el sueño que compartieron: Haftifaflmorhen va a ser su señuelo, y ella piensa ayudar al dios."
     },
     "axe-return": {
       "title": "Devolver el Barûk-Kazad a Kraghammer",
@@ -3074,8 +3391,8 @@
   "arcs": {
     "sorfon-origin": {
       "title": "El origen de Sorfon",
-      "summary": "Sorfon, devoto de Pelor, llegó a Tal'Dorei en busca de un templo antiguo, a pedido de su madre. Lo que encontró es una respuesta sobre sí mismo: Sarenrae dice que lo anunció en el vientre de su madre, que no existe un padre de sangre y que Dargan lo crió como propio.",
-      "situation": "Tiró su talismán, y ahora lo lleva Ayante. Borracho, le contó a Ayante que su padre no es su padre; después bajó solo de la montaña, hasta la forja de Tyr.",
+      "summary": "Sorfon, devoto de Pelor, llegó a Tal'Dorei en busca de un templo antiguo, a pedido de su madre. Lo que encontró es una respuesta sobre sí mismo: Sarenrae dice que lo anunció en el vientre de su madre, que no existe un padre de sangre y que Dargan lo crió como propio. Su propia respuesta es que su padre es Dargan Cousland.",
+      "situation": "Dijo ante sus compañeros de quién es hijo, de Dargan Cousland, y no quiere saber nada más con Pelor por ahora. Ayante todavía tiene el talismán de Sarenrae que él tiró.",
       "beats": [
         {
           "note": "En la tienda de Gilmore pregunta por un templo antiguo, y Ayante se entera de que sirve a Pelor."
@@ -3087,7 +3404,7 @@
           "note": "Lo despierta su talismán de la Luz Eterna, ardiendo. Sarenrae le dice que toda alma merece redención, y le pide que saque a Locus de la ciudad."
         },
         {
-          "note": "Tyr le entrega su nueva armadura de placas: perteneció alguna vez a Gerard Cousland (?), probablemente pariente suyo."
+          "note": "Tyr le entrega su nueva armadura de placas: perteneció alguna vez a Erik Cousland, probablemente pariente suyo."
         },
         {
           "note": "La jardinera junto a la que había pasado es Pike Trickfoot, la que conoce el camino al templo antiguo."
@@ -3103,6 +3420,15 @@
         },
         {
           "note": "Borracho, les cuenta a Ayante y a Melissa lo que dijo Sarenrae. Piensa volver con su madre: cree que ella sabe."
+        },
+        {
+          "note": "El espíritu de su armadura es el general Aldis Reinhart: Erik Cousland lideraba a sus jinetes. 'Sos hijo de tu padre', le dice."
+        },
+        {
+          "note": "Le pregunta a Pelor quién es su padre. Ningún hombre lo engendró, admite el dios, pero ¿quién dice que no tiene uno? Sorfon no quiere saber nada más con él por ahora."
+        },
+        {
+          "note": "Ante sus compañeros lo dice él mismo: 'Mi padre es Dargan Cousland'."
         }
       ],
       "open": [
@@ -3110,14 +3436,17 @@
           "text": "Piensa volver a ver a su madre: cree que ella sabe."
         },
         {
-          "text": "Gerard Cousland (?), antiguo dueño de su armadura, probablemente sea pariente suyo. Sarenrae dice que no existe un padre de sangre."
+          "text": "Erik Cousland, antiguo dueño de su armadura y líder de los jinetes de Aldis hace unos 160 años, probablemente sea pariente suyo. Sarenrae dice que no existe un padre de sangre."
+        },
+        {
+          "text": "Quiere averiguar más sobre su familia, y cómo nunca supo de un Cousland en el ejército del Imperio."
         }
       ]
     },
     "mortis-past": {
       "title": "El pasado de Mortis",
-      "summary": "Mortis fue Morgas, amado por la Reina Cuervo cuando ella era mortal y traicionado por Caval. Murió por su propia mano para volver a estar frente a ella; después, un dios clavado por lanzas de luz solar le ofreció liberarlo de su maldición.",
-      "situation": "Rechazó el trato del dios: su lugar en el equilibrio le importa más que su libertad.",
+      "summary": "Mortis fue Morgas, amado por la Reina Cuervo cuando ella era mortal y traicionado y asesinado por su mejor amigo, Caval. Murió por su propia mano para volver a estar frente a ella; después, un dios clavado por lanzas de luz solar le ofreció liberarlo de su maldición.",
+      "situation": "Todo el grupo sabe ahora quién fue, quién lo asesinó y a quién ama. Volvió a rechazar al dios, y piensa retomar su misión para la Reina Cuervo.",
       "beats": [
         {
           "note": "Allura revela que él es el aparente fantasma y lo ata a la armadura de Sorfon; el grupo es nombrado su custodio."
@@ -3142,21 +3471,39 @@
         },
         {
           "note": "Rechaza el trato: su lugar en el equilibrio importa más. 'Viví, vivo y viviré para servirle.'"
+        },
+        {
+          "note": "Seguir al grupo lo había desviado de su misión: piensa terminarla para su patrona, sin la ayuda del dios."
+        },
+        {
+          "note": "Busca en sus notas un caso como el suyo, para liberarse sin el dios. Lo que encuentra es el ritual para invocarlo."
+        },
+        {
+          "note": "Los demás se enteran de que se llama Morgas, de que su patrona es la Reina Cuervo y de que lo asesinó su mejor amigo."
+        },
+        {
+          "note": "Caval sigue existiendo, en un pozo junto a Baba Yaga y a Strahd. Y sale su último secreto: la Reina Cuervo y él tienen un amorío."
+        },
+        {
+          "note": "Vuelve a rechazar al dios: él es el juez de sus propios secretos, y no va a haber ningún trato."
         }
       ],
       "open": [
         {
-          "text": "Prefiere intentar matar a Caval antes que liberar al dios."
+          "text": "Vax'ildan tiene que guiarlo por el Páramo Sombrío para encontrar una parte de Caval, y así acabar con él."
         },
         {
-          "text": "Él y Ereldra acordaron guardar entre ellos lo que le contó de Caval."
+          "text": "Sigue buscando una forma de liberarse que no pase por el dios de los secretos."
+        },
+        {
+          "text": "Torog dice que lo espera una prisión, en otro momento."
         }
       ]
     },
     "ereldra-ashardalon": {
       "title": "Ereldra y Ashardalon",
       "summary": "Ereldra sirve a un dragón rojo anciano cuyo plan, según admitió ella misma ante el grupo, es un genocidio. Lo que empezó con un patrón que exigía explicaciones se volvió una pulseada: él enfrenta entre sí a sus catorce brujos, ella le arrancó concesiones y ahora busca cómo salir del pacto.",
-      "situation": "Hizo un trato con Torog: ella lo lleva a la forja de almas y él la libera de su patrón.",
+      "situation": "Todo el grupo sabe ahora lo que acordó: el corazón de Fungrim para su patrón, y Haftifaflmorhen de señuelo para dejar entrar a Torog a su guarida.",
       "beats": [
         {
           "note": "Sobre el mar de Ozmit, Ashardalon se proclama su patrón y exige saber por qué se desviaron de Whitestone."
@@ -3190,21 +3537,30 @@
         },
         {
           "note": "Lo único que quiere es liberarse de su patrón. El trato: ella lleva a Torog a la forja de almas, y él la libera."
+        },
+        {
+          "note": "Una línea de su pacto no se le va de la cabeza: no puede aceptar la muerte. 'Somos vos y yo contra el mundo', le dice su reflejo."
+        },
+        {
+          "note": "Se le escapa ante todo el grupo: el corazón que le prometió a Ashardalon es el de Fungrim."
+        },
+        {
+          "note": "Y cómo piensa liberarse de él: Haftifaflmorhen de señuelo para entrar a su guarida, y Torog adentro con ella."
         }
       ],
       "open": [
         {
-          "text": "Ashardalon le dio veinticuatro horas para cumplir sus condiciones."
+          "text": "Ashardalon le dio veinticuatro horas para cumplir sus condiciones, y todavía no se cumplieron."
         },
         {
-          "text": "No quedó claro qué corazón va a aceptar: él pidió el de Fungrim, ella ofreció el de Elías."
+          "text": "Le prometió el corazón de Fungrim, su amigo, que tiene un hueco donde debería estar."
         }
       ]
     },
     "torog": {
       "title": "El conflicto con Torog",
       "summary": "El último Dios Traidor que derribó Pelor, atravesado con lanzas de luz solar, extiende la mano desde su prisión. Corrompió a Haftifaflmorhen, tentó a Mortis —según la Reina Cuervo, para llegar a ella— y dice que su objetivo es liberar a todos de la prisión de la vida.",
-      "situation": "Mortis lo rechazó; Ereldra aceptó un trato para llevarlo a la forja de almas de Ashardalon.",
+      "situation": "Retuvo a los cuatro en un sueño hasta que contaron sus secretos. Mortis volvió a rechazarlo; el trato de Ereldra sigue en pie, y ella piensa ayudarlo.",
       "beats": [
         {
           "note": "Haftifaflmorhen no es un monstruo sino una víctima, enloquecido por Torog (?) y obligado a devorar a su mejor amigo."
@@ -3241,6 +3597,27 @@
         },
         {
           "note": "Ereldra cierra un trato para llevarlo a la forja de almas. Él le va a abrir una sola ventana: tres golpes en el suelo la llaman."
+        },
+        {
+          "note": "Bajo la tinta de la página 365 del libro de Baba Yaga, Mortis encuentra su nombre: todo el ritual es para invocarlo."
+        },
+        {
+          "note": "Convertido en un ojo dentro de un frasco de mercurio, retiene a los cuatro en un mismo sueño. A quien Mortis le habla se le escapa un secreto."
+        },
+        {
+          "note": "Pelor lo atravesó con todas sus lanzas de luz, y no tiene respuesta sobre cómo acabar con él."
+        },
+        {
+          "note": "Ereldra tiene que admitir ante los demás que lo va a dejar entrar a la guarida de Ashardalon, y que piensa ayudarlo."
+        },
+        {
+          "note": "Los necesita a los cuatro, le dice a Mortis: pueden conseguir lo que él quiere. Mortis le niega cualquier trato."
+        },
+        {
+          "note": "Cómo quebró a Haftifaflmorhen: le hizo decir en voz alta a su mejor amigo cuánto le temía, y el dragón lo devoró."
+        },
+        {
+          "note": "No le va a quitar ese sueño al dragón. A Mortis también lo espera una prisión, dice, y el sueño compartido termina."
         }
       ],
       "open": [
@@ -3248,14 +3625,20 @@
           "text": "Le prometió a Ereldra una única ventana de oportunidad: tres golpes en el suelo la llaman."
         },
         {
-          "text": "Haftifaflmorhen, dice Torog, va a responder al llamado de Ereldra solo cuando ella necesite la distracción para entrar a la forja."
+          "text": "Haftifaflmorhen va a ser el señuelo de Ereldra: Torog dice que va a responder a su llamado solo cuando ella necesite la distracción para entrar a la forja."
+        },
+        {
+          "text": "Cómo detenerlo para siempre: Pelor no tiene respuesta, y Torog dice que nadie esconde ese secreto, porque no existe."
+        },
+        {
+          "text": "La página 365 del libro de Baba Yaga es el ritual para invocarlo."
         }
       ]
     },
     "ayante-far-from-ilion": {
       "title": "Ayante, lejos de Ilión",
       "summary": "A Ayante lo enviaron desde Ilión a buscar la gran hazaña que su ciudad va a recordar; al llegar creía que podría encontrarla siguiendo a Sorfon. Pelor le pidió a Sorfon que lo pusiera a prueba. Según él mismo cuenta, es hijo de una deidad que tomaba forma de río, y lo dejaron en la puerta de un carpintero. En una sola noche habló de dos clases de hazaña: matar él solo a un dragón poderoso, y una del amor.",
-      "situation": "Está en el bosque de la montaña, a solas con Melissa y su perro intermitente, después de besarla bajo las estrellas. Le dio su yelmo; él lleva un mechón de pelo de ella.",
+      "situation": "Despierta en la montaña, sobre la alfombra de Melissa, y sus compañeros ya saben que una vez mató a un hombre por hambre. Le dio su yelmo; él lleva un mechón de pelo de ella.",
       "beats": [
         {
           "note": "Llega a Tal'Dorei con Diomedes, su maestro, enviado al extranjero a buscar la gran hazaña que Ilión va a recordar."
@@ -3280,6 +3663,15 @@
         },
         {
           "note": "También hay hazañas del amor, dice él, y en el amor también hay que sacrificar algo. No hace falta ningún sacrificio, le responde Melissa. Él la besa."
+        },
+        {
+          "note": "Pasa la noche con Melissa, y se duerme sobre su alfombra flotante."
+        },
+        {
+          "note": "Su secreto: en sus primeros años, muerto de hambre, mató a un hombre que pasaba por el camino para robarle."
+        },
+        {
+          "note": "Ki, el perro intermitente de Melissa, logra entrar al sueño compartido; Ayante lo manda de vuelta para que ella lo despierte."
         }
       ],
       "open": [
@@ -3297,7 +3689,7 @@
     "whitestone-de-rolo": {
       "title": "Whitestone y los de Rolo",
       "summary": "Cassandra de Rolo cayó ante un dragón en Kraghammer y volvió a respirar, con su hermano Percy a su lado; el grupo sigue decidido a llevarla a su casa, a Whitestone. Ashardalon quiere la piedra blanca que hay debajo, Pelor le pidió a Sorfon que protegiera a los de Rolo sobrevivientes, y la Reina Cuervo dice que se vienen cosas allá.",
-      "situation": "Cassandra duerme, y está bien, en el Templo de Sarenrae, y Percy también está ahí. Él se ofreció a llevar al grupo volando hasta Whitestone; todavía no partieron.",
+      "situation": "Cassandra está despierta en el Templo de Sarenrae, aunque por ahora no puede caminar, y Mortis tiene la intención de acompañarla a Whitestone. Percy se ofreció a llevar al grupo volando; todavía no partieron.",
       "beats": [
         {
           "note": "Cassandra de Rolo yace caída en el palacio en ruinas, y Mortis busca alcanzar su espíritu que se marcha."
@@ -3328,6 +3720,9 @@
         },
         {
           "note": "La casa de Rolo, le dice la voz a Ereldra, vivió siempre rodeada de una prisión natural que la condenó a su larga fortuna."
+        },
+        {
+          "note": "Cassandra está despierta, aunque por ahora no va a caminar. Mortis tiene la intención de acompañarla a Whitestone."
         }
       ],
       "open": [

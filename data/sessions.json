@@ -843,7 +843,7 @@
             "role": "the one-eyed Dwendalian soldier bound in the armour, summonable in battle"
           },
           {
-            "name": "Gerard Cousland (?)",
+            "name": "Erik Cousland",
             "role": "the old knight who once bore the armour, likely Sorfon's kin (deceased)"
           },
           {
@@ -1786,6 +1786,284 @@
           "Mental Prison: 5d10 psychic damage if she is moved, 10d10 if anyone meddles with the illusion.",
           "For Ereldra the illusion was endless retching; it stopped the moment Mortis walked away.",
           "Ereldra saw Mortis die in frozen, overlapping images, as if at ten frames a second."
+        ]
+      }
+    ]
+  },
+  "18": {
+    "dateLabel": "Recorded 22 Dec 2026 · The Flask of Secrets",
+    "title": "The Flask of Secrets",
+    "playedOn": "2026-12-22",
+    "startedHere": "Night, each on their own: Sorfon behind the broom closet of Tyr's forge, where Aldis has just stepped out of his plate; Mortis on his way back to Cassandra's bedside in the Temple of Sarenrae; Ereldra by the stream behind the temple; Ayante with Melissa in the woods on the mountain.",
+    "endedHere": "All four wake after a long rest, each where they fell asleep, out of a dream they shared: Sorfon in the satyr's home behind Tyr's forge, Mortis in Cassandra's room, Ereldra by the stream behind the Temple of Sarenrae, Ayante on Melissa's carpet on the mountain. They know each other's secrets now, and Haftifaflmorhen's human face.",
+    "partyAt": [
+      {
+        "characterIds": [
+          "ayante"
+        ],
+        "locationId": "vasselheim-mountain"
+      },
+      {
+        "characterIds": [
+          "ereldra"
+        ],
+        "locationId": "temple-of-sarenrae"
+      },
+      {
+        "characterIds": [
+          "mortis"
+        ],
+        "locationId": "temple-of-sarenrae"
+      },
+      {
+        "characterIds": [
+          "sorfon"
+        ],
+        "locationId": "tyrs-forge"
+      }
+    ],
+    "ig": {
+      "start": "11 Misuthar 867 — night: Tyr's forge, the Temple of Sarenrae and the woods on the mountain",
+      "end": "12 Misuthar 867 — waking from the shared dream",
+      "rest": "11 Misuthar 867 — that night, all four, each in a different place"
+    },
+    "effects": [
+      "All four took a long rest on the night of 11 Misuthar: hit points, spells and superiority dice are back.",
+      "Everyone in the party knows the secrets told in the shared dream.",
+      "Mortis knows that page 365 of Baba Yaga's book is the ritual to summon Torog.",
+      "Ereldra's pact with Torog stands: Haftifaflmorhen is to be the decoy to get into Ashardalon's lair, and she means to let the god in.",
+      "Torog has told Mortis that a prison is waiting for him, at another time.",
+      "The party would know Haftifaflmorhen in his human form: a very tall man with antlers.",
+      "Sorfon wants nothing more to do with Pelor for now.",
+      "Cassandra is awake, but cannot walk for now."
+    ],
+    "activePlots": [
+      {
+        "name": "Plot A — Torog and Page 365",
+        "questId": "voice-beneath-temple",
+        "qt": "Page 365 of Baba Yaga's book, which Mortis had read without learning what it summoned, is a ritual to summon Torog: in a trance he drew off the ink that hid the name. That opened a dream shared by all four, with the god's eye in a flask of mercury, and the only way out was for each of them to tell a secret that mattered. Torog wants to free the world of its own existence, says that he needs the four of them, and has promised Mortis a prison of his own, at another time.",
+        "npcs": [
+          {
+            "name": "Torog",
+            "race": "Betrayer God",
+            "role": "an eye in the mercury; Sorfon's divine sense finds a desecrated celestial"
+          },
+          {
+            "name": "Baba Yaga",
+            "role": "page 365 of her book is the ritual"
+          },
+          {
+            "name": "Pelor",
+            "race": "god",
+            "role": "ran Torog through with all his lances of light, and has no answer for how to end him"
+          }
+        ],
+        "notes": [
+          "Mortis was not looking for Torog, but for a case like his own, to be free without turning to him.",
+          "Awake, he had once tried to draw the ink out and failed; in the dream, Shape Water did it.",
+          "The symbols of Pelor and Sarenrae, set on either side of the flask, made the metal shrink back and the eye burn.",
+          "'Fear is hatred,' says Torog. Mortis fears none of his companions, he answers, and will make no deal."
+        ]
+      },
+      {
+        "name": "Plot B — The Dragon's Nightmare",
+        "questId": "corrupted-dragon",
+        "qt": "Torog showed them what Haftifaflmorhen relives every time he closes his eyes. At the end of the Calamity, relieved of his years as a protector, he sat in human form beside his best friend, the king under the mountain. Torog drew the king's hidden fear out of him — that they were afraid of him, that his daughter had chosen him and he had refused — and the dragon devoured him. The way to free him, short of killing him, would be to take that dream away; Torog will not.",
+        "npcs": [
+          {
+            "name": "Haftifaflmorhen",
+            "race": "ancient black dragon",
+            "role": "in human form, a very tall man with antlers, dressed in grey"
+          },
+          {
+            "name": "The king under the mountain",
+            "race": "dwarf",
+            "role": "bald, in mithril armour; his best friend, whom he devoured"
+          },
+          {
+            "name": "Torog",
+            "race": "Betrayer God",
+            "role": "a yellow gas from the flask, and the king told the truth"
+          }
+        ],
+        "notes": [
+          "All four saw his human face: he can no longer hide from them among people.",
+          "He had not expected the king to say yes."
+        ]
+      },
+      {
+        "name": "Plot C — Ereldra's Decoy",
+        "questId": "soul-forge",
+        "qt": "In front of everyone, Ereldra had to admit that she agreed to use Haftifaflmorhen as the decoy to get into Ashardalon's lair and to let Torog in with her — and, later, that she means to help him. Helping him, says Torog, is only her way to what she wants. By the stream behind the temple she had already told her own reflection that she needs no one else.",
+        "npcs": [
+          {
+            "name": "Torog",
+            "race": "Betrayer God",
+            "role": "laughed: she did not even get to choose the moment to tell it"
+          },
+          {
+            "name": "Haftifaflmorhen",
+            "race": "ancient black dragon",
+            "role": "the decoy"
+          },
+          {
+            "name": "Ashardalon",
+            "race": "red dragon",
+            "role": "his lair is where she has to let the god in"
+          }
+        ],
+        "notes": [
+          "A line of her pact will not leave her head: she cannot accept death.",
+          "'You and I against the world,' says her reflection. Every door she opens lets a being of the abyss threaten all she loves."
+        ]
+      },
+      {
+        "name": "Plot D — Fungrim's Heart",
+        "questId": "ashardalon",
+        "qt": "The heart Ereldra promised Ashardalon is that of her friend Fungrim, and now the whole party knows it. The twenty-four hours the dragon gave her have not run out.",
+        "npcs": [
+          {
+            "name": "Ashardalon",
+            "race": "red dragon",
+            "role": "was promised the heart"
+          },
+          {
+            "name": "Fungrim",
+            "race": "dwarf",
+            "role": "Ereldra's friend; it is his heart"
+          }
+        ],
+        "notes": [
+          "She thought of Fungrim and his heart by the stream, before falling asleep."
+        ]
+      },
+      {
+        "name": "Plot E — A Part of Caval",
+        "questId": "raven-queen",
+        "qt": "Mortis's secrets are out: his real name is Morgas, his matron is the Raven Queen, his best friend murdered him, and — the one that broke the dream — he and the Raven Queen are lovers. That friend still exists, in a pit beside Baba Yaga and Strahd: Vax'ildan has to guide Mortis through the Shadowfell to find a part of Caval and so put an end to him.",
+        "npcs": [
+          {
+            "name": "Caval",
+            "role": "Mortis's best friend and murderer"
+          },
+          {
+            "name": "Vax'ildan",
+            "role": "has to guide Mortis through the Shadowfell"
+          },
+          {
+            "name": "The Raven Queen",
+            "race": "goddess",
+            "role": "Mortis's matron and lover"
+          },
+          {
+            "name": "Strahd",
+            "race": "vampire",
+            "role": "in the same pit, says Mortis, with Baba Yaga"
+          }
+        ],
+        "notes": [
+          "Mortis means to go back to his own mission for his matron: following the group had drawn him away from it.",
+          "In the dream he killed himself with Toll the Dead, and his skull knit itself back together."
+        ]
+      },
+      {
+        "name": "Plot F — The Son of Dargan Cousland",
+        "questId": "temple-sarenrae",
+        "qt": "Asked who his father is, Pelor grants that no man fathered Sorfon — but who says he has none? Sorfon wants nothing more to do with him for now. His secret, said out loud before the others, was his answer: his father is Dargan Cousland. Aldis had told him the same that night, in his own way: 'You are your father's son.'",
+        "npcs": [
+          {
+            "name": "Pelor",
+            "race": "god",
+            "role": "asked what he did wrong, not to be the first one Sorfon turned to"
+          },
+          {
+            "name": "Dargan Cousland",
+            "role": "the father Sorfon claims as his own"
+          },
+          {
+            "name": "Aldis Reinhart",
+            "race": "spirit",
+            "role": "bald, with a moustache, a scar and no right arm; the famous general of 'short battles, small armies'"
+          },
+          {
+            "name": "Erik Cousland",
+            "role": "led Aldis's horsemen some 160 years ago, his right hand at the front"
+          }
+        ],
+        "notes": [
+          "Aldis held the Bastion of Pride (?) with five men against riders of giant worms from Xhorhas (?); his own side had sent him there to die.",
+          "Sorfon means to find out more about his family, and how he never knew that a Cousland had served in the Empire's army.",
+          "Ayante has kept the talisman of Sarenrae that Sorfon threw down; it served beside Pelor's symbol in the dream."
+        ]
+      },
+      {
+        "name": "Plot G — Ayante, Melissa and Ki",
+        "qt": "Ayante spent the night with Melissa and fell asleep on her floating carpet. From inside the dream he smelled the lock of her hair and shouted her name, and her blink dog, Ki, found his way in; he sent him back to ask her to wake him. The secret he told is an old one: in his first years, starving, he killed a man on the road to rob him.",
+        "npcs": [
+          {
+            "name": "Melissa",
+            "race": "wood elf",
+            "role": "her lock of hair brought help into the dream"
+          },
+          {
+            "name": "Ki",
+            "race": "blink dog",
+            "role": "Melissa's dog; he came through a green portal and carried a message out"
+          }
+        ],
+        "notes": [
+          "Hardly one elf in a hundred forms a bond with a blink dog (History 16)."
+        ]
+      },
+      {
+        "name": "Plot H — Cassandra Awake",
+        "questId": "cassandra",
+        "qt": "Cassandra is awake in the Temple of Sarenrae. Pike says she will not walk for now, and it is depending on others that bothers her. She does not blame Mortis for Kraghammer; he means to go with her to Whitestone.",
+        "npcs": [
+          {
+            "name": "Cassandra de Rolo",
+            "race": "human",
+            "role": "has spent more time dead than alive lately, she says"
+          },
+          {
+            "name": "Percy",
+            "race": "human",
+            "role": "told her the skeleton is as mad as Vax was"
+          },
+          {
+            "name": "Vax'ildan",
+            "role": "the last before Mortis to be tied to the golden thread; now in the Shadowfell"
+          },
+          {
+            "name": "Temple of Sarenrae",
+            "region": "Vasselheim",
+            "role": "where she is recovering; Mortis stays on guard in her room"
+          }
+        ],
+        "notes": [
+          "Of Vox Machina she says they were a bunch of idiots, and that disaster is always the equation for success."
+        ]
+      }
+    ],
+    "completedPlots": [
+      {
+        "name": "The Satyr Behind the Broom Closet",
+        "closed": "Closed this session",
+        "qt": "The helmet and the plate had long been collected: Ayante has the one and Sorfon was wearing the other. The satyr had called Aldis out of the armour to prove his innocence. Sorfon drank him under the table, left him a note and a gold coin, and slept in his home, a glade behind the closet of Tyr's forge that is open to the night sky.",
+        "npcs": [
+          {
+            "name": "The satyr behind the closet",
+            "race": "satyr",
+            "role": "his drinks change colour and taste at a gesture"
+          },
+          {
+            "name": "Tyr's forge",
+            "region": "High Pass, Vasselheim",
+            "role": "the closet leads to the satyr's home"
+          }
+        ],
+        "notes": [
+          "Sorfon found the satyr's small diary by the bed and chose not to read it."
         ]
       }
     ]

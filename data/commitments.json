@@ -70,9 +70,9 @@
   {
     "id": "ashardalon-heart",
     "icon": "heart",
-    "title": "Bring Ashardalon a heart",
+    "title": "Bring Ashardalon Fungrim's heart",
     "short": "A heart",
-    "summary": "He asked for Fungrim's; Ereldra refused and offered Elías's, and it was left unclear which stands. Fungrim has a hole where his heart should be, and in her talk with Torog she would not have him die for it.",
+    "summary": "He asked for Fungrim's; Ereldra refused at first and offered Elías's. In the dream the party shared she admitted that the heart she promised him is that of Fungrim, her friend, who has a hole where it should be.",
     "status": "pending",
     "responsibleIds": [
       "ereldra"
@@ -98,7 +98,8 @@
     ],
     "eventIds": [
       "s16_02",
-      "s17_13"
+      "s17_13",
+      "s18_11"
     ]
   },
   {
@@ -139,7 +140,7 @@
     "icon": "forge",
     "title": "Get Torog into Ashardalon's Soul Forge",
     "short": "The Soul Forge",
-    "summary": "Ereldra's deal with the lord of secrets: she gets him into the Soul Forge, he frees her from her patron, and each goes their way. He promised her one window of opportunity, called by three knocks on the floor; no term is recorded.",
+    "summary": "Ereldra's deal with the lord of secrets: she gets him into the Soul Forge, he frees her from her patron, and each goes their way. He promised her one window of opportunity, called by three knocks on the floor; no term is recorded. The party knows it since the dream they shared: Haftifaflmorhen is to be her decoy, and she means to help the god.",
     "status": "pending",
     "responsibleIds": [
       "ereldra"
@@ -152,13 +153,15 @@
       "precision": "unknown"
     },
     "npcIds": [
-      "ashardalon"
+      "ashardalon",
+      "haftifaflmorhen"
     ],
     "questIds": [
       "soul-forge"
     ],
     "eventIds": [
-      "s17_14"
+      "s17_14",
+      "s18_13"
     ]
   },
   {

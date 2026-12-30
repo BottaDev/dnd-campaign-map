@@ -2,7 +2,7 @@
   {
     "id": "sorfon-origin",
     "title": "Sorfon's Origin",
-    "summary": "Sorfon, a devotee of Pelor, came to Tal'Dorei looking for an ancient temple, at his mother's request. What he has found is an answer about himself: Sarenrae says she announced him in his mother's womb, that no father by blood exists, and that Dargan raised him as his own.",
+    "summary": "Sorfon, a devotee of Pelor, came to Tal'Dorei looking for an ancient temple, at his mother's request. What he has found is an answer about himself: Sarenrae says she announced him in his mother's womb, that no father by blood exists, and that Dargan raised him as his own. His own answer is that Dargan Cousland is his father.",
     "status": "active",
     "scope": "individual",
     "protagonistIds": [
@@ -29,7 +29,7 @@
       {
         "eventId": "s12_06",
         "role": "revelation",
-        "note": "Tyr hands him his new plate: it once belonged to Gerard Cousland (?), likely his kin.",
+        "note": "Tyr hands him his new plate: it once belonged to Erik Cousland, likely his kin.",
         "certainty": "suspected"
       },
       {
@@ -54,9 +54,24 @@
         "eventId": "s16_16",
         "role": "decision",
         "note": "Drunk, he tells Ayante and Melissa what Sarenrae said. He means to go back to his mother: he thinks she knows."
+      },
+      {
+        "eventId": "s18_03",
+        "role": "revelation",
+        "note": "The spirit in his plate is the general Aldis Reinhart: Erik Cousland led his horsemen. 'You are your father's son,' he tells him."
+      },
+      {
+        "eventId": "s18_10",
+        "role": "conflict",
+        "note": "He asks Pelor who his father is. No man fathered him, the god grants, but who says he has none? Sorfon wants nothing more to do with him for now."
+      },
+      {
+        "eventId": "s18_11",
+        "role": "turning",
+        "note": "Before his companions he says it himself: 'My father is Dargan Cousland.'"
       }
     ],
-    "situation": "He threw down his talisman, and Ayante carries it now. Drunk, he told Ayante that his father is not his father; then he went down the mountain on his own, to Tyr's forge.",
+    "situation": "He has said before his companions whose son he is, Dargan Cousland's, and wants nothing more to do with Pelor for now. Ayante still has the talisman of Sarenrae that he threw down.",
     "open": [
       {
         "text": "He means to go back to his mother: he thinks she knows.",
@@ -65,19 +80,26 @@
         ]
       },
       {
-        "text": "Gerard Cousland (?), who once owned his plate, is likely his kin. Sarenrae says that no father by blood exists.",
+        "text": "Erik Cousland, who once owned his plate and led Aldis's horsemen some 160 years ago, is likely his kin. Sarenrae says that no father by blood exists.",
         "eventIds": [
           "s12_06",
-          "s16_07"
+          "s16_07",
+          "s18_03"
         ],
         "certainty": "suspected"
+      },
+      {
+        "text": "He wants to learn more about his family, and how he never knew of a Cousland in the Empire's army.",
+        "eventIds": [
+          "s18_03"
+        ]
       }
     ]
   },
   {
     "id": "mortis-past",
     "title": "Mortis's Past",
-    "summary": "Mortis was once Morgas, loved by the Raven Queen when she was mortal, and betrayed by Caval. He died by his own hand to stand before her again; since then, a god pinned by lances of sunlight has offered to free him of his curse.",
+    "summary": "Mortis was once Morgas, loved by the Raven Queen when she was mortal, and betrayed and murdered by his best friend, Caval. He died by his own hand to stand before her again; since then, a god pinned by lances of sunlight has offered to free him of his curse.",
     "status": "active",
     "scope": "individual",
     "protagonistIds": [
@@ -124,20 +146,50 @@
         "eventId": "s17_03",
         "role": "decision",
         "note": "He refuses the deal: his place in the balance matters more. 'I lived, I live and I will live to serve you.'"
+      },
+      {
+        "eventId": "s18_04",
+        "role": "decision",
+        "note": "Following the group had drawn him away from his mission: he means to finish it for his matron, without the god's help."
+      },
+      {
+        "eventId": "s18_07",
+        "note": "He looks through his notes for a case like his own, to be free without the god. He finds the ritual to summon him instead."
+      },
+      {
+        "eventId": "s18_11",
+        "role": "revelation",
+        "note": "The others learn that his name is Morgas, that his matron is the Raven Queen and that his best friend murdered him."
+      },
+      {
+        "eventId": "s18_13",
+        "role": "turning",
+        "note": "Caval still exists, in a pit beside Baba Yaga and Strahd. And his last secret comes out: he and the Raven Queen are lovers."
+      },
+      {
+        "eventId": "s18_14",
+        "role": "decision",
+        "note": "He turns the god down once more: he is the judge of his own secrets, and there will be no deal."
       }
     ],
-    "situation": "He refused the god's deal: his place in the balance matters more to him than his freedom.",
+    "situation": "The whole party knows now who he was, who murdered him and whom he loves. He has turned the god down again, and means to go back to his mission for the Raven Queen.",
     "open": [
       {
-        "text": "He would sooner try killing Caval than free the god.",
+        "text": "Vax'ildan has to guide him through the Shadowfell to find a part of Caval, and so put an end to him.",
         "eventIds": [
-          "s17_02"
+          "s18_13"
         ]
       },
       {
-        "text": "He and Ereldra agreed to keep what he told her about Caval between them.",
+        "text": "He is still looking for a way to be free that does not go through the god of secrets.",
         "eventIds": [
-          "s10_02"
+          "s18_07"
+        ]
+      },
+      {
+        "text": "Torog says that a prison is waiting for him, at another time.",
+        "eventIds": [
+          "s18_16"
         ]
       }
     ]
@@ -210,20 +262,35 @@
         "eventId": "s17_13",
         "role": "turning",
         "note": "All she wants is to be free of her patron. The deal: she gets Torog into the Soul Forge, and he frees her."
+      },
+      {
+        "eventId": "s18_05",
+        "note": "One line of her pact will not leave her head: she cannot accept death. 'You and I against the world,' her reflection tells her."
+      },
+      {
+        "eventId": "s18_11",
+        "role": "revelation",
+        "note": "It slips out before the whole party: the heart she promised Ashardalon is Fungrim's."
+      },
+      {
+        "eventId": "s18_13",
+        "role": "revelation",
+        "note": "And how she means to be free of him: Haftifaflmorhen as the decoy to get into his lair, and Torog let in with her."
       }
     ],
-    "situation": "She has struck a deal with Torog: she gets him into the Soul Forge, he frees her of her patron.",
+    "situation": "The whole party knows now what she agreed to: Fungrim's heart for her patron, and Haftifaflmorhen as the decoy to let Torog into his lair.",
     "open": [
       {
-        "text": "Ashardalon gave her twenty-four hours to meet his terms.",
+        "text": "Ashardalon gave her twenty-four hours to meet his terms, and they have not run out.",
         "eventIds": [
           "s15_10"
         ]
       },
       {
-        "text": "It was left unclear whose heart he will accept: he asked for Fungrim's, she offered Elías's.",
+        "text": "She promised him the heart of Fungrim, her friend, who has a hole where it should be.",
         "eventIds": [
-          "s15_10"
+          "s16_02",
+          "s18_11"
         ]
       }
     ]
@@ -307,9 +374,42 @@
         "eventId": "s17_13",
         "role": "turning",
         "note": "Ereldra makes a deal to get him into the Soul Forge. He will open her one window: three knocks on the floor call it."
+      },
+      {
+        "eventId": "s18_07",
+        "role": "revelation",
+        "note": "Under the ink of page 365 of Baba Yaga's book Mortis finds his name: the whole ritual is there to summon him."
+      },
+      {
+        "eventId": "s18_09",
+        "role": "conflict",
+        "note": "An eye in a flask of mercury, he holds the four of them in one dream. Whoever Mortis speaks to blurts out a secret."
+      },
+      {
+        "eventId": "s18_10",
+        "note": "Pelor ran him through with all his lances of light, and has no answer for how to end him."
+      },
+      {
+        "eventId": "s18_13",
+        "role": "revelation",
+        "note": "Ereldra has to admit before the others that she will let him into Ashardalon's lair, and that she means to help him."
+      },
+      {
+        "eventId": "s18_14",
+        "role": "conflict",
+        "note": "He needs the four of them, he tells Mortis: they can get what he wants. Mortis refuses him any deal."
+      },
+      {
+        "eventId": "s18_15",
+        "role": "turning",
+        "note": "How he broke Haftifaflmorhen: he made his best friend say aloud how much he feared him, and the dragon devoured him."
+      },
+      {
+        "eventId": "s18_16",
+        "note": "He will not take that dream from the dragon. A prison is waiting for Mortis too, he says, and the shared dream ends."
       }
     ],
-    "situation": "Mortis turned him down; Ereldra accepted a deal to get him into Ashardalon's Soul Forge.",
+    "situation": "He held the four of them in a dream until they had told their secrets. Mortis turned him down again; Ereldra's deal stands, and she means to help him.",
     "open": [
       {
         "text": "He promised Ereldra a single window of opportunity: three knocks on the floor call it.",
@@ -318,9 +418,23 @@
         ]
       },
       {
-        "text": "Haftifaflmorhen, Torog says, will answer Ereldra's call only when she needs the distraction to enter the forge.",
+        "text": "Haftifaflmorhen is to be Ereldra's decoy: Torog says he will answer her call only when she needs the distraction to enter the forge.",
         "eventIds": [
-          "s17_13"
+          "s17_13",
+          "s18_13"
+        ]
+      },
+      {
+        "text": "How to stop him for good: Pelor has no answer, and Torog says that nobody hides that secret, because it does not exist.",
+        "eventIds": [
+          "s18_10",
+          "s18_14"
+        ]
+      },
+      {
+        "text": "Page 365 of Baba Yaga's book is the ritual to summon him.",
+        "eventIds": [
+          "s18_07"
         ]
       }
     ]
@@ -377,9 +491,22 @@
         "eventId": "s17_09",
         "role": "turning",
         "note": "Deeds can also be of love, he says, and love too asks for sacrifice. No sacrifice needed, Melissa answers. He kisses her."
+      },
+      {
+        "eventId": "s18_06",
+        "note": "He spends the night with Melissa, and falls asleep on her floating carpet."
+      },
+      {
+        "eventId": "s18_11",
+        "role": "revelation",
+        "note": "His secret: in his first years, starving, he killed a man who was passing on the road, to rob him."
+      },
+      {
+        "eventId": "s18_12",
+        "note": "Ki, Melissa's blink dog, finds his way into the shared dream; Ayante sends him back to have her wake him."
       }
     ],
-    "situation": "He is in the woods on the mountain, alone with Melissa and her blink dog, after kissing her under the stars. He gave her his helmet; he carries a lock of her hair.",
+    "situation": "He wakes on the mountain, on Melissa's carpet, and his companions know now that he once killed a man out of hunger. He gave her his helmet; he carries a lock of her hair.",
     "open": [
       {
         "text": "Nothing recorded says whether Sorfon has put him to the test, as Pelor asked.",
@@ -462,9 +589,13 @@
         "eventId": "s17_10",
         "role": "revelation",
         "note": "The house of de Rolo, the voice tells Ereldra, has always lived ringed by a natural prison that doomed them to their long fortune."
+      },
+      {
+        "eventId": "s18_04",
+        "note": "Cassandra is awake, though she will not walk for now. Mortis means to go with her to Whitestone."
       }
     ],
-    "situation": "Cassandra sleeps, and is well, in the Temple of Sarenrae, and Percy is there too. He offered to fly the party on to Whitestone; they have not set out yet.",
+    "situation": "Cassandra is awake in the Temple of Sarenrae, though she cannot walk for now, and Mortis means to go with her to Whitestone. Percy offered to fly the party there; they have not set out yet.",
     "open": [
       {
         "text": "What is coming in Whitestone: the Raven Queen says only that Cassandra will be useful there.",

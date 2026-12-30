@@ -848,7 +848,7 @@
     "igLabel": "Day 40 · Tyr's forge, High Pass",
     "type": "quest",
     "title": "The Forge of Tyr",
-    "summary": "The commissions are ready. Tyr gives Ayante the Helm of the Wrathbringer (?) for free — it makes foes fear him, so long as his head stays on his shoulders — and hands Sorfon plate reforged from his old chainmail, stamped with the Dwendalian owl-eyes. A one-eyed soldier's spirit, Aldis (?), is caught in the metal and can be summoned as an ally each fight; the armour once belonged to Gerard Cousland (?), likely Sorfon's kin.",
+    "summary": "The commissions are ready. Tyr gives Ayante the Helm of the Wrathbringer (?) for free — it makes foes fear him, so long as his head stays on his shoulders — and hands Sorfon plate reforged from his old chainmail, stamped with the Dwendalian owl-eyes. A one-eyed soldier's spirit, Aldis (?), is caught in the metal and can be summoned as an ally each fight; the armour once belonged to Erik Cousland, likely Sorfon's kin.",
     "locationId": "tyrs-forge",
     "xp": 29.2,
     "yp": 25.5,
@@ -2712,6 +2712,443 @@
     "npcIds": [
       "forge-satyr",
       "aldis"
+    ]
+  },
+  {
+    "id": "s18_01",
+    "date": "2026-12-22",
+    "session": 18,
+    "campaignDay": 40,
+    "igDate": "11 Misuthar 867",
+    "igLabel": "Day 40 · Tyr's forge, High Pass",
+    "type": "encounter",
+    "title": "Half the Evidence",
+    "summary": "The spirit out of Sorfon's plate is a bald soldier with a moustache and a scar, his right arm gone. Why was he called, if there is no fight? Sorfon did not call him; the satyr did, he admits, through the armour, to show that he is innocent. The helmet they are looking for was collected long ago, and so was the plate: Sorfon's friend has the one, and Sorfon is wearing the other — half the evidence. The closet opens onto the satyr's home: shelves of fine wood curling into spirals, leaves and pods, a floor of earth, walls of leaves, and in the middle, instead of a roof, the night sky. Cosy, says Sorfon. Is there anything to drink?",
+    "locationId": "tyrs-forge",
+    "xp": 29.2,
+    "yp": 25.5,
+    "characterIds": [
+      "sorfon"
+    ],
+    "npcIds": [
+      "aldis",
+      "forge-satyr"
+    ],
+    "relatedEventIds": [
+      "s17_17"
+    ]
+  },
+  {
+    "id": "s18_02",
+    "date": "2026-12-22",
+    "session": 18,
+    "campaignDay": 40,
+    "igDate": "11 Misuthar 867",
+    "igLabel": "Day 40 · Tyr's forge, High Pass",
+    "type": "encounter",
+    "title": "A Drink That Changes Colour",
+    "summary": "A violet mist, and there are stools and a low table. The satyr brings lemonade; Sorfon wants liquor, and at a gesture his glass turns the colour of honey and smells of aged whisky. He drinks it in one go and enjoys it more than it hurts him (Constitution 18). He has one poured for Aldis too, but it passes straight through him: those times are over for him. Then Sorfon leans on the satyr until he drinks with them (Intimidation 22). The hiccups start, the refills go from purple to green to a white that is milk and liquor at once, and one more is enough: the glass breaks on the floor and the satyr falls after it, out cold. Sorfon sits him up in a chair and pats him on the head.",
+    "locationId": "tyrs-forge",
+    "xp": 29.2,
+    "yp": 25.5,
+    "characterIds": [
+      "sorfon"
+    ],
+    "npcIds": [
+      "forge-satyr",
+      "aldis"
+    ]
+  },
+  {
+    "id": "s18_03",
+    "date": "2026-12-22",
+    "session": 18,
+    "campaignDay": 40,
+    "igDate": "11 Misuthar 867",
+    "igLabel": "Day 40 · Tyr's forge, High Pass",
+    "type": "revelation",
+    "title": "Short Battles, Small Armies",
+    "summary": "Settled in his seat, Sorfon tells Aldis that a goddess has just said his father is not his father — and asks about the Cousland he knew. Erik Cousland led his horsemen some 160 years ago, his right hand at the front. Sorfon grew up on the logbooks of the great generals, and as they talk he understands whose company he is in: Aldis Reinhart, of 'short battles, small armies', who fought with ten to two hundred feet, two to a man. He held the Bastion of Pride (?) with five men while Xhorhas (?) advanced on riders of giant worms. No feat, says Aldis, but an execution: his own side sent him there to die. He lived, and lost everything; his men were his sons. He lays his left hand on Sorfon's shoulder: 'You are your father's son.' Sorfon leaves the satyr's diary unread, a note — 'thanks for the drink' — and a gold coin.",
+    "locationId": "tyrs-forge",
+    "xp": 29.2,
+    "yp": 25.5,
+    "characterIds": [
+      "sorfon"
+    ],
+    "npcIds": [
+      "aldis",
+      "gerard-cousland",
+      "sarenrae",
+      "dargan",
+      "forge-satyr"
+    ],
+    "relatedEventIds": [
+      "s12_06",
+      "s16_07"
+    ]
+  },
+  {
+    "id": "s18_04",
+    "date": "2026-12-22",
+    "session": 18,
+    "campaignDay": 40,
+    "igDate": "11 Misuthar 867",
+    "igLabel": "Day 40 · Temple of Sarenrae",
+    "type": "conversation",
+    "title": "The Same Golden Thread",
+    "summary": "After the quarrel with Ereldra, Mortis goes back to Cassandra's bedside with one thing clear: following the group, bound to it by Allura, has drawn him away from his mission, and he means to finish it for his matron without the god of secrets. Cassandra is awake. Percy has told her that the skeleton is as mad as Vax was — and it is the same golden thread that ties them, which nobody else sees. Of Vox Machina she says they were a bunch of idiots, and that disaster is always the equation for success. Pike says she will not walk for now; what bothers her is depending on others. Mortis failed to protect her in Kraghammer, he says; he did all he could, she answers. He means to go with her to Whitestone. She puts out the candles, and he stays on guard.",
+    "locationId": "temple-of-sarenrae",
+    "xp": 28.8,
+    "yp": 25.1,
+    "characterIds": [
+      "mortis"
+    ],
+    "npcIds": [
+      "cassandra",
+      "percy",
+      "vaxildan",
+      "pike",
+      "raven-queen"
+    ],
+    "questIds": [
+      "cassandra",
+      "raven-queen"
+    ],
+    "relatedEventIds": [
+      "s16_09",
+      "s17_15"
+    ]
+  },
+  {
+    "id": "s18_05",
+    "date": "2026-12-22",
+    "session": 18,
+    "campaignDay": 40,
+    "igDate": "11 Misuthar 867",
+    "igLabel": "Day 40 · Temple of Sarenrae",
+    "type": "other",
+    "title": "You and I Against the World",
+    "summary": "Behind the temple, where she once threw off everything she was wearing, Ereldra sits by a quick, clear stream and looks at her reflection. One line of her pact will not leave her head: she cannot accept death. She thinks of her brothers, of Fungrim and his heart, of Mortis, whom she has just shouted at — and sees that she has always been alone, with no goddess to ask. Her reflection answers. Everyone turned to them, and they had nobody to turn to; now there is a group, but nobody will ever know them entirely. Every door she opens lets another being of the abyss threaten all she loves, and if not even death is a brake, there must be another. 'You and I against the world.' And if two mad gods need her, she must matter a great deal: something can be done with that. When she looks up, the stars are out.",
+    "locationId": "temple-of-sarenrae",
+    "xp": 28.8,
+    "yp": 25.1,
+    "characterIds": [
+      "ereldra"
+    ],
+    "npcIds": [
+      "fungrim"
+    ],
+    "questIds": [
+      "soul-forge"
+    ],
+    "relatedEventIds": [
+      "s17_15"
+    ]
+  },
+  {
+    "id": "s18_06",
+    "date": "2026-12-22",
+    "session": 18,
+    "campaignDay": 40,
+    "igDate": "11 Misuthar 867",
+    "igLabel": "Day 40 · Vasselheim, by night",
+    "type": "downtime",
+    "title": "A Long Rest at Last",
+    "summary": "Sleep takes them one by one, each where the night has left them. Ayante, after a night with Melissa, on her carpet, floating a hand's breadth above the grass in the moonlight. Sorfon in the satyr's home, his dignity recovered and the way back out to the city too much trouble. Ereldra by the stream behind the temple. Mortis in Cassandra's room, lost among his own notes as if in a slow, heavy study. For all four it is a long rest: hit points, spells and superiority dice come back.",
+    "locationId": "vasselheim",
+    "characterIds": [
+      "sorfon",
+      "ayante",
+      "mortis",
+      "ereldra"
+    ],
+    "npcIds": [
+      "melissa",
+      "cassandra",
+      "forge-satyr"
+    ]
+  },
+  {
+    "id": "s18_07",
+    "date": "2026-12-22",
+    "session": 18,
+    "campaignDay": 40,
+    "igDate": "11 Misuthar 867",
+    "igLabel": "Day 40 · Temple of Sarenrae",
+    "type": "discovery",
+    "title": "The Name Under the Ink",
+    "summary": "In his trance Mortis walks through his own handwriting: the notes of a whole life, kept on the bandages that cover him. He is looking for a case like his — someone who could not die and found the way — so that he can be free without turning to the lord of secrets. What he comes to instead is a page he has read before, page 365 of Baba Yaga's book: a summoning ritual that never said what it summoned, because ink covered it. Awake, he once tried to draw that ink out and could not. Here he tries again with Shape Water, and the oil lifts from the paper: the black turns milky, then a blinding gold, and in a fine hand it spells a name. Torog. The whole ritual is there to summon him. The light knocks Mortis out.",
+    "locationId": "temple-of-sarenrae",
+    "xp": 28.8,
+    "yp": 25.1,
+    "characterIds": [
+      "mortis"
+    ],
+    "npcIds": [
+      "baba-yaga",
+      "torog"
+    ],
+    "questIds": [
+      "voice-beneath-temple",
+      "raven-queen"
+    ],
+    "relatedEventIds": [
+      "s2_02",
+      "s16_10"
+    ]
+  },
+  {
+    "id": "s18_08",
+    "date": "2026-12-22",
+    "session": 18,
+    "campaignDay": 40,
+    "igDate": "11 Misuthar 867",
+    "igLabel": "Day 40 · The shared dream",
+    "type": "dream",
+    "title": "Four Strangers in a White Room",
+    "summary": "All four wake in the same small room, five by five, white cement on every side and no door — and none of them looks quite right. Ayante has a moustache and a goatee, and speaks Zemnian. Mortis has skin all over, but no eyes, hair or nails. Sorfon is bald, with an elf's ears and a highwayman's leather. Ereldra has a normal eye, glasses and scales. Sorfon and Mortis soon grasp that it is a dream, and Mortis that he has probably dragged everyone into it. On a pedestal stands a small corked flask of liquid metal: mercury. On its four sides, glowing red in Celestial, Mortis reads (Arcana, a natural 20): do not touch it, do not move it, do not look at it, do not speak to it. By then most of that has been done.",
+    "characterIds": [
+      "sorfon",
+      "ayante",
+      "mortis",
+      "ereldra"
+    ],
+    "questIds": [
+      "voice-beneath-temple"
+    ],
+    "relatedEventIds": [
+      "s18_07"
+    ]
+  },
+  {
+    "id": "s18_09",
+    "date": "2026-12-22",
+    "session": 18,
+    "campaignDay": 40,
+    "igDate": "11 Misuthar 867",
+    "igLabel": "Day 40 · The shared dream",
+    "type": "dream",
+    "title": "The Eye in the Mercury",
+    "summary": "Only Mortis sees it: an eye opens in the metal, and it speaks to him. It wants to be free. Each of them hides something, it says, and this group hides from itself. Mortis understands who it is, the lord of secrets (Insight 24), and soon why nobody should talk: whoever he speaks to blurts out a secret, like it or not. So he writes it down for the others. They try everything. Ayante runs headlong into the wall; spells leave no mark on it; Sorfon's divine sense finds a celestial in the flask, and a desecrated one; Ayante smells the lock of Melissa's hair and shouts her name at the ceiling with all his lungs. Once before, Mortis got out of a place like this by dying, so he turns Toll the Dead on himself. His skull shatters, and knits itself back together. There is no dying here.",
+    "characterIds": [
+      "sorfon",
+      "ayante",
+      "mortis",
+      "ereldra"
+    ],
+    "npcIds": [
+      "torog",
+      "melissa"
+    ],
+    "questIds": [
+      "voice-beneath-temple"
+    ]
+  },
+  {
+    "id": "s18_10",
+    "date": "2026-12-22",
+    "session": 18,
+    "campaignDay": 40,
+    "igDate": "11 Misuthar 867",
+    "igLabel": "Day 40 · The shared dream",
+    "type": "vision",
+    "title": "The God of Fathers",
+    "summary": "Sorfon sets the symbol of Pelor beside the flask, with Sarenrae's, which Ayante has kept, on the other side (18, with inspiration): the metal shrinks from the glass, and inside it the eye splits in two and burns. Then he prays, and finds the wheat field, the porch and the man in country clothes. He is curt, and so is Pelor: what did he do wrong, not to be the first one asked? Who is my father, Sorfon demands. It is true that no man fathered him, says the god; but who says he has none? How could the god of fathers believe in a son without one? For Torog he has no answer: he ran him through with every lance of light he had, and still Torog hunts from the beyond. Sorfon wants nothing more to do with him for now, and breaks off the prayer. He opens his eyes knowing what he has to say out loud.",
+    "characterIds": [
+      "sorfon",
+      "ayante"
+    ],
+    "npcIds": [
+      "pelor",
+      "sarenrae",
+      "torog",
+      "dargan"
+    ],
+    "questIds": [
+      "temple-sarenrae",
+      "voice-beneath-temple"
+    ],
+    "relatedEventIds": [
+      "s12_04",
+      "s16_07"
+    ]
+  },
+  {
+    "id": "s18_11",
+    "date": "2026-12-22",
+    "session": 18,
+    "campaignDay": 40,
+    "igDate": "11 Misuthar 867",
+    "igLabel": "Day 40 · The shared dream",
+    "type": "revelation",
+    "title": "What They Hid from Each Other",
+    "summary": "'My father is Dargan Cousland,' says Sorfon — and his own face comes back, and he sees the eye looking straight at him. So that is the way out: a secret that matters. Ayante tells his. In his first years, starving, he killed a man who was passing on the road, to rob him; his beard is gone, and now he too sees the eye. Mortis's come one after another: his real name is Morgas; his matron is the Raven Queen; he was murdered by his best friend. None of them is enough. Ereldra did not mean to say anything, but he speaks to her, and out it comes: she promised Ashardalon a heart, and it is Fungrim's. That is not enough either.",
+    "characterIds": [
+      "sorfon",
+      "ayante",
+      "mortis",
+      "ereldra"
+    ],
+    "npcIds": [
+      "dargan",
+      "raven-queen",
+      "caval",
+      "ashardalon",
+      "fungrim",
+      "torog"
+    ],
+    "questIds": [
+      "voice-beneath-temple",
+      "temple-sarenrae",
+      "ashardalon"
+    ]
+  },
+  {
+    "id": "s18_12",
+    "date": "2026-12-22",
+    "session": 18,
+    "campaignDay": 40,
+    "igDate": "11 Misuthar 867",
+    "igLabel": "Day 40 · The shared dream",
+    "type": "encounter",
+    "title": "Ki",
+    "summary": "A green portal opens in the middle of the room and closes again, and there is a dog in it, thrilled to see them: Ki, Melissa's blink dog. So somebody out there heard. He lets himself be scratched, tail and all, but there is no leaving with him: he does not open doors, he is one, and it only works for him. Elves can form a bond with these animals, Sorfon recalls (History 16), though hardly one in a hundred ever does. When the walls at last turn to glass, Ayante asks him to tell Melissa to wake him. Ki barks, leaps and is gone — the first word any of them has got out.",
+    "characterIds": [
+      "sorfon",
+      "ayante",
+      "mortis",
+      "ereldra"
+    ],
+    "npcIds": [
+      "melissas-blink-dog",
+      "melissa"
+    ],
+    "questIds": [
+      "voice-beneath-temple"
+    ],
+    "relatedEventIds": [
+      "s17_06"
+    ]
+  },
+  {
+    "id": "s18_13",
+    "date": "2026-12-22",
+    "session": 18,
+    "campaignDay": 40,
+    "igDate": "11 Misuthar 867",
+    "igLabel": "Day 40 · The shared dream",
+    "type": "revelation",
+    "title": "The Last Secret",
+    "summary": "Ereldra's real one comes out: she agreed to use Haftifaflmorhen as the decoy to get into Ashardalon's lair, and to let Torog in with her. Her own face returns, and with it the sight of the eye, laughing at her: she did not even get to choose the moment. Later she lets slip that she means to help him. Mortis has more. The friend who killed him still exists, in a pit beside Baba Yaga and Strahd, and Vax'ildan has to guide him through the Shadowfell to find a part of Caval and so put an end to him. It is the last one that does it: he and the Raven Queen are lovers. He would blush, but the skin is already falling off him. 'Thank you,' says the eye. The flask empties, and so does the room: around them now are walls of glass, and beyond them grass, a cliff and a sky full of stars.",
+    "characterIds": [
+      "mortis",
+      "ereldra",
+      "sorfon",
+      "ayante"
+    ],
+    "npcIds": [
+      "torog",
+      "haftifaflmorhen",
+      "ashardalon",
+      "raven-queen",
+      "caval",
+      "vaxildan",
+      "strahd",
+      "baba-yaga"
+    ],
+    "questIds": [
+      "soul-forge",
+      "raven-queen",
+      "voice-beneath-temple",
+      "corrupted-dragon"
+    ],
+    "relatedEventIds": [
+      "s17_13",
+      "s12_03",
+      "s10_02"
+    ]
+  },
+  {
+    "id": "s18_14",
+    "date": "2026-12-22",
+    "session": 18,
+    "campaignDay": 40,
+    "igDate": "11 Misuthar 867",
+    "igLabel": "Day 40 · The shared dream",
+    "type": "conversation",
+    "title": "The Judge of His Own Secrets",
+    "summary": "Mortis walks out through the glass with the flask in his hand, the eye afloat in it and the others still inside. Why them? Because they can get what he wants, says Torog, and he has what they want. He would free the world of its own existence; as for stopping him, nobody hides that secret, because it does not exist. Even gods die, says Mortis, and forcing people to tell their secrets is a dirty way of working. They are the ones who hide from one another, Torog answers: hiding is fear, and fear is hatred. Mortis fears none of the three. What there is between him and the Raven Queen is his to tell, and he is the judge of his own secrets. So am I, says the god, of all that I know about you. There will be no deal, says Mortis. By staying in this group, he is told, he has already made one.",
+    "characterIds": [
+      "mortis"
+    ],
+    "npcIds": [
+      "torog",
+      "raven-queen"
+    ],
+    "questIds": [
+      "voice-beneath-temple"
+    ],
+    "relatedEventIds": [
+      "s16_12"
+    ]
+  },
+  {
+    "id": "s18_15",
+    "date": "2026-12-22",
+    "session": 18,
+    "campaignDay": 40,
+    "igDate": "11 Misuthar 867",
+    "igLabel": "Day 40 · The shared dream",
+    "type": "vision",
+    "title": "The King Who Was Afraid",
+    "summary": "On the cliff, at the end of the Calamity, two friends watch the evening come: a bald dwarf in mithril armour, the king under the mountain, and a very tall, weary, happy man with antlers, in grey — Haftifaflmorhen, relieved at last of his years as a protector. He never had anywhere to be, he says, and now he has a home. A yellow gas slips from the flask, and the king says what he would never have said: that they are afraid of him; that he does not know if he wants him here; that his daughter chose him, and he refused outright. The tall man bows his head. He had not expected a yes. Then the dragon bursts out of the human body, devours his best friend and flies away. That is the dream he has had every time he closes his eyes since. All four have seen it, and his human face.",
+    "characterIds": [
+      "sorfon",
+      "ayante",
+      "mortis",
+      "ereldra"
+    ],
+    "npcIds": [
+      "haftifaflmorhen",
+      "king-under-the-mountain",
+      "torog"
+    ],
+    "questIds": [
+      "corrupted-dragon",
+      "voice-beneath-temple"
+    ],
+    "relatedEventIds": [
+      "s11_06",
+      "s17_13"
+    ]
+  },
+  {
+    "id": "s18_16",
+    "date": "2026-12-22",
+    "session": 18,
+    "campaignDay": 41,
+    "igDate": "12 Misuthar 867",
+    "igLabel": "Day 41 · Waking",
+    "type": "dream",
+    "title": "See You Wherever You Are",
+    "summary": "How is the dragon freed of this, short of killing him? Mortis asks. He could be killed, or the dream taken from him, and Torog will do neither. Ereldra needs Haftifaflmorhen under control to help him, he says, and helping him is only her way to what she wants: Mortis is a tool to her as well. Eight hundred years looking for freedom have not been enough. A prison is waiting for Mortis too, at another time. 'I won't allow it,' he answers. See you wherever you are, says the god; the eye comes apart inside the flask, and the dream with it. All four wake, rested, on a new day — and they remember all of it, their own secrets and everyone else's.",
+    "characterIds": [
+      "mortis",
+      "sorfon",
+      "ayante",
+      "ereldra"
+    ],
+    "npcIds": [
+      "torog",
+      "haftifaflmorhen"
+    ],
+    "questIds": [
+      "voice-beneath-temple",
+      "corrupted-dragon",
+      "soul-forge"
+    ],
+    "relatedEventIds": [
+      "s18_07"
     ]
   }
 ]

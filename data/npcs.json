@@ -168,12 +168,12 @@
     "relations": [
       {
         "id": "mortis",
-        "label": "The one he betrayed",
-        "reverseLabel": "His betrayer",
+        "label": "The best friend he betrayed and murdered",
+        "reverseLabel": "His best friend, who betrayed and murdered him",
         "type": "enemy",
         "role": "target",
         "certainty": "confirmed",
-        "eventIds": ["s10_02"]
+        "eventIds": ["s10_02", "s18_11", "s18_13"]
       }
     ]
   },
@@ -221,8 +221,8 @@
   },
   {
     "id": "gerard-cousland",
-    "name": "Gerard Cousland (?)",
-    "aliases": ["Gerard Cousland"],
+    "name": "Erik Cousland",
+    "aliases": ["Gerard Cousland (?)", "Gerard Cousland"],
     "category": "person",
     "relations": [
       {
@@ -231,7 +231,7 @@
         "reverseLabel": "Likely kin",
         "type": "family",
         "certainty": "suspected",
-        "eventIds": ["s12_06"]
+        "eventIds": ["s12_06", "s18_03"]
       }
     ]
   },
@@ -381,7 +381,7 @@
         "reverseLabel": "Gave him a lock of her hair for his helmet; kissed under the stars",
         "type": "romance",
         "certainty": "confirmed",
-        "eventIds": ["s16_17", "s17_09"],
+        "eventIds": ["s16_17", "s17_09", "s18_06"],
         "changes": [
           { "eventId": "s17_09", "kind": "start" }
         ]
@@ -407,7 +407,8 @@
   },
   {
     "id": "dargan",
-    "name": "Dargan",
+    "name": "Dargan Cousland",
+    "aliases": ["Dargan"],
     "category": "person",
     "relations": [
       {
@@ -417,7 +418,7 @@
         "type": "family",
         "role": "child",
         "certainty": "confirmed",
-        "eventIds": ["s16_07"]
+        "eventIds": ["s16_07", "s18_10", "s18_11"]
       },
       {
         "id": "sorfons-mother",
@@ -478,6 +479,22 @@
         "certainty": "confirmed",
         "eventIds": ["s13_07", "s16_08"],
         "sessions": [16]
+      }
+    ]
+  },
+  {
+    "id": "king-under-the-mountain",
+    "name": "The king under the mountain",
+    "category": "person",
+    "race": "dwarf",
+    "relations": [
+      {
+        "id": "haftifaflmorhen",
+        "label": "His best friend, the dragon who devoured him",
+        "reverseLabel": "The best friend he was made to devour",
+        "type": "friend",
+        "certainty": "confirmed",
+        "eventIds": ["s11_06", "s18_15"]
       }
     ]
   },
@@ -553,8 +570,8 @@
   },
   {
     "id": "aldis",
-    "name": "Aldis (?)",
-    "aliases": ["Aldis"],
+    "name": "Aldis Reinhart",
+    "aliases": ["Aldis (?)", "Aldis"],
     "category": "creature",
     "race": "spirit",
     "relations": [
@@ -564,13 +581,22 @@
         "reverseLabel": "Spirit caught in his plate",
         "type": "binding",
         "certainty": "confirmed",
-        "eventIds": ["s12_06", "s14_08", "s17_17"]
+        "eventIds": ["s12_06", "s14_08", "s17_17", "s18_01", "s18_03"]
+      },
+      {
+        "id": "gerard-cousland",
+        "label": "Led his horsemen, his right hand at the front",
+        "reverseLabel": "The general whose horsemen he led",
+        "type": "ally",
+        "certainty": "confirmed",
+        "eventIds": ["s18_03"]
       }
     ]
   },
   {
     "id": "melissas-blink-dog",
-    "name": "Melissa's blink dog",
+    "name": "Ki",
+    "aliases": ["Melissa's blink dog"],
     "category": "creature",
     "race": "blink dog",
     "relations": [
@@ -581,7 +607,7 @@
         "type": "service",
         "role": "master",
         "certainty": "confirmed",
-        "eventIds": ["s17_06"]
+        "eventIds": ["s17_06", "s18_12"]
       }
     ]
   },
@@ -622,7 +648,10 @@
         "type": "devotion",
         "role": "devotee",
         "certainty": "confirmed",
-        "eventIds": ["s1_02", "s8_05", "s12_04"]
+        "eventIds": ["s1_02", "s8_05", "s12_04", "s18_10"],
+        "changes": [
+          { "eventId": "s18_10", "kind": "strain" }
+        ]
       },
       {
         "id": "ayante",
@@ -706,7 +735,7 @@
         "reverseLabel": "His lover when she was mortal",
         "type": "romance",
         "certainty": "confirmed",
-        "eventIds": ["s12_03", "s16_14", "s17_03"]
+        "eventIds": ["s12_03", "s16_14", "s17_03", "s18_13"]
       }
     ]
   },
@@ -750,7 +779,7 @@
         "type": "binding",
         "role": "bound",
         "certainty": "confirmed",
-        "eventIds": ["s12_04", "s17_13"]
+        "eventIds": ["s12_04", "s17_13", "s18_15"]
       },
       {
         "id": "ereldra",
@@ -758,7 +787,7 @@
         "reverseLabel": "The lord of secrets she made a pact with",
         "type": "pact",
         "certainty": "confirmed",
-        "eventIds": ["s17_05", "s17_13", "s17_14"],
+        "eventIds": ["s17_05", "s17_13", "s17_14", "s18_13"],
         "changes": [
           { "eventId": "s17_13", "kind": "start" }
         ]
