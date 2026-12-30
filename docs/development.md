@@ -94,7 +94,7 @@ npm run test:features # tests/browser/features.mjs only (FEATURES_ONLY=<regex> f
 | `tests/tour.test.js` | Guided tours. |
 | `tests/editor.test.js` | The Taller's data core, down to `tools/validate-data.js --data` and `tools/apply-draft.js`. |
 | `tests/taller.test.js` | The Taller as wired into the page. |
-| `tests/pwa.test.js` | Manifest, service worker, precache, and the page's weight (code ≤ 450 KB, everything kept offline ≤ 900 KB, gzip). |
+| `tests/pwa.test.js` | Manifest, service worker, precache, and the page's weight (code ≤ 450 KB, everything kept offline ≤ 900 KB, gzip, with the campaign's files as the frozen campaign has them). |
 | `tests/extensions.test.js` | The features' foundation: `ChronicleModel.use` and its hooks, `ChronicleViews`, the page's wiring and the rules every feature file keeps. |
 | `tests/calendar.test.js` | The campaign calendar and commitments. |
 | `tests/arcs.test.js` | Narrative arcs: model, validation, translations, searches, view. |
